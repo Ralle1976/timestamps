@@ -7,7 +7,13 @@
  * der Nutzer sie verwirft — Daten werden nie still verworfen.
  */
 
-export type OutboxTyp = 'clockin' | 'update_notiz' | 'delete' | 'auftrag_start' | 'auftrag_stop';
+export type OutboxTyp =
+  | 'clockin'
+  | 'update_notiz'
+  | 'delete'
+  | 'auftrag_start'
+  | 'auftrag_stop'
+  | 'auftrag_umstempeln';
 
 function notifyOutboxChanged(): void {
   if (typeof window !== 'undefined' && typeof CustomEvent !== 'undefined') {

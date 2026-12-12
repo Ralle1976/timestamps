@@ -225,4 +225,50 @@ describe('Navigation (Wave 2A Device-Adaptive & Role Parity)', () => {
     expect(canAccessNavItem(cockpit, prueferCtx)).toBe(true);
     expect(canAccessNavItem(cockpit, feldCtx)).toBe(false);
   });
+
+  it('zeigt fuer Mitarbeiter/Kolonnenfuehrer "Meine Termine" und fuer Admin/Disponent "Team-Termine"', () => {
+    Object.assign(authHook, {
+      user: { rolle: 'mitarbeiter' },
+      isAdmin: false,
+      isKolonnenführer: false,
+      isBackoffice: false,
+      canStampTime: true,
+    });
+    const mitarbeiterHtml = html('/dashboard');
+    expect(mitarbeiterHtml).toContain('Meine Termine');
+    expect(mitarbeiterHtml).not.toContain('Team-Termine');
+
+    Object.assign(authHook, {
+      user: { rolle: 'kolonnenführer' },
+      isAdmin: false,
+      isKolonnenführer: true,
+      isBackoffice: false,
+      canStampTime: true,
+    });
+    const kolonneHtml = html('/teams');
+    expect(kolonneHtml).toContain('Meine Termine');
+    expect(kolonneHtml).not.toContain('Team-Termine');
+
+    Object.assign(authHook, {
+      user: { rolle: 'admin' },
+      isAdmin: true,
+      isKolonnenführer: false,
+      isBackoffice: true,
+      canStampTime: false,
+    });
+    const adminHtml = html('/cockpit');
+    expect(adminHtml).toContain('Team-Termine');
+    expect(adminHtml).not.toContain('Meine Termine');
+
+    Object.assign(authHook, {
+      user: { rolle: 'disponent' },
+      isAdmin: false,
+      isKolonnenführer: false,
+      isBackoffice: true,
+      canStampTime: true,
+    });
+    const disponentHtml = html('/cockpit');
+    expect(disponentHtml).toContain('Team-Termine');
+    expect(disponentHtml).not.toContain('Meine Termine');
+  });
 });

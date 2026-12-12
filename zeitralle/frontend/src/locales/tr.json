@@ -48,6 +48,8 @@
       "stempeln": "Giriş / Çıkış",
       "meineZeit": "Zamanım",
       "meineTermine": "Randevularım",
+      "teamTermine": "Ekip Randevuları",
+      "teamTermineSub": "Görev & Randevu Planlaması",
       "kalender": "Takvim",
       "antraege": "Talepler ve Düzeltme",
       "korrekturen": "Saat Düzeltmeleri",
@@ -280,5 +282,313 @@
     "statusActive": "Aktif",
     "statusScheduled": "Planlı",
     "statusHistorical": "Geçmiş"
+  },
+  "cockpit": {
+    "title": "Yönetim Kokpiti",
+    "managementFallback": "Yönetim",
+    "welcomeAdmin": "Hoş geldiniz, {{name}} — işletmeyi yönetin, personel ve siparişleri düzenleyin ve raporları inceleyin.",
+    "welcomeStaff": "Hoş geldiniz, {{name}} — işletmeyi yönetin ve çalışma sürelerini takip edin.",
+    "kpiTitle": "İşletme Göstergeleri",
+    "stand": "Durum: {{time}}",
+    "refreshAria": "Göstergeleri yenile",
+    "quickAccessAria": "Hızlı erişim",
+    "workspacesTitle": "Çalışma Alanları",
+    "cards": {
+      "auswertung": {
+        "label": "Raporlama",
+        "description": "Süreleri, fazla mesaiyi ve ArbZG uyarılarını incele"
+      },
+      "schichtplan": {
+        "label": "Vardiya Planı",
+        "description": "Vardiya döngüleri, şablonlar, çakışma kontrolü ve §3b ekleri"
+      },
+      "antraege": {
+        "label": "Talepler",
+        "description": "İzin ve düzeltme taleplerini işle ve onayla"
+      },
+      "teams": {
+        "label": "Ekipler",
+        "description": "Ekipleri ve üyelikleri yönet"
+      },
+      "einstellungen": {
+        "label": "Ayarlar",
+        "description": "Şirket, sektör, e-posta ve asgari ücreti yönet"
+      },
+      "hilfe": {
+        "label": "Yardım",
+        "description": "Yönetim ve zaman takibi için kılavuzlar ve SSS"
+      }
+    },
+    "guide": {
+      "title": "Bu alan nasıl çalışır?",
+      "openHelp": "Yardım sayfasında ayrıntılı kılavuzu aç →",
+      "summaryAdmin": "Kokpitiniz yönetim, raporlama ve aylık kapanış için canlı durumu gösterir — yönetici hesabında giriş-çıkış işlevi olmadan.",
+      "summaryStaff": "Kokpitiniz işletmenin canlı durumunu ve temel göstergeleri bir bakışta sunar.",
+      "stepAdmin1": "Çalışanları, siparişleri, vardiya planlarını ve muhasebe dışa aktarımlarını (CSV/PDF/DATEV) yönetici portalından yönetin.",
+      "stepAdmin2": "Açık talepleri, düzeltmeleri veya denetim uyarılarını göstergelere tıklayarak doğrudan açın.",
+      "stepAdmin3": "Kişisel çalışma süreleri için ayrı bir çalışan hesabı kullanılır (katı rol ayrımı).",
+      "stepStaff1": "Açık talepleri, düzeltmeleri veya denetim uyarılarını göstergelere tıklayarak doğrudan açın.",
+      "stepStaff2": "Çalışma alanlarından doğrudan raporlara, vardiya planına veya taleplere geçin."
+    },
+    "kpi": {
+      "unavailable": "Gösterge bulunmuyor.",
+      "staleNotice": "Son sorgu başarısız oldu. Değerler {{time}} zamanına aittir ve güncel değildir.",
+      "uncomputable": "Hesaplanamayan göstergeler: {{list}}",
+      "notComputableShort": "hesaplanamıyor",
+      "employeesTotal": "Toplam çalışan",
+      "employeesHint": "aktif {{active}} · bugün görevde {{onDuty}}",
+      "onDutyToday": "Bugün görevde",
+      "onDutyHint": "bugün açık {{open}}",
+      "clockedInToday": "Bugün giriş yapan",
+      "clockedInHint": "bugün çıkış yapan {{out}}",
+      "clockedOutToday": "Bugün çıkış yapan",
+      "clockedOutHint": "açık vardiyalar {{openShifts}}",
+      "openShifts": "Açık vardiyalar",
+      "openShiftsHint": "çıkışı yapılmamış vardiyalar",
+      "openRequests": "Açık talepler",
+      "openRequestsHint": "hastalık {{sick}}",
+      "openCorrections": "Açık düzeltmeler",
+      "openCorrectionsHint": "geri bildirim {{inquiry}}",
+      "monthClose": "Ay kapanışı",
+      "monthCloseHint": "Aşama {{stage}} · {{done}}/{{total}} tamamlandı",
+      "monthCloseStages": {
+        "offen": "Açık",
+        "vorgesetzt": "Ön ayarlı",
+        "vorgesezt": "Ön ayarlı",
+        "freigabe": "Onayda",
+        "abgeschlossen": "Tamamlandı",
+        "gesperrt": "Kilitli"
+      },
+      "auditIntegrity": "Denetim bütünlüğü",
+      "auditHint": "{{count}} kayıt doğrulandı",
+      "overtime": "Fazla mesai",
+      "hoursValue": "{{value}} sa",
+      "overtimeHint": "bu ay içinde",
+      "remainingLeave": "Kalan izin",
+      "daysValue": "{{count}} gün",
+      "remainingLeaveHint": "açık talepler {{days}} gün",
+      "export": "Dışa aktarım",
+      "exportLocked": "Kilitli",
+      "exportFree": "Serbest",
+      "exportLastRun": "son çalışma {{time}}",
+      "exportNoRun": "henüz çalışmadı",
+      "openNotices": "Açık uyarılar",
+      "openNoticesHint": "modüllerden uyarılar"
+    }
+  },
+  "gps": {
+    "zones": {
+      "green": "Hedef alanda (Yeşil)",
+      "yellow": "Tolerans alanı (Sarı)",
+      "red": "Alan dışında (Kırmızı)",
+      "uncertain_accuracy": "Belirsiz doğruluk (Fused koruması)",
+      "unknown": "Bölge kontrolü yok"
+    },
+    "statuses": {
+      "captured_high_accuracy": "Yüksek doğrulukla alındı (GNSS)",
+      "captured_coarse_or_fused": "Yaklaşık konum / Fused",
+      "permission_denied": "Konum izni reddedildi",
+      "signal_unavailable": "GPS sinyali yok",
+      "timeout": "Konum zaman aşımı",
+      "not_supported": "Konum desteklenmiyor",
+      "skipped_by_user": "Konum olmadan kaydedildi",
+      "disabled_by_policy": "GPS eklentisi kapalı"
+    },
+    "sources": {
+      "gnss_candidate": "GNSS adayı",
+      "fused_or_network_possible": "Fused / Wi-Fi / baz istasyonu olabilir",
+      "unavailable": "Koordinat yok"
+    },
+    "platforms": {
+      "android": "Android",
+      "ios": "iOS",
+      "desktop": "Masaüstü"
+    },
+    "events": {
+      "kommen": "İşe giriş",
+      "gehen": "İş çıkışı",
+      "pause_start": "Mola başlangıcı",
+      "pause_ende": "Mola bitişi",
+      "dienstgang": "Dış görev",
+      "auftragswechsel_start": "İş başlangıcı / geçişi",
+      "auftragswechsel_ende": "İş bitişi"
+    },
+    "settings": {
+      "title": "GPS ve OpenStreetMap Eklentisi",
+      "subtitle": "Giriş/çıkışta modüler konum kaydı, OpenStreetMap şantiye sınırları ve rol bazlı görünürlük kontrolü.",
+      "badgeActive": "Modül aktif",
+      "badgeInactive": "Modül kapalı",
+      "addonSwitch": "GPS eklentisini etkinleştir",
+      "addonSwitchHint": "Konum alma, iş yeri pinleri ve rota analizini açar.",
+      "modusLabel": "Kayıt modu",
+      "modes": {
+        "aus": "Kapalı",
+        "optional": "İsteğe bağlı (onay ile)",
+        "aussendienst_pflicht": "Saha için önerilen / bilgi uyarılı",
+        "immer_pflicht_mit_consent": "Her kayıtta onay sor (KVKK/GDPR)"
+      },
+      "radiiTitle": "Varsayılan Yarıçaplar (Yeşil / Sarı / Kırmızı) ve Doğruluk Koruması",
+      "greenRadius": "Yeşil hedef yarıçapı (metre)",
+      "yellowRadius": "Sarı tolerans yarıçapı (metre)",
+      "maxAccuracy": "Sert değerlendirme için maks. sapma (m)",
+      "maxAccuracyHint": "Üzerindeki değerler yanlış kırmızı yerine otomatik 'Belirsiz doğruluk' sayılır.",
+      "retentionDays": "GPS saklama süresi (gün)",
+      "retentionHint": "Koordinat saklama süresi (7–3650 gün).",
+      "visibilityTitle": "Görünürlük Matrisi (Harita ve Koordinatlar)",
+      "visibilityHint": "Departman ve ekip RBAC her zaman geçerlidir: yöneticiler yalnız kendi departmanını görür.",
+      "roles": {
+        "admin": "Yönetici (Firma)",
+        "zentralHr": "Merkezi İK / Bordro / Denetçi",
+        "abteilungsleiter": "Departman / Ekip Şefi (kendi alanı)",
+        "mitarbeiterEigene": "Çalışan (kendi kayıt haritaları)"
+      },
+      "auditNote": "Her değişiklik GoBD uyumlu denetim günlüğüne işlenir.",
+      "saveButton": "GPS Ayarlarını Kaydet",
+      "savedToast": "GPS ve OSM ayarları kaydedildi.",
+      "radiiOrderError": "Sarı yarıçap yeşil yarıçaptan büyük olmalıdır."
+    },
+    "picker": {
+      "title": "OpenStreetMap Üzerinde İş Konumu Seç",
+      "openBtn": "OSM Haritada Seç",
+      "addressLabel": "İş Yeri Adresi",
+      "addressPlaceholder": "Örn. Alexanderplatz 1, 10178 Berlin",
+      "searchBtn": "Adresi Ara",
+      "minQueryError": "Arama için en az 3 karakter girin.",
+      "noHits": "Sonuç bulunamadı — haritaya tıklayarak pin koyabilirsiniz.",
+      "interactionHint": "Tıklayarak veya sürükleyerek pini taşıyın (örn. arka yükleme kapısı). Çift tıklama konumu hemen uygular.",
+      "pinNameLabel": "Konum Adı (örn. Ana Giriş / Arka Kapı)",
+      "isPrimaryLabel": "Ana Konum (Birincil Pin) olarak ayarla",
+      "customGreenLabel": "Özel yeşil yarıçap m (varsayılan: {{defaultM}})",
+      "customYellowLabel": "Özel sarı yarıçap m (varsayılan: {{defaultM}})",
+      "ringSummary": "Yeşil: {{green}} m · Sarı: {{yellow}} m · Kırmızı: ötesi",
+      "confirmBtn": "Konumu Kullan",
+      "pinSelectedSummary": "OSM pini seçildi ({{name}}): {{lat}}, {{lng}}"
+    },
+    "standorte": {
+      "title": "İş Konumları / OSM Pinleri (Çoklu Konum)",
+      "addBtn": "Konum Ekle (OSM)",
+      "empty": "Henüz GPS koordinatı yok — OpenStreetMap üzerinden konum ekleyin.",
+      "primaryBadge": "Birincil",
+      "makePrimary": "Birincil Yap",
+      "editPin": "Konumu düzenle",
+      "deletePin": "Konumu kaldır",
+      "createdToast": "Konum pini eklendi.",
+      "updatedToast": "Konum pini güncellendi.",
+      "primaryToast": "Birincil konum güncellendi.",
+      "deletedToast": "Konum pini devre dışı bırakıldı."
+    },
+    "consent": {
+      "title": "Kayıt sırasında konum paylaşılsın mı?",
+      "description": "Firmanız, zaman kayıtlarını OpenStreetMap üzerindeki iş sahalarıyla eşleştirmek için isteğe bağlı GPS kullanır.",
+      "gdprTitle": "Gizlilik Bildirimi ve Gönüllü Onay",
+      "gdprBody": "Koordinatlar yalnız kayıt anında alınır — arka planda sürekli takip yapılmaz. İstediğiniz an duraklatabilir veya GPS olmadan kaydedebilirsiniz.",
+      "helpIosTitle": "iPhone / iPad (iOS Safari) İpucu",
+      "helpIosBody": "Sorulduğunda İzin Ver'e dokunun. Engellendiyse: iOS Ayarlar → Gizlilik → Konum Servisleri → Safari Web Siteleri.",
+      "helpAndroidTitle": "Android (Chrome / Fused Location) İpucu",
+      "helpAndroidBody": "'Uygulamayı kullanırken' seçin. Kapalı alanlarda Android Wi-Fi/baz verisi kullanabilir (±100–400 m) — sapma dürüstçe işaretlenir.",
+      "helpDesktopTitle": "Masaüstü Tarayıcı Notu",
+      "helpDesktopBody": "Masaüstü tarayıcılar konumu genelde Wi-Fi/IP ile tahmin eder ve kaba konum olarak etiketlenir.",
+      "mandatoryNote": "Not: Şirket politikası konum paylaşımını önermektedir; sinyal yoksa kayıt yine de devam eder.",
+      "skipButton": "Konum olmadan kaydet",
+      "allowButton": "Konumu paylaş ve kaydet"
+    },
+    "capture": {
+      "capturing": "Konum alınıyor…",
+      "enabledBadge": "GPS kaydı aktif (yalnız damga anında)",
+      "skippedBadge": "Konum duraklatıldı (GPS olmadan)",
+      "askOnStampBadge": "Damgada GPS onayı sorulacak",
+      "turnOn": "Etkinleştir",
+      "turnOff": "Duraklat"
+    },
+    "analytics": {
+      "tabLabel": "GPS ve Rota",
+      "title": "OpenStreetMap Rotası ve Vardiya Noktaları",
+      "subtitle": "Giriş, iş değişimi ve çıkış noktaları ile yeşil/sarı bölge ve doğruluk halkaları.",
+      "employeeLabel": "Çalışan",
+      "fromDate": "Başlangıç",
+      "toDate": "Bitiş",
+      "todayBtn": "Bugün",
+      "weekBtn": "7 Gün",
+      "loadBtn": "Yenile",
+      "waypointsCount": "Rota Noktaları (A+B)",
+      "routeDistance": "Kuş uçuşu rota",
+      "fusedWarnings": "Fused / Sapma uyarıları",
+      "fusedBannerTitle": "{{count}} nokta kaba konum / Fused Location sapması içeriyor",
+      "fusedBannerBody": "En az bir kayıt Android Fused Location (Wi-Fi/baz) kaynaklı veya ±{{maxAcc}} m sınırını aşıyor. Yarı saydam halkalar gerçek sapma alanını gösterir.",
+      "redactedTitle": "Koordinatlar rol görünürlük politikası gereği gizlendi",
+      "redactedBody": "Firma ayarlarına göre kesin koordinatlar ve harita rolünüz için gizlenmiştir.",
+      "addonDisabledTitle": "GPS eklentisi şu anda kapalı",
+      "addonDisabledBody": "Konum ve rota kaydı için Ayarlar'dan GPS eklentisini açın.",
+      "emptyWaypoints": "Seçilen tarih aralığında rota noktası bulunamadı.",
+      "accuracyLabel": "±{{acc}} m",
+      "distanceToSiteLabel": "Mesafe: {{dist}}",
+      "segmentLabel": "Etap: {{dist}}",
+      "mapEmptyHint": "Bu aralık için haritada gösterilecek koordinat veya pin yok."
+    }
+  },
+  "brand": {
+    "appName": "TimeStamps",
+    "footerCompliance": "KVKK / GDPR ve Denetim Uyumlu Zaman Takibi",
+    "lightModeTooltip": "Açık temaya geç",
+    "darkModeTooltip": "Karanlık moda geç"
+  },
+  "demo": {
+    "sharedBadge": "Paylaşılan Demo",
+    "sandboxBadge": "Özel 60 Dk. Sandbox",
+    "comparisonSummary": "Herkese Açık Paylaşılan Demo (saatlik sıfırlama) vs. Özel İzole 60 Dk. Sandbox (yalnızca sizin oturumunuza özel test kopyası).",
+    "startSandbox": "60 Dk. Sandbox Başlat",
+    "sandboxActive": "Özel Sandbox aktif",
+    "resetSandbox": "Sandbox'ı Sıfırla",
+    "tooltipTitle": "Demo Modları Karşılaştırması",
+    "tooltipText": "Paylaşılan demoda tüm ziyaretçiler saatlik sıfırlamayla birlikte test eder. 60 dk. Sandbox yalnızca mevcut oturumunuz için izole bir test ortamı oluşturur."
+  },
+  "passkey": {
+    "multiDeviceBadge": "Birden fazla cihaz desteklenir",
+    "multiDeviceHint": "Her çalışan aynı anda birden fazla cihaz kaydedebilir, paralel kullanabilir ve tek tek yönetebilir (ör. şirket telefonu, kişisel telefon, tablet, dizüstü bilgisayar veya Windows Hello).",
+    "deviceCount": "{{count}} cihaz bağlı",
+    "registerAnother": "Başka bir cihaz kaydet",
+    "placeholder": "Cihaz adı (ör. Şirket iPhone'u, Tablet, Dizüstü)"
+  },
+  "theme": {
+    "cardTitle": "Tasarım ve Müşteri Markası",
+    "cardSubtitle": "Hazır renk paleti, özel vurgu rengi ve üst bilgide isteğe bağlı firma adı seçin — anlık canlı önizleme ve şirket genelinde kalıcı kayıt.",
+    "presetLabel": "Renk Şeması Şablonu",
+    "customAccentLabel": "Özel Vurgu Rengi",
+    "customAccentHint": "Hex renk kodu (ör. #EA580C) — seçili şablonun ana vurgu rengini geçersiz kılar.",
+    "brandNameLabel": "Üst Bilgide Firma Adı (isteğe bağlı)",
+    "brandNamePlaceholder": "ör. Örnek Yapı A.Ş. (boş = TimeStamps)",
+    "colorModeLabel": "Görünüm Modu",
+    "lightMode": "Açık Mod",
+    "darkMode": "Karanlık Mod",
+    "previewActiveBadge": "Canlı önizleme aktif (henüz kaydedilmedi)",
+    "saveButton": "Tasarımı Şirket Genelinde Kaydet",
+    "savingButton": "Tasarım kaydediliyor…",
+    "resetPreviewButton": "Önizlemeyi İptal Et",
+    "resetAccentButton": "Vurgu Rengini Sıfırla",
+    "savedToast": "Tasarım ve marka ayarları şirket genelinde kaydedildi.",
+    "contrastPass": "WCAG kontrastı uygun (okunabilir)",
+    "contrastFail": "Düşük kontrast — lütfen daha koyu veya daha açık bir ton seçin",
+    "presets": {
+      "bau_orange": {
+        "name": "Şantiye Turuncusu",
+        "desc": "İnşaat, zanaat ve saha ekipleri için yüksek görünürlüklü turuncu"
+      },
+      "industrie_blau": {
+        "name": "Endüstriyel Mavi",
+        "desc": "Üretim, lojistik ve atölyeler için teknik kobalt mavisi"
+      },
+      "buero_smaragd": {
+        "name": "Ofis Zümrüt",
+        "desc": "Yönetim, hizmet sektörü ve ofisler için dengeli zümrüt yeşili"
+      },
+      "obsidian_gold": {
+        "name": "Obsidyen Altın",
+        "desc": "Gece vardiyası ve kontrol odaları için koyu arduvaz üzerinde yüksek kontrastlı kehribar"
+      },
+      "alpin_graphit": {
+        "name": "Alpin Grafit",
+        "desc": "Maksimum netlik ve erişilebilirlik için nötr arduvaz grafit"
+      }
+    }
   }
 }

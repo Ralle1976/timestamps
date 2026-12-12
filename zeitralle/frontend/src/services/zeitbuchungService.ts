@@ -6,7 +6,13 @@
  */
 
 import apiClient from './api';
-import type { Zeitbuchung, ZeitbuchungStartPayload } from '../types';
+import type {
+  GpsCaptureFields,
+  Zeitbuchung,
+  ZeitbuchungBeendenPayload,
+  ZeitbuchungStartPayload,
+  ZeitbuchungUmstempelnPayload,
+} from '../types';
 
 /** Start einer Auftragsbuchung — Antwort: erzeugte Buchungen (Kolonne → mehrere). */
 export async function startZeitbuchung(payload: ZeitbuchungStartPayload): Promise<Zeitbuchung[]> {
@@ -33,11 +39,25 @@ export async function getAktiveZeitbuchungen(): Promise<Zeitbuchung[]> {
   return response.data;
 }
 
-/** Offene Buchung beenden (end = now, optional abweichender Ende-Zeitpunkt). */
-export async function beendeZeitbuchung(id: string, end?: string): Promise<Zeitbuchung> {
-  const response = await apiClient.patch<Zeitbuchung>(`/zeitbuchungen/${id}/beenden`, {
+/** Offene Buchung beenden (end = now, optional abweichender Ende-Zeitpunkt & GPS). */
+export async function beendeZeitbuchung(
+  id: string,
+  end?: string,
+  gps?: Partial<GpsCaptureFields>
+): Promise<Zeitbuchung> {
+  const body: ZeitbuchungBeendenPayload = {
     end: end ?? null,
-  });
+    ...(gps ?? {}),
+  };
+  const response = await apiClient.patch<Zeitbuchung>(`/zeitbuchungen/${id}/beenden`, body);
+  return response.data;
+}
+
+/** Atomares Umstempeln auf den naechsten Auftrag (Ende + neuer Start + GPS-Wegpunkte). */
+export async function umstempelnZeitbuchung(
+  payload: ZeitbuchungUmstempelnPayload
+): Promise<Zeitbuchung[]> {
+  const response = await apiClient.post<Zeitbuchung[]>('/zeitbuchungen/umstempeln', payload);
   return response.data;
 }
 

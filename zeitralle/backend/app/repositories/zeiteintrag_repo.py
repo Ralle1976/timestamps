@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Zeiteintrag Repository
+ZeitRalle Backend - Zeiteintrag Repository
 
 Kapselt DB-Zugriffe für Zeiteinträge. Schreib-Operationen sind transaktional
 mit dem Audit-Log verknüpft (siehe audit_repo), damit GoBD-Vollständigkeit
@@ -39,6 +39,13 @@ class ZeiteintragRepo:
         kolonne_id: Optional[UUID] = None,
         gps_lat: Optional[float] = None,
         gps_lng: Optional[float] = None,
+        gps_accuracy_m: Optional[float] = None,
+        gps_status: Optional[str] = None,
+        gps_source_hint: Optional[str] = None,
+        gps_platform: Optional[str] = None,
+        gps_zone_status: Optional[str] = None,
+        distance_to_target_m: Optional[float] = None,
+        matched_standort_id: Optional[UUID] = None,
         device_info: Optional[str] = None,
         is_manual: bool = False,
         herkunft: str = "stempel",
@@ -67,6 +74,13 @@ class ZeiteintragRepo:
             kolonne_id=kolonne_id,
             gps_lat=gps_lat,
             gps_lng=gps_lng,
+            gps_accuracy_m=gps_accuracy_m,
+            gps_status=gps_status,
+            gps_source_hint=gps_source_hint,
+            gps_platform=gps_platform,
+            gps_zone_status=gps_zone_status,
+            distance_to_target_m=distance_to_target_m,
+            matched_standort_id=matched_standort_id,
             device_info=device_info,
             is_manual=is_manual,
             herkunft=herkunft,

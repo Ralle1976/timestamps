@@ -33,7 +33,7 @@ export default defineConfig({
         name: 'TimeStamps - Zeiterfassung',
         short_name: 'TimeStamps',
         description: 'Multi-Tenant Zeiterfassungssystem mit Offline-Support',
-        theme_color: '#1e40af',
+        theme_color: '#C2410C',
         background_color: '#ffffff',
         display: 'standalone',
         orientation: 'portrait',
@@ -134,6 +134,9 @@ export default defineConfig({
           }
           if (/node_modules[\\/](react-hot-toast|lucide-react)[\\/]/.test(id)) {
             return 'ui';
+          }
+          if (/node_modules[\\/]leaflet[\\/]/.test(id)) {
+            return 'map';
           }
         }
       }

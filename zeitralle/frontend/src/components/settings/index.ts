@@ -10,3 +10,5 @@ export * from './PasskeyStatusCard';
 export * from './HorizontCard';
 export * from './AussendienstCard';
 export * from './Ms13EinstellungenLinks';
+export * from './GpsSettingsCard';
+export * from './DesignBrandingCard';

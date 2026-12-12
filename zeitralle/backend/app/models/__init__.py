@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Models Package
+ZeitRalle Backend - Models Package
 Exports all SQLAlchemy models for the application
 """
 
@@ -12,6 +12,7 @@ from app.models.kolonne import Kolonne
 from app.models.kolonne_mitglied import KolonneMitglied
 from app.models.mitarbeiter import Mitarbeiter
 from app.models.auftrag import Auftrag
+from app.models.auftrag_standort import AuftragStandort
 from app.models.auftrag_leistung import AuftragLeistung, AuftragsLeistung
 from app.models.zeitbuchung import Zeitbuchung
 from app.models.zeiteintrag import Zeiteintrag
@@ -122,6 +123,7 @@ __all__ = [
     "Kolonne",
     "KolonneMitglied",
     "Auftrag",
+    "AuftragStandort",
     "AuftragLeistung",
     "AuftragsLeistung",
     "Zeitbuchung",

@@ -12,7 +12,7 @@ import { deleteLeistung, getLeistungen, createLeistung, updateLeistung } from '.
 import type { Auftrag, AuftragLeistung, LeistungCreatePayload } from '../../types';
 
 const FELD =
-  'w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500';
+  'w-full rounded-md border border-ink-strong bg-surface px-3 py-2 text-sm text-ink focus:border-primary-600 focus:outline-none focus:ring-1 focus:ring-primary-600';
 
 interface FormState {
   name: string;
@@ -134,23 +134,23 @@ export const LeistungenPanel: React.FC<LeistungenPanelProps> = ({ auftrag, kannB
     <div>
       <ErrorBanner message={error} className="mb-4" />
 
-      <div className="divide-y divide-gray-100">
+      <div className="divide-y divide-ink-border">
         {liste.length === 0 ? (
-          <p className="py-2 text-sm text-gray-500">Noch keine Leistungen erfasst.</p>
+          <p className="py-2 text-sm text-ink-muted">Noch keine Leistungen erfasst.</p>
         ) : (
           liste.map((l) => (
             <div key={l.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
               <div className="min-w-0">
-                <p className="truncate text-sm font-medium text-gray-900">
+                <p className="truncate text-sm font-medium text-ink">
                   {l.name}
                   {l.ist_standard ? ' ★' : ''}
                   {!l.is_active && (
-                    <span className="ml-2 rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-500">
+                    <span className="ml-2 rounded bg-surface-sunken px-1.5 py-0.5 text-xs text-ink-muted">
                       deaktiviert
                     </span>
                   )}
                 </p>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-ink-muted">
                   {l.code ? l.code + ' · ' : ''}
                   {l.einheit === 'm2' ? 'm²' : l.einheit}
                   {l.stundensatz != null ? ' · ' + l.stundensatz.toFixed(2).replace('.', ',') + ' €/h' : ''}
@@ -185,8 +185,8 @@ export const LeistungenPanel: React.FC<LeistungenPanelProps> = ({ auftrag, kannB
       </div>
 
       {kannBearbeiten && (
-        <div className="mt-4 rounded-md border border-gray-200 bg-gray-50 p-3">
-          <p className="text-sm font-medium text-gray-700">
+        <div className="mt-4 rounded-md border border-ink-border bg-surface-canvas p-3">
+          <p className="text-sm font-medium text-ink">
             {editId ? 'Leistung bearbeiten' : 'Neue Leistung'}
           </p>
           <div className="mt-2 grid grid-cols-2 gap-2">
@@ -205,7 +205,7 @@ export const LeistungenPanel: React.FC<LeistungenPanelProps> = ({ auftrag, kannB
             <input type="number" min="0" step="0.01" value={form.stundensatz}
               onChange={(e) => setForm({ ...form, stundensatz: e.target.value })}
               placeholder="Stundensatz € (optional)" className={FELD} />
-            <label className="flex items-center gap-2 text-sm text-gray-700">
+            <label className="flex items-center gap-2 text-sm text-ink">
               <input type="checkbox" className="h-4 w-4" checked={form.ist_standard}
                 onChange={(e) => setForm({ ...form, ist_standard: e.target.checked })} />
               Standard-Tätigkeit ★
@@ -224,7 +224,7 @@ export const LeistungenPanel: React.FC<LeistungenPanelProps> = ({ auftrag, kannB
         </div>
       )}
       {!kannBearbeiten && (
-        <p className="mt-3 text-xs text-gray-500">
+        <p className="mt-3 text-xs text-ink-muted">
           Leistungen pflegen ist Admins vorbehalten (Backend-Regel require_admin).
         </p>
       )}

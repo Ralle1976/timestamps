@@ -6,10 +6,13 @@
 
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
+import { MapPin } from 'lucide-react';
 import { Button } from '../common';
 import { getErrorMessage } from '../../services/api';
-import { createAuftrag, updateAuftrag } from '../../services';
+import { createAuftrag, createAuftragStandort, updateAuftrag } from '../../services';
 import type { Auftrag, AuftragCreatePayload } from '../../types';
+import { useI18n } from '../../i18n';
+import { OsmPinPickerModal, type OsmPinSelection } from './OsmPinPickerModal';
 
 const FELD =
   'mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500';
@@ -44,11 +47,15 @@ interface AuftragFormModalProps {
 }
 
 export const AuftragFormModal: React.FC<AuftragFormModalProps> = ({ auftrag, onClose, onSaved }) => {
+  const { t } = useI18n();
   const intern = auftrag?.typ === 'intern';
   const [form, setForm] = useState<FormState>(LEER);
   const [busy, setBusy] = useState(false);
+  const [pinSelection, setPinSelection] = useState<OsmPinSelection | null>(null);
+  const [mapOpen, setMapOpen] = useState(false);
 
   useEffect(() => {
+    setPinSelection(null);
     if (auftrag) {
       setForm({
         name: auftrag.name,
@@ -84,6 +91,17 @@ export const AuftragFormModal: React.FC<AuftragFormModalProps> = ({ auftrag, onC
     daten.start_datum = form.start_datum || undefined;
     daten.ende_datum = form.ende_datum || undefined;
     daten.budget_stunden = form.budget_stunden ? Number(form.budget_stunden) : undefined;
+    if (!auftrag && pinSelection) {
+      daten.standort = {
+        name: pinSelection.name || 'Haupteingang',
+        adresse: pinSelection.adresse || daten.adresse || null,
+        lat: pinSelection.lat,
+        lng: pinSelection.lng,
+        radius_green_m: pinSelection.radius_green_m,
+        radius_yellow_m: pinSelection.radius_yellow_m,
+        is_primary: true,
+      };
+    }
     return daten;
   };
 
@@ -96,6 +114,17 @@ export const AuftragFormModal: React.FC<AuftragFormModalProps> = ({ auftrag, onC
     try {
       if (auftrag) {
         await updateAuftrag(auftrag.id, eintrag());
+        if (!intern && pinSelection) {
+          await createAuftragStandort(auftrag.id, {
+            name: pinSelection.name || 'Standort',
+            adresse: pinSelection.adresse || form.adresse.trim() || null,
+            lat: pinSelection.lat,
+            lng: pinSelection.lng,
+            radius_green_m: pinSelection.radius_green_m,
+            radius_yellow_m: pinSelection.radius_yellow_m,
+            is_primary: pinSelection.is_primary,
+          });
+        }
         toast.success('Auftrag gespeichert.');
       } else {
         await createAuftrag(eintrag() as AuftragCreatePayload);
@@ -176,6 +205,45 @@ export const AuftragFormModal: React.FC<AuftragFormModalProps> = ({ auftrag, onC
           )}
 
           {!intern && (
+            <div className="space-y-1.5">
+              <label htmlFor="auf-adresse" className="block text-sm font-medium text-gray-700">
+                {t('gps.picker.addressLabel')}
+              </label>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <input
+                  id="auf-adresse"
+                  type="text"
+                  value={form.adresse}
+                  onChange={setze('adresse')}
+                  className={FELD + ' mt-0 flex-1'}
+                  maxLength={500}
+                  placeholder={t('gps.picker.addressPlaceholder')}
+                />
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  data-testid="auf-open-osm-picker"
+                  onClick={() => setMapOpen(true)}
+                  className="min-h-[40px] shrink-0"
+                >
+                  <MapPin className="me-1.5 h-4 w-4 text-primary-600" aria-hidden="true" />
+                  {t('gps.picker.openBtn')}
+                </Button>
+              </div>
+              {pinSelection && (
+                <p className="text-xs tabular-nums text-success-600">
+                  {t('gps.picker.pinSelectedSummary', {
+                    name: pinSelection.name,
+                    lat: pinSelection.lat.toFixed(5),
+                    lng: pinSelection.lng.toFixed(5),
+                  })}
+                </p>
+              )}
+            </div>
+          )}
+
+          {!intern && (
             <div>
               <label htmlFor="auf-budget" className="block text-sm font-medium text-gray-700">
                 Budget (Stunden)
@@ -203,6 +271,25 @@ export const AuftragFormModal: React.FC<AuftragFormModalProps> = ({ auftrag, onC
           </Button>
         </div>
       </div>
+      <OsmPinPickerModal
+        isOpen={mapOpen}
+        initial={{
+          name: pinSelection?.name || 'Haupteingang',
+          adresse: pinSelection?.adresse || form.adresse,
+          lat: pinSelection?.lat,
+          lng: pinSelection?.lng,
+          radius_green_m: pinSelection?.radius_green_m ?? null,
+          radius_yellow_m: pinSelection?.radius_yellow_m ?? null,
+          is_primary: true,
+        }}
+        onClose={() => setMapOpen(false)}
+        onConfirm={(sel) => {
+          setPinSelection(sel);
+          if (sel.adresse) {
+            setForm((prev) => ({ ...prev, adresse: sel.adresse }));
+          }
+        }}
+      />
     </div>
   );
 };

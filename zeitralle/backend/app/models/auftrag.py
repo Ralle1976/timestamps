@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Auftrag (Project/Job) Model
+ZeitRalle Backend - Auftrag (Project/Job) Model
 Project and job site management
 """
 from datetime import datetime, date
@@ -152,6 +152,11 @@ class Auftrag(Base):
     einsaetze: Mapped[List["Einsatz"]] = relationship(
         "Einsatz",
         back_populates="auftrag"
+    )
+    standorte: Mapped[List["AuftragStandort"]] = relationship(
+        "AuftragStandort",
+        back_populates="auftrag",
+        cascade="all, delete-orphan"
     )
 
     # Constraints

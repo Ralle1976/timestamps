@@ -72,19 +72,19 @@ function statusBadgeStyle(tag: ZeitkarteTag): { label: string; cls: string } {
   if (tag.status_typ === 'arbeit') {
     return {
       label: 'A',
-      cls: 'bg-[#1C1B18] text-white border-[#1C1B18]',
+      cls: 'bg-ink text-surface border-ink',
     };
   }
   if (tag.status_typ === 'feiertag') {
     return {
       label: 'FT',
-      cls: 'bg-[#FEFCE8] text-[#A16207] border-[#A16207]/40',
+      cls: 'bg-warning-50 text-warning-600 border-warning-600/40',
     };
   }
   if (tag.status_typ === 'frei') {
     return {
       label: '—',
-      cls: 'bg-[#EFEBE3] text-[#5E5A50] border-[#D8D2C6]',
+      cls: 'bg-surface-sunken text-ink-muted border-ink-border',
     };
   }
   const style = fehlzeitStyleFuer(tag.status_typ);
@@ -160,14 +160,14 @@ export const ZeitkartePanel: React.FC<Props> = ({
   return (
     <div className="space-y-5">
       {/* Steuerleiste der Zeitkarte */}
-      <div className="rounded-lg border border-[#D8D2C6] bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+      <div className="rounded-lg border border-ink-border bg-surface p-4 shadow-sm">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           {/* Umschalter Wochenzeitkarte / Monatszeitkarte + Navigation */}
           <div className="flex flex-wrap items-center gap-2">
             <div
               role="group"
               aria-label="Zeitkarten-Ansicht"
-              className="inline-flex overflow-hidden rounded-md border border-[#8A8375]/60 bg-white"
+              className="inline-flex overflow-hidden rounded-md border border-ink-strong/60 bg-surface"
             >
               {(['woche', 'monat'] as ZeitraumTyp[]).map((typ) => (
                 <button
@@ -177,8 +177,8 @@ export const ZeitkartePanel: React.FC<Props> = ({
                   aria-pressed={zeitraum === typ}
                   className={
                     zeitraum === typ
-                      ? 'min-h-[38px] bg-[#C2410C] px-3 py-1.5 text-xs font-semibold text-white transition-colors duration-150'
-                      : 'min-h-[38px] bg-white px-3 py-1.5 text-xs font-medium text-[#1C1B18] transition-colors duration-150 hover:bg-[#EFEBE3]'
+                      ? 'min-h-[38px] bg-primary-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors duration-150'
+                      : 'min-h-[38px] bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors duration-150 hover:bg-surface-sunken'
                   }
                 >
                   {typ === 'woche' ? 'Wochenzeitkarte' : 'Monatszeitkarte'}
@@ -186,19 +186,19 @@ export const ZeitkartePanel: React.FC<Props> = ({
               ))}
             </div>
 
-            <div className="inline-flex items-center gap-1 rounded-md border border-[#8A8375]/60 bg-white p-0.5">
+            <div className="inline-flex items-center gap-1 rounded-md border border-ink-strong/60 bg-surface p-0.5">
               <button
                 type="button"
                 aria-label="Vorheriger Zeitraum"
                 onClick={() => onStichtagChange(shiftStichtag(stichtag, zeitraum, -1))}
-                className="flex min-h-[34px] min-w-[34px] items-center justify-center rounded text-[#1C1B18] hover:bg-[#EFEBE3]"
+                className="flex min-h-[34px] min-w-[34px] items-center justify-center rounded text-ink hover:bg-surface-sunken"
               >
                 <ChevronLeft className="h-4 w-4" aria-hidden="true" />
               </button>
               <button
                 type="button"
                 onClick={() => onStichtagChange(toIso(new Date()))}
-                className="min-h-[34px] rounded px-2.5 text-xs font-semibold text-[#1C1B18] hover:bg-[#EFEBE3]"
+                className="min-h-[34px] rounded px-2.5 text-xs font-semibold text-ink hover:bg-surface-sunken"
               >
                 Heute
               </button>
@@ -206,15 +206,15 @@ export const ZeitkartePanel: React.FC<Props> = ({
                 type="button"
                 aria-label="Nächster Zeitraum"
                 onClick={() => onStichtagChange(shiftStichtag(stichtag, zeitraum, 1))}
-                className="flex min-h-[34px] min-w-[34px] items-center justify-center rounded text-[#1C1B18] hover:bg-[#EFEBE3]"
+                className="flex min-h-[34px] min-w-[34px] items-center justify-center rounded text-ink hover:bg-surface-sunken"
               >
                 <ChevronRight className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
 
             {daten && (
-              <span className="inline-flex items-center gap-1.5 rounded bg-[#EFEBE3] px-2.5 py-1.5 text-xs font-semibold text-[#1C1B18] tabular-nums">
-                <Calendar className="h-3.5 w-3.5 text-[#C2410C]" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 rounded bg-surface-sunken px-2.5 py-1.5 text-xs font-semibold text-ink tabular-nums">
+                <Calendar className="h-3.5 w-3.5 text-primary-600" aria-hidden="true" />
                 {daten.zeitraum.label} ({daten.zeitraum.von} – {daten.zeitraum.bis})
               </span>
             )}
@@ -224,7 +224,7 @@ export const ZeitkartePanel: React.FC<Props> = ({
               role="group"
               aria-label="Ansichtsmodus Zeitkarte"
               data-testid="d4-mode-switch"
-              className="inline-flex overflow-hidden rounded-md border border-[#8A8375]/60 bg-white"
+              className="inline-flex overflow-hidden rounded-md border border-ink-strong/60 bg-surface"
             >
               <button
                 type="button"
@@ -232,8 +232,8 @@ export const ZeitkartePanel: React.FC<Props> = ({
                 aria-pressed={modus === 'bewertet'}
                 className={
                   modus === 'bewertet'
-                    ? 'min-h-[38px] bg-[#1C1B18] px-3 py-1.5 text-xs font-semibold text-white transition-colors duration-150'
-                    : 'min-h-[38px] bg-white px-3 py-1.5 text-xs font-medium text-[#1C1B18] transition-colors duration-150 hover:bg-[#EFEBE3]'
+                    ? 'min-h-[38px] bg-ink px-3 py-1.5 text-xs font-semibold text-surface transition-colors duration-150'
+                    : 'min-h-[38px] bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors duration-150 hover:bg-surface-sunken'
                 }
               >
                 Bewertet
@@ -245,7 +245,7 @@ export const ZeitkartePanel: React.FC<Props> = ({
                 className={
                   modus === 'rohstempel'
                     ? 'min-h-[38px] bg-[#1E3A8A] px-3 py-1.5 text-xs font-semibold text-white transition-colors duration-150'
-                    : 'min-h-[38px] bg-white px-3 py-1.5 text-xs font-medium text-[#1C1B18] transition-colors duration-150 hover:bg-[#EFF6FF]'
+                    : 'min-h-[38px] bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors duration-150 hover:bg-blue-500/10'
                 }
               >
                 Rohstempel (GoBD)
@@ -256,14 +256,14 @@ export const ZeitkartePanel: React.FC<Props> = ({
           {/* Mitarbeiter-Auswahl + Zeitkarte PDF + Admin-Only-Exporte */}
           <div className="flex flex-wrap items-center gap-2">
             {kannMitarbeiterWaehlen && (
-              <label className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5E5A50]">
+              <label className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted">
                 <User className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Mitarbeiter:</span>
                 <select
                   aria-label="Mitarbeiter für Zeitkarte wählen"
                   value={aktiveUserId ?? selectedUserId}
                   onChange={(e) => setSelectedUserId(e.target.value)}
-                  className="min-h-[38px] rounded border border-[#8A8375]/60 bg-white px-2.5 py-1 text-xs font-semibold text-[#1C1B18]"
+                  className="min-h-[38px] rounded border border-ink-strong/60 bg-surface px-2.5 py-1 text-xs font-semibold text-ink"
                 >
                   {(daten?.auswaehlbare_mitarbeiter ?? []).map((m) => (
                     <option key={m.user_id} value={m.user_id}>
@@ -280,7 +280,7 @@ export const ZeitkartePanel: React.FC<Props> = ({
               disabled={pdfBusy || !aktiveUserId}
               onClick={() => void handleZeitkartePdf()}
               data-testid="zeitkarte-pdf-btn"
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded border border-[#1E3A8A]/40 bg-[#EFF6FF] px-2.5 py-1 text-xs font-semibold text-[#1E3A8A] hover:bg-[#DBEAFE] disabled:opacity-40"
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded border border-[#1E3A8A]/40 bg-[#EFF6FF] px-2.5 py-1 text-xs font-semibold text-[#1E3A8A] hover:bg-[#DBEAFE] disabled:opacity-40 [[data-theme=dark]_&]:border-blue-400/40 [[data-theme=dark]_&]:bg-blue-950/50 [[data-theme=dark]_&]:text-blue-200 [[data-theme=dark]_&]:hover:bg-blue-900/60"
             >
               <Printer className="h-3.5 w-3.5" aria-hidden="true" />
               {pdfBusy ? 'PDF…' : 'Zeitkarte PDF'}
@@ -292,25 +292,25 @@ export const ZeitkartePanel: React.FC<Props> = ({
                   type="button"
                   disabled={exporting !== null || !aktiveUserId}
                   onClick={() => onExport('csv', aktiveUserId)}
-                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded border border-[#8A8375] bg-white px-2.5 py-1 text-xs font-semibold text-[#1C1B18] hover:bg-[#EFEBE3] disabled:opacity-40"
+                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded border border-ink-strong bg-surface px-2.5 py-1 text-xs font-semibold text-ink hover:bg-surface-sunken disabled:opacity-40"
                 >
-                  <FileSpreadsheet className="h-3.5 w-3.5 text-[#15803D]" aria-hidden="true" />
+                  <FileSpreadsheet className="h-3.5 w-3.5 text-success-600" aria-hidden="true" />
                   {exporting === 'csv' ? 'Export…' : 'CSV'}
                 </button>
                 <button
                   type="button"
                   disabled={exporting !== null || !aktiveUserId}
                   onClick={() => onExport('pdf', aktiveUserId)}
-                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded border border-[#8A8375] bg-white px-2.5 py-1 text-xs font-semibold text-[#1C1B18] hover:bg-[#EFEBE3] disabled:opacity-40"
+                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded border border-ink-strong bg-surface px-2.5 py-1 text-xs font-semibold text-ink hover:bg-surface-sunken disabled:opacity-40"
                 >
-                  <FileText className="h-3.5 w-3.5 text-[#B91C1C]" aria-hidden="true" />
+                  <FileText className="h-3.5 w-3.5 text-danger-600" aria-hidden="true" />
                   {exporting === 'pdf' ? 'Export…' : 'PDF'}
                 </button>
                 <button
                   type="button"
                   disabled={exporting !== null || !aktiveUserId}
                   onClick={() => onExport('datev', aktiveUserId)}
-                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded bg-[#1C1B18] px-3 py-1 text-xs font-semibold text-white hover:bg-[#3A3832] disabled:opacity-40"
+                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded bg-ink px-3 py-1 text-xs font-semibold text-surface hover:opacity-90 disabled:opacity-40"
                 >
                   <Download className="h-3.5 w-3.5" aria-hidden="true" />
                   {exporting === 'datev' ? 'Export…' : 'DATEV'}
@@ -326,20 +326,20 @@ export const ZeitkartePanel: React.FC<Props> = ({
       {modus === 'rohstempel' && (
         <div
           data-testid="d4-raw-gobd-banner"
-          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#1E3A8A] bg-[#EFF6FF] px-4 py-3 text-xs text-[#1E3A8A]"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#1E3A8A]/50 bg-[#EFF6FF] px-4 py-3 text-xs text-[#1E3A8A] [[data-theme=dark]_&]:border-blue-400/40 [[data-theme=dark]_&]:bg-blue-950/50 [[data-theme=dark]_&]:text-blue-200"
         >
           <div className="flex items-center gap-2 font-semibold">
             <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Rohstempel-Ansicht (Unveränderliches GoBD-Original)</span>
           </div>
-          <span className="text-[#1E40AF]">
+          <span className="text-[#1E40AF] [[data-theme=dark]_&]:text-blue-300">
             Zeigt exakte Terminal-/App-Stempelzeiten mit SHA-256-Nachweis ohne Rundung oder Karenz.
           </span>
         </div>
       )}
 
       {laden && !daten ? (
-        <div className="rounded-lg border border-[#D8D2C6] bg-white py-12">
+        <div className="rounded-lg border border-ink-border bg-surface py-12">
           <Spinner size="md" />
         </div>
       ) : daten && sum ? (
@@ -354,16 +354,16 @@ export const ZeitkartePanel: React.FC<Props> = ({
               {(daten.konten ?? []).map((k) => {
                 const badgeCls =
                   k.ampel === 'rot'
-                    ? 'border-[#B91C1C]/40 bg-[#FEF2F2]'
+                    ? 'border-danger-600/40 bg-danger-50'
                     : k.ampel === 'gelb'
-                      ? 'border-[#D97706]/40 bg-[#FFFBEB]'
-                      : 'border-[#D8D2C6] bg-white';
+                      ? 'border-warning-600/40 bg-warning-50'
+                      : 'border-ink-border bg-surface';
                 return (
                   <div key={k.key} className={`rounded-lg border px-3 py-2.5 shadow-sm ${badgeCls}`}>
-                    <p className="text-[11px] font-medium text-[#5E5A50]">{k.label}</p>
-                    <p className="mt-0.5 text-sm font-bold tabular-nums text-[#1C1B18]">{k.wert}</p>
+                    <p className="text-[11px] font-medium text-ink-muted">{k.label}</p>
+                    <p className="mt-0.5 text-sm font-bold tabular-nums text-ink">{k.wert}</p>
                     {k.untertitel && (
-                      <p className="mt-0.5 text-[11px] text-[#5E5A50] leading-tight">{k.untertitel}</p>
+                      <p className="mt-0.5 text-[11px] leading-tight text-ink-muted">{k.untertitel}</p>
                     )}
                   </div>
                 );
@@ -375,12 +375,12 @@ export const ZeitkartePanel: React.FC<Props> = ({
           {(daten.retro_deltas?.length ?? 0) > 0 && (
             <div
               data-testid="d4-retro-deltas"
-              className="rounded-lg border border-[#D97706]/40 bg-[#FFFBEB] px-4 py-3 text-xs text-[#92400E]"
+              className="rounded-lg border border-warning-600/40 bg-warning-50 px-4 py-3 text-xs text-warning-600"
             >
               <p className="font-semibold">
                 Nachberechnungen aus abgeschlossenen Vormonaten ({daten.retro_deltas?.length}):
               </p>
-              <ul className="mt-1 space-y-0.5">
+              <ul className="mt-1 space-y-0.5 text-ink">
                 {(daten.retro_deltas ?? []).map((r) => (
                   <li key={r.id}>
                     Periode {r.ursprung_periode} · {formatDatumKurz(r.datum)} ·{' '}
@@ -396,91 +396,91 @@ export const ZeitkartePanel: React.FC<Props> = ({
           {/* Kompakte Lohn-Vorbereitungs-Summenkarte (asymmetrischer 2-Block-Split) */}
           <section
             aria-labelledby="zeitkarte-summe-heading"
-            className="rounded-lg border border-[#D8D2C6] border-l-[3px] border-l-[#C2410C] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.05)]"
+            className="rounded-lg border border-ink-border border-l-[3px] border-l-primary-600 bg-surface shadow-sm"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D8D2C6] bg-[#EFEBE3]/50 px-4 py-3 sm:px-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ink-border bg-surface-sunken/50 px-4 py-3 sm:px-5">
               <div className="flex flex-wrap items-center gap-2">
-                <ClipboardList className="h-4 w-4 text-[#C2410C]" aria-hidden="true" />
-                <h2 id="zeitkarte-summe-heading" className="text-base font-semibold text-[#1C1B18]">
+                <ClipboardList className="h-4 w-4 text-primary-600" aria-hidden="true" />
+                <h2 id="zeitkarte-summe-heading" className="text-base font-semibold text-ink">
                   {daten.mitarbeiter.name}
                 </h2>
                 {daten.mitarbeiter.personalnummer && (
-                  <span className="rounded border border-[#D8D2C6] bg-white px-2 py-0.5 text-xs font-medium text-[#5E5A50] tabular-nums">
+                  <span className="rounded border border-ink-border bg-surface px-2 py-0.5 text-xs font-medium text-ink-muted tabular-nums">
                     PNr {daten.mitarbeiter.personalnummer}
                   </span>
                 )}
                 {daten.mitarbeiter.kolonne_name && (
-                  <span className="text-xs text-[#5E5A50]">· {daten.mitarbeiter.kolonne_name}</span>
+                  <span className="text-xs text-ink-muted">· {daten.mitarbeiter.kolonne_name}</span>
                 )}
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-xs text-[#5E5A50] tabular-nums">
+                <span className="text-xs text-ink-muted tabular-nums">
                   {sum.arbeitstage_anzahl} Arbeitstage
                 </span>
                 <ComplianceBadge status={sum.compliance_status} compact />
               </div>
             </div>
 
-            <div className="grid grid-cols-1 divide-y divide-[#D8D2C6] lg:grid-cols-12 lg:divide-x lg:divide-y-0">
+            <div className="grid grid-cols-1 divide-y divide-ink-border lg:grid-cols-12 lg:divide-x lg:divide-y-0">
               {/* Block 1: Arbeitszeit, Saldo, Pausen & Zuschlaege */}
               <div className="p-4 sm:p-5 lg:col-span-6">
-                <h3 className="text-xs font-semibold text-[#5E5A50]">
+                <h3 className="text-xs font-semibold text-ink-muted">
                   Arbeitszeit, Pausen &amp; Zuschläge ({daten.zeitraum.label})
                 </h3>
                 <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
-                  <div className="rounded border border-[#D8D2C6] bg-[#F7F5F0]/60 px-3 py-2.5">
-                    <p className="text-xs text-[#5E5A50]">Soll-Stunden</p>
-                    <p className="mt-0.5 text-lg font-semibold tabular-nums text-[#1C1B18]">
+                  <div className="rounded border border-ink-border bg-surface-canvas/60 px-3 py-2.5">
+                    <p className="text-xs text-ink-muted">Soll-Stunden</p>
+                    <p className="mt-0.5 text-lg font-semibold tabular-nums text-ink">
                       {formatStunden(sum.soll_stunden)}
                     </p>
                   </div>
-                  <div className="rounded border border-[#D8D2C6] bg-[#F7F5F0]/60 px-3 py-2.5">
-                    <p className="text-xs text-[#5E5A50]">Ist-Stunden</p>
-                    <p className="mt-0.5 text-lg font-semibold tabular-nums text-[#1C1B18]">
+                  <div className="rounded border border-ink-border bg-surface-canvas/60 px-3 py-2.5">
+                    <p className="text-xs text-ink-muted">Ist-Stunden</p>
+                    <p className="mt-0.5 text-lg font-semibold tabular-nums text-ink">
                       {formatStunden(sum.ist_stunden)}
                     </p>
                   </div>
-                  <div className="rounded border border-[#C2410C]/30 bg-[#FDF0E7]/50 px-3 py-2.5">
-                    <p className="text-xs text-[#5E5A50]">Saldo / Überstunden</p>
+                  <div className="rounded border border-primary-600/30 bg-primary-50/50 px-3 py-2.5">
+                    <p className="text-xs text-ink-muted">Saldo / Überstunden</p>
                     <p
                       className={`mt-0.5 text-lg font-semibold tabular-nums ${
                         sum.saldo_stunden < 0
-                          ? 'text-[#B91C1C]'
+                          ? 'text-danger-600'
                           : sum.saldo_stunden > 0
-                            ? 'text-[#15803D]'
-                            : 'text-[#1C1B18]'
+                            ? 'text-success-600'
+                            : 'text-ink'
                       }`}
                     >
                       {formatSaldo(sum.saldo_stunden)}
                     </p>
-                    <p className="text-[11px] text-[#5E5A50] tabular-nums">
+                    <p className="text-[11px] text-ink-muted tabular-nums">
                       Kumuliert: {formatSaldo(sum.kumulativ_saldo_stunden)}
                     </p>
                   </div>
                 </div>
 
-                <dl className="mt-3.5 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-[#D8D2C6] pt-3 text-xs sm:grid-cols-4">
+                <dl className="mt-3.5 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-ink-border pt-3 text-xs sm:grid-cols-4">
                   <div>
-                    <dt className="text-[#5E5A50]">Pausen</dt>
-                    <dd className="font-semibold tabular-nums text-[#1C1B18]">
+                    <dt className="text-ink-muted">Pausen</dt>
+                    <dd className="font-semibold tabular-nums text-ink">
                       {formatStunden(sum.pausen_stunden)} ({sum.pausen_minuten} Min)
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[#5E5A50]">Nachtzuschlag</dt>
-                    <dd className="font-semibold tabular-nums text-[#1C1B18]">
+                    <dt className="text-ink-muted">Nachtzuschlag</dt>
+                    <dd className="font-semibold tabular-nums text-ink">
                       {formatStunden(sum.nacht_stunden)}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[#5E5A50]">Sonntagszuschlag</dt>
-                    <dd className="font-semibold tabular-nums text-[#1C1B18]">
+                    <dt className="text-ink-muted">Sonntagszuschlag</dt>
+                    <dd className="font-semibold tabular-nums text-ink">
                       {formatStunden(sum.sonntag_stunden)}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[#5E5A50]">Feiertagszuschlag</dt>
-                    <dd className="font-semibold tabular-nums text-[#1C1B18]">
+                    <dt className="text-ink-muted">Feiertagszuschlag</dt>
+                    <dd className="font-semibold tabular-nums text-ink">
                       {formatStunden(sum.feiertag_stunden)}
                     </dd>
                   </div>
@@ -489,10 +489,10 @@ export const ZeitkartePanel: React.FC<Props> = ({
 
               {/* Block 2: Fehlzeiten fuer Lohnbuero (alle 5 Kategorien) */}
               <div className="p-4 sm:p-5 lg:col-span-6">
-                <h3 className="text-xs font-semibold text-[#5E5A50]">
+                <h3 className="text-xs font-semibold text-ink-muted">
                   Fehlzeiten &amp; Lohn-Wertung (Übergabe Lohnbüro)
                 </h3>
-                <dl className="mt-3 divide-y divide-[#D8D2C6] rounded-md border border-[#D8D2C6] text-xs">
+                <dl className="mt-3 divide-y divide-ink-border rounded-md border border-ink-border text-xs">
                   <FehlzeitSummenZeile
                     kuerzel="U"
                     gruppe="urlaub"
@@ -533,8 +533,8 @@ export const ZeitkartePanel: React.FC<Props> = ({
               </div>
             </div>
 
-            <div className="flex items-center gap-2 border-t border-[#D8D2C6] bg-[#F7F5F0] px-4 py-2 text-xs text-[#5E5A50] sm:px-5">
-              <Info className="h-3.5 w-3.5 shrink-0 text-[#C2410C]" aria-hidden="true" />
+            <div className="flex items-center gap-2 border-t border-ink-border bg-surface-canvas px-4 py-2 text-xs text-ink-muted sm:px-5">
+              <Info className="h-3.5 w-3.5 shrink-0 text-primary-600" aria-hidden="true" />
               <span>{sum.lohnbuero_hinweis}</span>
             </div>
           </section>
@@ -542,13 +542,13 @@ export const ZeitkartePanel: React.FC<Props> = ({
           {/* Tageszeilen — Desktop-Tabelle + Mobile-Karten */}
           <section
             aria-labelledby="zeitkarte-tage-heading"
-            className="rounded-lg border border-[#D8D2C6] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
+            className="rounded-lg border border-ink-border bg-surface shadow-sm"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D8D2C6] bg-[#EFEBE3]/50 px-4 py-3 sm:px-5">
-              <h2 id="zeitkarte-tage-heading" className="text-base font-semibold text-[#1C1B18]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ink-border bg-surface-sunken/50 px-4 py-3 sm:px-5">
+              <h2 id="zeitkarte-tage-heading" className="text-base font-semibold text-ink">
                 Tagesnachweis ({daten.zeitraum.label})
               </h2>
-              <span className="text-xs text-[#5E5A50] tabular-nums">
+              <span className="text-xs text-ink-muted tabular-nums">
                 {daten.tage.length} Kalendertage
               </span>
             </div>
@@ -557,7 +557,7 @@ export const ZeitkartePanel: React.FC<Props> = ({
             <div className="hidden overflow-x-auto md:block">
               <table className="min-w-full border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-[#D8D2C6] bg-[#EFEBE3] text-left font-semibold text-[#1C1B18]">
+                  <tr className="border-b border-ink-border bg-surface-sunken text-left font-semibold text-ink">
                     <th className="px-3.5 py-2.5">Datum</th>
                     <th className="px-2.5 py-2.5">Status</th>
                     <th className="px-2.5 py-2.5">
@@ -574,7 +574,7 @@ export const ZeitkartePanel: React.FC<Props> = ({
                     <th className="px-3.5 py-2.5">Lohn-Wertung &amp; Notizen</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#D8D2C6]">
+                <tbody className="divide-y divide-ink-border">
                   {daten.tage.map((tag) => {
                     const badge = statusBadgeStyle(tag);
                     const zuschlagSum = tag.nacht_stunden + tag.sonntag_stunden + tag.feiertag_stunden;
@@ -590,16 +590,16 @@ export const ZeitkartePanel: React.FC<Props> = ({
                         key={tag.datum}
                         className={
                           tag.ist_wochenende
-                            ? 'bg-[#F7F5F0]/80 text-[#5E5A50]'
+                            ? 'bg-surface-canvas/80 text-ink-muted'
                             : tag.hinweise.length > 0
-                              ? 'bg-[#FEF2F2]/40'
+                              ? 'bg-danger-50/40'
                               : istRoh
-                                ? 'bg-[#EFF6FF]/35 hover:bg-[#EFF6FF]/60'
-                                : 'bg-white hover:bg-[#F7F5F0]/60'
+                                ? 'bg-blue-500/10 hover:bg-blue-500/15'
+                                : 'bg-surface hover:bg-surface-canvas/60'
                         }
                       >
-                        <td className="whitespace-nowrap px-3.5 py-2.5 font-medium tabular-nums text-[#1C1B18]">
-                          <span className="inline-block w-7 text-[#5E5A50]">{tag.wochentag}</span>
+                        <td className="whitespace-nowrap px-3.5 py-2.5 font-medium tabular-nums text-ink">
+                          <span className="inline-block w-7 text-ink-muted">{tag.wochentag}</span>
                           {formatDatumKurz(tag.datum)}
                         </td>
                         <td className="whitespace-nowrap px-2.5 py-2.5">
@@ -609,10 +609,10 @@ export const ZeitkartePanel: React.FC<Props> = ({
                             >
                               {badge.label}
                             </span>
-                            <span className="font-medium text-[#1C1B18]">{tag.status_label}</span>
+                            <span className="font-medium text-ink">{tag.status_label}</span>
                           </span>
                         </td>
-                        <td className="whitespace-nowrap px-2.5 py-2.5 tabular-nums text-[#1C1B18]">
+                        <td className="whitespace-nowrap px-2.5 py-2.5 tabular-nums text-ink">
                           {zeigeKommen || zeigeGehen
                             ? `${zeigeKommen ?? '—'} – ${zeigeGehen ?? '—'}`
                             : '—'}
@@ -621,81 +621,83 @@ export const ZeitkartePanel: React.FC<Props> = ({
                               type="button"
                               onClick={() => setExpandedDiffDay(diffOpen ? null : tag.datum)}
                               title="Unterschied zum Rohstempel anzeigen"
-                              className="ms-1.5 inline-flex items-center rounded bg-[#FFFBEB] px-1.5 py-0.5 text-[10px] font-bold text-[#B45309] border border-[#F59E0B]/40 hover:bg-[#FEF3C7]"
+                              className="ms-1.5 inline-flex items-center rounded border border-warning-600/40 bg-warning-50 px-1.5 py-0.5 text-[10px] font-bold text-warning-600 hover:opacity-85"
                             >
                               * Geändert
                             </button>
                           )}
                         </td>
-                        <td className="whitespace-nowrap px-2.5 py-2.5 text-right tabular-nums text-[#5E5A50]">
+                        <td className="whitespace-nowrap px-2.5 py-2.5 text-right tabular-nums text-ink-muted">
                           {zeigePause > 0 ? `${zeigePause} Min` : '—'}
                         </td>
-                        <td className="whitespace-nowrap px-2.5 py-2.5 text-right tabular-nums text-[#1C1B18]">
+                        <td className="whitespace-nowrap px-2.5 py-2.5 text-right tabular-nums text-ink">
                           {tag.soll_stunden > 0 ? formatStunden(tag.soll_stunden) : '—'}
                         </td>
-                        <td className="whitespace-nowrap px-2.5 py-2.5 text-right font-semibold tabular-nums text-[#1C1B18]">
+                        <td className="whitespace-nowrap px-2.5 py-2.5 text-right font-semibold tabular-nums text-ink">
                           {zeigeIst > 0 ? formatStunden(zeigeIst) : '—'}
                         </td>
                         <td
                           className={`whitespace-nowrap px-2.5 py-2.5 text-right font-semibold tabular-nums ${
                             tag.saldo_stunden < 0
-                              ? 'text-[#B91C1C]'
+                              ? 'text-danger-600'
                               : tag.saldo_stunden > 0
-                                ? 'text-[#15803D]'
-                                : 'text-[#5E5A50]'
+                                ? 'text-success-600'
+                                : 'text-ink-muted'
                           }`}
                         >
                           {tag.soll_stunden > 0 || zeigeIst > 0
                             ? formatSaldo(tag.saldo_stunden)
                             : '—'}
                         </td>
-                        <td className="whitespace-nowrap px-2.5 py-2.5 text-right tabular-nums text-[#1C1B18]">
+                        <td className="whitespace-nowrap px-2.5 py-2.5 text-right tabular-nums text-ink">
                           <div className="inline-flex items-center justify-end gap-1">
                             <span>{auftrRoh > 0 ? formatStunden(auftrRoh) : '—'}</span>
                             {tag.auto_pause_konflikt_offen && (
                               <Link
                                 to="/inbox"
                                 title="Offener Auto-Pausen-Konflikt in D1 prüfen"
-                                className="inline-flex items-center rounded bg-[#FEF2F2] px-1 py-0.5 text-[10px] font-bold text-[#B91C1C] border border-[#FCA5A5] hover:bg-[#FEE2E2]"
+                                className="inline-flex items-center rounded border border-danger-600/40 bg-danger-50 px-1 py-0.5 text-[10px] font-bold text-danger-600 hover:opacity-85"
                               >
                                 [!]
                               </Link>
                             )}
                           </div>
                         </td>
-                        <td className="whitespace-nowrap px-2.5 py-2.5 text-right tabular-nums text-[#1C1B18]">
+                        <td className="whitespace-nowrap px-2.5 py-2.5 text-right tabular-nums text-ink">
                           {zuschlagSum > 0 ? formatStunden(zuschlagSum) : '—'}
                         </td>
-                        <td className="px-3.5 py-2.5 text-[#5E5A50]">
+                        <td className="px-3.5 py-2.5 text-ink-muted">
                           <span>{tag.lohn_wertung}</span>
                           {istRoh && tag.roh_hash_prefix && (
-                            <span className="ms-2 inline-flex rounded bg-[#DBEAFE] px-1.5 py-0.5 text-[10px] font-mono text-[#1E3A8A]">
+                            <span className="ms-2 inline-flex rounded bg-[#DBEAFE] px-1.5 py-0.5 font-mono text-[10px] text-[#1E3A8A] [[data-theme=dark]_&]:bg-blue-950 [[data-theme=dark]_&]:text-blue-200">
                               #{tag.roh_hash_prefix}
                             </span>
                           )}
                           {diffOpen && (tag.bewertung_aenderungen?.length ?? 0) > 0 && (
-                            <div className="mt-1 rounded border border-[#F59E0B]/40 bg-[#FFFBEB] px-2 py-1 text-[11px] text-[#92400E]">
+                            <div className="mt-1 rounded border border-warning-600/40 bg-warning-50 px-2 py-1 text-[11px] text-warning-600">
                               Roh → Bewertet: {tag.bewertung_aenderungen?.join(' · ')}
                             </div>
                           )}
                           {(tag.notizen_intern?.length ?? 0) > 0 && (
                             <div className="mt-1 flex flex-wrap items-center gap-1 text-[11px]">
-                              <span className="rounded bg-[#EFEBE3] px-1.5 py-0.5 text-[10px] font-semibold text-[#5E5A50]">
+                              <span className="rounded bg-surface-sunken px-1.5 py-0.5 text-[10px] font-semibold text-ink-muted">
                                 Intern
                               </span>
-                              <span className="text-[#1C1B18]">{tag.notizen_intern?.join(' · ')}</span>
+                              <span className="text-ink">{tag.notizen_intern?.join(' · ')}</span>
                             </div>
                           )}
                           {(tag.notizen_kunde?.length ?? 0) > 0 && (
                             <div className="mt-1 flex flex-wrap items-center gap-1 text-[11px]">
-                              <span className="rounded bg-[#DBEAFE] px-1.5 py-0.5 text-[10px] font-semibold text-[#1E40AF]">
+                              <span className="rounded bg-[#DBEAFE] px-1.5 py-0.5 text-[10px] font-semibold text-[#1E40AF] [[data-theme=dark]_&]:bg-blue-950 [[data-theme=dark]_&]:text-blue-200">
                                 Kundenrelevant
                               </span>
-                              <span className="text-[#1E3A8A]">{tag.notizen_kunde?.join(' · ')}</span>
+                              <span className="text-[#1E3A8A] [[data-theme=dark]_&]:text-blue-200">
+                                {tag.notizen_kunde?.join(' · ')}
+                              </span>
                             </div>
                           )}
                           {tag.hinweise.length > 0 && (
-                            <div className="mt-1 flex items-start gap-1 text-[11px] font-medium text-[#B91C1C]">
+                            <div className="mt-1 flex items-start gap-1 text-[11px] font-medium text-danger-600">
                               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                               <span>{tag.hinweise.join(' · ')}</span>
                             </div>
@@ -709,7 +711,7 @@ export const ZeitkartePanel: React.FC<Props> = ({
             </div>
 
             {/* Mobile Tageskarten (0px Horizontal-Overflow) */}
-            <div className="divide-y divide-[#D8D2C6] md:hidden">
+            <div className="divide-y divide-ink-border md:hidden">
               {daten.tage.map((tag) => {
                 const badge = statusBadgeStyle(tag);
                 const zuschlagSum = tag.nacht_stunden + tag.sonntag_stunden + tag.feiertag_stunden;
@@ -723,12 +725,12 @@ export const ZeitkartePanel: React.FC<Props> = ({
                   <div
                     key={tag.datum}
                     className={`px-4 py-3 ${
-                      tag.ist_wochenende ? 'bg-[#F7F5F0]/80' : istRoh ? 'bg-[#EFF6FF]/40' : 'bg-white'
+                      tag.ist_wochenende ? 'bg-surface-canvas/80' : istRoh ? 'bg-blue-500/10' : 'bg-surface'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-xs font-semibold tabular-nums text-[#1C1B18]">
+                        <span className="text-xs font-semibold tabular-nums text-ink">
                           {tag.wochentag} {formatDatumKurz(tag.datum)}
                         </span>
                         <span
@@ -736,9 +738,9 @@ export const ZeitkartePanel: React.FC<Props> = ({
                         >
                           {badge.label}
                         </span>
-                        <span className="text-xs font-medium text-[#1C1B18]">{tag.status_label}</span>
+                        <span className="text-xs font-medium text-ink">{tag.status_label}</span>
                         {!istRoh && tag.modifiziert && (
-                          <span className="rounded bg-[#FFFBEB] px-1 py-0.5 text-[10px] font-bold text-[#B45309]">
+                          <span className="rounded bg-warning-50 px-1 py-0.5 text-[10px] font-bold text-warning-600">
                             *
                           </span>
                         )}
@@ -746,10 +748,10 @@ export const ZeitkartePanel: React.FC<Props> = ({
                       <span
                         className={`text-xs font-semibold tabular-nums ${
                           tag.saldo_stunden < 0
-                            ? 'text-[#B91C1C]'
+                            ? 'text-danger-600'
                             : tag.saldo_stunden > 0
-                              ? 'text-[#15803D]'
-                              : 'text-[#5E5A50]'
+                              ? 'text-success-600'
+                              : 'text-ink-muted'
                         }`}
                       >
                         {tag.soll_stunden > 0 || zeigeIst > 0
@@ -758,25 +760,25 @@ export const ZeitkartePanel: React.FC<Props> = ({
                       </span>
                     </div>
 
-                    <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-[#5E5A50] tabular-nums">
+                    <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-ink-muted tabular-nums">
                       {(zeigeKommen || zeigeGehen) && (
                         <span>
                           {istRoh ? 'Roh' : 'Zeit'}:{' '}
-                          <strong className="text-[#1C1B18]">{zeigeKommen ?? '—'}–{zeigeGehen ?? '—'}</strong>
+                          <strong className="text-ink">{zeigeKommen ?? '—'}–{zeigeGehen ?? '—'}</strong>
                         </span>
                       )}
                       {zeigePause > 0 && <span>Pause: {zeigePause} Min</span>}
                       {tag.soll_stunden > 0 && <span>Soll: {formatStunden(tag.soll_stunden)}</span>}
                       {zeigeIst > 0 && (
                         <span>
-                          Ist: <strong className="text-[#1C1B18]">{formatStunden(zeigeIst)}</strong>
+                          Ist: <strong className="text-ink">{formatStunden(zeigeIst)}</strong>
                         </span>
                       )}
                       {auftrRoh > 0 && (
                         <span>
-                          Auftr. Roh: <strong className="text-[#1C1B18]">{formatStunden(auftrRoh)}</strong>
+                          Auftr. Roh: <strong className="text-ink">{formatStunden(auftrRoh)}</strong>
                           {tag.auto_pause_konflikt_offen && (
-                            <Link to="/inbox" className="ms-1 font-bold text-[#B91C1C]">
+                            <Link to="/inbox" className="ms-1 font-bold text-danger-600">
                               [!]
                             </Link>
                           )}
@@ -785,21 +787,21 @@ export const ZeitkartePanel: React.FC<Props> = ({
                       {zuschlagSum > 0 && <span>Zuschlag: {formatStunden(zuschlagSum)}</span>}
                     </div>
 
-                    <p className="mt-1 text-[11px] text-[#5E5A50]">
+                    <p className="mt-1 text-[11px] text-ink-muted">
                       {tag.lohn_wertung}
                       {istRoh && tag.roh_hash_prefix ? ` · #${tag.roh_hash_prefix}` : ''}
                     </p>
                     {(tag.notizen_intern?.length ?? 0) > 0 && (
-                      <p className="mt-1 text-[11px] text-[#1C1B18]">
-                        <span className="me-1 rounded bg-[#EFEBE3] px-1 py-0.5 text-[10px] font-semibold text-[#5E5A50]">
+                      <p className="mt-1 text-[11px] text-ink">
+                        <span className="me-1 rounded bg-surface-sunken px-1 py-0.5 text-[10px] font-semibold text-ink-muted">
                           Intern
                         </span>
                         {tag.notizen_intern?.join(' · ')}
                       </p>
                     )}
                     {(tag.notizen_kunde?.length ?? 0) > 0 && (
-                      <p className="mt-1 text-[11px] text-[#1E3A8A]">
-                        <span className="me-1 rounded bg-[#DBEAFE] px-1 py-0.5 text-[10px] font-semibold text-[#1E40AF]">
+                      <p className="mt-1 text-[11px] text-[#1E3A8A] [[data-theme=dark]_&]:text-blue-200">
+                        <span className="me-1 rounded bg-[#DBEAFE] px-1 py-0.5 text-[10px] font-semibold text-[#1E40AF] [[data-theme=dark]_&]:bg-blue-950 [[data-theme=dark]_&]:text-blue-200">
                           Kundenrelevant
                         </span>
                         {tag.notizen_kunde?.join(' · ')}
@@ -807,7 +809,7 @@ export const ZeitkartePanel: React.FC<Props> = ({
                     )}
 
                     {tag.hinweise.length > 0 && (
-                      <div className="mt-1.5 flex items-start gap-1 text-[11px] font-medium text-[#B91C1C]">
+                      <div className="mt-1.5 flex items-start gap-1 text-[11px] font-medium text-danger-600">
                         <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         <span>{tag.hinweise.join(' · ')}</span>
                       </div>
@@ -842,7 +844,7 @@ function FehlzeitSummenZeile({
   return (
     <div
       className={`flex items-center justify-between gap-2 px-3 py-2 ${
-        highlight ? 'bg-[#FEF2F2]/70' : 'bg-white'
+        highlight ? 'bg-danger-50/70' : 'bg-surface'
       }`}
     >
       <dt className="flex min-w-0 items-center gap-2">
@@ -851,11 +853,11 @@ function FehlzeitSummenZeile({
         >
           {kuerzel}
         </span>
-        <span className="truncate font-medium text-[#1C1B18]">{label}</span>
+        <span className="truncate font-medium text-ink">{label}</span>
       </dt>
-      <dd className="shrink-0 font-semibold tabular-nums text-[#1C1B18]">
+      <dd className="shrink-0 font-semibold tabular-nums text-ink">
         {tage} {tage === 1 ? 'Tag' : 'Tage'}{' '}
-        <span className="font-normal text-[#5E5A50]">({formatStunden(stunden)})</span>
+        <span className="font-normal text-ink-muted">({formatStunden(stunden)})</span>
       </dd>
     </div>
   );

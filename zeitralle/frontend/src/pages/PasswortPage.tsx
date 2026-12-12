@@ -52,15 +52,16 @@ export const PasswortPage: React.FC = () => {
   };
 
   const inputClass =
-    'w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200';
+    'w-full rounded-lg border border-ink-strong bg-surface px-4 py-2 text-ink focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-200';
 
   return (
     <MainLayout>
       <div className="mx-auto max-w-xl space-y-8">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Passwort &amp; Sicherheit</h1>
-          <p className="mt-1 text-gray-600">
-            Passwort ändern und optional Zwei-Faktor-Schutz oder Smartphone-Biometrie verwalten.
+          <h1 className="text-3xl font-bold text-ink">Passwort &amp; Sicherheit</h1>
+          <p className="mt-1 text-ink-muted">
+            Passwort ändern und optional Zwei-Faktor-Schutz oder mehrere Geräte per Passkey /
+            Biometrie verwalten.
           </p>
         </div>
 
@@ -69,21 +70,21 @@ export const PasswortPage: React.FC = () => {
           schritte={[
             'Unter „Passwort“ legen Sie bei Bedarf ein neues persönliches Kennwort fest.',
             'Unter „Zwei-Faktor-Authentifizierung“ richten Sie optional Authenticator-App-Codes ein.',
-            'Unter „Smartphone-Biometrie / Passkey“ hinterlegen Sie Ihr Handy (Face ID / Fingerabdruck) als komfortable Alternative.',
+            'Unter „Smartphone-Biometrie / Passkey“ hinterlegen Sie bei Bedarf mehrere Geräte pro Mitarbeiter (z. B. Firmen-Handy, privates Smartphone, Tablet, Laptop / Windows Hello) und entfernen sie einzeln.',
           ]}
         />
 
         <Card>
           <CardHeader>
             <div className="flex items-center gap-2">
-              <KeyRound className="h-5 w-5 text-blue-600" />
+              <KeyRound className="h-5 w-5 text-primary-600" />
               <CardTitle>Neues Passwort festlegen</CardTitle>
             </div>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label htmlFor="old_password" className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="old_password" className="mb-1 block text-sm font-medium text-ink">
                   Aktuelles Passwort
                 </label>
                 <input
@@ -99,7 +100,7 @@ export const PasswortPage: React.FC = () => {
               </div>
 
               <div>
-                <label htmlFor="new_password" className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="new_password" className="mb-1 block text-sm font-medium text-ink">
                   Neues Passwort
                 </label>
                 <input
@@ -115,7 +116,7 @@ export const PasswortPage: React.FC = () => {
               </div>
 
               <div>
-                <label htmlFor="confirm_password" className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="confirm_password" className="mb-1 block text-sm font-medium text-ink">
                   Neues Passwort bestätigen
                 </label>
                 <input
@@ -133,7 +134,7 @@ export const PasswortPage: React.FC = () => {
               {error && (
                 <div
                   role="alert"
-                  className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+                  className="flex items-start gap-2 rounded-lg border border-danger-600/30 bg-danger-50 px-4 py-3 text-sm text-danger-600"
                 >
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>{error}</span>

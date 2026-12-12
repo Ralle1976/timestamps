@@ -46,6 +46,7 @@ import { RegieberichtPage } from './pages/RegieberichtPage';
 import { ms13Routes } from './routes/ms13Routes';
 import { useAuth } from './hooks';
 import { I18nProvider } from './i18n';
+import { ThemeProvider } from './theme';
 import { startrouteFor } from './types';
 import { getLoginPath } from './utils/adminPortal';
 
@@ -68,7 +69,7 @@ const StartrouteRedirect: React.FC = () => {
   if (isLoading) {
     return (
       <div className="flex h-screen items-center justify-center">
-        <div className="h-12 w-12 animate-spin rounded-full border-4 border-blue-200 border-t-blue-600" />
+        <div className="h-12 w-12 animate-spin rounded-full border-4 border-primary-200 border-t-primary-600" />
       </div>
     );
   }
@@ -83,7 +84,8 @@ const StartrouteRedirect: React.FC = () => {
 function App() {
   return (
     <I18nBridge>
-      <BrowserRouter>
+      <ThemeProvider>
+        <BrowserRouter>
       <Toaster
         position="top-right"
         toastOptions={{
@@ -482,7 +484,8 @@ function App() {
           }
         />
       </Routes>
-    </BrowserRouter>
+      </BrowserRouter>
+      </ThemeProvider>
     </I18nBridge>
   );
 }

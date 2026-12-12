@@ -6,13 +6,14 @@
 
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { LogOut, User, Clock, Globe, ChevronDown } from 'lucide-react';
+import { LogOut, User, Clock, Globe, ChevronDown, Sun, Moon } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../hooks';
 import { Button } from '../components/common';
 import { HeaderStampBar } from '../components/time/HeaderStampBar';
 import { HinweisBell } from '../components/hinweis/HinweisBell';
 import { LOCALE_META, SUPPORTED_LOCALES, useI18n } from '../i18n';
+import { useTenantTheme } from '../theme';
 import { displayName, ROLE_LABELS, type SupportedLocale } from '../types';
 import { getLoginPath } from '../utils/adminPortal';
 
@@ -20,6 +21,8 @@ export const Header: React.FC = () => {
   const navigate = useNavigate();
   const { user, isAdmin, startroute, logout } = useAuth();
   const { locale, setLocale, t } = useI18n();
+  const { brandName, colorMode, toggleColorMode } = useTenantTheme();
+  const resolvedBrandName = brandName?.trim() || 'TimeStamps';
 
   const handleLogout = async () => {
     const ziel = getLoginPath(isAdmin);
@@ -44,7 +47,7 @@ export const Header: React.FC = () => {
             <span className="flex h-9 w-9 items-center justify-center rounded-md bg-primary-600 text-white">
               <Clock className="h-5 w-5" aria-hidden="true" />
             </span>
-            <span className="hidden text-lg font-semibold tracking-tight sm:block">TimeStamps</span>
+            <span className="hidden text-lg font-semibold tracking-tight sm:block">{resolvedBrandName}</span>
           </Link>
 
           {/* Persistente 1-Klick-Stempeluhr, Sprache & Benutzer-Aktionen */}
@@ -88,6 +91,26 @@ export const Header: React.FC = () => {
             )}
 
             <HinweisBell />
+
+            <button
+              type="button"
+              onClick={toggleColorMode}
+              data-testid="color-mode-toggle"
+              aria-label={
+                colorMode === 'dark' ? t('brand.lightModeTooltip') : t('brand.darkModeTooltip')
+              }
+              title={
+                colorMode === 'dark' ? t('brand.lightModeTooltip') : t('brand.darkModeTooltip')
+              }
+              aria-pressed={colorMode === 'dark'}
+              className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-md border border-ink-strong bg-surface-canvas text-ink transition-colors hover:bg-surface-sunken"
+            >
+              {colorMode === 'dark' ? (
+                <Sun className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Moon className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
 
             <Button
               variant="ghost"

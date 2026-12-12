@@ -1,4 +1,4 @@
-"""TimeStamps v2 (MS 11): Demo-Seed v3 deckt die Fachdaten ab.
+"""ZeitRalle v2 (MS 11): Demo-Seed v3 deckt die Fachdaten ab.
 
 Akzeptanz: der Demo-Mandant befuellt Qualifikationen, Saetze, Auftraege,
 Leistungen, Fehlzeiten, Korrektur, Vier-Augen, Exportlauf und Audit-Chain.
@@ -15,6 +15,7 @@ from pathlib import Path
 
 from app.models.abwesenheit import Abwesenheitsart, Betriebsferien
 from app.models.auftrag_leistung import AuftragLeistung
+from app.models.auftrag_standort import AuftragStandort
 from app.models.audit_change_history import AuditChangeHistory, TarifRateSliceModel
 from app.models.export_models import ExportJob
 from app.models.korrektur_antrag import KorrekturAntrag
@@ -44,6 +45,7 @@ ERWARTETE_MODELLE = {
     "QualifikationSatz": QualifikationSatz,
     "MitarbeiterStundensatz": MitarbeiterStundensatz,
     "AuftragLeistung": AuftragLeistung,
+    "AuftragStandort": AuftragStandort,
     "Abwesenheitsart": Abwesenheitsart,
     "Urlaubskonto": Urlaubskonto,
     "Betriebsferien": Betriebsferien,

@@ -11,6 +11,8 @@ import { AuditChangeHistoryPanel, BereichsHistorieButton } from '../components/a
 import { BereichsLeitfaden, Button, Spinner } from '../components/common';
 import {
   AussendienstCard,
+  DesignBrandingCard,
+  GpsSettingsCard,
   HorizontCard,
   MailSettingsCard,
   MindestlohnCard,
@@ -52,14 +54,15 @@ export const EinstellungenPage: React.FC = () => {
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Einstellungen</h1>
           <p className="mt-1 text-gray-600">
-            Hier verwalten Sie mandantenbezogene Einstellungen für den E-Mail-Versand, den Mindestlohn,
-            Branche &amp; Module sowie die Pausenautomatik.
+            Hier verwalten Sie mandantenbezogene Einstellungen für Design &amp; Kunden-Branding,
+            den E-Mail-Versand, den Mindestlohn, Branche &amp; Module sowie die Pausenautomatik.
           </p>
         </div>
 
         <BereichsLeitfaden
           kurzbeschreibung="Alle zentralen Firmenregeln an einem Ort – jede Änderung wird automatisch im revisionssicheren Audit-Protokoll gespeichert."
           schritte={[
+            'Unter „Design & Kunden-Branding“ passen Sie Farbschema, Akzentfarbe und Firmennamen im Header live und mandantenweit an.',
             'Unter „Branche & Module“ passen Sie die sichtbare Oberfläche an Ihren Betriebstyp an (mit Vorschau und Rückgängig-Funktion).',
             'Aktivieren Sie die 2FA-Pflicht für Administratoren; Admins melden sich getrennt über /admin/login an.',
             'SMTP-Mailversand und Mindestlohn (MiLoG) gelten mandantenweit für Hinweise, Passwort-Resets und Auswertungen.',
@@ -69,6 +72,8 @@ export const EinstellungenPage: React.FC = () => {
         <BereichsHistorieButton bereich="einstellungen" label="Änderungshistorie Einstellungen & Sicherheit" />
 
         <Ms13EinstellungenLinks />
+
+        <DesignBrandingCard />
 
         {isLoading && <Spinner size="lg" className="py-12" />}
 
@@ -98,6 +103,7 @@ export const EinstellungenPage: React.FC = () => {
             <PasskeyStatusCard />
             <MfaPolicyCard />
             <AussendienstCard />
+            <GpsSettingsCard />
             <AuditChangeHistoryPanel title="Einstellungen & Stammdaten Historie" />
           </>
         )}

@@ -58,7 +58,86 @@ def _warte_auf_sink(erwartet, timeout=15.0):
         time.sleep(0.5)
 
 
+def _check_branding(check, call, token):
+    status, body, _ = call("GET", "/branding", token=token)
+    check(
+        "GET /branding -> 200 with presets",
+        status == 200 and isinstance(body, dict)
+        and isinstance(body.get("presets"), list) and len(body["presets"]) == 5
+        and (body.get("contrast_on_white") or 0) >= 4.5,
+        f"status={status} {str(body)[:120]}",
+    )
+
+    status, body, _ = call("GET", "/settings/branding", token=token)
+    vorher = {
+        "theme_preset": body.get("theme_preset", "bau_orange") if isinstance(body, dict) else "bau_orange",
+        "brand_accent_hex": body.get("brand_accent_hex") if isinstance(body, dict) else None,
+        "brand_name_override": body.get("brand_name_override") if isinstance(body, dict) else None,
+    }
+    check("GET /settings/branding -> 200", status == 200 and isinstance(body, dict), f"status={status}")
+    if status != 200:
+        return
+
+    st_low, _, _ = call(
+        "PUT",
+        "/settings/branding",
+        {"theme_preset": "industrie_blau", "brand_accent_hex": "#FFFF00"},
+        token=token,
+    )
+    check("PUT /settings/branding with low-contrast hex -> 422", st_low == 422, f"status={st_low}")
+
+    st_bad, _, _ = call(
+        "PUT",
+        "/settings/branding",
+        {"theme_preset": "industrie_blau", "brand_accent_hex": "not-a-hex"},
+        token=token,
+    )
+    check("PUT /settings/branding with invalid hex -> 422", st_bad == 422, f"status={st_bad}")
+
+    st_put, put_body, _ = call(
+        "PUT",
+        "/settings/branding",
+        {
+            "theme_preset": "buero_smaragd",
+            "brand_accent_hex": "#0f766e",
+            "brand_name_override": "E2E Smoke Bau",
+        },
+        token=token,
+    )
+    check(
+        "PUT /settings/branding -> 200 normalized",
+        st_put == 200 and isinstance(put_body, dict)
+        and put_body.get("theme_preset") == "buero_smaragd"
+        and put_body.get("effective_accent_hex") == "#0F766E"
+        and put_body.get("effective_brand_name") == "E2E Smoke Bau"
+        and (put_body.get("contrast_on_white") or 0) >= 4.5,
+        f"status={st_put} {str(put_body)[:140]}",
+    )
+
+    st_read, read_body, _ = call("GET", "/branding", token=token)
+    check(
+        "GET /branding reflects updated tenant branding",
+        st_read == 200 and isinstance(read_body, dict)
+        and read_body.get("theme_preset") == "buero_smaragd"
+        and read_body.get("effective_accent_hex") == "#0F766E"
+        and read_body.get("effective_brand_name") == "E2E Smoke Bau",
+        f"status={st_read} {str(read_body)[:140]}",
+    )
+
+    st_rest, rest_body, _ = call("PUT", "/settings/branding", vorher, token=token)
+    check(
+        "branding restored",
+        st_rest == 200 and isinstance(rest_body, dict)
+        and rest_body.get("theme_preset") == vorher["theme_preset"]
+        and rest_body.get("brand_accent_hex") == vorher["brand_accent_hex"]
+        and rest_body.get("brand_name_override") == vorher["brand_name_override"],
+        f"status={st_rest} {str(rest_body)[:140]}",
+    )
+
+
 def run(check, call, token, email):
+    _check_branding(check, call, token)
+
     status, body, _ = call("GET", "/settings/mail", token=token)
     check(
         "GET /settings/mail -> 200, no password in the answer",

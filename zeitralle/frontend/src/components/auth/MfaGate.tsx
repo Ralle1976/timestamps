@@ -65,17 +65,17 @@ export const MfaGate: React.FC<MfaGateProps> = ({ challenge, onErfolg, onAbbrech
       <Card variant="elevated" className="w-full max-w-md">
         <CardHeader>
           <div className="flex items-center justify-center gap-2">
-            <Fingerprint className="h-6 w-6 text-blue-600" />
+            <Fingerprint className="h-6 w-6 text-primary-600" />
             <CardTitle>Zweiten Faktor einrichten</CardTitle>
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-ink-muted">
             Für Ihr Konto ist 2FA aktiviert. Wählen Sie zwischen Smartphone-Biometrie
             (Gesichtserkennung / Fingerabdruck) oder einer Authenticator-App:
           </p>
           <div>
-            <label htmlFor="mfa-passkey-name" className="block text-xs font-medium text-gray-700 mb-1">
+            <label htmlFor="mfa-passkey-name" className="mb-1 block text-xs font-medium text-ink">
               Gerätename (optional)
             </label>
             <input
@@ -84,11 +84,11 @@ export const MfaGate: React.FC<MfaGateProps> = ({ challenge, onErfolg, onAbbrech
               value={geraeteName}
               onChange={(e) => setGeraeteName(e.target.value)}
               placeholder="z. B. Mein Smartphone"
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+              className="w-full rounded-lg border border-ink-strong bg-surface px-3 py-2 text-sm text-ink focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-200"
             />
           </div>
           {error && (
-            <div role="alert" className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <div role="alert" className="flex items-start gap-2 rounded-lg border border-danger-600/30 bg-danger-50 px-4 py-3 text-sm text-danger-600">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>
@@ -103,7 +103,7 @@ export const MfaGate: React.FC<MfaGateProps> = ({ challenge, onErfolg, onAbbrech
           <button
             type="button"
             onClick={onAbbrechen}
-            className="w-full text-center text-sm text-gray-500 hover:text-gray-700 hover:underline"
+            className="w-full text-center text-sm text-ink-muted hover:text-ink hover:underline"
           >
             Abbrechen und zurück zum Login
           </button>
@@ -144,11 +144,11 @@ export const MfaGate: React.FC<MfaGateProps> = ({ challenge, onErfolg, onAbbrech
       <CardHeader>
         <div className="flex items-center justify-center gap-2">
           {modus === 'passkey' ? (
-            <Fingerprint className="h-6 w-6 text-blue-600" />
+            <Fingerprint className="h-6 w-6 text-primary-600" />
           ) : modus === 'recovery' ? (
-            <ShieldCheck className="h-6 w-6 text-amber-600" />
+            <ShieldCheck className="h-6 w-6 text-warning-600" />
           ) : (
-            <Smartphone className="h-6 w-6 text-blue-600" />
+            <Smartphone className="h-6 w-6 text-primary-600" />
           )}
           <CardTitle>
             {modus === 'passkey'
@@ -163,12 +163,12 @@ export const MfaGate: React.FC<MfaGateProps> = ({ challenge, onErfolg, onAbbrech
       <CardContent>
         {modus === 'passkey' ? (
           <div className="space-y-4">
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-ink-muted">
               Bestätigen Sie Ihre Anmeldung per Gesichtserkennung, Fingerabdruck oder
               Geräte-Passkey auf Ihrem hinterlegten Gerät.
             </p>
             {error && (
-              <div role="alert" className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              <div role="alert" className="flex items-start gap-2 rounded-lg border border-danger-600/30 bg-danger-50 px-4 py-3 text-sm text-danger-600">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{error}</span>
               </div>
@@ -184,7 +184,7 @@ export const MfaGate: React.FC<MfaGateProps> = ({ challenge, onErfolg, onAbbrech
                   setModus('totp');
                   setError(null);
                 }}
-                className="w-full text-center text-sm text-blue-600 hover:text-blue-800 hover:underline"
+                className="w-full text-center text-sm text-primary-600 hover:text-primary-700 hover:underline"
               >
                 Stattdessen Authenticator-Code eingeben
               </button>
@@ -196,7 +196,7 @@ export const MfaGate: React.FC<MfaGateProps> = ({ challenge, onErfolg, onAbbrech
                   setModus('recovery');
                   setError(null);
                 }}
-                className="w-full text-center text-sm text-gray-600 hover:text-gray-800 hover:underline"
+                className="w-full text-center text-sm text-ink-muted hover:text-ink hover:underline"
               >
                 Recovery-Code verwenden
               </button>
@@ -204,7 +204,7 @@ export const MfaGate: React.FC<MfaGateProps> = ({ challenge, onErfolg, onAbbrech
             <button
               type="button"
               onClick={onAbbrechen}
-              className="w-full text-center text-sm text-gray-500 hover:text-gray-700 hover:underline"
+              className="w-full text-center text-sm text-ink-muted hover:text-ink hover:underline"
             >
               Abbrechen und zurück zum Login
             </button>
@@ -217,7 +217,7 @@ export const MfaGate: React.FC<MfaGateProps> = ({ challenge, onErfolg, onAbbrech
             }}
             className="space-y-4"
           >
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-ink-muted">
               {modus === 'recovery'
                 ? 'Geben Sie einen einmaligen Recovery-Code ein (z. B. ABCD-1234).'
                 : 'Geben Sie den 6-stelligen Code aus Ihrer Authenticator-App ein.'}
@@ -226,13 +226,13 @@ export const MfaGate: React.FC<MfaGateProps> = ({ challenge, onErfolg, onAbbrech
               type="text"
               value={code}
               onChange={(e) => setCode(e.target.value)}
-              className="w-full rounded-lg border border-gray-300 px-4 py-2 text-center font-mono text-lg tracking-widest focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+              className="w-full rounded-lg border border-ink-strong bg-surface px-4 py-2 text-center font-mono text-lg tracking-widest text-ink focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-200"
               placeholder={modus === 'recovery' ? 'XXXX-XXXX' : '123456'}
               autoFocus
             />
 
             {error && (
-              <div role="alert" className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              <div role="alert" className="flex items-start gap-2 rounded-lg border border-danger-600/30 bg-danger-50 px-4 py-3 text-sm text-danger-600">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{error}</span>
               </div>
@@ -248,7 +248,7 @@ export const MfaGate: React.FC<MfaGateProps> = ({ challenge, onErfolg, onAbbrech
                   setModus('passkey');
                   setError(null);
                 }}
-                className="w-full text-center text-sm text-blue-600 hover:text-blue-800 hover:underline"
+                className="w-full text-center text-sm text-primary-600 hover:text-primary-700 hover:underline"
               >
                 Stattdessen Smartphone-Biometrie / Passkey nutzen
               </button>
@@ -260,14 +260,14 @@ export const MfaGate: React.FC<MfaGateProps> = ({ challenge, onErfolg, onAbbrech
                 setCode('');
                 setError(null);
               }}
-              className="w-full text-center text-sm text-blue-600 hover:text-blue-800 hover:underline"
+              className="w-full text-center text-sm text-primary-600 hover:text-primary-700 hover:underline"
             >
               {modus === 'recovery' ? 'Stattdessen Authenticator-Code verwenden' : 'Authenticator verloren? Recovery-Code verwenden'}
             </button>
             <button
               type="button"
               onClick={onAbbrechen}
-              className="w-full text-center text-sm text-gray-500 hover:text-gray-700 hover:underline"
+              className="w-full text-center text-sm text-ink-muted hover:text-ink hover:underline"
             >
               Abbrechen und zurück zum Login
             </button>

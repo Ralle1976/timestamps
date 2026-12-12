@@ -1,7 +1,8 @@
 /**
- * Global Styles — DESIGN.md v2 (Handwerk-/Bau-Cockpit)
- * Light: Warmes Papier (#F7F5F0), Graphit (#1C1B18), Safety-Orange (#C2410C).
- * Dark (Nachtschicht): Mattes Graphit (#14161A / #1B1E23), Orange (#FB923C).
+ * Global Styles — DESIGN.md v3 (TimeStamps Dynamic Tenant Themes)
+ * Default Light (bau_orange): Warmes Papier (#F7F5F0), Graphit (#1C1B18), Safety-Orange (#C2410C).
+ * Default Dark (Nachtschicht): Mattes Graphit (#14161A / #1B1E23), Orange (#FB923C).
+ * All --zr-* custom properties are kept synchronized by ThemeProvider/applyTenantThemeToDom.
  */
 
 @tailwind base;
@@ -9,6 +10,7 @@
 @tailwind utilities;
 
 :root {
+  color-scheme: light;
   --zr-canvas: #F7F5F0;
   --zr-surface: #FFFFFF;
   --zr-surface-sunken: #EFEBE3;
@@ -19,6 +21,7 @@
   --zr-accent: #C2410C;
   --zr-accent-hover: #9A3412;
   --zr-accent-subtle: #FDF0E7;
+  --zr-accent-contrast: #FFFFFF;
   --zr-success: #15803D;
   --zr-warning: #A16207;
   --zr-danger: #B91C1C;
@@ -35,6 +38,13 @@
   --zr-accent-rgb: 194 65 12;
   --zr-accent-hover-rgb: 154 52 18;
   --zr-accent-subtle-rgb: 253 240 231;
+  --zr-accent-100-rgb: 243 217 206;
+  --zr-accent-200-rgb: 232 183 163;
+  --zr-accent-300-rgb: 220 145 114;
+  --zr-accent-400-rgb: 207 107 65;
+  --zr-accent-500-rgb: 199 80 31;
+  --zr-accent-800-rgb: 120 40 7;
+  --zr-accent-900-rgb: 81 27 5;
   --zr-success-rgb: 21 128 61;
   --zr-success-subtle-rgb: 240 253 244;
   --zr-warning-rgb: 161 98 7;
@@ -44,6 +54,7 @@
 }
 
 [data-theme="dark"] {
+  color-scheme: dark;
   --zr-canvas: #14161A;
   --zr-surface: #1B1E23;
   --zr-surface-sunken: #101216;
@@ -54,6 +65,7 @@
   --zr-accent: #FB923C;
   --zr-accent-hover: #F97316;
   --zr-accent-subtle: #2A1B12;
+  --zr-accent-contrast: #111215;
   --zr-success: #86EFAC;
   --zr-warning: #FCD34D;
   --zr-danger: #FCA5A5;
@@ -69,12 +81,81 @@
   --zr-accent-rgb: 251 146 60;
   --zr-accent-hover-rgb: 249 115 22;
   --zr-accent-subtle-rgb: 42 27 18;
+  --zr-accent-100-rgb: 75 52 34;
+  --zr-accent-200-rgb: 108 69 39;
+  --zr-accent-300-rgb: 147 90 45;
+  --zr-accent-400-rgb: 252 163 91;
+  --zr-accent-500-rgb: 251 155 76;
+  --zr-accent-800-rgb: 252 181 122;
+  --zr-accent-900-rgb: 253 201 158;
   --zr-success-rgb: 134 239 172;
   --zr-success-subtle-rgb: 18 38 26;
   --zr-warning-rgb: 252 211 77;
   --zr-warning-subtle-rgb: 43 34 15;
   --zr-danger-rgb: 252 165 165;
   --zr-danger-subtle-rgb: 46 21 21;
+}
+
+/* Dynamic tenant preset bridge for legacy arbitrary Bau-Orange hex classes */
+.bg-\[\#F7F5F0\] {
+  background-color: var(--zr-canvas);
+}
+.bg-\[\#F7F5F0\]\/60 {
+  background-color: rgb(var(--zr-canvas-rgb) / 0.6);
+}
+.bg-\[\#F7F5F0\]\/70 {
+  background-color: rgb(var(--zr-canvas-rgb) / 0.7);
+}
+.bg-\[\#F7F5F0\]\/80 {
+  background-color: rgb(var(--zr-canvas-rgb) / 0.8);
+}
+.bg-\[\#EFEBE3\] {
+  background-color: var(--zr-surface-sunken);
+}
+.bg-\[\#EFEBE3\]\/40 {
+  background-color: rgb(var(--zr-surface-sunken-rgb) / 0.4);
+}
+.bg-\[\#EFEBE3\]\/70 {
+  background-color: rgb(var(--zr-surface-sunken-rgb) / 0.7);
+}
+.border-\[\#D8D2C6\] {
+  border-color: var(--zr-border);
+}
+.border-\[\#D8D2C6\]\/60 {
+  border-color: rgb(var(--zr-border-rgb) / 0.6);
+}
+.border-\[\#D8D2C6\]\/70 {
+  border-color: rgb(var(--zr-border-rgb) / 0.7);
+}
+.border-\[\#D8D2C6\]\/80 {
+  border-color: rgb(var(--zr-border-rgb) / 0.8);
+}
+.divide-\[\#D8D2C6\] > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--zr-border);
+}
+.bg-\[\#C2410C\] {
+  background-color: var(--zr-accent);
+}
+.text-\[\#C2410C\] {
+  color: var(--zr-accent);
+}
+.border-\[\#C2410C\] {
+  border-color: var(--zr-accent);
+}
+.border-\[\#C2410C\]\/30 {
+  border-color: rgb(var(--zr-accent-rgb) / 0.3);
+}
+.border-\[\#C2410C\]\/40 {
+  border-color: rgb(var(--zr-accent-rgb) / 0.4);
+}
+.border-l-\[\#C2410C\] {
+  border-left-color: var(--zr-accent);
+}
+.bg-\[\#FDF0E7\] {
+  background-color: var(--zr-accent-subtle);
+}
+.bg-\[\#FDF0E7\]\/40 {
+  background-color: rgb(var(--zr-accent-subtle-rgb) / 0.4);
 }
 
 /* Dark-Mode-Schutz fuer bestehende Seiten mit statischen Tailwind-Hellklassen */
@@ -87,7 +168,8 @@
   background-color: var(--zr-canvas);
 }
 [data-theme="dark"] .bg-gray-100,
-[data-theme="dark"] .bg-\[\#EFEBE3\] {
+[data-theme="dark"] .bg-\[\#EFEBE3\],
+[data-theme="dark"] .bg-\[\#E5E0D5\]\/70 {
   background-color: var(--zr-surface-sunken);
 }
 [data-theme="dark"] .text-gray-900,
@@ -98,13 +180,122 @@
 [data-theme="dark"] .text-gray-700,
 [data-theme="dark"] .text-gray-600,
 [data-theme="dark"] .text-gray-500,
-[data-theme="dark"] .text-\[\#5E5A50\] {
+[data-theme="dark"] .text-gray-400,
+[data-theme="dark"] .text-\[\#5E5A50\],
+[data-theme="dark"] .text-\[\#8A8375\] {
   color: var(--zr-text-muted);
 }
 [data-theme="dark"] .border-gray-200,
 [data-theme="dark"] .border-gray-300,
-[data-theme="dark"] .border-\[\#D8D2C6\] {
+[data-theme="dark"] .border-\[\#D8D2C6\],
+[data-theme="dark"] .divide-gray-200 > :not([hidden]) ~ :not([hidden]) {
   border-color: var(--zr-border);
+}
+[data-theme="dark"] .border-\[\#8A8375\],
+[data-theme="dark"] .border-\[\#8A8375\]\/60 {
+  border-color: var(--zr-border-strong);
+}
+[data-theme="dark"] .outline-\[\#1C1B18\] {
+  outline-color: var(--zr-focus);
+}
+
+/* Dark-Mode-Schutz fuer Schichtkanten (border-l-[...]) und Status-Flächen */
+[data-theme="dark"] .border-l-\[\#C2410C\] {
+  border-left-color: var(--zr-accent);
+}
+[data-theme="dark"] .border-l-\[\#15803D\] {
+  border-left-color: var(--zr-success);
+}
+[data-theme="dark"] .border-l-\[\#B91C1C\],
+[data-theme="dark"] .border-l-\[\#7F1D1D\] {
+  border-left-color: var(--zr-danger);
+}
+[data-theme="dark"] .border-l-\[\#5E5A50\] {
+  border-left-color: var(--zr-text-muted);
+}
+
+[data-theme="dark"] .text-\[\#15803D\],
+[data-theme="dark"] .text-green-700,
+[data-theme="dark"] .text-green-800 {
+  color: var(--zr-success);
+}
+[data-theme="dark"] .text-\[\#A16207\],
+[data-theme="dark"] .text-\[\#92400E\],
+[data-theme="dark"] .text-\[\#B45309\],
+[data-theme="dark"] .text-amber-900 {
+  color: var(--zr-warning);
+}
+[data-theme="dark"] .text-\[\#B91C1C\],
+[data-theme="dark"] .text-red-600,
+[data-theme="dark"] .text-red-700 {
+  color: var(--zr-danger);
+}
+[data-theme="dark"] .text-blue-600,
+[data-theme="dark"] .text-blue-800,
+[data-theme="dark"] .text-blue-900,
+[data-theme="dark"] .text-\[\#1E3A8A\],
+[data-theme="dark"] .text-\[\#1E40AF\] {
+  color: var(--zr-accent);
+}
+
+[data-theme="dark"] .bg-red-50,
+[data-theme="dark"] .bg-\[\#FEF2F2\],
+[data-theme="dark"] .bg-\[\#FEF2F2\]\/40,
+[data-theme="dark"] .bg-\[\#FEF2F2\]\/70 {
+  background-color: rgb(var(--zr-danger-subtle-rgb));
+}
+[data-theme="dark"] .border-red-200,
+[data-theme="dark"] .border-\[\#B91C1C\]\/20,
+[data-theme="dark"] .border-\[\#B91C1C\]\/30,
+[data-theme="dark"] .border-\[\#B91C1C\]\/40,
+[data-theme="dark"] .border-\[\#B91C1C\]\/50 {
+  border-color: rgb(var(--zr-danger-rgb) / 0.45);
+}
+
+[data-theme="dark"] .bg-green-50,
+[data-theme="dark"] .bg-\[\#ECFDF5\] {
+  background-color: rgb(var(--zr-success-subtle-rgb));
+}
+[data-theme="dark"] .border-green-200,
+[data-theme="dark"] .border-\[\#15803D\]\/30,
+[data-theme="dark"] .border-\[\#15803D\]\/40 {
+  border-color: rgb(var(--zr-success-rgb) / 0.45);
+}
+
+[data-theme="dark"] .bg-amber-50,
+[data-theme="dark"] .bg-yellow-50,
+[data-theme="dark"] .bg-\[\#FEFCE8\],
+[data-theme="dark"] .bg-\[\#FFFBEB\] {
+  background-color: rgb(var(--zr-warning-subtle-rgb));
+}
+[data-theme="dark"] .border-amber-200,
+[data-theme="dark"] .border-\[\#A16207\]\/30,
+[data-theme="dark"] .border-\[\#D97706\]\/40,
+[data-theme="dark"] .border-\[\#F59E0B\]\/40 {
+  border-color: rgb(var(--zr-warning-rgb) / 0.45);
+}
+
+[data-theme="dark"] .bg-blue-50,
+[data-theme="dark"] .bg-\[\#EFF6FF\]\/35,
+[data-theme="dark"] .bg-\[\#DBEAFE\] {
+  background-color: rgb(var(--zr-accent-subtle-rgb));
+}
+[data-theme="dark"] .border-blue-200 {
+  border-color: rgb(var(--zr-accent-rgb) / 0.35);
+}
+
+[data-theme="dark"] .bg-primary-600.text-white,
+[data-theme="dark"] .bg-primary-700.text-white,
+[data-theme="dark"] .bg-\[\#C2410C\].text-white {
+  color: var(--zr-accent-contrast);
+}
+
+[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]),
+[data-theme="dark"] select,
+[data-theme="dark"] textarea {
+  background-color: var(--zr-surface);
+  color: var(--zr-text);
+  border-color: var(--zr-border-strong);
 }
 
 @layer base {

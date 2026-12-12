@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Zeitbuchung Model (MS 2, Schicht B)
+ZeitRalle Backend - Zeitbuchung Model (MS 2, Schicht B)
 Tabelle `zeiteintrag_leistungen`: die Auftrags- und Leistungsbuchung.
 
 Zwei-Schichten-Zeitmodell: Schicht A (`zeiteintrag`) erfasst die
@@ -14,6 +14,7 @@ Kundenauftrag laufen auf den internen Gemeinkosten-Sammelauftrag
 (`auftraege.typ = 'intern'`).
 """
 from datetime import datetime
+from decimal import Decimal
 from typing import Optional
 from uuid import UUID, uuid4
 
@@ -125,6 +126,34 @@ class Zeitbuchung(Base):
         comment="Optionaler Grund bei unproduktiver Zeit",
     )
 
+    # GPS Waypoints (Schicht B Start / Umstempeln / Ende)
+    start_gps_lat: Mapped[Optional[Decimal]] = mapped_column(Numeric(10, 8), nullable=True)
+    start_gps_lng: Mapped[Optional[Decimal]] = mapped_column(Numeric(11, 8), nullable=True)
+    start_gps_accuracy_m: Mapped[Optional[Decimal]] = mapped_column(Numeric(8, 2), nullable=True)
+    start_gps_status: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    start_gps_source_hint: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    start_gps_platform: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    start_gps_zone_status: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    start_distance_to_target_m: Mapped[Optional[Decimal]] = mapped_column(Numeric(10, 2), nullable=True)
+    start_matched_standort_id: Mapped[Optional[UUID]] = mapped_column(
+        PostgreSQL_UUID(as_uuid=True),
+        ForeignKey("auftrag_standort.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    end_gps_lat: Mapped[Optional[Decimal]] = mapped_column(Numeric(10, 8), nullable=True)
+    end_gps_lng: Mapped[Optional[Decimal]] = mapped_column(Numeric(11, 8), nullable=True)
+    end_gps_accuracy_m: Mapped[Optional[Decimal]] = mapped_column(Numeric(8, 2), nullable=True)
+    end_gps_status: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    end_gps_source_hint: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    end_gps_platform: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    end_gps_zone_status: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    end_distance_to_target_m: Mapped[Optional[Decimal]] = mapped_column(Numeric(10, 2), nullable=True)
+    end_matched_standort_id: Mapped[Optional[UUID]] = mapped_column(
+        PostgreSQL_UUID(as_uuid=True),
+        ForeignKey("auftrag_standort.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+
     # Storno statt physischer Loeschung (GoBD, wie zeiteintrag)
     is_storniert: Mapped[bool] = mapped_column(
         Boolean,
@@ -180,6 +209,46 @@ class Zeitbuchung(Base):
         CheckConstraint(
             "end_zeit IS NULL OR end_zeit >= start_zeit",
             name="check_zeitbuchung_zeitraum"
+        ),
+        CheckConstraint(
+            "start_gps_accuracy_m IS NULL OR start_gps_accuracy_m >= 0",
+            name="check_zb_start_gps_accuracy",
+        ),
+        CheckConstraint(
+            "start_gps_status IS NULL OR start_gps_status IN ('captured_high_accuracy', 'captured_coarse_or_fused', 'permission_denied', 'signal_unavailable', 'timeout', 'not_supported', 'skipped_by_user', 'disabled_by_policy')",
+            name="check_zb_start_gps_status",
+        ),
+        CheckConstraint(
+            "start_gps_source_hint IS NULL OR start_gps_source_hint IN ('gnss_candidate', 'fused_or_network_possible', 'unavailable')",
+            name="check_zb_start_gps_source_hint",
+        ),
+        CheckConstraint(
+            "start_gps_platform IS NULL OR start_gps_platform IN ('android', 'ios', 'desktop')",
+            name="check_zb_start_gps_platform",
+        ),
+        CheckConstraint(
+            "start_gps_zone_status IS NULL OR start_gps_zone_status IN ('green', 'yellow', 'red', 'uncertain_accuracy', 'unknown')",
+            name="check_zb_start_gps_zone_status",
+        ),
+        CheckConstraint(
+            "end_gps_accuracy_m IS NULL OR end_gps_accuracy_m >= 0",
+            name="check_zb_end_gps_accuracy",
+        ),
+        CheckConstraint(
+            "end_gps_status IS NULL OR end_gps_status IN ('captured_high_accuracy', 'captured_coarse_or_fused', 'permission_denied', 'signal_unavailable', 'timeout', 'not_supported', 'skipped_by_user', 'disabled_by_policy')",
+            name="check_zb_end_gps_status",
+        ),
+        CheckConstraint(
+            "end_gps_source_hint IS NULL OR end_gps_source_hint IN ('gnss_candidate', 'fused_or_network_possible', 'unavailable')",
+            name="check_zb_end_gps_source_hint",
+        ),
+        CheckConstraint(
+            "end_gps_platform IS NULL OR end_gps_platform IN ('android', 'ios', 'desktop')",
+            name="check_zb_end_gps_platform",
+        ),
+        CheckConstraint(
+            "end_gps_zone_status IS NULL OR end_gps_zone_status IN ('green', 'yellow', 'red', 'uncertain_accuracy', 'unknown')",
+            name="check_zb_end_gps_zone_status",
         ),
         Index(
             'idx_zeitbuchung_user_start',

@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - BuchungsService (MS 2, Schicht B)
+ZeitRalle Backend - BuchungsService (MS 2, Schicht B)
 Geschaeftsregeln der Auftrags-/Leistungsbuchung:
 
 - Interner Sammelauftrag: Zeiten ohne auftrag_id laufen auf den internen
@@ -214,6 +214,7 @@ class BuchungService:
         notiz: Optional[str],
         intern_notiz: Optional[str] = None,
         kunden_leistungsbeschreibung: Optional[str] = None,
+        start_gps: Optional[dict] = None,
     ) -> List[Zeitbuchung]:
         """Startet Buchungen (je Ziel-Mitarbeiter eine Zeile).
 
@@ -279,7 +280,7 @@ class BuchungService:
                     "Die Buchung ueberschneidet sich mit einer bestehenden Buchung",
                     409,
                 )
-            buchung = await repo.create(
+            zb_kwargs = dict(
                 tenant_id=tenant_id,
                 user_id=ziel_id,
                 auftrag_id=auftrag_id,
@@ -290,6 +291,9 @@ class BuchungService:
                 intern_notiz=intern_notiz,
                 kunden_leistungsbeschreibung=kunden_leistungsbeschreibung,
             )
+            if start_gps:
+                zb_kwargs.update(start_gps)
+            buchung = await repo.create(**zb_kwargs)
             erzeugt.append(buchung)
         return erzeugt
 
@@ -300,6 +304,7 @@ class BuchungService:
         tenant_id: uuid.UUID,
         buchung_id: uuid.UUID,
         end: Optional[datetime],
+        end_gps: Optional[dict] = None,
     ) -> Zeitbuchung:
         repo = ZeitbuchungRepo(self.db)
         buchung = await self._hol_buchung_mit_recht(
@@ -312,7 +317,10 @@ class BuchungService:
         end_zeit = end or datetime.now(timezone.utc)
         if end_zeit <= buchung.start_zeit:
             raise BuchungError("Ende muss nach dem Start liegen", 422)
-        return await repo.beenden(buchung, end_zeit=end_zeit)
+        end_kwargs = {"end_zeit": end_zeit}
+        if end_gps:
+            end_kwargs.update(end_gps)
+        return await repo.beenden(buchung, **end_kwargs)
 
     async def storno_buchung(
         self,

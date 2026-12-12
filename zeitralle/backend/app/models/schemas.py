@@ -1,14 +1,22 @@
 """
-TimeStamps Backend - Pydantic Schemas
+ZeitRalle Backend - Pydantic Schemas
 Secure input validation models for all API endpoints
 """
-from pydantic import BaseModel, Field, field_validator, model_validator, EmailStr, ConfigDict, ValidationInfo
-from typing import Optional, List
+from pydantic import AliasChoices, BaseModel, Field, field_validator, model_validator, EmailStr, ConfigDict, ValidationInfo
+from typing import Optional, List, TYPE_CHECKING
 from datetime import datetime, date, time, timedelta
 from enum import Enum
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 import uuid
 import re
+
+from app.schemas.gps import (
+    AuftragStandortCreateRequest,
+    AuftragStandortResponse,
+    GpsPlatform,
+    GpsSourceHint,
+    GpsStatus,
+)
 
 
 # =============================================================================
@@ -71,6 +79,13 @@ class ClockInRequest(BaseModel):
     # GPS location (optional, requires consent)
     gps_lat: Optional[float] = Field(None, ge=-90, le=90)
     gps_lng: Optional[float] = Field(None, ge=-180, le=180)
+    gps_accuracy_m: Optional[float] = Field(None, ge=0, le=500000)
+    gps_status: Optional[GpsStatus] = None
+    gps_source_hint: Optional[GpsSourceHint] = None
+    gps_platform: Optional[GpsPlatform] = Field(
+        None,
+        validation_alias=AliasChoices("gps_platform", "location_platform"),
+    )
     gps_consent: Optional[bool] = False
     gps_zweck: Optional[str] = Field(None, max_length=200)
 
@@ -126,6 +141,13 @@ class ClockInResponse(BaseModel):
     server_received_at_utc: Optional[datetime] = None
     event_timezone: str = "Europe/Berlin"
     client_clock_drift_sec: Optional[int] = None
+    gps_status: Optional[str] = None
+    gps_zone_status: Optional[str] = None
+    distance_to_target_m: Optional[float] = None
+    gps_accuracy_m: Optional[float] = None
+    gps_source_hint: Optional[str] = None
+    gps_platform: Optional[str] = None
+    matched_standort_id: Optional[uuid.UUID] = None
 
     class Config:
         orm_mode = True
@@ -348,6 +370,8 @@ class AuftragCreateRequest(BaseModel):
     budget_stunden: Optional[float] = Field(None, ge=0)
     # Additiv (D3, AUF-023): Kolonnen-Zuweisung
     kolonne_id: Optional[uuid.UUID] = None
+    # Optional primary OSM pin on creation
+    standort: Optional[AuftragStandortCreateRequest] = None
 
     @field_validator("name", "kunde", "adresse")
     @classmethod
@@ -386,8 +410,11 @@ class AuftragResponse(BaseModel):
     created_at: datetime
     # Additiv (D3, AUF-023): Kolonnen-Zuweisung
     kolonne_id: Optional[uuid.UUID] = None
+    # Optional primary OSM pin on creation
+    standort: Optional[AuftragStandortCreateRequest] = None
     # MS 2
     typ: str = "kunde"  # kunde | intern (interner Gemeinkosten-Sammelauftrag)
+    standorte: List[AuftragStandortResponse] = Field(default_factory=list)
 
     class Config:
         orm_mode = True

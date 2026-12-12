@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Buchungs-Schemas (MS 2, Schicht B)
+ZeitRalle Backend - Buchungs-Schemas (MS 2, Schicht B)
 Request/Response-Schemas fuer Leistungs-CRUD und Auftrags-/Leistungsbuchung.
 """
 from datetime import datetime, date
@@ -7,7 +7,9 @@ import re
 from typing import List, Literal, Optional
 import uuid
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field, field_validator, model_validator
+
+from app.schemas.gps import GpsPlatform, GpsSourceHint, GpsStatus
 
 
 # =============================================================================
@@ -99,6 +101,28 @@ class ZeitbuchungStartRequest(BaseModel):
     sichtbarkeit: Literal["intern", "kundenrelevant"] = "intern"
     ist_produktiv: bool = True
     unproduktiv_grund: Optional[str] = Field(None, max_length=500)
+    gps_lat: Optional[float] = Field(None, ge=-90, le=90)
+    gps_lng: Optional[float] = Field(None, ge=-180, le=180)
+    gps_accuracy_m: Optional[float] = Field(None, ge=0, le=500000)
+    gps_status: Optional[GpsStatus] = None
+    gps_source_hint: Optional[GpsSourceHint] = None
+    gps_platform: Optional[GpsPlatform] = Field(
+        None,
+        validation_alias=AliasChoices("gps_platform", "location_platform"),
+    )
+    gps_consent: Optional[bool] = False
+    gps_zweck: Optional[str] = Field(None, max_length=200)
+
+    @model_validator(mode="after")
+    def validate_start_gps_consent(self) -> "ZeitbuchungStartRequest":
+        if (self.gps_lat is not None) != (self.gps_lng is not None):
+            raise ValueError("gps_lat und gps_lng muessen gemeinsam uebermittelt werden")
+        if self.gps_lat is not None or self.gps_lng is not None:
+            if not self.gps_consent:
+                raise ValueError("GPS consent required for location tracking")
+            if not (self.gps_zweck and self.gps_zweck.strip()):
+                raise ValueError("GPS purpose (zweck) required for location tracking")
+        return self
 
     @field_validator("notiz", "intern_notiz", "kunden_leistungsbeschreibung")
     @classmethod
@@ -120,6 +144,38 @@ class ZeitbuchungBeendenRequest(BaseModel):
     """Offene Buchung beenden (end_zeit = now)."""
 
     end: Optional[datetime] = None
+    gps_lat: Optional[float] = Field(None, ge=-90, le=90)
+    gps_lng: Optional[float] = Field(None, ge=-180, le=180)
+    gps_accuracy_m: Optional[float] = Field(None, ge=0, le=500000)
+    gps_status: Optional[GpsStatus] = None
+    gps_source_hint: Optional[GpsSourceHint] = None
+    gps_platform: Optional[GpsPlatform] = Field(
+        None,
+        validation_alias=AliasChoices("gps_platform", "location_platform"),
+    )
+    gps_consent: Optional[bool] = False
+    gps_zweck: Optional[str] = Field(None, max_length=200)
+
+    @model_validator(mode="after")
+    def validate_end_gps_consent(self) -> "ZeitbuchungBeendenRequest":
+        if (self.gps_lat is not None) != (self.gps_lng is not None):
+            raise ValueError("gps_lat und gps_lng muessen gemeinsam uebermittelt werden")
+        if self.gps_lat is not None or self.gps_lng is not None:
+            if not self.gps_consent:
+                raise ValueError("GPS consent required for location tracking")
+            if not (self.gps_zweck and self.gps_zweck.strip()):
+                raise ValueError("GPS purpose (zweck) required for location tracking")
+        return self
+
+
+class ZeitbuchungUmstempelnRequest(ZeitbuchungStartRequest):
+    """Atomares Auftragswechsel-/Umstempel-Request (beendet laufende Buchung + startet neue).
+
+    auftrag_id ohne Default macht leeres {} ungueltig (422) — explizites null
+    wechselt auf den internen Sammelauftrag.
+    """
+
+    auftrag_id: Optional[uuid.UUID]
 
 
 class ZeitbuchungNotizUpdate(BaseModel):
@@ -185,6 +241,25 @@ class ZeitbuchungResponse(BaseModel):
     # lesende Anreicherung (keine Pflicht im ORM)
     auftrag_name: Optional[str] = None
     leistung_name: Optional[str] = None
+    start_gps_lat: Optional[float] = None
+    start_gps_lng: Optional[float] = None
+    start_gps_accuracy_m: Optional[float] = None
+    start_gps_status: Optional[str] = None
+    start_gps_source_hint: Optional[str] = None
+    start_gps_platform: Optional[str] = None
+    start_gps_zone_status: Optional[str] = None
+    start_distance_to_target_m: Optional[float] = None
+    start_matched_standort_id: Optional[uuid.UUID] = None
+    end_gps_lat: Optional[float] = None
+    end_gps_lng: Optional[float] = None
+    end_gps_accuracy_m: Optional[float] = None
+    end_gps_status: Optional[str] = None
+    end_gps_source_hint: Optional[str] = None
+    end_gps_platform: Optional[str] = None
+    end_gps_zone_status: Optional[str] = None
+    end_distance_to_target_m: Optional[float] = None
+    end_matched_standort_id: Optional[uuid.UUID] = None
+    gps_redacted: bool = False
 
     class Config:
         orm_mode = True

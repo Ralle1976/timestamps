@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Auftrag Repository
+ZeitRalle Backend - Auftrag Repository
 
 Kapselt DB-Zugriffe für Aufträge (Projekte/Baustellen) inkl.
 kolonne_id-Zuweisung (AUF-023: Kette Mitarbeiter -> Kolonne -> Auftrag).
@@ -17,6 +17,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.auftrag import Auftrag
+from app.models.auftrag_standort import AuftragStandort
 from app.models.kolonne import Kolonne
 
 # Status-Werte laut DB-Constraint check_status_values (auftraege)
@@ -55,6 +56,24 @@ class AuftragRepo:
         )
         result = await self.session.execute(stmt)
         return result.scalar_one_or_none()
+
+    async def list_standorte_map(
+        self, *, tenant_id: UUID, auftrag_ids: List[UUID]
+    ) -> dict[UUID, List[AuftragStandort]]:
+        if not auftrag_ids:
+            return {}
+        stmt = (
+            select(AuftragStandort)
+            .where(AuftragStandort.tenant_id == tenant_id)
+            .where(AuftragStandort.auftrag_id.in_(auftrag_ids))
+            .where(AuftragStandort.is_active.is_(True))
+            .order_by(AuftragStandort.is_primary.desc(), AuftragStandort.created_at.asc())
+        )
+        rows = (await self.session.execute(stmt)).scalars().all()
+        grouped: dict[UUID, List[AuftragStandort]] = {}
+        for row in rows:
+            grouped.setdefault(row.auftrag_id, []).append(row)
+        return grouped
 
     async def get_by_nummer(
         self, *, tenant_id: UUID, nummer: str

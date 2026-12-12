@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Zeiterfassung Router (SECURE IMPLEMENTATION)
+ZeitRalle Backend - Zeiterfassung Router (SECURE IMPLEMENTATION)
 Fully secured API endpoints with all security features implemented.
 
 Persistenzpfad (Phase 1 Task): schreibt Zeiteinträge + AuditLog in
@@ -24,6 +24,7 @@ from app.models.schemas import (
 from app.schemas.zeiterfassung_ms3 import ZeitEintragDetailResponse
 from app.models.auftrag import Auftrag
 from app.models.kolonne import Kolonne
+from app.core.abteilung_rbac import resolve_department_scope
 from app.core.auth import get_current_user, get_current_tenant_id, TokenPayload
 from app.core.stempel_gate import require_stempel_berechtigung
 from app.db.database import get_db
@@ -31,6 +32,7 @@ from app.repositories.zeiteintrag_repo import ZeiteintragRepo
 from app.repositories.audit_repo import AuditRepo
 from app.repositories.gps_consent_repo import GPSConsentRepo
 from app.services.arbzg_service import ArbZGService, ArbZGViolation
+from app.services.gps_service import GpsService, has_gps_input, resolve_gps_visibility
 from app.services.ist_abgleich_tag import tageszeitraum
 from app.services.tenant_rundung import lade_mandanten_rundung
 from app.utils.rundung import rundung_service, RundungsTyp
@@ -169,6 +171,14 @@ async def clock_in(
         )
 
     try:
+        gps_capture = (
+            await GpsService(db).process_stamp_gps(
+                tenant_id=tenant_id, auftrag_id=data.auftrag_id, data=data
+            )
+            if has_gps_input(data)
+            else None
+        )
+
         ze_kwargs = dict(
             tenant_id=tenant_id,
             user_id=current_user.user_id,
@@ -178,8 +188,15 @@ async def clock_in(
             notiz=data.notiz,
             auftrag_id=data.auftrag_id,
             kolonne_id=data.kolonne_id,
-            gps_lat=float(data.gps_lat) if data.gps_lat is not None else None,
-            gps_lng=float(data.gps_lng) if data.gps_lng is not None else None,
+            gps_lat=gps_capture.gps_lat if gps_capture else None,
+            gps_lng=gps_capture.gps_lng if gps_capture else None,
+            gps_accuracy_m=gps_capture.gps_accuracy_m if gps_capture else None,
+            gps_status=gps_capture.gps_status if gps_capture else None,
+            gps_source_hint=gps_capture.gps_source_hint if gps_capture else None,
+            gps_platform=gps_capture.gps_platform if gps_capture else None,
+            gps_zone_status=gps_capture.gps_zone_status if gps_capture else None,
+            distance_to_target_m=gps_capture.distance_to_target_m if gps_capture else None,
+            matched_standort_id=gps_capture.matched_standort_id if gps_capture else None,
             device_info=request.headers.get("User-Agent"),
             is_manual=False,
             occurred_at_utc=occ_utc,
@@ -193,16 +210,29 @@ async def clock_in(
             ze_kwargs["kunden_leistungsbeschreibung"] = data.kunden_leistungsbeschreibung
         entry = await zeiteintrag_repo.create(**ze_kwargs)
 
-        # GPS-Consent persistieren (nur wenn tatsächlich Standortdaten
-        # erfasst werden). Die Schema-Validierung garantiert an dieser
-        # Stelle gps_consent=True und einen gesetzten gps_zweck.
-        if data.gps_lat is not None or data.gps_lng is not None:
-            gps_consent_repo = GPSConsentRepo(db)
-            await gps_consent_repo.record_consent(
+        # GPS-Consent persistieren (Art. 7 Abs. 1 DSGVO): bei gespeicherten
+        # Koordinaten mit consent=True, bei ausdruecklicher Ablehnung mit consent=False.
+        if gps_capture and gps_capture.coords_stored and data.gps_zweck:
+            await GPSConsentRepo(db).record_consent(
                 tenant_id=tenant_id,
                 user_id=current_user.user_id,
                 zweck=data.gps_zweck,
                 given=True,
+                ip_adresse=request.client.host if request.client else None,
+                user_agent=request.headers.get("User-Agent"),
+                zeiteintrag_id=entry.id,
+            )
+        elif (
+            gps_capture
+            and gps_capture.gps_status == "skipped_by_user"
+            and data.gps_consent is False
+            and data.gps_zweck
+        ):
+            await GPSConsentRepo(db).record_consent(
+                tenant_id=tenant_id,
+                user_id=current_user.user_id,
+                zweck=data.gps_zweck,
+                given=False,
                 ip_adresse=request.client.host if request.client else None,
                 user_agent=request.headers.get("User-Agent"),
                 zeiteintrag_id=entry.id,
@@ -225,6 +255,8 @@ async def clock_in(
                 "notiz": data.notiz,
                 "auftrag_id": str(data.auftrag_id) if data.auftrag_id else None,
                 "kolonne_id": str(data.kolonne_id) if data.kolonne_id else None,
+                "gps_status": gps_capture.gps_status if gps_capture else None,
+                "gps_zone_status": gps_capture.gps_zone_status if gps_capture else None,
             },
             ip_adresse=request.client.host if request.client else None,
             user_agent=request.headers.get("User-Agent"),
@@ -262,6 +294,21 @@ async def clock_in(
         server_received_at_utc=getattr(entry, "server_received_at_utc", server_time),
         event_timezone=getattr(entry, "event_timezone", event_tz) or event_tz,
         client_clock_drift_sec=getattr(entry, "client_clock_drift_sec", client_drift_sec),
+        gps_status=getattr(entry, "gps_status", None),
+        gps_zone_status=getattr(entry, "gps_zone_status", None),
+        distance_to_target_m=(
+            float(entry.distance_to_target_m)
+            if getattr(entry, "distance_to_target_m", None) is not None
+            else None
+        ),
+        gps_accuracy_m=(
+            float(entry.gps_accuracy_m)
+            if getattr(entry, "gps_accuracy_m", None) is not None
+            else None
+        ),
+        gps_source_hint=getattr(entry, "gps_source_hint", None),
+        gps_platform=getattr(entry, "gps_platform", None),
+        matched_standort_id=getattr(entry, "matched_standort_id", None),
     )
 
 
@@ -305,6 +352,22 @@ async def get_history(
         offset=query.offset,
     )
 
+    gps_redacted = False
+    if (
+        entries
+        and db is not None
+        and getattr(current_user, "mitarbeiter", None) is not None
+        and any(
+            getattr(e, "gps_lat", None) is not None or getattr(e, "gps_lng", None) is not None
+            for e in entries
+        )
+    ):
+        scope = await resolve_department_scope(db, current_user)
+        settings_row = await GpsService(db).load_tenant_settings(tenant_id)
+        gps_redacted = not resolve_gps_visibility(
+            settings_row, scope, target_user_id=current_user.user_id
+        )
+
     return [
         ZeitEintragDetailResponse(
             id=e.id,
@@ -327,6 +390,34 @@ async def get_history(
             server_received_at_utc=getattr(e, "server_received_at_utc", None),
             event_timezone=getattr(e, "event_timezone", None),
             client_clock_drift_sec=getattr(e, "client_clock_drift_sec", None),
+            gps_lat=(
+                None
+                if gps_redacted or getattr(e, "gps_lat", None) is None
+                else float(e.gps_lat)
+            ),
+            gps_lng=(
+                None
+                if gps_redacted or getattr(e, "gps_lng", None) is None
+                else float(e.gps_lng)
+            ),
+            gps_accuracy_m=(
+                None
+                if gps_redacted or getattr(e, "gps_accuracy_m", None) is None
+                else float(e.gps_accuracy_m)
+            ),
+            gps_status=getattr(e, "gps_status", None),
+            gps_source_hint=getattr(e, "gps_source_hint", None),
+            gps_platform=getattr(e, "gps_platform", None),
+            gps_zone_status=getattr(e, "gps_zone_status", None),
+            distance_to_target_m=(
+                None
+                if gps_redacted or getattr(e, "distance_to_target_m", None) is None
+                else float(e.distance_to_target_m)
+            ),
+            matched_standort_id=(
+                None if gps_redacted else getattr(e, "matched_standort_id", None)
+            ),
+            gps_redacted=gps_redacted,
         )
         for e in entries
     ]

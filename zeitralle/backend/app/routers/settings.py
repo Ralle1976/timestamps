@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Einstellungen (Admin)
+ZeitRalle Backend - Einstellungen (Admin)
 Mailversand (SMTP) und Mindestlohn des Mandanten - /api/v1/settings
 
 The SMTP password only comes in (PUT, test delivery) and never goes out:
@@ -27,6 +27,8 @@ from app.models.rollen import MitarbeiterRolle
 from app.models.tenant import TenantSettings
 from app.repositories.audit_repo import AuditRepo
 from app.schemas.settings import (
+    BrandingSettingsPutRequest,
+    BrandingSettingsResponse,
     MailSettingsPutRequest,
     MailSettingsResponse,
     MailTestResponse,
@@ -36,6 +38,11 @@ from app.schemas.settings import (
     MindestlohnResponse,
 )
 from app.services import mfa_service
+from app.services.branding_service import (
+    BrandingSettingsInvalid,
+    lese_branding,
+    setze_branding,
+)
 from app.services.milog_service import lese_mindestlohn, setze_mindestlohn
 from app.schemas.aussendienst import (
     AussendienstSettingsPutRequest,
@@ -380,6 +387,54 @@ async def aussendienst_preset_anwenden(
         await db.rollback()
         logger.error(
             "aussendienst_preset_persist_failed",
+            tenant_id=str(tenant_id),
+            user_id=str(current_user.user_id),
+        )
+        raise
+    return response
+
+
+@router.get("/branding", response_model=BrandingSettingsResponse)
+@limiter.limit(RATE_LIMITS["admin"])
+async def branding_settings_lesen(
+    request: Request,
+    current_user: TokenPayload = Depends(require_tenant_admin),
+    tenant_id: uuid.UUID = Depends(get_current_tenant_id),
+    db: AsyncSession = Depends(get_db),
+):
+    """Aktuelles Mandanten-Branding und Theme-Presets."""
+    return await lese_branding(db, tenant_id)
+
+
+@router.put("/branding", response_model=BrandingSettingsResponse)
+@limiter.limit(RATE_LIMITS["update"])
+async def branding_settings_speichern(
+    request: Request,
+    data: BrandingSettingsPutRequest,
+    current_user: TokenPayload = Depends(require_tenant_admin),
+    tenant_id: uuid.UUID = Depends(get_current_tenant_id),
+    db: AsyncSession = Depends(get_db),
+):
+    """Mandanten-Branding und Theme-Preset speichern (inkl. WCAG-AA-Kontrastprüfung)."""
+    try:
+        response = await setze_branding(
+            db,
+            tenant_id=tenant_id,
+            user_id=current_user.user_id,
+            data=data,
+            **_audit_kontext(request),
+        )
+        await db.commit()
+    except BrandingSettingsInvalid as exc:
+        await db.rollback()
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail={"message": exc.message},
+        )
+    except Exception:
+        await db.rollback()
+        logger.error(
+            "branding_settings_persist_failed",
             tenant_id=str(tenant_id),
             user_id=str(current_user.user_id),
         )

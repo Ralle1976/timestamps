@@ -19,20 +19,31 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { useAuth, useTimeEntry } from '../../hooks';
+import { useAuth, useGpsStamp, useTimeEntry } from '../../hooks';
 import { getErrorMessage, setMeineStempelEinstellungen } from '../../services';
 import { displayName, type TimeEntryType } from '../../types';
 import { cn, formatHours } from '../../utils';
 import { Button } from '../common';
+import { GpsConsentModal } from '../time/GpsConsentModal';
 
 export const MeineZeitPanel: React.FC = () => {
   const { user, isBackoffice, isReadOnly, canStampTime, canToggleOwnStamping, setUser } = useAuth();
   const { currentStatus, dashboardStats, isClockingIn, clockIn } = useTimeEntry();
+  const {
+    policy,
+    platform,
+    promptOpen,
+    resolveGpsCapture,
+    confirmAllow,
+    confirmSkip,
+    cancelPrompt,
+  } = useGpsStamp();
   const [aktiviertLaedt, setAktiviertLaedt] = useState(false);
 
   const handleStamp = async (typ: TimeEntryType) => {
     try {
-      await clockIn({ typ });
+      const gpsFields = await resolveGpsCapture('Cockpit Arbeitszeit');
+      await clockIn({ typ, ...gpsFields });
       const meldungen: Record<TimeEntryType, string> = {
         kommen: 'Eingestempelt — Ihre Arbeitszeit läuft',
         gehen: 'Ausgestempelt — Schicht beendet',
@@ -254,6 +265,15 @@ export const MeineZeitPanel: React.FC = () => {
           Buchungen &amp; Historie
         </Link>
       </div>
+
+      <GpsConsentModal
+        isOpen={promptOpen}
+        platform={platform}
+        modus={policy?.gps_modus ?? 'optional'}
+        onAllow={confirmAllow}
+        onSkip={confirmSkip}
+        onCancel={cancelPrompt}
+      />
     </section>
   );
 };

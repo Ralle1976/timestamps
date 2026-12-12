@@ -12,6 +12,8 @@ import type {
   MailTestResponse,
   MindestlohnSettings,
   MindestlohnRequest,
+  BrandingSettings,
+  BrandingSettingsRequest,
 } from '../types';
 
 export function fetchMailSettings(): Promise<MailSettings> {
@@ -38,4 +40,16 @@ export function fetchMindestlohn(): Promise<MindestlohnSettings> {
 
 export function saveMindestlohn(settings: MindestlohnRequest): Promise<MindestlohnSettings> {
   return apiClient.put<MindestlohnSettings>('/settings/mindestlohn', settings).then((res) => res.data);
+}
+
+export function fetchTenantBranding(): Promise<BrandingSettings> {
+  return apiClient.get<BrandingSettings>('/branding').then((res) => res.data);
+}
+
+export function fetchAdminBranding(): Promise<BrandingSettings> {
+  return apiClient.get<BrandingSettings>('/settings/branding').then((res) => res.data);
+}
+
+export function saveAdminBranding(settings: BrandingSettingsRequest): Promise<BrandingSettings> {
+  return apiClient.put<BrandingSettings>('/settings/branding', settings).then((res) => res.data);
 }

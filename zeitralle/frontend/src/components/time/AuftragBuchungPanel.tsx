@@ -7,19 +7,21 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { Briefcase } from 'lucide-react';
+import { Briefcase, MapPin } from 'lucide-react';
 import {
   Card, CardHeader, CardTitle, CardContent,
   ConfirmDialog, InfoTooltip, ErrorBanner, Spinner,
 } from '../common';
 import { DOMAIN_TOOLTIPS } from '../../data/helpContent';
-import { useAuth } from '../../hooks';
+import { useAuth, useGpsStamp } from '../../hooks';
+import { useI18n } from '../../i18n';
 import { enqueueOp } from '../../offline/outbox';
 import { getErrorMessage } from '../../services/api';
 import {
   getAktiveZeitbuchungen,
   startZeitbuchung,
   beendeZeitbuchung,
+  umstempelnZeitbuchung,
   stornoZeitbuchung,
   updateZeitbuchungNotiz,
   getAuftraege,
@@ -36,11 +38,13 @@ import type {
   NotizSichtbarkeit,
   Zeitbuchung,
   ZeitbuchungStartPayload,
+  ZeitbuchungUmstempelnPayload,
 } from '../../types';
 import { KolonneModusForm } from './KolonneModusForm';
 import { AktivBuchungBanner } from './AktivBuchungBanner';
 import { AussendienstFelderPanel } from '../aussendienst/AussendienstFelderPanel';
 import { BuchungNotizFelder } from './BuchungNotizFelder';
+import { GpsConsentModal } from './GpsConsentModal';
 
 const INTERN_LABEL = 'Interner Auftrag (Gemeinkosten)';
 
@@ -50,6 +54,18 @@ interface Auswahl {
 }
 export const AuftragBuchungPanel: React.FC = () => {
   const { isAdmin, isKolonnenführer } = useAuth();
+  const { t } = useI18n();
+  const {
+    policy,
+    platform,
+    consentChoice,
+    promptOpen,
+    resolveGpsCapture,
+    confirmAllow,
+    confirmSkip,
+    cancelPrompt,
+    setConsentPreference,
+  } = useGpsStamp();
   const kannStornieren = isAdmin || isKolonnenführer;
 
   const [isLoading, setIsLoading] = useState(true);
@@ -176,7 +192,9 @@ export const AuftragBuchungPanel: React.FC = () => {
 
   const starteBuchung = async (ziel: Auswahl) => {
     setBusy(true);
-    const payload = bauePayload(ziel);
+    const basePayload = bauePayload(ziel);
+    const gpsFields = await resolveGpsCapture('Auftragsbuchung Start');
+    const payload: ZeitbuchungStartPayload = { ...basePayload, ...gpsFields };
     if (typeof navigator !== 'undefined' && navigator.onLine !== true) {
       try {
         await enqueueOp('auftrag_start', { ...payload, start: new Date().toISOString() } as Record<string, unknown>);
@@ -234,9 +252,29 @@ export const AuftragBuchungPanel: React.FC = () => {
     if (!aktive || !wechselZiel) return;
     const ziel = wechselZiel;
     setBusy(true);
+    const basePayload = bauePayload(ziel);
+    const gpsFields = await resolveGpsCapture('Auftragswechsel (Umstempeln)');
+    const umstempelnPayload: ZeitbuchungUmstempelnPayload = {
+      ...basePayload,
+      ...gpsFields,
+      auftrag_id: ziel.auftragId ? ziel.auftragId : null,
+      auftrag_leistung_id: ziel.leistungId ? ziel.leistungId : null,
+    };
+    if (typeof navigator !== 'undefined' && navigator.onLine !== true) {
+      try {
+        await enqueueOp('auftrag_umstempeln', {
+          ...umstempelnPayload,
+          start: new Date().toISOString(),
+        } as Record<string, unknown>);
+        toast.success('Auftragswechsel offline gespeichert — wird automatisch synchronisiert.');
+        setWechselZiel(null);
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
     try {
-      await beendeZeitbuchung(aktive.id);
-      await startZeitbuchung(bauePayload(ziel));
+      await umstempelnZeitbuchung(umstempelnPayload);
       toast.success('Buchung gewechselt.');
       setWechselZiel(null);
       setNotiz('');
@@ -245,11 +283,18 @@ export const AuftragBuchungPanel: React.FC = () => {
       setUnproduktivGrund('');
       await ladeBasis();
     } catch (err) {
-      // Ende kann geklappt haben, Start aber scheitern (z.B. 409 Überschneidung) —
-      // Zustand ehrlich neu laden statt UI weiterlaufen zu lassen.
-      toast.error(getErrorMessage(err));
-      setWechselZiel(null);
-      await ladeBasis();
+      if (isOfflineError(err)) {
+        await enqueueOp('auftrag_umstempeln', {
+          ...umstempelnPayload,
+          start: new Date().toISOString(),
+        } as Record<string, unknown>);
+        toast.success('Auftragswechsel offline gespeichert — wird automatisch synchronisiert.');
+        setWechselZiel(null);
+      } else {
+        toast.error(getErrorMessage(err));
+        setWechselZiel(null);
+        await ladeBasis();
+      }
     } finally {
       setBusy(false);
     }
@@ -258,9 +303,14 @@ export const AuftragBuchungPanel: React.FC = () => {
   const beende = async () => {
     if (!aktive) return;
     setBusy(true);
+    const gpsFields = await resolveGpsCapture('Auftragsbuchung Ende');
     if (typeof navigator !== 'undefined' && navigator.onLine !== true) {
       try {
-        await enqueueOp('auftrag_stop', { id: aktive.id, end: new Date().toISOString() });
+        await enqueueOp('auftrag_stop', {
+          id: aktive.id,
+          end: new Date().toISOString(),
+          gps: gpsFields,
+        });
         toast.success('Buchungsende offline gespeichert — wird automatisch synchronisiert.');
         setAktive(null);
       } finally {
@@ -269,12 +319,16 @@ export const AuftragBuchungPanel: React.FC = () => {
       return;
     }
     try {
-      await beendeZeitbuchung(aktive.id);
+      await beendeZeitbuchung(aktive.id, undefined, gpsFields);
       toast.success('Auftragsbuchung beendet.');
       await ladeBasis();
     } catch (err) {
       if (isOfflineError(err)) {
-        await enqueueOp('auftrag_stop', { id: aktive.id, end: new Date().toISOString() });
+        await enqueueOp('auftrag_stop', {
+          id: aktive.id,
+          end: new Date().toISOString(),
+          gps: gpsFields,
+        });
         toast.success('Buchungsende offline gespeichert — wird automatisch synchronisiert.');
         setAktive(null);
       } else {
@@ -341,6 +395,26 @@ export const AuftragBuchungPanel: React.FC = () => {
       </CardHeader>
       <CardContent>
         <ErrorBanner message={error} className="mb-4" />
+
+        {policy?.effective_enabled && (
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-md border border-ink-border bg-surface-sunken px-3 py-1.5 text-xs">
+            <span className="inline-flex items-center gap-1.5 text-ink-muted">
+              <MapPin className="h-3.5 w-3.5 text-primary-600" aria-hidden="true" />
+              {consentChoice === true
+                ? t('gps.capture.enabledBadge')
+                : consentChoice === false
+                  ? t('gps.capture.skippedBadge')
+                  : t('gps.capture.askOnStampBadge')}
+            </span>
+            <button
+              type="button"
+              onClick={() => setConsentPreference(consentChoice !== true)}
+              className="min-h-[30px] rounded px-2 py-0.5 font-medium text-primary-700 hover:bg-surface"
+            >
+              {consentChoice === true ? t('gps.capture.turnOff') : t('gps.capture.turnOn')}
+            </button>
+          </div>
+        )}
 
         {aktive ? (
           <>
@@ -461,6 +535,15 @@ export const AuftragBuchungPanel: React.FC = () => {
         isLoading={busy}
         onConfirm={(grund) => void storniere(grund)}
         onCancel={() => setStornoOffen(false)}
+      />
+
+      <GpsConsentModal
+        isOpen={promptOpen}
+        platform={platform}
+        modus={policy?.gps_modus ?? 'optional'}
+        onAllow={confirmAllow}
+        onSkip={confirmSkip}
+        onCancel={cancelPrompt}
       />
     </Card>
   );

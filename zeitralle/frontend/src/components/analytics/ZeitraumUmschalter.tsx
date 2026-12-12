@@ -24,7 +24,7 @@ export const ZeitraumUmschalter: React.FC<ZeitraumUmschalterProps> = ({
   disabled = false,
 }) => (
   <div
-    className="inline-flex rounded-lg border border-gray-300 bg-white p-1"
+    className="inline-flex rounded-lg border border-ink-strong bg-surface p-1"
     role="group"
     aria-label="Auswertungszeitraum"
   >
@@ -38,8 +38,8 @@ export const ZeitraumUmschalter: React.FC<ZeitraumUmschalterProps> = ({
         className={cn(
           'min-h-[44px] rounded-md px-4 text-sm font-medium transition-colors disabled:opacity-50',
           wert === option.wert
-            ? 'bg-blue-600 text-white'
-            : 'text-gray-700 hover:bg-gray-100'
+            ? 'bg-primary-600 text-white'
+            : 'text-ink hover:bg-surface-sunken'
         )}
       >
         {option.label}

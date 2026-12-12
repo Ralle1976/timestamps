@@ -15,7 +15,7 @@ import {
   Card, CardHeader, CardTitle, CardContent,
   Button, ConfirmDialog, ErrorBanner, Spinner, InfoTooltip,
 } from '../components/common';
-import { AuftragFormModal, LeistungenPanel } from '../components/auftrag';
+import { AuftragFormModal, AuftragStandortePanel, LeistungenPanel } from '../components/auftrag';
 import { DOMAIN_TOOLTIPS } from '../data/helpContent';
 import { useAuth } from '../hooks';
 import { getErrorMessage } from '../services/api';
@@ -229,6 +229,14 @@ export const AuftraegePage: React.FC = () => {
                   )}
                   <h3 className="mb-1 text-sm font-semibold text-gray-900">Leistungen / Tätigkeiten</h3>
                   <LeistungenPanel auftrag={gewaehlt} kannBearbeiten={isAdmin} />
+                  {gewaehlt.typ !== 'intern' && (
+                    <AuftragStandortePanel
+                      auftragId={gewaehlt.id}
+                      defaultAdresse={gewaehlt.adresse}
+                      kannBearbeiten={isAdmin}
+                      onChanged={lade}
+                    />
+                  )}
                 </CardContent>
               </>
             ) : (

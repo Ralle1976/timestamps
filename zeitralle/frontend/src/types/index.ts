@@ -17,3 +17,4 @@ export * from './ms13';
 export * from './ms13Kiosk';
 export * from './ms13Hinweise';
 export * from './ms15';
+export * from './gps';

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""End-to-end smoke test for a DEPLOYED TimeStamps backend.
+"""End-to-end smoke test for a DEPLOYED ZeitRalle backend.
 
 Runs inside the backend container (it has the DB url, psql and network access
 to its own API on localhost):
@@ -33,7 +33,7 @@ import e2e_settings
 BASE = os.environ.get("E2E_BASE", "http://localhost:8000")
 API = BASE + "/api/v1"
 CREDS_FILE = os.environ.get("E2E_CREDS", "/app/data/initial-admin.txt")
-ALEMBIC_HEAD = "w1a2b3c4d5e6"
+ALEMBIC_HEAD = "y1a2b3c4d5e6"
 # response bodies end up in check details - a token never does
 TOKEN = re.compile(r"((?:access|refresh)_token': )[^,}]+")
 
@@ -146,6 +146,13 @@ def main():
                 check(f"GDPR lock: employee GET {export_path} -> 403", st_ex == 403, f"status={st_ex}")
             st_auf, _, _ = call("POST", "/auftraege", {"name": "Forbidden", "nummer": "FORB-1"}, token=emp_token)
             check("RBAC lock: employee POST /auftraege -> 403", st_auf == 403, f"status={st_auf}")
+
+            st_brand_get, _, _ = call("GET", "/branding", token=emp_token)
+            check("GET /branding (employee) -> 200", st_brand_get == 200, f"status={st_brand_get}")
+            st_brand_adm_get, _, _ = call("GET", "/settings/branding", token=emp_token)
+            check("RBAC lock: employee GET /settings/branding -> 403", st_brand_adm_get == 403, f"status={st_brand_adm_get}")
+            st_brand_adm_put, _, _ = call("PUT", "/settings/branding", {"theme_preset": "industrie_blau"}, token=emp_token)
+            check("RBAC lock: employee PUT /settings/branding -> 403", st_brand_adm_put == 403, f"status={st_brand_adm_put}")
 
             for typ in ("kommen", "pause_start", "pause_ende", "gehen"):
                 status, body, _ = call("POST", "/zeiterfassung/clockin", {"typ": typ}, token=emp_token)
@@ -284,7 +291,7 @@ def main():
     check("POST /export/jobs with unknown type -> 422", status == 422, f"status={status}")
 
     # --- password reset (generic answers, no user enumeration) --------------
-    status_a, body_a, _ = call("POST", "/auth/password-reset-request", {"email": "definitely-unknown-e2e@example.invalid"})
+    status_a, body_a, _ = call("POST", "/auth/password-reset-request", {"email": "definitely-unknown-e2e@example.com"})
     status_b, body_b, _ = call("POST", "/auth/password-reset-request", {"email": email})
     check("password-reset-request -> 202 for unknown AND known address", status_a == 202 and status_b == 202, f"unknown={status_a} known={status_b}")
     check("password-reset-request answer is identical (no enumeration)", body_a == body_b, str(body_a)[:120])

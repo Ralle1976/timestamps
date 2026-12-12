@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Deterministisches Demo-Seed- & Reset-Skript fuer TimeStamps (DEMO_MODE=true).
+Deterministisches Demo-Seed- & Reset-Skript fuer ZeitRalle (DEMO_MODE=true).
 
 Erzeugt den fiktiven Mandanten "Mustermann Bau GmbH" (slug: mustermann-bau)
 mit 9 fiktiven Mitarbeitern, 2 Kolonnen, 3 Auftraegen, realistischen
@@ -157,6 +157,16 @@ async def _seed_demo_session(
         settings_row = TenantSettings(
             tenant_id=tenant.id,
             mindestlohn_eur=Decimal("13.90"),
+            gps_addon_aktiv=True,
+            gps_modus="optional",
+            gps_default_radius_green_m=100,
+            gps_default_radius_yellow_m=300,
+            gps_max_accuracy_m=150,
+            gps_retention_days=90,
+            gps_sichtbar_admin=True,
+            gps_sichtbar_zentral_hr=True,
+            gps_sichtbar_abteilungsleiter=True,
+            gps_sichtbar_mitarbeiter_eigene=True,
         )
         if branche is not None:
             # same source as the router (MS 13): preset chosen, selection closed
@@ -504,7 +514,7 @@ async def _seed_demo_session(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="TimeStamps Demo-Daten-Seeder")
+    parser = argparse.ArgumentParser(description="ZeitRalle Demo-Daten-Seeder")
     parser.add_argument("--reset", action="store_true", help="Demo-Mandant vor dem Seeding löschen")
     parser.add_argument(
         "--branche",

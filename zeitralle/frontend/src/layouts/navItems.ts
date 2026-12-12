@@ -44,6 +44,8 @@ export interface NavItem {
   path: string;
   labelKey: string;
   fallbackLabel: string;
+  adminLabelKey?: string;
+  adminFallbackLabel?: string;
   mobileLabelKey?: string;
   icon: ComponentType<{ className?: string }>;
   group: NavGroup;
@@ -180,6 +182,8 @@ export const navItems: NavItem[] = [
     path: '/meine-termine',
     labelKey: 'nav.items.meineTermine',
     fallbackLabel: 'Meine Termine',
+    adminLabelKey: 'nav.items.teamTermine',
+    adminFallbackLabel: 'Team-Termine',
     icon: CalendarCheck2,
     group: 'orders',
   },

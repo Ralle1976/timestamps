@@ -9,10 +9,12 @@
  */
 
 import React, { useState } from 'react';
-import { LogIn, LogOut, Coffee, Play, Minus } from 'lucide-react';
-import { useTimeEntry } from '../../hooks';
+import { LogIn, LogOut, Coffee, Play, Minus, MapPin } from 'lucide-react';
+import { useGpsStamp, useTimeEntry } from '../../hooks';
+import { useI18n } from '../../i18n';
 import { Button } from '../common';
 import { TimezoneSelector } from './TimezoneSelector';
+import { GpsConsentModal } from './GpsConsentModal';
 import { cn } from '../../utils';
 import { getErrorMessage } from '../../services';
 import toast from 'react-hot-toast';
@@ -29,6 +31,19 @@ export const ClockInButton: React.FC<ClockInButtonProps> = ({
   auftragId,
   className,
 }) => {
+  const { t } = useI18n();
+  const {
+    policy,
+    platform,
+    consentChoice,
+    promptOpen,
+    isCapturingGps,
+    resolveGpsCapture,
+    confirmAllow,
+    confirmSkip,
+    cancelPrompt,
+    setConsentPreference,
+  } = useGpsStamp();
   const {
     currentStatus,
     isClockingIn,
@@ -40,12 +55,14 @@ export const ClockInButton: React.FC<ClockInButtonProps> = ({
 
   const handleClockAction = async (typ: TimeEntryType) => {
     try {
+      const gpsFields = await resolveGpsCapture('Arbeitszeiterfassung');
       await clockIn({
         typ,
         kolonne_id: kolonneId,
         auftrag_id: auftragId,
         notiz: notiz || undefined,
         event_timezone: selectedTimezone,
+        ...gpsFields,
       });
 
       const messages: Record<TimeEntryType, string> = {
@@ -208,7 +225,38 @@ export const ClockInButton: React.FC<ClockInButtonProps> = ({
           disabled={isClockingIn}
           compact
         />
+
+        {policy?.effective_enabled && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-ink-border bg-surface-sunken px-3 py-2 text-xs">
+            <span className="inline-flex items-center gap-1.5 text-ink-muted">
+              <MapPin className="h-3.5 w-3.5 text-primary-600" aria-hidden="true" />
+              {isCapturingGps
+                ? t('gps.capture.capturing')
+                : consentChoice === true
+                  ? t('gps.capture.enabledBadge')
+                  : consentChoice === false
+                    ? t('gps.capture.skippedBadge')
+                    : t('gps.capture.askOnStampBadge')}
+            </span>
+            <button
+              type="button"
+              onClick={() => setConsentPreference(consentChoice !== true)}
+              className="min-h-[32px] rounded px-2 py-1 font-medium text-primary-700 hover:bg-surface"
+            >
+              {consentChoice === true ? t('gps.capture.turnOff') : t('gps.capture.turnOn')}
+            </button>
+          </div>
+        )}
       </div>
+
+      <GpsConsentModal
+        isOpen={promptOpen}
+        platform={platform}
+        modus={policy?.gps_modus ?? 'optional'}
+        onAllow={confirmAllow}
+        onSkip={confirmSkip}
+        onCancel={cancelPrompt}
+      />
     </div>
   );
 };

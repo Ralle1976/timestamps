@@ -48,6 +48,8 @@
       "stempeln": "Stempeln",
       "meineZeit": "Meine Zeit",
       "meineTermine": "Meine Termine",
+      "teamTermine": "Team-Termine",
+      "teamTermineSub": "Einsatz- & Termindisposition",
       "kalender": "Kalender",
       "antraege": "Anträge & Nachbearbeitung",
       "korrekturen": "Zeitkorrekturen",
@@ -280,5 +282,313 @@
     "statusActive": "Aktiv",
     "statusScheduled": "Zukünftig",
     "statusHistorical": "Historisch"
+  },
+  "cockpit": {
+    "title": "Verwaltungs-Cockpit",
+    "managementFallback": "Verwaltung",
+    "welcomeAdmin": "Willkommen, {{name}} — Betrieb steuern, Mitarbeiter & Aufträge verwalten und Auswertungen prüfen.",
+    "welcomeStaff": "Willkommen, {{name}} — Betrieb steuern und Arbeitszeiten im Blick behalten.",
+    "kpiTitle": "Betriebs-Kennzahlen",
+    "stand": "Stand: {{time}}",
+    "refreshAria": "Kennzahlen aktualisieren",
+    "quickAccessAria": "Schnellzugriff",
+    "workspacesTitle": "Arbeitsbereiche",
+    "cards": {
+      "auswertung": {
+        "label": "Auswertung",
+        "description": "Zeiten, Überstunden und ArbZG-Warnungen prüfen"
+      },
+      "schichtplan": {
+        "label": "Schichtplan",
+        "description": "Schichtzyklen, Vorlagen, Konfliktprüfung und §3b-Zuschläge"
+      },
+      "antraege": {
+        "label": "Anträge",
+        "description": "Urlaubs- und Antragsliste bearbeiten und genehmigen"
+      },
+      "teams": {
+        "label": "Kolonnen",
+        "description": "Kolonnen und Mitgliedschaften verwalten"
+      },
+      "einstellungen": {
+        "label": "Einstellungen",
+        "description": "Mandant, Branche, Mail und Mindestlohn verwalten"
+      },
+      "hilfe": {
+        "label": "Hilfe",
+        "description": "Anleitungen und FAQ für Verwaltung und Zeiterfassung"
+      }
+    },
+    "guide": {
+      "title": "Wie funktioniert dieser Bereich?",
+      "openHelp": "Ausführliche Anleitung in der Hilfe öffnen →",
+      "summaryAdmin": "Ihr Leitstand zeigt den Live-Status des Betriebs für Verwaltung, Auswertung und Monatsabschluss — ohne Stempel-Funktion im Admin-Konto.",
+      "summaryStaff": "Ihr Leitstand zeigt den Live-Status des Betriebs und die wichtigsten Kennzahlen auf einen Blick.",
+      "stepAdmin1": "Verwalten Sie Mitarbeiter, Aufträge, Schichtpläne und Buchhaltungs-Exporte (CSV/PDF/DATEV) zentral im Admin-Portal.",
+      "stepAdmin2": "Offene Anträge, Korrekturen oder Audit-Signale öffnen Sie per Klick direkt aus den Kennzahlen.",
+      "stepAdmin3": "Für eigene Arbeitszeiten wird ein eigenständiges Mitarbeiter-Konto genutzt (strikte Rollentrennung).",
+      "stepStaff1": "Offene Anträge, Korrekturen oder Audit-Signale öffnen Sie per Klick direkt aus den Kennzahlen.",
+      "stepStaff2": "Über die Arbeitsbereiche wechseln Sie direkt in Auswertung, Schichtplan oder Anträge."
+    },
+    "kpi": {
+      "unavailable": "Keine Kennzahlen verfügbar.",
+      "staleNotice": "Der letzte Abruf ist fehlgeschlagen. Die Werte stammen vom Stand {{time}} und sind veraltet.",
+      "uncomputable": "Nicht berechenbare Kennzahlen: {{list}}",
+      "notComputableShort": "nicht berechenbar",
+      "employeesTotal": "Mitarbeiter gesamt",
+      "employeesHint": "aktiv {{active}} · heute im Dienst {{onDuty}}",
+      "onDutyToday": "Heute im Dienst",
+      "onDutyHint": "heute offen {{open}}",
+      "clockedInToday": "Heute gekommen",
+      "clockedInHint": "heute gegangen {{out}}",
+      "clockedOutToday": "Heute gegangen",
+      "clockedOutHint": "offene Schichten {{openShifts}}",
+      "openShifts": "Offene Schichten",
+      "openShiftsHint": "Schichten ohne Gehen",
+      "openRequests": "Offene Anträge",
+      "openRequestsHint": "krank {{sick}}",
+      "openCorrections": "Offene Korrekturen",
+      "openCorrectionsHint": "Rückfrage {{inquiry}}",
+      "monthClose": "Monatsabschluss",
+      "monthCloseHint": "Stufe {{stage}} · {{done}}/{{total}} abgeschlossen",
+      "monthCloseStages": {
+        "offen": "Offen",
+        "vorgesetzt": "Vorgesetzt",
+        "vorgesezt": "Vorgesetzt",
+        "freigabe": "Freigabe",
+        "abgeschlossen": "Abgeschlossen",
+        "gesperrt": "Gesperrt"
+      },
+      "auditIntegrity": "Audit-Integrität",
+      "auditHint": "{{count}} Einträge geprüft",
+      "overtime": "Überstunden",
+      "hoursValue": "{{value}} Std",
+      "overtimeHint": "im laufenden Monat",
+      "remainingLeave": "Resturlaub",
+      "daysValue": "{{count}} Tage",
+      "remainingLeaveHint": "offene Anträge {{days}} Tage",
+      "export": "Export",
+      "exportLocked": "Gesperrt",
+      "exportFree": "Frei",
+      "exportLastRun": "letzter Lauf {{time}}",
+      "exportNoRun": "noch kein Lauf",
+      "openNotices": "Offene Hinweise",
+      "openNoticesHint": "Hinweise aus den Modulen"
+    }
+  },
+  "gps": {
+    "zones": {
+      "green": "Im Zielbereich (Grün)",
+      "yellow": "Toleranzzone (Gelb)",
+      "red": "Außerhalb (Rot)",
+      "uncertain_accuracy": "Genauigkeit unsicher (Fused/Streu-Schutz)",
+      "unknown": "Ohne Zonenprüfung"
+    },
+    "statuses": {
+      "captured_high_accuracy": "Präzise erfasst (GNSS)",
+      "captured_coarse_or_fused": "Grobe Ortung / Fused Location",
+      "permission_denied": "Standortberechtigung verweigert",
+      "signal_unavailable": "Kein GPS-Signal verfügbar",
+      "timeout": "Standort-Zeitüberschreitung",
+      "not_supported": "Geolocation nicht unterstützt",
+      "skipped_by_user": "Ohne Standort gestempelt",
+      "disabled_by_policy": "GPS-Modul deaktiviert"
+    },
+    "sources": {
+      "gnss_candidate": "GNSS-Kandidat",
+      "fused_or_network_possible": "Fused / WLAN / Funkzelle möglich",
+      "unavailable": "Keine Koordinaten"
+    },
+    "platforms": {
+      "android": "Android",
+      "ios": "iOS",
+      "desktop": "Desktop"
+    },
+    "events": {
+      "kommen": "Arbeitsbeginn (Kommen)",
+      "gehen": "Feierabend (Gehen)",
+      "pause_start": "Pause Start",
+      "pause_ende": "Pause Ende",
+      "dienstgang": "Dienstgang",
+      "auftragswechsel_start": "Auftragsstart / Wechsel",
+      "auftragswechsel_ende": "Auftragsende"
+    },
+    "settings": {
+      "title": "GPS- & OpenStreetMap-Add-on",
+      "subtitle": "Modulare Standort-Erfassung beim Stempeln, Auftrags-Geofences auf OpenStreetMap und feingranulare Sichtbarkeits-Steuerung nach Rollen.",
+      "badgeActive": "Modul aktiv",
+      "badgeInactive": "Modul aus",
+      "addonSwitch": "GPS-Add-on aktivieren",
+      "addonSwitchHint": "Schaltet Erfassung, Auftrags-Pins und Routen-Auswertung frei.",
+      "modusLabel": "Erfassungs-Modus",
+      "modes": {
+        "aus": "Aus (deaktiviert)",
+        "optional": "Optional (mit Einwilligung)",
+        "aussendienst_pflicht": "Außendienst empfohlen / Pflicht mit Hinweis",
+        "immer_pflicht_mit_consent": "Standardmäßig bei jedem Stempel abfragen (DSGVO)"
+      },
+      "radiiTitle": "Standard-Radien (Grün / Gelb / Rot) & Streuungs-Schutz",
+      "greenRadius": "Grüne Zielzone (Meter)",
+      "yellowRadius": "Gelbe Toleranzzone (Meter)",
+      "maxAccuracy": "Max. Genauigkeit für harte Bewertung (m)",
+      "maxAccuracyHint": "Darüber wird automatisch „Genauigkeit unsicher“ statt Falsch-Rot vergeben.",
+      "retentionDays": "GPS-Aufbewahrung (Tage)",
+      "retentionHint": "DSGVO-Frist für Koordinaten (7–3650 Tage).",
+      "visibilityTitle": "Sichtbarkeits-Matrix (Karten & Koordinaten)",
+      "visibilityHint": "Abteilungs- und Kolonnen-RBAC gilt zusätzlich: Abteilungsleiter sehen stets nur ihre eigene Abteilung/Kolonne.",
+      "roles": {
+        "admin": "Administrator (Mandant)",
+        "zentralHr": "Zentrale Personal / Lohn / Prüfer",
+        "abteilungsleiter": "Abteilungs- & Kolonnenleiter (eigene Abteilung)",
+        "mitarbeiterEigene": "Mitarbeiter (eigene Stempel-Karten)"
+      },
+      "auditNote": "Jede Änderung wird GoBD-konform im Audit-Log protokolliert.",
+      "saveButton": "GPS-Einstellungen speichern",
+      "savedToast": "GPS- & OSM-Einstellungen gespeichert.",
+      "radiiOrderError": "Der gelbe Radius muss größer als der grüne Radius sein."
+    },
+    "picker": {
+      "title": "Auftrags-Standort auf OpenStreetMap wählen",
+      "openBtn": "Auf OSM-Karte wählen",
+      "addressLabel": "Einsatzort-Adresse",
+      "addressPlaceholder": "z. B. Alexanderplatz 1, 10178 Berlin",
+      "searchBtn": "Adresse suchen",
+      "minQueryError": "Bitte mindestens 3 Zeichen für die Suche eingeben.",
+      "noHits": "Keine Treffer gefunden — Pin direkt auf der Karte setzen.",
+      "interactionHint": "Klick oder Ziehen verschiebt die Nadel z. B. zum Hinterhof-Eingang. Doppelklick übernimmt die exakte Position direkt.",
+      "pinNameLabel": "Standort-Bezeichnung (z. B. Haupteingang / Liefertor)",
+      "isPrimaryLabel": "Als Haupt-Standort (Primär-Pin) festlegen",
+      "customGreenLabel": "Eigener Grün-Radius in m (Standard: {{defaultM}})",
+      "customYellowLabel": "Eigener Gelb-Radius in m (Standard: {{defaultM}})",
+      "ringSummary": "Grün: {{green}} m · Gelb: {{yellow}} m · Rot: darüber",
+      "confirmBtn": "Position übernehmen",
+      "pinSelectedSummary": "OSM-Pin gewählt ({{name}}): {{lat}}, {{lng}}"
+    },
+    "standorte": {
+      "title": "Einsatzorte / OSM-Pins (Mehrfach-Standorte)",
+      "addBtn": "Standort hinzufügen (OSM)",
+      "empty": "Noch keine GPS-Koordinaten hinterlegt — über „Standort hinzufügen“ Einsatzort auf OpenStreetMap setzen.",
+      "primaryBadge": "Primär",
+      "makePrimary": "Primär setzen",
+      "editPin": "Standort bearbeiten",
+      "deletePin": "Standort entfernen",
+      "createdToast": "Standort-Pin hinzugefügt.",
+      "updatedToast": "Standort-Pin aktualisiert.",
+      "primaryToast": "Primär-Standort gewechselt.",
+      "deletedToast": "Standort-Pin deaktiviert."
+    },
+    "consent": {
+      "title": "Standort beim Stempeln erfassen?",
+      "description": "Ihr Betrieb nutzt optionales GPS zur Zuordnung von Baustellen und Einsatzorten (OpenStreetMap).",
+      "gdprTitle": "DSGVO-Hinweis & freiwillige Einwilligung",
+      "gdprBody": "Koordinaten werden nur im Stempelmoment erfasst — kein Dauertracking im Hintergrund. Sie können den Standort jederzeit deaktivieren oder ohne GPS stempeln.",
+      "helpIosTitle": "Hinweis für iPhone / iPad (iOS Safari)",
+      "helpIosBody": "Tippen Sie bei Abfrage auf „Erlauben“. Falls blockiert: iOS Einstellungen → Datenschutz & Sicherheit → Ortungsdienste → Safari-Websites.",
+      "helpAndroidTitle": "Hinweis für Android (Chrome / Fused Location)",
+      "helpAndroidBody": "Tippen Sie auf „Während der Nutzung der App“. In Innenräumen kann Android zunächst grobe WLAN-/Funknetz-Daten liefern (±100–400 m) — unser Streuungs-Schutz markiert das ehrlich.",
+      "helpDesktopTitle": "Hinweis für Desktop-Browser",
+      "helpDesktopBody": "Desktop-Browser ermitteln den Standort meist über WLAN/IP statt GPS; ungenaue Treffer werden automatisch als grobe Ortung markiert.",
+      "mandatoryNote": "Hinweis: In Ihrem Betrieb ist GPS für Außendienst/Stempel aktiv empfohlen. Bei fehlendem Signal bleibt das Stempeln technisch möglich.",
+      "skipButton": "Ohne Standort stempeln",
+      "allowButton": "Standort teilen & stempeln"
+    },
+    "capture": {
+      "capturing": "Standort wird ermittelt…",
+      "enabledBadge": "GPS-Erfassung aktiv (nur beim Stempel)",
+      "skippedBadge": "Standortabfrage pausiert (Ohne GPS)",
+      "askOnStampBadge": "GPS-Einwilligung wird beim Stempeln gefragt",
+      "turnOn": "Aktivieren",
+      "turnOff": "Pausieren"
+    },
+    "analytics": {
+      "tabLabel": "GPS & Route",
+      "title": "OpenStreetMap Route & Schicht-Wegpunkte",
+      "subtitle": "Chronologischer Verlauf von Kommen, Auftragswechseln und Gehen mit Zonen- und Genauigkeitskreisen.",
+      "employeeLabel": "Mitarbeiter",
+      "fromDate": "Von",
+      "toDate": "Bis",
+      "todayBtn": "Heute",
+      "weekBtn": "7 Tage",
+      "loadBtn": "Aktualisieren",
+      "waypointsCount": "Wegpunkte (Schicht A+B)",
+      "routeDistance": "Luftlinien-Route",
+      "fusedWarnings": "Fused-/Genauigkeits-Hinweise",
+      "fusedBannerTitle": "{{count}} Wegpunkt(e) mit grober Ortung / Fused-Location-Streuung",
+      "fusedBannerBody": "Mindestens ein Punkt stammt mutmaßlich aus Android Fused Location (WLAN/Funkzelle) oder überschreitet ±{{maxAcc}} m. Die halbtransparenten Kreise zeigen den ehrlichen Streubereich, um Falschverdacht auszuschließen.",
+      "redactedTitle": "Koordinaten durch Rollen-Sichtbarkeits-Matrix ausgeblendet",
+      "redactedBody": "Gemäß Mandanten-Einstellung sind genaue GPS-Koordinaten und die Karte für Ihre Rolle verborgen. Status- und Zeitangaben bleiben sichtbar.",
+      "addonDisabledTitle": "GPS-Add-on derzeit deaktiviert",
+      "addonDisabledBody": "Aktivieren Sie das GPS-Add-on in den Einstellungen, um bei Stempel-Vorgängen Standorte und Routen aufzuzeichnen.",
+      "emptyWaypoints": "Keine Stempel-Wegpunkte im gewählten Zeitraum gefunden.",
+      "accuracyLabel": "±{{acc}} m",
+      "distanceToSiteLabel": "Abstand: {{dist}}",
+      "segmentLabel": "Abschnitt: {{dist}}",
+      "mapEmptyHint": "Für diesen Zeitraum liegen keine darstellbaren Koordinaten oder Auftragspins vor."
+    }
+  },
+  "brand": {
+    "appName": "TimeStamps",
+    "footerCompliance": "DSGVO- & GoBD-konforme Zeiterfassung",
+    "lightModeTooltip": "Auf helles Design wechseln",
+    "darkModeTooltip": "Auf Nachtschicht-Dark-Mode wechseln"
+  },
+  "demo": {
+    "sharedBadge": "Geteilte Demo",
+    "sandboxBadge": "Eigene 60-Min.-Sandbox",
+    "comparisonSummary": "Öffentliche Geteilte Demo (für alle sichtbar, stündl. Reset) vs. Eigene Isolierte 60-Min.-Sandbox (private Testkopie nur für Ihre Sitzung).",
+    "startSandbox": "60-Min.-Sandbox starten",
+    "sandboxActive": "Private Sandbox aktiv",
+    "resetSandbox": "Sandbox zurücksetzen",
+    "tooltipTitle": "Demo-Modi im Vergleich",
+    "tooltipText": "In der geteilten Demo testen alle Besucher gemeinsam mit stündlichem Reset. Die 60-Min.-Sandbox erstellt eine isolierte Testumgebung nur für Ihre aktuelle Sitzung."
+  },
+  "passkey": {
+    "multiDeviceBadge": "Mehrere Geräte möglich",
+    "multiDeviceHint": "Sie können pro Mitarbeiter mehrere Geräte gleichzeitig hinterlegen, parallel nutzen und einzeln verwalten (z. B. Firmenhandy, privates Smartphone, Tablet, Laptop oder Windows Hello).",
+    "deviceCount": "{{count}} Gerät(e) verknüpft",
+    "registerAnother": "Weiteres Gerät registrieren",
+    "placeholder": "Gerätename (z. B. Firmen-iPhone, Tablet, Laptop)"
+  },
+  "theme": {
+    "cardTitle": "Design & Kunden-Branding",
+    "cardSubtitle": "Wählen Sie ein vorkonfiguriertes Farbschema, eigene Akzentfarbe und optionalen Firmennamen im Header — sofortige Live-Vorschau und mandantenweite Speicherung.",
+    "presetLabel": "Farbschema-Vorlage",
+    "customAccentLabel": "Eigene Akzentfarbe",
+    "customAccentHint": "Hex-Farbwert (z. B. #EA580C) — überschreibt die Primärfarbe der gewählten Vorlage.",
+    "brandNameLabel": "Firmenname im Header (optional)",
+    "brandNamePlaceholder": "z. B. Musterbau GmbH (leer = TimeStamps)",
+    "colorModeLabel": "Darstellungsmodus",
+    "lightMode": "Hell (Tageslicht)",
+    "darkMode": "Dunkel (Nachtschicht)",
+    "previewActiveBadge": "Live-Vorschau aktiv (noch nicht gespeichert)",
+    "saveButton": "Design mandantenweit speichern",
+    "savingButton": "Speichere Design…",
+    "resetPreviewButton": "Vorschau verwerfen",
+    "resetAccentButton": "Akzent zurücksetzen",
+    "savedToast": "Design & Branding mandantenweit gespeichert.",
+    "contrastPass": "WCAG-Kontrast erfüllt (gut lesbar)",
+    "contrastFail": "Geringer Kontrast — bitte dunkleren oder helleren Farbton wählen",
+    "presets": {
+      "bau_orange": {
+        "name": "Bau-Orange",
+        "desc": "Kräftiges Sicherheitsorange für Baustelle, Handwerk & Außendienst"
+      },
+      "industrie_blau": {
+        "name": "Industrie-Blau",
+        "desc": "Technisches Kobaltblau für Produktion, Logistik & Werkstätten"
+      },
+      "buero_smaragd": {
+        "name": "Büro-Smaragd",
+        "desc": "Ruhiges Smaragdgrün für Verwaltung, Dienstleistung & Kanzleien"
+      },
+      "obsidian_gold": {
+        "name": "Obsidian-Gold",
+        "desc": "Kontraststarkes Bernstein-Gold auf tiefem Schiefer für Nachtschicht & Leitstand"
+      },
+      "alpin_graphit": {
+        "name": "Alpin-Graphit",
+        "desc": "Neutrales Schiefer-Graphit für maximale Sachlichkeit und Barrierefreiheit"
+      }
+    }
   }
 }

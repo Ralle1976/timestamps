@@ -23,3 +23,13 @@ class ZeitEintragDetailResponse(ZeitEintragResponse):
     server_received_at_utc: Optional[datetime] = None
     event_timezone: Optional[str] = None
     client_clock_drift_sec: Optional[int] = None
+    gps_lat: Optional[float] = None
+    gps_lng: Optional[float] = None
+    gps_accuracy_m: Optional[float] = None
+    gps_status: Optional[str] = None
+    gps_source_hint: Optional[str] = None
+    gps_platform: Optional[str] = None
+    gps_zone_status: Optional[str] = None
+    distance_to_target_m: Optional[float] = None
+    matched_standort_id: Optional[UUID] = None
+    gps_redacted: bool = False

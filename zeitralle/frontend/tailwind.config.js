@@ -7,7 +7,7 @@ export default {
   theme: {
     extend: {
       colors: {
-        // DESIGN.md v2 (Handwerk-/Bau-Cockpit: Warmes Papier + Graphit + Safety-Orange, Light & Dark via --zr-*)
+        // DESIGN.md v3 — TimeStamps (Dynamic tenant themes + Light/Dark via --zr-*)
         background: 'rgb(var(--zr-canvas-rgb) / <alpha-value>)',
         foreground: 'rgb(var(--zr-text-rgb) / <alpha-value>)',
         border: 'rgb(var(--zr-border-rgb) / <alpha-value>)',
@@ -24,15 +24,15 @@ export default {
         },
         primary: {
           50: 'rgb(var(--zr-accent-subtle-rgb) / <alpha-value>)',
-          100: '#FCE0CE',
-          200: '#F8BE9B',
-          300: '#F29662',
-          400: '#EA6F2E',
-          500: '#D95312',
+          100: 'rgb(var(--zr-accent-100-rgb) / <alpha-value>)',
+          200: 'rgb(var(--zr-accent-200-rgb) / <alpha-value>)',
+          300: 'rgb(var(--zr-accent-300-rgb) / <alpha-value>)',
+          400: 'rgb(var(--zr-accent-400-rgb) / <alpha-value>)',
+          500: 'rgb(var(--zr-accent-500-rgb) / <alpha-value>)',
           600: 'rgb(var(--zr-accent-rgb) / <alpha-value>)',
           700: 'rgb(var(--zr-accent-hover-rgb) / <alpha-value>)',
-          800: '#7C2D12',
-          900: '#431407',
+          800: 'rgb(var(--zr-accent-800-rgb) / <alpha-value>)',
+          900: 'rgb(var(--zr-accent-900-rgb) / <alpha-value>)',
         },
         success: {
           50: 'rgb(var(--zr-success-subtle-rgb) / <alpha-value>)',

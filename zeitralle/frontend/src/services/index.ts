@@ -37,3 +37,4 @@ export * from './arbeitsunfallService';
 export * from './wave2aService';
 export * from './bauakteService';
 export * from './arbeitsplanService';
+export * from './gpsService';

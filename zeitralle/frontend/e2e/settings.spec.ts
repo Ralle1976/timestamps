@@ -64,4 +64,45 @@ test.describe('Einstellungen (Admin)', () => {
     await expect(meldung).toContainText(MAIL_ANTWORT);
     await expect(meldung).not.toContainText('Request failed');
   });
+
+  test('Design & Kunden-Branding: Preset wechseln, speichern und zuruecksetzen', async ({ page }) => {
+    await page.goto('/einstellungen');
+
+    const card = page.getByTestId('design-branding-card');
+    await expect(card).toBeVisible();
+    await expect(card.getByText('Design & Kunden-Branding')).toBeVisible();
+
+    const bauPreset = page.getByTestId('theme-preset-bau_orange');
+    const industriePreset = page.getByTestId('theme-preset-industrie_blau');
+    const saveBtn = page.getByTestId('theme-save-btn');
+
+    const readAccent = () =>
+      page.evaluate(() =>
+        getComputedStyle(document.documentElement).getPropertyValue('--zr-accent').trim().toUpperCase(),
+      );
+
+    if ((await bauPreset.getAttribute('aria-pressed')) !== 'true') {
+      await bauPreset.click();
+      await saveBtn.click();
+      await expect(page.getByTestId('theme-preview-active-badge')).toHaveCount(0);
+    }
+
+    try {
+      await industriePreset.click();
+      await expect(industriePreset).toHaveAttribute('aria-pressed', 'true');
+      await expect(page.getByTestId('theme-preview-active-badge')).toBeVisible();
+      await expect.poll(readAccent).toMatch(/^#(1D4ED8|60A5FA)$/);
+
+      await saveBtn.click();
+      await expect(page.getByText('Design & Branding mandantenweit gespeichert.')).toBeVisible();
+      await expect(page.getByTestId('theme-preview-active-badge')).toHaveCount(0);
+      await expect.poll(readAccent).toMatch(/^#(1D4ED8|60A5FA)$/);
+    } finally {
+      await bauPreset.click();
+      await expect(bauPreset).toHaveAttribute('aria-pressed', 'true');
+      await saveBtn.click();
+      await expect(page.getByTestId('theme-preview-active-badge')).toHaveCount(0);
+      await expect.poll(readAccent).toMatch(/^#(C2410C|FB923C)$/);
+    }
+  });
 });

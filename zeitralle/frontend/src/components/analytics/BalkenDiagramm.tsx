@@ -37,16 +37,16 @@ export const BalkenDiagramm: React.FC<BalkenDiagrammProps> = ({
 
   return (
     <div className="w-full">
-      <div className="mb-3 flex flex-wrap items-center gap-4 text-xs text-gray-600">
+      <div className="mb-3 flex flex-wrap items-center gap-4 text-xs text-ink-muted">
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded-sm bg-gray-300" aria-hidden="true" />
+          <span className="h-3 w-3 rounded-sm bg-ink-border" aria-hidden="true" />
           Soll
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded-sm bg-blue-600" aria-hidden="true" />
+          <span className="h-3 w-3 rounded-sm bg-primary-600" aria-hidden="true" />
           Ist
         </span>
-        <span className="ml-auto text-gray-400">Maximum: {formatStunden(max)}</span>
+        <span className="ml-auto text-ink-muted">Maximum: {formatStunden(max)}</span>
       </div>
 
       <svg
@@ -66,7 +66,7 @@ export const BalkenDiagramm: React.FC<BalkenDiagrammProps> = ({
                 x2={BREITE}
                 y1={y}
                 y2={y}
-                stroke="#e5e7eb"
+                stroke="var(--zr-border, #D8D2C6)"
                 strokeWidth={1}
                 strokeDasharray={anteil < 1 ? '3 3' : undefined}
               />
@@ -76,7 +76,7 @@ export const BalkenDiagramm: React.FC<BalkenDiagrammProps> = ({
                   y={y + 4}
                   textAnchor="end"
                   fontSize={11}
-                  fill="#6b7280"
+                  fill="var(--zr-text-muted, #5E5A50)"
                 >
                   {Math.round(max * anteil)} Std
                 </text>
@@ -89,7 +89,7 @@ export const BalkenDiagramm: React.FC<BalkenDiagrammProps> = ({
           x2={BREITE}
           y1={baseline}
           y2={baseline}
-          stroke="#9ca3af"
+          stroke="var(--zr-border-strong, #8A8375)"
           strokeWidth={1}
         />
 
@@ -101,7 +101,7 @@ export const BalkenDiagramm: React.FC<BalkenDiagrammProps> = ({
             width={balken.width}
             height={balken.height}
             rx={2}
-            fill={balken.art === 'ist' ? '#2563eb' : '#d1d5db'}
+            fill={balken.art === 'ist' ? 'var(--zr-accent, #C2410C)' : 'var(--zr-border, #D8D2C6)'}
           >
             <title>
               {`${balken.label} ${balken.art === 'ist' ? 'Ist' : 'Soll'}: ${formatStunden(balken.value)}`}
@@ -116,7 +116,7 @@ export const BalkenDiagramm: React.FC<BalkenDiagrammProps> = ({
             y={HOEHE - 10}
             textAnchor="middle"
             fontSize={13}
-            fill="#4b5563"
+            fill="var(--zr-text-muted, #5E5A50)"
           >
             {kurzLabel(label)}
           </text>
@@ -124,7 +124,7 @@ export const BalkenDiagramm: React.FC<BalkenDiagrammProps> = ({
       </svg>
 
       {serie.length === 0 && (
-        <p className="py-8 text-center text-sm text-gray-500">
+        <p className="py-8 text-center text-sm text-ink-muted">
           Keine Verlaufsdaten im gewählten Zeitraum.
         </p>
       )}

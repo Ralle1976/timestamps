@@ -231,14 +231,14 @@ export const FotoAnnotationEditor: React.FC<Props> = ({
   return (
     <div
       data-testid="foto-annotation-editor"
-      className="rounded-lg border border-[#D8D2C6] bg-white p-4 shadow-md space-y-3"
+      className="space-y-3 rounded-lg border border-ink-border bg-surface p-4 shadow-md"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D8D2C6] pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ink-border pb-3">
         <div>
-          <h3 className="text-sm font-bold text-[#1C1B18]">
+          <h3 className="text-sm font-bold text-ink">
             Foto markieren &amp; DSGVO-schwärzen: {dateiName}
           </h3>
-          <p className="flex items-center gap-1 text-[11px] text-[#15803D]">
+          <p className="flex items-center gap-1 text-[11px] text-success-600">
             <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
             Original erhalten (GoBD · SHA-256: {rawSha256.slice(0, 12)})
           </p>
@@ -246,7 +246,7 @@ export const FotoAnnotationEditor: React.FC<Props> = ({
         <button
           type="button"
           onClick={onClose}
-          className="rounded p-1.5 text-[#5E5A50] hover:bg-[#EFEBE3]"
+          className="rounded p-1.5 text-ink-muted hover:bg-surface-sunken"
           aria-label="Editor schließen"
         >
           <X className="h-4 w-4" />
@@ -266,8 +266,8 @@ export const FotoAnnotationEditor: React.FC<Props> = ({
               tool === t.id
                 ? t.id === 'redact'
                   ? 'border-[#0F172A] bg-[#0F172A] text-white'
-                  : 'border-[#C2410C] bg-[#C2410C] text-white'
-                : 'border-[#D8D2C6] bg-[#F7F5F0] text-[#1C1B18] hover:bg-[#EFEBE3]'
+                  : 'border-primary-600 bg-primary-600 text-white'
+                : 'border-ink-border bg-surface-canvas text-ink hover:bg-surface-sunken'
             }`}
           >
             {t.icon}
@@ -282,7 +282,7 @@ export const FotoAnnotationEditor: React.FC<Props> = ({
             onChange={(e) => setTextInput(e.target.value)}
             maxLength={60}
             placeholder="Text-Label eingeben"
-            className="min-h-[38px] rounded border border-[#8A8375]/60 px-2.5 py-1 text-xs"
+            className="min-h-[38px] rounded border border-ink-strong/60 bg-surface px-2.5 py-1 text-xs text-ink"
           />
         )}
 
@@ -298,13 +298,13 @@ export const FotoAnnotationEditor: React.FC<Props> = ({
       </div>
 
       {hasRedaction && (
-        <div className="rounded border border-[#0F172A]/30 bg-[#F1F5F9] px-3 py-2 text-xs text-[#0F172A]">
+        <div className="rounded border border-ink-strong/40 bg-surface-sunken px-3 py-2 text-xs text-ink">
           <strong>DSGVO-Schutz aktiv:</strong> Geschwärzte Bereiche werden fest in die Vorschau
           eingebrannt; Feldrollen können danach das ungeschwärzte Rohbild nicht mehr abrufen.
         </div>
       )}
 
-      <div className="overflow-hidden rounded border border-[#D8D2C6] bg-[#1C1B18]/5 text-center">
+      <div className="overflow-hidden rounded border border-ink-border bg-surface-sunken text-center">
         <canvas
           ref={canvasRef}
           onPointerDown={handlePointerDown}

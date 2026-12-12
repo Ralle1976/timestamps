@@ -24,6 +24,7 @@ HONEST_501 = {
 SWEEP_SKIPS = {
     "DELETE /settings/mail",
     "PATCH /abwesenheiten/katalog/{code} (optional body)",
+    "PATCH /auftraege/{auftrag_id}/standorte/{standort_id} (optional body)",
     "PATCH /leistungen/{leistung_id} (optional body)",
     "PATCH /planung/eintraege/{eintrag_id} (optional body)",
     "PATCH /planung/qualifikationen/{qualifikation_id} (optional body)",

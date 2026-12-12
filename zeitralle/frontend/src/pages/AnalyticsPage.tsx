@@ -17,6 +17,7 @@ import {
   ClipboardList,
   Clock,
   Info,
+  MapPin,
   ShieldCheck,
   TrendingUp,
 } from 'lucide-react';
@@ -41,9 +42,11 @@ import {
   ComplianceBadge,
   KpiKarte,
   MitarbeiterTabelle,
+  OsmRouteTimelineViewer,
   ZeitkartePanel,
 } from '../components/analytics';
 import { useAuth } from '../hooks';
+import { useI18n } from '../i18n';
 import { fetchUebersicht, saveAnalyticsExport, getErrorMessage } from '../services';
 import { toDateString } from '../utils';
 import { formatSaldo, formatStunden, saldoTendenz } from '../utils/analytics';
@@ -71,11 +74,12 @@ const COMPLIANCE_TON: Record<ComplianceStatus, KpiTone> = {
 
 const SEITENGROESSE = 100;
 
-type AuswertungTab = 'zeitkarte' | 'uebersicht';
+type AuswertungTab = 'zeitkarte' | 'uebersicht' | 'gps';
 
 export const AnalyticsPage: React.FC = () => {
   const { employeeId, period } = useParams<{ employeeId?: string; period?: string }>();
   const { isAdmin, isKolonnenführer } = useAuth();
+  const { t } = useI18n();
   const canViewTeamAnalytics = isAdmin;
   const [tab, setTab] = useState<AuswertungTab>('zeitkarte');
   const [zeitraum, setZeitraum] = useState<ZeitraumTyp>('monat');
@@ -197,6 +201,21 @@ export const AnalyticsPage: React.FC = () => {
                   Gesamtübersicht
                 </button>
               )}
+              <button
+                type="button"
+                role="tab"
+                data-testid="analytics-tab-gps"
+                aria-selected={tab === 'gps'}
+                onClick={() => setTab('gps')}
+                className={
+                  tab === 'gps'
+                    ? 'inline-flex min-h-[44px] items-center gap-1.5 bg-primary-600 px-3.5 py-2 text-xs font-semibold text-white transition-colors duration-150'
+                    : 'inline-flex min-h-[44px] items-center gap-1.5 bg-surface px-3.5 py-2 text-xs font-medium text-ink transition-colors duration-150 hover:bg-surface-sunken'
+                }
+              >
+                <MapPin className="h-4 w-4" aria-hidden="true" />
+                {t('gps.analytics.tabLabel')}
+              </button>
             </div>
             <BereichsHistorieButton bereich="auswertung" label="Historie" />
           </div>
@@ -213,6 +232,8 @@ export const AnalyticsPage: React.FC = () => {
             onExport={(art, userId) => void handleExport(art, userId)}
             initialUserId={employeeId}
           />
+        ) : tab === 'gps' ? (
+          <OsmRouteTimelineViewer initialUserId={employeeId} />
         ) : (
           <div className="space-y-5">
             <AnalyticsToolbar

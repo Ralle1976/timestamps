@@ -9,10 +9,11 @@
 import React from 'react';
 import { Coffee, LogIn, LogOut, Minus, Play } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { useAuth, useTimeEntry } from '../../hooks';
+import { useAuth, useGpsStamp, useTimeEntry } from '../../hooks';
 import { getErrorMessage } from '../../services';
 import type { TimeEntryType } from '../../types';
 import { cn } from '../../utils';
+import { GpsConsentModal } from './GpsConsentModal';
 
 export const HeaderStampBar: React.FC = () => {
   const { canStampTime, isAuthenticated, isAdmin } = useAuth();
@@ -26,10 +27,20 @@ export const HeaderStampBar: React.FC = () => {
 
 const HeaderStampBarInner: React.FC = () => {
   const { currentStatus, isClockingIn, clockIn } = useTimeEntry();
+  const {
+    policy,
+    platform,
+    promptOpen,
+    resolveGpsCapture,
+    confirmAllow,
+    confirmSkip,
+    cancelPrompt,
+  } = useGpsStamp();
 
   const handleStamp = async (typ: TimeEntryType) => {
     try {
-      await clockIn({ typ });
+      const gpsFields = await resolveGpsCapture('Schnell-Stempeluhr Header');
+      await clockIn({ typ, ...gpsFields });
       const texte: Record<TimeEntryType, string> = {
         kommen: 'Eingestempelt — Arbeitszeit läuft',
         gehen: 'Ausgestempelt — Feierabend erfasst',
@@ -126,6 +137,15 @@ const HeaderStampBarInner: React.FC = () => {
           <span>Pause starten</span>
         </button>
       )}
+
+      <GpsConsentModal
+        isOpen={promptOpen}
+        platform={platform}
+        modus={policy?.gps_modus ?? 'optional'}
+        onAllow={confirmAllow}
+        onSkip={confirmSkip}
+        onCancel={cancelPrompt}
+      />
     </div>
   );
 };

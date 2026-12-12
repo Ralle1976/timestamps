@@ -11,6 +11,7 @@ import { Navigation } from './Navigation';
 import { DemoBanner } from '../components/layout/DemoBanner';
 import { LiveAlertBanner } from '../components/notifications/LiveAlertBanner';
 import PresetOnboardingDialog from '../components/branchen/PresetOnboardingDialog';
+import { useI18n } from '../i18n';
 import { BUILD_LABEL } from '../utils/buildInfo';
 
 interface MainLayoutProps {
@@ -18,6 +19,12 @@ interface MainLayoutProps {
 }
 
 export const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
+  const { t } = useI18n();
+  const footerCompliance = t('brand.footerCompliance');
+  const resolvedFooterCompliance =
+    footerCompliance !== 'brand.footerCompliance'
+      ? footerCompliance
+      : 'DSGVO- & GoBD-konforme Zeiterfassung';
   return (
     <div className="flex min-h-[100dvh] flex-col overflow-x-clip bg-surface-canvas text-ink">
       <a
@@ -44,7 +51,7 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
           >
             <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 tabular-nums">
               <span>{BUILD_LABEL}</span>
-              <span>DSGVO- &amp; GoBD-konforme Zeiterfassung</span>
+              <span>{resolvedFooterCompliance}</span>
             </div>
           </footer>
         </div>

@@ -290,6 +290,16 @@ export const LoginForm: React.FC<LoginFormProps> = ({ portal }) => {
                 : '1-Klick Demo-Zugang (Mustermann Bau GmbH)'}
             </p>
             <div className="mb-3 space-y-2">
+              <div className="rounded-md border border-ink-border bg-surface-canvas px-3 py-2 text-center text-[11px] text-ink-muted">
+                <span className="mb-1 inline-flex items-center rounded-full border border-ink-border bg-surface px-2 py-0.5 text-[10px] font-semibold text-ink">
+                  Öffentliche Geteilte Demo vs. Eigene Isolierte 60-Min.-Sandbox
+                </span>
+                <p>
+                  Öffentliche Geteilte Demo (für alle sichtbar, stündl. Reset) vs. Eigene Isolierte
+                  60-Min.-Sandbox (private Kopie ohne Störung anderer — ideal für Design-, Regel-
+                  &amp; Stempeltests).
+                </p>
+              </div>
               <button
                 type="button"
                 disabled={sandboxBusy || isLoading}

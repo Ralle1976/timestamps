@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Tenant Models
+ZeitRalle Backend - Tenant Models
 Multi-tenant support for organization isolation
 """
 from datetime import datetime, time, timedelta
@@ -395,6 +395,57 @@ class TenantSettings(Base):
         JSONB,
         nullable=True
     )
+
+    # GPS & OpenStreetMap Add-on (opt-in, modular)
+    gps_addon_aktiv: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=text("false")
+    )
+    gps_modus: Mapped[str] = mapped_column(
+        Text, nullable=False, default="optional", server_default=text("'optional'")
+    )
+    gps_default_radius_green_m: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=100, server_default=text("100")
+    )
+    gps_default_radius_yellow_m: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=300, server_default=text("300")
+    )
+    gps_max_accuracy_m: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=150, server_default=text("150")
+    )
+    gps_retention_days: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=90, server_default=text("90")
+    )
+    gps_sichtbar_admin: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=True, server_default=text("true")
+    )
+    gps_sichtbar_zentral_hr: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=True, server_default=text("true")
+    )
+    gps_sichtbar_abteilungsleiter: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=True, server_default=text("true")
+    )
+    gps_sichtbar_mitarbeiter_eigene: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=True, server_default=text("true")
+    )
+
+    # Mandanten-Branding & UI-Theme-Presets
+    theme_preset: Mapped[str] = mapped_column(
+        Text,
+        nullable=False,
+        default="bau_orange",
+        server_default=text("'bau_orange'"),
+    )
+    brand_accent_hex: Mapped[Optional[str]] = mapped_column(
+        Text,
+        nullable=True,
+        default=None,
+    )
+    brand_name_override: Mapped[Optional[str]] = mapped_column(
+        Text,
+        nullable=True,
+        default=None,
+    )
+
     # Timestamps
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
@@ -442,6 +493,35 @@ class TenantSettings(Base):
         CheckConstraint(
             "pause_automatik_platzierung IN ('mitte', 'fest')",
             name="check_pause_automatik_platzierung"
+        ),
+        CheckConstraint(
+            "gps_modus IN ('aus', 'optional', 'aussendienst_pflicht', 'immer_pflicht_mit_consent')",
+            name="check_gps_modus_values"
+        ),
+        CheckConstraint(
+            "gps_default_radius_green_m >= 10 AND gps_default_radius_yellow_m > gps_default_radius_green_m "
+            "AND gps_default_radius_yellow_m <= 50000",
+            name="check_gps_radii_valid"
+        ),
+        CheckConstraint(
+            "gps_max_accuracy_m >= 20 AND gps_max_accuracy_m <= 5000",
+            name="check_gps_max_accuracy_valid"
+        ),
+        CheckConstraint(
+            "gps_retention_days >= 7 AND gps_retention_days <= 3650",
+            name="check_gps_retention_valid"
+        ),
+        CheckConstraint(
+            "theme_preset IN ('bau_orange', 'industrie_blau', 'buero_smaragd', 'obsidian_gold', 'alpin_graphit')",
+            name="check_theme_preset_values"
+        ),
+        CheckConstraint(
+            "brand_accent_hex IS NULL OR brand_accent_hex ~ '^#[0-9A-Fa-f]{6}$'",
+            name="check_brand_accent_hex_format"
+        ),
+        CheckConstraint(
+            "brand_name_override IS NULL OR char_length(btrim(brand_name_override)) BETWEEN 1 AND 64",
+            name="check_brand_name_override_len"
         ),
     )
 

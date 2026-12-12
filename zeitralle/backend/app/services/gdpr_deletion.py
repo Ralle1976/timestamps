@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - GDPR Deletion Service
+ZeitRalle Backend - GDPR Deletion Service
 DSGVO-konforme Löschung & Pseudonymisierung (Art. 17 DSGVO)
 
 WICHTIG: Wegen HGB §257 (10-Jahres-Aufbewahrungspflicht) erfolgt
@@ -397,6 +397,13 @@ class GDPRDeletionService:
             SET notiz = NULL,
                 gps_lat = NULL,
                 gps_lng = NULL,
+                gps_accuracy_m = NULL,
+                gps_status = NULL,
+                gps_source_hint = NULL,
+                gps_platform = NULL,
+                gps_zone_status = NULL,
+                distance_to_target_m = NULL,
+                matched_standort_id = NULL,
                 device_info = NULL,
                 updated_at = :updated_at
             WHERE user_id = :user_id AND tenant_id = :tenant_id
@@ -411,6 +418,39 @@ class GDPRDeletionService:
             }
         )
         records_modified["zeiteintrag"] = result.rowcount
+
+        zeitbuchung_gps_query = """
+            UPDATE zeiteintrag_leistungen
+            SET start_gps_lat = NULL,
+                start_gps_lng = NULL,
+                start_gps_accuracy_m = NULL,
+                start_gps_status = NULL,
+                start_gps_source_hint = NULL,
+                start_gps_platform = NULL,
+                start_gps_zone_status = NULL,
+                start_distance_to_target_m = NULL,
+                start_matched_standort_id = NULL,
+                end_gps_lat = NULL,
+                end_gps_lng = NULL,
+                end_gps_accuracy_m = NULL,
+                end_gps_status = NULL,
+                end_gps_source_hint = NULL,
+                end_gps_platform = NULL,
+                end_gps_zone_status = NULL,
+                end_distance_to_target_m = NULL,
+                end_matched_standort_id = NULL,
+                updated_at = :updated_at
+            WHERE user_id = :user_id AND tenant_id = :tenant_id
+        """
+        zb_res = await self.db.execute(
+            text(zeitbuchung_gps_query),
+            {
+                "user_id": str(user_id),
+                "tenant_id": str(tenant_id),
+                "updated_at": datetime.utcnow()
+            }
+        )
+        records_modified["zeiteintrag_leistungen"] = zb_res.rowcount
 
         # 3. Pseudonymisiere antrag Tabelle
         antrag_query = """

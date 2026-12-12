@@ -74,6 +74,12 @@ export const Navigation: React.FC<NavigationProps> = ({ inboxBadgeCount = 0 }) =
   }, [activeItem]);
 
   const itemLabel = (item: NavItem) => {
+    if (ctx.isBackoffice && item.adminLabelKey) {
+      const translatedAdmin = t(item.adminLabelKey);
+      return translatedAdmin !== item.adminLabelKey
+        ? translatedAdmin
+        : (item.adminFallbackLabel ?? item.fallbackLabel);
+    }
     const translated = t(item.labelKey);
     return translated !== item.labelKey ? translated : item.fallbackLabel;
   };

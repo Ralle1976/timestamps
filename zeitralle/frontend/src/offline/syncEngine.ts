@@ -9,10 +9,15 @@
  */
 import { getErrorMessage, getErrorStatus } from '../services/api';
 import { clockIn, deleteTimeEntry, updateTimeEntry } from '../services/timeEntryService';
-import { startZeitbuchung, beendeZeitbuchung } from '../services/zeitbuchungService';
+import { startZeitbuchung, beendeZeitbuchung, umstempelnZeitbuchung } from '../services/zeitbuchungService';
 import { entferneOp, holeOps, markiereKonflikt, zaehlePending } from './outbox';
 import type { OutboxOp } from './outbox';
-import type { ClockInRequest, ZeitbuchungStartPayload } from '../types';
+import type {
+  ClockInRequest,
+  GpsCaptureFields,
+  ZeitbuchungStartPayload,
+  ZeitbuchungUmstempelnPayload,
+} from '../types';
 
 export interface DrainErgebnis {
   gesendet: number;
@@ -36,7 +41,10 @@ async function spieleOpNach(op: OutboxOp): Promise<void> {
     await beendeZeitbuchung(
       String(op.payload.id),
       op.payload.end ? String(op.payload.end) : op.createdAt,
+      op.payload.gps as Partial<GpsCaptureFields> | undefined
     );
+  } else if (op.typ === 'auftrag_umstempeln') {
+    await umstempelnZeitbuchung(op.payload as unknown as ZeitbuchungUmstempelnPayload);
   } else {
     await deleteTimeEntry(String(op.payload.id), String(op.payload.grund ?? ''));
   }

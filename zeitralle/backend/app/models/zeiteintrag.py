@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Zeiteintrag (Time Entry) Model
+ZeitRalle Backend - Zeiteintrag (Time Entry) Model
 Clock in/out and time tracking functionality
 """
 from datetime import datetime
@@ -102,6 +102,42 @@ class Zeiteintrag(Base):
         Numeric(11, 8),
         nullable=True,
         comment="GPS Longitude"
+    )
+    gps_accuracy_m: Mapped[Optional[Decimal]] = mapped_column(
+        Numeric(8, 2),
+        nullable=True,
+        comment="W3C geolocation accuracy in meters",
+    )
+    gps_status: Mapped[Optional[str]] = mapped_column(
+        Text,
+        nullable=True,
+        comment="captured_high_accuracy | captured_coarse_or_fused | permission_denied | signal_unavailable | timeout | not_supported | skipped_by_user | disabled_by_policy",
+    )
+    gps_source_hint: Mapped[Optional[str]] = mapped_column(
+        Text,
+        nullable=True,
+        comment="gnss_candidate | fused_or_network_possible | unavailable",
+    )
+    gps_platform: Mapped[Optional[str]] = mapped_column(
+        Text,
+        nullable=True,
+        comment="android | ios | desktop",
+    )
+    gps_zone_status: Mapped[Optional[str]] = mapped_column(
+        Text,
+        nullable=True,
+        comment="green | yellow | red | uncertain_accuracy | unknown",
+    )
+    distance_to_target_m: Mapped[Optional[Decimal]] = mapped_column(
+        Numeric(10, 2),
+        nullable=True,
+        comment="Distance in meters to closest active order site pin",
+    )
+    matched_standort_id: Mapped[Optional[UUID]] = mapped_column(
+        PostgreSQL_UUID(as_uuid=True),
+        ForeignKey("auftrag_standort.id", ondelete="SET NULL"),
+        nullable=True,
+        comment="Closest active auftrag_standort matched at punch time",
     )
 
     # Device & Manual Entry
@@ -298,10 +334,31 @@ class Zeiteintrag(Base):
             "herkunft IN ('stempel', 'manuell', 'geklont', 'korrektur')",
             name="check_herkunft_values"
         ),
+        CheckConstraint(
+            "gps_accuracy_m IS NULL OR gps_accuracy_m >= 0",
+            name="check_zeiteintrag_gps_accuracy",
+        ),
+        CheckConstraint(
+            "gps_status IS NULL OR gps_status IN ('captured_high_accuracy', 'captured_coarse_or_fused', 'permission_denied', 'signal_unavailable', 'timeout', 'not_supported', 'skipped_by_user', 'disabled_by_policy')",
+            name="check_zeiteintrag_gps_status",
+        ),
+        CheckConstraint(
+            "gps_source_hint IS NULL OR gps_source_hint IN ('gnss_candidate', 'fused_or_network_possible', 'unavailable')",
+            name="check_zeiteintrag_gps_source_hint",
+        ),
+        CheckConstraint(
+            "gps_platform IS NULL OR gps_platform IN ('android', 'ios', 'desktop')",
+            name="check_zeiteintrag_gps_platform",
+        ),
+        CheckConstraint(
+            "gps_zone_status IS NULL OR gps_zone_status IN ('green', 'yellow', 'red', 'uncertain_accuracy', 'unknown')",
+            name="check_zeiteintrag_gps_zone_status",
+        ),
         Index('idx_zeiteintrag_user_tenant', 'user_id', 'tenant_id'),
         Index('idx_zeiteintrag_timestamp', 'timestamp', postgresql_ops={'timestamp': 'DESC'}),
         Index('idx_zeiteintrag_auftrag', 'auftrag_id'),
         Index('idx_zeiteintrag_korrektur_von', 'korrektur_von_id'),
+        Index('idx_zeiteintrag_matched_standort', 'matched_standort_id'),
     )
 
     def __repr__(self) -> str:

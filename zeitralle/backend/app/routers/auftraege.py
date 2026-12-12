@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Aufträge (Projects/Jobs) Router
+ZeitRalle Backend - Aufträge (Projects/Jobs) Router
 CRUD for projects/job sites incl. kolonne_id assignment (AUF-023).
 
 Persistenz (D3): Repo-Pattern wie antraege.py — AuditLog atomar in
@@ -21,10 +21,12 @@ from app.models.schemas import (
     AuftragCreateRequest,
     AuftragResponse,
 )
+from app.schemas.gps import AuftragStandortResponse
 from app.core.auth import get_current_user, get_current_tenant_id, require_tenant_admin, TokenPayload
 from app.core.abteilung_rbac import load_allowed_kolonne_ids, resolve_department_scope
 from app.db.database import get_db
 from app.repositories.auftrag_repo import AuftragRepo, AUFTRAG_STATUSES
+from app.repositories.auftrag_standort_repo import AuftragStandortRepo
 from app.repositories.audit_repo import AuditRepo
 from app.core.rate_limits import RATE_LIMITS
 import structlog
@@ -34,8 +36,26 @@ logger = structlog.get_logger()
 router = APIRouter(prefix="/auftraege", tags=["Aufträge"])
 
 
-def _auftrag_response(auftrag: Auftrag) -> AuftragResponse:
+def _standort_to_schema(s) -> AuftragStandortResponse:
+    return AuftragStandortResponse(
+        id=s.id,
+        tenant_id=s.tenant_id,
+        auftrag_id=s.auftrag_id,
+        name=s.name,
+        adresse=s.adresse,
+        lat=float(s.lat),
+        lng=float(s.lng),
+        radius_green_m=s.radius_green_m,
+        radius_yellow_m=s.radius_yellow_m,
+        is_primary=bool(s.is_primary),
+        is_active=bool(s.is_active),
+        created_at=s.created_at,
+    )
+
+
+def _auftrag_response(auftrag: Auftrag, standorte: Optional[list] = None) -> AuftragResponse:
     """Map an ORM Auftrag to its API response schema."""
+    sites = standorte if standorte is not None else (getattr(auftrag, "standorte", None) or [])
     return AuftragResponse(
         id=auftrag.id,
         name=auftrag.name,
@@ -55,6 +75,7 @@ def _auftrag_response(auftrag: Auftrag) -> AuftragResponse:
         created_at=auftrag.created_at,
         kolonne_id=auftrag.kolonne_id,
         typ=auftrag.typ,
+        standorte=[_standort_to_schema(s) for s in sites if getattr(s, "is_active", True)],
     )
 
 
@@ -105,7 +126,8 @@ async def list_auftraege(
             detail=f"Invalid status. Allowed: {', '.join(AUFTRAG_STATUSES)}",
         )
 
-    auftraege = await AuftragRepo(db).list(
+    repo = AuftragRepo(db)
+    auftraege = await repo.list(
         tenant_id=tenant_id, is_active=is_active, status_filter=status_filter
     )
     allowed_kols = await _resolve_allowed_kolonnen(db, current_user)
@@ -113,7 +135,13 @@ async def list_auftraege(
         auftraege = [
             a for a in auftraege if a.kolonne_id is None or a.kolonne_id in allowed_kols
         ]
-    return [_auftrag_response(a) for a in auftraege]
+    standorte_fn = getattr(repo, "list_standorte_map", None)
+    standorte_map = (
+        await standorte_fn(tenant_id=tenant_id, auftrag_ids=[a.id for a in auftraege])
+        if callable(standorte_fn) and auftraege
+        else {}
+    )
+    return [_auftrag_response(a, standorte_map.get(a.id, [])) for a in auftraege]
 
 
 # =============================================================================
@@ -163,6 +191,21 @@ async def create_auftrag(
             kolonne_id=data.kolonne_id,
         )
 
+        created_sites = []
+        if data.standort is not None:
+            site = await AuftragStandortRepo(db).create(
+                tenant_id=tenant_id,
+                auftrag_id=auftrag.id,
+                name=data.standort.name,
+                adresse=data.standort.adresse or data.adresse,
+                lat=data.standort.lat,
+                lng=data.standort.lng,
+                radius_green_m=data.standort.radius_green_m,
+                radius_yellow_m=data.standort.radius_yellow_m,
+                is_primary=True,
+            )
+            created_sites = [site]
+
         await AuditRepo(db).log(
             tenant_id=tenant_id,
             user_id=current_user.user_id,
@@ -196,7 +239,7 @@ async def create_auftrag(
         )
         raise
 
-    return _auftrag_response(auftrag)
+    return _auftrag_response(auftrag, created_sites)
 
 
 # =============================================================================
@@ -214,7 +257,8 @@ async def get_auftrag(
     db: AsyncSession = Depends(get_db),
 ):
     """Get a single auftrag. Cross-tenant access returns 404."""
-    auftrag = await AuftragRepo(db).get(tenant_id=tenant_id, auftrag_id=auftrag_id)
+    repo = AuftragRepo(db)
+    auftrag = await repo.get(tenant_id=tenant_id, auftrag_id=auftrag_id)
     if auftrag is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Auftrag not found")
 
@@ -226,7 +270,13 @@ async def get_auftrag(
                 "Zugriff außerhalb der eigenen Abteilung oder Kolonne nicht erlaubt",
             )
 
-    return _auftrag_response(auftrag)
+    standorte_fn = getattr(repo, "list_standorte_map", None)
+    standorte_map = (
+        await standorte_fn(tenant_id=tenant_id, auftrag_ids=[auftrag.id])
+        if callable(standorte_fn)
+        else {}
+    )
+    return _auftrag_response(auftrag, standorte_map.get(auftrag.id, []))
 
 
 # =============================================================================
@@ -319,7 +369,13 @@ async def update_auftrag(
         )
         raise
 
-    return _auftrag_response(updated)
+    standorte_fn = getattr(repo, "list_standorte_map", None)
+    standorte_map = (
+        await standorte_fn(tenant_id=tenant_id, auftrag_ids=[updated.id])
+        if callable(standorte_fn)
+        else {}
+    )
+    return _auftrag_response(updated, standorte_map.get(updated.id, []))
 
 
 # =============================================================================
@@ -394,7 +450,13 @@ async def update_auftrag_status(
         )
         raise
 
-    return _auftrag_response(updated)
+    standorte_fn = getattr(repo, "list_standorte_map", None)
+    standorte_map = (
+        await standorte_fn(tenant_id=tenant_id, auftrag_ids=[updated.id])
+        if callable(standorte_fn)
+        else {}
+    )
+    return _auftrag_response(updated, standorte_map.get(updated.id, []))
 
 
 # =============================================================================

@@ -48,6 +48,8 @@
       "stempeln": "Clock In/Out",
       "meineZeit": "My Time",
       "meineTermine": "My Schedule",
+      "teamTermine": "Team Schedule",
+      "teamTermineSub": "Dispatch & Schedule Overview",
       "kalender": "Calendar",
       "antraege": "Requests & Adjustments",
       "korrekturen": "Time Corrections",
@@ -280,5 +282,313 @@
     "statusActive": "Active",
     "statusScheduled": "Scheduled",
     "statusHistorical": "Historical"
+  },
+  "cockpit": {
+    "title": "Management Cockpit",
+    "managementFallback": "Management",
+    "welcomeAdmin": "Welcome, {{name}} — steer operations, manage staff & orders, and review reports.",
+    "welcomeStaff": "Welcome, {{name}} — steer operations and keep working hours in view.",
+    "kpiTitle": "Operational KPIs",
+    "stand": "As of: {{time}}",
+    "refreshAria": "Refresh KPIs",
+    "quickAccessAria": "Quick access",
+    "workspacesTitle": "Workspaces",
+    "cards": {
+      "auswertung": {
+        "label": "Reports",
+        "description": "Review hours, overtime, and ArbZG alerts"
+      },
+      "schichtplan": {
+        "label": "Shift Schedule",
+        "description": "Shift cycles, templates, conflict checks, and §3b allowances"
+      },
+      "antraege": {
+        "label": "Requests",
+        "description": "Process and approve leave and time requests"
+      },
+      "teams": {
+        "label": "Teams",
+        "description": "Manage teams and memberships"
+      },
+      "einstellungen": {
+        "label": "Settings",
+        "description": "Manage tenant, industry, mail, and minimum wage"
+      },
+      "hilfe": {
+        "label": "Help",
+        "description": "Guides and FAQ for management and time tracking"
+      }
+    },
+    "guide": {
+      "title": "How does this area work?",
+      "openHelp": "Open detailed guide in Help →",
+      "summaryAdmin": "Your cockpit shows the live operational status for management, reporting, and month close — without clock-in in the admin account.",
+      "summaryStaff": "Your cockpit shows the live operational status and key metrics at a glance.",
+      "stepAdmin1": "Manage employees, orders, shift schedules, and accounting exports (CSV/PDF/DATEV) centrally in the admin portal.",
+      "stepAdmin2": "Open pending requests, corrections, or audit signals directly by clicking the KPIs.",
+      "stepAdmin3": "Personal working hours use a separate employee account (strict role separation).",
+      "stepStaff1": "Open pending requests, corrections, or audit signals directly by clicking the KPIs.",
+      "stepStaff2": "Switch directly via Workspaces to Reports, Shift Schedule, or Requests."
+    },
+    "kpi": {
+      "unavailable": "No KPIs available.",
+      "staleNotice": "The last fetch failed. Values are from {{time}} and may be outdated.",
+      "uncomputable": "Uncomputable KPIs: {{list}}",
+      "notComputableShort": "not computable",
+      "employeesTotal": "Total employees",
+      "employeesHint": "active {{active}} · on duty today {{onDuty}}",
+      "onDutyToday": "On duty today",
+      "onDutyHint": "open today {{open}}",
+      "clockedInToday": "Clocked in today",
+      "clockedInHint": "clocked out today {{out}}",
+      "clockedOutToday": "Clocked out today",
+      "clockedOutHint": "open shifts {{openShifts}}",
+      "openShifts": "Open shifts",
+      "openShiftsHint": "shifts without clock-out",
+      "openRequests": "Open requests",
+      "openRequestsHint": "sick {{sick}}",
+      "openCorrections": "Open corrections",
+      "openCorrectionsHint": "inquiry {{inquiry}}",
+      "monthClose": "Month close",
+      "monthCloseHint": "Stage {{stage}} · {{done}}/{{total}} completed",
+      "monthCloseStages": {
+        "offen": "Open",
+        "vorgesetzt": "Preset",
+        "vorgesezt": "Preset",
+        "freigabe": "Approval",
+        "abgeschlossen": "Completed",
+        "gesperrt": "Locked"
+      },
+      "auditIntegrity": "Audit integrity",
+      "auditHint": "{{count}} entries verified",
+      "overtime": "Overtime",
+      "hoursValue": "{{value}} h",
+      "overtimeHint": "current month",
+      "remainingLeave": "Remaining leave",
+      "daysValue": "{{count}} days",
+      "remainingLeaveHint": "pending requests {{days}} days",
+      "export": "Export",
+      "exportLocked": "Locked",
+      "exportFree": "Ready",
+      "exportLastRun": "last run {{time}}",
+      "exportNoRun": "no run yet",
+      "openNotices": "Open notices",
+      "openNoticesHint": "notices from modules"
+    }
+  },
+  "gps": {
+    "zones": {
+      "green": "Inside target zone (Green)",
+      "yellow": "Tolerance zone (Yellow)",
+      "red": "Outside zone (Red)",
+      "uncertain_accuracy": "Uncertain accuracy (Fused guard)",
+      "unknown": "No geofence check"
+    },
+    "statuses": {
+      "captured_high_accuracy": "High accuracy captured (GNSS)",
+      "captured_coarse_or_fused": "Coarse / Fused Location",
+      "permission_denied": "Location permission denied",
+      "signal_unavailable": "GPS signal unavailable",
+      "timeout": "Location request timed out",
+      "not_supported": "Geolocation not supported",
+      "skipped_by_user": "Clocked without location",
+      "disabled_by_policy": "GPS add-on disabled"
+    },
+    "sources": {
+      "gnss_candidate": "GNSS candidate",
+      "fused_or_network_possible": "Fused / Wi-Fi / cell tower possible",
+      "unavailable": "No coordinates"
+    },
+    "platforms": {
+      "android": "Android",
+      "ios": "iOS",
+      "desktop": "Desktop"
+    },
+    "events": {
+      "kommen": "Clock in",
+      "gehen": "Clock out",
+      "pause_start": "Break start",
+      "pause_ende": "Break end",
+      "dienstgang": "Off-site errand",
+      "auftragswechsel_start": "Order start / switch",
+      "auftragswechsel_ende": "Order finish"
+    },
+    "settings": {
+      "title": "GPS & OpenStreetMap Add-on",
+      "subtitle": "Modular punch-time location capture, OpenStreetMap site geofences, and role-based visibility controls.",
+      "badgeActive": "Add-on active",
+      "badgeInactive": "Add-on off",
+      "addonSwitch": "Enable GPS Add-on",
+      "addonSwitchHint": "Unlocks location capture, order site pins, and shift route evaluation.",
+      "modusLabel": "Capture Policy",
+      "modes": {
+        "aus": "Off (disabled)",
+        "optional": "Optional (with consent)",
+        "aussendienst_pflicht": "Field service recommended / required notice",
+        "immer_pflicht_mit_consent": "Prompt on every punch (GDPR)"
+      },
+      "radiiTitle": "Default Geofence Radii (Green / Yellow / Red) & Accuracy Guard",
+      "greenRadius": "Green target radius (meters)",
+      "yellowRadius": "Yellow tolerance radius (meters)",
+      "maxAccuracy": "Max accuracy for hard evaluation (m)",
+      "maxAccuracyHint": "Coarser readings automatically become 'Uncertain accuracy' instead of false red.",
+      "retentionDays": "GPS retention period (days)",
+      "retentionHint": "GDPR coordinate retention window (7–3650 days).",
+      "visibilityTitle": "Visibility Matrix (Maps & Coordinates)",
+      "visibilityHint": "Department & crew RBAC always applies: department leads strictly see their own department/crew only.",
+      "roles": {
+        "admin": "Administrator (Tenant)",
+        "zentralHr": "Central HR / Payroll / Auditor",
+        "abteilungsleiter": "Department & Crew Leads (own scope)",
+        "mitarbeiterEigene": "Employees (own punch maps)"
+      },
+      "auditNote": "Every change is recorded in the GoBD-compliant audit log.",
+      "saveButton": "Save GPS Settings",
+      "savedToast": "GPS & OSM settings saved.",
+      "radiiOrderError": "Yellow radius must be greater than green radius."
+    },
+    "picker": {
+      "title": "Pick Order Site on OpenStreetMap",
+      "openBtn": "Pick on OSM Map",
+      "addressLabel": "Site Address",
+      "addressPlaceholder": "e.g. Alexanderplatz 1, 10178 Berlin",
+      "searchBtn": "Find Address",
+      "minQueryError": "Please enter at least 3 characters to search.",
+      "noHits": "No matches found — click the map directly to place the pin.",
+      "interactionHint": "Click or drag to move the pin (e.g. to a rear delivery yard). Double-click to adopt exact coordinates immediately.",
+      "pinNameLabel": "Site Label (e.g. Main Entrance / Rear Gate)",
+      "isPrimaryLabel": "Set as Primary Site Pin",
+      "customGreenLabel": "Custom green radius in m (default: {{defaultM}})",
+      "customYellowLabel": "Custom yellow radius in m (default: {{defaultM}})",
+      "ringSummary": "Green: {{green}} m · Yellow: {{yellow}} m · Red: beyond",
+      "confirmBtn": "Use Position",
+      "pinSelectedSummary": "OSM pin selected ({{name}}): {{lat}}, {{lng}}"
+    },
+    "standorte": {
+      "title": "Job Sites / OSM Pins (Multi-Site)",
+      "addBtn": "Add Site (OSM)",
+      "empty": "No GPS coordinates yet — add a site pin on OpenStreetMap.",
+      "primaryBadge": "Primary",
+      "makePrimary": "Make Primary",
+      "editPin": "Edit site pin",
+      "deletePin": "Remove site pin",
+      "createdToast": "Site pin added.",
+      "updatedToast": "Site pin updated.",
+      "primaryToast": "Primary site updated.",
+      "deletedToast": "Site pin deactivated."
+    },
+    "consent": {
+      "title": "Share location when clocking?",
+      "description": "Your organization uses optional GPS to match punches to order sites on OpenStreetMap.",
+      "gdprTitle": "GDPR Notice & Voluntary Consent",
+      "gdprBody": "Coordinates are captured only at the exact moment of punching — never continuous background tracking. You can pause or clock without GPS anytime.",
+      "helpIosTitle": "iPhone / iPad (iOS Safari) Tip",
+      "helpIosBody": "Tap Allow when prompted. If blocked: iOS Settings → Privacy & Security → Location Services → Safari Websites.",
+      "helpAndroidTitle": "Android (Chrome / Fused Location) Tip",
+      "helpAndroidBody": "Choose 'While using the app'. Indoors, Android may fall back to coarse Wi-Fi/cell triangulation (±100–400 m) — our accuracy guard flags this transparently.",
+      "helpDesktopTitle": "Desktop Browser Note",
+      "helpDesktopBody": "Desktop browsers usually approximate position via Wi-Fi/IP instead of GNSS; coarse fixes are clearly labeled.",
+      "mandatoryNote": "Note: Location sharing is recommended by your company policy. Clocking remains possible if signal is unavailable.",
+      "skipButton": "Clock without location",
+      "allowButton": "Share location & clock"
+    },
+    "capture": {
+      "capturing": "Acquiring location…",
+      "enabledBadge": "GPS capture active (punch-only)",
+      "skippedBadge": "Location paused (without GPS)",
+      "askOnStampBadge": "Will ask for GPS consent on punch",
+      "turnOn": "Enable",
+      "turnOff": "Pause"
+    },
+    "analytics": {
+      "tabLabel": "GPS & Route",
+      "title": "OpenStreetMap Route & Shift Waypoints",
+      "subtitle": "Chronological trail across clock-in, order switches, and clock-out with geofence & accuracy circles.",
+      "employeeLabel": "Employee",
+      "fromDate": "From",
+      "toDate": "To",
+      "todayBtn": "Today",
+      "weekBtn": "7 Days",
+      "loadBtn": "Refresh",
+      "waypointsCount": "Waypoints (Shift A+B)",
+      "routeDistance": "Straight-line route",
+      "fusedWarnings": "Fused / Accuracy alerts",
+      "fusedBannerTitle": "{{count}} waypoint(s) flagged with coarse / Fused Location scatter",
+      "fusedBannerBody": "At least one reading likely originates from Android Fused Location (Wi-Fi/cell) or exceeds ±{{maxAcc}} m. Translucent circles show the true uncertainty radius to prevent false red flags.",
+      "redactedTitle": "Coordinates hidden by role visibility policy",
+      "redactedBody": "Per tenant policy, exact GPS coordinates and map pins are redacted for your role. Timestamps and status labels remain visible.",
+      "addonDisabledTitle": "GPS Add-on currently disabled",
+      "addonDisabledBody": "Enable the GPS add-on in Settings to record punch coordinates and routes.",
+      "emptyWaypoints": "No punch waypoints recorded in the selected date range.",
+      "accuracyLabel": "±{{acc}} m",
+      "distanceToSiteLabel": "Dist: {{dist}}",
+      "segmentLabel": "Leg: {{dist}}",
+      "mapEmptyHint": "No map coordinates or order pins available for this range."
+    }
+  },
+  "brand": {
+    "appName": "TimeStamps",
+    "footerCompliance": "GDPR- & Audit-Ready Time Tracking",
+    "lightModeTooltip": "Switch to light mode",
+    "darkModeTooltip": "Switch to dark mode"
+  },
+  "demo": {
+    "sharedBadge": "Shared Demo",
+    "sandboxBadge": "Private 60-Min Sandbox",
+    "comparisonSummary": "Public Shared Demo (visible to all, hourly reset) vs. Private 60-Min Sandbox (isolated workspace for your session only).",
+    "startSandbox": "Start 60-Min Sandbox",
+    "sandboxActive": "Private Sandbox active",
+    "resetSandbox": "Reset Sandbox",
+    "tooltipTitle": "Demo Modes Compared",
+    "tooltipText": "In the shared demo, all visitors test together with an hourly reset. The 60-min sandbox creates an isolated test environment for your current session only."
+  },
+  "passkey": {
+    "multiDeviceBadge": "Multiple devices supported",
+    "multiDeviceHint": "Each employee can register, use in parallel, and individually manage multiple devices (e.g., work phone, personal phone, tablet, laptop, or Windows Hello).",
+    "deviceCount": "{{count}} device(s) linked",
+    "registerAnother": "Register another device",
+    "placeholder": "Device name (e.g., Work iPhone, Tablet, Laptop)"
+  },
+  "theme": {
+    "cardTitle": "Design & Customer Branding",
+    "cardSubtitle": "Choose a preset palette, custom accent color, and optional header brand name — instant live preview and tenant-wide persistence.",
+    "presetLabel": "Color Palette Preset",
+    "customAccentLabel": "Custom Accent Color",
+    "customAccentHint": "Hex color code (e.g. #EA580C) — overrides the primary accent color of the selected preset.",
+    "brandNameLabel": "Header Brand Name (optional)",
+    "brandNamePlaceholder": "e.g. Acme Construction Ltd. (blank = TimeStamps)",
+    "colorModeLabel": "Color Mode",
+    "lightMode": "Light Mode",
+    "darkMode": "Dark Mode",
+    "previewActiveBadge": "Live preview active (unsaved changes)",
+    "saveButton": "Save Design for Tenant",
+    "savingButton": "Saving design…",
+    "resetPreviewButton": "Discard Preview",
+    "resetAccentButton": "Reset Accent",
+    "savedToast": "Design & branding saved for all tenant users.",
+    "contrastPass": "WCAG contrast check passed (legible)",
+    "contrastFail": "Low contrast — please choose a darker or lighter shade",
+    "presets": {
+      "bau_orange": {
+        "name": "Construction Orange",
+        "desc": "High-visibility safety orange for construction, trades & field crews"
+      },
+      "industrie_blau": {
+        "name": "Industrial Blue",
+        "desc": "Crisp cobalt blue for manufacturing, logistics & workshops"
+      },
+      "buero_smaragd": {
+        "name": "Office Emerald",
+        "desc": "Calm emerald green for administration, services & agencies"
+      },
+      "obsidian_gold": {
+        "name": "Obsidian Gold",
+        "desc": "High-contrast amber gold on deep slate for night shifts & control rooms"
+      },
+      "alpin_graphit": {
+        "name": "Alpine Graphite",
+        "desc": "Neutral slate graphite for maximum clarity and accessibility"
+      }
+    }
   }
 }

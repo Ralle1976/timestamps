@@ -48,6 +48,8 @@
       "stempeln": "Odbicie czasu",
       "meineZeit": "Mój czas",
       "meineTermine": "Moje terminy",
+      "teamTermine": "Terminy zespołu",
+      "teamTermineSub": "Dyspozycja i harmonogram zespołu",
       "kalender": "Kalendarz",
       "antraege": "Wnioski i korekty",
       "korrekturen": "Korekty czasu",
@@ -280,5 +282,313 @@
     "statusActive": "Aktywna",
     "statusScheduled": "Przyszła",
     "statusHistorical": "Historyczna"
+  },
+  "cockpit": {
+    "title": "Kokpit zarządzania",
+    "managementFallback": "Zarządzanie",
+    "welcomeAdmin": "Witamy, {{name}} — zarządzaj zakładem, pracownikami i zleceniami oraz sprawdzaj rozliczenia.",
+    "welcomeStaff": "Witamy, {{name}} — kontroluj pracę zakładu i czas pracy.",
+    "kpiTitle": "Wskaźniki operacyjne",
+    "stand": "Stan: {{time}}",
+    "refreshAria": "Odśwież wskaźniki",
+    "quickAccessAria": "Szybki dostęp",
+    "workspacesTitle": "Obszary robocze",
+    "cards": {
+      "auswertung": {
+        "label": "Zestawienia",
+        "description": "Sprawdź godziny, nadgodziny i alerty ArbZG"
+      },
+      "schichtplan": {
+        "label": "Grafik zmian",
+        "description": "Cykle zmian, szablony, kontrola konfliktów i dodatki §3b"
+      },
+      "antraege": {
+        "label": "Wnioski",
+        "description": "Przetwarzaj i zatwierdzaj wnioski urlopowe i korekty"
+      },
+      "teams": {
+        "label": "Brygady",
+        "description": "Zarządzaj brygadami i członkami"
+      },
+      "einstellungen": {
+        "label": "Ustawienia",
+        "description": "Zarządzaj firmą, branżą, pocztą i płacą minimalną"
+      },
+      "hilfe": {
+        "label": "Pomoc",
+        "description": "Instrukcje i FAQ dla administracji i rejestracji czasu"
+      }
+    },
+    "guide": {
+      "title": "Jak działa ten obszar?",
+      "openHelp": "Otwórz szczegółową instrukcję w Pomocy →",
+      "summaryAdmin": "Kokpit pokazuje bieżący status zakładu dla administracji, rozliczeń i zamknięcia miesiąca — bez rejestracji czasu na koncie administratora.",
+      "summaryStaff": "Kokpit pokazuje bieżący status zakładu i najważniejsze wskaźniki.",
+      "stepAdmin1": "Zarządzaj pracownikami, zleceniami, grafikami i eksportami księgowymi (CSV/PDF/DATEV) w portalu administracyjnym.",
+      "stepAdmin2": "Otwarte wnioski, korekty lub alerty audytu otworzysz kliknięciem bezpośrednio ze wskaźników.",
+      "stepAdmin3": "Do własnej rejestracji czasu służy osobne konto pracownika (ścisły podział ról).",
+      "stepStaff1": "Otwarte wnioski, korekty lub alerty audytu otworzysz kliknięciem bezpośrednio ze wskaźników.",
+      "stepStaff2": "Przez obszary robocze przejdziesz bezpośrednio do zestawień, grafiku lub wniosków."
+    },
+    "kpi": {
+      "unavailable": "Brak dostępnych wskaźników.",
+      "staleNotice": "Ostatnie pobranie nie powiodło się. Wartości pochodzą ze stanu {{time}} i są nieaktualne.",
+      "uncomputable": "Wskaźniki niemożliwe do obliczenia: {{list}}",
+      "notComputableShort": "nieobliczalne",
+      "employeesTotal": "Pracownicy ogółem",
+      "employeesHint": "aktywni {{active}} · dziś na służbie {{onDuty}}",
+      "onDutyToday": "Dziś na służbie",
+      "onDutyHint": "otwarte dziś {{open}}",
+      "clockedInToday": "Dziś rozpoczęli",
+      "clockedInHint": "dziś zakończyli {{out}}",
+      "clockedOutToday": "Dziś zakończyli",
+      "clockedOutHint": "otwarte zmiany {{openShifts}}",
+      "openShifts": "Otwarte zmiany",
+      "openShiftsHint": "zmiany bez wyjścia",
+      "openRequests": "Otwarte wnioski",
+      "openRequestsHint": "chorobowe {{sick}}",
+      "openCorrections": "Otwarte korekty",
+      "openCorrectionsHint": "zapytanie {{inquiry}}",
+      "monthClose": "Zamknięcie miesiąca",
+      "monthCloseHint": "Etap {{stage}} · {{done}}/{{total}} zakończono",
+      "monthCloseStages": {
+        "offen": "Otwarty",
+        "vorgesetzt": "Wstępny",
+        "vorgesezt": "Wstępny",
+        "freigabe": "Do akceptacji",
+        "abgeschlossen": "Zakończony",
+        "gesperrt": "Zablokowany"
+      },
+      "auditIntegrity": "Integralność audytu",
+      "auditHint": "sprawdzono {{count}} wpisów",
+      "overtime": "Nadgodziny",
+      "hoursValue": "{{value}} godz.",
+      "overtimeHint": "w bieżącym miesiącu",
+      "remainingLeave": "Pozostały urlop",
+      "daysValue": "{{count}} dni",
+      "remainingLeaveHint": "otwarte wnioski {{days}} dni",
+      "export": "Eksport",
+      "exportLocked": "Zablokowany",
+      "exportFree": "Wolny",
+      "exportLastRun": "ostatni zapis {{time}}",
+      "exportNoRun": "brak eksportu",
+      "openNotices": "Otwarte uwagi",
+      "openNoticesHint": "uwagi z modułów"
+    }
+  },
+  "gps": {
+    "zones": {
+      "green": "W strefie docelowej (Zielona)",
+      "yellow": "Strefa tolerancji (Żółta)",
+      "red": "Poza strefą (Czerwona)",
+      "uncertain_accuracy": "Niepewna dokładność (ochrona Fused)",
+      "unknown": "Bez kontroli strefy"
+    },
+    "statuses": {
+      "captured_high_accuracy": "Zapisano dokładnie (GNSS)",
+      "captured_coarse_or_fused": "Przybliżona lokalizacja / Fused",
+      "permission_denied": "Odmowa dostępu do lokalizacji",
+      "signal_unavailable": "Brak sygnału GPS",
+      "timeout": "Przekroczono czas lokalizacji",
+      "not_supported": "Geolokalizacja nieobsługiwana",
+      "skipped_by_user": "Odbito bez lokalizacji",
+      "disabled_by_policy": "Moduł GPS wyłączony"
+    },
+    "sources": {
+      "gnss_candidate": "Kandydat GNSS",
+      "fused_or_network_possible": "Możliwy Fused / Wi-Fi / BTS",
+      "unavailable": "Brak współrzędnych"
+    },
+    "platforms": {
+      "android": "Android",
+      "ios": "iOS",
+      "desktop": "Desktop"
+    },
+    "events": {
+      "kommen": "Rozpoczęcie pracy (Wejście)",
+      "gehen": "Zakończenie pracy (Wyjście)",
+      "pause_start": "Początek przerwy",
+      "pause_ende": "Koniec przerwy",
+      "dienstgang": "Wyjście służbowe",
+      "auftragswechsel_start": "Start / zmiana zlecenia",
+      "auftragswechsel_ende": "Koniec zlecenia"
+    },
+    "settings": {
+      "title": "Dodatek GPS i OpenStreetMap",
+      "subtitle": "Modułowe rejestrowanie lokalizacji przy odbiciu, strefy zleceń na OpenStreetMap i kontrola widoczności według ról.",
+      "badgeActive": "Moduł aktywny",
+      "badgeInactive": "Moduł wyłączony",
+      "addonSwitch": "Włącz dodatek GPS",
+      "addonSwitchHint": "Odblokowuje rejestrację lokalizacji, pinezki zleceń i podgląd tras.",
+      "modusLabel": "Tryb rejestracji",
+      "modes": {
+        "aus": "Wyłączony",
+        "optional": "Opcjonalny (za zgodą)",
+        "aussendienst_pflicht": "Zalecany w terenie / informacja o obowiązku",
+        "immer_pflicht_mit_consent": "Pytaj przy każdym odbiciu (RODO)"
+      },
+      "radiiTitle": "Domyślne promienie (Zielony / Żółty / Czerwony) i ochrona dokładności",
+      "greenRadius": "Zielony promień docelowy (m)",
+      "yellowRadius": "Żółty promień tolerancji (m)",
+      "maxAccuracy": "Maks. dokładność dla ścisłej oceny (m)",
+      "maxAccuracyHint": "Większy rozrzut oznacza automatycznie 'Niepewną dokładność' zamiast fałszywego czerwonego.",
+      "retentionDays": "Przechowywanie GPS (dni)",
+      "retentionHint": "Okres RODO dla współrzędnych (7–3650 dni).",
+      "visibilityTitle": "Macierz widoczności (mapy i współrzędne)",
+      "visibilityHint": "RBAC działów i brygad zawsze obowiązuje: kierownik widzi wyłącznie swój dział/brygadę.",
+      "roles": {
+        "admin": "Administrator (Firma)",
+        "zentralHr": "Kadry / Płace / Audytor",
+        "abteilungsleiter": "Kierownik działu / brygadzista (własny dział)",
+        "mitarbeiterEigene": "Pracownik (własne mapy odbić)"
+      },
+      "auditNote": "Każda zmiana trafia do dziennika audytu GoBD.",
+      "saveButton": "Zapisz ustawienia GPS",
+      "savedToast": "Zapisano ustawienia GPS i OSM.",
+      "radiiOrderError": "Żółty promień musi być większy niż zielony."
+    },
+    "picker": {
+      "title": "Wybierz lokalizację zlecenia na OpenStreetMap",
+      "openBtn": "Wybierz na mapie OSM",
+      "addressLabel": "Adres miejsca pracy",
+      "addressPlaceholder": "np. Alexanderplatz 1, 10178 Berlin",
+      "searchBtn": "Szukaj adresu",
+      "minQueryError": "Wpisz co najmniej 3 znaki.",
+      "noHits": "Brak wyników — wskaż pinezkę bezpośrednio na mapie.",
+      "interactionHint": "Kliknij lub przeciągnij pinezkę (np. na tylny plac). Podwójne kliknięcie od razu zatwierdza pozycję.",
+      "pinNameLabel": "Nazwa punktu (np. Wejście główne / Brama)",
+      "isPrimaryLabel": "Ustaw jako główną pinezkę zlecenia",
+      "customGreenLabel": "Własny promień zielony w m (domyślnie: {{defaultM}})",
+      "customYellowLabel": "Własny promień żółty w m (domyślnie: {{defaultM}})",
+      "ringSummary": "Zielony: {{green}} m · Żółty: {{yellow}} m · Czerwony: powyżej",
+      "confirmBtn": "Zatwierdź pozycję",
+      "pinSelectedSummary": "Wybrano pinezkę OSM ({{name}}): {{lat}}, {{lng}}"
+    },
+    "standorte": {
+      "title": "Lokalizacje / pinezki OSM (wiele punktów)",
+      "addBtn": "Dodaj punkt (OSM)",
+      "empty": "Brak współrzędnych GPS — dodaj punkt zlecenia na mapie OpenStreetMap.",
+      "primaryBadge": "Główny",
+      "makePrimary": "Ustaw główny",
+      "editPin": "Edytuj punkt",
+      "deletePin": "Usuń punkt",
+      "createdToast": "Dodano punkt lokalizacji.",
+      "updatedToast": "Zaktualizowano punkt.",
+      "primaryToast": "Zmieniono punkt główny.",
+      "deletedToast": "Dezaktywowano punkt."
+    },
+    "consent": {
+      "title": "Udostępnić lokalizację przy odbiciu?",
+      "description": "Twoja firma opcjonalnie używa GPS do dopasowania odbić do miejsc pracy na OpenStreetMap.",
+      "gdprTitle": "Informacja RODO i dobrowolna zgoda",
+      "gdprBody": "Współrzędne są pobierane tylko w chwili odbicia — bez ciągłego śledzenia w tle. Możesz wstrzymać lub odbić bez GPS.",
+      "helpIosTitle": "Wskazówka iPhone / iPad (iOS Safari)",
+      "helpIosBody": "Kliknij Pozwól. Jeśli zablokowano: Ustawienia iOS → Prywatność → Usługi lokalizacji → Witryny Safari.",
+      "helpAndroidTitle": "Wskazówka Android (Chrome / Fused Location)",
+      "helpAndroidBody": "Wybierz 'Podczas używania aplikacji'. W budynkach Android może podawać dane Wi-Fi/BTS (±100–400 m) — oznaczamy to uczciwie.",
+      "helpDesktopTitle": "Informacja dla przeglądarek desktop",
+      "helpDesktopBody": "Przeglądarki na komputerze zazwyczaj przybliżają pozycję po Wi-Fi/IP i są oznaczane jako przybliżone.",
+      "mandatoryNote": "Uwaga: udostępnianie lokalizacji jest zalecane polityką firmy, ale brak sygnału nie blokuje rejestracji czasu.",
+      "skipButton": "Odbij bez lokalizacji",
+      "allowButton": "Udostępnij i odbij"
+    },
+    "capture": {
+      "capturing": "Pobieranie lokalizacji…",
+      "enabledBadge": "GPS aktywny (tylko przy odbiciu)",
+      "skippedBadge": "Lokalizacja wstrzymana (bez GPS)",
+      "askOnStampBadge": "Zgoda GPS zostanie zapytana przy odbiciu",
+      "turnOn": "Włącz",
+      "turnOff": "Wstrzymaj"
+    },
+    "analytics": {
+      "tabLabel": "GPS i Trasa",
+      "title": "Trasa OpenStreetMap i punkty zmiany",
+      "subtitle": "Chronologiczna trasa wejścia, zmian zleceń i wyjścia ze strefami oraz kręgami dokładności.",
+      "employeeLabel": "Pracownik",
+      "fromDate": "Od",
+      "toDate": "Do",
+      "todayBtn": "Dziś",
+      "weekBtn": "7 dni",
+      "loadBtn": "Odśwież",
+      "waypointsCount": "Punkty trasy (A+B)",
+      "routeDistance": "Dystans w linii prostej",
+      "fusedWarnings": "Alerty Fused / dokładności",
+      "fusedBannerTitle": "{{count}} punkt(y) z przybliżoną lokalizacją / rozrzutem Fused",
+      "fusedBannerBody": "Co najmniej jeden odczyt pochodzi prawdopodobnie z Android Fused Location (Wi-Fi/BTS) lub przekracza ±{{maxAcc}} m. Półprzezroczyste okręgi pokazują rzeczywisty obszar niepewności.",
+      "redactedTitle": "Współrzędne ukryte zgodnie z polityką ról",
+      "redactedBody": "Zgodnie z ustawieniami firmy dokładne współrzędne i mapa są ukryte dla Twojej roli.",
+      "addonDisabledTitle": "Moduł GPS jest obecnie wyłączony",
+      "addonDisabledBody": "Włącz dodatek GPS w Ustawieniach, aby zapisywać lokalizacje i trasy.",
+      "emptyWaypoints": "Brak punktów w wybranym okresie.",
+      "accuracyLabel": "±{{acc}} m",
+      "distanceToSiteLabel": "Dystans: {{dist}}",
+      "segmentLabel": "Odcinek: {{dist}}",
+      "mapEmptyHint": "Brak współrzędnych lub pinezek zleceń w tym okresie."
+    }
+  },
+  "brand": {
+    "appName": "TimeStamps",
+    "footerCompliance": "Rejestracja czasu zgodna z RODO i audytem",
+    "lightModeTooltip": "Przełącz na jasny motyw",
+    "darkModeTooltip": "Przełącz na tryb ciemny"
+  },
+  "demo": {
+    "sharedBadge": "Wspólne Demo",
+    "sandboxBadge": "Własny Sandbox 60 min",
+    "comparisonSummary": "Publiczne wspólne demo (widoczne dla wszystkich, reset co godzinę) vs. własny izolowany sandbox na 60 min (prywatna kopia testowa tylko dla Twojej sesji).",
+    "startSandbox": "Uruchom Sandbox 60 min",
+    "sandboxActive": "Prywatny Sandbox aktywny",
+    "resetSandbox": "Resetuj Sandbox",
+    "tooltipTitle": "Porównanie trybów Demo",
+    "tooltipText": "We wspólnym demo wszyscy użytkownicy testują razem z resetem co godzinę. Sandbox 60 min tworzy izolowane środowisko testowe tylko dla Twojej bieżącej sesji."
+  },
+  "passkey": {
+    "multiDeviceBadge": "Obsługa wielu urządzeń",
+    "multiDeviceHint": "Każdy pracownik może jednocześnie zarejestrować wiele urządzeń, używać ich równolegle i zarządzać nimi osobno (np. telefon służbowy, prywatny smartfon, tablet, laptop lub Windows Hello).",
+    "deviceCount": "Liczba powiązanych urządzeń: {{count}}",
+    "registerAnother": "Zarejestruj kolejne urządzenie",
+    "placeholder": "Nazwa urządzenia (np. służbowy iPhone, tablet, laptop)"
+  },
+  "theme": {
+    "cardTitle": "Wygląd i branding klienta",
+    "cardSubtitle": "Wybierz gotową paletę barw, własny kolor akcentu i opcjonalną nazwę firmy w nagłówku — natychmiastowy podgląd na żywo i zapis dla całej firmy.",
+    "presetLabel": "Szablon kolorystyczny",
+    "customAccentLabel": "Własny kolor akcentu",
+    "customAccentHint": "Wartość szesnastkowa (np. #EA580C) — zastępuje główny kolor akcentu wybranego szablonu.",
+    "brandNameLabel": "Nazwa firmy w nagłówku (opcjonalnie)",
+    "brandNamePlaceholder": "np. Budowa Sp. z o.o. (puste = TimeStamps)",
+    "colorModeLabel": "Tryb wyświetlania",
+    "lightMode": "Jasny",
+    "darkMode": "Ciemny",
+    "previewActiveBadge": "Aktywny podgląd na żywo (niezapisane zmiany)",
+    "saveButton": "Zapisz wygląd dla całej firmy",
+    "savingButton": "Zapisywanie wyglądu…",
+    "resetPreviewButton": "Odrzuć podgląd",
+    "resetAccentButton": "Resetuj akcent",
+    "savedToast": "Zapisano wygląd i branding dla całej firmy.",
+    "contrastPass": "Kontrast WCAG spełniony (czytelny)",
+    "contrastFail": "Niski kontrast — wybierz ciemniejszy lub jaśniejszy odcień",
+    "presets": {
+      "bau_orange": {
+        "name": "Budowlany Pomarańcz",
+        "desc": "Wyrazisty pomarańcz BHP dla budownictwa, rzemiosła i ekip terenowych"
+      },
+      "industrie_blau": {
+        "name": "Przemysłowy Błękit",
+        "desc": "Techniczny błękit kobaltowy dla produkcji, logistyki i warsztatów"
+      },
+      "buero_smaragd": {
+        "name": "Biurowy Szmaragd",
+        "desc": "Spokojna zieleń szmaragdowa dla administracji, usług i biur"
+      },
+      "obsidian_gold": {
+        "name": "Obsydian i Złoto",
+        "desc": "Kontrastowy bursztyn i złoto na ciemnym łupku dla zmian nocnych i dyspozytorni"
+      },
+      "alpin_graphit": {
+        "name": "Alpejski Grafit",
+        "desc": "Neutralny grafit łupkowy dla maksymalnej przejrzystości i dostępności"
+      }
+    }
   }
 }

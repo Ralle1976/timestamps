@@ -3,8 +3,17 @@
  * Matches the PostgreSQL schema of the backend (SQLAlchemy models / migrations)
  */
 
-/** TimeStamps v2 (MS 1): Stempel vs. Verwaltung ist entkoppelt — der
+/** ZeitRalle v2 (MS 1): Stempel vs. Verwaltung ist entkoppelt — der
  * Stempel-Zugang hängt am Flag erfasst_eigene_zeit, nicht an der Rolle. */
+import type {
+  AuftragStandort,
+  GpsCaptureFields,
+  GpsPlatform,
+  GpsSourceHint,
+  GpsStatus,
+  GpsZoneStatus,
+} from './gps';
+
 export type UserRole =
   | 'admin'
   | 'kolonnenführer'
@@ -116,6 +125,7 @@ export interface Auftrag {
   updated_at: string;
   /** kunde = Abrechnungsauftrag, intern = interner Gemeinkosten-Sammelauftrag (immer aktiv, nicht löschbar) */
   typ?: AuftragsTyp;
+  standorte?: AuftragStandort[];
 }
 
 export interface Zeiteintrag {
@@ -219,13 +229,51 @@ export interface Zeitbuchung {
   leistung_name?: string;
   ist_produktiv?: boolean;
   unproduktiv_grund?: string | null;
+  start_gps_lat?: number | null;
+  start_gps_lng?: number | null;
+  start_gps_accuracy_m?: number | null;
+  start_gps_status?: GpsStatus | string | null;
+  start_gps_source_hint?: GpsSourceHint | string | null;
+  start_gps_platform?: GpsPlatform | string | null;
+  start_gps_zone_status?: GpsZoneStatus | string | null;
+  start_distance_to_target_m?: number | null;
+  start_matched_standort_id?: string | null;
+  end_gps_lat?: number | null;
+  end_gps_lng?: number | null;
+  end_gps_accuracy_m?: number | null;
+  end_gps_status?: GpsStatus | string | null;
+  end_gps_source_hint?: GpsSourceHint | string | null;
+  end_gps_platform?: GpsPlatform | string | null;
+  end_gps_zone_status?: GpsZoneStatus | string | null;
+  end_distance_to_target_m?: number | null;
+  end_matched_standort_id?: string | null;
+  gps_redacted?: boolean;
 }
 
 /** Body für POST /zeitbuchungen — ohne auftrag_id läuft die Buchung auf den internen Sammelauftrag */
-export interface ZeitbuchungStartPayload {
+export interface ZeitbuchungStartPayload extends GpsCaptureFields {
   auftrag_id?: string;
   auftrag_leistung_id?: string;
   modus: BuchungsModus;
+  kolonne_id?: string;
+  mitglieder_ids?: string[];
+  start?: string;
+  notiz?: string;
+  intern_notiz?: string;
+  kunden_leistungsbeschreibung?: string;
+  sichtbarkeit?: NotizSichtbarkeit;
+  ist_produktiv?: boolean;
+  unproduktiv_grund?: string | null;
+}
+
+export interface ZeitbuchungBeendenPayload extends GpsCaptureFields {
+  end?: string | null;
+}
+
+export interface ZeitbuchungUmstempelnPayload extends GpsCaptureFields {
+  auftrag_id: string | null;
+  auftrag_leistung_id?: string | null;
+  modus?: BuchungsModus;
   kolonne_id?: string;
   mitglieder_ids?: string[];
   start?: string;
@@ -247,6 +295,15 @@ export interface AuftragCreatePayload {
   ende_datum?: string;
   budget_stunden?: number;
   kolonne_id?: string;
+  standort?: {
+    name?: string;
+    adresse?: string | null;
+    lat: number;
+    lng: number;
+    radius_green_m?: number | null;
+    radius_yellow_m?: number | null;
+    is_primary?: boolean;
+  };
 }
 
 /** Body für PATCH /auftraege/{id}/status */

@@ -48,6 +48,8 @@
       "stempeln": "تسجيل الدخول والخروج",
       "meineZeit": "وقتي",
       "meineTermine": "مواعيدي",
+      "teamTermine": "مواعيد الفريق",
+      "teamTermineSub": "جدولة وتوزيع مهام الفريق",
       "kalender": "التقويم",
       "antraege": "الطلبات والتعديلات",
       "korrekturen": "تصحيحات الوقت",
@@ -280,5 +282,313 @@
     "statusActive": "ساري",
     "statusScheduled": "مجدول",
     "statusHistorical": "تاريخي"
+  },
+  "cockpit": {
+    "title": "لوحة الإدارة",
+    "managementFallback": "الإدارة",
+    "welcomeAdmin": "مرحباً {{name}} — إدارة التشغيل والموظفين وأوامر العمل ومراجعة التقارير.",
+    "welcomeStaff": "مرحباً {{name}} — متابعة التشغيل وساعات العمل بنظرة سريعة.",
+    "kpiTitle": "مؤشرات التشغيل",
+    "stand": "آخر تحديث: {{time}}",
+    "refreshAria": "تحديث المؤشرات",
+    "quickAccessAria": "الوصول السريع",
+    "workspacesTitle": "مساحات العمل",
+    "cards": {
+      "auswertung": {
+        "label": "التقارير والرواتب",
+        "description": "مراجعة الساعات والعمل الإضافي وتنبيهات ArbZG"
+      },
+      "schichtplan": {
+        "label": "جدول المناوبات",
+        "description": "دورات المناوبات والقوالب وفحص التعارض وعلاوات §3b"
+      },
+      "antraege": {
+        "label": "الطلبات",
+        "description": "معالجة واعتماد طلبات الإجازة والتعديلات"
+      },
+      "teams": {
+        "label": "الفرق",
+        "description": "إدارة الفرق والأعضاء"
+      },
+      "einstellungen": {
+        "label": "الإعدادات",
+        "description": "إدارة الشركة والقطاع والبريد والحد الأدنى للأجور"
+      },
+      "hilfe": {
+        "label": "المساعدة",
+        "description": "الأدلة والأسئلة الشائعة للإدارة وتتبع الوقت"
+      }
+    },
+    "guide": {
+      "title": "كيف يعمل هذا القسم؟",
+      "openHelp": "فتح الدليل التفصيلي في المساعدة ←",
+      "summaryAdmin": "تعرض لوحة التحكم الحالة المباشرة للتشغيل والإدارة وإقفال الشهر — دون تسجيل حضور في حساب المدير.",
+      "summaryStaff": "تعرض لوحة التحكم الحالة المباشرة للتشغيل وأهم المؤشرات بنظرة سريعة.",
+      "stepAdmin1": "أدر الموظفين وأوامر العمل وجداول المناوبات وتصدير المحاسبة (CSV/PDF/DATEV) مركزياً من بوابة الإدارة.",
+      "stepAdmin2": "افتح الطلبات المعلقة أو التصحيحات أو تنبيهات التدقيق مباشرة من المؤشرات.",
+      "stepAdmin3": "لتسجيل ساعات عملك الشخصية يُستخدم حساب موظف مستقل (فصل صارم للأدوار).",
+      "stepStaff1": "افتح الطلبات المعلقة أو التصحيحات أو تنبيهات التدقيق مباشرة من المؤشرات.",
+      "stepStaff2": "انتقل عبر مساحات العمل مباشرة إلى التقارير أو جدول المناوبات أو الطلبات."
+    },
+    "kpi": {
+      "unavailable": "لا توجد مؤشرات متاحة.",
+      "staleNotice": "فشل التحديث الأخير. القيم المعروضة من وقت {{time}} وهي غير محدّثة.",
+      "uncomputable": "مؤشرات تعذر حسابها: {{list}}",
+      "notComputableShort": "غير قابل للحساب",
+      "employeesTotal": "إجمالي الموظفين",
+      "employeesHint": "نشط {{active}} · في الخدمة اليوم {{onDuty}}",
+      "onDutyToday": "في الخدمة اليوم",
+      "onDutyHint": "مفتوح اليوم {{open}}",
+      "clockedInToday": "سجّل الدخول اليوم",
+      "clockedInHint": "سجّل الخروج اليوم {{out}}",
+      "clockedOutToday": "سجّل الخروج اليوم",
+      "clockedOutHint": "مناوبات مفتوحة {{openShifts}}",
+      "openShifts": "مناوبات مفتوحة",
+      "openShiftsHint": "مناوبات دون تسجيل خروج",
+      "openRequests": "طلبات مفتوحة",
+      "openRequestsHint": "إجازة مرضية {{sick}}",
+      "openCorrections": "تصحيحات مفتوحة",
+      "openCorrectionsHint": "استفسار {{inquiry}}",
+      "monthClose": "إقفال الشهر",
+      "monthCloseHint": "المرحلة {{stage}} · {{done}}/{{total}} مكتمل",
+      "monthCloseStages": {
+        "offen": "مفتوح",
+        "vorgesetzt": "مُعدّ مسبقاً",
+        "vorgesezt": "مُعدّ مسبقاً",
+        "freigabe": "للاعتماد",
+        "abgeschlossen": "مكتمل",
+        "gesperrt": "مغلق"
+      },
+      "auditIntegrity": "سلامة التدقيق",
+      "auditHint": "تم فحص {{count}} سجل",
+      "overtime": "العمل الإضافي",
+      "hoursValue": "{{value}} س",
+      "overtimeHint": "في الشهر الجاري",
+      "remainingLeave": "رصيد الإجازات",
+      "daysValue": "{{count}} يوم",
+      "remainingLeaveHint": "طلبات معلقة {{days}} يوم",
+      "export": "التصدير",
+      "exportLocked": "مغلق",
+      "exportFree": "متاح",
+      "exportLastRun": "آخر تشغيل {{time}}",
+      "exportNoRun": "لا يوجد تشغيل بعد",
+      "openNotices": "تنبيهات مفتوحة",
+      "openNoticesHint": "تنبيهات من الوحدات"
+    }
+  },
+  "gps": {
+    "zones": {
+      "green": "ضمن النطاق المستهدف (أخضر)",
+      "yellow": "نطاق التسامح (أصفر)",
+      "red": "خارج النطاق (أحمر)",
+      "uncertain_accuracy": "دقة غير مؤكدة (حماية Fused)",
+      "unknown": "دون فحص النطاق"
+    },
+    "statuses": {
+      "captured_high_accuracy": "تم الالتقاط بدقة عالية (GNSS)",
+      "captured_coarse_or_fused": "تحديد موقع تقريبي / Fused",
+      "permission_denied": "تم رفض إذن الموقع",
+      "signal_unavailable": "إشارة GPS غير متوفرة",
+      "timeout": "انتهت مهلة تحديد الموقع",
+      "not_supported": "تحديد الموقع غير مدعوم",
+      "skipped_by_user": "تم التسجيل دون موقع",
+      "disabled_by_policy": "إضافة GPS معطلة"
+    },
+    "sources": {
+      "gnss_candidate": "مرشح GNSS",
+      "fused_or_network_possible": "Fused / Wi-Fi / برج شبكة محتمل",
+      "unavailable": "لا توجد إحداثيات"
+    },
+    "platforms": {
+      "android": "أندرويد",
+      "ios": "iOS",
+      "desktop": "سطح المكتب"
+    },
+    "events": {
+      "kommen": "بدء العمل (حضور)",
+      "gehen": "نهاية الدوام (انصراف)",
+      "pause_start": "بدء الاستراحة",
+      "pause_ende": "نهاية الاستراحة",
+      "dienstgang": "مهمة خارجية",
+      "auftragswechsel_start": "بدء / تبديل الطلب",
+      "auftragswechsel_ende": "إنهاء الطلب"
+    },
+    "settings": {
+      "title": "إضافة GPS و OpenStreetMap",
+      "subtitle": "تسجيل الموقع اختيارياً عند البصمة، ونطاقات المواقع على OpenStreetMap، والتحكم الدقيق بالرؤية حسب الدور.",
+      "badgeActive": "الإضافة مفعلة",
+      "badgeInactive": "الإضافة معطلة",
+      "addonSwitch": "تفعيل إضافة GPS",
+      "addonSwitchHint": "يفعّل التقاط الموقع ودبابيس المواقع وتقييم المسار.",
+      "modusLabel": "سياسة الالتقاط",
+      "modes": {
+        "aus": "معطل",
+        "optional": "اختياري (بموافقة)",
+        "aussendienst_pflicht": "موصى به للعمل الميداني",
+        "immer_pflicht_mit_consent": "طلب الموافقة عند كل تسجيل (GDPR)"
+      },
+      "radiiTitle": "أنصاف الأقطار الافتراضية (أخضر / أصفر / أحمر) وحماية الدقة",
+      "greenRadius": "النطاق الأخضر (متر)",
+      "yellowRadius": "نطاق التسامح الأصفر (متر)",
+      "maxAccuracy": "الحد الأقصى للدقة للتقييم الصارم (م)",
+      "maxAccuracyHint": "القراءات الأقل دقة تُصنف تلقائياً كـ «دقة غير مؤكدة» لمنع التنبيهات الخاطئة.",
+      "retentionDays": "مدة الاحتفاظ ببيانات GPS (أيام)",
+      "retentionHint": "فترة الاحتفاظ وفق GDPR (7–3650 يوماً).",
+      "visibilityTitle": "مصفوفة الرؤية (الخرائط والإحداثيات)",
+      "visibilityHint": "تُطبق صلاحيات القسم والطاقم دائماً: يرى مديرو الأقسام قسمهم وطاقمهم فقط.",
+      "roles": {
+        "admin": "مدير النظام (الشركة)",
+        "zentralHr": "الموارد البشرية / الرواتب / المدقق",
+        "abteilungsleiter": "مدير القسم / قائد الطاقم (نطاقه فقط)",
+        "mitarbeiterEigene": "الموظف (خرائط تسجيلاته الخاصة)"
+      },
+      "auditNote": "يتم تسجيل كل تعديل في سجل التدقيق المتوافق مع GoBD.",
+      "saveButton": "حفظ إعدادات GPS",
+      "savedToast": "تم حفظ إعدادات GPS و OSM.",
+      "radiiOrderError": "يجب أن يكون النطاق الأصفر أكبر من النطاق الأخضر."
+    },
+    "picker": {
+      "title": "تحديد موقع الطلب على OpenStreetMap",
+      "openBtn": "تحديد على خريطة OSM",
+      "addressLabel": "عنوان موقع العمل",
+      "addressPlaceholder": "مثال: Alexanderplatz 1, 10178 Berlin",
+      "searchBtn": "بحث عن العنوان",
+      "minQueryError": "يرجى إدخال 3 أحرف على الأقل للبحث.",
+      "noHits": "لا توجد نتائج — انقر مباشرة على الخريطة لوضع الدبوس.",
+      "interactionHint": "انقر أو اسحب الدبوس لضبطه (مثل المدخل الخلفي). النقر المزدوج يعتمد الإحداثيات فوراً.",
+      "pinNameLabel": "تسمية الموقع (مثل المدخل الرئيسي)",
+      "isPrimaryLabel": "تعيين كموقع أساسي (دبوس رئيسي)",
+      "customGreenLabel": "نطاق أخضر مخصص بالمتر (الافتراضي: {{defaultM}})",
+      "customYellowLabel": "نطاق أصفر مخصص بالمتر (الافتراضي: {{defaultM}})",
+      "ringSummary": "أخضر: {{green}} م · أصفر: {{yellow}} م · أحمر: أبعد من ذلك",
+      "confirmBtn": "اعتماد الموقع",
+      "pinSelectedSummary": "تم اختيار دبوس OSM ({{name}}): {{lat}}, {{lng}}"
+    },
+    "standorte": {
+      "title": "مواقع العمل / دبابيس OSM (مواقع متعددة)",
+      "addBtn": "إضافة موقع (OSM)",
+      "empty": "لا توجد إحداثيات GPS بعد — أضف موقعاً عبر OpenStreetMap.",
+      "primaryBadge": "أساسي",
+      "makePrimary": "تعيين كأساسي",
+      "editPin": "تعديل الموقع",
+      "deletePin": "إزالة الموقع",
+      "createdToast": "تمت إضافة دبوس الموقع.",
+      "updatedToast": "تم تحديث دبوس الموقع.",
+      "primaryToast": "تم تغيير الموقع الأساسي.",
+      "deletedToast": "تم تعطيل دبوس الموقع."
+    },
+    "consent": {
+      "title": "مشاركة الموقع عند تسجيل الوقت؟",
+      "description": "يستخدم عملك نظام GPS اختيارياً لربط التسجيلات بمواقع العمل على OpenStreetMap.",
+      "gdprTitle": "إشعار الخصوصية والموافقة الطوعية (GDPR)",
+      "gdprBody": "يتم التقاط الإحداثيات لحظة التسجيل فقط دون تتبع مستمر في الخلفية. يمكنك الإيقاف أو التسجيل دون GPS في أي وقت.",
+      "helpIosTitle": "تلميح لأجهزة iPhone / iPad (iOS Safari)",
+      "helpIosBody": "اختر «السماح» عند الطلب. إذا كان محظوراً: الإعدادات ← الخصوصية ← خدمات الموقع ← Safari.",
+      "helpAndroidTitle": "تلميح لأجهزة Android (Chrome / Fused Location)",
+      "helpAndroidBody": "اختر «أثناء استخدام التطبيق». داخل المباني قد يستخدم أندرويد شبكة Wi-Fi/الأبراج (±100–400 م) ويتم تمييز ذلك بوضوح.",
+      "helpDesktopTitle": "ملاحظة لمتصفح سطح المكتب",
+      "helpDesktopBody": "تعتمد متصفحات سطح المكتب غالباً على Wi-Fi/IP بدلاً من الأقمار الصناعية وتُصنف كتحديد تقريبي.",
+      "mandatoryNote": "ملاحظة: يُوصى بمشاركة الموقع وفق سياسة الشركة، مع بقاء التسجيل متاحاً عند تعذر الإشارة.",
+      "skipButton": "التسجيل دون موقع",
+      "allowButton": "مشاركة الموقع والتسجيل"
+    },
+    "capture": {
+      "capturing": "جارٍ تحديد الموقع…",
+      "enabledBadge": "التقاط GPS مفعل (عند البصمة فقط)",
+      "skippedBadge": "تحديد الموقع متوقف مؤقتاً (دون GPS)",
+      "askOnStampBadge": "سيتم طلب موافقة GPS عند البصمة",
+      "turnOn": "تفعيل",
+      "turnOff": "إيقاف مؤقت"
+    },
+    "analytics": {
+      "tabLabel": "GPS والمسار",
+      "title": "مسار OpenStreetMap ونقاط المناوبة",
+      "subtitle": "التسلسل الزمني للدخول وتبديل الطلبات والخروج مع حلقات النطاق والدقة.",
+      "employeeLabel": "الموظف",
+      "fromDate": "من",
+      "toDate": "إلى",
+      "todayBtn": "اليوم",
+      "weekBtn": "7 أيام",
+      "loadBtn": "تحديث",
+      "waypointsCount": "نقاط المسار (أ+ب)",
+      "routeDistance": "المسافة المباشرة للمسار",
+      "fusedWarnings": "تنبيهات الدقة / Fused",
+      "fusedBannerTitle": "{{count}} نقطة بإشارة تقريبية / تشتت Fused Location",
+      "fusedBannerBody": "قراءة واحدة على الأقل مصدرها على الأرجح Android Fused Location (Wi-Fi/أبراج) أو تتجاوز ±{{maxAcc}} م. الدوائر الشفافة توضح نطاق عدم اليقين الحقيقي.",
+      "redactedTitle": "تم إخفاء الإحداثيات وفق مصفوفة الصلاحيات",
+      "redactedBody": "وفق إعدادات الشركة، الإحداثيات الدقيقة والخريطة مخفية لدورك مع بقاء الأوقات والحالات ظاهرة.",
+      "addonDisabledTitle": "إضافة GPS معطلة حالياً",
+      "addonDisabledBody": "فعّل إضافة GPS في الإعدادات لتسجيل الإحداثيات والمسارات.",
+      "emptyWaypoints": "لا توجد نقاط مسجلة في الفترة المحددة.",
+      "accuracyLabel": "±{{acc}} م",
+      "distanceToSiteLabel": "المسافة: {{dist}}",
+      "segmentLabel": "المقطع: {{dist}}",
+      "mapEmptyHint": "لا توجد إحداثيات أو دبابيس مواقع للعرض في هذه الفترة."
+    }
+  },
+  "brand": {
+    "appName": "TimeStamps",
+    "footerCompliance": "تتبع وقت متوافق مع GDPR والتدقيق",
+    "lightModeTooltip": "التبديل إلى الوضع الفاتح",
+    "darkModeTooltip": "التبديل إلى الوضع الداكن"
+  },
+  "demo": {
+    "sharedBadge": "عرض تجريبي مشترك",
+    "sandboxBadge": "بيئة معزولة خاصة (60 دقيقة)",
+    "comparisonSummary": "عرض عام مشترك (مرئي للجميع ويُعاد ضبطه كل ساعة) مقابل بيئة معزولة خاصة لـ 60 دقيقة (نسخة اختبار مستقلة لجلستك فقط).",
+    "startSandbox": "بدء البيئة المعزولة (60 دقيقة)",
+    "sandboxActive": "البيئة المعزولة الخاصة نشطة",
+    "resetSandbox": "إعادة ضبط البيئة المعزولة",
+    "tooltipTitle": "مقارنة أوضاع العرض التجريبي",
+    "tooltipText": "في العرض المشترك يختبر جميع الزوار معاً مع إعادة ضبط كل ساعة. أما البيئة المعزولة لـ 60 دقيقة فتنشئ بيئة اختبار مستقلة لجلستك الحالية فقط."
+  },
+  "passkey": {
+    "multiDeviceBadge": "يدعم عدة أجهزة",
+    "multiDeviceHint": "يمكن لكل موظف تسجيل عدة أجهزة في وقت واحد واستخدامها بالتوازي وإدارتها بشكل منفصل (مثل هاتف العمل، الهاتف الشخصي، الجهاز اللوحي، الحاسوب المحمول أو Windows Hello).",
+    "deviceCount": "{{count}} جهاز/أجهزة مرتبطة",
+    "registerAnother": "تسجيل جهاز آخر",
+    "placeholder": "اسم الجهاز (مثال: iPhone العمل، جهاز لوحي، حاسوب محمول)"
+  },
+  "theme": {
+    "cardTitle": "التصميم والهوية البصرية للعميل",
+    "cardSubtitle": "اختر لوحة ألوان جاهزة أو لون تمييز مخصصاً واسم شركة اختيارياً في الترويسة — معاينة فورية مباشرة وحفظ على مستوى المؤسسة.",
+    "presetLabel": "قالب نظام الألوان",
+    "customAccentLabel": "لون التمييز المخصص",
+    "customAccentHint": "قيمة اللون الست عشري (مثل #EA580C) — تستبدل لون التمييز الأساسي للقالب المختار.",
+    "brandNameLabel": "اسم الشركة في الترويسة (اختياري)",
+    "brandNamePlaceholder": "مثال: شركة البناء النموذجية (فارغ = TimeStamps)",
+    "colorModeLabel": "وضع العرض",
+    "lightMode": "الوضع الفاتح",
+    "darkMode": "الوضع الداكن",
+    "previewActiveBadge": "المعاينة المباشرة نشطة (تغييرات غير محفوظة)",
+    "saveButton": "حفظ التصميم على مستوى المؤسسة",
+    "savingButton": "جارٍ حفظ التصميم…",
+    "resetPreviewButton": "تجاهل المعاينة",
+    "resetAccentButton": "إعادة ضبط لون التمييز",
+    "savedToast": "تم حفظ التصميم والهوية البصرية لجميع مستخدمي المؤسسة.",
+    "contrastPass": "تباين WCAG مستوفى (واضح للقراءة)",
+    "contrastFail": "تباين منخفض — يرجى اختيار درجة لون أغمق أو أفتح",
+    "presets": {
+      "bau_orange": {
+        "name": "برتقالي الإنشاءات",
+        "desc": "برتقالي عالي الوضوح لمواقع البناء والحرف وفرق العمل الميدانية"
+      },
+      "industrie_blau": {
+        "name": "الأزرق الصناعي",
+        "desc": "أزرق كوبالت تقني للتصنيع واللوجستيات والورش"
+      },
+      "buero_smaragd": {
+        "name": "أخضر المكاتب الزمردي",
+        "desc": "أخضر زمردي هادئ للإدارة والخدمات والمكاتب"
+      },
+      "obsidian_gold": {
+        "name": "السبج الذهبي",
+        "desc": "ذهبي عنبري عالي التباين على خلفية داكنة للمناوبات الليلية وغرف التحكم"
+      },
+      "alpin_graphit": {
+        "name": "الجرافيت الألبي",
+        "desc": "جرافيت رمادي محايد لأقصى درجات الوضوح وسهولة الوصول"
+      }
+    }
   }
 }

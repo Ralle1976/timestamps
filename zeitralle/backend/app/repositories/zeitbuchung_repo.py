@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Zeitbuchung Repository (MS 2, Schicht B)
+ZeitRalle Backend - Zeitbuchung Repository (MS 2, Schicht B)
 Data access fuer zeiteintrag_leistungen. Multi-Tenancy: jede Query
 erzwingt tenant_id; Schreib-OPs flushen — Commit/Audit uebernimmt der
 Router in derselben Transaktion (Muster auftrag_repo/zeiteintrag_repo).
@@ -161,6 +161,15 @@ class ZeitbuchungRepo:
         notiz: Optional[str] = None,
         intern_notiz: Optional[str] = None,
         kunden_leistungsbeschreibung: Optional[str] = None,
+        start_gps_lat: Optional[float] = None,
+        start_gps_lng: Optional[float] = None,
+        start_gps_accuracy_m: Optional[float] = None,
+        start_gps_status: Optional[str] = None,
+        start_gps_source_hint: Optional[str] = None,
+        start_gps_platform: Optional[str] = None,
+        start_gps_zone_status: Optional[str] = None,
+        start_distance_to_target_m: Optional[float] = None,
+        start_matched_standort_id: Optional[UUID] = None,
     ) -> Zeitbuchung:
         # Fail-safe § 5.4: Legacy-notiz landet immer mindestens als intern_notiz
         resolved_intern = intern_notiz if intern_notiz is not None else (
@@ -178,6 +187,15 @@ class ZeitbuchungRepo:
             notiz=notiz if notiz is not None else resolved_intern,
             intern_notiz=resolved_intern,
             kunden_leistungsbeschreibung=kunden_leistungsbeschreibung,
+            start_gps_lat=start_gps_lat,
+            start_gps_lng=start_gps_lng,
+            start_gps_accuracy_m=start_gps_accuracy_m,
+            start_gps_status=start_gps_status,
+            start_gps_source_hint=start_gps_source_hint,
+            start_gps_platform=start_gps_platform,
+            start_gps_zone_status=start_gps_zone_status,
+            start_distance_to_target_m=start_distance_to_target_m,
+            start_matched_standort_id=start_matched_standort_id,
         )
         self.session.add(entry)
         await self.session.flush()
@@ -188,9 +206,36 @@ class ZeitbuchungRepo:
         entry: Zeitbuchung,
         *,
         end_zeit: Optional[datetime] = None,
+        end_gps_lat: Optional[float] = None,
+        end_gps_lng: Optional[float] = None,
+        end_gps_accuracy_m: Optional[float] = None,
+        end_gps_status: Optional[str] = None,
+        end_gps_source_hint: Optional[str] = None,
+        end_gps_platform: Optional[str] = None,
+        end_gps_zone_status: Optional[str] = None,
+        end_distance_to_target_m: Optional[float] = None,
+        end_matched_standort_id: Optional[UUID] = None,
     ) -> Zeitbuchung:
         """Offene Buchung abschliessen (Objekt muss bereits geladen sein)."""
         entry.end_zeit = end_zeit or datetime.now(timezone.utc)
+        if end_gps_lat is not None:
+            entry.end_gps_lat = end_gps_lat
+        if end_gps_lng is not None:
+            entry.end_gps_lng = end_gps_lng
+        if end_gps_accuracy_m is not None:
+            entry.end_gps_accuracy_m = end_gps_accuracy_m
+        if end_gps_status is not None:
+            entry.end_gps_status = end_gps_status
+        if end_gps_source_hint is not None:
+            entry.end_gps_source_hint = end_gps_source_hint
+        if end_gps_platform is not None:
+            entry.end_gps_platform = end_gps_platform
+        if end_gps_zone_status is not None:
+            entry.end_gps_zone_status = end_gps_zone_status
+        if end_distance_to_target_m is not None:
+            entry.end_distance_to_target_m = end_distance_to_target_m
+        if end_matched_standort_id is not None:
+            entry.end_matched_standort_id = end_matched_standort_id
         entry.updated_at = datetime.utcnow()
         await self.session.flush()
         return entry
@@ -202,6 +247,15 @@ class ZeitbuchungRepo:
         *,
         intern_notiz: Optional[str] = None,
         kunden_leistungsbeschreibung: Optional[str] = None,
+        start_gps_lat: Optional[float] = None,
+        start_gps_lng: Optional[float] = None,
+        start_gps_accuracy_m: Optional[float] = None,
+        start_gps_status: Optional[str] = None,
+        start_gps_source_hint: Optional[str] = None,
+        start_gps_platform: Optional[str] = None,
+        start_gps_zone_status: Optional[str] = None,
+        start_distance_to_target_m: Optional[float] = None,
+        start_matched_standort_id: Optional[UUID] = None,
     ) -> Zeitbuchung:
         if notiz is not None:
             entry.notiz = notiz

@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Settings (admin): mail delivery + minimum wage
+ZeitRalle Backend - Settings (admin): mail delivery + minimum wage
 Pydantic schemas for /api/v1/settings
 """
 from decimal import Decimal
@@ -121,3 +121,46 @@ class MfaPolicyResponse(BaseModel):
     mfa_pflicht_aktiv: bool
     mfa_pflicht_alle_rollen: bool
     mfa_pflicht_rollen: List[str]
+
+
+class ThemePreset(str, Enum):
+    """Vordefinierte UI-Theme-Presets für Mandanten."""
+
+    BAU_ORANGE = "bau_orange"
+    INDUSTRIE_BLAU = "industrie_blau"
+    BUERO_SMARAGD = "buero_smaragd"
+    OBSIDIAN_GOLD = "obsidian_gold"
+    ALPIN_GRAPHIT = "alpin_graphit"
+
+
+class BrandingPresetInfo(BaseModel):
+    """Metadaten und Farbwerte eines vordefinierten Themes."""
+
+    key: ThemePreset
+    label: str
+    accent_light: str
+    accent_dark: str
+    canvas_light: str
+    canvas_dark: str
+    contrast_on_white: float = 0.0
+
+
+class BrandingSettingsPutRequest(BaseModel):
+    """Mandanten-Branding aktualisieren. theme_preset ist Pflichtfeld."""
+
+    theme_preset: ThemePreset
+    brand_accent_hex: Optional[str] = None
+    brand_name_override: Optional[str] = Field(default=None, max_length=64)
+
+
+class BrandingSettingsResponse(BaseModel):
+    """Gespeichertes und effektives Branding inklusive verfuegbarer Presets."""
+
+    theme_preset: ThemePreset
+    brand_accent_hex: Optional[str] = None
+    brand_name_override: Optional[str] = None
+    effective_accent_hex: str
+    effective_brand_name: str
+    contrast_on_white: float
+    presets: List[BrandingPresetInfo]
+

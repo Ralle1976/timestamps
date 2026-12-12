@@ -22,7 +22,7 @@ export const LoginPage: React.FC = () => {
       </div>
       <footer
         data-testid="app-build-version"
-        className="border-t border-ink-border bg-white/80 px-4 py-2.5 text-center text-xs tabular-nums text-ink-muted"
+        className="border-t border-ink-border bg-surface/90 px-4 py-2.5 text-center text-xs tabular-nums text-ink-muted"
       >
         {BUILD_LABEL}
       </footer>

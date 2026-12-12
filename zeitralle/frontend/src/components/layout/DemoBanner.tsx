@@ -16,6 +16,8 @@ import {
 import { getErrorMessage } from '../../services/api';
 import { setTokens } from '../../services/tokenStorage';
 import { useAuthStore } from '../../store';
+import { InfoTooltip } from '../common';
+import { useI18n } from '../../i18n';
 
 let cachedDemoMode: boolean | null =
   import.meta.env.VITE_DEMO_MODE === 'true' ? true : null;
@@ -31,6 +33,7 @@ function fetchDemoStatusDeduped(): Promise<DemoStatus> {
 }
 
 export const DemoBanner: React.FC = () => {
+  const { t } = useI18n();
   const user = useAuthStore((s) => s.user);
   const setUser = useAuthStore((s) => s.setUser);
   const [status, setStatus] = useState<DemoStatus | null>(
@@ -109,6 +112,21 @@ export const DemoBanner: React.FC = () => {
     }
   };
 
+  const tr = (key: string, fallback: string): string => {
+    const resolved = t(key);
+    return resolved && resolved !== key ? resolved : fallback;
+  };
+
+  const sharedBadge = tr('demo.sharedBadge', 'Geteilte Demo');
+  const sandboxBadge = tr('demo.sandboxBadge', 'Eigene 60-Min.-Sandbox');
+  const sandboxActiveLabel = tr('demo.sandboxActive', 'Private Sandbox aktiv');
+  const startSandboxLabel = tr('demo.startSandbox', '60-Min.-Sandbox starten');
+  const resetSandboxLabel = tr('demo.resetSandbox', 'Sandbox zurücksetzen');
+  const comparisonSummary = tr(
+    'demo.comparisonSummary',
+    'Öffentliche Geteilte Demo (für alle sichtbar, stündl. Reset) vs. Eigene Isolierte 60-Min.-Sandbox (private Testkopie nur für Ihre Sitzung).'
+  );
+
   return (
     <div
       role="status"
@@ -128,12 +146,29 @@ export const DemoBanner: React.FC = () => {
               <FlaskConical className="h-4 w-4 shrink-0 text-warning-600" aria-hidden="true" />
             )}
             {sandboxActive
-              ? `Private Test-Sandbox aktiv (noch ${ttlMin} Min.)`
-              : 'Öffentliche Live-Demo — Mustermann Bau GmbH'}
+              ? `${sandboxActiveLabel} (${ttlMin} Min.)`
+              : `${sharedBadge} — Mustermann Bau GmbH`}
           </span>
+          {sandboxActive ? (
+            <span
+              data-testid="demo-mode-pill"
+              className="inline-flex items-center gap-1 rounded-full border border-success-600/30 bg-surface px-2 py-0.5 text-[11px] font-semibold text-success-600 tabular-nums"
+            >
+              {sandboxBadge} · {ttlMin} Min.
+            </span>
+          ) : (
+            <span
+              data-testid="demo-mode-pill"
+              className="inline-flex items-center gap-1 rounded-full border border-warning-600/30 bg-surface px-2 py-0.5 text-[11px] font-semibold text-ink"
+            >
+              {sharedBadge} vs. {sandboxBadge}
+            </span>
+          )}
           <span className="text-ink-muted">
-            {status.privacy_notice ??
-              'Ihre private Test-Sandbox zur Visualisierung — bitte keine echten personenbezogenen Daten eingeben; automatische Löschung nach 60 Min.'}
+            {sandboxActive
+              ? (status.privacy_notice ??
+                'Ihre private Test-Sandbox zur Visualisierung — bitte keine echten personenbezogenen Daten eingeben; automatische Löschung nach 60 Min.')
+              : comparisonSummary}
           </span>
         </div>
 
@@ -147,19 +182,29 @@ export const DemoBanner: React.FC = () => {
               className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-ink-strong bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-surface-sunken disabled:opacity-50"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              Demo zurücksetzen
+              {resetSandboxLabel}
             </button>
           ) : (
-            <button
-              type="button"
-              disabled={busy}
-              data-testid="banner-start-sandbox-btn"
-              onClick={() => void handleStartSandbox()}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md bg-primary-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-primary-700 disabled:opacity-50"
-            >
-              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              Eigene Demo-Sandbox starten
-            </button>
+            <div className="inline-flex items-center gap-1.5">
+              <button
+                type="button"
+                disabled={busy}
+                data-testid="banner-start-sandbox-btn"
+                onClick={() => void handleStartSandbox()}
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md bg-primary-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-primary-700 disabled:opacity-50"
+              >
+                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                {startSandboxLabel}
+              </button>
+              <InfoTooltip
+                title={tr('demo.tooltipTitle', 'Demo-Modi im Vergleich')}
+                text={tr(
+                  'demo.tooltipText',
+                  'In der geteilten Demo testen alle Besucher gemeinsam mit stündlichem Reset. Die 60-Min.-Sandbox erstellt eine isolierte Testumgebung nur für Ihre aktuelle Sitzung.'
+                )}
+                align="right"
+              />
+            </div>
           )}
         </div>
       </div>

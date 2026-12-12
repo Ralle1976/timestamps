@@ -34,6 +34,7 @@ from demo_seed.qualifikation_saetze import seed_qualifikation_saetze
 from demo_seed.wave2a_daten import seed_wave2a_daten
 from demo_seed.wave3a_daten import seed_wave3a_daten
 from demo_seed.wave3c_daten import seed_wave3c_daten
+from demo_seed.gps_osm_daten import seed_gps_osm_daten
 
 
 async def seed_demo_fachdaten(
@@ -108,6 +109,15 @@ async def seed_demo_fachdaten(
         today=today,
     )
     zusammenfassung.update(wave3c)
+
+    gps_osm = await seed_gps_osm_daten(
+        db,
+        tenant=tenant,
+        employees=employees,
+        auftraege=auftraege,
+        today=today,
+    )
+    zusammenfassung.update(gps_osm)
 
     jahres = await seed_jahres_daten(
         db,

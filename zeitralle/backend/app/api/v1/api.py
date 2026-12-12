@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - API V1 Router
+ZeitRalle Backend - API V1 Router
 Zusammenführung aller API Endpoints mit Pydantic Input-Validation
 """
 from fastapi import APIRouter
@@ -79,6 +79,10 @@ from app.routers import (
     bauakte,
     # Wave 4
     arbeitsplaene,
+    # GPS & OSM Add-on
+    gps,
+    # Tenant Branding / UI-Theme
+    branding,
 )
 
 
@@ -166,6 +170,13 @@ api_router.include_router(
 api_router.include_router(
     planungstafel_monitor.router,
     tags=["Planungstafel"]
+)
+
+# GPS & OpenStreetMap VOR auftraege.router einhaengen, damit
+# GET /auftraege/geocode nicht als /auftraege/{auftrag_id} geparst wird.
+api_router.include_router(
+    gps.router,
+    tags=["GPS & OpenStreetMap"]
 )
 
 api_router.include_router(
@@ -272,6 +283,11 @@ api_router.include_router(
 api_router.include_router(
     settings.router,
     tags=["Einstellungen"]
+)
+
+api_router.include_router(
+    branding.router,
+    tags=["Branding"]
 )
 
 api_router.include_router(

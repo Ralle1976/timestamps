@@ -9,3 +9,4 @@ export * from './useTimeEntry';
 export * from './useTeam';
 export * from './useAntrag';
 export * from './useModuleFlags';
+export * from './useGpsStamp';

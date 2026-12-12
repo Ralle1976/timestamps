@@ -9,3 +9,4 @@ export * from './workStats';
 export * from './analytics';
 export * from './planung';
 export * from './meineTermine';
+export * from './gpsCapture';

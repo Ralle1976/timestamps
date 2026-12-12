@@ -10,6 +10,14 @@
 import { TimeEntryType, ApplicationType, ApplicationStatus, UserRole } from './database';
 
 // ===== Authentication (Contract: self-hosted auth router /api/v1/auth/*) =====
+import type {
+  GpsCaptureFields,
+  GpsPlatform,
+  GpsSourceHint,
+  GpsStatus,
+  GpsZoneStatus,
+} from './gps';
+
 export interface LoginRequest {
   email: string;
   password: string;
@@ -126,7 +134,7 @@ export const ROLE_LABELS: Record<UserRole, string> = {
 };
 
 // ===== Time Entry (Contract: routers/zeiterfassung_secure.py) =====
-export interface ClockInRequest {
+export interface ClockInRequest extends GpsCaptureFields {
   typ: TimeEntryType;
   auftrag_id?: string;
   kolonne_id?: string;
@@ -148,6 +156,13 @@ export interface ClockInResponse {
   occurred_at_utc?: string;
   server_received_at_utc?: string;
   client_clock_drift_sec?: number;
+  gps_status?: GpsStatus | string | null;
+  gps_zone_status?: GpsZoneStatus | string | null;
+  distance_to_target_m?: number | null;
+  gps_accuracy_m?: number | null;
+  gps_source_hint?: GpsSourceHint | string | null;
+  gps_platform?: GpsPlatform | string | null;
+  matched_standort_id?: string | null;
 }
 
 /**
@@ -171,6 +186,16 @@ export interface ZeitEntry {
   geklont_von_zeiteintrag_id?: string;
   korrektur_von_id?: string;
   erstellt_von_user_id?: string;
+  gps_lat?: number | null;
+  gps_lng?: number | null;
+  gps_accuracy_m?: number | null;
+  gps_status?: GpsStatus | string | null;
+  gps_source_hint?: GpsSourceHint | string | null;
+  gps_platform?: GpsPlatform | string | null;
+  gps_zone_status?: GpsZoneStatus | string | null;
+  distance_to_target_m?: number | null;
+  matched_standort_id?: string | null;
+  gps_redacted?: boolean;
 }
 
 // GET /zeiterfassung/history liefert List[ZeitEintragResponse] (plain Array)
@@ -370,6 +395,48 @@ export interface MindestlohnSettings {
 /** Body für PUT /settings/mindestlohn (null = Server-Voreinstellung verwenden). */
 export interface MindestlohnRequest {
   mindestlohn_eur: string | null;
+}
+
+// ===== Tenant Branding & Theme (Contract: /branding, /settings/branding) =====
+export type ThemePresetKey =
+  | 'bau_orange'
+  | 'industrie_blau'
+  | 'buero_smaragd'
+  | 'obsidian_gold'
+  | 'alpin_graphit';
+
+export interface BrandingPaletteTokens {
+  canvas: string;
+  surface: string;
+  surfaceSunken: string;
+  border: string;
+  borderStrong: string;
+  text: string;
+  textMuted: string;
+  accent: string;
+  accentHover: string;
+  accentSubtle: string;
+}
+
+export interface BrandingPresetMeta {
+  key: ThemePresetKey;
+  label: string;
+  description: string;
+  light: BrandingPaletteTokens;
+  dark: BrandingPaletteTokens;
+}
+
+export interface BrandingSettings {
+  theme_preset: ThemePresetKey;
+  brand_accent_hex: string | null;
+  brand_name_override: string | null;
+  updated_at?: string | null;
+}
+
+export interface BrandingSettingsRequest {
+  theme_preset: ThemePresetKey;
+  brand_accent_hex: string | null;
+  brand_name_override: string | null;
 }
 
 // ===== Error Response =====
