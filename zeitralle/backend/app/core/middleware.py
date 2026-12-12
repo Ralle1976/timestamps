@@ -1,0 +1,301 @@
+"""
+TimeStamps Backend - Secure Middleware (UPDATED)
+Replaces middleware.py with full security implementation
+
+IMPORTANT: Rename this file to middleware.py or update imports in main.py
+"""
+from fastapi import Request, HTTPException, status
+from fastapi.responses import JSONResponse
+from starlette.middleware.base import BaseHTTPMiddleware
+import structlog
+import time
+import uuid
+
+from app.core.config import settings
+from app.core.public_paths import PUBLIC_PATHS
+from app.core.auth import AuthService, AuthError, TokenPayload
+
+logger = structlog.get_logger()
+
+
+async def log_requests_middleware(request: Request, call_next):
+    """
+    Request Logging Middleware
+    Logs all requests with timing information
+    """
+    request_id = str(uuid.uuid4())
+    start_time = time.time()
+
+    # Add request ID to context
+    structlog.contextvars.clear_contextvars()
+    structlog.contextvars.bind_contextvars(request_id=request_id)
+
+    # Sanitize path (remove sensitive query params)
+    sanitized_path = sanitize_log_path(request.url.path)
+
+    # Log Request
+    logger.info(
+        "request_started",
+        method=request.method,
+        path=sanitized_path,
+        client=request.client.host if request.client else None,
+    )
+
+    # Process Request
+    response = await call_next(request)
+
+    # Calculate Duration
+    duration = time.time() - start_time
+
+    # Log Response
+    logger.info(
+        "request_completed",
+        method=request.method,
+        path=sanitized_path,
+        status_code=response.status_code,
+        duration_ms=round(duration * 1000, 2),
+    )
+
+    # Add Request ID to Response Headers
+    response.headers["X-Request-ID"] = request_id
+
+    return response
+
+
+def sanitize_log_path(path: str) -> str:
+    """
+    Remove sensitive data from log paths
+    Prevents logging passwords, tokens, etc.
+    """
+    import re
+
+    # Remove query parameters that might contain sensitive data
+    path = re.sub(r'([?&])(token|password|secret|key)=[^&]+', r'\1\2=***', path)
+
+    return path
+
+
+async def add_security_headers(request: Request, call_next):
+    """
+    Security Headers Middleware
+    Adds OWASP-recommended security headers
+    """
+    response = await call_next(request)
+
+    # Basic Security Headers
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["X-XSS-Protection"] = "1; mode=block"
+    response.headers["Strict-Transport-Security"] = (
+        "max-age=31536000; includeSubDomains; preload"
+    )
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+
+    # Permissions Policy (Feature Policy)
+    response.headers["Permissions-Policy"] = (
+        "geolocation=(self), "  # Allow geolocation only for own domain
+        "camera=(), "  # Block camera access
+        "microphone=(), "  # Block microphone access
+        "payment=()"  # Block payment API
+    )
+
+    # Content Security Policy (adjust for your frontend)
+    if settings.ENVIRONMENT == "production":
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; "
+            "script-src 'self' 'unsafe-inline'; "
+            "style-src 'self' 'unsafe-inline'; "
+            "img-src 'self' data: https:; "
+            "font-src 'self' data:; "
+            "connect-src 'self'; "
+            "frame-ancestors 'none'; "
+            "base-uri 'self'; "
+            "form-action 'self'"
+        )
+
+    # Cross-Origin Policies
+    response.headers["Cross-Origin-Opener-Policy"] = "same-origin"
+    response.headers["Cross-Origin-Embedder-Policy"] = "require-corp"
+    response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
+
+    return response
+
+
+async def tenant_context_middleware(request: Request, call_next):
+    """
+    Tenant Context Middleware (SECURE VERSION)
+    Extracts tenant_id and user_id from JWT and validates access
+
+    Decode-only (no DB lookup): the token is verified and the CLAIM-based
+    values are set on request.state. A tenant_id claim is NOT required —
+    the authoritative identity/tenant resolution (JWT sub -> mitarbeiter)
+    happens exactly once per request in get_current_user, which also
+    overwrites request.state with the DB-resolved values.
+    """
+
+    # CORS preflight (OPTIONS) travels without credentials per the fetch
+    # spec; the CORSMiddleware answers it downstream. Blocking it here
+    # yields a 401 without CORS headers, which browsers report as a CORS
+    # failure for every cross-origin client on protected paths.
+    if request.method == "OPTIONS" or request.url.path in PUBLIC_PATHS:
+        request.state.tenant_id = None
+        request.state.user_id = None
+        request.state.user = None
+        return await call_next(request)
+
+    # Extract Authorization header
+    auth_header = request.headers.get("Authorization")
+    auth_parts = auth_header.split() if auth_header else []
+
+    if len(auth_parts) != 2 or auth_parts[0] != "Bearer" or not auth_parts[1]:
+        logger.warning(
+            "missing_auth_header",
+            path=request.url.path,
+            client=request.client.host if request.client else None,
+        )
+        return JSONResponse(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            content={"detail": "Missing or invalid authorization header"},
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    # Extract token
+    token = auth_parts[1]
+
+    try:
+        # Decode and validate token (tenant_id claim optional)
+        token_payload: TokenPayload = AuthService.decode_token(token)
+
+        # Set request state (claim-based hint values; get_current_user
+        # replaces them with the DB-resolved identity per request)
+        request.state.tenant_id = token_payload.tenant_id
+        request.state.user_id = token_payload.user_id
+        request.state.user = token_payload  # Full token payload
+
+        logger.info(
+            "auth_success",
+            user_id=str(token_payload.user_id),
+            tenant_id=str(token_payload.tenant_id),
+            path=request.url.path,
+        )
+
+    except AuthError as e:
+        logger.warning(
+            "auth_failed",
+            error=str(e),
+            path=request.url.path,
+            client=request.client.host if request.client else None,
+        )
+        return JSONResponse(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            content={"detail": str(e)},
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    except Exception as e:
+        logger.error(
+            "auth_unexpected_error",
+            error=str(e),
+            path=request.url.path,
+        )
+        return JSONResponse(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            content={"detail": "Authentication failed"},
+        )
+
+    # Process request
+    response = await call_next(request)
+
+    # Add tenant-id to response headers (for debugging)
+    if hasattr(request.state, "tenant_id") and request.state.tenant_id:
+        response.headers["X-Tenant-ID"] = str(request.state.tenant_id)
+
+    return response
+
+
+# =============================================================================
+# ADDITIONAL SECURITY MIDDLEWARES
+# =============================================================================
+
+
+async def rate_limit_middleware(request: Request, call_next):
+    """
+    Simple rate limiting middleware (in-memory)
+    For production, use Redis-based slowapi instead
+    """
+    # This is a placeholder - use slowapi decorators on endpoints instead
+    # See Finding #4 in security audit
+
+    response = await call_next(request)
+    return response
+
+
+async def ip_whitelist_middleware(request: Request, call_next):
+    """
+    IP Whitelist Middleware (optional)
+    Only allow access from specific IPs (e.g., for admin endpoints)
+    """
+    # Only enforce on admin endpoints
+    if request.url.path.startswith("/api/v1/admin"):
+        client_ip = request.client.host if request.client else None
+
+        # Check whitelist (from settings)
+        allowed_ips = getattr(settings, "ADMIN_ALLOWED_IPS", [])
+
+        if allowed_ips and client_ip not in allowed_ips:
+            logger.warning(
+                "ip_blocked",
+                ip=client_ip,
+                path=request.url.path,
+            )
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Access denied from this IP address",
+            )
+
+    response = await call_next(request)
+    return response
+
+
+# =============================================================================
+# ANOMALY DETECTION MIDDLEWARE
+# =============================================================================
+
+
+class AnomalyDetectionMiddleware(BaseHTTPMiddleware):
+    """
+    Detect suspicious activity patterns
+    - Too many requests from same IP
+    - Unusual access patterns
+    - Multiple failed auth attempts
+    """
+
+    def __init__(self, app, threshold: int = 100):
+        super().__init__(app)
+        self.threshold = threshold
+        self.request_counts = {}  # In-memory (use Redis for production)
+
+    async def dispatch(self, request: Request, call_next):
+        client_ip = request.client.host if request.client else "unknown"
+
+        # Count requests per IP
+        self.request_counts[client_ip] = self.request_counts.get(client_ip, 0) + 1
+
+        # Check threshold
+        if self.request_counts[client_ip] > self.threshold:
+            logger.warning(
+                "anomaly_detected",
+                ip=client_ip,
+                count=self.request_counts[client_ip],
+                path=request.url.path,
+            )
+            # TODO: Block IP, send alert, etc.
+
+        response = await call_next(request)
+
+        # Reset counter periodically (simple implementation)
+        # For production, use Redis with TTL
+        if self.request_counts[client_ip] > self.threshold * 2:
+            self.request_counts[client_ip] = 0
+
+        return response

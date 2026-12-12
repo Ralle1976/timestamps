@@ -1,0 +1,93 @@
+# FastAPI Core
+# SECURITY FIX: Updated from 0.115.0 to fix CVE-2024-47874 (Starlette DoS via multipart/form-data)
+# Bumped to 0.115.7+ to resolve starlette>=0.49.1 dependency conflict
+fastapi>=0.115.7
+# SECURITY FIX: Updated starlette to fix GHSA-2c2j-9gv5-cj73, GHSA-7f5h-v6xp-fcq8
+starlette>=0.49.1
+uvicorn[standard]==0.32.0
+pydantic==2.10.1
+pydantic-settings==2.6.0
+# Required for EmailStr / pydantic[email] - without this, Pydantic fails at import
+# The floor covers the pinned 2.2.0 from the api-router fix and stays open for
+# security patches (installed: 2.3.0).
+email-validator>=2.0.0
+# SECURITY FIX: Pin Jinja2 to fix CVE-2024-56201, CVE-2024-56326 (sandbox bypass RCE)
+jinja2>=3.1.5
+
+# Database
+sqlalchemy==2.0.36
+alembic==1.14.0
+psycopg2-binary==2.9.13
+asyncpg==0.30.0
+
+# NOTE: supabase-py/postgrest removed 2026-11-19 (GDPR-Strangler complete).
+# Auth runs via frontend supabase-js + backend python-jose; all backend
+# data access goes through SQLAlchemy async. SUPABASE_* settings remain
+# as env placeholders for the JWT config.
+
+# Authentication & Security
+# SECURITY FIX: Updated from 3.3.0 to fix CVE-2024-33663 and CVE-2024-33664
+python-jose[cryptography]==3.5.0
+# Fernet for the secrets of the settings page (SMTP password); pinned
+# directly because the app imports it, not only python-jose
+cryptography==50.0.2
+# SECURITY FIX: Update ecdsa to latest to mitigate GHSA-wj6h-64fc-37mp
+ecdsa>=0.19.1
+passlib[bcrypt]==1.7.4
+# SECURITY FIX: Updated from 0.0.9 to fix GHSA-59g5-xgcq-4qw3; 0.0.18 still had
+# 12 advisories (path traversal via UPLOAD_DIR, multipart/urlencoded parser
+# DoS), 0.0.31 fixes all of them
+python-multipart==0.0.31
+bcrypt==4.2.1
+
+# HTTP & API
+httpx==0.27.2
+# aiohttp (3.12.14, 81 open advisories) and pandas/openpyxl were declared but
+# never imported: removed 2026-11-26 to shrink the attack surface. Re-add a
+# pinned, audited version together with the code that uses it.
+# Audited candidate from the dependency bump: aiohttp==3.14.4
+# (GHSA-9548-qrrj-x5pj fixed since 3.11.14).
+
+# Data Processing
+python-dateutil==2.9.0
+# Re-added 2026-12-08 with the code that uses it: the CSV/Excel import
+# assistant (MS 5) reads .xlsx via openpyxl. Pinned to the audited 3.1.5.
+openpyxl==3.1.5
+# zoneinfo needs tzdata on Windows (Linux/Docker ships system tzdata)
+tzdata>=2024.1
+
+# PDF Generation (GDPR Export)
+reportlab==4.0.7
+# Signatur-PNG im Kunden-Regiebericht (reportlab drawImage)
+pillow>=10.0.0
+
+# Monitoring & Logging
+python-json-logger==2.0.7
+structlog==24.1.0
+
+# Rate Limiting
+slowapi==0.1.9
+redis==5.0.1
+
+# CORS
+# SECURITY FIX: 1.0.0 -> 1.2.2 (PYSEC-2026-2270, symlink-following set_key)
+python-dotenv==1.2.2
+
+# Testing (dev)
+# SECURITY FIX: pytest < 9.0.3 has the predictable /tmp/pytest-of-<user>
+# directory issue (PYSEC-2026-1845); pytest-asyncio 1.x supports pytest 9
+# (the 0.23.2 from the dependency bump caps pytest < 8 and breaks on pytest 9)
+pytest==9.0.3
+pytest-asyncio==1.5.0
+pytest-cov==4.1.0
+pytest-benchmark==4.0.0
+pytest-mock==3.12.0
+factory-boy==3.3.0
+faker==22.0.0
+aiosqlite==0.19.0
+
+# Code Quality
+# SECURITY FIX: black 24.10.0 had 4 advisories (cache file / action)
+black==26.10.1
+ruff==0.7.4
+mypy==1.13.0

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Löschantrag erhalten - TimeStamps</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: #ffffff;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #4CAF50;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4CAF50;
+        }
+        h1 {
+            color: #2c3e50;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+        .info-box {
+            background-color: #e8f5e9;
+            border-left: 4px solid #4CAF50;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        .info-box strong {
+            display: block;
+            margin-bottom: 5px;
+            color: #2e7d32;
+        }
+        .timeline {
+            background-color: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        .timeline strong {
+            display: block;
+            margin-bottom: 5px;
+            color: #e65100;
+        }
+        .footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+            font-size: 12px;
+            color: #666;
+            text-align: center;
+        }
+        .button {
+            display: inline-block;
+            padding: 12px 24px;
+            background-color: #4CAF50;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            margin: 20px 0;
+        }
+        .disclaimer {
+            background-color: #f5f5f5;
+            padding: 15px;
+            margin: 20px 0;
+            font-size: 13px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">⏱️ TimeStamps</div>
+        </div>
+
+        <h1>Bestätigung Ihres Löschantrags</h1>
+
+        <p>Sehr geehrte/r <strong>{{ user_name }}</strong>,</p>
+
+        <p>Ihr Löschantrag gemäß <strong>Art. 17 DSGVO</strong> (Recht auf Löschung) wurde erfolgreich eingereicht und wird von unserem Team geprüft.</p>
+
+        <div class="info-box">
+            <strong>📋 Antragsnummer:</strong>
+            {{ request_id }}
+
+            <strong>📅 Eingereicht am:</strong>
+            {{ requested_at }}
+
+            <strong>✍️ Ihre Begründung:</strong>
+            {{ requested_reason }}
+        </div>
+
+        <div class="timeline">
+            <strong>⏰ Bearbeitungszeit:</strong>
+            Ihr Antrag wird innerhalb von <strong>30 Tagen</strong> bearbeitet (Art. 12(3) DSGVO).
+
+            <strong>📧 Benachrichtigung:</strong>
+            Sie erhalten eine Email, sobald Ihr Antrag genehmigt oder abgelehnt wurde.
+        </div>
+
+        <h2>Was passiert als Nächstes?</h2>
+
+        <ol>
+            <li><strong>Prüfung durch Administrator</strong><br>
+                Unser Team prüft Ihren Antrag unter Berücksichtigung rechtlicher Verpflichtungen (z.B. HGB §257 Aufbewahrungspflicht).
+            </li>
+            <li><strong>Entscheidung</strong><br>
+                Sie erhalten eine Email mit der Entscheidung und weiteren Informationen.
+            </li>
+            <li><strong>Ausführung (bei Genehmigung)</strong><br>
+                Ihre personenbezogenen Daten werden pseudonymisiert, während gesetzlich vorgeschriebene Daten aufbewahrt werden.
+            </li>
+        </ol>
+
+        <div class="disclaimer">
+            <strong>ℹ️ Wichtiger Hinweis:</strong><br>
+            Aufgrund der <strong>HGB §257 Aufbewahrungspflicht</strong> müssen wir bestimmte Daten (z.B. Arbeitszeiteinträge) für 10 Jahre aufbewahren. In diesem Fall erfolgt eine <strong>Pseudonymisierung</strong> statt vollständiger Löschung. Dies bedeutet, dass Ihre persönlichen Daten (Name, Email, Telefon) entfernt werden, aber Zeitstempel und Auftragszuordnungen erhalten bleiben.
+        </div>
+
+        <h2>Ihre Rechte</h2>
+
+        <ul>
+            <li>✅ <strong>Auskunftsrecht</strong> über den Status Ihres Antrags</li>
+            <li>✅ <strong>Beschwerderecht</strong> bei der Aufsichtsbehörde</li>
+            <li>✅ <strong>Kontakt</strong> zu unserem Datenschutzbeauftragten</li>
+        </ul>
+
+        <h2>Kontakt</h2>
+
+        <p>
+            <strong>Datenschutzbeauftragter:</strong><br>
+            Email: datenschutz@zeitralle.de<br>
+            Telefon: +49 (0) 123 456789
+        </p>
+
+        <p>
+            <strong>Aufsichtsbehörde:</strong><br>
+            Bundesbeauftragter für Datenschutz und Informationsfreiheit (BfDI)<br>
+            Website: <a href="https://www.bfdi.bund.de">www.bfdi.bund.de</a>
+        </p>
+
+        <div class="footer">
+            <p>Diese Email wurde automatisch generiert.</p>
+            <p>© 2025 TimeStamps - Zeiterfassungssystem</p>
+        </div>
+    </div>
+</body>
+</html>

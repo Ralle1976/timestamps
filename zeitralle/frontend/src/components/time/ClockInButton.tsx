@@ -1,0 +1,214 @@
+/**
+ * ClockInButton Component — Kristallklare Stempel-UX (Handwerk-/Bau-Cockpit)
+ *
+ * Zeigt jederzeit unmissverstaendlich den aktuellen Arbeitsstatus (Icon + Text,
+ * nie nur Farbe) und bietet selbsterklaerende, touch-taugliche (>= 44px) Aktionen:
+ *   - Nicht eingestempelt  -> "Arbeit starten (Kommen)"
+ *   - Arbeitszeit laeuft   -> "Pause starten" & "Feierabend (Gehen)"
+ *   - In Pause             -> "Pause beenden" & "Feierabend (Gehen)"
+ */
+
+import React, { useState } from 'react';
+import { LogIn, LogOut, Coffee, Play, Minus } from 'lucide-react';
+import { useTimeEntry } from '../../hooks';
+import { Button } from '../common';
+import { TimezoneSelector } from './TimezoneSelector';
+import { cn } from '../../utils';
+import { getErrorMessage } from '../../services';
+import toast from 'react-hot-toast';
+import type { TimeEntryType } from '../../types';
+
+interface ClockInButtonProps {
+  kolonneId?: string;
+  auftragId?: string;
+  className?: string;
+}
+
+export const ClockInButton: React.FC<ClockInButtonProps> = ({
+  kolonneId,
+  auftragId,
+  className,
+}) => {
+  const {
+    currentStatus,
+    isClockingIn,
+    clockIn,
+    selectedTimezone,
+    setSelectedTimezone,
+  } = useTimeEntry();
+  const [notiz, setNotiz] = useState('');
+
+  const handleClockAction = async (typ: TimeEntryType) => {
+    try {
+      await clockIn({
+        typ,
+        kolonne_id: kolonneId,
+        auftrag_id: auftragId,
+        notiz: notiz || undefined,
+        event_timezone: selectedTimezone,
+      });
+
+      const messages: Record<TimeEntryType, string> = {
+        kommen: 'Eingestempelt — Arbeitszeit läuft',
+        gehen: 'Ausgestempelt — Feierabend erfasst',
+        pause_start: 'Pause gestartet',
+        pause_ende: 'Pause beendet — Arbeitszeit läuft weiter',
+        dienstgang: 'Dienstgang erfasst',
+      };
+
+      const offline = navigator.onLine !== true;
+      toast.success(
+        offline
+          ? 'Offline gespeichert — wird beim nächsten Sync übertragen'
+          : messages[typ]
+      );
+      setNotiz('');
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+    }
+  };
+
+  const statusMeta =
+    currentStatus === 'checked_in'
+      ? {
+          badge: 'Eingestempelt — Arbeitszeit läuft',
+          hinweis: 'Tippen Sie für eine gesetzliche Pause oder zum Schichtende auf Feierabend.',
+          icon: Play,
+          badgeClass: 'border-success-600/30 bg-success-50 text-success-600',
+        }
+      : currentStatus === 'on_break'
+        ? {
+            badge: 'Aktuell in der Pause',
+            hinweis: 'Arbeitszeit ist pausiert. Beenden Sie die Pause, um weiterzuarbeiten, oder buchen Sie direkt Feierabend.',
+            icon: Coffee,
+            badgeClass: 'border-warning-600/30 bg-warning-50 text-warning-600',
+          }
+        : {
+            badge: 'Nicht eingestempelt',
+            hinweis: 'Starten Sie Ihren Arbeitstag mit einem Klick — serverseitige Uhrzeit wird revisionssicher erfasst.',
+            icon: Minus,
+            badgeClass: 'border-ink-border bg-surface-sunken text-ink-muted',
+          };
+
+  const StatusIcon = statusMeta.icon;
+
+  return (
+    <div
+      className={cn(
+        'zr-schichtkante-akzent w-full max-w-xl rounded-lg border border-ink-border bg-surface p-5 sm:p-6',
+        className
+      )}
+      aria-live="polite"
+    >
+      {/* Klarer Zustandskontext */}
+      <div className="flex flex-col items-center text-center">
+        <span
+          data-testid="stamp-status-badge"
+          className={cn(
+            'inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-sm font-semibold',
+            statusMeta.badgeClass
+          )}
+        >
+          <StatusIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{statusMeta.badge}</span>
+        </span>
+        <p className="mt-2 max-w-md text-xs text-ink-muted sm:text-sm">
+          {statusMeta.hinweis}
+        </p>
+      </div>
+
+      {/* Eindeutige Aktions-Buttons (>= 44px Touch-Fläche) */}
+      <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:justify-center">
+        {currentStatus === 'checked_out' && (
+          <button
+            type="button"
+            onClick={() => void handleClockAction('kommen')}
+            disabled={isClockingIn}
+            data-testid="stamp-btn-kommen"
+            className="inline-flex min-h-[56px] w-full items-center justify-center gap-2.5 rounded-lg bg-primary-600 px-6 py-3.5 text-base font-semibold text-white transition-colors duration-150 hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:min-w-[260px]"
+          >
+            <LogIn className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <span>Arbeit starten (Kommen)</span>
+          </button>
+        )}
+
+        {currentStatus === 'checked_in' && (
+          <>
+            <button
+              type="button"
+              onClick={() => void handleClockAction('pause_start')}
+              disabled={isClockingIn}
+              data-testid="stamp-btn-pause-start"
+              className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-lg border border-ink-strong bg-white px-5 py-3 text-base font-semibold text-ink transition-colors duration-150 hover:bg-surface-sunken disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Coffee className="h-5 w-5 shrink-0 text-warning-600" aria-hidden="true" />
+              <span>Pause starten</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleClockAction('gehen')}
+              disabled={isClockingIn}
+              data-testid="stamp-btn-gehen"
+              className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-lg bg-danger-600 px-5 py-3 text-base font-semibold text-white transition-colors duration-150 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <LogOut className="h-5 w-5 shrink-0" aria-hidden="true" />
+              <span>Feierabend (Gehen)</span>
+            </button>
+          </>
+        )}
+
+        {currentStatus === 'on_break' && (
+          <>
+            <button
+              type="button"
+              onClick={() => void handleClockAction('pause_ende')}
+              disabled={isClockingIn}
+              data-testid="stamp-btn-pause-ende"
+              className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-lg bg-primary-600 px-5 py-3 text-base font-semibold text-white transition-colors duration-150 hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Play className="h-5 w-5 shrink-0" aria-hidden="true" />
+              <span>Pause beenden</span>
+            </button>
+            <Button
+              type="button"
+              variant="danger"
+              size="lg"
+              onClick={() => void handleClockAction('gehen')}
+              disabled={isClockingIn}
+              data-testid="stamp-btn-gehen"
+              className="min-h-[52px] flex-1"
+            >
+              <LogOut className="mr-2 h-5 w-5 shrink-0" aria-hidden="true" />
+              <span>Feierabend (Gehen)</span>
+            </Button>
+          </>
+        )}
+      </div>
+
+      {/* Optionale Notiz & Zeitzone */}
+      <div className="mt-4 space-y-3">
+        <div>
+          <label htmlFor="clockin-notiz" className="sr-only">
+            Optionale Notiz zum Stempel
+          </label>
+          <input
+            id="clockin-notiz"
+            type="text"
+            value={notiz}
+            onChange={(e) => setNotiz(e.target.value)}
+            placeholder="Notiz zum Stempel (optional, z. B. Baustelle oder Hinweis)"
+            className="min-h-[44px] w-full rounded-md border border-ink-strong bg-surface px-3.5 py-2 text-sm text-ink placeholder:text-ink-muted"
+            disabled={isClockingIn}
+          />
+        </div>
+
+        <TimezoneSelector
+          value={selectedTimezone}
+          onChange={setSelectedTimezone}
+          disabled={isClockingIn}
+          compact
+        />
+      </div>
+    </div>
+  );
+};

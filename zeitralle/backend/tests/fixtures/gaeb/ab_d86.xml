@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<GAEB xmlns="http://www.gaeb.de/gaeb_xml/3.1">
+  <Metadata>
+    <Project>
+      <NamePrj>Sanierung Objekt Lindenweg</NamePrj>
+    </Project>
+  </Metadata>
+  <BoQ>
+    <BoQHeader>
+      <LblBoQ>Auftragsbestaetigung (DA86)</LblBoQ>
+    </BoQHeader>
+    <BoQBody>
+      <BoQCtgy RNoPart="03">
+        <LblTx>Arbeitsstunden und Alternativen</LblTx>
+        <Itemlist>
+          <Item RNoPart="001">
+            <Description>
+              <CompleteText>
+                <OutlineText>
+                  <OutlTxt>Meisterstunden Nachtragsabwicklung</OutlTxt>
+                </OutlineText>
+              </CompleteText>
+            </Description>
+            <HourIt>1</HourIt>
+            <Qty>12.500</Qty>
+            <QU>h</QU>
+            <UP>68.00</UP>
+            <IT>850.00</IT>
+          </Item>
+          <Item RNoPart="002">
+            <Description>
+              <CompleteText>
+                <OutlineText>
+                  <OutlTxt>Fliesen Varianten V1/V2</OutlTxt>
+                </OutlineText>
+              </CompleteText>
+            </Description>
+            <ALNGroupNo>1</ALNGroupNo>
+            <Qty>28.000</Qty>
+            <QU>m2</QU>
+            <UP>95.50</UP>
+            <IT>2674.00</IT>
+          </Item>
+        </Itemlist>
+      </BoQCtgy>
+    </BoQBody>
+  </BoQ>
+</GAEB>

@@ -1,0 +1,184 @@
+# OWASP ZAP Security Scan Configuration
+# For TimeStamps Backend API Security Testing
+#
+# Usage:
+#   docker run -v $(pwd):/zap/wrk/:rw \
+#     -t owasp/zap2docker-stable zap-baseline.py \
+#     -t http://localhost:8000 -c zap-config.yml
+#
+
+env:
+  contexts:
+    - name: zeitralle-api
+      urls:
+        - http://localhost:8000/api/v1/.*
+      includePaths:
+        - http://localhost:8000/api/v1/.*
+      excludePaths:
+        # Exclude health and documentation endpoints from scans
+        - http://localhost:8000/health
+        - http://localhost:8000/ready
+        - http://localhost:8000/docs
+        - http://localhost:8000/redoc
+        - http://localhost:8000/openapi.json
+        - http://localhost:8000/api/v1/docs
+        - http://localhost:8000/api/v1/redoc
+        - http://localhost:8000/api/v1/openapi.json
+
+      # Authentication configuration
+      authentication:
+        method: "scriptBasedAuthentication"
+        parameters:
+          script: "JWT Authentication"
+          loginUrl: "http://localhost:8000/api/v1/auth/login"
+          # Script will handle JWT token extraction and usage
+
+      # Session management
+      sessionManagement:
+        method: "httpAuthSessionManagement"
+        parameters:
+          script: "JWT Session"
+
+      # Users for authenticated scanning
+      users:
+        - name: "test-user"
+          credentials:
+            username: "test@example.com"
+            password: "TestPassword123!"
+
+  # Global parameters
+  parameters:
+    failOnError: true
+    failOnWarning: false
+    progressToStdout: true
+
+  # Active scan settings
+  activeScan:
+    defaultPolicy: "Default Policy"
+    # Scan only authenticated endpoints
+    policy:
+      - id: 40012  # Cross Site Scripting
+        enabled: true
+        threshold: "medium"
+      - id: 40014  # SQL Injection
+        enabled: true
+        threshold: "medium"
+      - id: 40018  # SQL Injection (PostgreSQL)
+        enabled: true
+        threshold: "medium"
+      - id: 40019  # SQL Injection (MySQL)
+        enabled: false  # Not using MySQL
+      - id: 90019  # Code Injection
+        enabled: true
+        threshold: "medium"
+      - id: 90020  # Remote OS Command Injection
+        enabled: true
+        threshold: "medium"
+      - id: 40008  # Parameter Tampering
+        enabled: true
+        threshold: "medium"
+      - id: 40009  # Server Side Include
+        enabled: true
+        threshold: "medium"
+      - id: 40017  # CRLF Injection
+        enabled: true
+        threshold: "medium"
+      - id: 90021  # XPath Injection
+        enabled: false  # Not using XML
+      - id: 90022  # Application Error Disclosure
+        enabled: true
+        threshold: "low"
+      - id: 40026  # Cross Site Scripting (DOM Based)
+        enabled: true
+        threshold: "medium"
+
+  # Passive scan settings
+  passiveScan:
+    enableAllRules: true
+    # Ignore these passive scan rules
+    disabledRules:
+      - 10015  # Incomplete or No Cache-control Header Set (too noisy)
+      - 10096  # Timestamp Disclosure (not a security issue for us)
+
+  # Spider settings (crawling)
+  spider:
+    maxDuration: 10  # minutes
+    maxDepth: 5
+    maxChildren: 10
+    acceptCookies: true
+    handleODataParametersVisited: false
+    parseComments: true
+    parseSVGImages: false
+    parseGit: false
+    postForm: true
+    processForm: true
+    requestWaitTime: 200  # ms between requests
+
+  # AJAX Spider (for JavaScript-heavy apps)
+  spiderAjax:
+    enabled: false  # Disable for API-only testing
+    maxDuration: 5
+    maxCrawlDepth: 5
+
+  # Report settings
+  reports:
+    - format: "html"
+      outputFile: "/zap/wrk/zap-report.html"
+    - format: "json"
+      outputFile: "/zap/wrk/zap-report.json"
+    - format: "xml"
+      outputFile: "/zap/wrk/zap-report.xml"
+
+  # Alert thresholds
+  alerts:
+    # Fail build on these severity levels
+    failOn:
+      - high
+      - critical
+    # Warn but don't fail
+    warnOn:
+      - medium
+    # Ignore these
+    ignore:
+      - low
+      - informational
+
+  # Additional settings
+  settings:
+    # Rate limiting for scan (to not trigger rate limits)
+    maxRequestsPerSecond: 5
+
+    # Proxy settings (if needed)
+    proxy:
+      enabled: false
+      host: ""
+      port: 8080
+
+    # Connection settings
+    connection:
+      timeout: 30000  # ms
+      dnsTtl: 300  # seconds
+
+# Custom rules configuration
+rules:
+  # Custom rules specific to TimeStamps
+  - id: "100001"
+    name: "JWT Token in URL"
+    description: "Check if JWT token is passed in URL (should be in header)"
+    risk: "high"
+    confidence: "high"
+    regex: "[?&]token=[A-Za-z0-9-_=]+\\.[A-Za-z0-9-_=]+\\.[A-Za-z0-9-_.+/=]*"
+
+  - id: "100002"
+    name: "Tenant ID Exposure"
+    description: "Check for tenant_id in responses"
+    risk: "medium"
+    confidence: "medium"
+    regex: "\"tenant_id\":\\s*\"[a-f0-9-]+\""
+
+  - id: "100003"
+    name: "Database Error Disclosure"
+    description: "PostgreSQL error messages in response"
+    risk: "medium"
+    confidence: "high"
+    regex: "PostgreSQL|pg_|relation \".*\" does not exist|syntax error at"

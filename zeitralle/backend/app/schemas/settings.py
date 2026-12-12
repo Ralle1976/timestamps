@@ -1,0 +1,123 @@
+"""
+TimeStamps Backend - Settings (admin): mail delivery + minimum wage
+Pydantic schemas for /api/v1/settings
+"""
+from decimal import Decimal
+from enum import Enum
+from typing import List, Optional
+
+from pydantic import BaseModel, EmailStr, Field, SecretStr, field_validator, model_validator
+
+from app.core.config import settings
+
+
+class SmtpSecurity(str, Enum):
+    """How the connection to the mail server is encrypted."""
+
+    STARTTLS = "starttls"
+    SSL = "ssl"
+    NONE = "none"
+
+
+class MailSettingsPutRequest(BaseModel):
+    """The tenant's mail server. smtp_password: None/absent keeps the stored
+    password (for the same account only, see the service), "" clears it."""
+
+    # host and container names only: no spaces, no control characters (they
+    # would end up in the SMTP dialogue or in a log line)
+    smtp_host: str = Field(min_length=1, max_length=255, pattern=r"^[A-Za-z0-9._-]+$")
+    smtp_port: int = Field(ge=1, le=65535)
+    # empty = the mail server does not ask for a login
+    smtp_user: str = Field(default="", max_length=255)
+    # SecretStr keeps the value out of repr and logs. The length is checked
+    # in the service: a schema constraint would report a too long input back
+    # to the caller in plain text.
+    smtp_password: Optional[SecretStr] = None
+    smtp_from: EmailStr
+    smtp_security: SmtpSecurity = SmtpSecurity.STARTTLS
+
+    @field_validator("smtp_user")
+    @classmethod
+    def _keine_steuerzeichen(cls, value: str) -> str:
+        if any(ord(char) < 32 or ord(char) == 127 for char in value):
+            raise ValueError("smtp_user darf keine Steuerzeichen enthalten")
+        return value
+
+    @model_validator(mode="after")
+    def _unverschluesselt_nur_intern(self):
+        # without the flag "none" would be a login in plain text over the
+        # internet: password and reset links would be readable on the way
+        if self.smtp_security is SmtpSecurity.NONE and not settings.SMTP_ALLOW_PRIVATE_HOSTS:
+            raise ValueError("Unverschlüsselter Versand ist nur für interne Mailserver möglich")
+        return self
+
+
+class MailSettingsResponse(BaseModel):
+    """The stored state. The password is never returned, only whether one
+    exists and is readable."""
+
+    quelle: str = Field(description="'mandant' = settings stored, 'server' = server defaults")
+    smtp_host: Optional[str] = None
+    smtp_port: Optional[int] = None
+    smtp_user: Optional[str] = None
+    smtp_from: Optional[str] = None
+    smtp_security: Optional[SmtpSecurity] = None
+    passwort_gesetzt: bool = False
+    updated_at: Optional[str] = None
+    unverschluesselt_erlaubt: bool = Field(
+        default=False, description="whether the server accepts unencrypted delivery"
+    )
+
+
+class MailTestRequest(MailSettingsPutRequest):
+    """Test delivery with the current form values."""
+
+
+class MailTestResponse(BaseModel):
+    message: str
+
+
+class MindestlohnPutRequest(BaseModel):
+    """None = use the server default (DEFAULT_MINDESTLOHN_EUR)."""
+
+    mindestlohn_eur: Optional[Decimal] = Field(
+        default=None, ge=Decimal("1.00"), le=Decimal("100.00"), decimal_places=2
+    )
+
+
+class MindestlohnResponse(BaseModel):
+    mindestlohn_eur: Optional[str] = None
+    wirksam_eur: str
+    quelle: str = Field(description="'mandant' or 'server'")
+
+
+def mindestlohn_response(gespeichert: Optional[Decimal]) -> MindestlohnResponse:
+    """Response from the stored value; effective is stored or default."""
+    if gespeichert is None:
+        return MindestlohnResponse(
+            mindestlohn_eur=None,
+            wirksam_eur=f"{settings.DEFAULT_MINDESTLOHN_EUR:.2f}",
+            quelle="server",
+        )
+    return MindestlohnResponse(
+        mindestlohn_eur=f"{gespeichert:.2f}",
+        wirksam_eur=f"{gespeichert:.2f}",
+        quelle="mandant",
+    )
+
+
+class MfaPolicyPutRequest(BaseModel):
+    """2FA-Pflicht des Mandanten; rollen=None = Server-Default-Set."""
+
+    mfa_pflicht_aktiv: bool = True
+    mfa_pflicht_alle_rollen: bool = False
+    mfa_pflicht_rollen: Optional[List[str]] = Field(
+        default=None,
+        description="Gueltige Rollenwerte oder None (=Server-Default-Set)",
+    )
+
+
+class MfaPolicyResponse(BaseModel):
+    mfa_pflicht_aktiv: bool
+    mfa_pflicht_alle_rollen: bool
+    mfa_pflicht_rollen: List[str]

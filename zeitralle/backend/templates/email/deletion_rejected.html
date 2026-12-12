@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Löschantrag abgelehnt - TimeStamps</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: #ffffff;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #ff5722;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4CAF50;
+        }
+        .rejected-badge {
+            background-color: #ff5722;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            display: inline-block;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+        h1 {
+            color: #2c3e50;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+        .info-box {
+            background-color: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        .info-box strong {
+            display: block;
+            margin-bottom: 5px;
+            color: #e65100;
+        }
+        .reason-box {
+            background-color: #ffebee;
+            border-left: 4px solid #f44336;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        .reason-box h3 {
+            color: #c62828;
+            margin-top: 0;
+        }
+        .legal-box {
+            background-color: #e3f2fd;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        .legal-box h3 {
+            color: #0d47a1;
+            margin-top: 0;
+        }
+        .rights-box {
+            background-color: #e8f5e9;
+            border-left: 4px solid #4CAF50;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        .rights-box h3 {
+            color: #2e7d32;
+            margin-top: 0;
+        }
+        .footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+            font-size: 12px;
+            color: #666;
+            text-align: center;
+        }
+        ul {
+            padding-left: 20px;
+        }
+        ul li {
+            margin: 8px 0;
+        }
+        .button {
+            display: inline-block;
+            padding: 12px 24px;
+            background-color: #2196F3;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">⏱️ TimeStamps</div>
+            <div class="rejected-badge">❌ ABGELEHNT</div>
+        </div>
+
+        <h1>Ihr Löschantrag wurde abgelehnt</h1>
+
+        <p>Sehr geehrte/r <strong>{{ user_name }}</strong>,</p>
+
+        <p>Nach sorgfältiger Prüfung müssen wir Ihnen leider mitteilen, dass Ihr Löschantrag gemäß <strong>Art. 17 DSGVO</strong> abgelehnt wurde.</p>
+
+        <div class="info-box">
+            <strong>📋 Antragsnummer:</strong>
+            {{ request_id }}
+
+            <strong>❌ Abgelehnt am:</strong>
+            {{ rejected_at }}
+
+            <strong>👤 Entschieden von:</strong>
+            {{ admin_name }}
+        </div>
+
+        <div class="reason-box">
+            <h3>📄 Begründung der Ablehnung</h3>
+            <p><strong>{{ rejection_reason }}</strong></p>
+        </div>
+
+        <div class="legal-box">
+            <h3>⚖️ Rechtliche Grundlage</h3>
+            <p>Die Ablehnung basiert auf <strong>Art. 17(3) DSGVO</strong>, der Ausnahmen vom Recht auf Löschung vorsieht:</p>
+
+            <ul>
+                <li><strong>Art. 17(3)(b) DSGVO</strong><br>
+                    Erfüllung einer rechtlichen Verpflichtung zur Verarbeitung
+                </li>
+                <li><strong>HGB §257</strong><br>
+                    Aufbewahrungspflicht für Buchungsunterlagen: <strong>10 Jahre</strong>
+                </li>
+                <li><strong>AO §147</strong><br>
+                    Steuerrechtliche Aufbewahrungsfristen
+                </li>
+            </ul>
+
+            <p><small>Diese Pflichten entstehen aus deutschem Handels- und Steuerrecht und gehen dem Recht auf Löschung vor.</small></p>
+        </div>
+
+        <h2>Was bedeutet das für Sie?</h2>
+
+        <ul>
+            <li>🔒 <strong>Ihre Daten bleiben gespeichert</strong><br>
+                Ihre personenbezogenen Daten werden weiterhin gemäß den gesetzlichen Vorgaben gespeichert.
+            </li>
+            <li>📅 <strong>Automatische Löschung nach Ablauf</strong><br>
+                Nach Ablauf der gesetzlichen Aufbewahrungsfristen werden Ihre Daten automatisch pseudonymisiert.
+            </li>
+            <li>⏰ <strong>Neuer Antrag möglich</strong><br>
+                Sie können nach Ablauf der Aufbewahrungsfrist erneut einen Löschantrag stellen.
+            </li>
+        </ul>
+
+        <h2>Wann endet die Aufbewahrungspflicht?</h2>
+
+        <div class="info-box">
+            <strong>📅 Aufbewahrungsfrist:</strong>
+            Die gesetzliche Aufbewahrungsfrist von <strong>10 Jahren</strong> beginnt mit dem Schluss des Kalenderjahres, in dem die letzte Buchung erfolgt ist.
+
+            <strong>💡 Beispiel:</strong>
+            Letzte Zeitbuchung: 15.06.2024<br>
+            Aufbewahrungspflicht bis: 31.12.2034<br>
+            Löschung möglich ab: 01.01.2035
+        </div>
+
+        <div class="rights-box">
+            <h3>✅ Ihre Rechte</h3>
+            <p>Sie haben weiterhin folgende Rechte gemäß DSGVO:</p>
+
+            <ul>
+                <li><strong>Art. 15 DSGVO - Auskunftsrecht</strong><br>
+                    Sie können jederzeit Auskunft über Ihre gespeicherten Daten verlangen.
+                </li>
+                <li><strong>Art. 16 DSGVO - Berichtigung</strong><br>
+                    Sie können die Berichtigung unrichtiger Daten verlangen.
+                </li>
+                <li><strong>Art. 18 DSGVO - Einschränkung</strong><br>
+                    Sie können die Einschränkung der Verarbeitung verlangen.
+                </li>
+                <li><strong>Art. 20 DSGVO - Datenübertragbarkeit</strong><br>
+                    Sie können eine Kopie Ihrer Daten in einem maschinenlesbaren Format anfordern.
+                </li>
+                <li><strong>Art. 21 DSGVO - Widerspruch</strong><br>
+                    Sie können der Verarbeitung Ihrer Daten widersprechen.
+                </li>
+                <li><strong>Art. 77 DSGVO - Beschwerderecht</strong><br>
+                    Sie können Beschwerde bei einer Aufsichtsbehörde einlegen.
+                </li>
+            </ul>
+        </div>
+
+        <h2>Wie können Sie Beschwerde einlegen?</h2>
+
+        <p>Falls Sie mit der Entscheidung nicht einverstanden sind, haben Sie das Recht, Beschwerde bei der zuständigen Datenschutz-Aufsichtsbehörde einzulegen:</p>
+
+        <div class="info-box">
+            <strong>🏛️ Aufsichtsbehörde:</strong>
+            Bundesbeauftragter für Datenschutz und Informationsfreiheit (BfDI)
+
+            <strong>📍 Adresse:</strong>
+            Graurheindorfer Straße 153<br>
+            53117 Bonn
+
+            <strong>🌐 Website:</strong>
+            <a href="https://www.bfdi.bund.de">www.bfdi.bund.de</a>
+
+            <strong>📧 Email:</strong>
+            poststelle@bfdi.bund.de
+
+            <strong>📞 Telefon:</strong>
+            +49 (0)228 997799-0
+        </div>
+
+        <h2>Kontakt & Weitere Informationen</h2>
+
+        <p>Bei Fragen zur Ablehnung oder zu Ihren Rechten können Sie sich jederzeit an uns wenden:</p>
+
+        <p>
+            <strong>Datenschutzbeauftragter:</strong><br>
+            Email: datenschutz@zeitralle.de<br>
+            Telefon: +49 (0) 123 456789
+        </p>
+
+        <p>
+            <a href="mailto:datenschutz@zeitralle.de" class="button">Kontakt aufnehmen</a>
+        </p>
+
+        <h2>Weitere Optionen</h2>
+
+        <ul>
+            <li>📊 <strong>Datenexport anfordern</strong><br>
+                Sie können eine vollständige Kopie Ihrer Daten anfordern (Art. 20 DSGVO).
+            </li>
+            <li>🔒 <strong>Verarbeitung einschränken</strong><br>
+                Sie können die Verarbeitung Ihrer Daten einschränken lassen (Art. 18 DSGVO).
+            </li>
+            <li>⏰ <strong>Neuer Löschantrag</strong><br>
+                Sie können nach Ablauf der Aufbewahrungsfrist erneut einen Löschantrag stellen.
+            </li>
+        </ul>
+
+        <div class="footer">
+            <p>Wir bedauern, dass wir Ihrem Löschantrag nicht entsprechen können.</p>
+            <p>Diese Email wurde automatisch generiert.</p>
+            <p>© 2025 TimeStamps - Zeiterfassungssystem</p>
+        </div>
+    </div>
+</body>
+</html>

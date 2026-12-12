@@ -1,0 +1,55 @@
+/**
+ * ComplianceBadge
+ * Ampel des ArbZG-Checks (gruen/gelb/rot/keine Daten) mit Textlabel.
+ */
+
+import React from 'react';
+import { AlertTriangle, CheckCircle2, HelpCircle, XCircle } from 'lucide-react';
+import { cn } from '../../utils';
+import { COMPLIANCE_LABEL } from '../../utils/analytics';
+import type { ComplianceStatus } from '../../types/analytics';
+
+const STYLES: Record<ComplianceStatus, string> = {
+  gruen: 'bg-green-100 text-green-800',
+  gelb: 'bg-amber-100 text-amber-800',
+  rot: 'bg-red-100 text-red-800',
+  keine_daten: 'bg-gray-100 text-gray-600',
+};
+
+const ICONS: Record<ComplianceStatus, React.ComponentType<{ className?: string }>> = {
+  gruen: CheckCircle2,
+  gelb: AlertTriangle,
+  rot: XCircle,
+  keine_daten: HelpCircle,
+};
+
+interface ComplianceBadgeProps {
+  status: ComplianceStatus;
+  className?: string;
+  compact?: boolean;
+  title?: string;
+}
+
+export const ComplianceBadge: React.FC<ComplianceBadgeProps> = ({
+  status,
+  className,
+  compact = false,
+  title,
+}) => {
+  const Icon = ICONS[status];
+  const label = COMPLIANCE_LABEL[status];
+  return (
+    <span
+      className={cn(
+        'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium',
+        STYLES[status],
+        className
+      )}
+      aria-label={`Compliance: ${label}`}
+      title={title}
+    >
+      <Icon className="h-3.5 w-3.5 shrink-0" />
+      {!compact && label}
+    </span>
+  );
+};

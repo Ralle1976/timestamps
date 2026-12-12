@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Löschantrag genehmigt - TimeStamps</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: #ffffff;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #4CAF50;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4CAF50;
+        }
+        .success-badge {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            display: inline-block;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+        h1 {
+            color: #2c3e50;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+        .info-box {
+            background-color: #e8f5e9;
+            border-left: 4px solid #4CAF50;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        .info-box strong {
+            display: block;
+            margin-bottom: 5px;
+            color: #2e7d32;
+        }
+        .deleted-data {
+            background-color: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        .deleted-data h3 {
+            color: #e65100;
+            margin-top: 0;
+        }
+        .retained-data {
+            background-color: #e3f2fd;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        .retained-data h3 {
+            color: #0d47a1;
+            margin-top: 0;
+        }
+        .checkmark {
+            color: #4CAF50;
+            font-size: 20px;
+        }
+        .footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+            font-size: 12px;
+            color: #666;
+            text-align: center;
+        }
+        ul {
+            padding-left: 20px;
+        }
+        ul li {
+            margin: 8px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">⏱️ TimeStamps</div>
+            <div class="success-badge">✅ GENEHMIGT</div>
+        </div>
+
+        <h1>Ihr Löschantrag wurde genehmigt</h1>
+
+        <p>Sehr geehrte/r <strong>{{ user_name }}</strong>,</p>
+
+        <p>Ihr Löschantrag gemäß <strong>Art. 17 DSGVO</strong> wurde von unserem Team geprüft und <strong>genehmigt</strong>. Die Pseudonymisierung Ihrer Daten wurde erfolgreich durchgeführt.</p>
+
+        <div class="info-box">
+            <strong>📋 Antragsnummer:</strong>
+            {{ request_id }}
+
+            <strong>✅ Genehmigt am:</strong>
+            {{ approved_at }}
+
+            <strong>⚡ Ausgeführt am:</strong>
+            {{ executed_at }}
+
+            <strong>👤 Genehmigt von:</strong>
+            {{ admin_name }}
+        </div>
+
+        <div class="deleted-data">
+            <h3>✅ Folgende Daten wurden pseudonymisiert/gelöscht:</h3>
+            <ul>
+                <li><span class="checkmark">✓</span> <strong>Email-Adresse</strong> → anonymisiert</li>
+                <li><span class="checkmark">✓</span> <strong>Name, Vorname, Nachname</strong> → pseudonymisiert</li>
+                <li><span class="checkmark">✓</span> <strong>Personalnummer</strong> → gelöscht</li>
+                <li><span class="checkmark">✓</span> <strong>Telefonnummer</strong> → gelöscht</li>
+                <li><span class="checkmark">✓</span> <strong>GPS-Standortdaten</strong> → gelöscht</li>
+                <li><span class="checkmark">✓</span> <strong>Notizen in Zeiteinträgen</strong> → gelöscht</li>
+                <li><span class="checkmark">✓</span> <strong>Geräteinformationen</strong> → gelöscht</li>
+                <li><span class="checkmark">✓</span> <strong>Urlaubsgründe</strong> → gelöscht</li>
+            </ul>
+        </div>
+
+        <div class="retained-data">
+            <h3>ℹ️ Folgende Daten bleiben erhalten (HGB §257):</h3>
+            <p>Aufgrund der <strong>gesetzlichen Aufbewahrungspflicht</strong> (HGB §257) müssen bestimmte Daten für <strong>10 Jahre</strong> aufbewahrt werden:</p>
+            <ul>
+                <li>📅 <strong>Zeitstempel</strong> (Arbeitszeiteinträge)</li>
+                <li>🏗️ <strong>Auftrags-/Kolonnenzuordnungen</strong></li>
+                <li>📊 <strong>Arbeitszeit-Statistiken</strong></li>
+            </ul>
+            <p><small>Diese Daten können ohne Ihre pseudonymisierten persönlichen Informationen nicht mehr Ihnen zugeordnet werden.</small></p>
+        </div>
+
+        <h2>Was bedeutet das für Sie?</h2>
+
+        <ul>
+            <li>🔒 <strong>Login nicht mehr möglich</strong><br>
+                Sie können sich nicht mehr bei TimeStamps einloggen.
+            </li>
+            <li>🔐 <strong>Daten pseudonymisiert</strong><br>
+                Ihre persönlichen Daten können nicht mehr Ihnen zugeordnet werden.
+            </li>
+            <li>📊 <strong>Geschäftsdaten erhalten</strong><br>
+                Zeitstempel und Auftragszuordnungen bleiben aus rechtlichen Gründen 10 Jahre erhalten.
+            </li>
+            <li>🗑️ <strong>Automatische Löschung</strong><br>
+                Nach Ablauf der 10-Jahres-Frist werden auch diese Daten gelöscht.
+            </li>
+        </ul>
+
+        <h2>Statistik der Pseudonymisierung</h2>
+
+        <div class="info-box">
+            <strong>📊 Verarbeitete Datensätze:</strong>
+            <ul style="margin: 10px 0 0 0; padding-left: 20px;">
+                <li>Mitarbeiterprofil: {{ records_modified.mitarbeiter }} Datensatz</li>
+                <li>Zeiteinträge: {{ records_modified.zeiteintrag }} Datensätze</li>
+                <li>Anträge: {{ records_modified.antrag }} Datensätze</li>
+            </ul>
+        </div>
+
+        <h2>Ihre Rechte</h2>
+
+        <p>Sie haben weiterhin das Recht:</p>
+        <ul>
+            <li>✅ <strong>Beschwerde bei Aufsichtsbehörde</strong><br>
+                Falls Sie mit der Bearbeitung nicht zufrieden sind
+            </li>
+            <li>✅ <strong>Kontakt zum Datenschutzbeauftragten</strong><br>
+                Bei weiteren Fragen
+            </li>
+        </ul>
+
+        <h2>Kontakt</h2>
+
+        <p>
+            <strong>Datenschutzbeauftragter:</strong><br>
+            Email: datenschutz@zeitralle.de<br>
+            Telefon: +49 (0) 123 456789
+        </p>
+
+        <p>
+            <strong>Aufsichtsbehörde:</strong><br>
+            Bundesbeauftragter für Datenschutz und Informationsfreiheit (BfDI)<br>
+            Website: <a href="https://www.bfdi.bund.de">www.bfdi.bund.de</a><br>
+            Email: poststelle@bfdi.bund.de
+        </p>
+
+        <div class="footer">
+            <p>Vielen Dank, dass Sie TimeStamps genutzt haben.</p>
+            <p>Diese Email wurde automatisch generiert.</p>
+            <p>© 2025 TimeStamps - Zeiterfassungssystem</p>
+        </div>
+    </div>
+</body>
+</html>

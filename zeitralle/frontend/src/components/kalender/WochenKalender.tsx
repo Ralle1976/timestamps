@@ -1,0 +1,176 @@
+/**
+ * WochenKalender — Mo–So von links nach rechts, Zeit von oben nach unten.
+ *
+ * Zeitbloecke werden aus den Stempeln gepaart (kommen→gehen = Arbeit,
+ * pause_start→pause_ende = Pause). Eine offene Schicht wird gestrichelt
+ * bis jetzt gezeichnet. Der Zeitraum darf beliebig sein: die Seite rendert
+ * je Woche einen Kalender, Tage ausserhalb des Zeitraums bleiben blass.
+ */
+
+import React from 'react';
+import { cn, formatTime } from '../../utils';
+import {
+  bloeckeFuerTag,
+  toIsoDate,
+  type ZeitBlock,
+} from '../../utils/kalender';
+import type { ZeitEntry } from '../../types';
+
+const WOCHENTAGE = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+const STUNDEN = [0, 3, 6, 9, 12, 15, 18, 21, 24];
+
+const BLOCK_KLASSEN: Record<ZeitBlock['art'], string> = {
+  arbeit: 'border-blue-600 bg-blue-500/80 text-white',
+  pause: 'border-amber-500 bg-amber-300/90 text-amber-950',
+  offen: 'border-blue-600 border-dashed bg-blue-100 text-blue-900',
+};
+
+interface WochenKalenderProps {
+  tage: Date[];
+  entriesByDay: Record<string, ZeitEntry[]>;
+  von: string;
+  bis: string;
+}
+
+function blockLabel(block: ZeitBlock): string {
+  const start = `${String(Math.floor(block.startMin / 60)).padStart(2, '0')}:${String(
+    Math.floor(block.startMin % 60)
+  ).padStart(2, '0')}`;
+  const ende = `${String(Math.floor(block.endeMin / 60)).padStart(2, '0')}:${String(
+    Math.floor(block.endeMin % 60)
+  ).padStart(2, '0')}`;
+  return `${block.label} ${start}–${ende}`;
+}
+
+export const WochenKalender: React.FC<WochenKalenderProps> = ({
+  tage,
+  entriesByDay,
+  von,
+  bis,
+}) => {
+  const heuteIso = toIsoDate(new Date());
+  return (
+    <div className="overflow-x-auto">
+      <div className="min-w-[720px]">
+        {/* Kopfzeile */}
+        <div className="grid grid-cols-[56px_repeat(7,minmax(0,1fr))] border-b border-gray-200">
+          <div aria-hidden />
+          {tage.map((tag, index) => {
+            const iso = toIsoDate(tag);
+            const ausserhalb = iso < von || iso > bis;
+            return (
+              <div
+                key={iso}
+                className={cn(
+                  'border-l border-gray-100 px-2 py-2 text-center',
+                  ausserhalb && 'bg-gray-50/60 text-gray-400',
+                  iso === heuteIso && 'bg-blue-50'
+                )}
+              >
+                <div className="text-xs font-medium uppercase tracking-wide text-gray-500">
+                  {WOCHENTAGE[index]}
+                </div>
+                <div
+                  className={cn(
+                    'text-sm font-semibold',
+                    iso === heuteIso ? 'text-blue-700' : 'text-gray-900',
+                    ausserhalb && 'text-gray-400'
+                  )}
+                >
+                  {tag.getDate()}.{String(tag.getMonth() + 1).padStart(2, '0')}.
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Zeitraster */}
+        <div className="grid grid-cols-[56px_repeat(7,minmax(0,1fr))]">
+          <div className="relative h-[576px]" aria-hidden>
+            {STUNDEN.map((stunde) => (
+              <div
+                key={stunde}
+                className="absolute right-1 -translate-y-1/2 text-xs tabular-nums text-gray-400"
+                style={{ top: `${(stunde / 24) * 100}%` }}
+              >
+                {String(stunde).padStart(2, '0')}:00
+              </div>
+            ))}
+          </div>
+
+          {tage.map((tag) => {
+            const iso = toIsoDate(tag);
+            const ausserhalb = iso < von || iso > bis;
+            const entries = entriesByDay[iso] ?? [];
+            const bloecke = bloeckeFuerTag(entries);
+            return (
+              <div
+                key={iso}
+                className={cn(
+                  'relative h-[576px] border-l border-gray-100',
+                  ausserhalb ? 'bg-gray-50/60' : 'bg-white',
+                  iso === heuteIso && 'bg-blue-50/40'
+                )}
+                aria-label={`${WOCHENTAGE[tag.getDay() === 0 ? 6 : tag.getDay() - 1]}, ${iso}`}
+              >
+                {/* Stundenlinien */}
+                {STUNDEN.map((stunde) => (
+                  <div
+                    key={stunde}
+                    className="absolute inset-x-0 border-t border-gray-100"
+                    style={{ top: `${(stunde / 24) * 100}%` }}
+                    aria-hidden
+                  />
+                ))}
+                {bloecke.map((block, index) => {
+                  const top = (block.startMin / (24 * 60)) * 100;
+                  const hoehe = Math.max(
+                    ((block.endeMin - block.startMin) / (24 * 60)) * 100,
+                    1.2
+                  );
+                  const label = blockLabel(block);
+                  return (
+                    <div
+                      key={`${block.art}-${index}-${block.startMin}`}
+                      title={label}
+                      className={cn(
+                        'absolute inset-x-1 overflow-hidden rounded border px-1 py-0.5 text-[10px] leading-tight shadow-sm',
+                        BLOCK_KLASSEN[block.art]
+                      )}
+                      style={{ top: `${top}%`, height: `${hoehe}%` }}
+                    >
+                      {hoehe > 6 && <span className="block truncate font-medium">{label}</span>}
+                      <span className="sr-only">{label}</span>
+                    </div>
+                  );
+                })}
+                {entries.length === 0 && !ausserhalb && (
+                  <span className="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center text-[10px] text-gray-300">
+                    keine Stempel
+                  </span>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Textfassung fuer Screenreader (Farbe/Position allein reicht nicht) */}
+      <div className="sr-only">
+        {tage.map((tag) => {
+          const iso = toIsoDate(tag);
+          const entries = entriesByDay[iso] ?? [];
+          if (entries.length === 0) return null;
+          return (
+            <div key={`sr-${iso}`}>
+              {iso}:{' '}
+              {entries
+                .map((e) => `${e.typ} um ${formatTime(e.timestamp_gerundet || e.timestamp)}`)
+                .join(', ')}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};

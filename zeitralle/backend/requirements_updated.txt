@@ -1,0 +1,123 @@
+# =============================================================================
+# UPDATED REQUIREMENTS - Security & Dependency Updates
+# =============================================================================
+# Datum: 2025-11-19
+# Grund: Behebung von 11 GitHub Security Vulnerabilities
+#
+# WICHTIG: Vor dem Deployment:
+# 1. Tests durchführen (siehe tests/compatibility/test_dependency_updates.py)
+# 2. Breaking Changes Review (siehe docs/security/DEPENDENCY_VULNERABILITIES.md)
+# 3. Migration Guide befolgen
+# =============================================================================
+
+# FastAPI Core
+# SECURITY: CVE-2024-47874 (Starlette), CVE-2024-24762 (python-multipart)
+# BREAKING: v0.110.0, v0.112.0, v0.118.0 (siehe Migration Guide)
+fastapi==0.121.2  # 0.108.0 → 0.121.2
+
+# BREAKING: Installation method changed in 0.112.0
+# Use: pip install "fastapi[standard]" für CLI + Uvicorn
+uvicorn[standard]==0.38.0  # 0.25.0 → 0.38.0
+
+# BREAKING: Minor changes in serialize_as_any, model validators
+pydantic==2.12.4  # 2.5.3 → 2.12.4
+pydantic-settings==2.12.0  # 2.1.0 → 2.12.0
+
+# Database
+# NO BREAKING CHANGES - Safe to update
+sqlalchemy==2.0.44  # 2.0.23 → 2.0.44
+alembic==1.17.2  # 1.13.1 → 1.17.2
+psycopg2-binary==2.9.11  # 2.9.9 → 2.9.11
+asyncpg==0.30.0  # 0.29.0 → 0.30.0
+
+# Supabase Integration
+# WARNING: Large version jumps - test thoroughly
+supabase==2.24.0  # 2.3.0 → 2.24.0 (MAJOR)
+postgrest==2.24.0  # 0.13.0 → 2.24.0 (MAJOR - API changes möglich)
+
+# Authentication & Security
+# SECURITY: CVE-2024-33663, CVE-2024-33664
+python-jose[cryptography]==3.5.0  # 3.3.0 → 3.5.0 (CRITICAL UPDATE)
+passlib[bcrypt]==1.7.4  # 1.7.4 (already latest)
+
+# SECURITY: CVE-2024-24762, CVE-2024-53981 (CRITICAL)
+python-multipart==0.0.31  # 0.0.6 → 0.0.31 (CRITICAL UPDATE)
+
+# WARNING: Major update - test password hashing compatibility
+bcrypt==5.0.0  # 4.1.2 → 5.0.0 (MAJOR - test password verification!)
+
+# HTTP & API
+# NO BREAKING CHANGES
+httpx==0.28.1  # 0.26.0 → 0.28.1
+
+# SECURITY: 5 CVEs (CVE-2024-23334, CVE-2024-30251, etc.) - CRITICAL
+aiohttp==3.14.4  # 3.9.1 → 3.14.4 (CRITICAL UPDATE)
+
+# Data Processing
+# WARNING: Test data processing pipelines
+pandas==2.3.3  # 2.1.4 → 2.3.3
+openpyxl==3.1.5  # 3.1.2 → 3.1.5
+
+# Monitoring & Logging
+# WARNING: Major updates - check logging configuration
+python-json-logger==4.0.0  # 2.0.7 → 4.0.0 (MAJOR)
+structlog==25.5.0  # 24.1.0 → 25.5.0 (MAJOR)
+
+# Rate Limiting
+slowapi==0.1.9  # 0.1.9 (already latest)
+
+# WARNING: Major update - test Redis connection/operations
+redis==7.0.1  # 5.0.1 → 7.0.1 (MAJOR)
+
+# CORS
+python-dotenv==1.2.2  # 1.0.0 → 1.2.2
+python-dateutil==2.8.2  # 2.8.2 (already latest)
+
+# =============================================================================
+# Testing (dev)
+# =============================================================================
+# WARNING: Major updates - may affect test syntax/plugins
+pytest==9.0.3  # 7.4.3 → 9.0.3 (MAJOR)
+pytest-asyncio==1.3.0  # 0.23.2 → 1.3.0 (MAJOR)
+pytest-cov==7.0.0  # 4.1.0 → 7.0.0 (MAJOR)
+
+# =============================================================================
+# Code Quality
+# =============================================================================
+# WARNING: Formatting rules may have changed
+black==26.10.1  # 23.12.1 → 26.10.1 (MAJOR)
+ruff==0.14.5  # 0.1.9 → 0.14.5
+mypy==1.18.2  # 1.7.1 → 1.18.2
+
+# =============================================================================
+# PHASED ROLLOUT STRATEGY
+# =============================================================================
+#
+# PHASE 1 (SOFORT): Critical Security Fixes
+# -----------------------------------------
+# fastapi==0.109.1
+# aiohttp==3.9.5
+# python-multipart==0.0.31
+# python-jose==3.5.0
+#
+# PHASE 2 (nach Tests): Kompatible Updates
+# -----------------------------------------
+# uvicorn, pydantic, sqlalchemy, alembic, psycopg2-binary, asyncpg
+# httpx, openpyxl, python-dotenv, ruff, mypy
+#
+# PHASE 3 (nach ausführlichen Tests): Major Updates
+# --------------------------------------------------
+# supabase, postgrest, bcrypt, pandas, python-json-logger, structlog
+# redis, pytest, pytest-asyncio, pytest-cov, black
+#
+# =============================================================================
+# POST-UPDATE CHECKLIST
+# =============================================================================
+# [ ] pytest tests/compatibility/test_dependency_updates.py
+# [ ] pytest tests/ (alle Tests)
+# [ ] Manuelle Tests: Auth, JWT, Form Uploads
+# [ ] Load Tests: Rate Limiting, Redis
+# [ ] Logging prüfen: structlog, python-json-logger
+# [ ] Code Quality: black, ruff, mypy durchlaufen lassen
+# [ ] Deployment: Staging → Production
+# =============================================================================

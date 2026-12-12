@@ -1,0 +1,56 @@
+/**
+ * MainLayout Component — DESIGN.md v2 + UI Screen Spec § 1
+ * Warmes Papier Canvas (#F7F5F0), Skip-Link, Header mit Schnell-Stempeluhr,
+ * geräte-adaptive Navigation (Smartphone Bottom-Bar / Tablet Rail / Desktop Sidebar),
+ * Live-Warnbanner (§ 12.1) & GoBD-Footer.
+ */
+
+import React from 'react';
+import { Header } from './Header';
+import { Navigation } from './Navigation';
+import { DemoBanner } from '../components/layout/DemoBanner';
+import { LiveAlertBanner } from '../components/notifications/LiveAlertBanner';
+import PresetOnboardingDialog from '../components/branchen/PresetOnboardingDialog';
+import { BUILD_LABEL } from '../utils/buildInfo';
+
+interface MainLayoutProps {
+  children: React.ReactNode;
+}
+
+export const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
+  return (
+    <div className="flex min-h-[100dvh] flex-col overflow-x-clip bg-surface-canvas text-ink">
+      <a
+        href="#hauptinhalt"
+        className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+      >
+        Zum Hauptinhalt springen
+      </a>
+      <DemoBanner />
+      <Header />
+      <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+        <Navigation />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <LiveAlertBanner />
+          <main
+            id="hauptinhalt"
+            className="mx-auto w-full min-w-0 max-w-[1440px] flex-1 px-4 py-6 pb-24 sm:px-6 md:pb-6 lg:px-8"
+          >
+            {children}
+          </main>
+          <footer
+            data-testid="app-build-version"
+            className="mb-16 border-t border-ink-border bg-surface/90 px-4 py-3 text-xs text-ink-muted sm:px-6 md:mb-0 lg:px-8"
+          >
+            <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 tabular-nums">
+              <span>{BUILD_LABEL}</span>
+              <span>DSGVO- &amp; GoBD-konforme Zeiterfassung</span>
+            </div>
+          </footer>
+        </div>
+      </div>
+      {/* Hier und nicht in App.tsx: das Kiosk-Terminal laeuft ohne MainLayout und darf den Dialog nie zeigen. */}
+      <PresetOnboardingDialog />
+    </div>
+  );
+};

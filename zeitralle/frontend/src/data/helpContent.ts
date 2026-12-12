@@ -1,0 +1,438 @@
+/**
+ * Zentrale Hilfe-, Rollen-, Compliance- und FAQ-Inhalte für /hilfe
+ * sowie wiederverwendbare Erklärtexte für InfoTooltip.
+ * Die Teile A/B/C von MS 13 liegen in helpContentMs13*.ts und werden hier eingebunden.
+ */
+
+import { FAQ_ITEMS_MS13_A, MODULE_GUIDES_MS13_A, TOOLTIPS_MS13_A } from './helpContentMs13A';
+import { FAQ_ITEMS_MS13_B, MODULE_GUIDES_MS13_B, TOOLTIPS_MS13_B } from './helpContentMs13B';
+import { FAQ_ITEMS_MS13_C, MODULE_GUIDES_MS13_C, TOOLTIPS_MS13_C } from './helpContentMs13C';
+import { ModuleFlag } from '../types';
+
+export const DOMAIN_TOOLTIPS = {
+  arbzgNetto: {
+    title: 'ArbZG §3/§4 — Netto-Arbeitszeit & Pause',
+    text: 'Gesetzliche Höchstarbeitszeit: max. 8 Std. täglich (ausnahmsweise 10 Std. bei Ausgleich). Ab 6 Std. sind 30 Min., ab 9 Std. 45 Min. Pause Pflicht — Pausen zählen nicht zur Netto-Arbeitszeit.',
+  },
+  arbzgRuhezeit: {
+    title: 'ArbZG §5 — 11 Stunden Ruhezeit',
+    text: 'Zwischen Arbeitsende (Gehen) und dem nächsten Arbeitsbeginn (Kommen) müssen mindestens 11 Stunden ununterbrochene Ruhezeit liegen. Das System warnt bei Unterschreitung.',
+  },
+  jarbschg: {
+    title: 'JArbSchG — Jugendarbeitsschutz',
+    text: 'Für Jugendliche unter 18 Jahren gelten strengere Grenzen: max. 8 Std./Tag, 30 Min. Pause ab 4,5 Std. bzw. 60 Min. ab 6 Std. sowie Nachtarbeitsverbot (20:00–06:00 Uhr).',
+  },
+  gobdStorno: {
+    title: 'GoBD — Storno statt Löschen',
+    text: 'Revisionssichere Zeiterfassung: Abgeschlossene Buchungen werden niemals spurlos gelöscht, sondern mit Begründung storniert und im unveränderlichen Audit-Log protokolliert.',
+  },
+  exportFormate: {
+    title: 'CSV, PDF & DATEV-Lohnartenexport',
+    text: 'CSV (Excel-kompatibel), PDF (Prüfbericht mit Ampel & Summen) und DATEV-Lohnartenexport (Normal-, Über- und Zuschlagsstunden mit Semikolon und Dezimalkomma in UTF-8-BOM).',
+  },
+  auftragsbuchung: {
+    title: 'Zwei-Schichten-Zeitmodell (MS 2)',
+    text: 'Schicht A erfasst die Anwesenheit (Kommen/Pause/Gehen). Schicht B bucht dieselbe Zeit auf Aufträge und Leistungen (Tätigkeiten) für Nachkalkulation und Faktura. Ohne Auftragswahl läuft die Buchung auf den internen Gemeinkosten-Sammelauftrag.',
+  },
+  mindestlohn: {
+    title: 'MiLoG — Mindestlohn-Prüfung',
+    text: 'Der hinterlegte Stundenlohn dient als mandantenweiter Schwellenwert für die Plausibilitätsprüfung in Auswertungen. Leer lassen, um die Server-Voreinstellung zu nutzen.',
+  },
+  exportSperre: {
+    title: 'Export-Sperre',
+    text: 'Solange zu einem Eintrag eines Tages ein offener Korrekturantrag läuft, ist der Tag für den Export gesperrt. So exportiert niemand einen Stand, der sich durch die Freigabe noch ändert.',
+  },
+  festgeschrieben: {
+    title: 'Export-Festschreibung & Delta',
+    text: 'Ein festgeschriebener Lauf gilt als beim Empfänger angekommen. Weicht ein Wert später ab, exportiert das System nur die Differenz (Korrektur) bzw. den Gegenwert (Storno) — bereits ausgezahlte Stunden werden nie erneut in voller Höhe gebucht.',
+  },
+  ...TOOLTIPS_MS13_A,
+  ...TOOLTIPS_MS13_B,
+  ...TOOLTIPS_MS13_C,
+} as const;
+
+export interface RoleGuide {
+  role: string;
+  badge: string;
+  summary: string;
+  permissions: string[];
+}
+
+export const ROLE_GUIDES: RoleGuide[] = [
+  {
+    role: 'Mitarbeiter',
+    badge: 'Standard',
+    summary: 'Erfasst eigene Arbeitszeiten, Pausen und reicht Urlaubs- oder Krankmeldungen ein.',
+    permissions: [
+      'Kommen, Pause und Gehen per 1-Klick stempeln',
+      'Eigene Tageshistorie einsehen und Korrekturen/Stornos nachvollziehen',
+      'Urlaubsanträge stellen und Krankmeldungen (§5 EFZG) anzeigen',
+      'Eigene Wochen-/Monatsauswertung prüfen und exportieren',
+    ],
+  },
+  {
+    role: 'Kolonnenführer',
+    badge: 'Teamleitung',
+    summary: 'Koordiniert eine Baustellen-Kolonne und behält Zeiten sowie Anträge seines Teams im Blick.',
+    permissions: [
+      'Alle Funktionen eines Mitarbeiters',
+      'Kolonnen-Übersicht und Auftragszuordnung unter „Kolonnen“ verwalten',
+      'Auswertungen und Exporte (CSV/PDF/DATEV) für die eigene Kolonne abrufen',
+      'Abwesenheitsanträge der Kolonne prüfen',
+    ],
+  },
+  {
+    role: 'Admin',
+    badge: 'Mandant',
+    summary: 'Verwaltet den gesamten Betrieb (Mandant), Compliance-Regeln und Exporte für die Lohnbuchhaltung.',
+    permissions: [
+      'Volle Einsicht in alle Kolonnen, Mitarbeiter und Auswertungen des Mandanten',
+      'Genehmigung/Ablehnung von Urlaubsanträgen',
+      'Konfiguration von SMTP-Mailversand und Mindestlohn (MiLoG) unter „Einstellungen“',
+      'Mandantenweite Betriebsprüfungs- und DATEV-Exporte',
+    ],
+  },
+];
+
+export interface ModuleGuide {
+  title: string;
+  route: string;
+  description: string;
+  steps: string[];
+  /** Modul, zu dem die Anleitung gehoert: ist es per Branchen-Preset abgeschaltet, blendet /hilfe sie aus. */
+  flag?: ModuleFlag;
+}
+
+export const MODULE_GUIDES: ModuleGuide[] = [
+  {
+    title: 'Verwaltungs-Cockpit',
+    route: '/cockpit',
+    description:
+      'Live-Kennzahlen des Mandanten: Mitarbeiter, Anwesenheit, offene Anträge und Korrekturen, Monatsabschluss, Audit-Integrität, Überstunden, Resturlaub und Export-Sperre.',
+    steps: [
+      'Die Kennzahlen werden beim Öffnen geladen und danach minütlich aktualisiert; der Zeitstempel zeigt den Stand.',
+      'Mit „Aktualisieren“ holen Sie den Stand sofort nach — steht ein Wert auf „—“, war er nicht berechenbar.',
+      'Verwaltungskonten haben keinen Stempel-Zugang: „Meine Zeit“ gehört zu Mitarbeiterkonten.',
+    ],
+  },
+  {
+    title: 'Dashboard & Schnellstart',
+    route: '/dashboard',
+    flag: 'stempeluhr',
+    description: 'Zentrale Übersicht mit aktuellem Stempelstatus, Tages-/Wochen-/Monatssummen und direktem Einstieg.',
+    steps: [
+      'Prüfen Sie oben Ihren aktuellen Status (nicht eingestempelt, aktiv oder in Pause).',
+      'Starten Sie die Schicht mit „Kommen“ oder wechseln Sie für Details in „Zeiterfassung“.',
+    ],
+  },
+  {
+    title: 'Zeiterfassung (Stempeln & Historie)',
+    route: '/time-tracking',
+    flag: 'stempeluhr',
+    description: 'Rechtssichere Erfassung von Kommen, Pause und Gehen mit serverseitigem Zeitstempel.',
+    steps: [
+      'Wählen Sie optional einen Auftrag und klicken Sie auf „Kommen“.',
+      'Nutzen Sie „Pause“ für Unterbrechungen und „Gehen“ zum Schichtende.',
+      'In der Historie können Sie Zeiträume filtern; Korrekturen erfolgen GoBD-konform per Storno.',
+    ],
+  },
+  {
+    title: 'Auswertung & DATEV-Export',
+    route: '/auswertung',
+    description: 'Wochen- und Monatsübersicht mit Soll/Ist-Abgleich, Überstunden-Saldo, Zuschlägen und ArbZG-Ampel.',
+    steps: [
+      'Wählen Sie „Woche“ oder „Monat“ und setzen Sie den gewünschten Stichtag.',
+      'Prüfen Sie die ArbZG-Ampel (Konform / Prüfen / Verstoß) je Mitarbeiter.',
+      'Laden Sie den Bericht per 1-Klick als CSV, PDF oder DATEV-Lohnartenexport herunter.',
+    ],
+  },
+  {
+    title: 'Anträge (Urlaub & Krankmeldung)',
+    route: '/antraege',
+    description: 'Urlaubsanträge mit Genehmigungs-Workflow sowie Krankmeldungen als direkte Anzeige (§5 EFZG).',
+    steps: [
+      'Wählen Sie Antragsart (Urlaub oder Krankmeldung) und Zeitraum.',
+      'Urlaubsanträge werden vom Admin/Kolonnenführer geprüft; Krankmeldungen gelten sofort als angezeigt.',
+    ],
+  },
+  {
+    title: 'Kolonnen & Aufträge',
+    route: '/teams',
+    flag: 'kolonnen',
+    description: 'Verwaltung von Baustellen-Kolonnen, Teammitgliedern und zugeordneten Aufträgen (ab Kolonnenführer).',
+    steps: [
+      'Wählen Sie eine Kolonne aus, um Mitglieder und aktive Aufträge einzusehen.',
+      'Ordnen Sie Mitarbeiter der passenden Hauptkolonne zu.',
+    ],
+  },
+  {
+    title: 'SOLL-Ressourcenplaner (Planungstafel)',
+    route: '/planer',
+    description: 'Vorausplanung von Einsätzen (SOLL) — getrennt vom IST-Kalender. Filter, gespeicherte Ansichten, Farbthemen, Zoom und Drucken.',
+    steps: [
+      'Aufziehen über mehrere Tage plant eine Serie; Samstag/Sonntag/Feiertage werden standardmäßig ausgespart (Regeln im Serie-Popover).',
+      'Blöcke verschieben: in eine andere Zeile oder ein anderes Datum ziehen; verlängern: nach rechts ziehen.',
+      'Beim Ziehen zeigt die Live-Vorschau Konflikte (Urlaub/Krank, Doppelbelegung, Maschine, Ruhezeit < 11 h) mit 1-Klick-Ersatzvorschlag.',
+      'Ansichten (Filter + Darstellung) speichern Sie per Name und laden sie über „Ansicht laden“.',
+      'Themen (Hell/Dunkel/Hochkontrast), Farbmodi und Zeilenhöhe sind barrierefrei — Farbe trägt nie allein Information (Symbol + Text).',
+      '„Drucken / PDF“ erzeugt A4/A3-Querformat: Wochen-Einsatzplan, Baustellen-Besetzung, Maschinen-Belegung, 4-Schicht-Plan — ohne Lohn-/Kostensätze.',
+    ],
+  },
+  {
+    title: 'Zweitmonitor (DSGVO-maskiert)',
+    route: '/planer/monitor',
+    description: 'Abkoppelbarer Monitor ohne Login: nur Namen, Kolonne und Einsatz-Status — keine Krankheitsgründe, keine Lohn-/Stundensätze.',
+    steps: [
+      'Token in der Monitor-Verwaltung (SOLL-Ressourcenplaner) ausstellen und am Gerät unter /planer/monitor einfügen.',
+      'Optional Monitor-PIN setzen; das Gerät sperrt sich nach 5 Minuten Inaktivität.',
+      'Das Gerät zeigt ausschließlich serverseitig maskierte Daten (Abwesenheit nur als „Abwesend“).',
+      'Token jederzeit in der Monitor-Verwaltung sperren — der Abruf endet sofort.',
+    ],
+  },
+  {
+    title: 'Kalender & Team-Matrix',
+    route: '/kalender',
+    description:
+      'Beliebige Zeiträume in fünf Ansichten: Tag, Liste, Wochenkalender (Mo–So), Monatsraster und Team-Matrix (ab Kolonnenführer).',
+    steps: [
+      'Wählen Sie oben den Zeitraum (z. B. 01.11.–28.12.) oder eine Schnellauswahl.',
+      'Wechseln Sie zwischen Tag, Liste, Woche, Monat und Team-Matrix; die Verwaltung startet in der Team-Ansicht.',
+      'Im Umfang wählen Sie „Alle Mitarbeiter“ oder eine Kolonne — ein Filter auf einen einzelnen Mitarbeiter ist nicht möglich.',
+      'In der Matrix bedeuten Farbe, Icon und Text den Tagesstatus; ein Schloss markiert die Export-Sperre wegen eines offenen Korrekturantrags.',
+    ],
+  },
+  {
+    title: 'Nachkorrekturen',
+    route: '/korrekturen',
+    description: 'Korrekturantrag stellen (Mitarbeiter) und entscheiden (Sachbearbeiter-Inbox mit Diff und ArbZG-Auswirkung).',
+    steps: [
+      'Mitarbeiter: In der Historie beim Eintrag „Korrektur beantragen“ wählen, neuen Wert und Pflichtgrund eintragen.',
+      'Sachbearbeiter: In der Inbox Diff „Alt vs. Neu“, ArbZG-Auswirkung und Begründung prüfen.',
+      'Freigeben erzeugt den korrigierten Eintrag und storniert das Original; alternativ Rückfrage stellen oder mit Begründung ablehnen.',
+    ],
+  },
+  {
+    title: 'Audit & Integrität',
+    route: '/audit',
+    description: 'GoBD-Audit-Viewer für Mandanten-Admins: Hash-Chain prüfen, Kette lesen, Objekt-Historie einsehen.',
+    steps: [
+      '„Integrität prüfen“ verifiziert die SHA-256-Kette und nennt die erste ungültige Sequenz.',
+      'Die Objekt-Historie beantwortet „Wer hat das geändert?“ mit Alt-/Neuwert je Änderung.',
+      'Aus Einträgen und Mitarbeitern führt das Uhr-Symbol direkt in die Historie des Objekts.',
+    ],
+  },
+  {
+    title: 'Aufträge & Leistungen (Backoffice)',
+    route: '/auftraege',
+    flag: 'auftragsbuchung',
+    description: 'Pflege der Abrechnungsaufträge und ihrer Leistungen/Tätigkeiten für die Schicht-B-Buchung (ab Kolonnenführer).',
+    steps: [
+      'Legen Sie Aufträge mit Nummer, Kunde und Zeitraum an; der interne Gemeinkosten-Sammelauftrag ist fest eingebaut und kann nicht gelöscht oder deaktiviert werden.',
+      'Pflegen Sie je Auftrag die Tätigkeiten (Leistungen) mit Einheit (h, stk, m, m², pauschal) und optionalem Stundensatz.',
+      'Mitarbeiter buchen im Stempel-Modul per 1-Klick auf Auftrag/Tätigkeit — ohne Wahl gilt der interne Auftrag.',
+    ],
+  },
+  {
+    title: 'Schichtplan (Früh/Spät/Nacht & Tausch)',
+    route: '/schichtplan',
+    flag: 'schichtplan',
+    description: 'Turnuspläne aus Schichtzyklen (z. B. 2F-2S-2N-4FREI), manuelle Zuordnungen/Tausche mit gesetzlichen Prüfungen (ArbZG §5/§6, TzBfG §12) und §3b-Zuschlägen.',
+    steps: [
+      'Der 14-Tage-Plan zeigt je Kolonne/Gruppe den Zyklus-Code: F (Früh), S (Spät), N (Nacht), WE (Wochenende), FREI.',
+      'Admins/Kolonnenführer tragen über „Zuordnen“ manuelle Schichten oder Ausnahmen ein; Abweichungen vom Zyklus erscheinen in der Override-Spalte.',
+      'Bei Tausch oder kurzfristiger Planung prüft das System Ruhezeit (ArbZG §5), Nachtarbeit (§6) und 4-Tage-Frist (TzBfG §12); harte Verstöße blockieren, Warnungen werden auditiert.',
+      'Admins sehen unter „§3b-Zuschläge“ die minutengenaue Nacht-/Feiertagssplitzung (Silvester bis Mitternacht, DATEV-Lohnarten 1040–1070).',
+      'Admins pflegen im unteren Bereich Schichtdefinitionen (Zeiten, Pausen, Mindestbesetzung), Zyklen und Gruppen.',
+    ],
+  },
+  {
+    title: 'Planer — SOLL (Grob & Fein)',
+    route: '/planer',
+    description: 'Kapazitäts- und Ressourcenplaner: Mitarbeiter, Maschinen und Externe in einer Tafel — mit Auslastungs-Ampel, Konflikt-Wächter, Bedienpflicht und Serienterminen.',
+    steps: [
+      'Grobplanung: Netto-Kapazität je Tag (brutto minus Urlaub/Krank/Feiertag) und Ampel prüfen; What-if-Zahlen zeigen X statt Y Mitarbeiter.',
+      'Feinplanung: Termin mit Doppelklick anlegen, per Ziehen verschieben (15-Minuten-Raster), an der Unterkante verlängern.',
+      'Blockierende Konflikte (Doppelbuchung, Sperrzeit, Abwesenheit, fehlender Bediener) verhindern das Speichern; „Trotzdem speichern“ wird auditiert.',
+      'Serien: RRULE, Feiertags-Regel (auslassen/verschieben/ignorieren), Vorschau prüfen und Termine erzeugen — nur Entwürfe werden ersetzt.',
+      'Ressourcen-Stammdaten unter „Planer → Ressourcen“: Qualifikationen mit Ablaufdatum, zeitlich gültige Sätze, Sperrzeiten und Pflicht-Qualifikation je Maschine.',
+    ],
+  },
+  {
+    title: 'Meine Termine & Zeiterfassung starten',
+    route: '/meine-termine',
+    description: 'Eigene freigegebene Einsätze in Tag/Woche/Monat — nur innerhalb des konfigurierten Sichtbarkeits-Horizonts.',
+    steps: [
+      'Ansicht Tag/Woche/Monat wählen und mit den Pfeilen blättern.',
+      'Freigegebene Termine mit „Bestätigen“ annehmen.',
+      '„Zeiterfassung starten“ stempelt direkt auf Auftrag und Kolonne des Termins; ohne Auftrag bitte über das Dashboard stempeln.',
+    ],
+  },
+  {
+    title: 'Einstellungen & Passwort',
+    route: '/einstellungen',
+    description: 'Passwortwechsel für alle Nutzer; SMTP-Mailversand und Mindestlohn-Schwelle für Admins.',
+    steps: [
+      'Ändern Sie unter „Passwort“ regelmäßig Ihr persönliches Kennwort.',
+      'Admins pflegen unter „Einstellungen“ den Mailserver für Passwort-Resets und den MiLoG-Satz.',
+    ],
+  },
+  {
+    title: 'Sätze & Controlling (Admin)',
+    route: '/saetze',
+    description: 'Versionierte Sätze (Qualifikationen, Stundensätze, Zuschläge, Verrechnung), Vier-Augen-Freigaben und Soll-Ist-Nachkalkulation.',
+    steps: [
+      'Pflegen Sie unter „Tarife & Stundensätze“ neue Versionen mit Gültigkeitszeitraum und Grund (GoBD-Nachweis); überlappende Zeiträume weist das System ab.',
+      'Rückwirkende Satz-Änderungen erfordern eine Vier-Augen-Freigabe durch eine zweite Person: Antrag stellen, freigeben lassen, dann ausführen.',
+      'Unter „Freigaben“ entscheiden Sie über offene Anträge (Sammel-Storno, Export-Wiedereröffnung, Satz-Änderungen, DSGVO-Anonymisierung) – die Freigabe durch den Antragsteller selbst ist technisch ausgeschlossen.',
+      'Die Nachkalkulation rechnet erfasste Stunden mit den historisch zum Buchungstag gültigen Sätzen und liefert Soll-Ist samt Deckungsbeitrag als PDF/CSV-Export.',
+    ],
+  },
+  {
+    title: 'Integrationen (Lohn-Export & Auftrags-Import)',
+    route: '/integrationen',
+    description: 'Exporte für DATEV LODAS/Lohn und Gehalt, Lexware, ADDISON, Sage, Agenda und BRZ-Baulohn mit Festschreibung — plus CSV/Excel-Import für Aufträge.',
+    steps: [
+      'Lohn-Export: Profil, Zeitraum und Stichtag wählen, dann „Vorschau (Dry-Run)“ prüfen.',
+      'Die Vorschau zeigt neu, Korrekturen (Differenz) und Stornos; erst danach „Festschreiben“.',
+      'Auftrags-Import: CSV/Excel wählen, Vorschau prüfen (anlegen/aktualisieren/Fehler), dann importieren.',
+    ],
+  },
+  {
+    title: '2FA (Zwei-Faktor-Authentifizierung)',
+    route: '/einstellungen',
+    description: 'Zusaetzliche Anmeldungssicherung mit Authenticator-App (TOTP). Fuer Pflicht-Rollen wird das Setup an der Anmeldung erzwungen; Recovery-Codes dienen als Ersatzweg.',
+    steps: [
+      'Einrichtung: Einstellungen oeffnen, unter „2FA“ auf „Jetzt einrichten“ klicken und das Secret mit der Authenticator-App einscannen.',
+      'Bestaetigen Sie die Einrichtung mit einem 6-stelligen Code aus der App.',
+      'Bewahren Sie die einmaligen Recovery-Codes sicher auf - sie werden nur einmal angezeigt.',
+      'Bei der Anmeldung: Passwort, dann aktueller Code aus der App (oder Recovery-Code, falls die App verloren ging).',
+    ],
+  },
+  {
+    title: 'Zeitmodelle (Sollzeiten, Admin)',
+    route: '/zeitmodelle',
+    description: 'Mandanten-eigene Sollzeitmodelle: Woche, Monat, Jahr, Saison (Sommer/Winter) und Gleitzeit mit Rahmen-/Kernzeit. Zuweisungen an Mitarbeiter mit Gueltigkeitszeitraum - Ueberschneidungen werden abgelehnt.',
+    steps: [
+      'Zeitmodell anlegen: „Neues Zeitmodell“, Typ waehlen - die noetigen Felder passen sich an (z. B. Soll-Wochenstunden, Sommer/Winter oder Rahmen-/Kernzeit).',
+      'Zuweisungen: Beim Modell „Zuweisungen“ oeffnen, Mitarbeiter-ID und Gueltigkeitszeitraum eintragen. Overlappende Zeitraeume weist das System zurueck.',
+      'Prognose: Unten Mitarbeiter-ID und Zeitraum eingeben, um die Sollstunden fuer den Zeitraum zu berechnen.',
+    ],
+  },
+  {
+    title: 'Aussendienst Pro (Fahrt, VMA & Regieberichte)',
+    route: '/regieberichte',
+    description: 'Fahrtzeit (bezahlt/unbezahlt), Kilometer, VMA (R 9.11), Auslöse und digitale Kunden-Regieberichte mit Touch-/Maus-Signatur und gebrandetem PDF.',
+    steps: [
+      'Admin schaltet das Modul unter „Einstellungen → Aussendienst Pro“ ein — oder wählt ein Branchen-Preset (Handwerk, Reinigung, Wartung = an; Büro = aus).',
+      'Bei aktiver Auftragsbuchung erscheint das Panel „Aussendienst (Fahrt & VMA)“: Fahrtzeit, Kilometer, Auslöse und Material-/Foto-Notiz erfassen und speichern.',
+      'Der VMA-Vorschlag leitet sich aus der Buchungsdauer ab (ab 8h = 14 €, ab 24h = 28 € nach R 9.11 LStR); der Betrag wird serverseitig fixiert.',
+      'Unter „Regieberichte“ Bericht anlegen, Positionen pflegen (nur solange „offen“) und direkt beim Kunden per Finger/Maus unterschreiben lassen.',
+      'Nach der Signatur erzeugt das System ein gebrandetes Kunden-PDF mit Zeitstempel und Nachweis-Hash; Änderungen danach nur per Storno (mit Grund) + Neuanlage.',
+    ],
+  },
+  ...MODULE_GUIDES_MS13_A,
+  ...MODULE_GUIDES_MS13_B,
+  ...MODULE_GUIDES_MS13_C,
+  {
+    title: 'Abwesenheiten & Betriebsferien',
+    route: '/abwesenheiten',
+    description: 'DACH-Abwesenheitskatalog (Urlaub, Krank, Sonderurlaub u. v. m.) und konfigurierbare Betriebsferien; Feiertage aus 16 Bundesländern plus Österreich/Schweiz im Arbeitszeitkalender importieren.',
+    steps: [
+      'Der Katalog zeigt alle Abwesenheitsarten des Jahres mit Kategorie, Genehmigungspflicht, Bezahlt-Status und Tageslimit.',
+      'Admins schalten Arten über den Schalter aktiv/inaktiv oder passen Felder an; neue Arten legen Sie per Formular an.',
+      'Betriebsferien: Zeitraum und Bezeichnung eintragen – die Tage zählen dann nicht als Arbeitstage (u. a. für die Urlaubstage-Berechnung).',
+      'Feiertage: im Arbeitszeitkalender die Region (z. B. Bayern, AT, CH) für ein Jahr vorab ansehen und per Klick importieren; 24.12./31.12. werden als halbe Feiertage geführt.',
+    ],
+  },
+  {
+    title: 'Urlaubskonto',
+    route: '/urlaubskonto',
+    description: 'Jahres-Urlaubskonten mit anteiligem Anspruch bei Ein-/Austritt (§3 BUrlG), Übertrag und Verfall zum 31.03. (§7 BUrlG) sowie Team-Kollisionsprüfung vor dem Urlaub.',
+    steps: [
+      '„Mein Konto“ zeigt Anspruch (anteilig berechnet), Übertrag, Verbrauch und verbleibende Tage; der Verfall-Hinweis nennt das Stichdatum.',
+      'Vor dem Beantragen: Zeitraum in die Kollisionsprüfung eingeben – das System listet genehmigte Abwesenheiten von Kollegen und meldet, wenn Sie als Vertreter eingetragen sind.',
+      'Admins legen je Mitarbeiter und Jahr ein Konto an (Anspruch, Übertrag, Ein-/Austritt, Vertreter) und sehen alle Konten mit Live-Stand in der Tabelle.',
+    ],
+  },
+  {
+    title: 'Monatsabschluss (Admin)',
+    route: '/monatsabschluss',
+    description: '3-Stufen-Monatsabschluss: Mitarbeiter-Freigabe → Vorgesetzten-Prüfung mit Blocker-Checkliste → Lohn-Festschreibung. Festgeschriebene Monate sind eingefroren.',
+    steps: [
+      'Stufe 1 – Freigabe: Jeder Mitarbeiter prüft seine 12 Monate und gibt den Monat mit optionalem Kommentar frei.',
+      'Stufe 2 – Prüfung: Admins laden je Mitarbeiter die Blocker-Checkliste (offene Schichten, fehlende Stempel, offene Anträge/Korrekturen). Mit ArbZG-Verstößen nur nach Kenntnisnahme.',
+      'Stufe 3 – Festschreibung: Nach erfolgreicher Prüfung den Lohn festschreiben; danach ist der Monat für Änderungen gesperrt.',
+      'Bleibt eine Prüfung bei Blockern hängen, löst die Checkliste die offenen Punkte auf und startet erneut.',
+    ],
+  },
+  {
+    title: 'Arbeitsunfälle (MS 15)',
+    route: '/arbeitsunfaelle',
+    description: 'Unfall-Dokumentation nach SGB VII §193: Erfassung mit Zeugen und Erste-Hilfe, automatische Meldepflicht-Prüfung (Tod oder Arbeitsunfähigkeit > 3 Kalendertage), Meldefrist-Warnung (Kenntnisnahme + 3 Kalendertage), BG-Meldung mit Aktenzeichen, Melde-PDF als GoBD-Beleg.',
+    steps: [
+      'Neu: Person, exakter Zeitpunkt, Ort, Hergang (mind. 10 Zeichen), Verletzungsart und bekannte Ausfalltage eintragen — Meldepflicht und Frist berechnet der Server.',
+      'Meldefrist: Bei meldepflichtigen Fällen zeigt das Badge die Frist bis (Kenntnisnahme + 3 Kalendertage); rot heißt versäumt.',
+      'BG-Meldung: Bei erfassten Einträgen „BG-Meldung“ öffnen, Meldedatum und BG-Aktenzeichen eintragen. Danach ist der Eintrag unveränderlich.',
+      'Abschluss: Nach Meldung oder Auszahlung den Fall abschließen; der Status wechselt zu „Abgeschlossen“.',
+      'Storno (nur Admin): Korrekturen laufen über „Storno + Neuanlage“ — der Eintrag wird nie gelöscht (GoBD).',
+      'Melde-PDF: Als Beleg herunterladen; der Download hinterlegt das PDF revisionssicher beim Eintrag.',
+    ],
+  },
+];
+
+export interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+export const FAQ_ITEMS: FaqItem[] = [
+  {
+    question: 'Warum kann ich einen falschen Zeiteintrag nicht einfach löschen?',
+    answer:
+      'Nach den Grundsätzen ordnungsmäßiger Buchführung (GoBD) müssen Arbeitszeitdaten revisionssicher bleiben. Fehlbuchungen werden daher storniert und mit Grund im Audit-Log protokolliert, statt sie spurlos zu entfernen.',
+  },
+  {
+    question: 'Wie korrigiere ich einen falschen Zeitstempel?',
+    answer:
+      'In der Historie beim Eintrag „Korrektur beantragen“ wählen, den richtigen Zeitpunkt und eine Begründung eintragen. Der Original-Stempel bleibt stehen; die Sachbearbeitung prüft den Antrag inklusive ArbZG-Auswirkung und gibt ihn frei oder lehnt ihn ab.',
+  },
+  {
+    question: 'Warum erscheint beim Stempeln ein Hinweis zur 11-Stunden-Ruhezeit?',
+    answer:
+      'Nach §5 ArbZG müssen zwischen Arbeitsende („Gehen“) und dem nächsten Arbeitsbeginn („Kommen“) mindestens 11 Stunden Ruhezeit liegen. Das System prüft diesen Abstand automatisch.',
+  },
+  {
+    question: 'Warum sehe ich den Menüpunkt „Kolonnen“ oder „Einstellungen“ nicht?',
+    answer:
+      'Die Navigation passt sich Ihrer Rolle an: „Kolonnen“ ist ab Kolonnenführer sichtbar, „Einstellungen“ ausschließlich für Mandanten-Admins.',
+  },
+  {
+    question: 'Warum sehe ich als Verwaltung keine „Meine Zeit“?',
+    answer:
+      'Verwaltungskonten (Admin, Projektleitung, Lohn-Sachbearbeitung, Prüfung) verwalten und stempeln nicht. Die Stempel-Seiten sind für diese Rollen gesperrt. Wer selbst Zeit erfassen soll, nutzt ein eigenes Konto mit der Berechtigung „Eigene Zeit erfassen“.',
+  },
+  {
+    question: 'Woher bekomme ich meine Zugangsdaten?',
+    answer:
+      'Ihr Mandanten-Administrator legt Ihr Konto an und teilt Ihnen die initialen Zugangsdaten mit. Im DEMO_MODE stehen auf der Login-Seite zusätzlich 1-Klick-Demo-Konten bereit.',
+  },
+  {
+    question: 'Welches Format nutzt der DATEV-Export?',
+    answer:
+      'Der DATEV-Lohnartenexport liefert eine Semikolon-getrennte CSV-Datei (UTF-8 mit BOM) mit deutschem Dezimalkomma für Normal-, Über- und Zuschlagsstunden.',
+  },
+  {
+    question: 'Was ist 2FA und wann ist sie Pflicht?',
+    answer:
+      '2FA (Zwei-Faktor-Authentifizierung) ergänzt das Passwort um einen 6-stelligen Code aus einer Authenticator-App. Der Mandanten-Admin legt fest, für welche Rollen 2FA Pflicht ist; Pflicht-Rollen werden bei der Anmeldung direkt durch die Einrichtung geführt. Wer die Authenticator-App verliert, meldet sich mit einem Recovery-Code an und lässt sich vom Admin über das Vier-Augen-Verfahren einen Reset ausstellen.',
+  },
+  {
+    question: 'Was bedeuten die verschiedenen Zeitmodell-Typen?',
+    answer:
+      'Woche: feste Soll-Wochenstunden auf gewählten Arbeitstagen. Monat/Jahr: fester Sollwert pro Monat bzw. Jahr. Saison: unterschiedliche Soll-Wochenstunden für Sommer- und Winterhalbjahr. Gleitzeit: Rahmen- und Kernzeitfenster mit Soll-Wochenstunden. Ein Mitarbeiter hat zu jedem Zeitpunkt genau ein gültiges Modell — überlappende Zuweisungen lehnt das System ab.',
+  },
+  ...FAQ_ITEMS_MS13_A,
+  ...FAQ_ITEMS_MS13_B,
+  ...FAQ_ITEMS_MS13_C,
+];
+

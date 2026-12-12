@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<GAEB xmlns="http://www.gaeb.de/gaeb_xml/3.1">
+  <Metadata>
+    <Project>
+      <NamePrj>Sanierung Objekt Lindenweg</NamePrj>
+    </Project>
+  </Metadata>
+  <BoQ>
+    <BoQHeader>
+      <LblBoQ>Leistungsverzeichnis Rohbau (DA81)</LblBoQ>
+    </BoQHeader>
+    <BoQBody>
+      <BoQCtgy RNoPart="01">
+        <LblTx>Allgemeines</LblTx>
+        <Itemlist>
+          <Item RNoPart="001">
+            <Description>
+              <CompleteText>
+                <OutlineText>
+                  <OutlTxt>Baustelleneinrichtung</OutlTxt>
+                </OutlineText>
+              </CompleteText>
+            </Description>
+            <LumpSumItem>1</LumpSumItem>
+            <Qty>1.000</Qty>
+            <QU>psch</QU>
+            <UP>2500.00</UP>
+            <IT>2500.00</IT>
+          </Item>
+          <Item RNoPart="002">
+            <Description>
+              <CompleteText>
+                <OutlineText>
+                  <OutlTxt>Erdarbeiten</OutlTxt>
+                </OutlineText>
+                <DetailTxt>Aushub der Baugrube inkl. Abtransport des Aushubmaterials und Wiederverfüllung mit geeignetem, verdichtetem Material.</DetailTxt>
+              </CompleteText>
+            </Description>
+            <Qty>150.500</Qty>
+            <QU>m3</QU>
+            <UP>18.50</UP>
+            <IT>2784.25</IT>
+          </Item>
+        </Itemlist>
+        <BoQBody>
+          <BoQCtgy RNoPart="01">
+            <LblTx>Vorbereitung</LblTx>
+            <Itemlist>
+              <Item RNoPart="001">
+                <Description>
+                  <CompleteText>
+                    <OutlineText>
+                      <OutlTxt>Vermessung</OutlTxt>
+                    </OutlineText>
+                  </CompleteText>
+                </Description>
+                <Qty>1.000</Qty>
+                <QU>psch</QU>
+                <UP>450.00</UP>
+                <IT>450.00</IT>
+              </Item>
+            </Itemlist>
+          </BoQCtgy>
+        </BoQBody>
+      </BoQCtgy>
+    </BoQBody>
+  </BoQ>
+</GAEB>

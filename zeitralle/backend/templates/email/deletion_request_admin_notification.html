@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neuer Löschantrag - TimeStamps Admin</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: #ffffff;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #ff9800;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4CAF50;
+        }
+        .alert-badge {
+            background-color: #ff9800;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            display: inline-block;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+        h1 {
+            color: #2c3e50;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+        .info-box {
+            background-color: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        .info-box strong {
+            display: block;
+            margin-bottom: 5px;
+            color: #e65100;
+        }
+        .deadline-box {
+            background-color: #ffebee;
+            border-left: 4px solid #f44336;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        .deadline-box h3 {
+            color: #c62828;
+            margin-top: 0;
+        }
+        .checklist {
+            background-color: #e3f2fd;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        .checklist h3 {
+            color: #0d47a1;
+            margin-top: 0;
+        }
+        .button {
+            display: inline-block;
+            padding: 12px 24px;
+            background-color: #4CAF50;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            margin: 10px 5px;
+            text-align: center;
+        }
+        .button.reject {
+            background-color: #f44336;
+        }
+        .footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+            font-size: 12px;
+            color: #666;
+            text-align: center;
+        }
+        ul {
+            padding-left: 20px;
+        }
+        ul li {
+            margin: 8px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">⏱️ TimeStamps Admin</div>
+            <div class="alert-badge">🔔 NEUER LÖSCHANTRAG</div>
+        </div>
+
+        <h1>Neuer Löschantrag zur Prüfung</h1>
+
+        <p>Ein Mitarbeiter hat einen Löschantrag gemäß <strong>Art. 17 DSGVO</strong> gestellt.</p>
+
+        <div class="info-box">
+            <strong>👤 Mitarbeiter:</strong>
+            {{ user_name }} ({{ user_email }})
+
+            <strong>📋 Antragsnummer:</strong>
+            {{ request_id }}
+
+            <strong>📅 Eingereicht am:</strong>
+            {{ requested_at }}
+
+            <strong>✍️ Begründung:</strong>
+            {{ requested_reason }}
+        </div>
+
+        <div class="deadline-box">
+            <h3>⏰ Bearbeitungsfrist</h3>
+            <p>
+                <strong>Frist: 30 Tage</strong> (Art. 12(3) DSGVO)<br>
+                Bearbeitung bis: <strong>{{ deadline_date }}</strong>
+            </p>
+            <p><small>Bei komplexen Fällen kann die Frist um 60 Tage verlängert werden (max. 90 Tage gesamt).</small></p>
+        </div>
+
+        <div class="checklist">
+            <h3>✅ Prüf-Checkliste</h3>
+            <p>Bitte prüfen Sie folgende Punkte, bevor Sie den Antrag genehmigen:</p>
+
+            <ul>
+                <li>
+                    <strong>☑ HGB §257 Aufbewahrungspflicht erfüllt?</strong><br>
+                    Sind alle Zeiteinträge älter als 10 Jahre?<br>
+                    <small>Letzte Buchung + 10 Jahre = Aufbewahrungspflicht</small>
+                </li>
+                <li>
+                    <strong>☑ Laufende Verfahren/Streitigkeiten?</strong><br>
+                    Gibt es laufende Gerichtsverfahren oder Arbeitsrechtstreitigkeiten?<br>
+                    <small>Falls ja: Ablehnen (Art. 17(3)(e) DSGVO)</small>
+                </li>
+                <li>
+                    <strong>☑ Andere rechtliche Verpflichtungen?</strong><br>
+                    Gibt es andere gesetzliche Gründe zur Aufbewahrung?<br>
+                    <small>z.B. AO §147 (Steuerrecht), SGB IV (Sozialversicherung)</small>
+                </li>
+                <li>
+                    <strong>☑ Pseudonymisierung statt Löschung?</strong><br>
+                    Falls HGB-Pflicht nicht erfüllt: Pseudonymisierung anbieten<br>
+                    <small>Personenbezogene Daten entfernen, Zeitstempel behalten</small>
+                </li>
+            </ul>
+        </div>
+
+        <h2>Entscheidung treffen</h2>
+
+        <p style="text-align: center;">
+            <a href="{{ approve_url }}" class="button">✅ Genehmigen & Pseudonymisieren</a>
+            <a href="{{ reject_url }}" class="button reject">❌ Ablehnen</a>
+        </p>
+
+        <h2>Was passiert bei Genehmigung?</h2>
+
+        <div class="info-box">
+            <strong>🔄 Pseudonymisierung wird automatisch ausgeführt:</strong>
+
+            <ul style="margin: 10px 0 0 0; padding-left: 20px;">
+                <li><strong>Mitarbeiter:</strong> Email, Name, Telefon → pseudonymisiert</li>
+                <li><strong>Zeiteinträge:</strong> Notizen, GPS, Device-Info → gelöscht</li>
+                <li><strong>Anträge:</strong> Gründe → gelöscht</li>
+                <li><strong>Zeitstempel:</strong> BLEIBEN erhalten (HGB §257)</li>
+                <li><strong>Audit-Log:</strong> BLEIBT erhalten (Manipulationsschutz)</li>
+            </ul>
+
+            <p style="margin-top: 10px;"><small>Der User kann sich nach Pseudonymisierung nicht mehr einloggen.</small></p>
+        </div>
+
+        <h2>Was passiert bei Ablehnung?</h2>
+
+        <div class="info-box">
+            <strong>📧 User wird informiert:</strong>
+
+            <ul style="margin: 10px 0 0 0; padding-left: 20px;">
+                <li>Email mit Begründung (PFLICHT nach Art. 17(3) DSGVO)</li>
+                <li>Information über Rechte (Beschwerde bei Aufsichtsbehörde)</li>
+                <li>Information über Aufbewahrungsfristen</li>
+            </ul>
+
+            <p style="margin-top: 10px;"><strong>WICHTIG:</strong> Begründung ist verpflichtend! (Art. 17(3) DSGVO)</p>
+        </div>
+
+        <h2>Rechtliche Hinweise</h2>
+
+        <ul>
+            <li>
+                <strong>Art. 17(3)(b) DSGVO</strong><br>
+                Löschung kann abgelehnt werden, wenn eine rechtliche Verpflichtung zur Verarbeitung besteht.
+            </li>
+            <li>
+                <strong>HGB §257</strong><br>
+                Aufbewahrungspflicht für Buchungsunterlagen: 10 Jahre
+            </li>
+            <li>
+                <strong>Bußgeld bei Verstoß</strong><br>
+                Bis zu 20 Mio. EUR oder 4% des weltweiten Jahresumsatzes (Art. 83 DSGVO)
+            </li>
+        </ul>
+
+        <h2>Support</h2>
+
+        <p>
+            Bei Fragen zur Bearbeitung von Löschanträgen:<br>
+            <strong>Datenschutzbeauftragter:</strong><br>
+            Email: datenschutz@zeitralle.de<br>
+            Telefon: +49 (0) 123 456789
+        </p>
+
+        <div class="footer">
+            <p>Diese Email wurde automatisch generiert.</p>
+            <p>© 2025 TimeStamps - Zeiterfassungssystem (Admin)</p>
+        </div>
+    </div>
+</body>
+</html>

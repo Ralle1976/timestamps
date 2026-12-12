@@ -1,0 +1,124 @@
+name: Unit Tests
+
+# D5 CI-Gate: echte Unit/Compatibility- und Frontend-Build/Lint-Jobs.
+# Diese Jobs muessen gruen sein - kein continue-on-error, kein `|| true`.
+#
+# Backend-Hinweise (verifiziert 2026-11-19, lokale Baseline):
+# - pytest.ini addopts enthalten --cov-fail-under=40 und --ignore-Filter fuer
+#   die VOLLSuite; fuer den Subset-Lauf wird addopts per `-o addopts=`
+#   ueberschrieben. `asyncio_mode = auto` ist ein separates INI-Feld und
+#   bleibt dadurch aktiv.
+# - Baseline: 238 passed / 32 skipped (13s Laufzeit).
+# - bcrypt ist auf 4.2.1 gepinnt (passlib 1.7.4 ist mit bcrypt>=5
+#   inkompatibel) - nicht "upgraden", bis passlib es unterstuetzt.
+# - Prod-Dockerfile nutzt Python 3.11-slim; dieser Job laeuft auf 3.12
+#   (lokale Verifikations-Version). Angleichen, wenn das Image angehoben wird.
+# - Der Frontend-Job laeuft auf Node 24 (lokale Verifikations-Version): vitest 5
+#   verlangt Node ^22.12 || ^24 || >=26, Node 20 kann den Testlauf nicht starten.
+
+on:
+  push: # alle Branches
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: unit-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-unit:
+    name: Backend Unit & Compatibility Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    defaults:
+      run:
+        working-directory: zeitralle/backend
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: zeitralle/backend/requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      # .env.test.example ist getrackt und enthaelt NUR Platzhalter (keine Secrets).
+      # app/core/config.py liest ".env" aus dem Arbeitsverzeichnis.
+      - name: Load test environment (placeholders only)
+        run: cp .env.test.example .env
+
+      - name: Run unit + compatibility tests
+        run: |
+          set -o pipefail
+          pytest tests/unit/ tests/compatibility/ \
+            -o addopts= \
+            -p no:cacheprovider \
+            -q --tb=short -ra 2>&1 | tee pytest-output.txt
+
+      - name: Write test summary
+        if: always()
+        run: |
+          SUMMARY=$(grep -E "[0-9]+ passed" pytest-output.txt | tail -n 1 || true)
+          {
+            echo "### Backend Unit & Compatibility Tests"
+            echo ""
+            echo "Ergebnis: ${SUMMARY:-keine Summary-Zeile gefunden - Logs pruefen}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload pytest output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-unit-pytest-output
+          path: zeitralle/backend/pytest-output.txt
+          retention-days: 7
+
+  frontend-build:
+    name: Frontend Build, Lint & Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    defaults:
+      run:
+        working-directory: zeitralle/frontend
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node 24
+        uses: actions/setup-node@v4
+        with:
+          # vitest 5 verlangt Node ^22.12 || ^24 || >=26; vite 8 verlangt
+          # ^20.19 || >=22.12. Node 20 kann den Testlauf nicht ausfuehren.
+          node-version: 24
+          cache: 'npm'
+          cache-dependency-path: zeitralle/frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      # build = tsc && vite build (Type-Check inklusive)
+      - name: Build frontend
+        run: npm run build
+
+      # lint = eslint --max-warnings 0 - muss fehlerfrei sein
+      - name: Lint frontend
+        run: npm run lint
+
+      # Unit-Tests (vitest) - es gab vorher keine, 'npm test' lief ins
+      # Leere. Als 'run', nicht im Watch-Modus.
+      - name: Unit tests
+        run: npm run test:run

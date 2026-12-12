@@ -1,0 +1,15 @@
+01LV Badmodernisierung Objekt Lindenweg                                         
+1101       ALLGEMEINES                                                          
+12Allgemeine Angaben und Baustelleneinrichtung                                  
+21 01.001                   150500m3                                            
+25Aushub fuer Streifenfundamente                                                
+26inkl. Abtransport des Aushubs und WiederverfÅllung                            
+23 01.001  1850 278425                                                          
+21 01.002                     1000psch                                          
+25Baustelleneinrichtung pauschal                                                
+23 01.002  250000 250000                                                        
+1102       FLIESENARBEITEN                                                      
+12Fliesen im Bad, Farbe nach Kunde                                              
+21 02.001                     2500m2                                            
+25Wandfliesen verlegen                                                          
+23 02.001  4200 105000                                                          

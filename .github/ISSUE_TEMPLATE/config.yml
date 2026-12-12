@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Sicherheitslücke privat melden (Security Advisory)
+    url: https://github.com/Ralle1976/timestamps/security/advisories/new
+    about: Sicherheitsrelevante Funde bitte niemals als öffentliches Issue melden.

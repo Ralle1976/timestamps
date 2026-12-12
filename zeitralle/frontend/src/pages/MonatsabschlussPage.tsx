@@ -1,0 +1,1001 @@
+/**
+ * MonatsabschlussPage — D6 Monatsabschluss, R8-Abschlussgate, Nachberechnungen,
+ * Festgehalt-Doppelzahlungs-Schutz, DATEV LODAS/LuG & GoBD Z1/Z2/Z3 Archiv.
+ */
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import toast from 'react-hot-toast';
+import {
+  AlertTriangle,
+  Archive,
+  CheckCircle2,
+  Download,
+  FileCheck,
+  FileSpreadsheet,
+  Lock,
+  Plus,
+  ShieldCheck,
+} from 'lucide-react';
+import { MainLayout } from '../layouts';
+import { BereichsHistorieButton } from '../components/audit';
+import {
+  BereichsLeitfaden,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  ErrorBanner,
+} from '../components/common';
+import { useAuth } from '../hooks';
+import { getErrorMessage, saveAnalyticsExport } from '../services';
+import {
+  ladeLaufDatei,
+  ladeStandardIni,
+  ladeVorschau,
+  starteLauf,
+} from '../services/integrationService';
+import {
+  downloadGobdZ1Z2Z3Zip,
+  getCheckliste,
+  getPeriodeCockpit,
+  getStatus,
+  patchFestgehalt,
+  postFestschreibung,
+  postFreigabe,
+  postPruefung,
+  postRetroDelta,
+  type Checkliste,
+  type MonatsStatus,
+  type PeriodeStatus,
+  type PeriodenCockpit,
+  type PeriodenCockpitZeile,
+} from '../services/monatsabschlussService';
+import type { LohnExportVorschau } from '../types/integration';
+
+const STUFE_LABEL: Record<string, string> = {
+  keine: 'Offen',
+  mitarbeiter: 'Mitarbeiter freigegeben',
+  vorgesetzt: 'Vorgesetzt geprüft',
+  lohn: 'GoBD festgeschrieben',
+};
+
+const PERIODE_BADGE: Record<PeriodeStatus, { label: string; cls: string }> = {
+  OPEN: {
+    label: 'Offen',
+    cls: 'border-[#D8D2C6] bg-[#F7F5F0] text-[#5E5A50]',
+  },
+  REVIEW_LOCKED: {
+    label: 'Vorgesetzt geprüft',
+    cls: 'border-[#D97706]/40 bg-[#FFFBEB] text-[#B45309]',
+  },
+  CLOSED_GOBD: {
+    label: 'GoBD festgeschrieben',
+    cls: 'border-[#15803D]/40 bg-[#ECFDF5] text-[#15803D]',
+  },
+};
+
+const BLOCKER_LINK: Record<string, { label: string; to: string }> = {
+  auto_pause_ungeklaert: { label: 'Auto-Pause in Inbox klären', to: '/inbox' },
+  offene_nachbearbeitung: { label: 'Nachbearbeitung in Inbox prüfen', to: '/inbox' },
+  milog_unterschritten: { label: 'Tarifsatz / Mindestlohn prüfen', to: '/saetze' },
+  offene_korrektur: { label: 'Korrekturen prüfen', to: '/korrekturen' },
+  offener_antrag: { label: 'Anträge prüfen', to: '/antraege' },
+};
+
+const MONAT_NAMEN = [
+  'Januar',
+  'Februar',
+  'März',
+  'April',
+  'Mai',
+  'Juni',
+  'Juli',
+  'August',
+  'September',
+  'Oktober',
+  'November',
+  'Dezember',
+];
+
+function monatsgrenzenIso(jahr: number, monat: number): { von: string; bis: string } {
+  const m = String(monat).padStart(2, '0');
+  const letzter = new Date(jahr, monat, 0).getDate();
+  return {
+    von: `${jahr}-${m}-01`,
+    bis: `${jahr}-${m}-${String(letzter).padStart(2, '0')}`,
+  };
+}
+
+export const MonatsabschlussPage: React.FC = () => {
+  const { user, isAdmin } = useAuth();
+  const canViewCockpit = ['admin', 'sachbearbeiter_lohn', 'pruefer_readonly'].includes(
+    user?.rolle ?? ''
+  );
+  const canWriteLohn = ['admin', 'sachbearbeiter_lohn'].includes(user?.rolle ?? '');
+
+  const [jahr, setJahr] = useState(() => new Date().getFullYear());
+  const [monat, setMonat] = useState(() => new Date().getMonth() + 1);
+  const [status, setStatus] = useState<MonatsStatus | null>(null);
+  const [cockpit, setCockpit] = useState<PeriodenCockpit | null>(null);
+  const [checkliste, setCheckliste] = useState<Checkliste | null>(null);
+  const [checklisteName, setChecklisteName] = useState<string>('');
+  const [vorschau, setVorschau] = useState<LohnExportVorschau | null>(null);
+  const [arbzgOk, setArbzgOk] = useState(false);
+  const [kommentar, setKommentar] = useState('');
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState('');
+  const [info, setInfo] = useState('');
+
+  // Nachberechnungs-Delta Formular
+  const [showRetroForm, setShowRetroForm] = useState(false);
+  const [retroUserId, setRetroUserId] = useState('');
+  const [retroUrsprungJahr, setRetroUrsprungJahr] = useState(() => new Date().getFullYear());
+  const [retroUrsprungMonat, setRetroUrsprungMonat] = useState(() =>
+    Math.max(1, new Date().getMonth())
+  );
+  const [retroDatum, setRetroDatum] = useState(() => {
+    const j = new Date().getFullYear();
+    const m = String(Math.max(1, new Date().getMonth())).padStart(2, '0');
+    return `${j}-${m}-15`;
+  });
+  const [retroLohnart, setRetroLohnart] = useState('1001');
+  const [retroStunden, setRetroStunden] = useState('2.00');
+  const [retroGrund, setRetroGrund] = useState('');
+
+  const laden = useCallback(async () => {
+    setError('');
+    try {
+      setStatus(await getStatus(jahr));
+      if (canViewCockpit) {
+        const cp = await getPeriodeCockpit(jahr, monat);
+        setCockpit(cp);
+        if (cp.zeilen.length > 0 && !retroUserId) {
+          setRetroUserId(cp.zeilen[0].user_id);
+        }
+      }
+    } catch (e) {
+      setError(getErrorMessage(e));
+    }
+  }, [jahr, monat, canViewCockpit, retroUserId]);
+
+  useEffect(() => {
+    void laden();
+  }, [laden]);
+
+  const metrics = useMemo(() => {
+    const zeilen = cockpit?.zeilen ?? [];
+    const openCount = zeilen.filter((z) => z.periode_status === 'OPEN').length;
+    const reviewCount = zeilen.filter((z) => z.periode_status === 'REVIEW_LOCKED').length;
+    const closedCount = zeilen.filter((z) => z.periode_status === 'CLOSED_GOBD').length;
+    const totalBlockers = zeilen.reduce((acc, z) => acc + z.r8_blocker_count, 0);
+    return {
+      total: zeilen.length,
+      openCount,
+      reviewCount,
+      closedCount,
+      totalBlockers,
+      gateReady: zeilen.length > 0 && totalBlockers === 0,
+    };
+  }, [cockpit]);
+
+  const freigeben = useCallback(
+    async (mon: number) => {
+      setBusy(`freigabe-${mon}`);
+      setError('');
+      setInfo('');
+      try {
+        await postFreigabe(jahr, mon, kommentar || undefined);
+        setKommentar('');
+        setInfo(`Monat ${mon}/${jahr} freigegeben.`);
+        await laden();
+      } catch (e) {
+        setError(getErrorMessage(e));
+      } finally {
+        setBusy(null);
+      }
+    },
+    [jahr, kommentar, laden]
+  );
+
+  const checklisteZeigen = useCallback(
+    async (zeile: PeriodenCockpitZeile) => {
+      setBusy(`checkliste-${zeile.user_id}`);
+      setError('');
+      try {
+        setCheckliste(await getCheckliste(zeile.user_id, jahr, monat));
+        setChecklisteName(zeile.name);
+        setArbzgOk(false);
+      } catch (e) {
+        setError(getErrorMessage(e));
+      } finally {
+        setBusy(null);
+      }
+    },
+    [jahr, monat]
+  );
+
+  const pruefen = useCallback(
+    async (zeile: PeriodenCockpitZeile, arbzg: boolean) => {
+      setBusy(`pruefung-${zeile.user_id}`);
+      setError('');
+      setInfo('');
+      try {
+        await postPruefung(zeile.user_id, jahr, monat, arbzg);
+        setInfo(`Vorgesetzten-Prüfung für ${zeile.name} abgeschlossen.`);
+        await laden();
+      } catch (e) {
+        setError(getErrorMessage(e));
+      } finally {
+        setBusy(null);
+      }
+    },
+    [jahr, monat, laden]
+  );
+
+  const festschreiben = useCallback(
+    async (zeile: PeriodenCockpitZeile) => {
+      setBusy(`fest-${zeile.user_id}`);
+      setError('');
+      setInfo('');
+      try {
+        await postFestschreibung(zeile.user_id, jahr, monat);
+        setInfo(`Monat ${monat}/${jahr} für ${zeile.name} GoBD-festgeschrieben.`);
+        await laden();
+      } catch (e) {
+        setError(getErrorMessage(e));
+      } finally {
+        setBusy(null);
+      }
+    },
+    [jahr, monat, laden]
+  );
+
+  const toggleFestgehalt = useCallback(
+    async (zeile: PeriodenCockpitZeile) => {
+      setBusy(`festgehalt-${zeile.user_id}`);
+      setError('');
+      try {
+        await patchFestgehalt(zeile.user_id, !zeile.ist_festgehalt);
+        toast.success(
+          `${zeile.name}: Festgehalt-Schutz ${!zeile.ist_festgehalt ? 'aktiviert' : 'deaktiviert'}.`
+        );
+        await laden();
+      } catch (e) {
+        toast.error(getErrorMessage(e));
+      } finally {
+        setBusy(null);
+      }
+    },
+    [laden]
+  );
+
+  const handleVorschau = async (profil: 'DATEV_LODAS' | 'DATEV_LUG' | 'LEXWARE') => {
+    setBusy(`vorschau-${profil}`);
+    setError('');
+    try {
+      const { von } = monatsgrenzenIso(jahr, monat);
+      const res = await ladeVorschau({
+        profil,
+        zeitraum: 'monat',
+        stichtag: von,
+        modus: 'DELTA',
+        mit_abwesenheiten: true,
+      });
+      setVorschau(res);
+      toast.success(`Vorschau ${profil} geladen (${res.positionen.length} Positionen).`);
+    } catch (e) {
+      toast.error(getErrorMessage(e));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const handleExportDownload = async (profil: 'DATEV_LODAS' | 'DATEV_LUG' | 'LEXWARE') => {
+    setBusy(`export-${profil}`);
+    setError('');
+    try {
+      const { von } = monatsgrenzenIso(jahr, monat);
+      const lauf = await starteLauf({
+        profil,
+        zeitraum: 'monat',
+        stichtag: von,
+        modus: 'DELTA',
+        mit_abwesenheiten: true,
+      });
+      if (lauf.batch_id) {
+        const fn = await ladeLaufDatei(lauf.batch_id);
+        if (profil === 'DATEV_LUG') {
+          await ladeStandardIni(lauf.batch_id);
+        }
+        toast.success(`Lohn-Export gespeichert: ${fn}`);
+      } else {
+        await saveAnalyticsExport('datev', {
+          zeitraum: 'monat',
+          stichtag: von,
+        });
+        toast.success('DATEV Lohnarten-CSV heruntergeladen.');
+      }
+    } catch (e) {
+      toast.error(getErrorMessage(e));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const handleGobdZip = async () => {
+    setBusy('gobd-zip');
+    try {
+      const { von, bis } = monatsgrenzenIso(jahr, monat);
+      const fn = await downloadGobdZ1Z2Z3Zip(von, bis);
+      toast.success(`Betriebsprüfungs-Paket gespeichert: ${fn}`);
+    } catch (e) {
+      toast.error(getErrorMessage(e));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const handleCreateRetroDelta = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!retroUserId || retroGrund.trim().length < 5) {
+      toast.error('Bitte Mitarbeiter und Begründung (mind. 5 Zeichen) angeben.');
+      return;
+    }
+    setBusy('retro-create');
+    try {
+      await postRetroDelta({
+        user_id: retroUserId,
+        ursprung_jahr: retroUrsprungJahr,
+        ursprung_monat: retroUrsprungMonat,
+        ziel_jahr: jahr,
+        ziel_monat: monat,
+        datum: retroDatum,
+        lohnart: retroLohnart,
+        stunden_delta: Number(retroStunden),
+        grund: retroGrund.trim(),
+      });
+      toast.success('Nachberechnungs-Delta verbucht.');
+      setRetroGrund('');
+      setShowRetroForm(false);
+      await laden();
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  return (
+    <MainLayout>
+      <div className="mx-auto max-w-6xl space-y-6">
+        {/* Seitenkopf */}
+        <div className="flex flex-col gap-3 rounded-lg border border-[#D8D2C6] border-l-[3px] border-l-[#C2410C] bg-white px-4 py-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-5">
+          <div>
+            <h1 className="flex items-center gap-2 text-2xl font-bold text-[#1C1B18]">
+              <FileCheck className="h-6 w-6 text-[#C2410C]" aria-hidden="true" />
+              Monatsabschluss &amp; DATEV-Übergabe
+            </h1>
+            <p className="mt-0.5 text-sm text-[#5E5A50]">
+              3-Stufen-Freigabe, Abschlussprüfung, Nachberechnungen, Festgehalt-Schutz und GoBD-Prüfpaket.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <label htmlFor="monat-select" className="text-xs font-medium text-[#5E5A50]">
+              Periode:
+            </label>
+            <select
+              id="monat-select"
+              value={monat}
+              onChange={(e) => setMonat(Number(e.target.value))}
+              className="min-h-[38px] rounded border border-[#8A8375]/60 bg-white px-2.5 py-1 text-xs font-semibold text-[#1C1B18]"
+            >
+              {MONAT_NAMEN.map((n, i) => (
+                <option key={n} value={i + 1}>
+                  {n}
+                </option>
+              ))}
+            </select>
+            <input
+              id="jahr-input"
+              aria-label="Jahr"
+              type="number"
+              min={2000}
+              max={2100}
+              value={jahr}
+              onChange={(e) => setJahr(Number(e.target.value))}
+              className="min-h-[38px] w-20 rounded border border-[#8A8375]/60 bg-white px-2 py-1 text-xs font-semibold text-[#1C1B18] tabular-nums"
+            />
+            <BereichsHistorieButton bereich="auswertung" label="Historie" />
+          </div>
+        </div>
+
+        <BereichsLeitfaden
+          kurzbeschreibung="Der 3-Stufen-Monatsabschluss schützt Lohnbuchhaltung und GoBD vor nachträglichen Änderungen."
+          schritte={[
+            'Stufe 1 (Offen → Freigegeben): Mitarbeiter prüft seine Monatszeitkarte und gibt sie frei.',
+            'Stufe 2 (Geprüft): Vorgesetzter räumt offene Auto-Pausen, Nachbearbeitungen und Mindestlohn-Prüfungen aus.',
+            'Stufe 3 (GoBD festgeschrieben): Periode friert ein. Spätere Änderungen laufen ausschließlich als signiertes Nachberechnungs-Delta in den Folgemonat.',
+          ]}
+        />
+
+        {error && <ErrorBanner message={error} />}
+        {info && (
+          <div className="rounded-lg border border-[#15803D]/40 bg-[#ECFDF5] px-4 py-2.5 text-sm font-medium text-[#15803D]">
+            {info}
+          </div>
+        )}
+
+        {/* D6 3-Stufen-Stepper & R8-Gate + DATEV/GoBD-Export-Leiste */}
+        {canViewCockpit && cockpit && (
+          <>
+            <section
+              data-testid="d6-stepper"
+              className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
+            >
+              <div className="rounded-lg border border-[#D8D2C6] bg-white px-4 py-3">
+                <p className="text-xs font-medium text-[#5E5A50]">Stufe 1 · Offen / Freigabe</p>
+                <p className="mt-1 text-xl font-bold tabular-nums text-[#1C1B18]">
+                  {metrics.openCount} / {metrics.total}
+                </p>
+              </div>
+              <div className="rounded-lg border border-[#D97706]/40 bg-[#FFFBEB] px-4 py-3">
+                <p className="text-xs font-medium text-[#B45309]">Stufe 2 · Vorgesetzt geprüft</p>
+                <p className="mt-1 text-xl font-bold tabular-nums text-[#92400E]">
+                  {metrics.reviewCount} / {metrics.total}
+                </p>
+              </div>
+              <div className="rounded-lg border border-[#15803D]/40 bg-[#ECFDF5] px-4 py-3">
+                <p className="text-xs font-medium text-[#15803D]">Stufe 3 · GoBD festgeschrieben</p>
+                <p className="mt-1 text-xl font-bold tabular-nums text-[#15803D]">
+                  {metrics.closedCount} / {metrics.total}
+                </p>
+              </div>
+              <div
+                data-testid="d6-export-gate"
+                className={`rounded-lg border px-4 py-3 ${
+                  metrics.gateReady
+                    ? 'border-[#15803D] bg-[#ECFDF5] text-[#15803D]'
+                    : 'border-[#B91C1C]/50 bg-[#FEF2F2] text-[#B91C1C]'
+                }`}
+              >
+                <p className="text-xs font-semibold">Abschluss- &amp; Exportprüfung</p>
+                <p className="mt-1 flex items-center gap-1.5 text-base font-bold">
+                  {metrics.gateReady ? (
+                    <>
+                      <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> Bereit für Export
+                    </>
+                  ) : (
+                    <>
+                      <AlertTriangle className="h-4 w-4" aria-hidden="true" /> {metrics.totalBlockers}{' '}
+                      Blocker offen
+                    </>
+                  )}
+                </p>
+              </div>
+            </section>
+
+            {/* Festgehalt-Doppelzahlungs-Schutz Banner */}
+            <div
+              data-testid="d6-festgehalt-banner"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#1E3A8A]/30 bg-[#EFF6FF] px-4 py-3 text-xs text-[#1E3A8A]"
+            >
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>
+                  <strong>Festgehalt-Doppelzahlungs-Schutz:</strong> Für{' '}
+                  <strong>{cockpit.festgehalt_schutz_anzahl} Festgehalt-Mitarbeiter</strong> werden im
+                  DATEV-Export keine regulären Monats-/Urlaubs-/Krankheitsstunden als Stundenlohn
+                  (Lohnart 1000) übergeben — nur Überstunden, SFN-Zuschläge und Nachberechnungen fließen ein.
+                </span>
+              </div>
+            </div>
+
+            {/* Lohn- & Betriebsprüfungs-Exporte */}
+            <Card>
+              <CardHeader>
+                <CardTitle>
+                  Lohnbuchhaltung &amp; Betriebsprüfung ({MONAT_NAMEN[monat - 1]} {jahr})
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  {isAdmin && (
+                    <>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        disabled={busy !== null}
+                        onClick={() => void handleVorschau('DATEV_LODAS')}
+                      >
+                        <FileSpreadsheet className="me-1.5 h-4 w-4" />
+                        DATEV LODAS Vorschau
+                      </Button>
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        disabled={busy !== null}
+                        onClick={() => void handleExportDownload('DATEV_LODAS')}
+                      >
+                        <Download className="me-1.5 h-4 w-4" />
+                        DATEV LODAS
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        disabled={busy !== null}
+                        onClick={() => void handleExportDownload('DATEV_LUG')}
+                      >
+                        <Download className="me-1.5 h-4 w-4" />
+                        DATEV LuG (.dat + Standard.ini)
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        disabled={busy !== null}
+                        onClick={() => void handleExportDownload('LEXWARE')}
+                      >
+                        <Download className="me-1.5 h-4 w-4" />
+                        Lexware CSV
+                      </Button>
+                    </>
+                  )}
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    disabled={busy !== null}
+                    onClick={() => void handleGobdZip()}
+                    data-testid="d6-gobd-zip-btn"
+                  >
+                    <Archive className="me-1.5 h-4 w-4 text-[#1E3A8A]" />
+                    {busy === 'gobd-zip' ? 'Erzeuge ZIP…' : 'GoBD Z1/Z2/Z3 Prüfpaket (.zip)'}
+                  </Button>
+                </div>
+
+                {vorschau && (
+                  <div
+                    data-testid="d6-datev-vorschau"
+                    className="rounded-lg border border-[#D8D2C6] bg-[#F7F5F0] p-3 text-xs space-y-2"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 font-semibold text-[#1C1B18]">
+                      <span>
+                        Vorschau: {vorschau.profil} ({vorschau.zeitraum.label}) · Summe:{' '}
+                        {vorschau.summe_wert} h
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setVorschau(null)}
+                        className="text-[#5E5A50] hover:underline"
+                      >
+                        Schließen
+                      </button>
+                    </div>
+                    {vorschau.hinweise.length > 0 && (
+                      <ul className="list-disc ps-5 text-[#1E3A8A]">
+                        {vorschau.hinweise.map((h, i) => (
+                          <li key={i}>{h}</li>
+                        ))}
+                      </ul>
+                    )}
+                    {vorschau.positionen.length > 0 && (
+                      <div className="overflow-x-auto rounded border border-[#D8D2C6] bg-white">
+                        <table className="min-w-full text-xs">
+                          <thead>
+                            <tr className="border-b bg-[#EFEBE3] text-left">
+                              <th className="px-2.5 py-1.5">PNr</th>
+                              <th className="px-2.5 py-1.5">Mitarbeiter</th>
+                              <th className="px-2.5 py-1.5">Lohnart</th>
+                              <th className="px-2.5 py-1.5">Bezeichnung</th>
+                              <th className="px-2.5 py-1.5 text-right">Wert</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y">
+                            {vorschau.positionen.slice(0, 20).map((p, idx) => (
+                              <tr key={`${p.personalnummer}-${p.lohnart}-${idx}`}>
+                                <td className="px-2.5 py-1.5 tabular-nums">{p.personalnummer}</td>
+                                <td className="px-2.5 py-1.5 font-medium">{p.name}</td>
+                                <td className="px-2.5 py-1.5 tabular-nums">{p.lohnart}</td>
+                                <td className="px-2.5 py-1.5">{p.bezeichnung}</td>
+                                <td className="px-2.5 py-1.5 text-right font-semibold tabular-nums">
+                                  {p.wert}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Mitarbeiter-Perioden-Cockpit */}
+            <Card>
+              <CardHeader>
+                <CardTitle>
+                  Mitarbeiter-Abschlussstatus ({MONAT_NAMEN[monat - 1]} {jahr})
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="overflow-x-auto">
+                  <table className="min-w-full text-sm">
+                    <thead>
+                      <tr className="border-b text-left text-xs font-semibold text-[#5E5A50]">
+                        <th className="py-2 pe-3">Mitarbeiter</th>
+                        <th className="py-2 pe-3">Vergütung / Schutz</th>
+                        <th className="py-2 pe-3">Status</th>
+                        <th className="py-2 pe-3">Blocker</th>
+                        <th className="py-2 text-right">Aktionen</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y">
+                      {cockpit.zeilen.map((z) => {
+                        const pBadge = PERIODE_BADGE[z.periode_status];
+                        const lockBlocked = z.r8_blocker_count > 0 || z.stufe !== 'vorgesetzt' || !isAdmin;
+                        return (
+                          <tr key={z.user_id} className="align-middle">
+                            <td className="py-2.5 pe-3">
+                              <div className="font-medium text-[#1C1B18]">{z.name}</div>
+                              <Link
+                                to={`/zeitkarten/${z.user_id}/${jahr}-${String(monat).padStart(2, '0')}`}
+                                className="text-xs text-[#1E3A8A] hover:underline"
+                              >
+                                Zeitkarte öffnen
+                              </Link>
+                            </td>
+                            <td className="py-2.5 pe-3">
+                              <button
+                                type="button"
+                                disabled={!canWriteLohn || busy === `festgehalt-${z.user_id}`}
+                                onClick={() => void toggleFestgehalt(z)}
+                                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors ${
+                                  z.ist_festgehalt
+                                    ? 'border-[#1E3A8A]/40 bg-[#EFF6FF] text-[#1E3A8A]'
+                                    : 'border-[#D8D2C6] bg-white text-[#5E5A50] hover:bg-[#F7F5F0]'
+                                } disabled:opacity-60`}
+                              >
+                                <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+                                {z.ist_festgehalt ? 'Festgehalt-Schutz aktiv' : 'Stundenlohn'}
+                              </button>
+                            </td>
+                            <td className="py-2.5 pe-3">
+                              <span
+                                className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 text-xs font-semibold ${pBadge.cls}`}
+                              >
+                                {z.periode_status === 'CLOSED_GOBD' && (
+                                  <Lock className="h-3 w-3" aria-hidden="true" />
+                                )}
+                                {pBadge.label}
+                              </span>
+                            </td>
+                            <td className="py-2.5 pe-3">
+                              {z.r8_blocker_count === 0 ? (
+                                <span className="text-xs font-medium text-[#15803D]">0 Blocker</span>
+                              ) : (
+                                <div className="space-y-1">
+                                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#B91C1C]">
+                                    <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
+                                    {z.r8_blocker_count} offen
+                                  </span>
+                                  <div className="flex flex-wrap gap-1">
+                                    {z.r8_blocker_codes.map((code) => {
+                                      const target = BLOCKER_LINK[code];
+                                      return target ? (
+                                        <Link
+                                          key={code}
+                                          to={target.to}
+                                          className="rounded bg-[#FEF2F2] px-1.5 py-0.5 text-[11px] font-medium text-[#B91C1C] underline"
+                                        >
+                                          {target.label}
+                                        </Link>
+                                      ) : null;
+                                    })}
+                                  </div>
+                                </div>
+                              )}
+                            </td>
+                            <td className="py-2.5 text-right">
+                              <div className="inline-flex flex-wrap justify-end gap-1.5">
+                                {isAdmin && (
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    disabled={busy === `checkliste-${z.user_id}`}
+                                    onClick={() => void checklisteZeigen(z)}
+                                  >
+                                    Checkliste
+                                  </Button>
+                                )}
+                                {isAdmin && z.stufe === 'mitarbeiter' && (
+                                  <Button
+                                    variant="secondary"
+                                    size="sm"
+                                    disabled={busy === `pruefung-${z.user_id}`}
+                                    onClick={() => void pruefen(z, arbzgOk)}
+                                  >
+                                    Prüfen
+                                  </Button>
+                                )}
+                                {z.stufe !== 'lohn' && (
+                                  <Button
+                                    variant="success"
+                                    size="sm"
+                                    disabled={lockBlocked || busy === `fest-${z.user_id}`}
+                                    title={
+                                      z.r8_blocker_count > 0
+                                        ? 'Blocker müssen zuerst geklärt werden'
+                                        : z.stufe !== 'vorgesetzt'
+                                          ? 'Erfordert Mitarbeiter-Freigabe & Vorgesetzten-Prüfung'
+                                          : 'Monat GoBD-festschreiben'
+                                    }
+                                    onClick={() => void festschreiben(z)}
+                                  >
+                                    Monat GoBD-festschreiben
+                                  </Button>
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+
+                {checkliste && (
+                  <div className="rounded border border-[#D8D2C6] bg-[#F7F5F0] p-3 text-sm">
+                    <p className="flex items-center gap-2 font-semibold text-[#1C1B18]">
+                      {checkliste.ok ? (
+                        <>
+                          <CheckCircle2 className="h-5 w-5 text-[#15803D]" />
+                          Keine Blocker für {checklisteName}
+                        </>
+                      ) : (
+                        <>
+                          <AlertTriangle className="h-5 w-5 text-[#B91C1C]" />
+                          Offene Blocker für {checklisteName}
+                        </>
+                      )}
+                      <span className="text-xs font-normal text-[#5E5A50]">
+                        · ArbZG-Warnungen: {checkliste.arbzg_anzahl}
+                      </span>
+                    </p>
+                    {checkliste.blocker.length > 0 && (
+                      <ul className="mt-2 list-disc ps-5 text-xs text-[#B91C1C] space-y-1">
+                        {checkliste.blocker.map((b) => {
+                          const jump = BLOCKER_LINK[b.code];
+                          return (
+                            <li key={b.code}>
+                              <span>{b.text}</span>
+                              {b.details.length > 0 && (
+                                <span className="text-[#5E5A50]"> ({b.details.join('; ')})</span>
+                              )}
+                              {jump && (
+                                <Link to={jump.to} className="ms-2 font-semibold text-[#1E3A8A] underline">
+                                  → {jump.label}
+                                </Link>
+                              )}
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    )}
+                    {checkliste.arbzg_anzahl > 0 && (
+                      <label className="mt-2 flex items-center gap-2 text-xs">
+                        <input
+                          type="checkbox"
+                          checked={arbzgOk}
+                          onChange={(e) => setArbzgOk(e.target.checked)}
+                        />
+                        ArbZG-Hinweise zur Kenntnis genommen (Voraussetzung für Stufe 2)
+                      </label>
+                    )}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Nachberechnungs-Deltas aus bereits festgeschriebenen Vormonaten */}
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between gap-2">
+                <CardTitle>
+                  Nachberechnungs-Deltas (Korrekturen aus festgeschriebenen Vormonaten → {monat}/{jahr})
+                </CardTitle>
+                {canWriteLohn && (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => setShowRetroForm((prev) => !prev)}
+                  >
+                    <Plus className="me-1 h-4 w-4" />
+                    Nachberechnung erfassen
+                  </Button>
+                )}
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {showRetroForm && canWriteLohn && (
+                  <form
+                    onSubmit={(e) => void handleCreateRetroDelta(e)}
+                    className="grid grid-cols-1 gap-3 rounded-lg border border-[#D8D2C6] bg-[#F7F5F0] p-4 sm:grid-cols-3"
+                  >
+                    <div>
+                      <label className="block text-xs font-medium text-[#5E5A50]">Mitarbeiter</label>
+                      <select
+                        value={retroUserId}
+                        onChange={(e) => setRetroUserId(e.target.value)}
+                        className="mt-1 w-full rounded border border-[#8A8375]/60 bg-white px-2.5 py-1.5 text-sm"
+                      >
+                        {cockpit.zeilen.map((z) => (
+                          <option key={z.user_id} value={z.user_id}>
+                            {z.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="flex gap-2">
+                      <div className="flex-1">
+                        <label className="block text-xs font-medium text-[#5E5A50]">Ursprung Monat</label>
+                        <input
+                          type="number"
+                          min={1}
+                          max={12}
+                          value={retroUrsprungMonat}
+                          onChange={(e) => setRetroUrsprungMonat(Number(e.target.value))}
+                          className="mt-1 w-full rounded border border-[#8A8375]/60 bg-white px-2.5 py-1.5 text-sm"
+                        />
+                      </div>
+                      <div className="flex-1">
+                        <label className="block text-xs font-medium text-[#5E5A50]">Ursprung Jahr</label>
+                        <input
+                          type="number"
+                          min={2000}
+                          max={2100}
+                          value={retroUrsprungJahr}
+                          onChange={(e) => setRetroUrsprungJahr(Number(e.target.value))}
+                          className="mt-1 w-full rounded border border-[#8A8375]/60 bg-white px-2.5 py-1.5 text-sm"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-[#5E5A50]">Belegdatum im Ursprungsmonat</label>
+                      <input
+                        type="date"
+                        value={retroDatum}
+                        onChange={(e) => setRetroDatum(e.target.value)}
+                        className="mt-1 w-full rounded border border-[#8A8375]/60 bg-white px-2.5 py-1.5 text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-[#5E5A50]">Lohnart</label>
+                      <input
+                        type="text"
+                        value={retroLohnart}
+                        onChange={(e) => setRetroLohnart(e.target.value)}
+                        className="mt-1 w-full rounded border border-[#8A8375]/60 bg-white px-2.5 py-1.5 text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-[#5E5A50]">Stunden-Delta (+/-)</label>
+                      <input
+                        type="number"
+                        step="0.25"
+                        value={retroStunden}
+                        onChange={(e) => setRetroStunden(e.target.value)}
+                        className="mt-1 w-full rounded border border-[#8A8375]/60 bg-white px-2.5 py-1.5 text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-[#5E5A50]">Begründung (GoBD)</label>
+                      <input
+                        type="text"
+                        value={retroGrund}
+                        onChange={(e) => setRetroGrund(e.target.value)}
+                        placeholder="z.B. Vergessener Baustelleneinsatz"
+                        className="mt-1 w-full rounded border border-[#8A8375]/60 bg-white px-2.5 py-1.5 text-sm"
+                      />
+                    </div>
+                    <div className="sm:col-span-3 flex justify-end gap-2">
+                      <Button variant="ghost" size="sm" onClick={() => setShowRetroForm(false)}>
+                        Abbrechen
+                      </Button>
+                      <Button type="submit" size="sm" disabled={busy === 'retro-create'}>
+                        Delta buchen
+                      </Button>
+                    </div>
+                  </form>
+                )}
+
+                {cockpit.retro_deltas.length === 0 ? (
+                  <p className="text-sm text-[#5E5A50]">
+                    Keine Nachberechnungs-Deltas für {MONAT_NAMEN[monat - 1]} {jahr}.
+                  </p>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="min-w-full text-sm">
+                      <thead>
+                        <tr className="border-b text-left text-xs font-semibold text-[#5E5A50]">
+                          <th className="py-2 pe-3">Mitarbeiter</th>
+                          <th className="py-2 pe-3">Ursprungsmonat</th>
+                          <th className="py-2 pe-3">Datum</th>
+                          <th className="py-2 pe-3">Lohnart</th>
+                          <th className="py-2 pe-3 text-right">Delta (h)</th>
+                          <th className="py-2">Begründung</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y">
+                        {cockpit.retro_deltas.map((d) => (
+                          <tr key={d.id}>
+                            <td className="py-2 pe-3 font-medium">{d.mitarbeiter_name}</td>
+                            <td className="py-2 pe-3 tabular-nums">
+                              {d.ursprung_jahr}-{String(d.ursprung_monat).padStart(2, '0')}
+                            </td>
+                            <td className="py-2 pe-3 tabular-nums">{d.datum}</td>
+                            <td className="py-2 pe-3 tabular-nums">{d.lohnart}</td>
+                            <td className="py-2 pe-3 text-right font-semibold tabular-nums text-[#15803D]">
+                              {d.stunden_delta > 0
+                                ? `+${d.stunden_delta.toFixed(2)}`
+                                : d.stunden_delta.toFixed(2)}
+                            </td>
+                            <td className="py-2 text-[#5E5A50]">{d.grund}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </>
+        )}
+
+        {/* Persönliche 12-Monats-Freigabe */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Meine Monate {jahr}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b text-left text-gray-500">
+                  <th className="py-2">Monat</th>
+                  <th className="py-2">Status</th>
+                  <th className="py-2 text-right">Aktion</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(status?.monate ?? []).map((z) => (
+                  <tr key={z.monat} className="border-b last:border-0">
+                    <td className="py-2">{MONAT_NAMEN[z.monat - 1]}</td>
+                    <td className={`py-2 ${z.festgeschrieben ? 'text-green-700' : ''}`}>
+                      {z.festgeschrieben && <Lock className="me-1 inline h-4 w-4" />}
+                      {STUFE_LABEL[z.stufe] ?? z.stufe}
+                    </td>
+                    <td className="py-2 text-right">
+                      {z.stufe === 'keine' && (
+                        <Button
+                          variant="secondary"
+                          disabled={busy === `freigabe-${z.monat}`}
+                          onClick={() => void freigeben(z.monat)}
+                        >
+                          Freigeben
+                        </Button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <input
+              type="text"
+              placeholder="Optionaler Kommentar zur Freigabe"
+              value={kommentar}
+              onChange={(e) => setKommentar(e.target.value)}
+              className="mt-3 w-full rounded border border-gray-300 px-3 py-2 text-sm"
+            />
+          </CardContent>
+        </Card>
+      </div>
+    </MainLayout>
+  );
+};

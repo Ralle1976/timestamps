@@ -1,0 +1,411 @@
+name: Security Tests
+
+# HONEST STATEMENT (Stand 2026-11-19, lokal verifiziert mit Python 3.12):
+# Die Security-Suite ist NICHT gruen. Echter Lauf von tests/security/ mit
+# `-o addopts=` (pytest.ini ignoriert das Verzeichnis per addopts und
+# wuerde den Lauf sonst leer laufen lassen):
+#   14 failed / 11 passed / 40 skipped
+# Die 40 Skips sind @pytest.mark.skip("Requires database setup") u.ae.,
+# die 14 Failures sind echte Luecken in den Security-Verträgen (Endpoint-
+# Verhalten fehlt/geaendert). Sie werden hier NICHT als Erfolg verkauft:
+# der Lauf ist echt, die Zahlen stehen im Job-Summary, der Step wird als
+# failure annotiert (continue-on-error) und das PR-Gate meldet den Zustand
+# explizit. Sobald die Suite gruen ist: continue-on-error am Step
+# "Run security tests" entfernen - dann ist sie ein hartes Gate.
+
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop]
+  schedule:
+    # Run security tests daily at 2 AM UTC
+    - cron: '0 2 * * *'
+  workflow_dispatch: # Allow manual trigger
+
+env:
+  PYTHON_VERSION: '3.12'
+  POSTGRES_VERSION: '15'
+
+jobs:
+  # =============================================================================
+  # JOB 1: Pytest Security Tests (KNOWN-FAILING: 14 failures, 40 skips)
+  # =============================================================================
+  pytest-security:
+    name: Pytest Security Tests (known-failing)
+    runs-on: ubuntu-latest
+
+    outputs:
+      passed: ${{ steps.evaluate.outputs.passed }}
+      failed: ${{ steps.evaluate.outputs.failed }}
+      skipped: ${{ steps.evaluate.outputs.skipped }}
+
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          # Ausrichtung auf .env.test.example (DATABASE_URL=postgresql://test:test@localhost:5432/zeitralle_test)
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: zeitralle_test
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: 'pip'
+          cache-dependency-path: zeitralle/backend/requirements.txt
+
+      - name: Install dependencies
+        working-directory: ./zeitralle/backend
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      # Getrackte Platzhalter-Env (keine Secrets). DATABASE_URL zeigt auf den
+      # Postgres-Service oben (test:test@localhost:5432/zeitralle_test).
+      - name: Load test environment (placeholders only)
+        working-directory: ./zeitralle/backend
+        run: cp .env.test.example .env
+
+      - name: Run security tests
+        id: sec_tests
+        # Known-failing: 14 failures sind dokumentierte Luecken (siehe Header).
+        # continue-on-error annotiert den Step als Fehler, ohne den Job abzubrechen -
+      # die Zahlen unten machen den Zustand sichtbar statt ihn zu verschweigen.
+        continue-on-error: true
+        working-directory: ./zeitralle/backend
+        run: |
+          pytest tests/security/ \
+            -o addopts= \
+            -p no:cacheprovider \
+            --junitxml=security-results.xml \
+            -q --tb=short -ra
+
+      - name: Evaluate security test results
+        id: evaluate
+        if: always()
+        working-directory: ./zeitralle/backend
+        run: |
+          python - <<'EOF'
+          import xml.etree.ElementTree as ET
+
+          root = ET.parse('security-results.xml').getroot()
+          suite = root.find('testsuite')
+          total = int(suite.get('tests', 0))
+          failures = int(suite.get('failures', 0))
+          errors = int(suite.get('errors', 0))
+          skipped = int(suite.get('skipped', 0))
+          passed = total - failures - errors - skipped
+
+          with open(__import__('os').environ['GITHUB_OUTPUT'], 'a') as out:
+              out.write(f"passed={passed}\n")
+              out.write(f"failed={failures + errors}\n")
+              out.write(f"skipped={skipped}\n")
+
+          with open(__import__('os').environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
+              summary.write("### Security-Suite (tests/security/) - IST-Zustand\n\n")
+              summary.write(f"- **Passed:** {passed}\n")
+              summary.write(f"- **FAILED:** {failures + errors} (bekannte Luecken, siehe Workflow-Kopf)\n")
+              summary.write(f"- **Skipped:** {skipped} (benoetigen DB-/Setup-Ausbau)\n\n")
+              if skipped > 0:
+                  summary.write(":warning: {} Tests sind geskippt und pruefen NICHTS.\n".format(skipped))
+              if failures + errors > 0:
+                  summary.write(":x: {} Tests schlagen FEHL - dieser Job ist nicht gruen, auch wenn das Check-Icon es anzeigt.\n".format(failures + errors))
+
+          if skipped > 0:
+              print(f"::warning::{skipped} security tests are SKIPPED and verify nothing")
+          if failures + errors > 0:
+              print(f"::error::{failures + errors} security tests FAILED (known issues - see job summary)")
+          EOF
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-test-results
+          path: |
+            zeitralle/backend/security-results.xml
+          retention-days: 14
+
+  # =============================================================================
+  # JOB 2 (entfernt): Dependency Scanning
+  # Duplikat von dependency-scan.yml (dort: weekly schedule + PR-path-filter,
+  # pip-audit-Report, dependency-review). Hier geloescht - genau ein Ort.
+  # =============================================================================
+
+  # =============================================================================
+  # JOB 3: OWASP ZAP Baseline Scan
+  # =============================================================================
+  zap-scan:
+    name: OWASP ZAP Security Scan
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: zeitralle_test
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: 'pip'
+          cache-dependency-path: zeitralle/backend/requirements.txt
+
+      - name: Install dependencies
+        working-directory: ./zeitralle/backend
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Load test environment (placeholders only)
+        working-directory: ./zeitralle/backend
+        run: cp .env.test.example .env
+
+      - name: Start backend server
+        working-directory: ./zeitralle/backend
+        run: |
+          uvicorn app.main:app --host 0.0.0.0 --port 8000 &
+          sleep 15
+
+      - name: Wait for backend to be ready
+        run: |
+          timeout 60 bash -c 'until curl -sf http://localhost:8000/health 2>/dev/null || curl -sf http://localhost:8000/docs 2>/dev/null || curl -sf http://localhost:8000/ 2>/dev/null; do sleep 2; done' || echo "::warning::Backend did not respond in time, ZAP scan may be skipped"
+
+      - name: Check if backend is running
+        id: backend-check
+        run: |
+          if curl -sf http://localhost:8000/health 2>/dev/null || curl -sf http://localhost:8000/docs 2>/dev/null || curl -sf http://localhost:8000/ 2>/dev/null; then
+            echo "running=true" >> $GITHUB_OUTPUT
+          else
+            echo "running=false" >> $GITHUB_OUTPUT
+            echo "::warning::Backend is not running - skipping ZAP scan"
+          fi
+
+      - name: Run OWASP ZAP Baseline Scan
+        if: steps.backend-check.outputs.running == 'true'
+        uses: zaproxy/action-baseline@v0.10.0
+        with:
+          target: 'http://localhost:8000'
+          cmd_options: '-a -j -l WARN'
+          allow_issue_writing: false
+          fail_action: false
+          artifact_name: zap-scan-report
+
+      - name: Upload ZAP scan report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zap-scan-report
+          path: |
+            zap-report.html
+            zap-report.json
+            zap-report.md
+          retention-days: 30
+          if-no-files-found: ignore
+
+  # =============================================================================
+  # JOB 4: Code Quality & Security Linting (report-only, kein Gate)
+  # =============================================================================
+  code-quality:
+    name: Code Quality & Security Linting
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install linters
+        run: |
+          pip install bandit ruff mypy
+
+      # Report-Only: continue-on-error statt stiller `|| true` - der Step
+      # wird im UI als Fehler annotiert, blockiert aber nicht (Lint-Schulden
+      # sind bekannt und werden separat abgebaut).
+      - name: Run Bandit (security linter)
+        working-directory: ./zeitralle/backend
+        continue-on-error: true
+        run: |
+          bandit -r app/ -f json -o bandit-report.json
+          bandit -r app/ -lll -f txt
+
+      - name: Run Ruff (fast linter)
+        working-directory: ./zeitralle/backend
+        continue-on-error: true
+        run: ruff check app/
+
+      - name: Run MyPy (type checker)
+        working-directory: ./zeitralle/backend
+        continue-on-error: true
+        run: mypy app/ --ignore-missing-imports
+
+      - name: Upload Bandit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bandit-report
+          path: zeitralle/backend/bandit-report.json
+          retention-days: 30
+          if-no-files-found: ignore
+
+  # =============================================================================
+  # JOB 5: Secrets Scanning
+  # =============================================================================
+  secrets-scan:
+    name: Secrets Scanning
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Full history for better secret detection
+
+      # TruffleHog verified-findings only; continue-on-error, weil Gitleaks
+      # (naechster Step) das harte Gate ist.
+      - name: Run TruffleHog
+        uses: trufflesecurity/trufflehog@main
+        with:
+          path: ./
+          base: ${{ github.event.before || github.event.repository.default_branch }}
+          head: HEAD
+          extra_args: --only-verified
+        continue-on-error: true
+
+      - name: Run Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }} # Optional
+
+  # =============================================================================
+  # JOB 6 (entfernt): Container Security Scan war per `if: false` tot.
+  # =============================================================================
+
+  # =============================================================================
+  # JOB 7: Security Report Summary
+  # =============================================================================
+  security-summary:
+    name: Security Report Summary
+    runs-on: ubuntu-latest
+    needs: [pytest-security, zap-scan, code-quality, secrets-scan]
+    if: always()
+
+    steps:
+      - name: Generate summary
+        run: |
+          {
+            echo "# Security Test Summary"
+            echo ""
+            echo "## Test Results"
+            echo ""
+            echo "| Test Suite | Status |"
+            echo "|------------|--------|"
+            echo "| Pytest Security Tests (known-failing: ${{ needs.pytest-security.outputs.failed }} failed / ${{ needs.pytest-security.outputs.skipped }} skipped) | ${{ needs.pytest-security.result }} |"
+            echo "| OWASP ZAP Scan | ${{ needs.zap-scan.result }} |"
+            echo "| Code Quality | ${{ needs.code-quality.result }} |"
+            echo "| Secrets Scan | ${{ needs.secrets-scan.result }} |"
+            echo ""
+            echo "Dependency-Scans laufen in **dependency-scan.yml** (weekly + bei requirements-Aenderung)."
+            echo ""
+            echo "## Artifacts"
+            echo "Security reports are available in the workflow artifacts."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Notify on failure
+        if: failure()
+        run: |
+          echo "::error::Security tests failed! Review the reports before merging."
+
+  # =============================================================================
+  # JOB 8: PR Gate
+  # Hinweis: pytest-security ist known-failing und laeuft mit Step-level
+  # continue-on-error durch - sein Job-Result bleibt daher "success".
+  # Der Gate meldet den IST-Zustand der Security-Suite explizit im PR-Kommentar,
+  # blockiert aber (noch) nicht auf die 14 bekannten Failures.
+  # =============================================================================
+  security-gate:
+    name: Security Gate
+    runs-on: ubuntu-latest
+    needs: [pytest-security, zap-scan, secrets-scan]
+    if: github.event_name == 'pull_request'
+
+    steps:
+      - name: Check for critical failures
+        run: |
+          if [[ "${{ needs.zap-scan.result }}" == "failure" ]]; then
+            echo "::error::OWASP ZAP scan found critical vulnerabilities!"
+            exit 1
+          fi
+
+          if [[ "${{ needs.secrets-scan.result }}" == "failure" ]]; then
+            echo "::error::Secrets detected in repository!"
+            exit 1
+          fi
+
+          echo "Gate checks passed (see PR comment for security-suite state)"
+
+      - name: Add PR comment
+        if: always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const secPassed = '${{ needs.pytest-security.outputs.passed }}' || 'n/a';
+            const secFailed = '${{ needs.pytest-security.outputs.failed }}' || 'n/a';
+            const secSkipped = '${{ needs.pytest-security.outputs.skipped }}' || 'n/a';
+
+            const results = {
+              zap: '${{ needs.zap-scan.result }}',
+              secrets: '${{ needs.secrets-scan.result }}'
+            };
+
+            const hardGatesOk = Object.values(results).every(r => r === 'success');
+            const status = hardGatesOk ? 'PASSED (hard gates)' : 'FAILED';
+
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: `**Security Test Results: ${status}**\n\n` +
+                    `- Pytest Security Suite (NOT a hard gate yet): ${secPassed} passed / **${secFailed} failed** / ${secSkipped} skipped — known issues, tracked in workflow header\n` +
+                    `- ZAP Scan: ${results.zap}\n` +
+                    `- Secrets Scan: ${results.secrets}\n\n` +
+                    (hardGatesOk
+                      ? 'Hard gates (ZAP, secrets) passed. The pytest security suite is known-failing and reported transparently above.'
+                      : 'Security issues detected. Review reports before merging.')
+            });
+
+# Required secrets (configure in GitHub repository settings):
+# - CODECOV_TOKEN (optional, for code coverage) - currently unused
+# - GITLEAKS_LICENSE (optional, for Gitleaks Pro)

@@ -1,0 +1,5 @@
+# Playwright E2E artifacts (config lives in frontend/playwright.config.ts)
+test-results/
+playwright-report/
+# signed-in browser state written by e2e/global-setup.ts (contains tokens)
+e2e/.auth/

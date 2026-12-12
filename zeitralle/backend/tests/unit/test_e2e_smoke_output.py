@@ -1,0 +1,19 @@
+"""The smoke test echoes response bodies into its check details - a token
+must never end up in its protocol."""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
+
+import e2e_smoke  # noqa: E402
+
+
+def test_details_never_show_a_token(capsys):
+    body = "{'access_token': 'eyJhbGciOiJ9.abc', 'refresh_token': 'secret-refresh', 'user': {'role': 'admin'}}"
+
+    e2e_smoke.check("login", True, f"status=200 {body}")
+
+    printed = capsys.readouterr().out
+    assert "eyJhbGciOiJ9.abc" not in printed
+    assert "secret-refresh" not in printed
+    assert "'access_token': '<redacted>'" in printed

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<GAEB xmlns="http://www.gaeb.de/gaeb_xml/3.1">
+  <Metadata>
+    <Project>
+      <NamePrj>Sanierung Objekt Lindenweg</NamePrj>
+    </Project>
+  </Metadata>
+  <BoQ>
+    <BoQHeader>
+      <LblBoQ>Angebot (DA83)</LblBoQ>
+    </BoQHeader>
+    <BoQBody>
+      <BoQCtgy RNoPart="02">
+        <LblTx>Ausbau</LblTx>
+        <Itemlist>
+          <Item RNoPart="001">
+            <Description>
+              <CompleteText>
+                <OutlineText>
+                  <OutlTxt>Trockenbauwand</OutlTxt>
+                </OutlineText>
+                <DetailTxt>Metallständerwand F90 mit Beplankung beidseitig 2 x 12,5 mm Gipskarton.</DetailTxt>
+              </CompleteText>
+            </Description>
+            <Qty>45.750</Qty>
+            <QU>m2</QU>
+            <UP>62.30</UP>
+            <IT>2850.23</IT>
+          </Item>
+          <Item RNoPart="002">
+            <Description>
+              <CompleteText>
+                <OutlineText>
+                  <OutlTxt>Malerarbeiten nach Aufmass</OutlTxt>
+                </OutlineText>
+              </CompleteText>
+            </Description>
+          </Item>
+        </Itemlist>
+      </BoQCtgy>
+    </BoQBody>
+  </BoQ>
+</GAEB>

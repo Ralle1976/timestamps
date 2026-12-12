@@ -1,0 +1,307 @@
+"""
+Integrationstests fuer die Pseudonymisierung (Art. 17 DSGVO + HGB §257),
+die DSGVO-Compliance (SLA, Benachrichtigungen) und den Befund, dass die
+HTTP-Endpunkte des Löschprozesses fehlen.
+
+Siehe tests/integration/gdpr_fixtures.py fuer die gemeinsamen Fixtures.
+"""
+import uuid
+from datetime import datetime, timedelta, timezone
+
+from sqlalchemy import text
+
+from tests.integration.gdpr_fixtures import (  # noqa: F401 - Fixtures
+    KOLONNENFUERER_ID,
+    admin_token,
+    db,
+    deletion_service,
+    kolonnenfuehrer_token,
+    resolve_identity,
+    user_token,
+)
+
+
+# =============================================================================
+# TEST: Pseudonymization Requirements (HGB §257)
+# =============================================================================
+
+
+async def test_pseudonymization_preserves_timestamps(db, deletion_service, other_user_id, test_tenant_id):
+    """
+    Test: Pseudonymisierung behält Zeitstempel (HGB §257)
+
+    - Personenbezogene Daten werden entfernt
+    - Zeitstempel bleiben erhalten (10 Jahre Aufbewahrungspflicht)
+    """
+    eintrag_id = uuid.uuid4()
+    await db.execute(
+        text(
+            """
+            INSERT INTO zeiteintrag
+                (id, tenant_id, user_id, typ, timestamp, timestamp_gerundet,
+                 notiz, gps_lat, gps_lng, device_info, gps_consent, gps_zweck)
+            VALUES
+                (:id, :tenant_id, :user_id, 'kommen', :ts, :ts,
+                 'Persönliche Notiz', 47.3769, 8.5417, 'Testgerät', true, 'Testzweck')
+            """
+        ),
+        {
+            "id": str(eintrag_id),
+            "tenant_id": str(test_tenant_id),
+            "user_id": str(other_user_id),
+            "ts": datetime(2024, 5, 17, 7, 30, tzinfo=timezone.utc),
+        },
+    )
+    await db.commit()
+
+    await deletion_service.execute_pseudonymization(
+        user_id=other_user_id, tenant_id=test_tenant_id
+    )
+
+    zeile = (
+        await db.execute(
+            text(
+                "SELECT timestamp, timestamp_gerundet, notiz, gps_lat, gps_lng, device_info "
+                "FROM zeiteintrag WHERE id = :id"
+            ),
+            {"id": str(eintrag_id)},
+        )
+    ).fetchone()
+
+    assert zeile.timestamp is not None
+    assert zeile.timestamp_gerundet is not None
+    assert zeile.notiz is None
+    assert zeile.gps_lat is None
+    assert zeile.gps_lng is None
+    assert zeile.device_info is None
+
+
+async def test_pseudonymization_removes_personal_data(db, deletion_service, other_user_id, test_tenant_id):
+    """
+    Test: Pseudonymisierung entfernt personenbezogene Daten
+
+    - mitarbeiter: email, name, telefon → pseudonymized
+    - zeiteintrag: notiz, gps, device_info → gelöscht
+    - antrag: grund → ersetzt
+    """
+    await db.execute(
+        text(
+            """
+            INSERT INTO antrag (id, tenant_id, user_id, typ, von_datum, bis_datum, grund)
+            VALUES (:id, :tenant_id, :user_id, 'urlaub', '2024-06-01', '2024-06-05', 'Persönlicher Grund')
+            """
+        ),
+        {
+            "id": str(uuid.uuid4()),
+            "tenant_id": str(test_tenant_id),
+            "user_id": str(other_user_id),
+        },
+    )
+    await db.commit()
+
+    await deletion_service.execute_pseudonymization(
+        user_id=other_user_id, tenant_id=test_tenant_id
+    )
+
+    mitarbeiter = (
+        await db.execute(
+            text(
+                "SELECT email, name, vorname, nachname, personalnummer, telefon, is_active "
+                "FROM mitarbeiter WHERE id = :id"
+            ),
+            {"id": str(other_user_id)},
+        )
+    ).fetchone()
+
+    assert mitarbeiter.email.startswith("gelöscht_")
+    assert mitarbeiter.email.endswith("@anonymisiert.local")
+    assert mitarbeiter.name.startswith("Gelöschter Mitarbeiter")
+    assert mitarbeiter.vorname == "Gelöscht"
+    assert mitarbeiter.nachname == "Anonymisiert"
+    assert mitarbeiter.telefon is None
+    assert mitarbeiter.is_active is False
+
+    antrag = (
+        await db.execute(
+            text("SELECT grund FROM antrag WHERE user_id = :id"),
+            {"id": str(other_user_id)},
+        )
+    ).fetchone()
+    assert antrag.grund == "Gelöscht nach DSGVO Art. 17"
+
+
+async def test_pseudonymization_preserves_audit_log(db, deletion_service, other_user_id, test_tenant_id):
+    """
+    Test: Pseudonymisierung behält Audit-Log
+
+    - Audit-Log Einträge werden NICHT gelöscht
+    - Forensische Beweise bleiben erhalten
+    """
+    await deletion_service.execute_pseudonymization(
+        user_id=other_user_id, tenant_id=test_tenant_id
+    )
+
+    eintraege = (
+        await db.execute(
+            text(
+                "SELECT aktion, entitaet_typ FROM audit_log "
+                "WHERE tenant_id = :tenant_id AND user_id = :user_id"
+            ),
+            {"tenant_id": str(test_tenant_id), "user_id": str(other_user_id)},
+        )
+    ).fetchall()
+
+    assert len(eintraege) >= 1
+    aktionen = {e.aktion for e in eintraege}
+    assert "gdpr_pseudonymization" in aktionen
+
+
+# =============================================================================
+# TEST: DSGVO Compliance
+# =============================================================================
+
+
+async def test_deletion_request_within_30_days(db, deletion_service, other_user_id, test_tenant_id):
+    """
+    Test: Löschanträge müssen innerhalb 30 Tage bearbeitet werden (Art. 12(3) DSGVO)
+
+    Expected:
+    - Ein Antrag, der älter als 30 Tage ist, wird als überfällig markiert
+    """
+    await deletion_service.request_deletion(
+        user_id=other_user_id,
+        tenant_id=test_tenant_id,
+        reason="Antrag für die SLA-Prüfung",
+    )
+
+    # Antrag auf 40 Tage zurückdatieren
+    await db.execute(
+        text(
+            "UPDATE deletion_requests SET requested_at = :requested_at "
+            "WHERE user_id = :user_id"
+        ),
+        {
+            "requested_at": datetime.now(timezone.utc) - timedelta(days=40),
+            "user_id": str(other_user_id),
+        },
+    )
+    await db.commit()
+
+    zeile = (
+        await db.execute(
+            text(
+                "SELECT status, days_pending, overdue FROM deletion_requests_view "
+                "WHERE user_id = :user_id"
+            ),
+            {"user_id": str(other_user_id)},
+        )
+    ).fetchone()
+
+    assert zeile.status == "pending"
+    assert float(zeile.days_pending) >= 30
+    assert zeile.overdue is True
+
+
+async def test_user_receives_confirmation(monkeypatch, db, deletion_service, other_user_id, test_tenant_id):
+    """
+    Test: User erhält Bestätigung über Löschantrag (Art. 12(3) DSGVO)
+
+    BEFUND: der Löschprozess verschickt keine Benachrichtigung - weder der
+    Service noch die (fehlende) HTTP-Schicht ruft den Mailversand auf. Der
+    Test hält das fest: er schlägt fehl, sobald die App benachrichtigt.
+    """
+    from app.services import email_service
+
+    versendete_mails = []
+
+    async def _fake_send_email(*args, **kwargs):
+        versendete_mails.append(args)
+
+    monkeypatch.setattr(email_service, "send_email", _fake_send_email)
+
+    await deletion_service.request_deletion(
+        user_id=other_user_id,
+        tenant_id=test_tenant_id,
+        reason="Antrag ohne Benachrichtigung",
+    )
+
+    assert versendete_mails == [], (
+        "Der Löschprozess verschickt jetzt eine Bestätigung - der Test muss "
+        "die Benachrichtigung prüfen statt ihre Abwesenheit"
+    )
+
+
+async def test_user_informed_about_rejection(monkeypatch, db, deletion_service, admin_token, other_user_id, test_tenant_id):
+    """
+    Test: User wird über Ablehnung informiert (Art. 17(3) DSGVO)
+
+    BEFUND: eine Ablehnung erzeugt keinen Informierungsversand (siehe
+    test_user_receives_confirmation).
+    """
+    from app.services import email_service
+
+    versendete_mails = []
+
+    async def _fake_send_email(*args, **kwargs):
+        versendete_mails.append(args)
+
+    monkeypatch.setattr(email_service, "send_email", _fake_send_email)
+
+    token, payload = admin_token
+
+    antrag = await deletion_service.request_deletion(
+        user_id=other_user_id,
+        tenant_id=test_tenant_id,
+        reason="Antrag ohne Ablehnungsbenachrichtigung",
+    )
+
+    await deletion_service.reject_deletion(
+        request_id=antrag["id"],
+        admin_id=uuid.UUID(payload["sub"]),
+        tenant_id=test_tenant_id,
+        reason="Aufbewahrungspflicht noch nicht erfüllt",
+    )
+
+    assert versendete_mails == [], (
+        "Der Löschprozess verschickt jetzt eine Ablehnungsbenachrichtigung - "
+        "der Test muss die Benachrichtigung prüfen statt ihre Abwesenheit"
+    )
+
+
+# =============================================================================
+# BEFUND: Die HTTP-Endpunkte des Löschprozesses fehlen
+# =============================================================================
+
+
+def test_deletion_http_endpoints_are_missing(client, user_token):
+    """
+    BEFUND: Die in docs/compliance/GDPR_DELETION_PROCESS.md beschriebenen
+    HTTP-Endpunkte des Löschprozesses sind nicht registriert.
+
+    Erwartet ist hier 404 - der Test schlägt fehl, sobald der Router
+    nachgezogen ist. Dann gehören die HTTP-Tests aus dem Dokument hierher.
+    """
+    token, _ = user_token
+    headers = {"Authorization": f"Bearer {token}"}
+
+    assert client.post(
+        "/api/v1/gdpr/request-deletion",
+        headers=headers,
+        json={"reason": "Ich möchte meine Daten löschen lassen."},
+    ).status_code == 404
+
+    assert client.post(
+        "/api/v1/gdpr/execute-deletion/%s" % uuid.uuid4(),
+        headers=headers,
+        json={"approved": True},
+    ).status_code == 404
+
+    assert client.post(
+        "/api/v1/gdpr/reject-deletion/%s" % uuid.uuid4(),
+        headers=headers,
+        json={"approved": False, "reason": "Aufbewahrungspflicht"},
+    ).status_code == 404
+
+    assert client.get(
+        "/api/v1/gdpr/deletion-requests", headers=headers
+    ).status_code == 404

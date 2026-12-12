@@ -1,0 +1,228 @@
+/**
+ * Global Styles — DESIGN.md v2 (Handwerk-/Bau-Cockpit)
+ * Light: Warmes Papier (#F7F5F0), Graphit (#1C1B18), Safety-Orange (#C2410C).
+ * Dark (Nachtschicht): Mattes Graphit (#14161A / #1B1E23), Orange (#FB923C).
+ */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --zr-canvas: #F7F5F0;
+  --zr-surface: #FFFFFF;
+  --zr-surface-sunken: #EFEBE3;
+  --zr-border: #D8D2C6;
+  --zr-border-strong: #8A8375;
+  --zr-text: #1C1B18;
+  --zr-text-muted: #5E5A50;
+  --zr-accent: #C2410C;
+  --zr-accent-hover: #9A3412;
+  --zr-accent-subtle: #FDF0E7;
+  --zr-success: #15803D;
+  --zr-warning: #A16207;
+  --zr-danger: #B91C1C;
+  --zr-focus: #1C1B18;
+
+  /* RGB Channels for Tailwind alpha-modifier compatibility */
+  --zr-canvas-rgb: 247 245 240;
+  --zr-surface-rgb: 255 255 255;
+  --zr-surface-sunken-rgb: 239 235 227;
+  --zr-border-rgb: 216 210 198;
+  --zr-border-strong-rgb: 138 131 117;
+  --zr-text-rgb: 28 27 24;
+  --zr-text-muted-rgb: 94 90 80;
+  --zr-accent-rgb: 194 65 12;
+  --zr-accent-hover-rgb: 154 52 18;
+  --zr-accent-subtle-rgb: 253 240 231;
+  --zr-success-rgb: 21 128 61;
+  --zr-success-subtle-rgb: 240 253 244;
+  --zr-warning-rgb: 161 98 7;
+  --zr-warning-subtle-rgb: 254 252 232;
+  --zr-danger-rgb: 185 28 28;
+  --zr-danger-subtle-rgb: 254 242 242;
+}
+
+[data-theme="dark"] {
+  --zr-canvas: #14161A;
+  --zr-surface: #1B1E23;
+  --zr-surface-sunken: #101216;
+  --zr-border: #2E333A;
+  --zr-border-strong: #6B7484;
+  --zr-text: #ECEBE6;
+  --zr-text-muted: #A8A69E;
+  --zr-accent: #FB923C;
+  --zr-accent-hover: #F97316;
+  --zr-accent-subtle: #2A1B12;
+  --zr-success: #86EFAC;
+  --zr-warning: #FCD34D;
+  --zr-danger: #FCA5A5;
+  --zr-focus: #ECEBE6;
+
+  --zr-canvas-rgb: 20 22 26;
+  --zr-surface-rgb: 27 30 35;
+  --zr-surface-sunken-rgb: 16 18 22;
+  --zr-border-rgb: 46 51 58;
+  --zr-border-strong-rgb: 107 116 132;
+  --zr-text-rgb: 236 235 230;
+  --zr-text-muted-rgb: 168 166 158;
+  --zr-accent-rgb: 251 146 60;
+  --zr-accent-hover-rgb: 249 115 22;
+  --zr-accent-subtle-rgb: 42 27 18;
+  --zr-success-rgb: 134 239 172;
+  --zr-success-subtle-rgb: 18 38 26;
+  --zr-warning-rgb: 252 211 77;
+  --zr-warning-subtle-rgb: 43 34 15;
+  --zr-danger-rgb: 252 165 165;
+  --zr-danger-subtle-rgb: 46 21 21;
+}
+
+/* Dark-Mode-Schutz fuer bestehende Seiten mit statischen Tailwind-Hellklassen */
+[data-theme="dark"] .bg-white {
+  background-color: var(--zr-surface);
+}
+[data-theme="dark"] .bg-gray-50,
+[data-theme="dark"] .bg-\[\#F7F5F0\],
+[data-theme="dark"] .bg-\[\#FAF8F4\] {
+  background-color: var(--zr-canvas);
+}
+[data-theme="dark"] .bg-gray-100,
+[data-theme="dark"] .bg-\[\#EFEBE3\] {
+  background-color: var(--zr-surface-sunken);
+}
+[data-theme="dark"] .text-gray-900,
+[data-theme="dark"] .text-gray-800,
+[data-theme="dark"] .text-\[\#1C1B18\] {
+  color: var(--zr-text);
+}
+[data-theme="dark"] .text-gray-700,
+[data-theme="dark"] .text-gray-600,
+[data-theme="dark"] .text-gray-500,
+[data-theme="dark"] .text-\[\#5E5A50\] {
+  color: var(--zr-text-muted);
+}
+[data-theme="dark"] .border-gray-200,
+[data-theme="dark"] .border-gray-300,
+[data-theme="dark"] .border-\[\#D8D2C6\] {
+  border-color: var(--zr-border);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    background-color: var(--zr-canvas);
+    color: var(--zr-text);
+  }
+
+  body {
+    background-color: var(--zr-canvas);
+    color: var(--zr-text);
+    font-feature-settings: "rlig" 1, "calt" 1;
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--zr-focus);
+    outline-offset: 2px;
+    scroll-margin-top: 72px;
+    scroll-margin-bottom: 80px;
+  }
+}
+
+@layer utilities {
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Signatur-Detail: 3px Schichtkante (inline-start fuer LTR/RTL, immer mit Text + Icon) */
+.zr-schichtkante-ruht {
+  border-inline-start: 3px solid var(--zr-border-strong);
+}
+
+.zr-schichtkante-laeuft {
+  border-inline-start: 3px solid var(--zr-success);
+}
+
+.zr-schichtkante-pause {
+  border-inline-start: 3px solid var(--zr-warning);
+}
+
+.zr-schichtkante-blockiert {
+  border-inline-start: 3px solid var(--zr-danger);
+}
+
+.zr-schichtkante-akzent {
+  border-inline-start: 3px solid var(--zr-accent);
+}
+
+/* Custom animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.2s ease-out;
+}
+
+.animate-slideUp {
+  animation: slideUp 0.2s ease-out;
+}
+
+/* Phone Landscape (z.B. 852x393): Header, Bottom-Nav und Banner kompakt halten */
+@media (max-height: 450px) and (orientation: landscape) {
+  .zr-landscape-header {
+    min-height: 48px !important;
+    padding-top: 0.25rem !important;
+    padding-bottom: 0.25rem !important;
+  }
+
+  .zr-landscape-bottom-nav {
+    height: 48px !important;
+  }
+
+  .zr-landscape-bottom-nav a {
+    min-height: 44px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
