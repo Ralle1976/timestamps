@@ -8,18 +8,19 @@
  *   - In Pause             -> "Pause beenden" & "Feierabend (Gehen)"
  */
 
-import React, { useState } from 'react';
-import { LogIn, LogOut, Coffee, Play, Minus, MapPin } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { AlertTriangle, Briefcase, Clock, LogIn, LogOut, Coffee, Play, Minus, MapPin } from 'lucide-react';
 import { useGpsStamp, useTimeEntry } from '../../hooks';
 import { useI18n } from '../../i18n';
 import { Button } from '../common';
 import { TimezoneSelector } from './TimezoneSelector';
 import { GpsConsentModal } from './GpsConsentModal';
 import { cn } from '../../utils';
-import { getErrorMessage } from '../../services';
+import { getErrorMessage, getMeineZeitStatus } from '../../services';
 import { formatGpsStatusLabel } from '../gps/osmUtils';
 import toast from 'react-hot-toast';
-import type { GpsCaptureFields, TimeEntryType } from '../../types';
+import type { GpsCaptureFields, MeineZeitStatusResponse, TimeEntryType } from '../../types';
 
 interface ClockInButtonProps {
   kolonneId?: string;
@@ -54,6 +55,21 @@ export const ClockInButton: React.FC<ClockInButtonProps> = ({
   } = useTimeEntry();
   const [notiz, setNotiz] = useState('');
   const [lastGpsCapture, setLastGpsCapture] = useState<GpsCaptureFields | null>(null);
+  const [meineStatus, setMeineStatus] = useState<MeineZeitStatusResponse | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void getMeineZeitStatus()
+      .then((res) => {
+        if (active) setMeineStatus(res);
+      })
+      .catch(() => {
+        /* Fallback ohne Zusatzinfo bei Offline/Mock */
+      });
+    return () => {
+      active = false;
+    };
+  }, [currentStatus, isClockingIn]);
 
   const handleClockAction = async (typ: TimeEntryType) => {
     try {
@@ -121,6 +137,34 @@ export const ClockInButton: React.FC<ClockInButtonProps> = ({
       )}
       aria-live="polite"
     >
+      {/* Warnung bei vergessenem Ausstempeln vom Vortag */}
+      {meineStatus?.offener_vortag_am && (
+        <div
+          role="alert"
+          data-testid="offener-vortag-warning"
+          className="mb-4 flex flex-col gap-2 rounded-md border border-warning-600/40 bg-warning-50 p-3 text-xs text-ink sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div className="flex items-start gap-2">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning-600" aria-hidden="true" />
+            <div>
+              <p className="font-semibold text-ink">
+                Offener Vortag vom {new Date(meineStatus.offener_vortag_am).toLocaleDateString('de-DE')}
+              </p>
+              <p className="text-ink-muted">
+                Das Ausstempeln fehlt noch. Bitte holen Sie den Feierabend als Zeitkorrektur nach, damit die Stunden korrekt gezählt werden.
+              </p>
+            </div>
+          </div>
+          <Link
+            to="/antraege?tab=zeit"
+            data-testid="offener-vortag-fix-link"
+            className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-md border border-warning-600/40 bg-surface px-3 py-2 font-semibold text-ink hover:bg-surface-sunken"
+          >
+            Jetzt nachholen
+          </Link>
+        </div>
+      )}
+
       {/* Klarer Zustandskontext */}
       <div className="flex flex-col items-center text-center">
         <span
@@ -160,17 +204,27 @@ export const ClockInButton: React.FC<ClockInButtonProps> = ({
               onClick={() => void handleClockAction('pause_start')}
               disabled={isClockingIn}
               data-testid="stamp-btn-pause-start"
-              className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-lg border border-ink-strong bg-surface px-5 py-3 text-base font-semibold text-ink transition-colors duration-150 hover:bg-surface-sunken disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-lg border border-ink-strong bg-surface px-4 py-3 text-base font-semibold text-ink transition-colors duration-150 hover:bg-surface-sunken disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Coffee className="h-5 w-5 shrink-0 text-warning-600" aria-hidden="true" />
               <span>Pause starten</span>
             </button>
             <button
               type="button"
+              onClick={() => void handleClockAction('dienstgang')}
+              disabled={isClockingIn}
+              data-testid="stamp-btn-dienstgang"
+              className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-lg border border-ink-strong bg-surface px-4 py-3 text-base font-semibold text-ink transition-colors duration-150 hover:bg-surface-sunken disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Briefcase className="h-5 w-5 shrink-0 text-primary-600" aria-hidden="true" />
+              <span>Dienstgang</span>
+            </button>
+            <button
+              type="button"
               onClick={() => void handleClockAction('gehen')}
               disabled={isClockingIn}
               data-testid="stamp-btn-gehen"
-              className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-lg bg-danger-600 px-5 py-3 text-base font-semibold text-white transition-colors duration-150 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-lg bg-danger-600 px-4 py-3 text-base font-semibold text-white transition-colors duration-150 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <LogOut className="h-5 w-5 shrink-0" aria-hidden="true" />
               <span>Feierabend (Gehen)</span>
@@ -223,6 +277,28 @@ export const ClockInButton: React.FC<ClockInButtonProps> = ({
           />
         </div>
 
+        {meineStatus?.rundung_einstellung && (
+          <div
+            data-testid="stamp-rundung-info"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-ink-border bg-surface-sunken/70 px-3 py-2 text-xs text-ink-muted"
+          >
+            <span className="inline-flex items-center gap-1.5 font-medium text-ink">
+              <Clock className="h-3.5 w-3.5 shrink-0 text-primary-600" aria-hidden="true" />
+              Zeittakt (Rundung):
+            </span>
+            <span className="font-semibold text-ink">
+              {(() => {
+                const raw = meineStatus.rundung_einstellung;
+                if (raw === 'keine' || raw?.includes('KEINE')) return 'Minutengenau (keine Rundung)';
+                if (raw === '5_min' || raw?.includes('FUENF_MIN')) return '5-Min.-Takt';
+                if (raw === '15_min' || raw?.includes('FUENFZEHN_MIN')) return '15-Min.-Takt';
+                if (raw === '30_min' || raw?.includes('DREISSIG_MIN')) return '30-Min.-Takt';
+                return raw;
+              })()}
+            </span>
+          </div>
+        )}
+
         <TimezoneSelector
           value={selectedTimezone}
           onChange={setSelectedTimezone}
@@ -246,7 +322,7 @@ export const ClockInButton: React.FC<ClockInButtonProps> = ({
               <button
                 type="button"
                 onClick={() => setConsentPreference(consentChoice !== true)}
-                className="min-h-[32px] rounded px-2 py-1 font-medium text-primary-700 hover:bg-surface"
+                className="min-h-[44px] rounded px-3 py-2 font-medium text-primary-700 hover:bg-surface"
               >
                 {consentChoice === true ? t('gps.capture.turnOff') : t('gps.capture.turnOn')}
               </button>

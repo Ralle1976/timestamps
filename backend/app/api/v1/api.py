@@ -6,6 +6,8 @@ from fastapi import APIRouter
 from app.routers import (
     zeiterfassung_secure,
     zeiterfassung_meine,
+    zeiterfassung_kolonne,
+    mitarbeiter,
     antraege,
     antraege_gegenvorschlag,
     kolonnen,
@@ -115,6 +117,16 @@ api_router.include_router(
 api_router.include_router(
     zeiterfassung_meine.router,
     tags=["Zeiterfassung"]
+)
+
+api_router.include_router(
+    zeiterfassung_kolonne.router,
+    tags=["Zeiterfassung"]
+)
+
+api_router.include_router(
+    mitarbeiter.router,
+    tags=["Mitarbeiter"]
 )
 
 # Klonen liegt auf demselben Prefix, aber in einer eigenen Datei

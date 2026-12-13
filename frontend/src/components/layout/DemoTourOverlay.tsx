@@ -100,15 +100,22 @@ function buildSteps(scope: 'login' | 'app', role?: UserRole | null): TourStepDef
       'Verwalten Sie Baustellen-Aufträge, Standorte, Regieberichte und Dokumente der digitalen Bauakte.',
   });
 
-  steps.push({
-    id: 'app-planer',
-    selectors: ['[data-tour="nav-planer"]'],
-    titleKey: 'demoTour.appPlanerTitle',
-    titleFallback: 'Kolonnen & Einsatzplaner',
-    bodyKey: 'demoTour.appPlanerBody',
-    bodyFallback:
-      'Planen Sie Teams und Schichten kalenderbasiert und prüfen Sie Abwesenheiten und Tagesstatistiken.',
-  });
+  if (
+    role === 'admin' ||
+    role === 'kolonnenführer' ||
+    role === 'disponent' ||
+    role === 'projektleiter'
+  ) {
+    steps.push({
+      id: 'app-planer',
+      selectors: ['[data-tour="nav-planer"]'],
+      titleKey: 'demoTour.appPlanerTitle',
+      titleFallback: 'Kolonnen & Einsatzplaner',
+      bodyKey: 'demoTour.appPlanerBody',
+      bodyFallback:
+        'Planen Sie Teams und Schichten kalenderbasiert und prüfen Sie Abwesenheiten und Tagesstatistiken.',
+    });
+  }
 
   if (
     role === 'admin' ||
@@ -166,9 +173,9 @@ export const DemoTourOverlay: React.FC<DemoTourOverlayProps> = ({ scope, active,
     [t]
   );
 
-  // Auto-start once per scope on first Demo visit (client-only, never SSR)
+  // Auto-start nur in der App (nicht blockierend ueber den Login-Karten)
   useEffect(() => {
-    if (!active || typeof window === 'undefined') {
+    if (!active || scope === 'login' || typeof window === 'undefined') {
       setIsOpen(false);
       return;
     }
@@ -184,7 +191,7 @@ export const DemoTourOverlay: React.FC<DemoTourOverlayProps> = ({ scope, active,
     } catch {
       // ignore storage errors
     }
-  }, [active, seenStorageKey]);
+  }, [active, scope, seenStorageKey]);
 
   // Listen to replay button clicks from LoginForm / DemoBanner
   useEffect(() => {

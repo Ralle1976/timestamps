@@ -304,6 +304,7 @@ async def reset_demo_sandbox(
 @limiter.limit(RATE_LIMITS["login"])
 async def demo_login(
     request: Request,
+    response: Response,
     data: DemoLoginRequest,
     db: AsyncSession = Depends(get_db),
 ):
@@ -313,6 +314,21 @@ async def demo_login(
 
     target_rolle = _DEMO_ROLLE_MAP[data.rolle]
     sandbox = await resolve_active_sandbox(db, request)
+    if sandbox is None and settings.ENVIRONMENT != "production":
+        try:
+            sandbox, _ = await clone_sandbox_from_template(db, DEMO_TEMPLATE_SLUG)
+            await db.commit()
+            exp = sandbox.sandbox_expires_at or datetime.now(timezone.utc)
+            if exp.tzinfo is None:
+                exp = exp.replace(tzinfo=timezone.utc)
+            attach_sandbox_cookie(response, request, sandbox.id, exp)
+        except (DemoSandboxCapacityError, DemoTemplateMissingError, Exception):
+            try:
+                await db.rollback()
+            except Exception:
+                pass
+            sandbox = None
+
     target_tenant_id = sandbox.id if sandbox is not None else None
 
     if target_tenant_id is not None:

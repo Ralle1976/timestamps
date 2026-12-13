@@ -29,7 +29,9 @@ import { formatDateTime } from '../utils';
 
 interface CockpitCard {
   to: string;
-  key: 'auswertung' | 'schichtplan' | 'antraege' | 'teams' | 'einstellungen' | 'hilfe';
+  key?: 'auswertung' | 'schichtplan' | 'antraege' | 'teams' | 'einstellungen' | 'hilfe';
+  labelFallback?: string;
+  descFallback?: string;
   icon: React.ComponentType<{ className?: string }>;
   show: (isAdmin: boolean, isKolonnenfuehrer: boolean) => boolean;
 }
@@ -40,6 +42,27 @@ const cards: CockpitCard[] = [
     key: 'auswertung',
     icon: BarChart3,
     show: () => true,
+  },
+  {
+    to: '/mitarbeiter',
+    labelFallback: 'Mitarbeiter & Rollen',
+    descFallback: 'Konten, Kolonnenführer-Rechte und Zuweisungen verwalten',
+    icon: Users,
+    show: (a) => a,
+  },
+  {
+    to: '/planer',
+    labelFallback: 'Einsatz- & Ressourcenplaner',
+    descFallback: 'Kalenderbasierte Tagesplanung für Mitarbeiter & Kolonnen',
+    icon: CalendarRange,
+    show: (a, k) => a || k,
+  },
+  {
+    to: '/zeitmodelle',
+    labelFallback: 'Zeitmodelle & Regeln',
+    descFallback: 'Sollzeiten, Rundung und Rechen-Simulator verwalten',
+    icon: LayoutDashboard,
+    show: (a) => a,
   },
   {
     to: '/schichtplan',
@@ -159,7 +182,7 @@ export const CockpitPage: React.FC = () => {
             <section aria-label={t('cockpit.quickAccessAria')}>
               <h2 className="mb-3 text-base font-semibold text-ink">{t('cockpit.workspacesTitle')}</h2>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {visibleCards.map(({ icon: Icon, key, to }) => (
+                {visibleCards.map(({ icon: Icon, key, labelFallback, descFallback, to }) => (
                   <Link
                     key={to}
                     to={to}
@@ -169,8 +192,12 @@ export const CockpitPage: React.FC = () => {
                       <Icon className="h-5 w-5" aria-hidden="true" />
                     </span>
                     <div className="min-w-0">
-                      <h3 className="font-semibold text-ink">{t(`cockpit.cards.${key}.label`)}</h3>
-                      <p className="mt-0.5 text-sm text-ink-muted">{t(`cockpit.cards.${key}.description`)}</p>
+                      <h3 className="font-semibold text-ink">
+                        {key ? t(`cockpit.cards.${key}.label`) : labelFallback}
+                      </h3>
+                      <p className="mt-0.5 text-sm text-ink-muted">
+                        {key ? t(`cockpit.cards.${key}.description`) : descFallback}
+                      </p>
                     </div>
                   </Link>
                 ))}

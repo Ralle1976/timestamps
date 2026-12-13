@@ -28,9 +28,18 @@ export async function createAntrag(data: CreateAntragRequest): Promise<AntragRes
 /**
  * List own leave requests (optional status filter)
  */
-export async function getAntraege(statusFilter?: ApplicationStatus): Promise<AntragResponse[]> {
+export async function getAntraege(
+  statusFilterOrOpts?: ApplicationStatus | { statusFilter?: ApplicationStatus; alle?: boolean }
+): Promise<AntragResponse[]> {
+  const opts =
+    typeof statusFilterOrOpts === 'string'
+      ? { statusFilter: statusFilterOrOpts }
+      : (statusFilterOrOpts ?? {});
+  const params: Record<string, string | boolean> = {};
+  if (opts.statusFilter) params.status_filter = opts.statusFilter;
+  if (opts.alle) params.alle = true;
   const response = await apiClient.get<AntragResponse[]>('/antraege', {
-    params: statusFilter ? { status_filter: statusFilter } : undefined,
+    params: Object.keys(params).length > 0 ? params : undefined,
   });
   return response.data;
 }

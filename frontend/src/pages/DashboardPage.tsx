@@ -6,7 +6,8 @@
  *   2. Auftragsbezogen (Projekt-/Baustellen-Buchung ueber AuftragBuchungPanel)
  */
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Briefcase, Clock } from 'lucide-react';
 import { MainLayout } from '../layouts';
 import { BereichsHistorieButton } from '../components/audit';
@@ -30,7 +31,15 @@ export const DashboardPage: React.FC = () => {
   const { user, isKolonnenführer } = useAuth();
   const { istAktiv } = useModuleFlags();
   const { status, pendingOperations, unresolvedConflicts, lastSyncAt, syncNow } = useSyncStatus();
-  const [modus, setModus] = useState<StempelModus>('kommen_gehen');
+  const [searchParams] = useSearchParams();
+  const [modus, setModus] = useState<StempelModus>(
+    searchParams.get('modus') === 'auftrag' ? 'auftragsbezogen' : 'kommen_gehen'
+  );
+  useEffect(() => {
+    const q = searchParams.get('modus');
+    if (q === 'auftrag') setModus('auftragsbezogen');
+    else if (q === 'zeit') setModus('kommen_gehen');
+  }, [searchParams]);
   const [selectedTeamId, setSelectedTeamId] = useState<string | null>(
     user?.kolonne_id || null
   );
@@ -40,14 +49,14 @@ export const DashboardPage: React.FC = () => {
 
   return (
     <MainLayout>
-      <div className="space-y-6">
+      <div className="space-y-4 sm:space-y-6">
         {/* Kopfbereich */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+            <h1 className="text-xl font-semibold tracking-tight text-ink sm:text-3xl">
               Willkommen, {user ? displayName(user) : 'Mitarbeiter'}!
             </h1>
-            <p className="mt-1 text-sm text-ink-muted sm:text-base">
+            <p className="mt-1 text-xs text-ink-muted sm:text-base">
               Erfassen Sie Ihre Arbeitszeit per Kommen/Gehen oder direkt auftragsbezogen.
             </p>
           </div>
@@ -109,9 +118,6 @@ export const DashboardPage: React.FC = () => {
           </div>
         </section>
 
-        {/* Tages-Übersicht */}
-        <WorkDurationDisplay />
-
         {modus === 'kommen_gehen' ? (
           <>
             {/* Kolonnen-Auswahl nur bei Kolonnenführer oder Multikolonne */}
@@ -122,7 +128,7 @@ export const DashboardPage: React.FC = () => {
               </div>
             )}
 
-            {/* Zentrale Stempel-Karte mit klarem Status & Aktions-Buttons */}
+            {/* Zentrale Stempel-Karte direkt sichtbar oberhalb des Falzes */}
             <div className="flex justify-center">
               <ClockInButton kolonneId={selectedTeamId || undefined} />
             </div>
@@ -130,6 +136,9 @@ export const DashboardPage: React.FC = () => {
         ) : (
           <AuftragBuchungPanel />
         )}
+
+        {/* Tages-Übersicht */}
+        <WorkDurationDisplay />
 
         {/* Heutige Einträge */}
         <TodayEntryList />

@@ -241,6 +241,7 @@ async def update_kolonne(
     }
 
     try:
+        old_fuehrer_id = existing.kolonnenfuehrer_id
         updated = await repo.update(
             tenant_id=tenant_id,
             kolonne_id=kolonne_id,
@@ -248,6 +249,45 @@ async def update_kolonne(
             beschreibung=data.beschreibung,
             kolonnenfuehrer_id=data.kolonnenführer_id,
         )
+
+        # Fuehrer-Wechsel direkt in kolonne_mitglied synchronisieren,
+        # damit Teams/Kolonnenbuchung/Schichtplan sofort stimmen.
+        if data.kolonnenführer_id != old_fuehrer_id:
+            if old_fuehrer_id is not None:
+                old_memberships = await repo.list_mitglieder(
+                    tenant_id=tenant_id, kolonne_id=kolonne_id
+                )
+                for om in old_memberships:
+                    if om.user_id == old_fuehrer_id and om.rolle == "fuehrer":
+                        om.rolle = "mitglied"
+            if data.kolonnenführer_id is not None:
+                existing_memberships = await repo.list_mitglieder(
+                    tenant_id=tenant_id, kolonne_id=kolonne_id
+                )
+                target_member = next(
+                    (m for m in existing_memberships if m.user_id == data.kolonnenführer_id),
+                    None,
+                )
+                if target_member is not None:
+                    target_member.rolle = "fuehrer"
+                    target_member.ist_haupt = True
+                else:
+                    try:
+                        await repo.add_mitglied(
+                            tenant_id=tenant_id,
+                            kolonne_id=kolonne_id,
+                            user_id=data.kolonnenführer_id,
+                            rolle="fuehrer",
+                            ist_haupt=True,
+                        )
+                    except MitgliedschaftExistiertError:
+                        pass
+                emp = await repo.get_mitarbeiter(
+                    tenant_id=tenant_id, user_id=data.kolonnenführer_id
+                )
+                if emp is not None and emp.kolonne_id is None:
+                    emp.kolonne_id = kolonne_id
+            await db.flush()
 
         await AuditRepo(db).log(
             tenant_id=tenant_id,

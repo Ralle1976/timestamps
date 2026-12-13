@@ -41,6 +41,7 @@ import {
   MonatsabschlussPage,
   ArbeitsunfaellePage,
   AuftragAktePage,
+  MitarbeiterPage,
 } from './pages';
 import { RegieberichtPage } from './pages/RegieberichtPage';
 import { ms13Routes } from './routes/ms13Routes';
@@ -396,6 +397,14 @@ function App() {
           element={
             <ProtectedRoute allowedRoles={['admin', 'pruefer_readonly']}>
               <SaetzePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/mitarbeiter"
+          element={
+            <ProtectedRoute allowedRoles={['admin', 'pruefer_readonly']}>
+              <MitarbeiterPage />
             </ProtectedRoute>
           }
         />

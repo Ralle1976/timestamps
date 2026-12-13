@@ -10,7 +10,7 @@ import { AuditChangeHistoryPanel } from '../components/audit';
 import { Button, Spinner } from '../components/common';
 import { RegelSimulatorD2Panel, ZeitmodellForm, ZuweisungenCard } from '../components/zeitmodelle';
 import { useI18n } from '../i18n';
-import { deleteZeitmodell, fetchPrognose, fetchZeitmodelle, getErrorMessage } from '../services';
+import { deleteZeitmodell, fetchPrognose, fetchZeitmodelle, getErrorMessage, getMitarbeiterOptionen, type MitarbeiterOption } from '../services';
 import type { Zeitmodell } from '../types';
 
 export const ZeitmodellePage: React.FC = () => {
@@ -24,6 +24,7 @@ export const ZeitmodellePage: React.FC = () => {
   const [zuweisungenId, setZuweisungenId] = useState<string | null>(null);
 
   // Prognose-Box
+  const [mitarbeiterOptionen, setMitarbeiterOptionen] = useState<MitarbeiterOption[]>([]);
   const [prognoseId, setPrognoseId] = useState('');
   const [prognoseVon, setPrognoseVon] = useState('');
   const [prognoseBis, setPrognoseBis] = useState('');
@@ -43,6 +44,9 @@ export const ZeitmodellePage: React.FC = () => {
 
   useEffect(() => {
     void laden();
+    void getMitarbeiterOptionen()
+      .then((list) => setMitarbeiterOptionen(list))
+      .catch(() => {});
   }, [laden]);
 
   const loeschen = async (modell: Zeitmodell) => {
@@ -191,8 +195,20 @@ export const ZeitmodellePage: React.FC = () => {
           <p className="mb-3 text-xs text-ink-muted">Berechnet die Sollstunden eines Mitarbeiters für einen Zeitraum aus seinen zugewiesenen Modellen.</p>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
-              <label className="text-xs font-medium text-ink" htmlFor="pg-id">Mitarbeiter-ID (UUID)</label>
-              <input id="pg-id" className={inputCls} value={prognoseId} onChange={(e) => setPrognoseId(e.target.value)} />
+              <label className="text-xs font-medium text-ink" htmlFor="pg-id">Mitarbeiter wählen</label>
+              <select
+                id="pg-id"
+                className={inputCls}
+                value={prognoseId}
+                onChange={(e) => setPrognoseId(e.target.value)}
+              >
+                <option value="">-- Mitarbeiter wählen --</option>
+                {mitarbeiterOptionen.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name}
+                  </option>
+                ))}
+              </select>
             </div>
             <div>
               <label className="text-xs font-medium text-ink" htmlFor="pg-von">Von</label>

@@ -4,12 +4,12 @@
  * Name: alphanumerisch inkl. Leerzeichen/Bindestrich/Unterstrich (Backend-Validierung).
  */
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Card, CardHeader, CardTitle, CardContent, Button } from '../common';
-import { useTeam } from '../../hooks';
-import { getErrorMessage } from '../../services';
+import { useAuth, useTeam } from '../../hooks';
+import { getErrorMessage, getMitarbeiterListe, type MitarbeiterSummary } from '../../services';
 import toast from 'react-hot-toast';
-import type { KolonneResponse } from '../../types';
+import { ROLE_LABELS, type KolonneResponse } from '../../types';
 
 interface TeamFormProps {
   team?: KolonneResponse;
@@ -18,11 +18,26 @@ interface TeamFormProps {
 }
 
 export const TeamForm: React.FC<TeamFormProps> = ({ team, onDone, onCancel }) => {
+  const { isAdmin } = useAuth();
   const { create, update, isMutating } = useTeam();
   const [name, setName] = useState(team?.name ?? '');
   const [beschreibung, setBeschreibung] = useState(team?.beschreibung ?? '');
   const [kolonnenführerId, setKolonnenführerId] = useState(team?.kolonnenführer_id ?? '');
+  const [staff, setStaff] = useState<MitarbeiterSummary[]>([]);
   const [formError, setFormError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isAdmin) return;
+    let active = true;
+    void getMitarbeiterListe()
+      .then((list) => {
+        if (active) setStaff(list);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [isAdmin]);
 
   const isEdit = Boolean(team);
 
@@ -79,7 +94,7 @@ export const TeamForm: React.FC<TeamFormProps> = ({ team, onDone, onCancel }) =>
               className="w-full rounded-lg border border-ink-border px-3 py-2 focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-200"
             />
             <p className="mt-1 text-xs text-ink-muted">
-              Nur Buchstaben, Zahlen, Leerzeichen, Bindestriche, Unterstriche
+              Buchstaben (inkl. Umlaute), Zahlen, Leerzeichen, Bindestriche, Unterstriche
             </p>
           </div>
 
@@ -93,22 +108,37 @@ export const TeamForm: React.FC<TeamFormProps> = ({ team, onDone, onCancel }) =>
               onChange={(e) => setBeschreibung(e.target.value)}
               maxLength={500}
               rows={2}
-              className="w-full rounded-lg border border-ink-border px-3 py-2 focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-200"
+              className="w-full rounded-lg border border-ink-border bg-surface px-3 py-2 focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-200"
             />
           </div>
 
           <div>
             <label htmlFor="kolonne-fuehrer" className="mb-1 block text-sm font-medium text-ink">
-              Kolonnenführer: Mitarbeiter-ID (optional, UUID)
+              Verantwortlicher Kolonnenführer (optional)
             </label>
-            <input
+            <select
               id="kolonne-fuehrer"
-              type="text"
               value={kolonnenführerId}
               onChange={(e) => setKolonnenführerId(e.target.value)}
-              placeholder="Mitarbeiter-ID"
-              className="w-full rounded-lg border border-ink-border px-3 py-2 font-mono text-sm focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-200"
-            />
+              className="min-h-[44px] w-full rounded-lg border border-ink-border bg-surface px-3 py-2 text-sm text-ink focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-200"
+            >
+              <option value="">Noch keinen Kolonnenführer zuweisen</option>
+              {staff
+                .slice()
+                .sort((a, b) =>
+                  a.rolle === 'kolonnenführer'
+                    ? -1
+                    : b.rolle === 'kolonnenführer'
+                      ? 1
+                      : a.name.localeCompare(b.name)
+                )
+                .map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                    {s.personalnummer ? ` (#${s.personalnummer})` : ''} · {ROLE_LABELS[s.rolle] ?? s.rolle}
+                  </option>
+                ))}
+            </select>
           </div>
 
           {formError && (

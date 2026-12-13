@@ -3,7 +3,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import uuid
 
 import pytest
-from fastapi import HTTPException
+from fastapi import HTTPException, Response
 from starlette.requests import Request
 
 from app.core.config import settings
@@ -37,7 +37,7 @@ async def test_demo_login_returns_404_when_demo_mode_disabled(monkeypatch):
     req = _dummy_request()
     db = AsyncMock()
     with pytest.raises(HTTPException) as exc:
-        await demo_login(request=req, data=DemoLoginRequest(rolle="admin"), db=db)
+        await demo_login(request=req, response=Response(), data=DemoLoginRequest(rolle="admin"), db=db)
     assert exc.value.status_code == 404
 
 

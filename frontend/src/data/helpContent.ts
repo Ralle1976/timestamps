@@ -31,8 +31,8 @@ export const DOMAIN_TOOLTIPS = {
     text: 'CSV (Excel-kompatibel), PDF (Prüfbericht mit Ampel & Summen) und DATEV-Lohnartenexport (Normal-, Über- und Zuschlagsstunden mit Semikolon und Dezimalkomma in UTF-8-BOM).',
   },
   auftragsbuchung: {
-    title: 'Zwei-Schichten-Zeitmodell (MS 2)',
-    text: 'Schicht A erfasst die Anwesenheit (Kommen/Pause/Gehen). Schicht B bucht dieselbe Zeit auf Aufträge und Leistungen (Tätigkeiten) für Nachkalkulation und Faktura. Ohne Auftragswahl läuft die Buchung auf den internen Gemeinkosten-Sammelauftrag.',
+    title: 'Anwesenheit & Auftragsbuchung',
+    text: 'Die Anwesenheit erfasst Kommen, Pause, Dienstgang und Gehen. Parallel bucht die Auftragszeit dieselben Stunden auf konkrete Kundenaufträge und Leistungen für Nachkalkulation und Faktura. Ohne Auftragswahl läuft die Buchung auf den internen Gemeinkosten-Sammelauftrag.',
   },
   mindestlohn: {
     title: 'MiLoG — Mindestlohn-Prüfung',
@@ -76,8 +76,8 @@ export const ROLE_GUIDES: RoleGuide[] = [
     summary: 'Koordiniert eine Baustellen-Kolonne und behält Zeiten sowie Anträge seines Teams im Blick.',
     permissions: [
       'Alle Funktionen eines Mitarbeiters',
-      'Kolonnen-Übersicht und Auftragszuordnung unter „Kolonnen“ verwalten',
-      'Auswertungen und Exporte (CSV/PDF/DATEV) für die eigene Kolonne abrufen',
+      'Kolonnen-Übersicht, Sammelstempeln und Auftragszuordnung unter „Kolonnen“ verwalten',
+      'Eigene Zeitkarten und Team-Stunden unter „Zeitkarten“ (/zeitkarten) einsehen',
       'Abwesenheitsanträge der Kolonne prüfen',
     ],
   },
@@ -122,7 +122,9 @@ export const MODULE_GUIDES: ModuleGuide[] = [
     description: 'Zentrale Übersicht mit aktuellem Stempelstatus, Tages-/Wochen-/Monatssummen und direktem Einstieg.',
     steps: [
       'Prüfen Sie oben Ihren aktuellen Status (nicht eingestempelt, aktiv oder in Pause).',
-      'Starten Sie die Schicht mit „Kommen“ oder wechseln Sie für Details in „Zeiterfassung“.',
+      'Starten Sie die Schicht mit „Arbeit starten (Kommen)“ oder wechseln Sie für Projektzeiten direkt in „Auftragsbezogen“.',
+      'Über den Stern-Knopf (★) unten rechts öffnen Sie ein frei belegbares Schnellwahl-Menü im Kreis für Kommen, Pause, Dienstgang, Aufträge oder Feierabend.',
+      'Fehlt vom Vortag das Ausstempeln, erscheint automatisch ein Warnhinweis mit 1-Klick-Sprung in die Zeitkorrektur.',
     ],
   },
   {
@@ -156,13 +158,24 @@ export const MODULE_GUIDES: ModuleGuide[] = [
     ],
   },
   {
-    title: 'Kolonnen & Aufträge',
+    title: 'Mitarbeiter & Rollen (Admin)',
+    route: '/mitarbeiter',
+    description: 'Mitarbeiter anlegen, Rollen (Mitarbeiter, Kolonnenführer, Admin, Disponent) vergeben und Kolonnen direkt zuordnen.',
+    steps: [
+      'Neue Mitarbeiter mit Vor-/Nachname, E-Mail, Rolle und Start-Kolonne anlegen.',
+      'Bestehende Mitarbeiter per Klick zum Kolonnenführer befördern oder zwischen Kolonnen verschieben.',
+      'Reine Bürokonten können über „Stempelt eigene Zeit“ vom mobilen Stempeln getrennt werden.',
+    ],
+  },
+  {
+    title: 'Kolonnen & Sammelstempeln',
     route: '/teams',
     flag: 'kolonnen',
-    description: 'Verwaltung von Baustellen-Kolonnen, Teammitgliedern und zugeordneten Aufträgen (ab Kolonnenführer).',
+    description: 'Verwaltung von Baustellen-Kolonnen, Teammitgliedern und gemeinsamem Kolonnen-Stempeln (ab Kolonnenführer).',
     steps: [
-      'Wählen Sie eine Kolonne aus, um Mitglieder und aktive Aufträge einzusehen.',
-      'Ordnen Sie Mitarbeiter der passenden Hauptkolonne zu.',
+      'Admins legen neue Kolonnen an und bestimmen einen Kolonnenführer per Namensauswahl.',
+      'Kolonnenführer stempeln oben im Block „Kolonnen-Sammelstempeln“ ausgewählte Kollegen oder die gesamte Kolonne auf einmal ein (Kommen) bzw. einzeln/gesamt in den Feierabend.',
+      'Bei „Kolonne / Multikolonne“ in der Auftragsbuchung werden alle aktiven Kolonnenmitglieder automatisch mitgebucht.',
     ],
   },
   {
@@ -225,7 +238,7 @@ export const MODULE_GUIDES: ModuleGuide[] = [
     title: 'Aufträge & Leistungen (Backoffice)',
     route: '/auftraege',
     flag: 'auftragsbuchung',
-    description: 'Pflege der Abrechnungsaufträge und ihrer Leistungen/Tätigkeiten für die Schicht-B-Buchung (ab Kolonnenführer).',
+    description: 'Pflege der Abrechnungsaufträge und ihrer Leistungen/Tätigkeiten für die Auftragsbuchung (ab Kolonnenführer).',
     steps: [
       'Legen Sie Aufträge mit Nummer, Kunde und Zeitraum an; der interne Gemeinkosten-Sammelauftrag ist fest eingebaut und kann nicht gelöscht oder deaktiviert werden.',
       'Pflegen Sie je Auftrag die Tätigkeiten (Leistungen) mit Einheit (h, stk, m, m², pauschal) und optionalem Stundensatz.',
@@ -314,8 +327,8 @@ export const MODULE_GUIDES: ModuleGuide[] = [
     description: 'Mandanten-eigene Sollzeitmodelle: Woche, Monat, Jahr, Saison (Sommer/Winter) und Gleitzeit mit Rahmen-/Kernzeit. Zuweisungen an Mitarbeiter mit Gueltigkeitszeitraum - Ueberschneidungen werden abgelehnt.',
     steps: [
       'Zeitmodell anlegen: „Neues Zeitmodell“, Typ waehlen - die noetigen Felder passen sich an (z. B. Soll-Wochenstunden, Sommer/Winter oder Rahmen-/Kernzeit).',
-      'Zuweisungen: Beim Modell „Zuweisungen“ oeffnen, Mitarbeiter-ID und Gueltigkeitszeitraum eintragen. Overlappende Zeitraeume weist das System zurueck.',
-      'Prognose: Unten Mitarbeiter-ID und Zeitraum eingeben, um die Sollstunden fuer den Zeitraum zu berechnen.',
+      'Zuweisungen: Beim Modell „Zuweisungen“ öffnen, Mitarbeiter per Name aus dem Dropdown wählen und Gültigkeitszeitraum eintragen. Überlappende Zeiträume weist das System zurück.',
+      'Prognose: Unten Mitarbeiter aus dem Dropdown wählen und Zeitraum eingeben, um die Sollstunden für den Zeitraum zu berechnen.',
     ],
   },
   {
@@ -366,7 +379,7 @@ export const MODULE_GUIDES: ModuleGuide[] = [
     ],
   },
   {
-    title: 'Arbeitsunfälle (MS 15)',
+    title: 'Arbeitsunfälle (SGB VII)',
     route: '/arbeitsunfaelle',
     description: 'Unfall-Dokumentation nach SGB VII §193: Erfassung mit Zeugen und Erste-Hilfe, automatische Meldepflicht-Prüfung (Tod oder Arbeitsunfähigkeit > 3 Kalendertage), Meldefrist-Warnung (Kenntnisnahme + 3 Kalendertage), BG-Meldung mit Aktenzeichen, Melde-PDF als GoBD-Beleg.',
     steps: [

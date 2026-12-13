@@ -249,6 +249,16 @@ export const navItems: NavItem[] = [
 
   // 5. Mitarbeiter & Modelle (max 4)
   {
+    path: '/mitarbeiter',
+    labelKey: 'nav.items.mitarbeiter',
+    fallbackLabel: 'Mitarbeiter & Rollen',
+    icon: Users,
+    group: 'staff',
+    backoffice: true,
+    allowedRoles: ['admin', 'pruefer_readonly'],
+    tablet: true,
+  },
+  {
     path: '/zeitmodelle',
     labelKey: 'nav.items.zeitmodelle',
     fallbackLabel: 'Zeitmodelle & Regeln',
@@ -271,7 +281,7 @@ export const navItems: NavItem[] = [
     labelKey: 'nav.items.urlaubskonto',
     fallbackLabel: 'Urlaubskonto',
     icon: Wallet,
-    group: 'staff',
+    group: 'timesheets',
   },
   {
     path: '/arbeitsunfaelle',
@@ -381,7 +391,7 @@ export function buildMobileBottomTabs(accessible: NavItem[], ctx: NavFilterConte
     return pick(['/inbox', '/cockpit', byPath.has('/auftraege') ? '/auftraege' : '/kalender', '/passwort']);
   }
   if (ctx.isKolonnenführer) {
-    return pick(['/teams', '/time-tracking', '/regieberichte', '/antraege', '/passwort']);
+    return pick(['/dashboard', '/teams', '/time-tracking', '/antraege', '/passwort']);
   }
   return pick(['/time-tracking', '/dashboard', '/meine-termine', '/antraege', '/passwort']);
 }

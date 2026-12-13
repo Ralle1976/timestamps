@@ -45,6 +45,7 @@ from app.models.antrag import Antrag  # noqa: E402
 from app.models.arbeitstag import Arbeitstag  # noqa: E402
 from app.models.auftrag import Auftrag  # noqa: E402
 from app.models.kolonne import Kolonne  # noqa: E402
+from app.models.kolonne_mitglied import KolonneMitglied  # noqa: E402
 from app.models.mitarbeiter import Mitarbeiter  # noqa: E402
 from app.models.tenant import Tenant, TenantSettings  # noqa: E402
 from app.models.zeiteintrag import Zeiteintrag  # noqa: E402
@@ -229,6 +230,48 @@ async def _seed_demo_session(
         kolonne_nord.kolonnenfuehrer_id = employees[1].id
         kolonne_sued.kolonnenfuehrer_id = employees[4].id
 
+        # ORG-014: kolonne_mitglied konsistent zu mitarbeiter.kolonne_id + fuehrer pflegen,
+        # damit /teams, Kolonne-/Multikolonne-Buchung und Schichtplan alle Mitglieder sehen.
+        kolonne_mitglieder = [
+            KolonneMitglied(
+                tenant_id=tenant.id,
+                kolonne_id=kolonne_nord.id,
+                user_id=employees[1].id,
+                rolle="fuehrer",
+                ist_haupt=True,
+            ),
+            KolonneMitglied(
+                tenant_id=tenant.id,
+                kolonne_id=kolonne_nord.id,
+                user_id=employees[2].id,
+                rolle="mitglied",
+                ist_haupt=True,
+            ),
+            KolonneMitglied(
+                tenant_id=tenant.id,
+                kolonne_id=kolonne_nord.id,
+                user_id=employees[3].id,
+                rolle="mitglied",
+                ist_haupt=True,
+            ),
+            KolonneMitglied(
+                tenant_id=tenant.id,
+                kolonne_id=kolonne_sued.id,
+                user_id=employees[4].id,
+                rolle="fuehrer",
+                ist_haupt=True,
+            ),
+            KolonneMitglied(
+                tenant_id=tenant.id,
+                kolonne_id=kolonne_sued.id,
+                user_id=employees[5].id,
+                rolle="mitglied",
+                ist_haupt=True,
+            ),
+        ]
+        db.add_all(kolonne_mitglieder)
+        await db.flush()
+
         # 3 Auftraege
         auftraege = [
             Auftrag(
@@ -292,9 +335,9 @@ async def _seed_demo_session(
                 pause_end_dt = datetime.combine(tag, time(12, 30), tzinfo=BERLIN_TZ)
                 end_dt = datetime.combine(tag, time(end_hour, end_minute), tzinfo=BERLIN_TZ)
 
-                # Markus (1) & Lukas (2): kein Gehen innerhalb der letzten 15h,
-                # damit sofortiges Einstempeln ("Arbeit starten") rund um die Uhr gelingt.
-                skip_stempel_fuer_ruhezeit = idx in (1, 2) and end_dt > rest_cutoff
+                # Markus (1), Lukas (2), Anna (3), Jan (4), Tim (5): kein Gehen innerhalb der letzten 15h,
+                # damit sofortiges Einstempeln ("Arbeit starten") fuer Einzeln + Kolonne rund um die Uhr gelingt.
+                skip_stempel_fuer_ruhezeit = idx in (1, 2, 3, 4, 5) and end_dt > rest_cutoff
                 # Auf gps_werktag legt gps_osm_daten.py Lukas' Kommen/Gehen mit GPS-Metadaten an.
                 is_lukas_gps_tag = idx == 2 and tag == gps_werktag
 

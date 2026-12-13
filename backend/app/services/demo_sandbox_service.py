@@ -420,7 +420,7 @@ async def clone_sandbox_from_template(
         _clone_rows(
             await _load_all(KolonneMitglied),
             KolonneMitglied,
-            ("kolonne_id", "mitarbeiter_id"),
+            ("kolonne_id", "user_id"),
         )
     )
     db.add_all(_clone_rows(await _load_all(SchichtDefinition), SchichtDefinition))

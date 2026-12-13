@@ -15,12 +15,15 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 import structlog
 
+from app.core.abteilung_rbac import resolve_department_scope
 from app.core.auth import (
     TokenPayload,
     get_current_tenant_id,
     get_current_user,
     require_admin,
 )
+from app.models.mitarbeiter import Mitarbeiter
+from sqlalchemy import select
 from app.core.limiter import limiter
 from app.core.rate_limits import RATE_LIMITS
 from app.db.database import get_db
@@ -171,15 +174,50 @@ async def create_antrag(
 async def list_antraege(
     request: Request,
     status_filter: Optional[AntragStatus] = Query(default=None),
+    alle: bool = Query(default=False, description="Verwaltungs-/Team-Ansicht (nur Admin/Leitung)"),
     current_user: TokenPayload = Depends(get_current_user),
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):
-    """List all leave requests for current user."""
-    antraege = await AntragRepo(db).list_for_user(
+    """List leave requests (own requests, or tenant/kolonne requests when alle=true)."""
+    repo = AntragRepo(db)
+    actor_role = current_user.mitarbeiter.rolle if current_user.mitarbeiter else None
+    status_val = status_filter.value if status_filter is not None else None
+    if alle and actor_role in ("admin", "disponent", "projektleiter", "kolonnenführer", "sachbearbeiter_lohn"):
+        scoped_user_ids: Optional[List[uuid.UUID]] = None
+        if actor_role == "kolonnenführer" and current_user.mitarbeiter and current_user.mitarbeiter.kolonne_id:
+            m_rows = (
+                await db.execute(
+                    select(Mitarbeiter.id).where(
+                        Mitarbeiter.tenant_id == tenant_id,
+                        Mitarbeiter.kolonne_id == current_user.mitarbeiter.kolonne_id,
+                    )
+                )
+            ).scalars().all()
+            scoped_user_ids = list(m_rows) or [current_user.user_id]
+        antraege = await repo.list_for_tenant(
+            tenant_id=tenant_id,
+            user_ids=scoped_user_ids,
+            status_filter=status_val,
+        )
+        name_rows = (
+            await db.execute(
+                select(Mitarbeiter.id, Mitarbeiter.name).where(Mitarbeiter.tenant_id == tenant_id)
+            )
+        ).all()
+        name_map = {mid: name for mid, name in name_rows}
+        out = []
+        for a in antraege:
+            resp = antrag_response(a)
+            resp.user_id = a.user_id
+            resp.mitarbeiter_name = name_map.get(a.user_id)
+            out.append(resp)
+        return out
+
+    antraege = await repo.list_for_user(
         tenant_id=tenant_id,
         user_id=current_user.user_id,
-        status_filter=status_filter.value if status_filter is not None else None,
+        status_filter=status_val,
     )
     return [antrag_response(antrag) for antrag in antraege]
 

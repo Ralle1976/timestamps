@@ -88,6 +88,26 @@ class AntragRepo:
         result = await self.session.execute(stmt)
         return list(result.scalars().all())
 
+    async def list_for_tenant(
+        self,
+        *,
+        tenant_id: UUID,
+        user_ids: Optional[List[UUID]] = None,
+        status_filter: Optional[str] = None,
+        limit: int = 100,
+        offset: int = 0,
+    ) -> List[Antrag]:
+        stmt = select(Antrag).where(Antrag.tenant_id == tenant_id)
+        if user_ids is not None:
+            if not user_ids:
+                return []
+            stmt = stmt.where(Antrag.user_id.in_(user_ids))
+        if status_filter is not None:
+            stmt = stmt.where(Antrag.status == status_filter)
+        stmt = stmt.order_by(Antrag.created_at.desc()).limit(limit).offset(offset)
+        result = await self.session.execute(stmt)
+        return list(result.scalars().all())
+
     async def list_abwesenheiten(
         self,
         *,

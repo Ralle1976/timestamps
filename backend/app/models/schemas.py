@@ -243,6 +243,8 @@ class AntragResponse(BaseModel):
     """Response schema for leave request"""
 
     id: uuid.UUID
+    user_id: Optional[uuid.UUID] = None
+    mitarbeiter_name: Optional[str] = None
     typ: str
     von_datum: date
     bis_datum: date
@@ -295,8 +297,8 @@ class KolonneCreateRequest(BaseModel):
     @field_validator("name")
     @classmethod
     def validate_name(cls, v: str) -> str:
-        """Ensure name is alphanumeric"""
-        if not re.match(r"^[a-zA-Z0-9\s\-_]+$", v):
+        """Ensure name contains only letters (incl. German umlauts), digits, spaces, hyphens, underscores"""
+        if not re.match(r"^[a-zA-Z0-9äöüÄÖÜß\s\-_]+$", v):
             raise ValueError("Name must be alphanumeric: only letters, numbers, spaces, hyphens, and underscores allowed")
         return v.strip()
 

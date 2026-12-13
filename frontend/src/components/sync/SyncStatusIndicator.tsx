@@ -108,7 +108,7 @@ export const SyncStatusIndicator: React.FC<SyncStatusIndicatorProps> = ({
           <button
             type="button"
             onClick={onSync}
-            className="min-h-[36px] rounded bg-primary-600 px-3 py-1 font-medium text-white transition-colors hover:bg-primary-700"
+            className="min-h-[44px] rounded bg-primary-600 px-3 py-2 font-medium text-white transition-colors hover:bg-primary-700"
           >
             Sync
           </button>

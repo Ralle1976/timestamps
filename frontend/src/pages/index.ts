@@ -43,3 +43,4 @@ export * from './UrlaubskontoPage';
 export * from './MonatsabschlussPage';
 export * from './ArbeitsunfaellePage';
 export * from './AuftragAktePage';
+export * from './MitarbeiterPage';

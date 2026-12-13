@@ -219,12 +219,13 @@ async def test_gps_osm_seed_bypasses_trigger_and_keeps_lukas_ready_24_7(
     lukas_gehen = next(e for e in lukas_entries if e.typ == "gehen")
     assert (now_berlin - lukas_gehen.timestamp.astimezone(BERLIN_TZ)) >= timedelta(hours=15)
 
-    # Keine Zeitstempel in der Zukunft fuer Anna/Jan
+    # Keine heute-Sperren fuer Anna/Jan — abgeschlossene GPS-Schicht am vorherigen Werktag (>= 15h vor Jetzt)
     anna_jan_entries = [
         e for e in db.store.get(Zeiteintrag, []) if e.user_id in (employees[3].id, employees[4].id)
     ]
-    assert len(anna_jan_entries) == 2
-    assert all(e.timestamp <= now_berlin - timedelta(minutes=89) for e in anna_jan_entries)
+    assert len(anna_jan_entries) == 4
+    assert all(e.timestamp.astimezone(BERLIN_TZ).date() < now_berlin.date() for e in anna_jan_entries)
+    assert all((now_berlin - e.timestamp.astimezone(BERLIN_TZ)) >= timedelta(hours=15) for e in anna_jan_entries)
 
 
 @pytest.mark.asyncio

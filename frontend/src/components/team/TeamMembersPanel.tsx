@@ -1,47 +1,57 @@
 /**
  * TeamMembersPanel Component
- * Mitglieder einer Kolonne: anzeigen, per Mitarbeiter-ID zuweisen, entfernen.
- * GET /kolonnen/{id}/members ist serverseitig noch 501 — wird ehrlich als
- * Info-State angezeigt, keine Fake-Daten.
+ * Mitglieder einer Kolonne: anzeigen, per Mitarbeiter-Auswahl zuweisen, entfernen.
  */
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { UserMinus, UserPlus } from 'lucide-react';
 import { Button, Spinner } from '../common';
-import { getTeamMembers, assignUserToTeam, removeUserFromTeam, getErrorMessage, getErrorStatus } from '../../services';
+import { useAuth } from '../../hooks';
+import {
+  assignUserToTeam,
+  getErrorMessage,
+  getMitarbeiterListe,
+  getTeamMembers,
+  removeUserFromTeam,
+  type MitarbeiterSummary,
+} from '../../services';
 import toast from 'react-hot-toast';
-import type { KolonneResponse, KolonneMember } from '../../types';
+import { ROLE_LABELS, type KolonneResponse, type KolonneMember } from '../../types';
 
 interface TeamMembersPanelProps {
   team: KolonneResponse;
 }
 
 export const TeamMembersPanel: React.FC<TeamMembersPanelProps> = ({ team }) => {
+  const { isAdmin } = useAuth();
   const [members, setMembers] = useState<KolonneMember[] | null>(null);
+  const [staff, setStaff] = useState<MitarbeiterSummary[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isMutating, setIsMutating] = useState(false);
   const [panelError, setPanelError] = useState<string | null>(null);
-  const [notImplemented, setNotImplemented] = useState(false);
   const [newMemberId, setNewMemberId] = useState('');
+  const [memberRole, setMemberRole] = useState<'mitglied' | 'fuehrer'>('mitglied');
 
   const loadMembers = useCallback(async () => {
     setIsLoading(true);
     setPanelError(null);
-    setNotImplemented(false);
     try {
-      const list = await getTeamMembers(team.id);
+      const [list, staffList] = await Promise.all([
+        getTeamMembers(team.id),
+        isAdmin ? getMitarbeiterListe() : Promise.resolve([] as MitarbeiterSummary[]),
+      ]);
       setMembers(list);
+      setStaff(staffList);
     } catch (error) {
       setPanelError(getErrorMessage(error));
-      setNotImplemented(getErrorStatus(error) === 501);
       setMembers(null);
     } finally {
       setIsLoading(false);
     }
-  }, [team.id]);
+  }, [isAdmin, team.id]);
 
   useEffect(() => {
-    loadMembers();
+    void loadMembers();
   }, [loadMembers]);
 
   const handleAssign = async () => {
@@ -50,13 +60,12 @@ export const TeamMembersPanel: React.FC<TeamMembersPanelProps> = ({ team }) => {
     setIsMutating(true);
     setPanelError(null);
     try {
-      await assignUserToTeam(userId, team.id);
+      await assignUserToTeam(userId, team.id, { rolle: memberRole, ist_haupt: true });
       toast.success('Mitglied zugewiesen');
       setNewMemberId('');
       await loadMembers();
     } catch (error) {
       setPanelError(getErrorMessage(error));
-      setNotImplemented(getErrorStatus(error) === 501);
       toast.error(getErrorMessage(error));
     } finally {
       setIsMutating(false);
@@ -72,12 +81,16 @@ export const TeamMembersPanel: React.FC<TeamMembersPanelProps> = ({ team }) => {
       await loadMembers();
     } catch (error) {
       setPanelError(getErrorMessage(error));
-      setNotImplemented(getErrorStatus(error) === 501);
       toast.error(getErrorMessage(error));
     } finally {
       setIsMutating(false);
     }
   };
+
+  const assignedIds = new Set(
+    (members ?? []).map((m) => m.user_id ?? m.mitarbeiter_id ?? m.id).filter(Boolean)
+  );
+  const availableStaff = staff.filter((s) => !assignedIds.has(s.id));
 
   return (
     <div className="mt-3 space-y-3 rounded-lg bg-surface-sunken p-3">
@@ -86,7 +99,7 @@ export const TeamMembersPanel: React.FC<TeamMembersPanelProps> = ({ team }) => {
         <button
           type="button"
           onClick={loadMembers}
-          className="text-xs text-primary-600 hover:underline"
+          className="min-h-[36px] text-xs font-medium text-primary-700 hover:underline"
         >
           Neu laden
         </button>
@@ -94,40 +107,47 @@ export const TeamMembersPanel: React.FC<TeamMembersPanelProps> = ({ team }) => {
 
       {isLoading ? (
         <Spinner size="sm" />
-      ) : notImplemented ? (
-        <p className="rounded-lg bg-yellow-50 p-2 text-xs text-yellow-800">
-          Noch nicht verfügbar: {panelError} — die Mitglieder-Verwaltung ist serverseitig
-          noch nicht an die Datenbank angebunden.
-        </p>
       ) : (
         <>
           {panelError && (
-            <p className="rounded-lg bg-red-50 p-2 text-xs text-red-700" role="alert">
+            <p className="rounded-lg bg-danger-50 p-2 text-xs text-danger-700" role="alert">
               {panelError}
             </p>
           )}
 
           {members && members.length > 0 ? (
-            <ul className="space-y-1">
+            <ul className="space-y-1.5">
               {members.map((member, index) => {
-                const memberId = member.id ?? member.mitarbeiter_id;
+                const memberId = member.user_id ?? member.mitarbeiter_id ?? member.id;
                 return (
                   <li
                     key={memberId ?? index}
-                    className="flex items-center justify-between rounded border border-ink-border bg-surface px-2 py-1.5 text-sm"
+                    className="flex items-center justify-between rounded border border-ink-border bg-surface px-2.5 py-2 text-sm"
                   >
-                    <span>
-                      {member.name ?? member.email ?? (
-                        <span className="font-mono text-xs text-ink-muted">{memberId}</span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-medium text-ink">
+                        {member.name ?? member.email ?? (
+                          <span className="font-mono text-xs text-ink-muted">{memberId}</span>
+                        )}
+                      </span>
+                      {member.rolle === 'fuehrer' && (
+                        <span className="rounded bg-primary-50 px-1.5 py-0.5 text-[11px] font-semibold text-primary-700">
+                          Kolonnenführer
+                        </span>
                       )}
-                    </span>
-                    {memberId && (
+                      {member.ist_haupt && (
+                        <span className="rounded bg-surface-sunken px-1.5 py-0.5 text-[11px] text-ink-muted">
+                          Hauptkolonne
+                        </span>
+                      )}
+                    </div>
+                    {isAdmin && memberId && (
                       <button
                         type="button"
-                        onClick={() => handleRemove(memberId)}
+                        onClick={() => void handleRemove(memberId)}
                         disabled={isMutating}
                         aria-label="Mitglied entfernen"
-                        className="rounded p-1 text-ink-muted transition-colors hover:bg-surface-sunken hover:text-red-600 disabled:opacity-50"
+                        className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded text-ink-muted transition-colors hover:bg-surface-sunken hover:text-danger-600 disabled:opacity-50"
                       >
                         <UserMinus className="h-4 w-4" />
                       </button>
@@ -140,20 +160,41 @@ export const TeamMembersPanel: React.FC<TeamMembersPanelProps> = ({ team }) => {
             <p className="text-xs text-ink-muted">Keine Mitglieder vorhanden.</p>
           )}
 
-          <div className="flex gap-2">
-            <input
-              type="text"
-              value={newMemberId}
-              onChange={(e) => setNewMemberId(e.target.value)}
-              placeholder="Mitarbeiter-ID (UUID) zuweisen"
-              aria-label="Mitarbeiter-ID zuweisen"
-              className="flex-1 rounded-lg border border-ink-border px-3 py-1.5 font-mono text-xs focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-200"
-            />
-            <Button size="sm" onClick={handleAssign} disabled={!newMemberId.trim() || isMutating} isLoading={isMutating}>
-              <UserPlus className="mr-1 h-4 w-4" />
-              Zuweisen
-            </Button>
-          </div>
+          {isAdmin && (
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <select
+                value={newMemberId}
+                onChange={(e) => setNewMemberId(e.target.value)}
+                aria-label="Mitarbeiter auswählen"
+                className="min-h-[44px] flex-1 rounded-lg border border-ink-border bg-surface px-3 py-1.5 text-sm text-ink focus:border-primary-600 focus:outline-none"
+              >
+                <option value="">
+                  {availableStaff.length === 0
+                    ? 'Alle aktiven Mitarbeiter bereits zugewiesen'
+                    : 'Mitarbeiter zur Zuweisung wählen…'}
+                </option>
+                {availableStaff.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                    {s.personalnummer ? ` (#${s.personalnummer})` : ''} · {ROLE_LABELS[s.rolle] ?? s.rolle}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={memberRole}
+                onChange={(e) => setMemberRole(e.target.value as 'mitglied' | 'fuehrer')}
+                aria-label="Rolle in der Kolonne"
+                className="min-h-[44px] rounded-lg border border-ink-border bg-surface px-3 py-1.5 text-sm text-ink"
+              >
+                <option value="mitglied">Als Mitglied</option>
+                <option value="fuehrer">Als Führer</option>
+              </select>
+              <Button size="sm" onClick={handleAssign} disabled={!newMemberId.trim() || isMutating} isLoading={isMutating}>
+                <UserPlus className="mr-1 h-4 w-4" />
+                Zuweisen
+              </Button>
+            </div>
+          )}
         </>
       )}
     </div>

@@ -29,6 +29,7 @@ from app.core.auth import get_current_user, get_current_tenant_id, TokenPayload
 from app.core.stempel_gate import require_stempel_berechtigung
 from app.db.database import get_db
 from app.repositories.zeiteintrag_repo import ZeiteintragRepo
+from app.repositories.zeitbuchung_repo import ZeitbuchungRepo
 from app.repositories.audit_repo import AuditRepo
 from app.repositories.gps_consent_repo import GPSConsentRepo
 from app.services.arbzg_service import ArbZGService, ArbZGViolation
@@ -209,6 +210,33 @@ async def clock_in(
         if data.kunden_leistungsbeschreibung is not None:
             ze_kwargs["kunden_leistungsbeschreibung"] = data.kunden_leistungsbeschreibung
         entry = await zeiteintrag_repo.create(**ze_kwargs)
+
+        # Bei Feierabend ("gehen") auch jede noch laufende Auftragsbuchung (Schicht B)
+        # automatisch sauber mit demselben Server-Zeitstempel beenden, damit keine
+        # Geister-Buchungen ueber den Feierabend hinaus weiterlaufen.
+        if data.typ == "gehen":
+            buchung_repo = ZeitbuchungRepo(db)
+            offene_buchung = await buchung_repo.offene_buchung_sperrend(
+                tenant_id=tenant_id, user_id=current_user.user_id
+            )
+            if offene_buchung is not None:
+                await buchung_repo.beenden(
+                    offene_buchung,
+                    end_zeit=server_time,
+                )
+                await audit_repo.log(
+                    tenant_id=tenant_id,
+                    user_id=current_user.user_id,
+                    aktion="zeitbuchung_auto_beenden_feierabend",
+                    entitaet_typ="zeitbuchung",
+                    entitaet_id=offene_buchung.id,
+                    neuer_wert={
+                        "end_zeit": server_time.isoformat(),
+                        "grund": "Automatisch beendet durch Feierabend (Gehen)",
+                    },
+                    ip_adresse=request.client.host if request.client else None,
+                    user_agent=request.headers.get("User-Agent"),
+                )
 
         # GPS-Consent persistieren (Art. 7 Abs. 1 DSGVO): bei gespeicherten
         # Koordinaten mit consent=True, bei ausdruecklicher Ablehnung mit consent=False.

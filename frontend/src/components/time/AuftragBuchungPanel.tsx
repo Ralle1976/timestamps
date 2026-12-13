@@ -409,7 +409,7 @@ export const AuftragBuchungPanel: React.FC = () => {
             <button
               type="button"
               onClick={() => setConsentPreference(consentChoice !== true)}
-              className="min-h-[30px] rounded px-2 py-0.5 font-medium text-primary-700 hover:bg-surface"
+              className="min-h-[44px] rounded px-2.5 py-1 font-medium text-primary-700 hover:bg-surface"
             >
               {consentChoice === true ? t('gps.capture.turnOff') : t('gps.capture.turnOn')}
             </button>
@@ -435,21 +435,23 @@ export const AuftragBuchungPanel: React.FC = () => {
           </>
         ) : (
           <p className="mb-4 text-sm text-ink-muted">
-            Keine aktive Auftragsbuchung — Auftrag antippen startet die Schicht-B-Buchung.
+            Keine aktive Auftragsbuchung — Auftrag antippen startet die Auftragszeit.
           </p>
         )}
 
-        <KolonneModusForm
-          modus={modus}
-          onModusChange={setModus}
-          kolonnen={kolonnen}
-          kolonneId={kolonneId}
-          onKolonneChange={setKolonneId}
-          mitglieder={mitglieder}
-          selectedMitglieder={selectedMitglieder}
-          onToggleMitglied={toggleMitglied}
-          disabled={busy}
-        />
+        {kannStornieren && (
+          <KolonneModusForm
+            modus={modus}
+            onModusChange={setModus}
+            kolonnen={kolonnen}
+            kolonneId={kolonneId}
+            onKolonneChange={setKolonneId}
+            mitglieder={mitglieder}
+            selectedMitglieder={selectedMitglieder}
+            onToggleMitglied={toggleMitglied}
+            disabled={busy}
+          />
+        )}
 
         <p className="mt-4 mb-2 text-sm font-medium text-ink">Auftrag wählen (1-Klick)</p>
         <div className="flex flex-wrap gap-2">

@@ -5,28 +5,34 @@
  */
 
 import React, { useCallback, useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   BookOpen,
   Compass,
   ExternalLink,
   FlaskConical,
+  ListChecks,
   Loader2,
   RotateCcw,
   ShieldCheck,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import {
+  demoLogin as demoLoginApi,
   fetchDemoStatus,
   resetDemoSandbox,
   startDemoSandbox,
+  type DemoRolle,
   type DemoStatus,
 } from '../../services/authService';
 import { getErrorMessage } from '../../services/api';
 import { setTokens } from '../../services/tokenStorage';
 import { useAuthStore } from '../../store';
+import { startrouteFor } from '../../types';
 import { InfoTooltip } from '../common';
 import { useI18n } from '../../i18n';
 import {
+  DEMO_SCENARIO_EVENT,
   DEMO_TOUR_EVENT,
   WIKI_HANDBOOK_URL,
   fetchDemoStatusDeduped,
@@ -36,12 +42,13 @@ import {
 
 export const DemoBanner: React.FC = () => {
   const { t } = useI18n();
+  const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
   const setUser = useAuthStore((s) => s.setUser);
   const [status, setStatus] = useState<DemoStatus | null>(
     getCachedDemoMode() ? { demo_mode: true, reset_interval: '60 Min. (private Sandbox)' } : null
   );
-  const [busyAction, setBusyAction] = useState<'start' | 'reset' | null>(null);
+  const [busyAction, setBusyAction] = useState<'start' | 'reset' | 'switch' | null>(null);
   const busy = busyAction !== null;
 
   const ladeStatus = useCallback(async () => {
@@ -88,6 +95,24 @@ export const DemoBanner: React.FC = () => {
       if (res.tokens) {
         window.location.reload();
       }
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  const handleQuickSwitch = async (rolle: DemoRolle) => {
+    const expectedRole = rolle === 'kolonnenfuehrer' ? 'kolonnenführer' : rolle;
+    if (user?.rolle === expectedRole) return;
+    setBusyAction('switch');
+    try {
+      const res = await demoLoginApi(rolle);
+      setTokens(res.access_token, res.refresh_token);
+      setUser(res.user);
+      window.dispatchEvent(new CustomEvent('timestamps:sandbox-changed'));
+      toast.success(`Demo-Ansicht gewechselt: ${res.user.vorname} ${res.user.nachname} (${res.user.rolle}).`);
+      navigate(startrouteFor(res.user), { replace: true });
     } catch (err) {
       toast.error(getErrorMessage(err));
     } finally {
@@ -171,7 +196,7 @@ export const DemoBanner: React.FC = () => {
               {sharedBadge} vs. {sandboxBadge}
             </span>
           )}
-          <span className="text-ink-muted">
+          <span className="hidden text-ink-muted sm:inline">
             {sandboxActive
               ? (status.privacy_notice ??
                 'Ihre private Test-Sandbox zur Visualisierung — bitte keine echten personenbezogenen Daten eingeben; automatische Löschung nach 60 Min.')
@@ -179,14 +204,52 @@ export const DemoBanner: React.FC = () => {
           </span>
         </div>
 
-        <div className="flex flex-wrap shrink-0 items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+          {user && (
+            <div className="inline-flex flex-wrap items-center gap-1 rounded-md border border-ink-border bg-surface p-0.5" role="group" aria-label="Demo-Rolle wechseln">
+              {([
+                { apiKey: 'mitarbeiter', roleVal: 'mitarbeiter', label: 'Mitarbeiter' },
+                { apiKey: 'kolonnenfuehrer', roleVal: 'kolonnenführer', label: 'Kolonnenführer' },
+                { apiKey: 'admin', roleVal: 'admin', label: 'Admin' },
+              ] as const).map((r) => {
+                const activeRole = user.rolle === r.roleVal;
+                return (
+                  <button
+                    key={r.roleVal}
+                    type="button"
+                    disabled={busy}
+                    data-testid={`demo-switch-${r.roleVal}`}
+                    onClick={() => void handleQuickSwitch(r.apiKey)}
+                    className={
+                      activeRole
+                        ? 'min-h-[36px] rounded px-2 py-1 text-[11px] font-bold bg-primary-600 text-white'
+                        : 'min-h-[36px] rounded px-2 py-1 text-[11px] font-medium text-ink-muted hover:bg-surface-sunken hover:text-ink'
+                    }
+                  >
+                    {r.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          <button
+            type="button"
+            data-testid="banner-scenario-guide-btn"
+            onClick={() => window.dispatchEvent(new CustomEvent(DEMO_SCENARIO_EVENT))}
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-primary-600/40 bg-primary-50/70 px-2.5 py-1.5 text-xs font-semibold text-primary-700 transition-colors hover:bg-primary-100"
+          >
+            <ListChecks className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>Szenario-Tutorial</span>
+          </button>
+
           <a
             href={WIKI_HANDBOOK_URL}
             target="_blank"
             rel="noopener noreferrer"
             data-tour="banner-wiki"
             data-testid="banner-wiki-link"
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-ink-border bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-surface-sunken"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-ink-border bg-surface px-2.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-surface-sunken"
           >
             <BookOpen className="h-3.5 w-3.5 shrink-0 text-primary-600" aria-hidden="true" />
             <span>{wikiLabel}</span>
@@ -202,7 +265,7 @@ export const DemoBanner: React.FC = () => {
                 new CustomEvent(DEMO_TOUR_EVENT, { detail: { scope: 'app' } })
               )
             }
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-ink-border bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-primary-600 hover:bg-primary-50"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-ink-border bg-surface px-2.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-primary-600 hover:bg-primary-50"
           >
             <Compass className="h-3.5 w-3.5 shrink-0 text-primary-600" aria-hidden="true" />
             <span>{tourLabel}</span>

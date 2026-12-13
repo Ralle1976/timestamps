@@ -20,6 +20,8 @@ import type {
   KlonVorschau,
   MeineStempelEinstellungenResponse,
   MeineZeitStatusResponse,
+  KolonneStempelRequest,
+  KolonneStempelResponse,
 } from '../types';
 
 /**
@@ -113,5 +115,30 @@ export async function setMeineStempelEinstellungen(
     '/zeiterfassung/meine/einstellungen',
     { erfasst_eigene_zeit: erfasstEigeneZeit }
   );
+  return response.data;
+}
+
+/**
+ * Kolonnen-Sammelstempeln (einzelne gewaehlte Mitglieder oder ganze Kolonne).
+ */
+export async function kolonneStempeln(
+  payload: KolonneStempelRequest
+): Promise<KolonneStempelResponse> {
+  const response = await apiClient.post<KolonneStempelResponse>(
+    '/zeiterfassung/kolonne-stempeln',
+    payload
+  );
+  return response.data;
+}
+
+/**
+ * Demo-Helfer: erzeugt ein offenes 'Kommen' vom letzten Werktag (Ausstempeln vergessen).
+ */
+export async function simulateForgottenClockout(): Promise<{
+  zeiteintrag_id: string;
+  datum_lokal: string;
+  hinweis: string;
+}> {
+  const response = await apiClient.post('/zeiterfassung/demo/simulate-forgotten-clockout');
   return response.data;
 }

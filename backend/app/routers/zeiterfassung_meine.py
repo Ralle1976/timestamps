@@ -7,7 +7,7 @@ Endpunkt-Segregation (K-3, D-R1):
   ein-/ausschalten (nur fuer sich selbst, nie fuer Fremd-IDs, pruefer_readonly -> 403,
   AuditLog atomar in derselben Transaktion).
 """
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Literal, Optional
 import uuid
 
@@ -26,6 +26,7 @@ from app.models.rollen import MitarbeiterRolle, darf_stempeln
 from app.repositories.audit_repo import AuditRepo
 from app.repositories.zeiteintrag_repo import ZeiteintragRepo
 from app.services.ist_abgleich_tag import tageszeitraum
+from app.services.tenant_rundung import lade_mandanten_rundung
 from app.utils.schichtpaarung import LOKALE_ZEITZONE
 
 logger = structlog.get_logger()
@@ -53,6 +54,9 @@ class MeineZeitStatusResponse(BaseModel):
     letzter_eintrag_typ: Optional[str] = None
     letzter_eintrag_am: Optional[datetime] = None
     heute_eintraege: int = 0
+    offener_vortag_eintrag_id: Optional[uuid.UUID] = None
+    offener_vortag_am: Optional[datetime] = None
+    rundung_einstellung: str = "5_min"
 
 
 def _status_aus_letztem_typ(typ: Optional[str]) -> Literal["ruht", "laeuft", "pause"]:
@@ -82,7 +86,8 @@ async def meine_zeit_status(
 
     heute_lokal = datetime.now(LOKALE_ZEITZONE).date()
     von_utc, bis_utc = tageszeitraum(heute_lokal, heute_lokal)
-    eintraege = await ZeiteintragRepo(db).list_for_user(
+    repo = ZeiteintragRepo(db)
+    eintraege = await repo.list_for_user(
         tenant_id=tenant_id,
         user_id=current_user.user_id,
         von_datum=von_utc,
@@ -93,6 +98,36 @@ async def meine_zeit_status(
     letzter = eintraege[0] if eintraege else None
     aktueller_status = _status_aus_letztem_typ(letzter.typ if letzter else None)
 
+    # Pruefen, ob an einem Vortag der letzten 7 Tage ein "kommen" ohne "gehen"
+    # offen geblieben ist (vergessenes Ausstempeln -> Selbst-Erklaerendes Nachhol-Banner).
+    offener_vortag_id: Optional[uuid.UUID] = None
+    offener_vortag_am: Optional[datetime] = None
+    vortag_von, vortag_bis = tageszeitraum(
+        heute_lokal - timedelta(days=7), heute_lokal - timedelta(days=1)
+    )
+    vortag_eintraege = await repo.list_for_user(
+        tenant_id=tenant_id,
+        user_id=current_user.user_id,
+        von_datum=vortag_von,
+        bis_datum=vortag_bis,
+        limit=100,
+    )
+    if vortag_eintraege:
+        juengster_vortag = vortag_eintraege[0]
+        vortag_ts = getattr(juengster_vortag, "timestamp", None)
+        vortag_id = getattr(juengster_vortag, "id", None)
+        if (
+            getattr(juengster_vortag, "typ", None) in ("kommen", "pause_start", "pause_ende", "dienstgang")
+            and vortag_id is not None
+            and vortag_ts is not None
+            and (vortag_ts.replace(tzinfo=timezone.utc) if vortag_ts.tzinfo is None else vortag_ts) < von_utc
+        ):
+            offener_vortag_id = vortag_id
+            offener_vortag_am = vortag_ts
+
+    raw_rundung = await lade_mandanten_rundung(db, tenant_id)
+    rundung_einstellung = str(getattr(raw_rundung, "value", raw_rundung))
+
     return MeineZeitStatusResponse(
         erfasst_eigene_zeit=flag,
         darf_stempeln=erlaubt,
@@ -101,6 +136,9 @@ async def meine_zeit_status(
         letzter_eintrag_typ=letzter.typ if letzter else None,
         letzter_eintrag_am=letzter.timestamp if letzter else None,
         heute_eintraege=len(eintraege),
+        offener_vortag_eintrag_id=offener_vortag_id,
+        offener_vortag_am=offener_vortag_am,
+        rundung_einstellung=rundung_einstellung,
     )
 
 

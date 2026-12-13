@@ -1,10 +1,6 @@
 /**
  * Team/Kolonne Service
  * API calls for team management — Pfade gemäß routers/kolonnen.py.
- *
- * GET /kolonnen liefert List[KolonneResponse] (plain Array, kein Envelope).
- * Hinweis: Die Kolonnen-Endpoints sind serverseitig noch nicht an die
- * Datenbank angebunden (ehrliche 501) — CRUD-UI zeigt diese States ehrlich.
  */
 
 import apiClient from './api';
@@ -75,8 +71,16 @@ export async function getTeamMembers(id: string): Promise<KolonneMember[]> {
 /**
  * Assign a user (mitarbeiter id) to a team
  */
-export async function assignUserToTeam(userId: string, teamId: string): Promise<void> {
-  await apiClient.post(`/kolonnen/${teamId}/members`, { user_id: userId });
+export async function assignUserToTeam(
+  userId: string,
+  teamId: string,
+  options?: { rolle?: 'mitglied' | 'fuehrer'; ist_haupt?: boolean }
+): Promise<void> {
+  await apiClient.post(`/kolonnen/${teamId}/members`, {
+    user_id: userId,
+    ...(options?.rolle ? { rolle: options.rolle } : {}),
+    ...(options?.ist_haupt !== undefined ? { ist_haupt: options.ist_haupt } : {}),
+  });
 }
 
 /**

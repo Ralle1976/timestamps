@@ -6,9 +6,10 @@
 
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { LogOut, User, Clock, Globe, ChevronDown, Sun, Moon } from 'lucide-react';
+import { LogOut, User, Clock, Globe, ChevronDown, Sun, Moon, Smartphone } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../hooks';
+import { usePwaInstall } from '../hooks/usePwaInstall';
 import { Button } from '../components/common';
 import { HeaderStampBar } from '../components/time/HeaderStampBar';
 import { HinweisBell } from '../components/hinweis/HinweisBell';
@@ -22,6 +23,7 @@ export const Header: React.FC = () => {
   const { user, isAdmin, startroute, logout } = useAuth();
   const { locale, setLocale, t } = useI18n();
   const { brandName, colorMode, toggleColorMode } = useTenantTheme();
+  const { canPromptInstall, promptInstall } = usePwaInstall();
   const resolvedBrandName = brandName?.trim() || 'TimeStamps';
 
   const handleLogout = async () => {
@@ -112,6 +114,20 @@ export const Header: React.FC = () => {
               )}
             </button>
 
+            {canPromptInstall && (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => void promptInstall()}
+                data-testid="pwa-install-btn"
+                className="shrink-0"
+                title="Als Smartphone-/Desktop-App installieren"
+              >
+                <Smartphone className="h-4 w-4 xl:me-1.5 text-primary-600" aria-hidden="true" />
+                <span className="hidden xl:inline">Als App</span>
+              </Button>
+            )}
+
             <Button
               variant="ghost"
               size="sm"
@@ -119,8 +135,8 @@ export const Header: React.FC = () => {
               className="shrink-0"
               aria-label={t('common.logout')}
             >
-              <LogOut className="h-4 w-4 sm:me-1.5" aria-hidden="true" />
-              <span className="hidden sm:inline">{t('common.logout')}</span>
+              <LogOut className="h-4 w-4 xl:me-1.5" aria-hidden="true" />
+              <span className="hidden xl:inline">{t('common.logout')}</span>
             </Button>
           </div>
         </div>

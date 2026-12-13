@@ -13,7 +13,9 @@ import {
   executeVierAugen,
   fetchVierAugen,
   getErrorMessage,
+  getMitarbeiterOptionen,
   requestVierAugen,
+  type MitarbeiterOption,
 } from '../../services';
 import type { Freigabe, VierAugenAktion } from '../../types';
 import { inputCls, labelCls } from './saetzeShared';
@@ -62,6 +64,7 @@ export const FreigabenSection: React.FC = () => {
   const [stornoGrund, setStornoGrund] = useState('');
   const [anfrageGrund, setAnfrageGrund] = useState('');
   const [speichert, setSpeichert] = useState(false);
+  const [mitarbeiterOptionen, setMitarbeiterOptionen] = useState<MitarbeiterOption[]>([]);
 
   const laden = useCallback(async () => {
     setLaedt(true);
@@ -77,6 +80,9 @@ export const FreigabenSection: React.FC = () => {
 
   useEffect(() => {
     void laden();
+    void getMitarbeiterOptionen()
+      .then((list) => setMitarbeiterOptionen(list))
+      .catch(() => {});
   }, [laden]);
 
   const anfordern = async () => {
@@ -187,9 +193,20 @@ export const FreigabenSection: React.FC = () => {
             {aktion !== 'export_wiedereroeffnung' && (
               <div className="sm:col-span-2">
                 <label className={labelCls} htmlFor="fa-id">
-                  {aktion === 'sammel_storno' ? 'Zeiteintrag-IDs (Komma-getrennt)' : 'Mitarbeiter-ID (UUID)'}
+                  {aktion === 'sammel_storno' ? 'Zeiteintrag-IDs (Komma-getrennt)' : 'Mitarbeiter wählen'}
                 </label>
-                <input id="fa-id" className={inputCls} value={idFeld} onChange={(e) => setIdFeld(e.target.value)} />
+                {aktion === 'sammel_storno' ? (
+                  <input id="fa-id" className={inputCls} value={idFeld} onChange={(e) => setIdFeld(e.target.value)} />
+                ) : (
+                  <select id="fa-id" className={inputCls} value={idFeld} onChange={(e) => setIdFeld(e.target.value)}>
+                    <option value="">-- Mitarbeiter wählen --</option>
+                    {mitarbeiterOptionen.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.name}
+                      </option>
+                    ))}
+                  </select>
+                )}
               </div>
             )}
             {aktion === 'sammel_storno' && (

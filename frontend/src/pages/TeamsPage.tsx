@@ -6,10 +6,12 @@
  */
 
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Info } from 'lucide-react';
 import { MainLayout } from '../layouts';
 import { BereichsHistorieButton } from '../components/audit';
 import { BereichsLeitfaden } from '../components/common';
+import { KolonnenStempelPanel } from '../components/team/KolonnenStempelPanel';
 import { TeamList, TeamForm } from '../components/team';
 import { useAuth } from '../hooks';
 import { cn } from '../utils';
@@ -19,7 +21,8 @@ export const TeamsPage: React.FC = () => {
   const [showInactive, setShowInactive] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
 
-  const canManage = isAdmin || isKolonnenführer;
+  const canCreateOrEdit = isAdmin;
+  const canStampTeam = isAdmin || isKolonnenführer;
   const ownKolonneId = user?.kolonne_id;
 
   return (
@@ -28,28 +31,40 @@ export const TeamsPage: React.FC = () => {
         <div>
           <h1 className="text-3xl font-bold text-ink">Kolonnen</h1>
           <p className="mt-1 text-ink-muted">
-            Verwalten Sie Kolonnen und Mitglieder
-            {ownKolonneId ? ' — Ihre Kolonne ist markiert' : ''}
+            Verwalten Sie Kolonnen, Mitglieder und gemeinsame Stempelzeiten
+            {ownKolonneId ? ' — Ihre zugewiesene Kolonne ist markiert' : ''}
           </p>
         </div>
 
-        {ownKolonneId && (
-          <div className="flex items-start gap-2 rounded-lg bg-primary-50 p-3 text-sm text-primary-700">
-            <Info className="mt-0.5 h-4 w-4 shrink-0" />
+        <div className="flex items-start gap-2 rounded-lg border border-primary-600/25 bg-primary-50/50 p-3 text-sm text-ink">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary-700" />
+          <div className="space-y-1 text-xs text-ink-muted">
+            <p className="font-semibold text-ink">
+              Wer führt die Kolonne und wie werden Mitarbeiter Mitglied?
+            </p>
             <p>
-              Die Markierung „Eigene Kolonne" basiert auf Ihren Profil-Metadaten
-              (display-only). Welche Kolonne Sie führen, autorisiert der Server allein
-              über die Datenbank.
+              Der verantwortliche Kolonnenführer wird direkt in der Kolonne bestimmt; weitere
+              Kolonnen-Mitglieder wählen Admins hier direkt per Namensliste aus (oder in{' '}
+              {isAdmin ? (
+                <Link to="/mitarbeiter" className="font-medium text-primary-700 underline">
+                  Mitarbeiter &amp; Rollen
+                </Link>
+              ) : (
+                'Mitarbeiter & Rollen'
+              )}
+              ). Kolonnenführer können ihre gesamte Mannschaft hier gemeinsam ein- oder ausstempeln.
             </p>
           </div>
-        )}
+        </div>
+
+        {canStampTeam && !showInactive && <KolonnenStempelPanel />}
 
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setShowInactive(false)}
             className={cn(
-              'rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
+              'min-h-[44px] rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
               !showInactive
                 ? 'bg-primary-600 text-white'
                 : 'bg-surface text-ink-muted hover:bg-surface-sunken border border-ink-border'
@@ -61,7 +76,7 @@ export const TeamsPage: React.FC = () => {
             type="button"
             onClick={() => setShowInactive(true)}
             className={cn(
-              'rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
+              'min-h-[44px] rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
               showInactive
                 ? 'bg-primary-600 text-white'
                 : 'bg-surface text-ink-muted hover:bg-surface-sunken border border-ink-border'
@@ -71,7 +86,7 @@ export const TeamsPage: React.FC = () => {
           </button>
         </div>
 
-        {canManage && !showInactive && (
+        {canCreateOrEdit && !showInactive && (
           <div>
             {showCreate ? (
               <TeamForm onDone={() => setShowCreate(false)} onCancel={() => setShowCreate(false)} />
@@ -79,7 +94,7 @@ export const TeamsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowCreate(true)}
-                className="rounded-lg bg-primary-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-700"
+                className="min-h-[44px] rounded-lg bg-primary-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-700"
               >
                 + Neue Kolonne
               </button>

@@ -4,7 +4,7 @@
  * stille Ueberschreibung, Pflichtbegruendung & Vier-Augen-Freigabe.
  */
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { History } from 'lucide-react';
 import { Button, Card, CardContent, CardHeader, CardTitle, EmptyState, InlineAlert } from '../common';
@@ -13,8 +13,10 @@ import {
   createMitarbeiterStundensatz,
   fetchMitarbeiterStundensaetze,
   getErrorMessage,
+  getMitarbeiterOptionen,
   parseSatzFehler,
   requestVierAugen,
+  type MitarbeiterOption,
 } from '../../services';
 import type { MitarbeiterStundensatzResponse } from '../../types';
 import { heuteIso, inputCls, labelCls, satzBasisRequest, toApiDecimal, eu } from './saetzeShared';
@@ -40,6 +42,13 @@ export const StundensaetzeSection: React.FC = () => {
 
   const [versionen, setVersionen] = useState<MitarbeiterStundensatzResponse[] | null>(null);
   const [laedtVersionen, setLaedtVersionen] = useState(false);
+  const [mitarbeiterOptionen, setMitarbeiterOptionen] = useState<MitarbeiterOption[]>([]);
+
+  useEffect(() => {
+    void getMitarbeiterOptionen()
+      .then((list) => setMitarbeiterOptionen(list))
+      .catch(() => {});
+  }, []);
 
   const satzAnlegen = async () => {
     if (!mitarbeiterId.trim() || speichert) return;
@@ -125,8 +134,15 @@ export const StundensaetzeSection: React.FC = () => {
         <CardContent>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <label className={labelCls} htmlFor="ms-id">Mitarbeiter-ID (UUID)</label>
-              <input id="ms-id" className={inputCls} value={mitarbeiterId} onChange={(e) => setMitarbeiterId(e.target.value)} placeholder="UUID des Mitarbeiters" />
+              <label className={labelCls} htmlFor="ms-id">Mitarbeiter wählen</label>
+              <select id="ms-id" className={inputCls} value={mitarbeiterId} onChange={(e) => setMitarbeiterId(e.target.value)}>
+                <option value="">-- Mitarbeiter wählen --</option>
+                {mitarbeiterOptionen.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name}
+                  </option>
+                ))}
+              </select>
             </div>
             <div>
               <label className={labelCls} htmlFor="ms-lohn">Lohnsatz EUR/Std</label>
@@ -233,7 +249,7 @@ export const StundensaetzeSection: React.FC = () => {
             <EmptyState
               icon={History}
               title="Keine Satz-Historie vorhanden"
-              description="Für diese Mitarbeiter-ID wurden noch keine zeitlichen Stundensätze hinterlegt."
+              description="Für diesen Mitarbeiter wurden noch keine zeitlichen Stundensätze hinterlegt."
             />
           )}
         </CardContent>

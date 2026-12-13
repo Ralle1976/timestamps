@@ -121,6 +121,34 @@ export interface MeineZeitStatusResponse {
   letzter_eintrag_typ: string | null;
   letzter_eintrag_am: string | null;
   heute_eintraege: number;
+  offener_vortag_eintrag_id?: string | null;
+  offener_vortag_am?: string | null;
+  rundung_einstellung?: string;
+}
+
+export interface KolonneStempelRequest {
+  kolonne_id: string;
+  typ: TimeEntryType;
+  mitglieder_ids?: string[];
+  alle_mitglieder?: boolean;
+  auftrag_id?: string;
+  notiz?: string;
+}
+
+export interface KolonneStempelErgebnisItem {
+  mitarbeiter_id: string;
+  name: string;
+  ergebnis: 'gebucht' | 'uebersprungen' | 'abgelehnt';
+  grund?: string | null;
+}
+
+export interface KolonneStempelResponse {
+  kolonne_id: string;
+  typ: string;
+  gebucht_anzahl: number;
+  uebersprungen_anzahl: number;
+  abgelehnt_anzahl: number;
+  details: KolonneStempelErgebnisItem[];
 }
 
 export const ROLE_LABELS: Record<UserRole, string> = {
@@ -247,9 +275,12 @@ export interface CreateKolonneRequest {
 // defensiv optional, bis das Backend ein festes Schema liefert.
 export interface KolonneMember {
   id?: string;
+  user_id?: string;
   mitarbeiter_id?: string;
   name?: string;
   email?: string;
+  rolle?: string;
+  ist_haupt?: boolean;
 }
 
 // ===== Projects/Aufträge =====
@@ -279,6 +310,8 @@ export interface CreateAntragRequest {
 
 export interface AntragResponse {
   id: string;
+  user_id?: string | null;
+  mitarbeiter_name?: string | null;
   typ: ApplicationType;
   von_datum: string;
   bis_datum: string;

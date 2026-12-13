@@ -304,12 +304,12 @@ async def seed_gps_osm_daten(
         notiz="Feierabend Lieferparkplatz Hinterhof",
     )
 
-    # Anna heute: Tiefgarage signal_unavailable (non-blocking)
+    # Anna am vorherigen Werktag: Tiefgarage signal_unavailable (non-blocking)
     _add_entry(
         emp=anna,
         auftrag=auftrag_haupt,
         typ="kommen",
-        ts=today_start,
+        ts=w_in,
         lat=None,
         lng=None,
         acc=None,
@@ -321,13 +321,29 @@ async def seed_gps_osm_daten(
         standort=None,
         notiz="Arbeitsbeginn Tiefgarage (ohne GPS-Signal gestempelt)",
     )
+    _add_entry(
+        emp=anna,
+        auftrag=auftrag_haupt,
+        typ="gehen",
+        ts=w_out,
+        lat=None,
+        lng=None,
+        acc=None,
+        status_val="signal_unavailable",
+        source_hint="unavailable",
+        platform="ios",
+        zone="unknown",
+        dist=None,
+        standort=None,
+        notiz="Schichtende Tiefgarage",
+    )
 
-    # Jan (Tiefbau Team Sued) heute: ausserhalb-Beispiel + gruener Beginn
+    # Jan (Tiefbau Team Sued) am vorherigen Werktag: gruener Beginn + Feierabend
     _add_entry(
         emp=jan,
         auftrag=auftrag_bruecke,
         typ="kommen",
-        ts=today_start,
+        ts=w_in,
         lat="52.49892000",
         lng="13.38345000",
         acc="16.00",
@@ -338,6 +354,22 @@ async def seed_gps_osm_daten(
         dist="27.20",
         standort=st_bruecke,
         notiz="Baustart Suedabschnitt",
+    )
+    _add_entry(
+        emp=jan,
+        auftrag=auftrag_bruecke,
+        typ="gehen",
+        ts=w_out,
+        lat="52.49892000",
+        lng="13.38345000",
+        acc="16.00",
+        status_val="captured_high_accuracy",
+        source_hint="gnss_candidate",
+        platform="android",
+        zone="green",
+        dist="27.20",
+        standort=st_bruecke,
+        notiz="Feierabend Suedabschnitt",
     )
 
     bind = getattr(db, "bind", None)

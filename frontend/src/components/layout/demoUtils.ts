@@ -3,6 +3,7 @@ import { fetchDemoStatus, type DemoStatus } from '../../services/authService';
 
 export const WIKI_HANDBOOK_URL = 'https://github.com/Ralle1976/timestamps/wiki';
 export const DEMO_TOUR_EVENT = 'timestamps:start-demo-tour';
+export const DEMO_SCENARIO_EVENT = 'timestamps:open-scenario-guide';
 
 let cachedDemoMode: boolean | null =
   import.meta.env.VITE_DEMO_MODE === 'true' ? true : null;

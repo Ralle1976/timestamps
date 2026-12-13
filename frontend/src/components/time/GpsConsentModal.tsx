@@ -49,7 +49,7 @@ export const GpsConsentModal: React.FC<GpsConsentModalProps> = ({
           <button
             type="button"
             onClick={onCancel}
-            aria-label={t('common.close')}
+            aria-label={t('common.close') !== 'common.close' ? t('common.close') : 'Dialog schließen'}
             className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-ink-muted hover:bg-surface-sunken"
           >
             <X className="h-4 w-4" aria-hidden="true" />
@@ -94,10 +94,10 @@ export const GpsConsentModal: React.FC<GpsConsentModalProps> = ({
         )}
 
         <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:justify-end">
-          <Button variant="secondary" onClick={onSkip} className="min-h-[44px]">
+          <Button variant="secondary" onClick={onSkip} data-testid="gps-consent-skip" className="min-h-[44px]">
             {t('gps.consent.skipButton')}
           </Button>
-          <Button variant="primary" onClick={onAllow} className="min-h-[44px]">
+          <Button variant="primary" onClick={onAllow} data-testid="gps-consent-allow" className="min-h-[44px]">
             <MapPin className="me-1.5 h-4 w-4" aria-hidden="true" />
             {t('gps.consent.allowButton')}
           </Button>

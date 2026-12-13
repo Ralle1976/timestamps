@@ -231,18 +231,34 @@ class BuchungService:
                 )
             ziel_ids: List[uuid.UUID] = [current_user.user_id]
         else:
-            if kolonne_id is None or not mitglieder_ids:
+            if kolonne_id is None:
                 raise BuchungError(
-                    "modus kolonne/multikolonne braucht kolonne_id und mitglieder_ids",
+                    "modus kolonne/multikolonne braucht kolonne_id",
+                    422,
+                )
+            resolved_mitglieder = list(mitglieder_ids or [])
+            if modus == "multikolonne" and not resolved_mitglieder:
+                member_rows = (
+                    await self.db.execute(
+                        select(KolonneMitglied.user_id).where(
+                            KolonneMitglied.tenant_id == tenant_id,
+                            KolonneMitglied.kolonne_id == kolonne_id,
+                        )
+                    )
+                ).scalars().all()
+                resolved_mitglieder = list(member_rows)
+            if not resolved_mitglieder:
+                raise BuchungError(
+                    "Diese Kolonne hat noch keine zugewiesenen Mitglieder.",
                     422,
                 )
             await self.pruefe_kolonnen_autorisierung(
                 current_user=current_user,
                 tenant_id=tenant_id,
                 kolonne_id=kolonne_id,
-                mitglieder_ids=mitglieder_ids,
+                mitglieder_ids=resolved_mitglieder,
             )
-            ziel_ids = list(dict.fromkeys(mitglieder_ids))  # dedupe, Reihenfolge
+            ziel_ids = list(dict.fromkeys(resolved_mitglieder))  # dedupe, Reihenfolge
 
         # Auftrag aufloesen (Fallback: interner Sammelauftrag)
         if auftrag_id is None:

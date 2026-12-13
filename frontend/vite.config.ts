@@ -28,15 +28,15 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.ico', 'robots.txt', 'icons/*.png'],
+      includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'robots.txt', 'icons/*.png'],
       manifest: {
         name: 'TimeStamps - Zeiterfassung',
         short_name: 'TimeStamps',
         description: 'Multi-Tenant Zeiterfassungssystem mit Offline-Support',
         theme_color: '#C2410C',
-        background_color: '#ffffff',
+        background_color: '#F7F5F0',
         display: 'standalone',
-        orientation: 'portrait',
+        orientation: 'any',
         scope: '/',
         start_url: '/',
         icons: [
@@ -91,6 +91,7 @@ export default defineConfig({
         // Alte Caches aus vorherigen Versionen werden beim Activate
         // entfernt.
         importScripts: ['/sw-push.js'],
+        globIgnores: ['videos/**'],
         cleanupOutdatedCaches: true,
         navigateFallback: null,
       }

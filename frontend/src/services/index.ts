@@ -38,3 +38,4 @@ export * from './wave2aService';
 export * from './bauakteService';
 export * from './arbeitsplanService';
 export * from './gpsService';
+export * from './mitarbeiterService';

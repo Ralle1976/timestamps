@@ -128,7 +128,7 @@ export const TimezoneSelector: React.FC<TimezoneSelectorProps> = ({
               onClick={handleResetToDevice}
               disabled={disabled}
               data-testid="reset-device-timezone-btn"
-              className="inline-flex min-h-[32px] items-center gap-1 rounded border border-ink-border bg-surface px-2.5 py-1 text-xs font-medium text-ink hover:bg-surface-sunken disabled:opacity-60"
+              className="inline-flex min-h-[44px] items-center gap-1 rounded border border-ink-border bg-surface px-2.5 py-2 text-xs font-medium text-ink hover:bg-surface-sunken disabled:opacity-60"
             >
               <RotateCcw className="h-3 w-3 shrink-0" aria-hidden="true" />
               <span>{t('timezone.resetToDeviceBtn')}</span>
@@ -140,7 +140,7 @@ export const TimezoneSelector: React.FC<TimezoneSelectorProps> = ({
             disabled={disabled}
             aria-expanded={isEditing}
             data-testid="timezone-edit-toggle-btn"
-            className="inline-flex min-h-[32px] items-center gap-1 rounded border border-ink-border bg-surface px-2.5 py-1 text-xs font-medium text-ink hover:bg-primary-50 disabled:opacity-60"
+            className="inline-flex min-h-[44px] items-center gap-1 rounded border border-ink-border bg-surface px-2.5 py-2 text-xs font-medium text-ink hover:bg-primary-50 disabled:opacity-60"
           >
             <SlidersHorizontal className="h-3 w-3 shrink-0 text-primary-600" aria-hidden="true" />
             <span>{isEditing ? t('timezone.hideSelectorBtn') : t('timezone.changeAbroadBtn')}</span>

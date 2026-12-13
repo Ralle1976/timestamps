@@ -9,9 +9,11 @@ import React from 'react';
 import { Header } from './Header';
 import { Navigation } from './Navigation';
 import { DemoBanner } from '../components/layout/DemoBanner';
+import { DemoScenarioGuide } from '../components/layout/DemoScenarioGuide';
 import { useIsDemoMode } from '../components/layout/demoUtils';
 import { DemoTourOverlay } from '../components/layout/DemoTourOverlay';
 import { LiveAlertBanner } from '../components/notifications/LiveAlertBanner';
+import { QuickStampDial } from '../components/time/QuickStampDial';
 import PresetOnboardingDialog from '../components/branchen/PresetOnboardingDialog';
 import { useAuthStore } from '../store';
 import { useI18n } from '../i18n';
@@ -63,6 +65,8 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
       </div>
       {/* Hier und nicht in App.tsx: das Kiosk-Terminal laeuft ohne MainLayout und darf den Dialog nie zeigen. */}
       <PresetOnboardingDialog />
+      <QuickStampDial />
+      {demoMode && <DemoScenarioGuide />}
       {demoMode && <DemoTourOverlay scope="app" active={demoMode} role={user?.rolle} />}
     </div>
   );
