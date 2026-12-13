@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TimeStamps — Vertonte Video-Anleitungen</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #cbd5e1;
+      --ink: #0f172a;
+      --muted: #475569;
+      --accent: #0f766e;
+      --accent-hover: #115e59;
+      --accent-soft: #ccfbf1;
+      --accent-ink: #134e4a;
+      --target-ring: rgba(15, 118, 110, 0.35);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1120;
+        --surface: #111827;
+        --surface-alt: #1e293b;
+        --border: #334155;
+        --ink: #f1f5f9;
+        --muted: #94a3b8;
+        --accent: #14b8a6;
+        --accent-hover: #2dd4bf;
+        --accent-soft: rgba(20, 184, 166, 0.16);
+        --accent-ink: #99f6e4;
+        --target-ring: rgba(45, 212, 191, 0.4);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 3rem;
+    }
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      line-height: 1.25;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      width: fit-content;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+      border: 1px solid var(--accent);
+    }
+    .nav-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      min-height: 40px;
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink);
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover {
+      border-color: var(--accent);
+    }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+    .subtitle {
+      margin: 0 0 0.9rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .toc a {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: none;
+      padding: 0.3rem 0.65rem;
+      border-radius: 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+    .toc a:hover {
+      border-color: var(--accent);
+      text-decoration: underline;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.25rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      scroll-margin-top: 1rem;
+    }
+    .card:target {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px var(--target-ring);
+    }
+    .card-head {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .card h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      line-height: 1.35;
+    }
+    .card p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    video {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000000;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .card-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.82rem;
+    }
+    .card-footer a {
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .card-footer a:hover {
+      text-decoration: underline;
+    }
+    footer {
+      margin-top: 2rem;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <div class="header-top">
+        <div class="brand">
+          <span class="badge">&#128266; Mit deutscher Sprachführung — Ton einschalten</span>
+          <h1>TimeStamps — Vertonte Video-Anleitungen</h1>
+        </div>
+        <nav class="nav-actions" aria-label="Navigation">
+          <a class="btn btn-primary" href="https://github.com/Ralle1976/timestamps/wiki">Zurück zum Wiki</a>
+          <a class="btn" href="https://github.com/Ralle1976/timestamps">GitHub-Repository</a>
+        </nav>
+      </div>
+      <p class="subtitle">
+        Alle vier Schritt-für-Schritt-Durchläufe direkt aus dem Live-Demo-System aufgenommen und vertont — vom ersten Einstempeln bis zum kompletten Admin-Ablauf.
+      </p>
+      <nav class="toc" aria-label="Videos direkt anspringen">
+        <a href="#video-01">1. Mitarbeiter stempeln</a>
+        <a href="#video-02">2. Auftrag &amp; Vortag</a>
+        <a href="#video-03">3. Kolonne &amp; Team</a>
+        <a href="#video-04">4. Admin Komplettablauf</a>
+      </nav>
+    </header>
+
+    <div class="grid">
+      <section class="card" id="video-01" aria-labelledby="title-01">
+        <div class="card-head">
+          <h2 id="title-01">1. Mitarbeiter: Kommen, Pause, Schnellwahl-Stern (&#9733;) &amp; Dienstgang</h2>
+          <p>Einstieg am Smartphone &amp; Desktop: Tagesschicht starten, Schnellwahl-Stern frei belegen, Pause und Dienstgang buchen. Mit deutscher Sprachführung.</p>
+        </div>
+        <video controls playsinline preload="metadata">
+          <source src="videos/01-mitarbeiter-stempeln.webm" type="video/webm">
+          Ihr Browser unterstützt kein HTML5-WebM-Video. <a href="videos/01-mitarbeiter-stempeln.webm">Video direkt öffnen</a>.
+        </video>
+        <div class="card-footer">
+          <a href="#video-01">Anker #video-01</a>
+          <a href="videos/01-mitarbeiter-stempeln.webm">Direktlink (.webm)</a>
+        </div>
+      </section>
+
+      <section class="card" id="video-02" aria-labelledby="title-02">
+        <div class="card-head">
+          <h2 id="title-02">2. Auftragsbezogen buchen, umbuchen &amp; vergessenen Vortag nachholen</h2>
+          <p>Projektwechsel mitten am Tag, automatisches Auftrag-Ende bei Feierabend und Korrektur eines vergessenen Ausstempelns. Mit deutscher Sprachführung.</p>
+        </div>
+        <video controls playsinline preload="metadata">
+          <source src="videos/02-auftrag-und-vortag.webm" type="video/webm">
+          Ihr Browser unterstützt kein HTML5-WebM-Video. <a href="videos/02-auftrag-und-vortag.webm">Video direkt öffnen</a>.
+        </video>
+        <div class="card-footer">
+          <a href="#video-02">Anker #video-02</a>
+          <a href="videos/02-auftrag-und-vortag.webm">Direktlink (.webm)</a>
+        </div>
+      </section>
+
+      <section class="card" id="video-03" aria-labelledby="title-03">
+        <div class="card-head">
+          <h2 id="title-03">3. Kolonnenführer: Sammelstempeln, Multikolonne &amp; Anträge prüfen</h2>
+          <p>Ganze Kolonne gemeinsam einstempeln, einzelne Mitarbeiter abmelden, auf Kolonnen-Auftrag umbuchen und Urlaubs-/Zeitkorrekturen prüfen. Mit deutscher Sprachführung.</p>
+        </div>
+        <video controls playsinline preload="metadata">
+          <source src="videos/03-kolonne-team-stempeln.webm" type="video/webm">
+          Ihr Browser unterstützt kein HTML5-WebM-Video. <a href="videos/03-kolonne-team-stempeln.webm">Video direkt öffnen</a>.
+        </video>
+        <div class="card-footer">
+          <a href="#video-03">Anker #video-03</a>
+          <a href="videos/03-kolonne-team-stempeln.webm">Direktlink (.webm)</a>
+        </div>
+      </section>
+
+      <section class="card" id="video-04" aria-labelledby="title-04">
+        <div class="card-head">
+          <h2 id="title-04">4. Admin: Zeitmodell, Schichtplan, Mitarbeiter &amp; Kolonne anlegen</h2>
+          <p>Kompletter Verwaltungs-Durchlauf: Zeitmodell mit Mitarbeiterzuweisung, Schichtplan, Mitarbeiterverwaltung (/mitarbeiter) und neue Kolonne. Mit deutscher Sprachführung.</p>
+        </div>
+        <video controls playsinline preload="metadata">
+          <source src="videos/04-admin-komplettablauf.webm" type="video/webm">
+          Ihr Browser unterstützt kein HTML5-WebM-Video. <a href="videos/04-admin-komplettablauf.webm">Video direkt öffnen</a>.
+        </video>
+        <div class="card-footer">
+          <a href="#video-04">Anker #video-04</a>
+          <a href="videos/04-admin-komplettablauf.webm">Direktlink (.webm)</a>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      <p>
+        TimeStamps Open Source (ELv2) &middot;
+        <a href="https://github.com/Ralle1976/timestamps/wiki">Handbuch &amp; Wiki</a> &middot;
+        <a href="https://github.com/Ralle1976/timestamps">Quellcode auf GitHub</a>
+      </p>
+    </footer>
+  </main>
+</body>
+</html>
