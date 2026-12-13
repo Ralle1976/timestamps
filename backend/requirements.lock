@@ -1,0 +1,216 @@
+# =============================================================================
+# REQUIREMENTS.LOCK - Pinned Dependencies for Reproducible Builds
+# =============================================================================
+# Generiert am: 2025-11-19
+# Python Version: 3.11+
+#
+# VERWENDUNG:
+#   pip install -r requirements.lock
+#
+# AKTUALISIERUNG:
+#   1. Ändere requirements_updated.txt
+#   2. pip install -r requirements_updated.txt
+#   3. pip freeze > requirements.lock.new
+#   4. Merge mit diesem File (behalte Kommentare)
+#   5. Teste mit: pip install -r requirements.lock
+#   6. Commit requirements.lock
+#
+# HINWEIS:
+#   Dieses File pinnt ALLE Dependencies inklusive transitive Dependencies
+#   für reproduzierbare Builds und Security.
+# =============================================================================
+
+# =============================================================================
+# FastAPI Core
+# =============================================================================
+fastapi==0.121.2
+# Dependencies: starlette, pydantic, typing-extensions
+starlette==0.46.0
+anyio==4.11.0
+sniffio==1.3.1
+
+uvicorn==0.38.0
+# Dependencies: click, h11
+click==8.3.1
+h11==0.16.0
+
+# =============================================================================
+# Pydantic
+# =============================================================================
+pydantic==2.12.4
+pydantic-core==2.41.5
+pydantic-settings==2.12.0
+annotated-types==0.7.0
+typing-extensions==4.15.0
+
+# =============================================================================
+# Database
+# =============================================================================
+sqlalchemy==2.0.44
+# Dependencies: typing-extensions, greenlet
+greenlet==3.1.1
+
+alembic==1.17.2
+# Dependencies: sqlalchemy, mako
+mako==1.3.10
+MarkupSafe==3.0.3
+
+psycopg2-binary==2.9.11
+asyncpg==0.30.0
+
+# =============================================================================
+# Authentication & Security
+# =============================================================================
+python-jose==3.5.0
+# Dependencies: rsa, ecdsa, pyasn1
+rsa==4.9
+ecdsa==0.19.0
+pyasn1==0.6.1
+cryptography==46.0.3
+# Dependencies: cffi
+cffi==1.17.1
+pycparser==2.22
+
+passlib==1.7.4
+bcrypt==5.0.0
+
+python-multipart==0.0.20
+
+# =============================================================================
+# HTTP & API
+# =============================================================================
+httpx==0.28.1
+# Dependencies: httpcore, certifi, idna, sniffio
+httpcore==1.0.9
+certifi==2025.11.12
+idna==3.11
+
+aiohttp==3.13.2
+# Dependencies: yarl, multidict, async-timeout, aiosignal, attrs, frozenlist
+yarl==1.18.3
+multidict==6.1.0
+async-timeout==5.0.1
+aiosignal==1.3.2
+attrs==24.3.0
+frozenlist==1.5.0
+
+# =============================================================================
+# Data Processing
+# =============================================================================
+pandas==2.3.3
+# Dependencies: numpy, python-dateutil, pytz, tzdata
+numpy==2.2.5
+python-dateutil==2.8.2
+pytz==2025.1
+tzdata==2025.1
+six==1.17.0
+
+openpyxl==3.1.5
+# Dependencies: et-xmlfile
+et-xmlfile==2.0.0
+
+# =============================================================================
+# Monitoring & Logging
+# =============================================================================
+python-json-logger==4.0.0
+structlog==25.5.0
+
+# =============================================================================
+# Rate Limiting & Caching
+# =============================================================================
+slowapi==0.1.9
+# Dependencies: fastapi, redis
+redis==7.0.1
+
+# =============================================================================
+# Environment & Configuration
+# =============================================================================
+python-dotenv==1.2.1
+
+# =============================================================================
+# Testing
+# =============================================================================
+pytest==9.0.1
+# Dependencies: iniconfig, packaging, pluggy
+iniconfig==2.0.0
+packaging==25.0
+pluggy==1.5.0
+
+pytest-asyncio==1.3.0
+pytest-cov==7.0.0
+# Dependencies: coverage
+coverage==8.0.0
+
+# =============================================================================
+# Code Quality
+# =============================================================================
+black==25.11.0
+# Dependencies: click, mypy-extensions, pathspec, platformdirs
+mypy-extensions==1.0.0
+pathspec==0.12.1
+platformdirs==4.5.0
+
+ruff==0.14.5
+
+mypy==1.18.2
+# Dependencies: mypy-extensions, typing-extensions
+mypy-extensions==1.0.0
+
+# =============================================================================
+# Transitive Dependencies (Auto-included)
+# =============================================================================
+# Diese Packages werden automatisch durch die obigen Dependencies installiert.
+# Sie sind hier explizit gelistet um:
+# 1. Versionen zu pinnen für Reproduzierbarkeit
+# 2. Security Updates zu tracken
+# 3. Dependency-Tree transparent zu machen
+
+charset-normalizer==3.4.4
+urllib3==2.5.0
+requests==2.32.5
+Jinja2==3.1.6
+filelock==3.20.0
+
+# =============================================================================
+# SECURITY NOTES
+# =============================================================================
+#
+# CRITICAL UPDATES (2025-11-19):
+# - fastapi 0.108.0 → 0.121.2 (CVE-2024-47874, CVE-2024-24762)
+# - aiohttp 3.9.1 → 3.13.2 (5 CVEs inkl. CVE-2024-23334)
+# - python-multipart 0.0.6 → 0.0.20 (CVE-2024-24762, CVE-2024-53981)
+# - python-jose 3.3.0 → 3.5.0 (CVE-2024-33663, CVE-2024-33664)
+# - cryptography 41.0.7 → 46.0.3 (verschiedene CVEs)
+#
+# BREAKING CHANGES:
+# - FastAPI: Dependencies mit yield müssen exceptions re-raisen (v0.110.0)
+# - FastAPI: Installation method changed zu "fastapi[standard]" (v0.112.0)
+# - Pydantic: serialize_as_any behavior changed (v2.12.0)
+# - bcrypt: Major update 4.x → 5.x (test password verification!)
+#
+# SIEHE:
+# - docs/security/DEPENDENCY_VULNERABILITIES.md
+# - backend/requirements_updated.txt
+# - backend/tests/compatibility/test_dependency_updates.py
+#
+# =============================================================================
+
+# =============================================================================
+# MAINTENANCE SCHEDULE
+# =============================================================================
+#
+# WEEKLY:
+#   - Automatisches Dependency-Scanning via GitHub Actions
+#   - Check for new vulnerabilities
+#
+# MONTHLY:
+#   - Review outdated packages
+#   - Update non-breaking minor versions
+#   - Run compatibility tests
+#
+# QUARTERLY:
+#   - Major version updates (mit ausführlichen Tests)
+#   - Breaking changes review
+#   - Security audit
+#
+# =============================================================================

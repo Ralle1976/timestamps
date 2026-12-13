@@ -4,10 +4,10 @@ Alle wesentlichen Änderungen an **TimeStamps** werden in dieser Datei dokumenti
 
 ## [1.0.0] — 2026-12-13
 
-### Architektur & Hygiene (Zero-Supabase & Zero-Leak)
-- **100 % PostgreSQL 16 + Redis 7 + eigene Auth:** Verbliebene Supabase-Altlasten (`SUPABASE_*`-Konfigurationsfelder, Setup-Skripte, Verzeichnis `zeitralle/supabase/`, veraltete Compose-Konfigurationen) vollständig entfernt und auf Docker-Compose mit PostgreSQL 16 und Redis 7 konsolidiert.
-- **Konsequentes TimeStamps-Branding:** Alle Produkttexte, UI-Ansichten, Startseiten-Metadaten und Dokumentationen einheitlich auf **TimeStamps** umgestellt.
-- **Zero-Leak-Scanner gehärtet (`zeitralle/scripts/check_zero_leak.py`):** Erweiterte Erkennung öffentlicher/interner Server-IPs, Supabase-Projekt-Referenzen, JWT-Tokens, absoluter lokaler Dateipfade sowie KI-/Agenten-Artefakte mit Unit-Test-Absicherung.
+### Architektur & Hygiene (Self-Hosted & Zero-Leak)
+- **100 % PostgreSQL 16 + Redis 7 + eigene Auth:** Sämtliche externen Cloud-BaaS-Abhängigkeiten vollständig entfernt und auf Docker-Compose mit PostgreSQL 16 und Redis 7 konsolidiert.
+- **Konsequentes TimeStamps-Branding & flache Repository-Struktur:** Klare Root-Struktur (`backend/`, `frontend/`, `nginx/`, `scripts/`, `docs/`, `docker-compose*.yml`, `SELF_HOSTING.md`) und einheitliche Benennung in Code, Konfiguration, Workflows und Dokumentation.
+- **Zero-Leak-Scanner gehärtet (`scripts/check_zero_leak.py`):** Erweiterte Erkennung öffentlicher/interner Server-IPs, Cloud-BaaS-Referenzen, JWT-Tokens, absoluter lokaler Dateipfade sowie unbeabsichtigter Artefakte mit Unit-Test-Absicherung.
 - **Container-Build-Hygiene:** `.dockerignore` für Backend & Frontend ergänzt sowie `extra = "ignore"` in `Settings` verankert, damit Host-Umgebungsdateien niemals ins Image gelangen.
 
 ### UI/UX, Dark Mode, GPS-Karte & Kolonnen
@@ -21,5 +21,5 @@ Alle wesentlichen Änderungen an **TimeStamps** werden in dieser Datei dokumenti
 - **GoBD-Transparenz & deduplizierter Audit-Verlauf:** Sichtbares Rollen-Rechte-Banner, Inline-Storno mit Pflichtbegründung, Umschalter für stornierte Belege sowie deduplizierter, unveränderlicher GoBD-Audit-Verlauf direkt in der Bauakte.
 
 ### Dokumentation & Verifikation
-- Vollständige **OpenAPI-/API-Referenz** (74 Router-Module / 405 Endpunkte), bereinigte **Self-Hosting-Anleitung**, aktualisierter **Test- & Qualitätsstand** sowie 3 bebilderte Schritt-für-Schritt-Handbücher im Wiki.
-- Verifiziert per Backend-Unit-/Compatibility-/Security-Suite (`2003 passed, 74 skipped`), `contract_check` (`370 mounted modules, 0 problems`), Frontend-Check (`tsc`, `eslint --max-warnings 0`, `39` Vitest-Dateien / `224` Tests, `vite build` + `check-css`), Rehearsal-DB (`downgrade -> upgrade`, Drift/SQL-Checks, MailHog-Smoke `83/83`), Live-Prod-Smoke (`77/77`) und Live-Playwright-E2E (`19/19`).
+- Vollständige **OpenAPI-/API-Referenz** (74 Router-Module / 405 Endpunkte), bereinigte **Self-Hosting-Anleitung**, aktualisierter **Test- & Qualitätsstand** sowie 3 bebilderte Schritt-für-Schritt-Handbücher im GitHub-Wiki.
+- Verifiziert per Backend-Unit-/Compatibility-/Security-Suite, `contract_check`, Frontend-Check (`tsc`, `eslint --max-warnings 0`, Vitest, `vite build` + `check-css`), Rehearsal-DB (`downgrade -> upgrade`, Drift/SQL-Checks, MailHog-Smoke), Prod-Smoke und Playwright-E2E.

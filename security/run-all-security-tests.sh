@@ -1,7 +1,7 @@
 #!/bin/bash
 #
 # Master Security Test Runner
-# Runs all security tests for ZeitRalle Backend
+# Runs all security tests for TimeStamps Backend
 #
 # Usage: ./security/run-all-security-tests.sh
 #
@@ -16,7 +16,7 @@ BLUE='\033[0;34m'
 NC='\033[0m'
 
 # Configuration
-BACKEND_DIR="./zeitralle/backend"
+BACKEND_DIR="./backend"
 REPORTS_DIR="./security/reports"
 TIMESTAMP=$(date +%Y%m%d_%H%M%S)
 
@@ -63,7 +63,7 @@ run_test() {
 # START TESTS
 # =============================================================================
 
-print_header "ZeitRalle Security Test Suite - $TIMESTAMP"
+print_header "TimeStamps Security Test Suite - $TIMESTAMP"
 
 echo "This will run:"
 echo "  1. Pytest security tests"
@@ -183,7 +183,7 @@ if curl -s -f http://localhost:8000/health > /dev/null 2>&1; then
 else
     echo -e "${YELLOW}Backend is not running. Skipping ZAP scan.${NC}"
     echo "To run ZAP scan:"
-    echo "  1. Start backend: cd zeitralle/backend && uvicorn app.main:app"
+    echo "  1. Start backend: cd backend && uvicorn app.main:app"
     echo "  2. Run: ./security/run-zap-scan.sh"
 fi
 
@@ -224,7 +224,7 @@ echo ""
 # Generate summary file
 SUMMARY_FILE="$REPORTS_DIR/summary-$TIMESTAMP.txt"
 cat > "$SUMMARY_FILE" << EOF
-ZeitRalle Security Test Summary
+TimeStamps Security Test Summary
 ================================
 Date: $TIMESTAMP
 

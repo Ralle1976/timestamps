@@ -44,10 +44,10 @@ jobs:
       postgres:
         image: postgres:15
         env:
-          # Ausrichtung auf .env.test.example (DATABASE_URL=postgresql://test:test@localhost:5432/zeitralle_test)
+          # Ausrichtung auf .env.test.example (DATABASE_URL=postgresql://test:test@localhost:5432/timestamps_test)
           POSTGRES_USER: test
           POSTGRES_PASSWORD: test
-          POSTGRES_DB: zeitralle_test
+          POSTGRES_DB: timestamps_test
         options: >-
           --health-cmd pg_isready
           --health-interval 10s
@@ -65,18 +65,18 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: 'pip'
-          cache-dependency-path: zeitralle/backend/requirements.txt
+          cache-dependency-path: backend/requirements.txt
 
       - name: Install dependencies
-        working-directory: ./zeitralle/backend
+        working-directory: ./backend
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
       # Getrackte Platzhalter-Env (keine Secrets). DATABASE_URL zeigt auf den
-      # Postgres-Service oben (test:test@localhost:5432/zeitralle_test).
+      # Postgres-Service oben (test:test@localhost:5432/timestamps_test).
       - name: Load test environment (placeholders only)
-        working-directory: ./zeitralle/backend
+        working-directory: ./backend
         run: cp .env.test.example .env
 
       - name: Run security tests
@@ -85,7 +85,7 @@ jobs:
         # continue-on-error annotiert den Step als Fehler, ohne den Job abzubrechen -
       # die Zahlen unten machen den Zustand sichtbar statt ihn zu verschweigen.
         continue-on-error: true
-        working-directory: ./zeitralle/backend
+        working-directory: ./backend
         run: |
           pytest tests/security/ \
             -o addopts= \
@@ -96,7 +96,7 @@ jobs:
       - name: Evaluate security test results
         id: evaluate
         if: always()
-        working-directory: ./zeitralle/backend
+        working-directory: ./backend
         run: |
           python - <<'EOF'
           import xml.etree.ElementTree as ET
@@ -136,7 +136,7 @@ jobs:
         with:
           name: security-test-results
           path: |
-            zeitralle/backend/security-results.xml
+            backend/security-results.xml
           retention-days: 14
 
   # =============================================================================
@@ -158,7 +158,7 @@ jobs:
         env:
           POSTGRES_USER: test
           POSTGRES_PASSWORD: test
-          POSTGRES_DB: zeitralle_test
+          POSTGRES_DB: timestamps_test
         options: >-
           --health-cmd pg_isready
           --health-interval 10s
@@ -176,20 +176,20 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: 'pip'
-          cache-dependency-path: zeitralle/backend/requirements.txt
+          cache-dependency-path: backend/requirements.txt
 
       - name: Install dependencies
-        working-directory: ./zeitralle/backend
+        working-directory: ./backend
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
       - name: Load test environment (placeholders only)
-        working-directory: ./zeitralle/backend
+        working-directory: ./backend
         run: cp .env.test.example .env
 
       - name: Start backend server
-        working-directory: ./zeitralle/backend
+        working-directory: ./backend
         run: |
           uvicorn app.main:app --host 0.0.0.0 --port 8000 &
           sleep 15
@@ -254,19 +254,19 @@ jobs:
       # wird im UI als Fehler annotiert, blockiert aber nicht (Lint-Schulden
       # sind bekannt und werden separat abgebaut).
       - name: Run Bandit (security linter)
-        working-directory: ./zeitralle/backend
+        working-directory: ./backend
         continue-on-error: true
         run: |
           bandit -r app/ -f json -o bandit-report.json
           bandit -r app/ -lll -f txt
 
       - name: Run Ruff (fast linter)
-        working-directory: ./zeitralle/backend
+        working-directory: ./backend
         continue-on-error: true
         run: ruff check app/
 
       - name: Run MyPy (type checker)
-        working-directory: ./zeitralle/backend
+        working-directory: ./backend
         continue-on-error: true
         run: mypy app/ --ignore-missing-imports
 
@@ -275,7 +275,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: bandit-report
-          path: zeitralle/backend/bandit-report.json
+          path: backend/bandit-report.json
           retention-days: 30
           if-no-files-found: ignore
 

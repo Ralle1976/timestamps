@@ -8,8 +8,8 @@ on:
   # Bei Pull Requests die requirements.txt ändern
   pull_request:
     paths:
-      - 'zeitralle/backend/requirements.txt'
-      - 'zeitralle/backend/requirements_updated.txt'
+      - 'backend/requirements.txt'
+      - 'backend/requirements_updated.txt'
       - '.github/workflows/dependency-scan.yml'
 
   # Bei Push auf main/master
@@ -18,8 +18,8 @@ on:
       - main
       - master
     paths:
-      - 'zeitralle/backend/requirements.txt'
-      - 'zeitralle/backend/requirements_updated.txt'
+      - 'backend/requirements.txt'
+      - 'backend/requirements_updated.txt'
 
   # Manueller Trigger
   workflow_dispatch:
@@ -64,7 +64,7 @@ jobs:
         # (kein `|| true`): der Step wird im UI rot annotiert, blockiert nicht.
         continue-on-error: true
         run: |
-          cd zeitralle/backend
+          cd backend
           pip-audit --requirement requirements.txt --format json --output pip-audit-results.json
           pip-audit --requirement requirements.txt --format markdown --output pip-audit-results.md
 
@@ -73,7 +73,7 @@ jobs:
         if: always()
         with:
           name: pip-audit-results
-          path: zeitralle/backend/pip-audit-results.*
+          path: backend/pip-audit-results.*
           retention-days: 30
 
       - name: Comment PR with pip-audit results
@@ -83,7 +83,7 @@ jobs:
           script: |
             const fs = require('fs');
             try {
-              const markdown = fs.readFileSync('zeitralle/backend/pip-audit-results.md', 'utf8');
+              const markdown = fs.readFileSync('backend/pip-audit-results.md', 'utf8');
               github.rest.issues.createComment({
                 issue_number: context.issue.number,
                 owner: context.repo.owner,
@@ -116,7 +116,7 @@ jobs:
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         with:
-          args: --file=zeitralle/backend/requirements.txt --severity-threshold=medium
+          args: --file=backend/requirements.txt --severity-threshold=medium
 
       - name: Upload Snyk results
         uses: github/codeql-action/upload-sarif@v3
@@ -143,19 +143,19 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          cd zeitralle/backend
+          cd backend
           pip install -r requirements.txt 2>/dev/null || true
 
       - name: Check for outdated packages
         id: outdated
         run: |
-          cd zeitralle/backend
+          cd backend
           pip list --outdated --format json > outdated-packages.json || echo "[]" > outdated-packages.json
           pip list --outdated > outdated-packages.txt || echo "No outdated packages" > outdated-packages.txt
 
       - name: Create outdated packages report
         run: |
-          cd zeitralle/backend
+          cd backend
           python << 'EOF'
           import json
           import os
@@ -187,7 +187,7 @@ jobs:
         if: always()
         with:
           name: outdated-packages
-          path: zeitralle/backend/outdated-packages.*
+          path: backend/outdated-packages.*
           retention-days: 30
 
       - name: Comment PR with outdated packages
@@ -197,7 +197,7 @@ jobs:
           script: |
             const fs = require('fs');
             try {
-              const outdated = fs.readFileSync('zeitralle/backend/outdated-packages.txt', 'utf8');
+              const outdated = fs.readFileSync('backend/outdated-packages.txt', 'utf8');
               github.rest.issues.createComment({
                 issue_number: context.issue.number,
                 owner: context.repo.owner,
@@ -228,7 +228,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          cd zeitralle/backend
+          cd backend
           pip install -r requirements.txt
 
       # Getrackte Platzhalter-Env (keine Secrets) - conftest.py importiert
@@ -236,7 +236,7 @@ jobs:
       # jeden Import-Fehler verschluckt; der Lauf ist jetzt ein echtes Gate.
       - name: Load test environment (placeholders only)
         run: |
-          cd zeitralle/backend
+          cd backend
           cp .env.test.example .env
 
       - name: Run compatibility tests
@@ -246,7 +246,7 @@ jobs:
         # bleibt als separates INI-Feld aktiv. Verifiziert: 24 passed /
         # 2 skipped (Redis-Tests skippen ohne Server).
         run: |
-          cd zeitralle/backend
+          cd backend
           pytest tests/compatibility/test_dependency_updates.py -o addopts= -p no:cacheprovider --tb=short -ra
 
       - name: Upload test results
@@ -254,7 +254,7 @@ jobs:
         if: always()
         with:
           name: compatibility-test-results
-          path: zeitralle/backend/pytest-*.xml
+          path: backend/pytest-*.xml
           retention-days: 30
 
   # ==========================================================================
@@ -331,8 +331,8 @@ jobs:
 
             ### 📚 References
 
-            - [Dependency Vulnerabilities Report](./docs/security/DEPENDENCY_VULNERABILITIES.md)
-            - [Compatibility Tests](./zeitralle/backend/tests/compatibility/test_dependency_updates.py)
+            - [Dependency Vulnerabilities Report](./SECURITY.md)
+            - [Compatibility Tests](./backend/tests/compatibility/test_dependency_updates.py)
 
             ---
             *This issue was automatically created by the dependency-scan workflow.*

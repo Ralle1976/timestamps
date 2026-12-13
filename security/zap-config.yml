@@ -1,5 +1,5 @@
 # OWASP ZAP Security Scan Configuration
-# For ZeitRalle Backend API Security Testing
+# For TimeStamps Backend API Security Testing
 #
 # Usage:
 #   docker run -v $(pwd):/zap/wrk/:rw \
@@ -9,7 +9,7 @@
 
 env:
   contexts:
-    - name: zeitralle-api
+    - name: timestamps-api
       urls:
         - http://localhost:8000/api/v1/.*
       includePaths:
@@ -161,7 +161,7 @@ env:
 
 # Custom rules configuration
 rules:
-  # Custom rules specific to ZeitRalle
+  # Custom rules specific to TimeStamps
   - id: "100001"
     name: "JWT Token in URL"
     description: "Check if JWT token is passed in URL (should be in header)"

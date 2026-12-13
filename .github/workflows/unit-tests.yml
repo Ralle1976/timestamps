@@ -36,7 +36,7 @@ jobs:
 
     defaults:
       run:
-        working-directory: zeitralle/backend
+        working-directory: backend
 
     steps:
       - name: Checkout code
@@ -47,7 +47,7 @@ jobs:
         with:
           python-version: '3.12'
           cache: 'pip'
-          cache-dependency-path: zeitralle/backend/requirements.txt
+          cache-dependency-path: backend/requirements.txt
 
       - name: Install dependencies
         run: |
@@ -82,7 +82,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: backend-unit-pytest-output
-          path: zeitralle/backend/pytest-output.txt
+          path: backend/pytest-output.txt
           retention-days: 7
 
   frontend-build:
@@ -92,7 +92,7 @@ jobs:
 
     defaults:
       run:
-        working-directory: zeitralle/frontend
+        working-directory: frontend
 
     steps:
       - name: Checkout code
@@ -105,7 +105,7 @@ jobs:
           # ^20.19 || >=22.12. Node 20 kann den Testlauf nicht ausfuehren.
           node-version: 24
           cache: 'npm'
-          cache-dependency-path: zeitralle/frontend/package-lock.json
+          cache-dependency-path: frontend/package-lock.json
 
       - name: Install dependencies
         run: npm ci

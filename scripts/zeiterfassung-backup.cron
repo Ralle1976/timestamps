@@ -1,0 +1,14 @@
+# TimeStamps Zeiterfassung - backup jobs.
+# Repo file; install WITHOUT the ".cron" extension (cron.d ignores dotted
+# filenames) as /etc/cron.d/zeiterfassung-backup - see
+# docs/DEPLOYMENT_RUNBOOK.md
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# Daily database backup at 03:15 (retention 14 daily / 8 weekly / 12 monthly
+# plus monthly/ GoBD archive, see server_backup.sh)
+15 3 * * * root /bin/sh /opt/zeiterfassung/scripts/server_backup.sh >> /opt/zeiterfassung/data/backups/backup_cron.log 2>&1
+
+# Weekly restore gate test, Sunday 04:00 - opt-in only, default off.
+# Enable with BACKUP_RESTORE_TEST=1 in /opt/zeiterfassung/data/backup.conf
+0 4 * * 0 root grep -q '^BACKUP_RESTORE_TEST=1' /opt/zeiterfassung/data/backup.conf 2>/dev/null && /bin/sh /opt/zeiterfassung/scripts/server_restore_test.sh >> /opt/zeiterfassung/data/backups/restore_test.log 2>&1 || true

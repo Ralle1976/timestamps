@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# SQLMap Security Testing for ZeitRalle Backend
+# SQLMap Security Testing for TimeStamps Backend
 #
 # This script runs automated SQL injection tests using SQLMap
 #

@@ -1,9 +1,0 @@
-# Ruff configuration for the ZeitRalle backend.
-#
-# The model modules declare SQLAlchemy typed relationships as
-# `Mapped["Tenant"] = relationship("Tenant", ...)`. The quoted target is
-# resolved by SQLAlchemy's class registry at mapper configuration time and
-# is intentionally not importable as a Python name, so F821 (undefined
-# name) is a false positive there.
-[lint.per-file-ignores]
-"app/models/*.py" = ["F821"]

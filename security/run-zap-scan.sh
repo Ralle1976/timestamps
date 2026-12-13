@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# OWASP ZAP Security Scan Runner for ZeitRalle Backend
+# OWASP ZAP Security Scan Runner for TimeStamps Backend
 #
 # This script runs automated security scans using OWASP ZAP Docker container
 #

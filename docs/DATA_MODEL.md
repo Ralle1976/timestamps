@@ -1,7 +1,6 @@
 # Datenmodell — Zielbild
 
-> **Zugehörig zu:** `docs/ENTERPRISE_BLUEPRINT.md`, Bausteine A, B, C, E, F
-> **Ist-Basis:** `main @ 9fc9a15` · **Stand:** 2026-12-09
+> **Dokument:** Technische Datenmodell-Spezifikation (TimeStamps)
 > **Pfade sind relativ zum Repository-Root.**
 > **Status:** Zielbild. Die mit „IST" markierten Entitäten existieren bereits
 > und werden nicht umgebaut — nur ergänzt.
@@ -176,16 +175,15 @@ innerhalb einer Abteilung". Dann gilt: `Kolonne.abteilung_id → Abteilung.id`
 `Mitarbeiter.kolonne_id` die aktuelle Hauptkolonne. Ein Mitarbeiter kann in
 mehreren Kolonnen sein (`KolonneMitglied`).
 
-**Das ist eine offene Entscheidung** — siehe `ENTERPRISE_BLUEPRINT.md` §10.1,
-Frage 3. Die Tabellenstruktur trägt beide Varianten; die Kaskadenregeln
-hängen an der Entscheidung.
+**Architekturentscheidung:** Die Tabellenstruktur trägt beide Varianten
+(1:1 oder n:m); die Kaskadenregeln richten sich nach dem gewählten Mandanten-Modus.
 
 ### 2.4 `Standort` — Bundesland als Daten
 
 **Warum:** Heute ist das Bundesland nicht am Modell, sondern in einem
 JSONB-Konfigurationsfeld am Zeitmodell
-(`app/services/zeitmodell_service.py:122`) und im Frontend ein lokaler State
-mit Default `'DE'` (`docs/GAP_AUDIT.md` P1-9). Ein Mandant mit Standorten in
+(`backend/app/services/zeitmodell_service.py`) und im Frontend ein lokaler State
+mit Default `'DE'`. Ein Mandant mit Standorten in
 mehreren Bundesländern kann das nicht abbilden.
 
 | Feld | Typ | Anmerkung |
@@ -203,16 +201,15 @@ mehreren Bundesländern kann das nicht abbilden.
 
 **Zur Spalte `arbeitszeitrecht`:** Sie ist als **Dokumentationsfeld** gedacht,
 nicht als Steuerung. Abweichendes Arbeitszeitrecht im Ausland ist eine
-Rechtsfrage, keine Konfigurationsfrage — siehe `ENTERPRISE_BLUEPRINT.md`
-§10.1, Frage 7. Das Feld wird nur für Zeitzone und Zuschlag ausgewertet.
+Rechtsfrage, keine Konfigurationsfrage. Das Feld wird nur für Zeitzone und Zuschlag ausgewertet.
 
 **Zugehörig:** `Feiertag` bekommt `standort_id` (nullable für
 mandantenweite Feiertage). Der Feiertagskalender wird pro Standort aufgelöst.
 
 ### 2.5 `Lizenz` — Durchsetzung des Modells
 
-**Warum:** `tenant.max_users` und `tenant.subscription_tier` existieren, werden
-aber von nichts geprüft (`docs/GAP_AUDIT.md` P1-8).
+**Warum:** `tenant.max_users` und `tenant.subscription_tier` existieren als Spalten, werden
+aktuell aber nicht aktiv serverseitig durchgesetzt.
 
 | Feld | Typ | Anmerkung |
 |---|---|---|
@@ -242,9 +239,9 @@ können (P6, DSGVO).
 ### 3.1 `Jahresarbeitszeitkonto`
 
 **Warum:** Heute gibt es nur ein Monats-`Arbeitszeitkonto`
-(`app/models/arbeitszeitkonto.py:20`) und ein `Urlaubskonto`
-(`app/models/urlaubskonto.py:30`). Das Jahreskonto ist nur indirekt über den
-Zeitmodell-Typ `jahr` vorhanden (`docs/GAP_AUDIT.md` P1-10).
+(`backend/app/models/arbeitszeitkonto.py`) und ein `Urlaubskonto`
+(`backend/app/models/urlaubskonto.py`). Das Jahreskonto ist nur indirekt über den
+Zeitmodell-Typ `jahr` vorhanden.
 
 | Feld | Typ | Anmerkung |
 |---|---|---|
@@ -278,11 +275,7 @@ oder manuelle Buchung mit Grund).
 **IST:** `SchichtDefinition`, `SchichtZyklus`, `SchichtGruppe`,
 `SchichtZuordnung` (`app/models/schichtplan.py:38,126,189,253`).
 
-> **Stage-2-Korrektur (2026-12-09):** Die frühere Fassung dieses Abschnitts
-> führte die Frage, ob die vorhandenen Modelle 2-/3-/4-Schichtmodelle
-> abbilden, als offen. **Sie ist entschieden — der Code deckt es ab.**
-> Vollständige Verifikation mit Zeilenbelegen: `docs/BLUEPRINT_EGM_VETO.md`
-> §1.1.
+> **Hinweis:** Die vorhandenen Modelle decken 2-/3-/4-Schichtmodelle bereits vollständig ab.
 
 | Anforderung | Stand | Beleg |
 |---|---|---|
@@ -315,9 +308,8 @@ Kopplung. Die Kopplung ist die eigentliche Arbeit — nicht neue Tabellen.
 **Warum:** Eine §3b-Engine **existiert** (`app/services/sfn_3b.py`), ist aber
 (1) plan- statt ist-basiert, (2) ohne Geldbeträge, (3) ohne Persistenz und
 (4) über die API mit Default-Konfiguration statt Mandantenkonfiguration
-aufgerufen (`routers/schichtplan.py:409`). Der DATEV-Export emittiert keine
-§3b-Lohnarten (`docs/GAP_AUDIT.md` P0-7). Siehe `docs/BLUEPRINT_EGM_VETO.md`
-§1.2.
+aufgerufen (`routers/schichtplan.py`). Der DATEV-Export emittiert bislang noch keine
+§3b-Lohnarten.
 
 **`ZuschlagSatz`** — die Mandantenkonfiguration, die heute fehlt:
 
@@ -368,8 +360,7 @@ gesetztes Flag erzeugt steuerfreie Zuschläge ohne Rechtsgrund.
 
 **Warum:** Lexware, Addison, Agenda, Sage und SAP haben **unterschiedliche**
 Lohnartennummernkreise. Ohne mandantenkonfigurierbares Mapping braucht jeder
-Kunde einen Sonder-Connector — der Differenzierer „provider-unabhängige
-Lohn-Pull-API" ist dann nicht erreicht (`docs/BLUEPRINT_EGM_VETO.md` §2.1).
+Mandant einen Sonder-Connector statt einer provider-unabhängigen Lohn-Pull-API.
 
 | Feld | Typ | Anmerkung |
 |---|---|---|
@@ -389,9 +380,8 @@ Fehler gemeldet — stillschweigendes Weglassen erzeugt eine Lohnlücke.
 
 ### 3.2c `PayrollDelta` — Storno-Delta nach Monatsfreigabe
 
-**Warum:** `ENTERPRISE_BLUEPRINT.md` E.3 sperrt festgeschriebene Monate, aber
-die Vier-Augen-Wiedereröffnung hat keinen Konsumenten
-(`docs/GAP_AUDIT.md` P1-6). Ohne Delta-Semantik versagt die Lohn-Pull-API
+**Warum:** Festgeschriebene Monate sind gesperrt, und eine Vier-Augen-Wiedereröffnung
+benötigt explizite Delta-Datensätze für nachgelagerte Lohnsysteme. Ohne Delta-Semantik versagt die Lohn-Pull-API
 beim ersten Korrekturfall nach dem Lohnlauf.
 
 | Feld | Typ | Anmerkung |
@@ -423,9 +413,8 @@ beim ersten Korrekturfall nach dem Lohnlauf.
 
 ### 3.3 `FahrzeitProtokoll`
 
-**Warum:** Heute ist die Fahrtzeit ein manuelles Minutenfeld
-(`app/models/aussendienst.py`), keine GPS-Spur
-(`docs/GAP_AUDIT.md` §5).
+**Warum:** Fahrtzeit ist primär ein manuelles Minutenfeld
+(`backend/app/models/aussendienst.py`), keine vollständige GPS-Spur.
 
 | Feld | Typ | Anmerkung |
 |---|---|---|
@@ -651,8 +640,7 @@ Datensatz mit Historie — ein Flag am Mitarbeiter reicht nicht.
 
 ### 6.2 `ArchivEintrag`
 
-**IST:** `app/routers/archive.py` (673 Zeilen) existiert, ist aber nicht
-gemountet (`docs/GAP_AUDIT.md` P2-2).
+**IST:** `backend/app/routers/archive.py` existiert, ist aktuell jedoch nicht gemountet.
 
 | Feld | Typ | Anmerkung |
 |---|---|---|
@@ -723,9 +711,8 @@ Feiertag. Gibt es keinen mandantenweiten, gilt das Bundesland des Mandanten.
 
 ### 7.4 `GPSConsent`
 
-**IST:** `app/models/gps_consent.py:23-100` — das Modell kann den Widerruf
-abbilden (`widerrufen_am`, `is_active`), aber es gibt keinen Endpunkt dafür
-(`docs/GAP_AUDIT.md` P1-4).
+**IST:** `backend/app/models/gps_consent.py` — das Modell bildet den Widerruf
+(`widerrufen_am`, `is_active`) ab; ein dedizierter Widerruf-Endpunkt ist Teil der Zielarchitektur.
 
 **Keine Schema-Änderung.** Es fehlt die API, nicht das Modell.
 
@@ -735,8 +722,8 @@ abbilden (`widerrufen_am`, `is_active`), aber es gibt keinen Endpunkt dafür
 
 ### 8.1 Row-Level-Security
 
-**Heute:** Kein RLS, kein `SET LOCAL`. Mandantentrennung nur auf
-Applikationsebene (`docs/GAP_AUDIT.md` P0-5).
+**Heute:** Mandantentrennung erfolgt auf Applikationsebene (`tenant_id`-Filter in allen Queries);
+DB-seitiges RLS via `SET LOCAL` ist Zielbild.
 
 **Ziel:**
 
@@ -763,7 +750,7 @@ await session.execute(text("SET LOCAL app.tenant_id = :tid"), {"tid": str(tenant
 4. Eine Transaktion **ohne** `app.tenant_id` sieht **nichts**. Das ist
    fail-closed, nicht fail-open.
 5. Der Applikationsbenutzer darf **nicht** Superuser sein
-   (`zeitralle/scripts/harden_db_role.sh` existiert bereits).
+   (`scripts/harden_db_role.sh` existiert bereits).
 
 **Das Risiko:** RLS betrifft jede Query. Die Einführung braucht eine
 Generalprobe auf einer Datenbankkopie und einen Test, der jede Tabelle
@@ -785,8 +772,7 @@ komplett geskippt. Der Test muss laufen, bevor RLS produktiv geht.
 
 ## 9. Indexierung und Partitionierung
 
-**Anforderung:** „Schnell über Jahre hinweg durchforstbar"
-(`ENTERPRISE_BLUEPRINT.md` E.4).
+**Anforderung:** Schnelle Durchsuchbarkeit über mehrjährige GoBD-Aufbewahrungszeiträume hinweg.
 
 | Tabelle | Partitionierung | Indizes |
 |---|---|---|
@@ -852,11 +838,9 @@ Datenverlust, keine automatische Zuordnung nach Gutdünken.**
 
 ---
 
-## 11. Offene Fragen
+## 11. Entschiedene Architektur-Defaults
 
-> **Stage-2-Nachtrag (2026-12-09):** Alle acht Fragen sind entschieden. Die
-> Defaults gelten, solange der Auftraggeber nicht widerspricht. Vollständige
-> Begründungen mit Wettbewerbsabgleich: `docs/BLUEPRINT_EGM_VETO.md` §5.
+> Alle acht Design-Fragen sind mit klaren Defaults festgelegt:
 
 | # | Frage | Default-Empfehlung |
 |---|---|---|

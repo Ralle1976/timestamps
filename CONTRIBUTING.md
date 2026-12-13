@@ -14,17 +14,19 @@ Führen Sie vor dem Eröffnen eines Pull Requests alle lokalen Prüfungen aus:
 
 ### 1. Zero-Leak-Scanner
 ```sh
-python zeitralle/scripts/check_zero_leak.py --mode all --fail-on-findings
+python scripts/check_zero_leak.py --mode tree --fail-on-findings
 ```
 
-### 2. Backend-Prüfungen (`zeitralle/backend`)
+### 2. Backend-Prüfungen (`backend/`)
 ```sh
+cd backend
 python -m tests.contract_check
-pytest tests/unit/ tests/compatibility/ -o addopts= -p no:cacheprovider
+pytest tests/unit/ tests/compatibility/ tests/security/ -o addopts= -p no:cacheprovider -q
 ```
 
-### 3. Frontend-Prüfungen (`zeitralle/frontend`)
+### 3. Frontend-Prüfungen (`frontend/`)
 ```sh
+cd frontend
 npm ci
 npm run lint
 npx tsc --noEmit

@@ -1,0 +1,138 @@
+# TimeStamps 5-Minuten Self-Hosting Stack (§ 10.3)
+# Start: ./scripts/init-env.sh && docker compose -f docker-compose.selfhost.yml up -d --build
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: zeiterfassung
+      POSTGRES_USER: zeiterfassung
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Bitte zuerst ./scripts/init-env.sh ausfuehren}
+    volumes:
+      - ./data/pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zeiterfassung -d zeiterfassung"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - ./data/redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    command: ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2 --proxy-headers --forwarded-allow-ips '*'"]
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${APP_DB_USER:-zeiterfassung}:${APP_DB_PASSWORD:-${DB_PASSWORD}}@db:5432/zeiterfassung
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET fehlt}
+      ENVIRONMENT: ${ENVIRONMENT:-production}
+      DEMO_MODE: "false"
+      BACKEND_CORS_ORIGINS: ${BACKEND_CORS_ORIGINS:-["https://localhost"]}
+      REDIS_URL: redis://redis:6379/0
+      EXPORT_DIR: /app/data/exports
+      SETTINGS_ENCRYPTION_KEY: ${SETTINGS_ENCRYPTION_KEY:?SETTINGS_ENCRYPTION_KEY fehlt}
+      DEFAULT_MINDESTLOHN_EUR: ${DEFAULT_MINDESTLOHN_EUR:-13.90}
+      FRONTEND_URL: ${FRONTEND_URL:-https://localhost}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      EMAIL_FROM: ${EMAIL_FROM:-TimeStamps <noreply@example.com>}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:admin@example.com}
+    volumes:
+      - ./data/exports:/app/data/exports
+      - ./data/bauakte:/app/data/bauakte
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ""
+        VITE_DEMO_MODE: "false"
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:80/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      TIMESTAMPS_DOMAIN: ${TIMESTAMPS_DOMAIN:-localhost}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@example.com}
+    volumes:
+      - ./Caddyfile.selfhost:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - frontend
+      - backend
+
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      PGHOST: db
+      PGUSER: zeiterfassung
+      PGDATABASE: zeiterfassung
+      PGPASSWORD: ${DB_PASSWORD}
+      BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE:?BACKUP_PASSPHRASE fehlt}
+    volumes:
+      - ./data/backups:/backups
+    depends_on:
+      db:
+        condition: service_healthy
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        apk add --no-cache openssl >/dev/null 2>&1 || true
+        while true; do
+          TS=$$(date -u +%Y%m%d_%H%M)
+          OUT="/backups/timestamps_$${TS}.dump.enc"
+          if pg_dump -Fc -Z 6 | openssl enc -aes-256-cbc -salt -pbkdf2 -pass env:BACKUP_PASSPHRASE -out "$${OUT}.tmp"; then
+            mv "$${OUT}.tmp" "$${OUT}"
+            chmod 600 "$${OUT}"
+            find /backups -name 'timestamps_*.dump.enc' -mtime +14 -delete || true
+          else
+            rm -f "$${OUT}.tmp"
+          fi
+          sleep 86400
+        done
+
+volumes:
+  caddy_data:
+  caddy_config:

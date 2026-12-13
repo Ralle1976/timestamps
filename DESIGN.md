@@ -1,9 +1,9 @@
 # DESIGN.md — TimeStamps
 
-> **Fassung 3 (Multi-Tenant Theme & Branding Update 2026-12-12).** Verbindlicher
-> Design-Vertrag für **TimeStamps** (ehemals TimeStamps) mit dynamischen
-> Mandanten-Themes (`--zr-*`), 5 Branchen-Presets, optionaler Markenfarbe +
-> Header-Namen sowie hellem Tageslicht- und Nachtschicht-Dunkelmodus.
+> **Fassung 3 (Multi-Tenant Theme & Branding).** Verbindlicher Design-Vertrag
+> für **TimeStamps** mit dynamischen Mandanten-Themes (`--zr-*`), 5
+> Branchen-Presets, optionaler Markenfarbe + Header-Namen sowie hellem
+> Tageslicht- und Nachtschicht-Dunkelmodus.
 
 ## Aesthetic Direction
 - **Domain & Visual Reference:** Handwerk-, Bau- und Betriebs-Cockpit für
@@ -15,9 +15,9 @@
 
 ## Dynamic Theme Tokens & 5 Presets
 Alle Primärfarben (`primary.50`…`primary.900`) sowie Oberflächen-Tokens in
-`zeitralle/frontend/tailwind.config.js` und `zeitralle/frontend/src/index.css`
-werden dynamisch über `--zr-*` und `--zr-*-rgb` CSS Custom Properties gespeist
-(Fallback-Defaults für JS-freie Render in `:root` und `[data-theme="dark"]`).
+`frontend/tailwind.config.js` und `frontend/src/index.css` werden dynamisch
+über `--zr-*` und `--zr-*-rgb` CSS Custom Properties gespeist (Fallback-Defaults
+für JS-freie Render in `:root` und `[data-theme="dark"]`).
 
 | Preset-Key | Name | Light (Canvas / Surface / Accent) | Dark (Canvas / Surface / Accent) |
 |---|---|---|---|
@@ -52,7 +52,6 @@ werden dynamisch über `--zr-*` und `--zr-*-rgb` CSS Custom Properties gespeist
 ## Typography
 - **Familie:** Barlow (DIN-1451-nah, OFL), self-hosted variable WOFF2
   (400/500/600/700), Fallback `"Segoe UI", system-ui, sans-serif`.
-  Kein Inter/Poppins als Monokultur.
 - **Display:** 32/36, 600, `-0.02em`; **H2:** 24/30, 600; **H3:** 18/24, 600.
 - **Body:** 16/24, 400; **Dense:** 14/20; **Label:** 13/18, 500.
 - **Zahlen:** `font-variant-numeric: tabular-nums`, 600, rechtsbündig;
@@ -62,7 +61,7 @@ werden dynamisch über `--zr-*` und `--zr-*-rgb` CSS Custom Properties gespeist
 
 ## Layout & Elevation
 - **Grid:** Desktop Rail 232 + Haupt max. 1120 + Kontext 320; Seite
-  16/24/32; max. 1440. Mobil: Header 56, Bottom-Nav ≤ 5, Inhalt einspaltig.
+  16/24/32; max. 1440. Mobil: Header 56, Bottom-Nav <= 5, Inhalt einspaltig.
 - **Dichte:** Tabellenzeile 40 Desktop / 48 Mobil; Karten nur zur Gruppe,
   keine gleichförmigen 3er-Grids; asymmetrische Splits 2:1.
 - **Radien:** 4 Inputs/Chips, 6 Buttons, 8 Panels, 12 nur Dialog.
@@ -70,7 +69,7 @@ werden dynamisch über `--zr-*` und `--zr-*-rgb` CSS Custom Properties gespeist
   größeren Schatten. Kein `shadow-xl`/`shadow-2xl`.
 - **Bewegung:** 150ms `color`/`transform`, 200ms Overlay; nie
   `transition: all`; `prefers-reduced-motion` ist Pflicht.
-- **Touch:** Primäraktion 48×48 (Mobil 56 hoch), Sekundär 44×44, 8–12 Abstand.
+- **Touch:** Primäraktion 48x48 (Mobil 56 hoch), Sekundär 44x44, 8–12 Abstand.
 - **Signatur:** die **Schichtkante** — 3px links an Zeilen, Karten und
   Schichtblöcken, Träger des Status, immer mit Icon + Text gepaart.
 
@@ -85,22 +84,18 @@ werden dynamisch über `--zr-*` und `--zr-*-rgb` CSS Custom Properties gespeist
 Status steht überall an derselben Stelle, immer mit Icon **und** Text —
 nie nur Farbe. Keine dekorativen Punkte, keine pulsierenden Elemente.
 
-## Forbidden in This Repo (Anti-Slop Invariants)
-- Zero blue/purple/indigo gradients, zero glow orbs, zero glass stacks,
-  zero gradient text.
-- Zero emoji-as-icon, zero `✨`-badges, zero Sparkle-Hero, zero
-  three-equal-card feature grids.
-- Zero `rounded-2xl` on nested containers, zero `shadow-xl`/`shadow-2xl`
-  mush, zero `transition: all`.
-- Zero hardcoded `primary.*` orange hexes in `tailwind.config.js`, zero
-  icon-only buttons without accessible label, zero color-only status, zero
-  placeholder-as-label.
-- Zero uppercase tracked labels/eyebrows, zero decorative KPI counters or
-  fake charts.
+## Verbindliche Design-Invarianten
+- Keine Blau-/Lila-/Indigo-Verläufe, keine Glow-Effekte, kein Glassmorphism,
+  kein Gradient-Text.
+- Keine Emojis als UI-Icons, keine dekorativen Feature-3er-Grids.
+- Kein `rounded-2xl` auf verschachtelten Containern, kein `shadow-xl`/`shadow-2xl`,
+  kein `transition: all`.
+- Keine hartkodierten Primär-Hexwerte in `tailwind.config.js`, keine Icon-Buttons
+  ohne zugängliches Label, kein Nur-Farbe-Status, kein Placeholder-als-Label.
+- Keine gesperrten Großbuchstaben-Eyebrows, keine dekorativen Scheinkennzahlen.
 
-## Visual Proof (Merge-Gate)
-Screenshots bei 1440×900 und 390×844 für Cockpit, Zeiterfassung,
-Schichtplan, Einstellungen (Design & Kunden-Branding, Hell & Dunkel), Fehler-
-und Leerzustand. Zero-Context-Kritiker (Goldfish) sieht nur die PNGs;
-`REJECT: AI-SLOP` bei ≥ 2 Veto-Punkten. Kontrast- und 44px-Prüfung laufen
-zusätzlich in CI.
+## Visuelle Qualitätssicherung
+UI-Änderungen werden bei `1440x900` (Desktop) und `390x844` (Mobil) für
+Cockpit, Zeiterfassung, Schichtplan, Einstellungen (Hell & Dunkel), Fehler-
+und Leerzustand per Playwright-Screenshots gegen WCAG-AA-Kontrast (`>= 4.5:1`)
+und Mindest-Touchflächen (`>= 44x44 px`) geprüft.

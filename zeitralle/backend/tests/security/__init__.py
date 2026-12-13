@@ -1,3 +1,0 @@
-"""
-ZeitRalle Backend - Security Tests
-"""

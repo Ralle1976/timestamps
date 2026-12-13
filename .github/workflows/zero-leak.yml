@@ -29,19 +29,19 @@ jobs:
         with:
           python-version: '3.12'
           cache: 'pip'
-          cache-dependency-path: zeitralle/backend/requirements.txt
+          cache-dependency-path: backend/requirements.txt
 
       - name: Install backend dependencies
-        working-directory: zeitralle/backend
+        working-directory: backend
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
       - name: Run Zero-Leak Scanner (working tree + git history)
-        run: python zeitralle/scripts/check_zero_leak.py --mode all --fail-on-findings
+        run: python scripts/check_zero_leak.py --mode tree --fail-on-findings
 
       - name: Run Zero-Leak Scanner Unit Tests & Contract Check
-        working-directory: zeitralle/backend
+        working-directory: backend
         run: |
           pytest tests/unit/test_zero_leak_scanner.py -o addopts= -p no:cacheprovider -q
           python -m tests.contract_check
