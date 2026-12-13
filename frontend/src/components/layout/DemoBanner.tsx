@@ -68,10 +68,10 @@ export const DemoBanner: React.FC = () => {
     const onChanged = () => {
       void ladeStatus();
     };
-    window.addEventListener('timestamps:sandbox-changed', onChanged);
+    window.addEventListener('zeitralle:sandbox-changed', onChanged);
     return () => {
       active = false;
-      window.removeEventListener('timestamps:sandbox-changed', onChanged);
+      window.removeEventListener('zeitralle:sandbox-changed', onChanged);
     };
   }, [ladeStatus]);
 
@@ -91,7 +91,7 @@ export const DemoBanner: React.FC = () => {
         setTokens(res.tokens.access_token, res.tokens.refresh_token);
         setUser(res.tokens.user);
       }
-      window.dispatchEvent(new CustomEvent('timestamps:sandbox-changed'));
+      window.dispatchEvent(new CustomEvent('zeitralle:sandbox-changed'));
       toast.success(`Eigene Demo-Sandbox gestartet (${Math.round(res.clone_duration_ms)} ms).`);
       if (res.tokens) {
         window.location.reload();
@@ -111,7 +111,7 @@ export const DemoBanner: React.FC = () => {
       const res = await demoLoginApi(rolle);
       setTokens(res.access_token, res.refresh_token);
       setUser(res.user);
-      window.dispatchEvent(new CustomEvent('timestamps:sandbox-changed'));
+      window.dispatchEvent(new CustomEvent('zeitralle:sandbox-changed'));
       toast.success(`Demo-Ansicht gewechselt: ${res.user.vorname} ${res.user.nachname} (${res.user.rolle}).`);
       navigate(startrouteFor(res.user), { replace: true });
     } catch (err) {
@@ -129,7 +129,7 @@ export const DemoBanner: React.FC = () => {
         setTokens(res.tokens.access_token, res.tokens.refresh_token);
         setUser(res.tokens.user);
       }
-      window.dispatchEvent(new CustomEvent('timestamps:sandbox-changed'));
+      window.dispatchEvent(new CustomEvent('zeitralle:sandbox-changed'));
       toast.success(`Demo-Sandbox zurückgesetzt (${Math.round(res.clone_duration_ms)} ms).`);
       if (res.tokens) {
         window.location.reload();
@@ -273,7 +273,7 @@ export const DemoBanner: React.FC = () => {
             data-testid="banner-demo-tour-btn"
             onClick={() =>
               window.dispatchEvent(
-                new CustomEvent(DEMO_TOUR_EVENT, { detail: { scope: 'app' } })
+                new CustomEvent(DEMO_TOUR_EVENT, { detail: { scope: user ? 'app' : 'login' } })
               )
             }
             className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-ink-border bg-surface px-2.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-primary-600 hover:bg-primary-50"

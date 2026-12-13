@@ -11,7 +11,7 @@ import { useSearchParams } from 'react-router-dom';
 import { ScrollText, ShieldCheck } from 'lucide-react';
 import { MainLayout } from '../layouts';
 import { InfoTooltip } from '../components/common';
-import { AuditKette, IntegritaetsKarte, ObjektHistorieAnsicht } from '../components/audit';
+import { AuditKette, AuditSuchePanel, IntegritaetsKarte, ObjektHistorieAnsicht } from '../components/audit';
 
 export const AuditPage: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -40,6 +40,8 @@ export const AuditPage: React.FC = () => {
         </div>
 
         <IntegritaetsKarte />
+
+        <AuditSuchePanel />
 
         <div className="grid gap-6 xl:grid-cols-5">
           <div className="space-y-6 xl:col-span-2">

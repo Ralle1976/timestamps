@@ -106,6 +106,7 @@ describe('Schnellwahl-Stern (QuickStampDial), Szenario-Guide & Video-Hilfe', () 
     expect(html).toContain('/videos/02-auftrag-und-vortag.webm');
     expect(html).toContain('/videos/03-kolonne-team-stempeln.webm');
     expect(html).toContain('/videos/04-admin-komplettablauf.webm');
+    expect(html).toContain('/videos/05-multikolonne-auswertung.webm');
     expect(html).not.toContain('Schicht-B-Buchung');
     expect(html).not.toContain('Mitarbeiter-ID und Gueltigkeitszeitraum');
   });

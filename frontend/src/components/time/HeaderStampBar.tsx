@@ -16,9 +16,14 @@ import { cn } from '../../utils';
 import { GpsConsentModal } from './GpsConsentModal';
 
 export const HeaderStampBar: React.FC = () => {
-  const { canStampTime, isAuthenticated, isAdmin } = useAuth();
+  const { user, canStampTime, isAuthenticated, isAdmin } = useAuth();
 
-  if (!isAuthenticated || !canStampTime || isAdmin) {
+  if (
+    !isAuthenticated ||
+    !canStampTime ||
+    isAdmin ||
+    (user?.erfassungsmodus ?? 'kommen_gehen') !== 'kommen_gehen'
+  ) {
     return null;
   }
 

@@ -79,6 +79,7 @@ function buildSteps(scope: 'login' | 'app', role?: UserRole | null): TourStepDef
       id: 'app-stamp',
       selectors: [
         '[data-tour="stamp-panel"]',
+        '[data-tour="auftrag-panel"]',
         '[data-tour="header-stempeln"]',
         '[data-tour="nav-stempeln"]',
       ],

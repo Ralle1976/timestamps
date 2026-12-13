@@ -59,3 +59,39 @@ export async function getBereichsHistorie(
   );
   return response.data;
 }
+
+export interface AuditSucheEintrag {
+  quelle: string;
+  id: string;
+  sequence_number?: number | null;
+  zeitpunkt: string;
+  entitaet_typ: string;
+  entitaet_id: string;
+  aktion: string;
+  user_id?: string | null;
+  user_name?: string | null;
+  grund?: string | null;
+  alt_wert?: Record<string, unknown> | null;
+  neuer_wert?: Record<string, unknown> | null;
+  changed_fields: string[];
+}
+
+export interface AuditSucheAntwort {
+  gesamt: number;
+  von?: string | null;
+  bis?: string | null;
+  items: AuditSucheEintrag[];
+}
+
+export async function sucheAuditEintraege(params: {
+  von?: string;
+  bis?: string;
+  entitaet_typ?: string;
+  aktion?: string;
+  user_id?: string;
+  q?: string;
+  limit?: number;
+}): Promise<AuditSucheAntwort> {
+  const response = await apiClient.get<AuditSucheAntwort>('/audit/suche', { params });
+  return response.data;
+}

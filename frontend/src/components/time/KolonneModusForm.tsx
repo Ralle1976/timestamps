@@ -17,6 +17,7 @@ function kolonnenMitgliedId(m: KolonneMember): string {
 interface KolonneModusFormProps {
   modus: BuchungsModus;
   onModusChange: (m: BuchungsModus) => void;
+  erlaubteModi?: BuchungsModus[];
   kolonnen: KolonneResponse[];
   kolonneId: string;
   onKolonneChange: (id: string) => void;
@@ -35,6 +36,7 @@ const MODI: { wert: BuchungsModus; label: string }[] = [
 export const KolonneModusForm: React.FC<KolonneModusFormProps> = ({
   modus,
   onModusChange,
+  erlaubteModi,
   kolonnen,
   kolonneId,
   onKolonneChange,
@@ -43,28 +45,37 @@ export const KolonneModusForm: React.FC<KolonneModusFormProps> = ({
   onToggleMitglied,
   disabled = false,
 }) => {
+  const sichtbareModi = erlaubteModi && erlaubteModi.length > 0
+    ? MODI.filter((m) => erlaubteModi.includes(m.wert))
+    : MODI;
   return (
     <div>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Buchungsmodus">
-        {MODI.map(({ wert, label }) => (
-          <button
-            key={wert}
-            type="button"
-            onClick={() => onModusChange(wert)}
-            disabled={disabled}
-            aria-pressed={modus === wert}
-            className={cn(
-              'min-h-[44px] rounded-md px-3 py-2 text-sm font-medium transition-colors duration-150',
-              modus === wert
-                ? 'bg-primary-600 text-white hover:bg-primary-700'
-                : 'bg-surface-sunken text-ink hover:bg-surface-sunken',
-              disabled && 'cursor-not-allowed opacity-50'
-            )}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      {sichtbareModi.length > 1 ? (
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Buchungsmodus">
+          {sichtbareModi.map(({ wert, label }) => (
+            <button
+              key={wert}
+              type="button"
+              onClick={() => onModusChange(wert)}
+              disabled={disabled}
+              aria-pressed={modus === wert}
+              className={cn(
+                'min-h-[44px] rounded-md px-3 py-2 text-sm font-medium transition-colors duration-150',
+                modus === wert
+                  ? 'bg-primary-600 text-white hover:bg-primary-700'
+                  : 'bg-surface-sunken text-ink hover:bg-surface-sunken',
+                disabled && 'cursor-not-allowed opacity-50'
+              )}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <div className="inline-flex items-center gap-2 rounded-md border border-primary-600/30 bg-primary-50 px-3 py-1.5 text-xs font-semibold text-primary-800">
+          Zugewiesener Buchungsmodus: {sichtbareModi[0]?.label ?? modus}
+        </div>
+      )}
 
       {modus !== 'einzelbuchung' && (
         <div className="mt-3">

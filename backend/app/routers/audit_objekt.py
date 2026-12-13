@@ -9,10 +9,11 @@ der App-Rolle erlaubt, UPDATE/DELETE nicht) und joint den Mitarbeiternamen.
 Berechtigung: Mandanten-Admin (require_tenant_admin) — es ist die Sicht
 auf personenbezogene Aenderungshistorie des gesamten Mandanten.
 """
-from datetime import datetime
+from datetime import date, datetime, timedelta
 import re
 import uuid
-from typing import Dict, List, Literal, Optional, Tuple
+from typing import Any, Dict, List, Literal, Optional, Tuple
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from pydantic import BaseModel
@@ -28,6 +29,8 @@ from app.core.auth import (
 from app.core.limiter import limiter
 from app.core.rate_limits import RATE_LIMITS
 from app.db.database import get_db
+
+BERLIN_TZ = ZoneInfo("Europe/Berlin")
 
 router = APIRouter(prefix="/audit", tags=["Audit Log"])
 
@@ -331,3 +334,166 @@ async def bereichs_historie(
         gesamt=len(items),
         items=items,
     )
+
+
+class AuditSucheEintrag(BaseModel):
+    quelle: str
+    id: uuid.UUID
+    sequence_number: Optional[int] = None
+    zeitpunkt: datetime
+    entitaet_typ: str
+    entitaet_id: str
+    aktion: str
+    user_id: Optional[uuid.UUID] = None
+    user_name: Optional[str] = None
+    grund: Optional[str] = None
+    alt_wert: Optional[Dict[str, Any]] = None
+    neuer_wert: Optional[Dict[str, Any]] = None
+    changed_fields: List[str] = []
+
+
+class AuditSucheResponse(BaseModel):
+    gesamt: int
+    von: Optional[date] = None
+    bis: Optional[date] = None
+    items: List[AuditSucheEintrag]
+
+
+@router.get("/suche", response_model=AuditSucheResponse)
+@limiter.limit(RATE_LIMITS["audit"])
+async def audit_suche(
+    request: Request,
+    von: Optional[date] = Query(None, description="Startdatum (Europe/Berlin)"),
+    bis: Optional[date] = Query(None, description="Enddatum (Europe/Berlin)"),
+    entitaet_typ: Optional[str] = Query(None, description="z.B. zeitmodell, zeiteintrag, mitarbeiter"),
+    aktion: Optional[str] = Query(None, description="Teilstring der Aktion"),
+    user_id: Optional[uuid.UUID] = Query(None, description="Filter nach Bearbeiter-ID"),
+    q: Optional[str] = Query(None, max_length=120, description="Freitextsuche in Aktion, Name, Diff"),
+    limit: int = Query(default=100, ge=1, le=300),
+    db: AsyncSession = Depends(get_db),
+    current_user: TokenPayload = Depends(require_admin_oder_pruefer),
+):
+    """Zeitbereichs- und Ereignissuche ueber Audit-Log + Change-History (inkl. Zeitmodell-/Satz-Aenderungen)."""
+    if entitaet_typ is not None and not _ENTITAET_TYP_PATTERN.match(entitaet_typ):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Ungueltiger Entitaetstyp")
+    if von and bis and bis < von:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "bis liegt vor von")
+
+    tenant_id = current_user.tenant_id
+    von_utc = datetime.combine(von, datetime.min.time(), tzinfo=BERLIN_TZ) if von else None
+    bis_utc = datetime.combine(bis + timedelta(days=1), datetime.min.time(), tzinfo=BERLIN_TZ) if bis else None
+
+    clauses_a = ["a.tenant_id = :tenant_id"]
+    clauses_h = ["h.tenant_id = :tenant_id"]
+    params: Dict[str, Any] = {"tenant_id": tenant_id, "limit": limit}
+
+    if von_utc is not None:
+        clauses_a.append('a."timestamp" >= :von_utc')
+        clauses_h.append("h.changed_at_utc >= :von_utc")
+        params["von_utc"] = von_utc
+    if bis_utc is not None:
+        clauses_a.append('a."timestamp" < :bis_utc')
+        clauses_h.append("h.changed_at_utc < :bis_utc")
+        params["bis_utc"] = bis_utc
+    if entitaet_typ:
+        clauses_a.append("a.entitaet_typ = :entitaet_typ")
+        clauses_h.append("h.entity_type = :entitaet_typ")
+        params["entitaet_typ"] = entitaet_typ
+    if aktion:
+        clauses_a.append("LOWER(a.aktion) LIKE :aktion_pat")
+        clauses_h.append("LOWER(h.action) LIKE :aktion_pat")
+        params["aktion_pat"] = f"%{aktion.strip().lower()}%"
+    if user_id is not None:
+        clauses_a.append("a.user_id = :user_id")
+        clauses_h.append("h.actor_user_id = :user_id")
+        params["user_id"] = user_id
+    if q and q.strip():
+        params["q_pat"] = f"%{q.strip().lower()}%"
+        clauses_a.append(
+            "(LOWER(a.aktion) LIKE :q_pat OR LOWER(a.entitaet_typ) LIKE :q_pat "
+            "OR LOWER(COALESCE(m.name, '')) LIKE :q_pat "
+            "OR LOWER(COALESCE(a.alt_wert::text, '')) LIKE :q_pat "
+            "OR LOWER(COALESCE(a.neuer_wert::text, '')) LIKE :q_pat)"
+        )
+        clauses_h.append(
+            "(LOWER(h.action) LIKE :q_pat OR LOWER(h.entity_type) LIKE :q_pat "
+            "OR LOWER(COALESCE(m.name, '')) LIKE :q_pat "
+            "OR LOWER(COALESCE(h.reason, '')) LIKE :q_pat "
+            "OR LOWER(COALESCE(h.before_json::text, '')) LIKE :q_pat "
+            "OR LOWER(COALESCE(h.after_json::text, '')) LIKE :q_pat)"
+        )
+
+    rows_a = (
+        await db.execute(
+            text(
+                f"""
+                SELECT a.id, a.sequence_number, a."timestamp" AS zeitpunkt, a.entitaet_typ,
+                       a.entitaet_id::text AS entitaet_id, a.aktion, a.user_id,
+                       m.name AS user_name, a.alt_wert, a.neuer_wert
+                FROM audit_log a
+                LEFT JOIN mitarbeiter m ON m.id = a.user_id AND m.tenant_id = a.tenant_id
+                WHERE {' AND '.join(clauses_a)}
+                ORDER BY a."timestamp" DESC, a.sequence_number DESC
+                LIMIT :limit
+                """
+            ),
+            params,
+        )
+    ).mappings().all()
+
+    rows_h = (
+        await db.execute(
+            text(
+                f"""
+                SELECT h.id, h.changed_at_utc AS zeitpunkt, h.entity_type AS entitaet_typ,
+                       h.entity_id AS entitaet_id, h.action AS aktion, h.actor_user_id AS user_id,
+                       m.name AS user_name, h.reason AS grund, h.before_json AS alt_wert,
+                       h.after_json AS neuer_wert, h.changed_fields
+                FROM audit_change_history h
+                LEFT JOIN mitarbeiter m ON m.id = h.actor_user_id AND m.tenant_id = h.tenant_id
+                WHERE {' AND '.join(clauses_h)}
+                ORDER BY h.changed_at_utc DESC
+                LIMIT :limit
+                """
+            ),
+            params,
+        )
+    ).mappings().all()
+
+    items: List[AuditSucheEintrag] = []
+    for r in rows_a:
+        items.append(
+            AuditSucheEintrag(
+                quelle="audit_log",
+                id=r["id"],
+                sequence_number=r["sequence_number"],
+                zeitpunkt=r["zeitpunkt"],
+                entitaet_typ=r["entitaet_typ"],
+                entitaet_id=r["entitaet_id"],
+                aktion=r["aktion"],
+                user_id=r["user_id"],
+                user_name=r["user_name"],
+                alt_wert=r["alt_wert"],
+                neuer_wert=r["neuer_wert"],
+            )
+        )
+    for r in rows_h:
+        items.append(
+            AuditSucheEintrag(
+                quelle="change_history",
+                id=r["id"],
+                zeitpunkt=r["zeitpunkt"],
+                entitaet_typ=r["entitaet_typ"],
+                entitaet_id=r["entitaet_id"],
+                aktion=r["aktion"],
+                user_id=r["user_id"],
+                user_name=r["user_name"],
+                grund=r["grund"],
+                alt_wert=r["alt_wert"],
+                neuer_wert=r["neuer_wert"],
+                changed_fields=list(r["changed_fields"] or []),
+            )
+        )
+    items.sort(key=lambda x: x.zeitpunkt, reverse=True)
+    items = items[:limit]
+    return AuditSucheResponse(gesamt=len(items), von=von, bis=bis, items=items)

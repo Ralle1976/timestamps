@@ -1,4 +1,4 @@
-"""TimeStamps Backend - Aussendienst Pro Router (MS 14).
+"""ZeitRalle Backend - Aussendienst Pro Router (MS 14).
 
 Feature-Flag-Gate (403 wenn Modul aus), VMA-Vorschlag und die
 Aussendienst-Felder 1:1 zur Auftragsbuchung (Schicht B). GET /status ist
@@ -6,6 +6,7 @@ fuer alle Rollen offen (Frontend-Gating); schreibende Endpoints sind
 authentifiziert, das Backoffice sieht alles (LISTE-Regeln wie
 /zeitbuchungen).
 """
+from datetime import date
 import uuid
 from typing import Optional
 
@@ -30,7 +31,12 @@ from app.services.aussendienst_service import (
     pruefe_zeitbuchung_zugriff,
     sicherstelle_aktiv,
 )
-from app.services.vma import VMA_8H_EUR, VMA_24H_EUR
+from app.services.vma import (
+    AUSLANDS_PAUSCHALEN_BMF,
+    VMA_8H_EUR,
+    VMA_24H_EUR,
+    pruefe_bmf_aktualitaet,
+)
 
 logger = structlog.get_logger()
 
@@ -60,6 +66,31 @@ async def aussendienst_status(
         vma_8h_eur=f"{VMA_8H_EUR:.2f}",
         vma_24h_eur=f"{VMA_24H_EUR:.2f}",
     )
+
+
+@router.get("/vma-pauschalen")
+@limiter.limit(RATE_LIMITS["history"])
+async def vma_pauschalen_tabelle(
+    request: Request,
+    bezugsdatum: Optional[date] = Query(None, description="Bezugsdatum fuer BMF-Aktualitaetspruefung"),
+    current_user: TokenPayload = Depends(get_current_user),
+):
+    """Offizielle BMF-Verpflegungs- und Uebernachtungspauschalen (Inland & Ausland) inkl. Aktualitaetswarnung."""
+    return {
+        "bmf_aktualitaet": pruefe_bmf_aktualitaet(bezugsdatum),
+        "pauschalen": [
+            {
+                "code": p.code,
+                "land": p.land,
+                "stadt": p.stadt,
+                "vma_24h_eur": f"{p.vma_24h_eur:.2f}",
+                "vma_8h_eur": f"{p.vma_8h_eur:.2f}",
+                "uebernachtung_eur": f"{p.uebernachtung_eur:.2f}",
+                "waehrung": p.waehrung,
+            }
+            for p in AUSLANDS_PAUSCHALEN_BMF
+        ],
+    }
 
 
 @router.get("/buchungen/{zeitbuchung_id}/vorschlag", response_model=VorschlagResponse)

@@ -2,7 +2,7 @@
  * Mitarbeiter & Rollen Service (/mitarbeiter)
  */
 import apiClient from './api';
-import type { UserRole } from '../types';
+import type { ErfassungsModus, UserRole } from '../types';
 
 export interface MitarbeiterSummary {
   id: string;
@@ -15,6 +15,7 @@ export interface MitarbeiterSummary {
   rolle: UserRole;
   kolonne_id?: string | null;
   erfasst_eigene_zeit: boolean;
+  erfassungsmodus?: ErfassungsModus;
   is_active: boolean;
   created_at?: string | null;
 }
@@ -29,6 +30,7 @@ export interface CreateMitarbeiterPayload {
   personalnummer?: string | null;
   abteilung?: string | null;
   erfasst_eigene_zeit?: boolean;
+  erfassungsmodus?: ErfassungsModus;
 }
 
 export interface UpdateMitarbeiterPayload {
@@ -40,6 +42,7 @@ export interface UpdateMitarbeiterPayload {
   personalnummer?: string | null;
   abteilung?: string | null;
   erfasst_eigene_zeit?: boolean;
+  erfassungsmodus?: ErfassungsModus;
   is_active?: boolean;
 }
 

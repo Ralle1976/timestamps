@@ -136,6 +136,13 @@ class Mitarbeiter(Base):
         server_default="false",
         comment="TRUE = eigenes Stempeln erlaubt (Stempel-App 'Meine Zeit')"
     )
+    erfassungsmodus: Mapped[str] = mapped_column(
+        Text,
+        nullable=False,
+        default="kommen_gehen",
+        server_default=text("'kommen_gehen'"),
+        comment="kommen_gehen | auftragsbezogen | kolonne | multikolonne (exklusiv je Mitarbeiter)",
+    )
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
 
     # Self-hosted auth: bcrypt hash for password login.
@@ -343,6 +350,10 @@ class Mitarbeiter(Base):
         CheckConstraint(
             "NOT (erfasst_eigene_zeit AND rolle IN ('admin', 'pruefer_readonly'))",
             name="check_admin_readonly_kein_stempel"
+        ),
+        CheckConstraint(
+            "erfassungsmodus IN ('kommen_gehen', 'auftragsbezogen', 'kolonne', 'multikolonne')",
+            name="check_erfassungsmodus_values",
         ),
         UniqueConstraint('tenant_id', 'email', name='unique_tenant_email'),
     )

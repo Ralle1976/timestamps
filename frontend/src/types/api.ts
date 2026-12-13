@@ -7,7 +7,7 @@
  * liefern plain Arrays, keine Envelopes.
  */
 
-import { TimeEntryType, ApplicationType, ApplicationStatus, UserRole } from './database';
+import { TimeEntryType, ApplicationType, ApplicationStatus, UserRole, ErfassungsModus } from './database';
 
 // ===== Authentication (Contract: self-hosted auth router /api/v1/auth/*) =====
 import type {
@@ -73,6 +73,8 @@ export interface AuthUser {
   kolonne_id?: string;
   /** Stempel-Zugang (v2 MS 1): false blendet "Meine Zeit" aus (strict check). */
   erfasst_eigene_zeit: boolean;
+  /** Exklusiver Erfassungsmodus (entweder Kommen/Gehen ODER Auftragsbezogen/Kolonne/Multikolonne). */
+  erfassungsmodus?: ErfassungsModus;
   /** Haupt-Kolonne + ORG-014-Mitgliedschaften; >1 = Multikolonne. */
   kolonnen?: string[];
   preferred_locale?: SupportedLocale;

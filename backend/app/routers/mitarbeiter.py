@@ -1,4 +1,4 @@
-"""TimeStamps Backend - Mitarbeiter- & Rollenverwaltung Router.
+"""ZeitRalle Backend - Mitarbeiter- & Rollenverwaltung Router.
 
 Ermoeglicht Administratoren die vollstaendige Verwaltung von Mitarbeitern,
 Rollen (`admin`, `kolonnenführer`, `mitarbeiter`, `disponent`, `projektleiter`,
@@ -60,6 +60,14 @@ _READ_ROLES = frozenset(
 )
 
 
+_ERLAUBTE_ERFASSUNGSMODI = {
+    "kommen_gehen",
+    "auftragsbezogen",
+    "kolonne",
+    "multikolonne",
+}
+
+
 class MitarbeiterSummaryResponse(BaseModel):
     id: uuid.UUID
     email: str
@@ -71,6 +79,7 @@ class MitarbeiterSummaryResponse(BaseModel):
     rolle: str
     kolonne_id: Optional[uuid.UUID] = None
     erfasst_eigene_zeit: bool
+    erfassungsmodus: str = "kommen_gehen"
     is_active: bool
     created_at: Optional[datetime] = None
 
@@ -85,6 +94,7 @@ class MitarbeiterCreateRequest(BaseModel):
     personalnummer: Optional[str] = Field(None, max_length=40)
     abteilung: Optional[str] = Field(None, max_length=80)
     erfasst_eigene_zeit: bool = True
+    erfassungsmodus: Optional[str] = None
 
     @field_validator("rolle")
     @classmethod
@@ -92,6 +102,16 @@ class MitarbeiterCreateRequest(BaseModel):
         val = (v or "").strip()
         if val not in _ERLAUBTE_ROLLEN:
             raise ValueError(f"Ungueltige Rolle: {val}")
+        return val
+
+    @field_validator("erfassungsmodus")
+    @classmethod
+    def _check_create_modus(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return None
+        val = v.strip()
+        if val not in _ERLAUBTE_ERFASSUNGSMODI:
+            raise ValueError(f"Ungueltiger Erfassungsmodus: {val}")
         return val
 
 
@@ -104,6 +124,7 @@ class MitarbeiterUpdateRequest(BaseModel):
     personalnummer: Optional[str] = Field(None, max_length=40)
     abteilung: Optional[str] = Field(None, max_length=80)
     erfasst_eigene_zeit: Optional[bool] = None
+    erfassungsmodus: Optional[str] = None
     is_active: Optional[bool] = None
 
     @field_validator("rolle")
@@ -114,6 +135,16 @@ class MitarbeiterUpdateRequest(BaseModel):
         val = v.strip()
         if val not in _ERLAUBTE_ROLLEN:
             raise ValueError(f"Ungueltige Rolle: {val}")
+        return val
+
+    @field_validator("erfassungsmodus")
+    @classmethod
+    def _check_update_modus(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return None
+        val = v.strip()
+        if val not in _ERLAUBTE_ERFASSUNGSMODI:
+            raise ValueError(f"Ungueltiger Erfassungsmodus: {val}")
         return val
 
 
@@ -129,6 +160,7 @@ def _to_response(m: Mitarbeiter) -> MitarbeiterSummaryResponse:
         rolle=m.rolle or "mitarbeiter",
         kolonne_id=m.kolonne_id,
         erfasst_eigene_zeit=bool(m.erfasst_eigene_zeit),
+        erfassungsmodus=getattr(m, "erfassungsmodus", "kommen_gehen") or "kommen_gehen",
         is_active=bool(m.is_active),
         created_at=m.created_at,
     )
@@ -240,6 +272,14 @@ async def create_mitarbeiter(
         )
 
     darf_selbst = False if ist_backoffice_rolle(data.rolle) else bool(data.erfasst_eigene_zeit)
+    gewuenschter_modus = data.erfassungsmodus or (
+        "kolonne" if data.rolle == "kolonnenführer" else "kommen_gehen"
+    )
+    if gewuenschter_modus in ("kolonne", "multikolonne") and data.rolle not in ("kolonnenführer", "admin", "disponent", "projektleiter"):
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Kolonne oder Multikolonne erfordert die Rolle Kolonnenführer.",
+        )
     full_name = f"{data.vorname.strip()} {data.nachname.strip()}".strip()
     emp = Mitarbeiter(
         tenant_id=tenant_id,
@@ -252,6 +292,7 @@ async def create_mitarbeiter(
         abteilung=data.abteilung.strip() if data.abteilung else None,
         rolle=data.rolle,
         erfasst_eigene_zeit=darf_selbst,
+        erfassungsmodus=gewuenschter_modus,
         is_active=True,
         password_hash=hash_password(data.password),
     )
@@ -275,6 +316,7 @@ async def create_mitarbeiter(
             "rolle": emp.rolle,
             "kolonne_id": str(emp.kolonne_id) if emp.kolonne_id else None,
             "erfasst_eigene_zeit": emp.erfasst_eigene_zeit,
+            "erfassungsmodus": emp.erfassungsmodus,
         },
         ip_adresse=request.client.host if request.client else None,
         user_agent=request.headers.get("User-Agent"),
@@ -320,6 +362,7 @@ async def update_mitarbeiter(
         "rolle": emp.rolle,
         "kolonne_id": str(emp.kolonne_id) if emp.kolonne_id else None,
         "erfasst_eigene_zeit": emp.erfasst_eigene_zeit,
+        "erfassungsmodus": getattr(emp, "erfassungsmodus", "kommen_gehen"),
         "is_active": emp.is_active,
     }
 
@@ -342,6 +385,15 @@ async def update_mitarbeiter(
         emp.erfasst_eigene_zeit = (
             False if ist_backoffice_rolle(emp.rolle) else bool(data.erfasst_eigene_zeit)
         )
+    if data.erfassungsmodus is not None:
+        if data.erfassungsmodus in ("kolonne", "multikolonne") and emp.rolle not in ("kolonnenführer", "admin", "disponent", "projektleiter"):
+            raise HTTPException(
+                status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="Kolonne oder Multikolonne erfordert zuerst die Rolle Kolonnenführer.",
+            )
+        emp.erfassungsmodus = data.erfassungsmodus
+    elif data.rolle == "kolonnenführer" and getattr(emp, "erfassungsmodus", "kommen_gehen") == "kommen_gehen":
+        emp.erfassungsmodus = "kolonne"
     if data.is_active is not None:
         if emp.id == current_user.user_id and data.is_active is False:
             raise HTTPException(
@@ -363,6 +415,7 @@ async def update_mitarbeiter(
         "rolle": emp.rolle,
         "kolonne_id": str(emp.kolonne_id) if emp.kolonne_id else None,
         "erfasst_eigene_zeit": emp.erfasst_eigene_zeit,
+        "erfassungsmodus": getattr(emp, "erfassungsmodus", "kommen_gehen"),
         "is_active": emp.is_active,
     }
     await AuditRepo(db).log(

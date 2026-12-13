@@ -3,7 +3,7 @@
  * Matches the PostgreSQL schema of the backend (SQLAlchemy models / migrations)
  */
 
-/** TimeStamps v2 (MS 1): Stempel vs. Verwaltung ist entkoppelt — der
+/** ZeitRalle v2 (MS 1): Stempel vs. Verwaltung ist entkoppelt — der
  * Stempel-Zugang hängt am Flag erfasst_eigene_zeit, nicht an der Rolle. */
 import type {
   AuftragStandort,
@@ -22,6 +22,7 @@ export type UserRole =
   | 'projektleiter'
   | 'sachbearbeiter_lohn'
   | 'pruefer_readonly';
+export type ErfassungsModus = 'kommen_gehen' | 'auftragsbezogen' | 'kolonne' | 'multikolonne';
 export type TimeEntryType = 'kommen' | 'gehen' | 'pause_start' | 'pause_ende' | 'dienstgang';
 export type ApplicationType =
   | 'urlaub'
@@ -86,6 +87,7 @@ export interface Mitarbeiter {
   personalnummer?: string;
   rolle: UserRole;
   kolonne_id?: string;
+  erfassungsmodus?: ErfassungsModus;
   telefon?: string;
   is_active: boolean;
   created_at: string;

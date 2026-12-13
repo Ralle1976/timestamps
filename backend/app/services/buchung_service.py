@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - BuchungsService (MS 2, Schicht B)
+ZeitRalle Backend - BuchungsService (MS 2, Schicht B)
 Geschaeftsregeln der Auftrags-/Leistungsbuchung:
 
 - Interner Sammelauftrag: Zeiten ohne auftrag_id laufen auf den internen
@@ -15,11 +15,11 @@ Geschaeftsregeln der Auftrags-/Leistungsbuchung:
   Mitglieder eigener Kolonnen buchen, admins beliebige eigene Mandanten-
   Mitglieder.
 """
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from typing import List, Optional
 import uuid
 
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 import structlog
 
@@ -181,11 +181,14 @@ class BuchungService:
                 "Kolonnen-Buchung nur fuer eigene Kolonnen erlaubt", 403
             )
 
+        stichtag = date.today()
         aktive_mitglieder = (
             await self.db.execute(
                 select(KolonneMitglied.user_id).where(
                     KolonneMitglied.tenant_id == tenant_id,
                     KolonneMitglied.kolonne_id == kolonne_id,
+                    or_(KolonneMitglied.gueltig_von.is_(None), KolonneMitglied.gueltig_von <= stichtag),
+                    or_(KolonneMitglied.gueltig_bis.is_(None), KolonneMitglied.gueltig_bis >= stichtag),
                 )
             )
         ).scalars().all()
@@ -238,11 +241,14 @@ class BuchungService:
                 )
             resolved_mitglieder = list(mitglieder_ids or [])
             if modus == "multikolonne" and not resolved_mitglieder:
+                stichtag = date.today()
                 member_rows = (
                     await self.db.execute(
                         select(KolonneMitglied.user_id).where(
                             KolonneMitglied.tenant_id == tenant_id,
                             KolonneMitglied.kolonne_id == kolonne_id,
+                            or_(KolonneMitglied.gueltig_von.is_(None), KolonneMitglied.gueltig_von <= stichtag),
+                            or_(KolonneMitglied.gueltig_bis.is_(None), KolonneMitglied.gueltig_bis >= stichtag),
                         )
                     )
                 ).scalars().all()

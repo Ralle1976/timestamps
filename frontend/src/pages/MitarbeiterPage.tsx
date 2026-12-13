@@ -21,7 +21,26 @@ import {
   updateMitarbeiter,
   type MitarbeiterSummary,
 } from '../services';
-import { ROLE_LABELS, type KolonneResponse, type UserRole } from '../types';
+import {
+  ROLE_LABELS,
+  type ErfassungsModus,
+  type KolonneResponse,
+  type UserRole,
+} from '../types';
+
+const ERFASSUNGSMODUS_LABELS: Record<ErfassungsModus, string> = {
+  kommen_gehen: 'Kommen / Gehen',
+  auftragsbezogen: 'Auftragsbezogen',
+  kolonne: 'Kolonne',
+  multikolonne: 'Multikolonne',
+};
+
+const ERFASSUNGSMODUS_OPTIONEN: ErfassungsModus[] = [
+  'kommen_gehen',
+  'auftragsbezogen',
+  'kolonne',
+  'multikolonne',
+];
 
 const ROLLEN: UserRole[] = [
   'mitarbeiter',
@@ -57,6 +76,7 @@ export const MitarbeiterPage: React.FC = () => {
   const [personalnummer, setPersonalnummer] = useState('');
   const [abteilung, setAbteilung] = useState('');
   const [rolle, setRolle] = useState<UserRole>('mitarbeiter');
+  const [erfassungsmodus, setErfassungsmodus] = useState<ErfassungsModus>('kommen_gehen');
   const [kolonneId, setKolonneId] = useState('');
   const [creating, setCreating] = useState(false);
 
@@ -100,6 +120,7 @@ export const MitarbeiterPage: React.FC = () => {
         personalnummer: personalnummer.trim() || null,
         abteilung: abteilung.trim() || null,
         erfasst_eigene_zeit: !BACKOFFICE_SET.has(rolle),
+        erfassungsmodus,
       });
       toast.success('Mitarbeiter angelegt');
       setShowCreate(false);
@@ -109,6 +130,8 @@ export const MitarbeiterPage: React.FC = () => {
       setPassword('');
       setPersonalnummer('');
       setAbteilung('');
+      setRolle('mitarbeiter');
+      setErfassungsmodus('kommen_gehen');
       setKolonneId('');
       await loadData();
     } catch (err) {
@@ -273,12 +296,42 @@ export const MitarbeiterPage: React.FC = () => {
                   <select
                     id="ma-rolle"
                     value={rolle}
-                    onChange={(e) => setRolle(e.target.value as UserRole)}
+                    onChange={(e) => {
+                      const nextRole = e.target.value as UserRole;
+                      setRolle(nextRole);
+                      if (nextRole === 'kolonnenführer') {
+                        setErfassungsmodus('kolonne');
+                      } else if (erfassungsmodus === 'kolonne' || erfassungsmodus === 'multikolonne') {
+                        setErfassungsmodus('kommen_gehen');
+                      }
+                    }}
                     className="min-h-[44px] w-full rounded-md border border-ink-border bg-surface px-3 text-sm"
                   >
                     {ROLLEN.map((r) => (
                       <option key={r} value={r}>
                         {ROLE_LABELS[r]}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="ma-modus" className="mb-1 block text-xs font-medium text-ink">
+                    Erfassungsmodus *
+                  </label>
+                  <select
+                    id="ma-modus"
+                    value={erfassungsmodus}
+                    onChange={(e) => setErfassungsmodus(e.target.value as ErfassungsModus)}
+                    disabled={BACKOFFICE_SET.has(rolle)}
+                    className="min-h-[44px] w-full rounded-md border border-ink-border bg-surface px-3 text-sm disabled:opacity-60"
+                  >
+                    {ERFASSUNGSMODUS_OPTIONEN.filter(
+                      (m) =>
+                        rolle === 'kolonnenführer' ||
+                        (m !== 'kolonne' && m !== 'multikolonne')
+                    ).map((m) => (
+                      <option key={m} value={m}>
+                        {ERFASSUNGSMODUS_LABELS[m]}
                       </option>
                     ))}
                   </select>
@@ -364,10 +417,15 @@ export const MitarbeiterPage: React.FC = () => {
                           </span>
                         )}
                         {emp.erfasst_eigene_zeit && (
-                          <span className="inline-flex items-center gap-1 rounded bg-success-50 px-2 py-0.5 text-xs font-medium text-success-700">
-                            <UserCheck className="h-3 w-3" aria-hidden="true" />
-                            Stempelt selbst
-                          </span>
+                          <>
+                            <span className="inline-flex items-center gap-1 rounded bg-success-50 px-2 py-0.5 text-xs font-medium text-success-700">
+                              <UserCheck className="h-3 w-3" aria-hidden="true" />
+                              Stempelt selbst
+                            </span>
+                            <span className="inline-flex items-center gap-1 rounded border border-primary-600/30 bg-primary-50 px-2 py-0.5 text-xs font-medium text-primary-800">
+                              {ERFASSUNGSMODUS_LABELS[emp.erfassungsmodus ?? 'kommen_gehen']}
+                            </span>
+                          </>
                         )}
                       </div>
                       <p className="truncate text-xs text-ink-muted">
@@ -397,6 +455,32 @@ export const MitarbeiterPage: React.FC = () => {
                             </option>
                           ))}
                         </select>
+
+                        {emp.erfasst_eigene_zeit && (
+                          <select
+                            aria-label={`Erfassungsmodus für ${emp.name}`}
+                            disabled={busy}
+                            value={emp.erfassungsmodus ?? 'kommen_gehen'}
+                            onChange={(e) =>
+                              void handlePatch(
+                                emp,
+                                { erfassungsmodus: e.target.value as ErfassungsModus },
+                                `Erfassungsmodus für ${emp.name} aktualisiert`
+                              )
+                            }
+                            className="min-h-[44px] rounded-md border border-ink-border bg-surface px-2.5 text-xs font-medium text-ink"
+                          >
+                            {ERFASSUNGSMODUS_OPTIONEN.filter(
+                              (m) =>
+                                emp.rolle === 'kolonnenführer' ||
+                                (m !== 'kolonne' && m !== 'multikolonne')
+                            ).map((m) => (
+                              <option key={m} value={m}>
+                                {ERFASSUNGSMODUS_LABELS[m]}
+                              </option>
+                            ))}
+                          </select>
+                        )}
 
                         <select
                           aria-label={`Kolonne für ${emp.name}`}

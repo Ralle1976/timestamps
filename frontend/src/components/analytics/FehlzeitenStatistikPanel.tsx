@@ -1,0 +1,360 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { Activity, Download, FileSpreadsheet, Printer, Users } from 'lucide-react';
+import toast from 'react-hot-toast';
+import { Card, CardContent, CardHeader, CardTitle, ErrorBanner, Spinner } from '../common';
+import {
+  fetchFehlzeitenstatistik,
+  getErrorMessage,
+  savePortfolioExport,
+  type FehlzeitenResponse,
+} from '../../services';
+
+interface Props {
+  canExport?: boolean;
+}
+
+function localIso(d: Date): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+export const FehlzeitenStatistikPanel: React.FC<Props> = ({ canExport = true }) => {
+  const [von, setVon] = useState(() => `${new Date().getFullYear()}-01-01`);
+  const [bis, setBis] = useState(() => localIso(new Date()));
+  const [userId, setUserId] = useState('');
+  const [kategorie, setKategorie] = useState<'alle' | 'urlaub' | 'krank' | 'ausgleich' | 'sonstige'>('alle');
+  const [daten, setDaten] = useState<FehlzeitenResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [exporting, setExporting] = useState<string | null>(null);
+
+  const laden = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetchFehlzeitenstatistik({
+        von_datum: von,
+        bis_datum: bis,
+        kategorie,
+        ...(userId ? { user_id: userId } : {}),
+      });
+      setDaten(res);
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      setLoading(false);
+    }
+  }, [von, bis, userId, kategorie]);
+
+  useEffect(() => {
+    void laden();
+  }, [laden]);
+
+  const handleExport = async (fmt: 'csv' | 'xlsx' | 'pdf') => {
+    setExporting(fmt);
+    try {
+      const name = await savePortfolioExport('/analytics/fehlzeiten', fmt, {
+        von_datum: von,
+        bis_datum: bis,
+        kategorie,
+        ...(userId ? { user_id: userId } : {}),
+      });
+      toast.success(`Export gespeichert: ${name}`);
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+    } finally {
+      setExporting(null);
+    }
+  };
+
+  const maxSerie = Math.max(
+    1,
+    ...(daten?.zeitreihe.map((z) => z.urlaub_tage + z.krank_tage + z.fza_tage + z.sonstige_tage) ?? [1])
+  );
+
+  return (
+    <div className="space-y-4" data-testid="fehlzeiten-panel">
+      {/* Filterleiste */}
+      <Card variant="bordered">
+        <CardContent className="py-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            <div>
+              <label htmlFor="fz-von" className="mb-1 block text-xs font-medium text-ink-muted">
+                Von
+              </label>
+              <input
+                id="fz-von"
+                type="date"
+                value={von}
+                onChange={(e) => setVon(e.target.value)}
+                className="min-h-[42px] w-full rounded-md border border-ink-border bg-surface px-2.5 text-xs text-ink"
+              />
+            </div>
+            <div>
+              <label htmlFor="fz-bis" className="mb-1 block text-xs font-medium text-ink-muted">
+                Bis
+              </label>
+              <input
+                id="fz-bis"
+                type="date"
+                value={bis}
+                onChange={(e) => setBis(e.target.value)}
+                className="min-h-[42px] w-full rounded-md border border-ink-border bg-surface px-2.5 text-xs text-ink"
+              />
+            </div>
+            <div>
+              <label htmlFor="fz-ma" className="mb-1 block text-xs font-medium text-ink-muted">
+                Mitarbeiter
+              </label>
+              <select
+                id="fz-ma"
+                value={userId}
+                onChange={(e) => setUserId(e.target.value)}
+                className="min-h-[42px] w-full rounded-md border border-ink-border bg-surface px-2.5 text-xs text-ink"
+              >
+                <option value="">Alle Mitarbeiter</option>
+                {(daten?.auswaehlbare_mitarbeiter ?? []).map((m) => (
+                  <option key={m.user_id} value={m.user_id}>
+                    {m.name} {m.personalnummer ? `(#${m.personalnummer})` : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="fz-kat" className="mb-1 block text-xs font-medium text-ink-muted">
+                Fehlzeit-Kategorie
+              </label>
+              <select
+                id="fz-kat"
+                value={kategorie}
+                onChange={(e) =>
+                  setKategorie(e.target.value as 'alle' | 'urlaub' | 'krank' | 'ausgleich' | 'sonstige')
+                }
+                className="min-h-[42px] w-full rounded-md border border-ink-border bg-surface px-2.5 text-xs text-ink"
+              >
+                <option value="alle">Alle Fehlzeiten</option>
+                <option value="krank">Krank (mit &amp; ohne LFZ)</option>
+                <option value="urlaub">Erholungsurlaub</option>
+                <option value="ausgleich">Überstundenabbau (FZA)</option>
+                <option value="sonstige">Sonstige (Sonderurlaub / Fortb.)</option>
+              </select>
+            </div>
+            <div className="flex flex-wrap items-end gap-1.5">
+              {canExport && (
+                <>
+                  <button
+                    type="button"
+                    disabled={exporting !== null}
+                    onClick={() => void handleExport('csv')}
+                    className="inline-flex min-h-[42px] items-center gap-1 rounded border border-ink-strong bg-surface px-2.5 text-xs font-semibold text-ink hover:bg-surface-sunken"
+                  >
+                    <FileSpreadsheet className="h-3.5 w-3.5 text-success-600" aria-hidden="true" />
+                    CSV
+                  </button>
+                  <button
+                    type="button"
+                    disabled={exporting !== null}
+                    onClick={() => void handleExport('xlsx')}
+                    className="inline-flex min-h-[42px] items-center gap-1 rounded border border-ink-strong bg-surface px-2.5 text-xs font-semibold text-ink hover:bg-surface-sunken"
+                  >
+                    <Download className="h-3.5 w-3.5 text-primary-600" aria-hidden="true" />
+                    XLSX
+                  </button>
+                  <button
+                    type="button"
+                    disabled={exporting !== null}
+                    onClick={() => void handleExport('pdf')}
+                    className="inline-flex min-h-[42px] items-center gap-1 rounded border border-ink-strong bg-surface px-2.5 text-xs font-semibold text-ink hover:bg-surface-sunken"
+                  >
+                    <Printer className="h-3.5 w-3.5 text-danger-600" aria-hidden="true" />
+                    PDF
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <ErrorBanner message={error} />
+
+      {loading && !daten ? (
+        <Spinner size="md" />
+      ) : daten ? (
+        <>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+            <Card variant="bordered">
+              <CardContent className="py-3">
+                <div className="text-[11px] text-ink-muted">Krankenquote</div>
+                <div className="text-xl font-bold tabular-nums text-danger-600">
+                  {daten.summe.krank_quote_prozent} %
+                </div>
+              </CardContent>
+            </Card>
+            <Card variant="bordered">
+              <CardContent className="py-3">
+                <div className="text-[11px] text-ink-muted">Gesamt-Ausfallquote</div>
+                <div className="text-xl font-bold tabular-nums text-ink">
+                  {daten.summe.ausfall_quote_prozent} %
+                </div>
+              </CardContent>
+            </Card>
+            <Card variant="bordered">
+              <CardContent className="py-3">
+                <div className="text-[11px] text-ink-muted">Krank mit LFZ</div>
+                <div className="text-xl font-bold tabular-nums text-danger-600">
+                  {daten.summe.krank_lfz_tage} Tage
+                </div>
+              </CardContent>
+            </Card>
+            <Card variant="bordered">
+              <CardContent className="py-3">
+                <div className="text-[11px] text-ink-muted">Krank ohne LFZ (&gt;6 W.)</div>
+                <div className="text-xl font-bold tabular-nums text-ink">
+                  {daten.summe.krank_ohne_lfz_tage} Tage
+                </div>
+              </CardContent>
+            </Card>
+            <Card variant="bordered">
+              <CardContent className="py-3">
+                <div className="text-[11px] text-ink-muted">Urlaub</div>
+                <div className="text-xl font-bold tabular-nums text-success-600">
+                  {daten.summe.urlaub_tage} Tage
+                </div>
+              </CardContent>
+            </Card>
+            <Card variant="bordered">
+              <CardContent className="py-3">
+                <div className="text-[11px] text-ink-muted">ÜA / Sonstige</div>
+                <div className="text-xl font-bold tabular-nums text-ink">
+                  {daten.summe.fza_tage + daten.summe.sonstige_tage} Tage
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Aussagekräftige SVG-Diagramme: Monatsverlauf + Mitarbeiter-Ausfallquoten */}
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <Card variant="elevated">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-base">
+                  <Activity className="h-4 w-4 text-primary-600" aria-hidden="true" />
+                  Fehlzeiten-Verlauf nach Monaten (Tage gestapelt)
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {daten.zeitreihe.length === 0 ? (
+                  <p className="text-xs text-ink-muted">Keine Fehlzeiten im Zeitraum.</p>
+                ) : (
+                  <>
+                    <div className="mb-2 flex flex-wrap gap-3 text-[11px] text-ink-muted">
+                      <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-[#15803D]" />Urlaub</span>
+                      <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-[#B91C1C]" />Krank</span>
+                      <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-[#C2410C]" />ÜA/FZA</span>
+                      <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-[#64748B]" />Sonstige</span>
+                    </div>
+                    <svg role="img" aria-label="Fehlzeiten Monatsverlauf" viewBox="0 0 460 190" className="h-auto w-full">
+                      {daten.zeitreihe.map((pt, i) => {
+                        const colW = Math.min(34, Math.floor(420 / Math.max(1, daten.zeitreihe.length)) - 6);
+                        const x = 18 + i * (420 / Math.max(1, daten.zeitreihe.length));
+                        const base = 160;
+                        const scale = 135 / maxSerie;
+                        const hU = pt.urlaub_tage * scale;
+                        const hK = pt.krank_tage * scale;
+                        const hF = pt.fza_tage * scale;
+                        const hS = pt.sonstige_tage * scale;
+                        return (
+                          <g key={pt.label}>
+                            <rect x={x} y={base - hU} width={colW} height={hU} fill="#15803D" />
+                            <rect x={x} y={base - hU - hK} width={colW} height={hK} fill="#B91C1C" />
+                            <rect x={x} y={base - hU - hK - hF} width={colW} height={hF} fill="#C2410C" />
+                            <rect x={x} y={base - hU - hK - hF - hS} width={colW} height={hS} fill="#64748B" />
+                            <text x={x + colW / 2} y={176} textAnchor="middle" fontSize={9.5} fill="currentColor">
+                              {pt.label}
+                            </text>
+                          </g>
+                        );
+                      })}
+                    </svg>
+                  </>
+                )}
+              </CardContent>
+            </Card>
+
+            <Card variant="elevated">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-base">
+                  <Users className="h-4 w-4 text-primary-600" aria-hidden="true" />
+                  Kranken- &amp; Ausfallquote je Mitarbeiter (%)
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <svg
+                  role="img"
+                  aria-label="Krankenquote je Mitarbeiter"
+                  viewBox={`0 0 460 ${Math.max(90, daten.mitarbeiter.length * 26 + 16)}`}
+                  className="h-auto w-full"
+                >
+                  {daten.mitarbeiter.map((m, idx) => {
+                    const y = 8 + idx * 26;
+                    const maxPct = Math.max(10, ...daten.mitarbeiter.map((x) => x.ausfall_quote_prozent));
+                    const kW = Math.min(220, (m.krank_quote_prozent / maxPct) * 220);
+                    const totalW = Math.min(220, (m.ausfall_quote_prozent / maxPct) * 220);
+                    return (
+                      <g key={m.user_id}>
+                        <text x={0} y={y + 12} fontSize={10.5} fill="currentColor">
+                          {m.name.slice(0, 22)}
+                        </text>
+                        <rect x={160} y={y + 3} width={totalW} height={11} rx={2} fill="#CBD5E1" />
+                        <rect x={160} y={y + 3} width={kW} height={11} rx={2} fill="#B91C1C" />
+                        <text x={388} y={y + 12} fontSize={10} fill="currentColor" className="tabular-nums">
+                          {m.krank_quote_prozent}% / {m.ausfall_quote_prozent}%
+                        </text>
+                      </g>
+                    );
+                  })}
+                </svg>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Detailtabelle */}
+          <Card variant="bordered">
+            <CardContent className="overflow-x-auto py-3">
+              <table className="min-w-full text-xs">
+                <thead className="bg-surface-sunken text-[11px] uppercase text-ink-muted">
+                  <tr>
+                    <th className="px-2 py-2 text-left">Mitarbeiter</th>
+                    <th className="px-2 py-2 text-right">Urlaub (T)</th>
+                    <th className="px-2 py-2 text-right">Krank LFZ (T)</th>
+                    <th className="px-2 py-2 text-right">Krank o. LFZ (T)</th>
+                    <th className="px-2 py-2 text-right">ÜA / FZA (T)</th>
+                    <th className="px-2 py-2 text-right">Krank %</th>
+                    <th className="px-2 py-2 text-right">Ausfall %</th>
+                    <th className="px-2 py-2 text-right" title="Bradford-Faktor (Episoden² × Krankheitstage)">Bradford</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {daten.mitarbeiter.map((m) => (
+                    <tr key={m.user_id} className="border-t border-ink-border/70">
+                      <td className="px-2 py-1.5 font-medium text-ink">{m.name}</td>
+                      <td className="px-2 py-1.5 text-right tabular-nums">{m.urlaub_tage}</td>
+                      <td className="px-2 py-1.5 text-right tabular-nums text-danger-600">{m.krank_lfz_tage}</td>
+                      <td className="px-2 py-1.5 text-right tabular-nums">{m.krank_ohne_lfz_tage}</td>
+                      <td className="px-2 py-1.5 text-right tabular-nums">{m.fza_tage}</td>
+                      <td className="px-2 py-1.5 text-right font-semibold tabular-nums">{m.krank_quote_prozent} %</td>
+                      <td className="px-2 py-1.5 text-right tabular-nums">{m.ausfall_quote_prozent} %</td>
+                      <td className="px-2 py-1.5 text-right tabular-nums">{m.bradford_faktor}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </CardContent>
+          </Card>
+        </>
+      ) : null}
+    </div>
+  );
+};

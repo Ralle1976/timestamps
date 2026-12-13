@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Analytics-Router (Wochen-/Monatsauswertung)
+ZeitRalle Backend - Analytics-Router (Wochen-/Monatsauswertung)
 
 GET /analytics/uebersicht liefert Soll/Ist/Saldo, kumulativen Saldo,
 Zuschlagsstunden und ArbZG-Ampel je Mitarbeiter plus die Verlaufsserie.
@@ -21,6 +21,7 @@ from app.core.auth import TokenPayload, get_current_tenant_id, get_current_user
 from app.core.limiter import limiter
 from app.core.rate_limits import RATE_LIMITS
 from app.db.database import get_db
+from app.repositories.audit_repo import AuditRepo
 from app.schemas.analytics import (
     AnalyticsMitarbeiterResponse,
     AnalyticsSerienPunktResponse,
@@ -30,6 +31,14 @@ from app.schemas.analytics import (
     ZeitkarteResponse,
 )
 from app.services.analytics_service import AnalyticsService
+from app.services.auswertung_portfolio_service import (
+    export_arbeitsnachweis,
+    export_fehlzeitenstatistik,
+    export_leistungsnachweis,
+    lade_arbeitsnachweis,
+    lade_fehlzeitenstatistik,
+    lade_leistungsnachweis,
+)
 from app.services.zeitkarte_pdf import zeitkarte_pdf
 from app.services.zeitkarte_service import lade_zeitkarte
 from app.routers.analytics_common import lade_bericht
@@ -173,4 +182,172 @@ async def get_zeitkarte_pdf(
             "X-Content-Type-Options": "nosniff",
             "Cache-Control": "no-store, private",
         },
+    )
+
+
+def _portfolio_export_response(
+    inhalt: bytes, fmt: str, prefix: str, von: str, bis: str
+) -> Response:
+    media = {
+        "csv": "text/csv; charset=utf-8",
+        "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "pdf": "application/pdf",
+    }[fmt]
+    return Response(
+        content=inhalt,
+        media_type=media,
+        headers={
+            "Content-Disposition": content_disposition(f"{prefix}_{von}_{bis}.{fmt}"),
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "no-store, private",
+        },
+    )
+
+
+@router.get("/arbeitsnachweis")
+@limiter.limit(RATE_LIMITS["history"])
+async def get_arbeitsnachweis(
+    request: Request,
+    von_datum: Optional[date] = Query(None),
+    bis_datum: Optional[date] = Query(None),
+    user_id: Optional[UUID] = Query(None),
+    kolonne_id: Optional[UUID] = Query(None),
+    format: Literal["json", "csv", "xlsx", "pdf"] = Query("json"),
+    current_user: TokenPayload = Depends(get_current_user),
+    tenant_id: UUID = Depends(get_current_tenant_id),
+    db: AsyncSession = Depends(get_db),
+):
+    """Arbeitsnachweis ueber freien Datumsbereich (1 oder alle Mitarbeiter) in JSON/CSV/XLSX/PDF."""
+    try:
+        daten = await lade_arbeitsnachweis(
+            db,
+            tenant_id=tenant_id,
+            current_user=current_user,
+            von_datum=von_datum,
+            bis_datum=bis_datum,
+            user_id=user_id,
+            kolonne_id=kolonne_id,
+        )
+    except LookupError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc))
+    except PermissionError as exc:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, detail=str(exc))
+    if format == "json":
+        return daten
+    inhalt = export_arbeitsnachweis(daten, format)
+    await AuditRepo(db).log(
+        tenant_id=tenant_id,
+        user_id=current_user.user_id,
+        aktion="arbeitsnachweis_export",
+        entitaet_typ="analytics",
+        entitaet_id=current_user.user_id,
+        neuer_wert={"format": format, **daten["zeitraum"]},
+    )
+    await db.commit()
+    return _portfolio_export_response(
+        inhalt, format, "TimeStamps_Arbeitsnachweis", daten["zeitraum"]["von"], daten["zeitraum"]["bis"]
+    )
+
+
+@router.get("/leistungsnachweis")
+@limiter.limit(RATE_LIMITS["history"])
+async def get_leistungsnachweis(
+    request: Request,
+    von_datum: Optional[date] = Query(None),
+    bis_datum: Optional[date] = Query(None),
+    bereich: Literal["laufend", "abgeschlossen", "alle"] = Query("laufend"),
+    auftrag_id: Optional[UUID] = Query(None),
+    kolonne_id: Optional[UUID] = Query(None),
+    user_id: Optional[UUID] = Query(None),
+    modus: Literal["kompakt", "detail"] = Query("detail"),
+    format: Literal["json", "csv", "xlsx", "pdf"] = Query("json"),
+    current_user: TokenPayload = Depends(get_current_user),
+    tenant_id: UUID = Depends(get_current_tenant_id),
+    db: AsyncSession = Depends(get_db),
+):
+    """Auftragsbezogener Leistungsnachweis (Kompakt/Detail) inkl. Budget-Ist, Bautagesberichten & VMA."""
+    try:
+        daten = await lade_leistungsnachweis(
+            db,
+            tenant_id=tenant_id,
+            current_user=current_user,
+            von_datum=von_datum,
+            bis_datum=bis_datum,
+            bereich=bereich,
+            auftrag_id=auftrag_id,
+            kolonne_id=kolonne_id,
+            user_id=user_id,
+            modus=modus,
+        )
+    except LookupError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc))
+    except PermissionError as exc:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, detail=str(exc))
+    if format == "json":
+        return daten
+    inhalt = export_leistungsnachweis(daten, format)
+    await AuditRepo(db).log(
+        tenant_id=tenant_id,
+        user_id=current_user.user_id,
+        aktion="leistungsnachweis_export",
+        entitaet_typ="auftrag",
+        entitaet_id=auftrag_id or current_user.user_id,
+        neuer_wert={"format": format, "bereich": bereich, **daten["zeitraum"]},
+    )
+    await db.commit()
+    return _portfolio_export_response(
+        inhalt, format, "TimeStamps_Leistungsnachweis", daten["zeitraum"]["von"], daten["zeitraum"]["bis"]
+    )
+
+
+@router.get("/fehlzeiten")
+@limiter.limit(RATE_LIMITS["history"])
+async def get_fehlzeitenstatistik(
+    request: Request,
+    von_datum: Optional[date] = Query(None),
+    bis_datum: Optional[date] = Query(None),
+    user_id: Optional[UUID] = Query(None),
+    kolonne_id: Optional[UUID] = Query(None),
+    kategorie: Literal["alle", "urlaub", "krank", "ausgleich", "sonstige"] = Query("alle"),
+    format: Literal["json", "csv", "xlsx", "pdf"] = Query("json"),
+    current_user: TokenPayload = Depends(get_current_user),
+    tenant_id: UUID = Depends(get_current_tenant_id),
+    db: AsyncSession = Depends(get_db),
+):
+    """Fehlzeitenstatistik (Urlaub, Krank LFZ/ohne LFZ, ÜA, Quote, Bradford-Faktor, Zeitreihe)."""
+    try:
+        daten = await lade_fehlzeitenstatistik(
+            db,
+            tenant_id=tenant_id,
+            current_user=current_user,
+            von_datum=von_datum,
+            bis_datum=bis_datum,
+            user_id=user_id,
+            kolonne_id=kolonne_id,
+            kategorie=kategorie,
+        )
+    except LookupError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc))
+    except PermissionError as exc:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, detail=str(exc))
+    if format == "json":
+        return daten
+    inhalt = export_fehlzeitenstatistik(daten, format)
+    await AuditRepo(db).log(
+        tenant_id=tenant_id,
+        user_id=current_user.user_id,
+        aktion="fehlzeitenstatistik_export",
+        entitaet_typ="antrag",
+        entitaet_id=user_id or current_user.user_id,
+        neuer_wert={"format": format, "kategorie": kategorie, **daten["zeitraum"]},
+    )
+    await db.commit()
+    return _portfolio_export_response(
+        inhalt, format, "TimeStamps_Fehlzeitenstatistik", daten["zeitraum"]["von"], daten["zeitraum"]["bis"]
     )

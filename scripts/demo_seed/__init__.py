@@ -35,6 +35,7 @@ from demo_seed.wave2a_daten import seed_wave2a_daten
 from demo_seed.wave3a_daten import seed_wave3a_daten
 from demo_seed.wave3c_daten import seed_wave3c_daten
 from demo_seed.gps_osm_daten import seed_gps_osm_daten
+from demo_seed.leistungs_buchungen import seed_leistungs_buchungen
 
 
 async def seed_demo_fachdaten(
@@ -130,6 +131,15 @@ async def seed_demo_fachdaten(
         today=today,
     )
     zusammenfassung.update(jahres)
+
+    leistungs = await seed_leistungs_buchungen(
+        db,
+        tenant=tenant,
+        employees=employees,
+        auftraege=auftraege,
+        today=today,
+    )
+    zusammenfassung.update(leistungs)
 
     return zusammenfassung
 

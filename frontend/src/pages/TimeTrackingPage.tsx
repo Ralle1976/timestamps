@@ -15,10 +15,16 @@ import {
   WorkDurationDisplay,
 } from '../components/time';
 import { SyncStatusIndicator } from '../components/sync/SyncStatusIndicator';
+import { useAuth } from '../hooks';
 import { useSyncStatus } from '../hooks/useSyncStatus';
 
 export const TimeTrackingPage: React.FC = () => {
+  const { user, isAdmin } = useAuth();
   const { status, pendingOperations, unresolvedConflicts, lastSyncAt, syncNow } = useSyncStatus();
+  const rawModus = user?.erfassungsmodus;
+  const zeigeKommenGehen = isAdmin || !rawModus || rawModus === 'kommen_gehen';
+  const zeigeAuftragsbuchung =
+    isAdmin || rawModus === 'auftragsbezogen' || rawModus === 'kolonne' || rawModus === 'multikolonne';
 
   return (
     <MainLayout>
@@ -46,9 +52,9 @@ export const TimeTrackingPage: React.FC = () => {
 
         <WorkDurationDisplay />
 
-        <ClockInButton className="max-w-none" />
+        {zeigeKommenGehen && <ClockInButton className="max-w-none" />}
 
-        <AuftragBuchungPanel />
+        {zeigeAuftragsbuchung && <AuftragBuchungPanel />}
 
         <HistoryEntryList />
 

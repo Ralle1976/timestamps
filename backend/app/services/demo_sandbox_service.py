@@ -32,6 +32,7 @@ from app.models.audit_log import AuditLog
 from app.models.auftrag import Auftrag
 from app.models.auftrag_leistung import AuftragLeistung
 from app.models.auftrag_standort import AuftragStandort
+from app.models.aussendienst import AussendienstBuchung
 from app.models.einsatz import Einsatz
 from app.models.gps_consent import GPSConsent
 from app.models.kolonne import Kolonne
@@ -41,6 +42,7 @@ from app.models.maschine import Maschine
 from app.models.mitarbeiter import Mitarbeiter
 from app.models.monatsabschluss import Monatsabschluss
 from app.models.qualifikation import Qualifikation, QualifikationSatz
+from app.models.regiebericht import Regiebericht
 from app.models.saetze import MitarbeiterStundensatz
 from app.models.schichtplan import (
     SchichtDefinition,
@@ -62,7 +64,7 @@ from app.services.bauakte_service import bauakte_root
 logger = structlog.get_logger()
 
 DEMO_TEMPLATE_SLUG = "mustermann-bau"
-SANDBOX_COOKIE_NAME = "timestamps_demo_sandbox"
+SANDBOX_COOKIE_NAME = "zeitralle_demo_sandbox"
 SANDBOX_TTL_SECONDS = 3600
 MAX_ACTIVE_SANDBOXES = 50
 SANDBOX_PRIVACY_NOTICE = (
@@ -183,6 +185,10 @@ async def delete_sandbox_tenant(db: AsyncSession, tenant_id: UUID) -> None:
         )
     )
     await db.execute(delete(GPSConsent).where(GPSConsent.tenant_id == tenant_id))
+    await db.execute(delete(KorrekturAntrag).where(KorrekturAntrag.tenant_id == tenant_id))
+    await db.execute(delete(NachbearbeitungAntrag).where(NachbearbeitungAntrag.tenant_id == tenant_id))
+    await db.execute(delete(AussendienstBuchung).where(AussendienstBuchung.tenant_id == tenant_id))
+    await db.execute(delete(Regiebericht).where(Regiebericht.tenant_id == tenant_id))
     await db.execute(delete(Zeitbuchung).where(Zeitbuchung.tenant_id == tenant_id))
     await db.execute(delete(Zeiteintrag).where(Zeiteintrag.tenant_id == tenant_id))
     await db.execute(delete(AuftragStandort).where(AuftragStandort.tenant_id == tenant_id))
@@ -192,21 +198,28 @@ async def delete_sandbox_tenant(db: AsyncSession, tenant_id: UUID) -> None:
     await db.execute(delete(SchichtDefinition).where(SchichtDefinition.tenant_id == tenant_id))
 
     dialect_name = _dialect_name(db)
-    if dialect_name == "postgresql":
+    has_audit_hist = (
         await db.execute(
-            text("ALTER TABLE audit_change_history DISABLE TRIGGER audit_change_history_append_only_trg")
+            text("SELECT 1 FROM audit_change_history WHERE tenant_id = :tid LIMIT 1"),
+            {"tid": tenant_id},
         )
-    try:
-        from app.models.audit_change_history import AuditChangeHistory
-
-        await db.execute(
-            delete(AuditChangeHistory).where(AuditChangeHistory.tenant_id == tenant_id)
-        )
-    finally:
+    ).scalar()
+    if has_audit_hist:
         if dialect_name == "postgresql":
             await db.execute(
-                text("ALTER TABLE audit_change_history ENABLE TRIGGER audit_change_history_append_only_trg")
+                text("ALTER TABLE audit_change_history DISABLE TRIGGER audit_change_history_append_only_trg")
             )
+        try:
+            from app.models.audit_change_history import AuditChangeHistory
+
+            await db.execute(
+                delete(AuditChangeHistory).where(AuditChangeHistory.tenant_id == tenant_id)
+            )
+        finally:
+            if dialect_name == "postgresql":
+                await db.execute(
+                    text("ALTER TABLE audit_change_history ENABLE TRIGGER audit_change_history_append_only_trg")
+                )
 
     await db.execute(delete(Tenant).where(Tenant.id == tenant_id))
     await db.flush()
@@ -219,24 +232,30 @@ async def delete_sandbox_tenant(db: AsyncSession, tenant_id: UUID) -> None:
 
 
 async def cleanup_expired_sandboxes(db: AsyncSession, *, limit: int = 10) -> int:
-    """Bereinigt abgelaufene Demo-Sandboxes."""
+    """Bereinigt abgelaufene Demo-Sandboxes sperrfrei (Advisory-Lock + SKIP LOCKED)."""
     if not settings.DEMO_MODE or settings.ENVIRONMENT == "production":
         return 0
+    dialect_name = _dialect_name(db)
+    if dialect_name == "postgresql":
+        got_lock = (
+            await db.execute(text("SELECT pg_try_advisory_xact_lock(72839104)"))
+        ).scalar()
+        if not got_lock:
+            return 0
     now = datetime.now(timezone.utc)
-    expired_ids = list(
-        (
-            await db.execute(
-                select(Tenant.id)
-                .where(
-                    Tenant.is_demo_sandbox.is_(True),
-                    Tenant.sandbox_expires_at.isnot(None),
-                    Tenant.sandbox_expires_at < now,
-                )
-                .order_by(Tenant.sandbox_expires_at.asc())
-                .limit(limit)
-            )
-        ).scalars().all()
+    stmt = (
+        select(Tenant.id)
+        .where(
+            Tenant.is_demo_sandbox.is_(True),
+            Tenant.sandbox_expires_at.isnot(None),
+            Tenant.sandbox_expires_at < now,
+        )
+        .order_by(Tenant.sandbox_expires_at.asc())
+        .limit(limit)
     )
+    if dialect_name == "postgresql":
+        stmt = stmt.with_for_update(skip_locked=True)
+    expired_ids = list((await db.execute(stmt)).scalars().all())
     for tid in expired_ids:
         await delete_sandbox_tenant(db, tid)
     return len(expired_ids)
@@ -273,7 +292,7 @@ async def clone_sandbox_from_template(
     if not settings.DEMO_MODE or settings.ENVIRONMENT == "production":
         raise RuntimeError("clone_sandbox_from_template ist nur im DEMO_MODE erlaubt")
 
-    await cleanup_expired_sandboxes(db, limit=10)
+    await cleanup_expired_sandboxes(db, limit=1)
 
     now = datetime.now(timezone.utc)
     active_count = int(
@@ -517,6 +536,21 @@ async def clone_sandbox_from_template(
                 "start_matched_standort_id",
                 "end_matched_standort_id",
             ),
+        )
+    )
+    await db.flush()
+    db.add_all(
+        _clone_rows(
+            await _load_all(AussendienstBuchung),
+            AussendienstBuchung,
+            ("zeitbuchung_id", "auftrag_id"),
+        )
+    )
+    db.add_all(
+        _clone_rows(
+            await _load_all(Regiebericht),
+            Regiebericht,
+            ("auftrag_id", "zeitbuchung_id", "erstellt_von_user_id"),
         )
     )
     db.add_all(

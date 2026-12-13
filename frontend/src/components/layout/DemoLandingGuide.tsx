@@ -21,32 +21,32 @@ import { useIsDemoMode } from './demoUtils';
 const ROLE_CARDS = [
   {
     icon: HardHat,
-    title: '1. Klick auf „Mitarbeiter“',
-    routeHint: 'Startet auf Stempeln & Meine Zeit',
+    title: '1. Kommen/Gehen & Auftrag (Einzelrollen)',
+    routeHint: 'Mitarbeiter (Lukas) oder Monteur (Anna)',
     points: [
-      'Arbeit starten (Kommen), Pause & Dienstgang mit 1 Klick buchen',
-      'Schnellwahl-Stern (★) unten rechts für sekundenschnelle Wechsel',
-      'Vergessenen Vortag nachholen & eigene Anträge direkt einreichen',
+      'Lukas (Kommen/Gehen): Einstempeln, Pause, Dienstgang & Schnellwahl-Stern (★)',
+      'Anna (Auftragsbezogen): Direkt auf Projekte buchen, Vortag & Bautagesbericht erfassen',
+      'Jeder Mitarbeiter sieht strikt nur seinen freigeschalteten Erfassungsmodus',
     ],
   },
   {
     icon: Users,
-    title: '2. Klick auf „Kolonnenführer“',
-    routeHint: 'Team-Steuerung & Auftragsbuchung',
+    title: '2. Kolonne & Bauleiter (Multikolonne)',
+    routeHint: 'Kolonnenführer (Markus) oder Bauleiter (Jan)',
     points: [
-      'Ganze Mannschaft unter „Kolonnen“ (/teams) geschlossen ein-/ausstempeln',
-      'Aufträge & Bauakte aufrufen und per Multikolonne auf Baustellen buchen',
-      'Anträge, Fahrtzeiten & Regieberichte unterwegs erfassen',
+      'Markus (Kolonne): Eigene Kolonne mit allen Mitgliedern geschlossen buchen',
+      'Jan (Multikolonne): Mehrere Kolonnen parallel steuern & Leistungsnachweise prüfen',
+      'Fahrtzeiten, VMA (inkl. BMF-Auslandspauschalen) & Regieberichte unterwegs erfassen',
     ],
   },
   {
     icon: ShieldCheck,
     title: '3. Klick auf „Admin“',
-    routeHint: 'Verwaltungs-Cockpit & Einrichtung',
+    routeHint: 'Verwaltungs-Cockpit, Auswertungen & GoBD-Audit',
     points: [
-      'Links im Menü: Zeitmodelle (/zeitmodelle), Schichtplan & Mitarbeiter (/mitarbeiter)',
-      'Inbox für Anträge, Branchen-Presets, Kunden-Branding & GoBD-/DATEV-Exporte',
-      'Hilfe (/hilfe) bleibt jederzeit unten links im Menü und oben im Banner erreichbar',
+      'Links im Menü: Mitarbeiter (/mitarbeiter, Erfassungsmodus), Zeitmodelle & Schichtplan',
+      'Auswertungen (/auswertung): Arbeitsnachweis, Auftrags-Leistungsnachweis & Fehlzeiten-Diagramme',
+      'Revisionssichere Ereignis-Suche, GoBD Z1/Z2/Z3-ZIP (/audit) & Hilfe (/hilfe)',
     ],
   },
 ];

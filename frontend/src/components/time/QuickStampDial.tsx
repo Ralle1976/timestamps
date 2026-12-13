@@ -44,6 +44,7 @@ interface DialActionDef {
   icon: React.ComponentType<{ className?: string }>;
   colorClass: string;
   kolonneOnly?: boolean;
+  allowedModi: ('kommen_gehen' | 'auftragsbezogen' | 'kolonne' | 'multikolonne')[];
 }
 
 const ALL_ACTIONS: DialActionDef[] = [
@@ -53,6 +54,7 @@ const ALL_ACTIONS: DialActionDef[] = [
     shortLabel: 'Kommen',
     icon: LogIn,
     colorClass: 'bg-primary-600 text-white hover:bg-primary-700',
+    allowedModi: ['kommen_gehen'],
   },
   {
     id: 'pause',
@@ -60,6 +62,7 @@ const ALL_ACTIONS: DialActionDef[] = [
     shortLabel: 'Pause',
     icon: Coffee,
     colorClass: 'bg-warning-600 text-white hover:opacity-90',
+    allowedModi: ['kommen_gehen'],
   },
   {
     id: 'auftrag',
@@ -67,6 +70,7 @@ const ALL_ACTIONS: DialActionDef[] = [
     shortLabel: 'Auftrag',
     icon: Briefcase,
     colorClass: 'bg-sky-700 text-white hover:bg-sky-800',
+    allowedModi: ['auftragsbezogen', 'kolonne', 'multikolonne'],
   },
   {
     id: 'dienstgang',
@@ -74,6 +78,7 @@ const ALL_ACTIONS: DialActionDef[] = [
     shortLabel: 'Dienstgang',
     icon: Navigation,
     colorClass: 'bg-emerald-700 text-white hover:bg-emerald-800',
+    allowedModi: ['kommen_gehen'],
   },
   {
     id: 'fahrt',
@@ -81,6 +86,7 @@ const ALL_ACTIONS: DialActionDef[] = [
     shortLabel: 'Fahrt',
     icon: MapPin,
     colorClass: 'bg-indigo-700 text-white hover:bg-indigo-800',
+    allowedModi: ['auftragsbezogen', 'kolonne', 'multikolonne'],
   },
   {
     id: 'gehen',
@@ -88,6 +94,7 @@ const ALL_ACTIONS: DialActionDef[] = [
     shortLabel: 'Feierabend',
     icon: LogOut,
     colorClass: 'bg-danger-600 text-white hover:opacity-90',
+    allowedModi: ['kommen_gehen'],
   },
   {
     id: 'vortag',
@@ -95,6 +102,7 @@ const ALL_ACTIONS: DialActionDef[] = [
     shortLabel: 'Vortag',
     icon: History,
     colorClass: 'bg-amber-700 text-white hover:bg-amber-800',
+    allowedModi: ['kommen_gehen', 'auftragsbezogen', 'kolonne', 'multikolonne'],
   },
   {
     id: 'kolonne',
@@ -103,16 +111,16 @@ const ALL_ACTIONS: DialActionDef[] = [
     icon: Users,
     colorClass: 'bg-slate-800 text-white hover:bg-slate-900',
     kolonneOnly: true,
+    allowedModi: ['kolonne', 'multikolonne'],
   },
 ];
 
-const DEFAULT_ACTIONS: DialActionId[] = [
-  'kommen',
-  'pause',
-  'auftrag',
-  'dienstgang',
-  'gehen',
-];
+const DEFAULT_ACTIONS_BY_MODUS: Record<string, DialActionId[]> = {
+  kommen_gehen: ['kommen', 'pause', 'dienstgang', 'gehen', 'vortag'],
+  auftragsbezogen: ['auftrag', 'fahrt', 'vortag'],
+  kolonne: ['auftrag', 'fahrt', 'kolonne', 'vortag'],
+  multikolonne: ['auftrag', 'fahrt', 'kolonne', 'vortag'],
+};
 
 function storageKey(userId?: string): string {
   return `timestamps_quick_dial_${userId ?? 'anon'}_v1`;
@@ -134,8 +142,10 @@ export const QuickStampDial: React.FC = () => {
 
   const [open, setOpen] = useState(false);
   const [customizing, setCustomizing] = useState(false);
+  const effectiveModus = user?.erfassungsmodus ?? (isKolonnenführer ? 'kolonne' : 'kommen_gehen');
   const [selectedIds, setSelectedIds] = useState<DialActionId[]>(() => {
-    if (typeof window === 'undefined') return DEFAULT_ACTIONS;
+    const defaults = DEFAULT_ACTIONS_BY_MODUS[effectiveModus] ?? DEFAULT_ACTIONS_BY_MODUS.kommen_gehen;
+    if (typeof window === 'undefined') return defaults;
     try {
       const raw = window.localStorage.getItem(storageKey(user?.id));
       if (raw) {
@@ -145,7 +155,7 @@ export const QuickStampDial: React.FC = () => {
     } catch {
       // ignore storage errors
     }
-    return isKolonnenführer ? [...DEFAULT_ACTIONS, 'kolonne'] : DEFAULT_ACTIONS;
+    return defaults;
   });
 
   useEffect(() => {
@@ -170,17 +180,17 @@ export const QuickStampDial: React.FC = () => {
   }, [open]);
 
   const availableActions = useMemo(
-    () => ALL_ACTIONS.filter((a) => !a.kolonneOnly || isKolonnenführer),
-    [isKolonnenführer]
+    () =>
+      ALL_ACTIONS.filter(
+        (a) => a.allowedModi.includes(effectiveModus) && (!a.kolonneOnly || isKolonnenführer)
+      ),
+    [effectiveModus, isKolonnenführer]
   );
 
-  const visibleActions = useMemo(
-    () =>
-      availableActions
-        .filter((a) => selectedIds.includes(a.id))
-        .slice(0, 6),
-    [availableActions, selectedIds]
-  );
+  const visibleActions = useMemo(() => {
+    const filtered = availableActions.filter((a) => selectedIds.includes(a.id)).slice(0, 6);
+    return filtered.length > 0 ? filtered : availableActions.slice(0, 6);
+  }, [availableActions, selectedIds]);
 
   if (!canStampTime || isAdmin) return null;
 

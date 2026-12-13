@@ -88,6 +88,7 @@ def _user_response(m: Mitarbeiter) -> AuthUserResponse:
         tenant_id=m.tenant_id,
         kolonne_id=m.kolonne_id,
         erfasst_eigene_zeit=bool(m.erfasst_eigene_zeit),
+        erfassungsmodus=getattr(m, "erfassungsmodus", "kommen_gehen") or "kommen_gehen",
         kolonnen=kolonnen,
         preferred_locale=getattr(m, "preferred_locale", "de") or "de",
     )
@@ -126,34 +127,55 @@ _DEMO_ROLLE_MAP = {
     "admin": "admin",
     "kolonnenfuehrer": "kolonnenführer",
     "kolonnenführer": "kolonnenführer",
+    "kolonnenfuehrer_multi": "kolonnenführer",
     "mitarbeiter": "mitarbeiter",
+    "mitarbeiter_auftrag": "mitarbeiter",
     "disponent": "disponent",
     "projektleiter": "projektleiter",
     "sachbearbeiter_lohn": "sachbearbeiter_lohn",
     "pruefer_readonly": "pruefer_readonly",
 }
 
+_DEMO_MODUS_MAP = {
+    "mitarbeiter": "kommen_gehen",
+    "mitarbeiter_auftrag": "auftragsbezogen",
+    "kolonnenfuehrer": "kolonne",
+    "kolonnenführer": "kolonne",
+    "kolonnenfuehrer_multi": "multikolonne",
+}
 
-async def _issue_demo_tokens(
-    db: AsyncSession, *, tenant_id: UUID, rolle_key: str
-) -> Optional[TokenPairResponse]:
+
+async def _find_demo_mitarbeiter(
+    db: AsyncSession, *, rolle_key: str, tenant_id: Optional[UUID] = None, tenant_slug: Optional[str] = None
+) -> Optional[Mitarbeiter]:
     target_rolle = _DEMO_ROLLE_MAP.get(rolle_key)
     if not target_rolle:
         return None
     rolle_candidates = (
         ("disponent", "projektleiter") if target_rolle == "disponent" else (target_rolle,)
     )
-    stmt = (
-        select(Mitarbeiter)
-        .where(
-            Mitarbeiter.tenant_id == tenant_id,
-            Mitarbeiter.rolle.in_(rolle_candidates),
-            Mitarbeiter.is_active.is_(True),
-        )
-        .order_by(Mitarbeiter.created_at.asc())
-        .limit(1)
-    )
-    mitarbeiter = (await db.execute(stmt)).scalar_one_or_none()
+    filters = [Mitarbeiter.rolle.in_(rolle_candidates), Mitarbeiter.is_active.is_(True)]
+    if tenant_id is not None:
+        filters.append(Mitarbeiter.tenant_id == tenant_id)
+    preferred_modus = _DEMO_MODUS_MAP.get(rolle_key)
+
+    def _base_stmt(extra):
+        s = select(Mitarbeiter)
+        if tenant_slug is not None:
+            s = s.join(Tenant, Mitarbeiter.tenant_id == Tenant.id).where(Tenant.slug == tenant_slug)
+        return s.where(*filters, *extra).order_by(Mitarbeiter.created_at.asc()).limit(1)
+
+    if preferred_modus:
+        emp = (await db.execute(_base_stmt([Mitarbeiter.erfassungsmodus == preferred_modus]))).scalar_one_or_none()
+        if emp is not None:
+            return emp
+    return (await db.execute(_base_stmt([]))).scalar_one_or_none()
+
+
+async def _issue_demo_tokens(
+    db: AsyncSession, *, tenant_id: UUID, rolle_key: str
+) -> Optional[TokenPairResponse]:
+    mitarbeiter = await _find_demo_mitarbeiter(db, rolle_key=rolle_key, tenant_id=tenant_id)
     if mitarbeiter is None:
         return None
     tokens = auth_service.build_token_pair(mitarbeiter)
@@ -340,22 +362,7 @@ async def demo_login(
             )
         return tokens
 
-    rolle_candidates = (
-        ("disponent", "projektleiter") if target_rolle == "disponent" else (target_rolle,)
-    )
-    stmt = (
-        select(Mitarbeiter)
-        .join(Tenant, Mitarbeiter.tenant_id == Tenant.id)
-        .where(
-            Tenant.slug == DEMO_TEMPLATE_SLUG,
-            Mitarbeiter.rolle.in_(rolle_candidates),
-            Mitarbeiter.is_active.is_(True),
-        )
-        .order_by(Mitarbeiter.created_at.asc())
-        .limit(1)
-    )
-    result = await db.execute(stmt)
-    mitarbeiter = result.scalar_one_or_none()
+    mitarbeiter = await _find_demo_mitarbeiter(db, rolle_key=data.rolle, tenant_slug=DEMO_TEMPLATE_SLUG)
     if mitarbeiter is None:
         raise HTTPException(
             status.HTTP_503_SERVICE_UNAVAILABLE,

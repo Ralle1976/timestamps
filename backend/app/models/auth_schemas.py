@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Auth Schemas (self-hosted login)
+ZeitRalle Backend - Auth Schemas (self-hosted login)
 
 Request/Response models for the /auth router (email+password login,
 refresh rotation, logout, password management). Kept separate from
@@ -43,9 +43,10 @@ class AuthUserResponse(BaseModel):
     rolle: Optional[str] = None
     tenant_id: UUID
     kolonne_id: Optional[UUID] = None
-    # TimeStamps v2 (MS 1): Stempel-Zugang ist entkoppelt von der Rolle —
+    # ZeitRalle v2 (MS 1): Stempel-Zugang ist entkoppelt von der Rolle —
     # FALSE blendet "Meine Zeit" aus (strict check im Frontend).
     erfasst_eigene_zeit: bool = False
+    erfassungsmodus: str = "kommen_gehen"
     kolonnen: List[UUID] = []
     preferred_locale: str = "de"
 
@@ -101,7 +102,7 @@ class DemoStatusResponse(BaseModel):
 class DemoSandboxStartRequest(BaseModel):
     rolle: Optional[str] = Field(
         default=None,
-        pattern=r"^(admin|kolonnenführer|kolonnenfuehrer|mitarbeiter|"
+        pattern=r"^(admin|kolonnenführer|kolonnenfuehrer|kolonnenfuehrer_multi|mitarbeiter|mitarbeiter_auftrag|"
         r"disponent|projektleiter|sachbearbeiter_lohn|pruefer_readonly)$",
     )
 
@@ -120,6 +121,6 @@ class DemoSandboxResponse(BaseModel):
 
 class DemoLoginRequest(BaseModel):
     rolle: str = Field(
-        pattern=r"^(admin|kolonnenführer|kolonnenfuehrer|mitarbeiter|"
+        pattern=r"^(admin|kolonnenführer|kolonnenfuehrer|kolonnenfuehrer_multi|mitarbeiter|mitarbeiter_auftrag|"
         r"disponent|projektleiter|sachbearbeiter_lohn|pruefer_readonly)$"
     )

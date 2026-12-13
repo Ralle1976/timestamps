@@ -11,3 +11,6 @@ export * from './MitarbeiterTabelle';
 export * from './ZeitraumUmschalter';
 export * from './ZeitkartePanel';
 export * from './OsmRouteTimelineViewer';
+export * from './LeistungsnachweisPanel';
+export * from './FehlzeitenStatistikPanel';
+export * from './ZielgruppenPortfolioCard';

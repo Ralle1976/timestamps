@@ -53,8 +53,27 @@ interface Auswahl {
   leistungId: string;
 }
 export const AuftragBuchungPanel: React.FC = () => {
-  const { isAdmin, isKolonnenführer } = useAuth();
+  const { user, isAdmin, isKolonnenführer } = useAuth();
   const { t } = useI18n();
+  const assignedModus: BuchungsModus =
+    user?.erfassungsmodus === 'multikolonne'
+      ? 'multikolonne'
+      : user?.erfassungsmodus === 'kolonne'
+        ? 'kolonne'
+        : 'einzelbuchung';
+  const hatFesteModusVorgabe = Boolean(user?.erfassungsmodus);
+  const erlaubteModi: BuchungsModus[] =
+    user?.erfassungsmodus === 'multikolonne'
+      ? ['multikolonne']
+      : user?.erfassungsmodus === 'kolonne'
+        ? ['kolonne']
+        : user?.erfassungsmodus === 'auftragsbezogen'
+          ? ['einzelbuchung']
+          : isKolonnenführer
+            ? ['einzelbuchung', 'kolonne', 'multikolonne']
+            : ['einzelbuchung'];
+  const zeigeKolonnenForm =
+    assignedModus !== 'einzelbuchung' || (isKolonnenführer && !hatFesteModusVorgabe) || isAdmin;
   const {
     policy,
     platform,
@@ -78,8 +97,18 @@ export const AuftragBuchungPanel: React.FC = () => {
   const [selectedMitglieder, setSelectedMitglieder] = useState<Set<string>>(new Set());
   const [auftragId, setAuftragId] = useState('');
   const [leistungId, setLeistungId] = useState('');
-  const [modus, setModus] = useState<BuchungsModus>('einzelbuchung');
-  const [kolonneId, setKolonneId] = useState('');
+  const [modus, setModus] = useState<BuchungsModus>(assignedModus);
+  const [kolonneId, setKolonneId] = useState(user?.kolonne_id ?? '');
+
+  useEffect(() => {
+    setModus(assignedModus);
+  }, [assignedModus]);
+
+  useEffect(() => {
+    if (!kolonneId && user?.kolonne_id && assignedModus !== 'einzelbuchung') {
+      setKolonneId(user.kolonne_id);
+    }
+  }, [assignedModus, kolonneId, user?.kolonne_id]);
   const [notiz, setNotiz] = useState('');
   const [notizSichtbarkeit, setNotizSichtbarkeit] = useState<NotizSichtbarkeit>('intern');
   const [istProduktiv, setIstProduktiv] = useState(true);
@@ -97,8 +126,8 @@ export const AuftragBuchungPanel: React.FC = () => {
         getActiveTeams(),
       ]);
       setAktive(aktiveListe[0] ?? null);
-      // Interne Aufträge hat der feste Chip bereits abgedeckt — nicht doppelt anbieten.
-      setAuftraege(alleAuftraege.filter((a) => a.is_active && a.typ !== 'intern'));
+      // Interne Aufträge hat der feste Chip bereits abgedeckt; geschlossene Aufträge nicht zur Buchung anbieten.
+      setAuftraege(alleAuftraege.filter((a) => a.is_active && a.status === 'aktiv' && a.typ !== 'intern'));
       setKolonnen(teams);
     } catch (err) {
       setError(getErrorMessage(err));
@@ -112,8 +141,8 @@ export const AuftragBuchungPanel: React.FC = () => {
     const onSynced = () => {
       void ladeBasis();
     };
-    window.addEventListener('timestamps:auftrag-synced', onSynced);
-    return () => window.removeEventListener('timestamps:auftrag-synced', onSynced);
+    window.addEventListener('zeitralle:auftrag-synced', onSynced);
+    return () => window.removeEventListener('zeitralle:auftrag-synced', onSynced);
   }, [ladeBasis]);
 
   // Leistungen des gewählten Auftrags nachladen ('' = intern → keine Tätigkeiten)
@@ -372,7 +401,7 @@ export const AuftragBuchungPanel: React.FC = () => {
 
   if (isLoading) {
     return (
-      <Card variant="elevated">
+      <Card variant="elevated" data-tour="auftrag-panel">
         <CardContent>
           <Spinner size="md" />
         </CardContent>
@@ -381,7 +410,7 @@ export const AuftragBuchungPanel: React.FC = () => {
   }
 
   return (
-    <Card variant="elevated">
+    <Card variant="elevated" data-tour="auftrag-panel">
       <CardHeader>
         <div className="flex items-center gap-2">
           <Briefcase className="h-5 w-5 text-primary-600" aria-hidden="true" />
@@ -439,10 +468,11 @@ export const AuftragBuchungPanel: React.FC = () => {
           </p>
         )}
 
-        {kannStornieren && (
+        {zeigeKolonnenForm && (
           <KolonneModusForm
             modus={modus}
             onModusChange={setModus}
+            erlaubteModi={isAdmin ? undefined : erlaubteModi}
             kolonnen={kolonnen}
             kolonneId={kolonneId}
             onKolonneChange={setKolonneId}

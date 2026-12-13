@@ -27,25 +27,37 @@ import { cn } from '../utils';
 
 type StempelModus = 'kommen_gehen' | 'auftragsbezogen';
 
+const MODUS_HINT: Record<string, string> = {
+  kommen_gehen: 'Zugewiesener Erfassungsmodus: Kommen / Gehen (Tageszeit)',
+  auftragsbezogen: 'Zugewiesener Erfassungsmodus: Auftragsbezogen (Einzelbuchung)',
+  kolonne: 'Zugewiesener Erfassungsmodus: Kolonne (Teamauswahl)',
+  multikolonne: 'Zugewiesener Erfassungsmodus: Multikolonne (Komplette Kolonne)',
+};
+
 export const DashboardPage: React.FC = () => {
   const { user, isKolonnenführer } = useAuth();
   const { istAktiv } = useModuleFlags();
   const { status, pendingOperations, unresolvedConflicts, lastSyncAt, syncNow } = useSyncStatus();
   const [searchParams] = useSearchParams();
-  const [modus, setModus] = useState<StempelModus>(
-    searchParams.get('modus') === 'auftrag' ? 'auftragsbezogen' : 'kommen_gehen'
-  );
-  useEffect(() => {
-    const q = searchParams.get('modus');
-    if (q === 'auftrag') setModus('auftragsbezogen');
-    else if (q === 'zeit') setModus('kommen_gehen');
-  }, [searchParams]);
+  const auftragsbuchungAktiv = istAktiv('auftragsbuchung');
+
+  const rawModus = user?.erfassungsmodus;
+  const modus: StempelModus =
+    rawModus === 'auftragsbezogen' || rawModus === 'kolonne' || rawModus === 'multikolonne'
+      ? auftragsbuchungAktiv
+        ? 'auftragsbezogen'
+        : 'kommen_gehen'
+      : rawModus === 'kommen_gehen'
+        ? 'kommen_gehen'
+        : searchParams.get('modus') === 'auftrag' && auftragsbuchungAktiv
+          ? 'auftragsbezogen'
+          : 'kommen_gehen';
+
   const [selectedTeamId, setSelectedTeamId] = useState<string | null>(
     user?.kolonne_id || null
   );
   const showTeamSelector =
-    isKolonnenführer || (user?.kolonnen?.length ?? 0) > 1;
-  const auftragsbuchungAktiv = istAktiv('auftragsbuchung');
+    modus === 'kommen_gehen' && (isKolonnenführer || (user?.kolonnen?.length ?? 0) > 1);
 
   return (
     <MainLayout>
@@ -57,7 +69,7 @@ export const DashboardPage: React.FC = () => {
               Willkommen, {user ? displayName(user) : 'Mitarbeiter'}!
             </h1>
             <p className="mt-1 text-xs text-ink-muted sm:text-base">
-              Erfassen Sie Ihre Arbeitszeit per Kommen/Gehen oder direkt auftragsbezogen.
+              {MODUS_HINT[rawModus ?? modus] ?? 'Erfassen Sie Ihre Arbeitszeit klar und revisionssicher.'}
             </p>
           </div>
           <div data-testid="dashboard-sync-status">
@@ -73,50 +85,18 @@ export const DashboardPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Klarer Modus-Umschalter: Kommen/Gehen vs. Auftragsbezogen */}
-        <section aria-label="Erfassungsmodus wählen">
-          <div
-            role="tablist"
-            aria-label="Stempelmodus"
-            className="grid grid-cols-1 gap-2 rounded-lg border border-ink-border bg-surface p-1.5 sm:grid-cols-2"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={modus === 'kommen_gehen'}
-              data-testid="stempel-modus-kommen-gehen"
-              onClick={() => setModus('kommen_gehen')}
-              className={cn(
-                'flex min-h-[48px] items-center justify-center gap-2 rounded-md px-4 py-2.5 text-sm font-semibold transition-colors duration-150',
-                modus === 'kommen_gehen'
-                  ? 'bg-primary-600 text-white'
-                  : 'text-ink hover:bg-surface-sunken'
-              )}
-            >
-              <Clock className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Kommen / Gehen (Tageszeit)</span>
-            </button>
-            {auftragsbuchungAktiv && (
-              <button
-                type="button"
-                role="tab"
-                aria-selected={modus === 'auftragsbezogen'}
-                data-tour="auftrag-modus"
-                data-testid="stempel-modus-auftragsbezogen"
-                onClick={() => setModus('auftragsbezogen')}
-                className={cn(
-                  'flex min-h-[48px] items-center justify-center gap-2 rounded-md px-4 py-2.5 text-sm font-semibold transition-colors duration-150',
-                  modus === 'auftragsbezogen'
-                    ? 'bg-primary-600 text-white'
-                    : 'text-ink hover:bg-surface-sunken'
-                )}
-              >
-                <Briefcase className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Auftragsbezogen (Auftrag starten)</span>
-              </button>
-            )}
-          </div>
-        </section>
+        {/* Zugewiesener Erfassungsmodus (strikte Trennung: entweder Kommen/Gehen ODER Auftragsbuchung) */}
+        <div
+          data-testid="assigned-erfassungsmodus-banner"
+          className="inline-flex items-center gap-2 rounded-lg border border-primary-600/30 bg-primary-50/60 px-3.5 py-2 text-xs font-semibold text-primary-800 sm:text-sm"
+        >
+          {modus === 'kommen_gehen' ? (
+            <Clock className="h-4 w-4 shrink-0 text-primary-600" aria-hidden="true" />
+          ) : (
+            <Briefcase className="h-4 w-4 shrink-0 text-primary-600" aria-hidden="true" />
+          )}
+          <span>{MODUS_HINT[rawModus ?? modus]}</span>
+        </div>
 
         {modus === 'kommen_gehen' ? (
           <>

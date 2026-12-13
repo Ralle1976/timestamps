@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Soll-Ist-Nachkalkulation (MS 4) - /api/v1/nachkalkulation
+ZeitRalle Backend - Soll-Ist-Nachkalkulation (MS 4) - /api/v1/nachkalkulation
 
 Controlling-Sicht: historische Saetze zum Buchungsdatum, Zuschlaege und
 Verrechnung je Auftrag/Kolonne. CSV/PDF-Export offline erzeugt.
@@ -20,6 +20,7 @@ from app.schemas.nachkalkulation import (
     NachkalkulationResponse,
 )
 from app.services import controlling_export, nachkalkulation_service
+from app.utils.download_headers import content_disposition
 
 router = APIRouter(prefix="/nachkalkulation", tags=["Nachkalkulation"])
 
@@ -52,11 +53,19 @@ async def exportieren(
         return Response(
             content=inhalt,
             media_type="application/pdf",
-            headers={"Content-Disposition": f'attachment; filename="{dateiname}.pdf"'},
+            headers={
+                "Content-Disposition": content_disposition(f"{dateiname}.pdf"),
+                "X-Content-Type-Options": "nosniff",
+                "Cache-Control": "no-store, private",
+            },
         )
     inhalt = controlling_export.nachkalkulation_csv(antwort)
     return Response(
         content=inhalt,
         media_type="text/csv; charset=utf-8",
-        headers={"Content-Disposition": f'attachment; filename="{dateiname}.csv"'},
+        headers={
+            "Content-Disposition": content_disposition(f"{dateiname}.csv"),
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "no-store, private",
+        },
     )

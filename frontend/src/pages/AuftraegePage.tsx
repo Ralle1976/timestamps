@@ -8,13 +8,14 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { Briefcase, FolderKanban } from 'lucide-react';
+import { BarChart3, Briefcase, FolderKanban } from 'lucide-react';
 import { MainLayout } from '../layouts';
 import { BereichsHistorieButton } from '../components/audit';
 import {
   Card, CardHeader, CardTitle, CardContent,
   Button, ConfirmDialog, ErrorBanner, Spinner, InfoTooltip,
 } from '../components/common';
+import { LeistungsnachweisPanel } from '../components/analytics';
 import { AuftragFormModal, AuftragStandortePanel, LeistungenPanel } from '../components/auftrag';
 import { DOMAIN_TOOLTIPS } from '../data/helpContent';
 import { useAuth } from '../hooks';
@@ -38,6 +39,8 @@ export const AuftraegePage: React.FC = () => {
   const [modalAuftrag, setModalAuftrag] = useState<Auftrag | null | undefined>(undefined);
   const [loeschZiel, setLoeschZiel] = useState<Auftrag | null>(null);
   const [busy, setBusy] = useState(false);
+  const [ansicht, setAnsicht] = useState<'stammdaten' | 'leistungsnachweis'>('stammdaten');
+  const [nachweisAuftragId, setNachweisAuftragId] = useState('');
 
   const lade = useCallback(async () => {
     try {
@@ -118,6 +121,44 @@ export const AuftraegePage: React.FC = () => {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            <div
+              role="tablist"
+              aria-label="Auftrags-Ansicht"
+              className="inline-flex overflow-hidden rounded-md border border-ink-strong bg-surface"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={ansicht === 'stammdaten'}
+                onClick={() => setAnsicht('stammdaten')}
+                className={
+                  ansicht === 'stammdaten'
+                    ? 'inline-flex min-h-[40px] items-center gap-1.5 bg-primary-600 px-3 text-xs font-semibold text-white'
+                    : 'inline-flex min-h-[40px] items-center gap-1.5 bg-surface px-3 text-xs font-medium text-ink hover:bg-surface-sunken'
+                }
+              >
+                <Briefcase className="h-3.5 w-3.5" aria-hidden="true" />
+                Aufträge &amp; LV
+              </button>
+              <button
+                type="button"
+                role="tab"
+                data-testid="auftraege-tab-leistungsnachweis"
+                aria-selected={ansicht === 'leistungsnachweis'}
+                onClick={() => {
+                  setNachweisAuftragId('');
+                  setAnsicht('leistungsnachweis');
+                }}
+                className={
+                  ansicht === 'leistungsnachweis'
+                    ? 'inline-flex min-h-[40px] items-center gap-1.5 bg-primary-600 px-3 text-xs font-semibold text-white'
+                    : 'inline-flex min-h-[40px] items-center gap-1.5 bg-surface px-3 text-xs font-medium text-ink hover:bg-surface-sunken'
+                }
+              >
+                <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
+                Leistungsnachweis
+              </button>
+            </div>
             <BereichsHistorieButton bereich="auftraege" label="Änderungshistorie Aufträge" />
             <Button onClick={() => setModalAuftrag(null)}>Neuer Auftrag</Button>
           </div>
@@ -125,6 +166,9 @@ export const AuftraegePage: React.FC = () => {
 
         <ErrorBanner message={error} />
 
+        {ansicht === 'leistungsnachweis' ? (
+          <LeistungsnachweisPanel initialAuftragId={nachweisAuftragId} canExport />
+        ) : (
         <div className="grid gap-4 lg:grid-cols-[minmax(280px,1fr)_2fr]">
           <Card variant="elevated">
             <CardHeader>
@@ -178,6 +222,17 @@ export const AuftraegePage: React.FC = () => {
                       {gewaehlt.nummer ? ' (' + gewaehlt.nummer + ')' : ''}
                     </CardTitle>
                     <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setNachweisAuftragId(gewaehlt.id);
+                          setAnsicht('leistungsnachweis');
+                        }}
+                        className="inline-flex items-center gap-1.5 rounded-md border border-ink-strong bg-surface px-3 py-1.5 text-xs font-semibold text-ink hover:bg-surface-sunken"
+                      >
+                        <BarChart3 className="h-3.5 w-3.5 text-primary-600" aria-hidden="true" />
+                        Leistungsnachweis
+                      </button>
                       <Link
                         to={`/auftraege/${gewaehlt.id}`}
                         className="inline-flex items-center gap-1.5 rounded-md border border-primary-300 bg-primary-50 px-3 py-1.5 text-xs font-semibold text-primary-800 hover:bg-primary-100"
@@ -248,6 +303,7 @@ export const AuftraegePage: React.FC = () => {
             )}
           </Card>
         </div>
+        )}
       </div>
 
       {modalAuftrag !== undefined && (

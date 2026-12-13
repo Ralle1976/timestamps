@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Deterministisches Demo-Seed- & Reset-Skript fuer TimeStamps (DEMO_MODE=true).
+Deterministisches Demo-Seed- & Reset-Skript fuer ZeitRalle (DEMO_MODE=true).
 
 Erzeugt den fiktiven Mandanten "Mustermann Bau GmbH" (slug: mustermann-bau)
 mit 9 fiktiven Mitarbeitern, 2 Kolonnen, 3 Auftraegen, realistischen
@@ -13,9 +13,9 @@ Betriebsferien, Korrekturen, Vier-Augen-Freigaben, Exportlauf und
 Audit-Chain.
 
 Verwendung:
-    python scripts/seed_demo.py          # Idempotentes Seeding
-    python scripts/seed_demo.py --reset  # Demo-Mandant neu aufsetzen
-    python scripts/seed_demo.py --reset --branche buero_agentur
+    python zeitralle/scripts/seed_demo.py          # Idempotentes Seeding
+    python zeitralle/scripts/seed_demo.py --reset  # Demo-Mandant neu aufsetzen
+    python zeitralle/scripts/seed_demo.py --reset --branche buero_agentur
         # Demo-Mandant mit gewaehltem Branchen-Preset (ohne Angabe: Standard, Auswahl offen)
 """
 from __future__ import annotations
@@ -195,19 +195,19 @@ async def _seed_demo_session(
         # 9 fiktive Mitarbeiter. Strikte Rollentrennung (check_admin_readonly_kein_stempel):
         # admin und pruefer_readonly stempeln nicht im Verwaltungs-/Prueferkonto (False).
         employees_spec = [
-            # (vorname, nachname, email, rolle, kolonne_id, personalnr, stundenlohn, erfasst_eigene_zeit)
-            ("Sabine", "Mustermann", "admin@demo.timestamps.local", "admin", None, "1001", Decimal("28.50"), False),
-            ("Markus", "Weber", "kolonnenfuehrer@demo.timestamps.local", "kolonnenführer", kolonne_nord.id, "1002", Decimal("23.40"), True),
-            ("Lukas", "Becker", "mitarbeiter@demo.timestamps.local", "mitarbeiter", kolonne_nord.id, "1003", Decimal("18.90"), True),
-            ("Anna", "Schmidt", "anna.schmidt@demo.timestamps.local", "mitarbeiter", kolonne_nord.id, "1004", Decimal("19.20"), True),
-            ("Jan", "Hoffmann", "jan.hoffmann@demo.timestamps.local", "kolonnenführer", kolonne_sued.id, "1005", Decimal("22.80"), True),
-            ("Tim", "Klein", "tim.klein@demo.timestamps.local", "mitarbeiter", kolonne_sued.id, "1006", Decimal("16.50"), True),
-            ("Petra", "Schulz", "projektleiter@demo.timestamps.local", "projektleiter", None, "1007", Decimal("31.00"), True),
-            ("Silke", "Bauer", "sachbearbeiter@demo.timestamps.local", "sachbearbeiter_lohn", None, "1008", Decimal("26.30"), True),
-            ("Nico", "Redlich", "pruefer@demo.timestamps.local", "pruefer_readonly", None, "1009", None, False),
+            # (vorname, nachname, email, rolle, kolonne_id, personalnr, stundenlohn, erfassungsmodus, erfasst_eigene_zeit)
+            ("Sabine", "Mustermann", "admin@demo.zeitralle.local", "admin", None, "1001", Decimal("28.50"), "kommen_gehen", False),
+            ("Markus", "Weber", "kolonnenfuehrer@demo.zeitralle.local", "kolonnenführer", kolonne_nord.id, "1002", Decimal("23.40"), "kolonne", True),
+            ("Lukas", "Becker", "mitarbeiter@demo.zeitralle.local", "mitarbeiter", kolonne_nord.id, "1003", Decimal("18.90"), "kommen_gehen", True),
+            ("Anna", "Schmidt", "anna.schmidt@demo.zeitralle.local", "mitarbeiter", kolonne_nord.id, "1004", Decimal("19.20"), "auftragsbezogen", True),
+            ("Jan", "Hoffmann", "jan.hoffmann@demo.zeitralle.local", "kolonnenführer", kolonne_sued.id, "1005", Decimal("22.80"), "multikolonne", True),
+            ("Tim", "Klein", "tim.klein@demo.zeitralle.local", "mitarbeiter", kolonne_sued.id, "1006", Decimal("16.50"), "auftragsbezogen", True),
+            ("Petra", "Schulz", "projektleiter@demo.zeitralle.local", "projektleiter", None, "1007", Decimal("31.00"), "auftragsbezogen", True),
+            ("Silke", "Bauer", "sachbearbeiter@demo.zeitralle.local", "sachbearbeiter_lohn", None, "1008", Decimal("26.30"), "kommen_gehen", True),
+            ("Nico", "Redlich", "pruefer@demo.zeitralle.local", "pruefer_readonly", None, "1009", None, "kommen_gehen", False),
         ]
         employees: list[Mitarbeiter] = []
-        for vorname, nachname, email, rolle, kol_id, pnr, lohn, flag in employees_spec:
+        for vorname, nachname, email, rolle, kol_id, pnr, lohn, emodus, flag in employees_spec:
             emp = Mitarbeiter(
                 tenant_id=tenant.id,
                 kolonne_id=kol_id,
@@ -220,6 +220,7 @@ async def _seed_demo_session(
                 rolle=rolle,
                 stundenlohn_eur=lohn,
                 erfasst_eigene_zeit=flag,
+                erfassungsmodus=emodus,
                 is_active=True,
                 password_hash=pw_hash,
             )
@@ -272,7 +273,10 @@ async def _seed_demo_session(
         db.add_all(kolonne_mitglieder)
         await db.flush()
 
-        # 3 Auftraege
+        # 6 Auftraege (Hochbau, Sanierung, Tiefbau, Ausbau, Montage Wien/AT, Gewerbepark)
+        # jeweils mit realistischem Soll-Stunden-Budget fuer Vor-/Nachkalkulation & Leistungsnachweis
+        now_berlin = datetime.now(BERLIN_TZ)
+        today = now_berlin.date()
         auftraege = [
             Auftrag(
                 tenant_id=tenant.id,
@@ -282,6 +286,9 @@ async def _seed_demo_session(
                 kunde="Stadt Musterstadt",
                 adresse="Gartenweg 4, 12345 Musterstadt",
                 status="aktiv",
+                budget_stunden=Decimal("420.00"),
+                start_datum=today - timedelta(days=90),
+                ende_datum=today + timedelta(days=60),
             ),
             Auftrag(
                 tenant_id=tenant.id,
@@ -291,6 +298,9 @@ async def _seed_demo_session(
                 kunde="Wohnbau Beispiel eG",
                 adresse="Hauptstraße 12, 12345 Musterstadt",
                 status="aktiv",
+                budget_stunden=Decimal("280.00"),
+                start_datum=today - timedelta(days=45),
+                ende_datum=today + timedelta(days=45),
             ),
             Auftrag(
                 tenant_id=tenant.id,
@@ -300,14 +310,51 @@ async def _seed_demo_session(
                 kunde="Landesbetrieb Straßenbau",
                 adresse="Südring km 4, 12345 Musterstadt",
                 status="aktiv",
+                budget_stunden=Decimal("640.00"),
+                start_datum=today - timedelta(days=120),
+                ende_datum=today + timedelta(days=90),
+            ),
+            Auftrag(
+                tenant_id=tenant.id,
+                kolonne_id=kolonne_nord.id,
+                name="Gewerbehalle Nord — Innenausbau",
+                nummer="AUF-2026-04",
+                kunde="Logistik Nord GmbH",
+                adresse="Industriering 18, 12345 Musterstadt",
+                status="aktiv",
+                budget_stunden=Decimal("195.00"),
+                start_datum=today - timedelta(days=20),
+                ende_datum=today + timedelta(days=30),
+            ),
+            Auftrag(
+                tenant_id=tenant.id,
+                kolonne_id=kolonne_sued.id,
+                name="Montage Wien — Bürokomplex Donau",
+                nummer="AUF-2026-05",
+                kunde="Donau Projektbau AG (AT)",
+                adresse="Donau-City-Straße 7, 1220 Wien, Österreich",
+                status="aktiv",
+                budget_stunden=Decimal("320.00"),
+                start_datum=today - timedelta(days=30),
+                ende_datum=today + timedelta(days=60),
+            ),
+            Auftrag(
+                tenant_id=tenant.id,
+                kolonne_id=kolonne_nord.id,
+                name="Rathaus-Vorfeld Pflasterung (Abgeschlossen)",
+                nummer="AUF-2026-00",
+                kunde="Stadt Musterstadt",
+                adresse="Rathausplatz 1, 12345 Musterstadt",
+                status="abgeschlossen",
+                budget_stunden=Decimal("160.00"),
+                start_datum=today - timedelta(days=150),
+                ende_datum=today - timedelta(days=25),
             ),
         ]
         db.add_all(auftraege)
         await db.flush()
 
         # Realistische Schichten & Arbeitstage fuer die letzten 10 Werktage
-        now_berlin = datetime.now(BERLIN_TZ)
-        today = now_berlin.date()
         rest_cutoff = now_berlin - timedelta(hours=15)
         gps_werktag = today - timedelta(days=1)
         while (
@@ -548,7 +595,7 @@ async def _seed_demo_session(
         await db.commit()
         print(
             f"Demo-Mandant '{DEMO_TENANT_NAME}' ({DEMO_TENANT_SLUG}) erfolgreich "
-            f"{'zurückgesetzt und ' if reset else ''}geseedet: 9 Mitarbeiter, 2 Kolonnen, 3 Aufträge."
+            f"{'zurückgesetzt und ' if reset else ''}geseedet: 9 Mitarbeiter, 2 Kolonnen, 6 Aufträge."
         )
         print(
             "  Fachdaten: "
@@ -576,7 +623,7 @@ async def _seed_demo_session(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="TimeStamps Demo-Daten-Seeder")
+    parser = argparse.ArgumentParser(description="ZeitRalle Demo-Daten-Seeder")
     parser.add_argument("--reset", action="store_true", help="Demo-Mandant vor dem Seeding löschen")
     parser.add_argument(
         "--branche",

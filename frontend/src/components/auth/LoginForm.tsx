@@ -75,10 +75,10 @@ export const LoginForm: React.FC<LoginFormProps> = ({ portal }) => {
       });
     };
     loadStatus();
-    window.addEventListener('timestamps:sandbox-changed', loadStatus);
+    window.addEventListener('zeitralle:sandbox-changed', loadStatus);
     return () => {
       active = false;
-      window.removeEventListener('timestamps:sandbox-changed', loadStatus);
+      window.removeEventListener('zeitralle:sandbox-changed', loadStatus);
     };
   }, []);
 
@@ -113,7 +113,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ portal }) => {
       setSandboxHint(
         `Private Sandbox aktiv (${res.clone_duration_ms > 0 ? `${Math.round(res.clone_duration_ms)} ms` : '60 Min.'}) — jetzt Rolle wählen.`
       );
-      window.dispatchEvent(new CustomEvent('timestamps:sandbox-changed'));
+      window.dispatchEvent(new CustomEvent('zeitralle:sandbox-changed'));
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
@@ -377,20 +377,46 @@ export const LoginForm: React.FC<LoginFormProps> = ({ portal }) => {
                   <button
                     type="button"
                     disabled={isLoading}
-                    onClick={() => void handleDemoLogin('kolonnenfuehrer')}
-                    className="flex min-h-[44px] flex-col items-center justify-center rounded-md border border-ink-border bg-surface-canvas px-3 py-2 text-xs font-medium text-ink transition-colors duration-150 hover:border-primary-600 hover:bg-primary-50 hover:text-primary-700 disabled:opacity-50"
+                    onClick={() => void handleDemoLogin('mitarbeiter')}
+                    data-testid="demo-login-mitarbeiter"
+                    className="flex min-h-[48px] flex-col items-center justify-center rounded-md border border-ink-border bg-surface-canvas px-3 py-2 text-xs font-medium text-ink transition-colors duration-150 hover:border-primary-600 hover:bg-primary-50 hover:text-primary-700 disabled:opacity-50"
                   >
-                    <Users className="mb-1 h-4 w-4 text-primary-600" aria-hidden="true" />
-                    <span>Kolonnenführer</span>
+                    <HardHat className="mb-1 h-4 w-4 text-primary-600" aria-hidden="true" />
+                    <span className="font-semibold">Mitarbeiter</span>
+                    <span className="text-[10px] text-ink-muted">Kommen / Gehen</span>
                   </button>
                   <button
                     type="button"
                     disabled={isLoading}
-                    onClick={() => void handleDemoLogin('mitarbeiter')}
-                    className="flex min-h-[44px] flex-col items-center justify-center rounded-md border border-ink-border bg-surface-canvas px-3 py-2 text-xs font-medium text-ink transition-colors duration-150 hover:border-primary-600 hover:bg-primary-50 hover:text-primary-700 disabled:opacity-50"
+                    onClick={() => void handleDemoLogin('mitarbeiter_auftrag')}
+                    data-testid="demo-login-auftrag"
+                    className="flex min-h-[48px] flex-col items-center justify-center rounded-md border border-ink-border bg-surface-canvas px-3 py-2 text-xs font-medium text-ink transition-colors duration-150 hover:border-primary-600 hover:bg-primary-50 hover:text-primary-700 disabled:opacity-50"
                   >
-                    <HardHat className="mb-1 h-4 w-4 text-primary-600" aria-hidden="true" />
-                    <span>Mitarbeiter</span>
+                    <HardHat className="mb-1 h-4 w-4 text-sky-600" aria-hidden="true" />
+                    <span className="font-semibold">Monteur</span>
+                    <span className="text-[10px] text-ink-muted">Auftragsbezogen</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isLoading}
+                    onClick={() => void handleDemoLogin('kolonnenfuehrer')}
+                    data-testid="demo-login-kolonne"
+                    className="flex min-h-[48px] flex-col items-center justify-center rounded-md border border-ink-border bg-surface-canvas px-3 py-2 text-xs font-medium text-ink transition-colors duration-150 hover:border-primary-600 hover:bg-primary-50 hover:text-primary-700 disabled:opacity-50"
+                  >
+                    <Users className="mb-1 h-4 w-4 text-primary-600" aria-hidden="true" />
+                    <span className="font-semibold">Kolonnenführer</span>
+                    <span className="text-[10px] text-ink-muted">Kolonne (Einzelwahl)</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isLoading}
+                    onClick={() => void handleDemoLogin('kolonnenfuehrer_multi')}
+                    data-testid="demo-login-multikolonne"
+                    className="flex min-h-[48px] flex-col items-center justify-center rounded-md border border-ink-border bg-surface-canvas px-3 py-2 text-xs font-medium text-ink transition-colors duration-150 hover:border-primary-600 hover:bg-primary-50 hover:text-primary-700 disabled:opacity-50"
+                  >
+                    <Users className="mb-1 h-4 w-4 text-emerald-600" aria-hidden="true" />
+                    <span className="font-semibold">Bauleiter</span>
+                    <span className="text-[10px] text-ink-muted">Multikolonne</span>
                   </button>
                 </div>
                 <p className="mt-3 text-center text-xs text-ink-muted">

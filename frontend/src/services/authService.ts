@@ -14,7 +14,12 @@ import { authClient, apiClient, getErrorStatus } from './api';
 import { getAccessToken } from './tokenStorage';
 import type { AuthUser, LoginResponse, PasswordResetResponse } from '../types';
 
-export type DemoRolle = 'admin' | 'kolonnenfuehrer' | 'mitarbeiter';
+export type DemoRolle =
+  | 'admin'
+  | 'kolonnenfuehrer'
+  | 'kolonnenfuehrer_multi'
+  | 'mitarbeiter'
+  | 'mitarbeiter_auftrag';
 
 export interface DemoStatus {
   demo_mode: boolean;
