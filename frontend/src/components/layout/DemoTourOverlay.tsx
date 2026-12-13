@@ -173,9 +173,23 @@ export const DemoTourOverlay: React.FC<DemoTourOverlayProps> = ({ scope, active,
     [t]
   );
 
-  // Auto-start nur in der App (nicht blockierend ueber den Login-Karten)
+  const finishTour = useCallback(() => {
+    setIsOpen(false);
+    try {
+      window.localStorage.setItem(seenStorageKey, '1');
+    } catch {
+      // ignore storage errors
+    }
+  }, [seenStorageKey]);
+
+  // Auto-start nur auf der Startseite (/dashboard oder /cockpit)
   useEffect(() => {
     if (!active || scope === 'login' || typeof window === 'undefined') {
+      setIsOpen(false);
+      return;
+    }
+    const isStartPage = /^\/(?:dashboard|cockpit)\/?$/.test(window.location.pathname);
+    if (!isStartPage) {
       setIsOpen(false);
       return;
     }
@@ -193,7 +207,7 @@ export const DemoTourOverlay: React.FC<DemoTourOverlayProps> = ({ scope, active,
     }
   }, [active, scope, seenStorageKey]);
 
-  // Listen to replay button clicks from LoginForm / DemoBanner
+  // Listen to replay & dismiss events from LoginForm / DemoBanner / DemoScenarioGuide
   useEffect(() => {
     if (!active || typeof window === 'undefined') return;
     const handler = (event: Event) => {
@@ -203,13 +217,13 @@ export const DemoTourOverlay: React.FC<DemoTourOverlayProps> = ({ scope, active,
         setIsOpen(true);
       }
     };
-    window.addEventListener(DEMO_TOUR_EVENT, handler);
     const dismissHandler = () => {
-      setIsOpen(false);
+      finishTour();
     };
     const keyHandler = (ev: KeyboardEvent) => {
-      if (ev.key === 'Escape') setIsOpen(false);
+      if (ev.key === 'Escape') finishTour();
     };
+    window.addEventListener(DEMO_TOUR_EVENT, handler);
     window.addEventListener(DEMO_TOUR_DISMISS_EVENT, dismissHandler);
     window.addEventListener('keydown', keyHandler);
     return () => {
@@ -217,7 +231,7 @@ export const DemoTourOverlay: React.FC<DemoTourOverlayProps> = ({ scope, active,
       window.removeEventListener(DEMO_TOUR_DISMISS_EVENT, dismissHandler);
       window.removeEventListener('keydown', keyHandler);
     };
-  }, [active, scope]);
+  }, [active, scope, finishTour]);
 
   const currentStep = steps[Math.min(stepIndex, Math.max(0, steps.length - 1))];
 
@@ -265,15 +279,6 @@ export const DemoTourOverlay: React.FC<DemoTourOverlayProps> = ({ scope, active,
       window.removeEventListener('scroll', measureCurrentTarget, true);
     };
   }, [isOpen, currentStep, measureCurrentTarget]);
-
-  const finishTour = useCallback(() => {
-    setIsOpen(false);
-    try {
-      window.localStorage.setItem(seenStorageKey, '1');
-    } catch {
-      // ignore storage errors
-    }
-  }, [seenStorageKey]);
 
   const goNext = useCallback(() => {
     if (stepIndex + 1 >= steps.length) {
