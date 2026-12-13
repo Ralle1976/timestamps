@@ -158,7 +158,7 @@ export default function EinsatzDialog({
             <div className="mt-1 flex flex-wrap items-center gap-2">
               <label className="flex items-center gap-1">
                 Feiertagsregel:
-                <select value={regeln.feiertagsRegel} className="rounded border border-slate-300 px-1 py-0.5"
+                <select value={regeln.feiertagsRegel} className="rounded border border-ink-border px-1 py-0.5"
                   onChange={(ev) => setRegeln({ ...regeln, feiertagsRegel: ev.target.value as FeiertagsRegel })}>
                   <option value="auslassen">Auslassen</option>
                   <option value="naechster_werktag">Nächster Werktag</option>
@@ -183,7 +183,7 @@ export default function EinsatzDialog({
                 ))}
               </ul>
             )}
-            <p className="mt-1 text-[10px] text-slate-500">
+            <p className="mt-1 text-[10px] text-ink-muted">
               Vorschau clientseitig — harte Prüfung beim Speichern serverseitig.
             </p>
           </div>

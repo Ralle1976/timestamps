@@ -38,6 +38,6 @@ test.describe('Smoke (deployter Stack)', () => {
       }, 0),
     );
     expect(rules).toBeGreaterThan(100);
-    await expect(page.getByRole('button', { name: /Anmelden/i })).toHaveCSS('border-radius', '8px');
+    await expect(page.getByRole('button', { name: 'Anmelden', exact: true })).toHaveCSS('border-radius', '6px');
   });
 });

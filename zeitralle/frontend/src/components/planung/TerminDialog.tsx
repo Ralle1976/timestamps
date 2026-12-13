@@ -231,20 +231,20 @@ export const TerminDialog: React.FC<TerminDialogProps> = ({
   const blockiert = konflikte.some((konflikt) => konflikt.grad === 'blockiert');
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-gray-900/40 p-4 sm:items-center">
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-4 sm:items-center">
       <div
         role="dialog"
         aria-modal="true"
         aria-label={termin ? 'Termin bearbeiten' : 'Termin anlegen'}
-        className="w-full max-w-2xl rounded-lg border border-gray-200 bg-white p-4 shadow-lg"
+        className="w-full max-w-2xl rounded-lg border border-ink-border bg-surface p-4 shadow-lg"
       >
         <div className="mb-3 flex items-start justify-between gap-2">
           <div>
-            <h2 className="text-lg font-semibold text-gray-900">
+            <h2 className="text-lg font-semibold text-ink">
               {termin ? 'Termin bearbeiten' : 'Neuer Termin'}
             </h2>
             {termin && (
-              <p className="mt-0.5 flex items-center gap-2 text-xs text-gray-500">
+              <p className="mt-0.5 flex items-center gap-2 text-xs text-ink-muted">
                 <StatusBadge status={termin.status} />
                 {termin.serie_id && <span>aus Serie</span>}
               </p>
@@ -254,7 +254,7 @@ export const TerminDialog: React.FC<TerminDialogProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Dialog schließen"
-            className="rounded-md p-1.5 text-gray-500 transition-colors duration-150 hover:bg-gray-100"
+            className="rounded-md p-1.5 text-ink-muted transition-colors duration-150 hover:bg-surface-sunken"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -276,7 +276,7 @@ export const TerminDialog: React.FC<TerminDialogProps> = ({
           <div className="mb-3">
             <KonfliktListe konflikte={konflikte} kompakt />
             {blockiert && (
-              <p className="mt-1 text-xs text-gray-600">
+              <p className="mt-1 text-xs text-ink-muted">
                 Änderungen an Zeit oder Ressourcen werden blockiert; „Trotzdem speichern“ wird auditiert.
               </p>
             )}
@@ -324,8 +324,8 @@ export const TerminDialog: React.FC<TerminDialogProps> = ({
           </div>
         )}
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 pt-3">
-          <div className="text-[11px] text-gray-500 tabular-nums">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-ink-border/70 pt-3">
+          <div className="text-[11px] text-ink-muted tabular-nums">
             {werte.start && werte.ende && `${formatDate(werte.start)} ${formatTime(werte.start)}–${formatTime(werte.ende)}`}
           </div>
           <div className="flex gap-2">

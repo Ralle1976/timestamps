@@ -93,8 +93,8 @@ export const KioskVerwaltungPage: React.FC = () => {
     <MainLayout>
       <div className="mx-auto max-w-5xl space-y-6">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-gray-900">Kiosk-Zugänge</h1>
-          <p className="mt-1 text-gray-600">
+          <h1 className="text-3xl font-bold tracking-tight text-ink">Kiosk-Zugänge</h1>
+          <p className="mt-1 text-ink-muted">
             PIN und Badge für das gemeinsame Terminal. Vier Ziffern, nicht 1234 – und nach fünf
             Fehlversuchen ruht die Anmeldung des Mandanten für 60 Sekunden.
           </p>
@@ -122,7 +122,7 @@ export const KioskVerwaltungPage: React.FC = () => {
             <Card variant="bordered">
               <CardHeader>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-lg font-semibold text-gray-900">Mitarbeiter</h2>
+                  <h2 className="text-lg font-semibold text-ink">Mitarbeiter</h2>
                   {daten.login_sperre && daten.login_sperre.gesperrt_bis && (
                     <span className="rounded bg-amber-100 px-2 py-1 text-xs font-medium text-amber-800">
                       Anmeldung gesperrt bis {formatDateTime(daten.login_sperre.gesperrt_bis)}
@@ -134,7 +134,7 @@ export const KioskVerwaltungPage: React.FC = () => {
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[720px] border-collapse text-sm">
                     <thead>
-                      <tr className="border-b border-gray-200 text-left text-xs uppercase tracking-wide text-gray-500">
+                      <tr className="border-b border-ink-border text-left text-xs uppercase tracking-wide text-ink-muted">
                         <th className="py-2 pr-3 font-medium">Mitarbeiter</th>
                         <th className="whitespace-nowrap px-2 py-2 font-medium">PIN</th>
                         <th className="whitespace-nowrap px-2 py-2 font-medium">Badge</th>
@@ -145,16 +145,16 @@ export const KioskVerwaltungPage: React.FC = () => {
                     </thead>
                     <tbody>
                       {daten.zugaenge.map((zeile) => (
-                        <tr key={zeile.mitarbeiter_id} className="border-b border-gray-100">
-                          <td className="py-2 pr-3 font-medium text-gray-900">
+                        <tr key={zeile.mitarbeiter_id} className="border-b border-ink-border/70">
+                          <td className="py-2 pr-3 font-medium text-ink">
                             {zeile.vorname} {zeile.nachname}
                           </td>
                           <td className="px-2 py-2">
-                            <span className={zeile.pin_gesetzt ? 'text-green-700' : 'text-gray-500'}>
+                            <span className={zeile.pin_gesetzt ? 'text-green-700' : 'text-ink-muted'}>
                               {zeile.pin_gesetzt ? 'gesetzt' : '–'}
                             </span>
                           </td>
-                          <td className="whitespace-nowrap px-2 py-2 text-gray-600">
+                          <td className="whitespace-nowrap px-2 py-2 text-ink-muted">
                             {zeile.badge_ausgestellt_am
                               ? formatDateTime(zeile.badge_ausgestellt_am)
                               : '–'}
@@ -171,7 +171,7 @@ export const KioskVerwaltungPage: React.FC = () => {
                               {zeile.is_gesperrt ? 'gesperrt' : 'aktiv'}
                             </span>
                           </td>
-                          <td className="whitespace-nowrap px-2 py-2 text-gray-600">
+                          <td className="whitespace-nowrap px-2 py-2 text-ink-muted">
                             {zeile.letzte_anmeldung ? formatDateTime(zeile.letzte_anmeldung) : '–'}
                           </td>
                           <td className="py-2 pl-2">
@@ -202,7 +202,7 @@ export const KioskVerwaltungPage: React.FC = () => {
                                 {zeile.pin_gesetzt && (
                                   <button
                                     type="button"
-                                    className="text-gray-600 hover:text-red-700"
+                                    className="text-ink-muted hover:text-red-700"
                                     onClick={() =>
                                       void fuehreAus(
                                         `pin-${zeile.mitarbeiter_id}`,
@@ -217,7 +217,7 @@ export const KioskVerwaltungPage: React.FC = () => {
                                 {zeile.badge_ausgestellt_am && (
                                   <button
                                     type="button"
-                                    className="text-gray-600 hover:text-red-700"
+                                    className="text-ink-muted hover:text-red-700"
                                     onClick={() =>
                                       void fuehreAus(
                                         `badge-${zeile.mitarbeiter_id}`,
@@ -232,7 +232,7 @@ export const KioskVerwaltungPage: React.FC = () => {
                                 {zeile.is_gesperrt ? (
                                   <button
                                     type="button"
-                                    className="text-gray-600 hover:text-green-700"
+                                    className="text-ink-muted hover:text-green-700"
                                     onClick={() =>
                                       void fuehreAus(
                                         `sperre-${zeile.mitarbeiter_id}`,
@@ -247,7 +247,7 @@ export const KioskVerwaltungPage: React.FC = () => {
                                 ) : (
                                   <button
                                     type="button"
-                                    className="text-gray-600 hover:text-red-700"
+                                    className="text-ink-muted hover:text-red-700"
                                     onClick={() =>
                                       void fuehreAus(
                                         `sperre-${zeile.mitarbeiter_id}`,
@@ -267,7 +267,7 @@ export const KioskVerwaltungPage: React.FC = () => {
                       ))}
                       {daten.zugaenge.length === 0 && (
                         <tr>
-                          <td colSpan={6} className="py-6 text-center text-sm text-gray-500">
+                          <td colSpan={6} className="py-6 text-center text-sm text-ink-muted">
                             Keine Mitarbeiter mit Stempel-Berechtigung gefunden.
                           </td>
                         </tr>
@@ -282,12 +282,12 @@ export const KioskVerwaltungPage: React.FC = () => {
       </div>
 
       {pinFuer && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/50 p-4">
-          <div role="dialog" aria-modal="true" className="w-full max-w-sm rounded-lg bg-white p-6">
-            <h2 className="text-lg font-semibold text-gray-900">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+          <div role="dialog" aria-modal="true" className="w-full max-w-sm rounded-lg bg-surface p-6">
+            <h2 className="text-lg font-semibold text-ink">
               PIN für {pinFuer.vorname} {pinFuer.nachname}
             </h2>
-            <label htmlFor="kiosk-pin" className="mt-3 block text-sm font-medium text-gray-700">
+            <label htmlFor="kiosk-pin" className="mt-3 block text-sm font-medium text-ink">
               Vier Ziffern (nicht 1234 oder 1111)
             </label>
             <input
@@ -297,7 +297,7 @@ export const KioskVerwaltungPage: React.FC = () => {
               maxLength={4}
               value={pin}
               onChange={(event) => setPin(event.target.value.replace(/\D/g, '').slice(0, 4))}
-              className="mt-1 w-full rounded-md border border-gray-300 px-3 py-3 text-center font-mono text-2xl tracking-[0.4em]"
+              className="mt-1 w-full rounded-md border border-ink-border px-3 py-3 text-center font-mono text-2xl tracking-[0.4em]"
             />
             <div className="mt-5 flex justify-end gap-2">
               <Button variant="ghost" size="sm" onClick={() => setPinFuer(null)}>

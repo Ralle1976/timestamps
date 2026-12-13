@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - MiLoG-Service (BP-014/015)
+ZeitRalle Backend - MiLoG-Service (BP-014/015)
 
 Prüfung des Mindestlohngesetzes je Mitarbeiter/Zeitraum:
 

@@ -73,12 +73,12 @@ export const HorizontCard: React.FC = () => {
     <Card variant="bordered">
       <CardHeader>
         <CardTitle>Sichtbarkeits-Horizont</CardTitle>
-        <p className="mt-1 text-sm text-gray-600">
+        <p className="mt-1 text-sm text-ink-muted">
           Mitarbeitende sehen freigegebene Termine nur bis zu diesem Horizont.
         </p>
       </CardHeader>
       <CardContent className="space-y-3">
-        {laden && <p className="text-sm text-gray-500">Lade Einstellung…</p>}
+        {laden && <p className="text-sm text-ink-muted">Lade Einstellung…</p>}
         {fehler && (
           <p role="alert" className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             {fehler}
@@ -89,11 +89,11 @@ export const HorizontCard: React.FC = () => {
         )}
 
         <label className="block">
-          <span className="text-xs font-medium text-gray-700">Geltungsbereich</span>
+          <span className="text-xs font-medium text-ink">Geltungsbereich</span>
           <select
             value={kolonneId}
             onChange={(event) => setKolonneId(event.target.value)}
-            className="mt-1 min-h-[44px] w-full rounded-md border border-gray-300 bg-white px-2 text-sm"
+            className="mt-1 min-h-[44px] w-full rounded-md border border-ink-border bg-surface px-2 text-sm"
           >
             <option value="">Ganzer Mandant</option>
             {kolonnen.map((kolonne) => (
@@ -103,19 +103,19 @@ export const HorizontCard: React.FC = () => {
         </label>
 
         <label className="block">
-          <span className="text-xs font-medium text-gray-700">Horizont in Tagen (1–365)</span>
+          <span className="text-xs font-medium text-ink">Horizont in Tagen (1–365)</span>
           <input
             type="number"
             min={1}
             max={365}
             value={tage}
             onChange={(event) => setTage(event.target.value)}
-            className="mt-1 min-h-[44px] w-32 rounded-md border border-gray-300 px-3 text-sm tabular-nums"
+            className="mt-1 min-h-[44px] w-32 rounded-md border border-ink-border px-3 text-sm tabular-nums"
           />
         </label>
 
         {einstellung && (
-          <p className="text-xs text-gray-500 tabular-nums">
+          <p className="text-xs text-ink-muted tabular-nums">
             Wirksam: {einstellung.horizont_tage} Tage
             {einstellung.geerbt ? ' (vom Mandanten geerbt)' : ' (eigener Wert)'}
           </p>

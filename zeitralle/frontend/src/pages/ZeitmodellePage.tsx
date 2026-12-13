@@ -66,7 +66,7 @@ export const ZeitmodellePage: React.FC = () => {
     }
   };
 
-  const inputCls = 'w-full rounded border border-gray-300 px-2 py-1 text-sm';
+  const inputCls = 'w-full rounded border border-ink-border px-2 py-1 text-sm';
 
   return (
     <MainLayout>
@@ -92,7 +92,7 @@ export const ZeitmodellePage: React.FC = () => {
             className={`min-h-[44px] rounded-md px-4 py-2 text-sm font-medium transition-colors ${
               activeTab === 'simulator'
                 ? 'bg-primary-600 text-white'
-                : 'bg-white text-ink hover:bg-surface-sunken'
+                : 'bg-surface text-ink hover:bg-surface-sunken'
             }`}
           >
             {t('d2.simulator')}
@@ -105,7 +105,7 @@ export const ZeitmodellePage: React.FC = () => {
             className={`min-h-[44px] rounded-md px-4 py-2 text-sm font-medium transition-colors ${
               activeTab === 'modelle'
                 ? 'bg-primary-600 text-white'
-                : 'bg-white text-ink hover:bg-surface-sunken'
+                : 'bg-surface text-ink hover:bg-surface-sunken'
             }`}
           >
             {t('nav.items.zeitmodelle')} ({modelle.length})
@@ -118,7 +118,7 @@ export const ZeitmodellePage: React.FC = () => {
             className={`min-h-[44px] rounded-md px-4 py-2 text-sm font-medium transition-colors ${
               activeTab === 'historie'
                 ? 'bg-primary-600 text-white'
-                : 'bg-white text-ink hover:bg-surface-sunken'
+                : 'bg-surface text-ink hover:bg-surface-sunken'
             }`}
           >
             {t('audit.title')}
@@ -153,21 +153,21 @@ export const ZeitmodellePage: React.FC = () => {
         )}
 
         {!isLoading && !loadError && modelle.length === 0 && (
-          <p className="text-sm text-gray-500">Noch keine Zeitmodelle angelegt.</p>
+          <p className="text-sm text-ink-muted">Noch keine Zeitmodelle angelegt.</p>
         )}
 
         <div className="space-y-3">
           {modelle.map((m) => (
-            <div key={m.id} className="rounded-lg border border-gray-200 bg-white p-4">
+            <div key={m.id} className="rounded-lg border border-ink-border bg-surface p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <p className="font-medium text-gray-900">
+                  <p className="font-medium text-ink">
                     {m.name}
                     {!m.is_active && (
-                      <span className="ml-2 rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600">inaktiv</span>
+                      <span className="ml-2 rounded-full bg-surface-sunken px-2 py-0.5 text-xs text-ink-muted">inaktiv</span>
                     )}
                   </p>
-                  <p className="text-xs text-gray-500">Typ: {m.typ}</p>
+                  <p className="text-xs text-ink-muted">Typ: {m.typ}</p>
                 </div>
                 <div className="flex gap-2">
                   <Button size="sm" variant="secondary" onClick={() => setZuweisungenId(zuweisungenId === m.id ? null : m.id)}>
@@ -186,20 +186,20 @@ export const ZeitmodellePage: React.FC = () => {
           ))}
         </div>
 
-        <div className="rounded-lg border border-gray-200 bg-white p-4">
-          <p className="font-medium text-gray-900">Soll-Stunden-Prognose</p>
-          <p className="mb-3 text-xs text-gray-500">Berechnet die Sollstunden eines Mitarbeiters für einen Zeitraum aus seinen zugewiesenen Modellen.</p>
+        <div className="rounded-lg border border-ink-border bg-surface p-4">
+          <p className="font-medium text-ink">Soll-Stunden-Prognose</p>
+          <p className="mb-3 text-xs text-ink-muted">Berechnet die Sollstunden eines Mitarbeiters für einen Zeitraum aus seinen zugewiesenen Modellen.</p>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
-              <label className="text-xs font-medium text-gray-700" htmlFor="pg-id">Mitarbeiter-ID (UUID)</label>
+              <label className="text-xs font-medium text-ink" htmlFor="pg-id">Mitarbeiter-ID (UUID)</label>
               <input id="pg-id" className={inputCls} value={prognoseId} onChange={(e) => setPrognoseId(e.target.value)} />
             </div>
             <div>
-              <label className="text-xs font-medium text-gray-700" htmlFor="pg-von">Von</label>
+              <label className="text-xs font-medium text-ink" htmlFor="pg-von">Von</label>
               <input id="pg-von" type="date" className={inputCls} value={prognoseVon} onChange={(e) => setPrognoseVon(e.target.value)} />
             </div>
             <div>
-              <label className="text-xs font-medium text-gray-700" htmlFor="pg-bis">Bis</label>
+              <label className="text-xs font-medium text-ink" htmlFor="pg-bis">Bis</label>
               <input id="pg-bis" type="date" className={inputCls} value={prognoseBis} onChange={(e) => setPrognoseBis(e.target.value)} />
             </div>
           </div>
@@ -207,7 +207,7 @@ export const ZeitmodellePage: React.FC = () => {
             <Button size="sm" disabled={!prognoseId.trim() || !prognoseVon || !prognoseBis} onClick={() => void prognoseBerechnen()}>
               Berechnen
             </Button>
-            {prognose && <p className="text-sm text-gray-700">Ergebnis: <strong>{prognose}</strong></p>}
+            {prognose && <p className="text-sm text-ink">Ergebnis: <strong>{prognose}</strong></p>}
           </div>
         </div>
           </div>

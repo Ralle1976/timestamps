@@ -1,6 +1,6 @@
 """
 TimeStamps Backend - Authentication & Authorization
-Secure JWT-based authentication with Supabase integration
+Secure HS256 JWT authentication and database-authoritative RBAC.
 """
 from fastapi import Depends, HTTPException, status, Request
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
@@ -38,7 +38,7 @@ class TokenPayload:
     After get_current_user the fields are DB-resolved:
     user_id = mitarbeiter.id (FK-safe for write paths) and
     tenant_id = mitarbeiter.tenant_id (database authority).
-    auth_user_id keeps the raw JWT subject (Supabase auth user id);
+    auth_user_id keeps the raw JWT subject;
     mitarbeiter carries the resolved row for role checks.
     """
 
@@ -56,8 +56,7 @@ class TokenPayload:
         self.user_id: uuid.UUID = self.auth_user_id
         self.mitarbeiter: Optional[Mitarbeiter] = None
 
-        # Optional tenant hint from custom claims; the DB value wins
-        # (Supabase custom-claims hook is not configured by default).
+        # Optional tenant hint from claims; the DB value is always authoritative.
         tenant_id_str = payload.get("tenant_id")
         self.tenant_id: Optional[uuid.UUID] = (
             uuid.UUID(tenant_id_str) if tenant_id_str else None
@@ -110,25 +109,24 @@ class AuthService:
             if header.get("alg") != pinned_alg:
                 raise AuthError("Invalid token algorithm")
 
-            # Decode JWT (Supabase used HS256; self-issued tokens keep the
-            # same alg/aud so both verify through this path)
+            # Decode JWT with pinned HS256 algorithm and expected audience
             payload = jwt.decode(
                 token,
                 settings.JWT_SECRET,
                 algorithms=[pinned_alg],
-                audience="authenticated",  # Supabase default audience
+                audience="authenticated",
             )
 
-            # Tokens that carry an issuer must be ours; tokens without
-            # iss (legacy Supabase stock) stay acceptable.
+            # Tokens that carry an issuer must match our issuer (or legacy
+            # "zeitralle"); legacy tokens without iss remain acceptable.
             iss = payload.get("iss")
-            if iss is not None and iss != settings.JWT_ISSUER:
+            if iss is not None and iss not in {settings.JWT_ISSUER, "zeitralle"}:
                 raise AuthError("Token issuer is not trusted")
 
             # Only access tokens authenticate a request. Refresh and
             # password-reset tokens share the signing key and the sub
             # claim, so without this check a 7-day refresh token would
-            # work as a Bearer credential. Legacy Supabase access tokens
+            # work as a Bearer credential. Legacy access tokens
             # carry no type claim and stay accepted.
             token_type = payload.get("type")
             if token_type is not None and token_type != "access":
@@ -186,7 +184,7 @@ async def get_current_user(
     """
     FastAPI dependency to get the current authenticated user.
 
-    Resolves the JWT subject (Supabase auth_user_id) to a mitarbeiter
+    Resolves the JWT subject (mitarbeiter/auth_user_id) to a mitarbeiter
     row via app.core.identity — the database is the authority, the
     tenant_id claim is only an optional hint (mismatch => DB wins).
 
@@ -313,8 +311,7 @@ async def require_admin(
     Identity and role come exclusively from the database: the identity
     is resolved by get_current_user (JWT sub -> mitarbeiter), the role
     is read from mitarbeiter.rolle. JWT role claims are not an
-    authorization source: Supabase tokens always carry
-    role="authenticated" and user_metadata is client-editable.
+    authorization source because role claims are not trusted over DB state.
     """
     mitarbeiter = current_user.mitarbeiter
 

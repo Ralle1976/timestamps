@@ -1,65 +1,81 @@
-version: '3.8'
-
+# TimeStamps Local / Standard Self-Hosted Stack (PostgreSQL 16 + Redis 7 + FastAPI + React)
 services:
+  db:
+    image: postgres:16-alpine
+    container_name: timestamps-db
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=${POSTGRES_DB:-zeiterfassung}
+      - POSTGRES_USER=${POSTGRES_USER:-zeiterfassung}
+      - POSTGRES_PASSWORD=${DB_PASSWORD:?DB_PASSWORD required in .env}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - timestamps_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-zeiterfassung} -d ${POSTGRES_DB:-zeiterfassung}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: timestamps-redis
+    restart: unless-stopped
+    volumes:
+      - timestamps_redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   # Backend (FastAPI)
   backend:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: zeitralle-backend
+    container_name: timestamps-backend
     restart: unless-stopped
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     environment:
-      - DATABASE_URL=${DATABASE_URL}
-      - SUPABASE_URL=${SUPABASE_URL}
-      - SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}
-      - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY}
-      - JWT_SECRET=${JWT_SECRET}
-      - ENVIRONMENT=production
-      - BACKEND_CORS_ORIGINS=["https://zeit.example.com"]
+      - DATABASE_URL=postgresql+asyncpg://${POSTGRES_USER:-zeiterfassung}:${DB_PASSWORD}@db:5432/${POSTGRES_DB:-zeiterfassung}
+      - JWT_SECRET=${JWT_SECRET:?JWT_SECRET required in .env}
+      - ENVIRONMENT=${ENVIRONMENT:-production}
+      - BACKEND_CORS_ORIGINS=${BACKEND_CORS_ORIGINS:-["http://localhost:5173","http://localhost"]}
+      - REDIS_URL=redis://redis:6379/0
+      - EXPORT_DIR=/app/data/exports
+      - FRONTEND_URL=${FRONTEND_URL:-http://localhost:5173}
+      - SETTINGS_ENCRYPTION_KEY=${SETTINGS_ENCRYPTION_KEY:-}
     volumes:
-      - ./backend:/app
+      - timestamps_data:/app/data
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
       interval: 30s
       timeout: 10s
       retries: 3
 
-  # Frontend (React + Vite)
+  # Frontend (React + Vite Nginx)
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-    container_name: zeitralle-frontend
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-}
+    container_name: timestamps-frontend
     restart: unless-stopped
     ports:
-      - "5173:5173"
-    environment:
-      - VITE_SUPABASE_URL=${VITE_SUPABASE_URL}
-      - VITE_SUPABASE_ANON_KEY=${VITE_SUPABASE_ANON_KEY}
-      - VITE_API_URL=https://zeit.example.com/api/v1
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
+      - "127.0.0.1:5173:80"
     depends_on:
       - backend
 
-  # Nginx Reverse Proxy
-  nginx:
-    image: nginx:alpine
-    container_name: zeitralle-nginx
-    restart: unless-stopped
-    ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
-      # MANUELLE SSL-ZERTIFIKATE (vom User erstellt!)
-      - ./nginx/ssl/fullchain.pem:/etc/nginx/ssl/fullchain.pem:ro
-      - ./nginx/ssl/privkey.pem:/etc/nginx/ssl/privkey.pem:ro
-      - ./frontend/dist:/usr/share/nginx/html:ro
-    depends_on:
-      - backend
-      - frontend
-    command: nginx -g 'daemon off;'
+volumes:
+  timestamps_pgdata:
+  timestamps_redis:
+  timestamps_data:

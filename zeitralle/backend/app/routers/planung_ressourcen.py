@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Planung: Ressourcen-Router (MS 9)
+ZeitRalle Backend - Planung: Ressourcen-Router (MS 9)
 
 /api/v1/planung/ressourcen - employees, machines and external workers.
 Planner only. Resources are never deleted (entries, rates and machine hours

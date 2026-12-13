@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Analytics-Exporte (CSV, DATEV, PDF)
+ZeitRalle Backend - Analytics-Exporte (CSV, DATEV, PDF)
 
 Alle Exporte respektieren denselben RBAC-/Tenant-Scope wie die Uebersicht,
 werden auditiert (GoBD) und als Download mit injektionsfreiem

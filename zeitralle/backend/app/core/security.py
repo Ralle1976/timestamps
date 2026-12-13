@@ -230,7 +230,7 @@ def verify_token(token: str, expected_type: str = "access") -> Optional[Dict[str
             return None
 
         # Decode and verify token. audience is passed explicitly: our
-        # tokens (and legacy Supabase ones) carry aud="authenticated",
+        # tokens carry aud="authenticated",
         # and python-jose rejects aud-bearing tokens decoded without it.
         payload = jwt.decode(
             token,
@@ -252,10 +252,10 @@ def verify_token(token: str, expected_type: str = "access") -> Optional[Dict[str
             )
             return None
 
-        # Tokens that carry an issuer must come from us; tokens without
-        # iss (legacy) stay acceptable for compatibility.
+        # Tokens that carry an issuer must come from us (including legacy
+        # "zeitralle"); tokens without iss stay acceptable for compatibility.
         iss = payload.get("iss")
-        if iss is not None and iss != settings.JWT_ISSUER:
+        if iss is not None and iss not in {settings.JWT_ISSUER, "zeitralle"}:
             logger.warning("token_issuer_mismatch", issuer=iss)
             return None
 

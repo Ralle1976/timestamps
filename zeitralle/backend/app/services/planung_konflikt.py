@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Konflikt-Wächter der Planung (MS 9, ohne DB)
+ZeitRalle Backend - Konflikt-Wächter der Planung (MS 9, ohne DB)
 
 Checks one planned entry against what is already known about its
 resources. The DB service fills the RessourcePruefung records, this module

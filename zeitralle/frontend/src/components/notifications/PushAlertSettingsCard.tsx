@@ -165,7 +165,7 @@ export const PushAlertSettingsCard: React.FC = () => {
                   setPrefs({ ...prefs, preferred_locale: next });
                   void setLocale(next, false);
                 }}
-                className="min-h-[44px] rounded border border-ink-border bg-white px-3 text-sm text-ink"
+                className="min-h-[44px] rounded border border-ink-border bg-surface px-3 text-sm text-ink"
               >
                 {SUPPORTED_LOCALES.map((loc) => (
                   <option key={loc} value={loc}>
@@ -210,7 +210,7 @@ export const PushAlertSettingsCard: React.FC = () => {
                       notify_forgot_clockout_hours: Number(e.target.value || 11),
                     })
                   }
-                  className="w-16 rounded border border-ink-border bg-white px-2 py-1 tabular-nums"
+                  className="w-16 rounded border border-ink-border bg-surface px-2 py-1 tabular-nums"
                 />
                 <span>Std.</span>
               </label>

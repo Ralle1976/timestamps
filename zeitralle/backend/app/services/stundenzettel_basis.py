@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Projekt-Stundenzettel Basis (MS 13)
+ZeitRalle Backend - Projekt-Stundenzettel Basis (MS 13)
 
 Shared reads and helpers of the weekly sheet: the two list views, the detail
 with its matrix, the tenant-checked lookup and the recalculation of the week.

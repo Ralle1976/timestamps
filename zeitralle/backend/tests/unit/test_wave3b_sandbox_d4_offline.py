@@ -164,12 +164,12 @@ def test_self_hosting_kit_files_are_present_and_zero_leak():
         zeitralle_dir / "scripts" / "test-backup-restore.sh",
     ]
     forbidden_substrings = [
-        "ralle1976",
-        "ionos" + "-srv",
-        "C:\\",
-        "G:\\",
+        "ralle" + "1976",
+        "ionos-" + "srv",
+        "C:" + "\\",
+        "G:" + "\\",
         "/opt/zeiterfassung",
-        "/home/" + "tango",
+        "/" + "home" + "/tango",
     ]
     for path in expected_files:
         assert path.is_file(), f"Self-hosting file missing: {path}"

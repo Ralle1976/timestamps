@@ -302,6 +302,6 @@ def create_rate_limit_response(
         "message": "Too many requests. Please try again later.",
         "retry_after_seconds": retry_after,
         "endpoint": endpoint,
-        "documentation": "https://docs.zeitralle.de/api/rate-limits",
+        "documentation": "/docs",
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }

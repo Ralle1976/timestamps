@@ -1,4 +1,4 @@
-"""TimeStamps Backend - Arbeitsunfall (MS 15).
+"""ZeitRalle Backend - Arbeitsunfall (MS 15).
 
 Arbeitsunfall-Dokumentation nach SGB VII §193 mit BG-Melde-Workflow:
 exakter Ereignis-Zeitpunkt, Ort, Hergang, Verletzungsart, Erste Hilfe und

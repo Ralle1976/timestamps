@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Planung: Schreib- und Lesezugriffe der Stammdaten (MS 9)
+ZeitRalle Backend - Planung: Schreib- und Lesezugriffe der Stammdaten (MS 9)
 
 Qualifikationskatalog, Ressourcen samt Nachweisen, Sätzen und Sperrzeiten
 sowie die Stammdaten, gegen die der Planer prüft (Mitarbeiter, Kalender,

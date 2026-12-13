@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - MuSchG Service
+ZeitRalle Backend - MuSchG Service
 Service for Mutterschutzgesetz (Maternity Protection Act) compliance
 Implements MuSchG §3-§7 regulations
 """

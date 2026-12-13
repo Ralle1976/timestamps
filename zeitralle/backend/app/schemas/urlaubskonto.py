@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Urlaubskonto Schemas (MS 12)
+ZeitRalle Backend - Urlaubskonto Schemas (MS 12)
 
 Pydantic-Schemas für Jahres-Urlaubskonten (Anspruch, anteilige Kürzung,
 Resturlaub mit Verfall) und die Team-Kollisionswarnung.

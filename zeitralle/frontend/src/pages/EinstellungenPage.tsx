@@ -52,8 +52,8 @@ export const EinstellungenPage: React.FC = () => {
     <MainLayout>
       <div className="mx-auto max-w-2xl space-y-8">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Einstellungen</h1>
-          <p className="mt-1 text-gray-600">
+          <h1 className="text-3xl font-bold text-ink">Einstellungen</h1>
+          <p className="mt-1 text-ink-muted">
             Hier verwalten Sie mandantenbezogene Einstellungen für Design &amp; Kunden-Branding,
             den E-Mail-Versand, den Mindestlohn, Branche &amp; Module sowie die Pausenautomatik.
           </p>

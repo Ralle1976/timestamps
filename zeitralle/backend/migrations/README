@@ -1,4 +1,4 @@
-Alembic migrations for the TimeStamps backend. Run `alembic upgrade head` from
+Alembic migrations for the ZeitRalle backend. Run `alembic upgrade head` from
 `zeitralle/backend/` — the DB URL comes from app settings (same env vars as the app).
 `2025_11_23_jugendschutz_tables.sql` is a legacy hand-written migration (applied
 manually before Alembic existed) and stays untouched; it has no Alembic revision.

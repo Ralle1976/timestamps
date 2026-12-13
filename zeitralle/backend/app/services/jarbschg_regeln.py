@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - JArbSchG Regelwerk (reine Funktionen, ohne DB-Zugriff)
+ZeitRalle Backend - JArbSchG Regelwerk (reine Funktionen, ohne DB-Zugriff)
 
 Fachliche Quelle: JArbSchG §§8, 11, 14, 17 und
 JARBSCHG_TECHNISCHE_SPEZIFIKATION.md (JA-001..JA-035).

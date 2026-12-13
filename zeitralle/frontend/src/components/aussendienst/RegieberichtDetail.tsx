@@ -224,13 +224,13 @@ export const RegieberichtDetail: React.FC<Props> = ({ berichtId, onZurueck }) =>
           </div>
         )}
 
-        <div className="mt-6 border-t border-gray-200 pt-4">
-          <h3 className="text-sm font-semibold text-gray-900">Kunden-Signatur</h3>
-          <p className="text-sm text-gray-500">
+        <div className="mt-6 border-t border-ink-border pt-4">
+          <h3 className="text-sm font-semibold text-ink">Kunden-Signatur</h3>
+          <p className="text-sm text-ink-muted">
             Direkt beim Kunden im Browser unterschreiben — Zeitstempel und Nachweis-Hash setzt der Server.
           </p>
           {bericht.unterzeichner_name && (
-            <p className="mt-2 text-sm text-gray-700">
+            <p className="mt-2 text-sm text-ink">
               <span className="font-medium">Unterzeichner:</span> {bericht.unterzeichner_name}
               {bericht.unterschrift_zeitpunkt && (
                 <span> · {new Date(bericht.unterschrift_zeitpunkt).toLocaleString('de-DE')}</span>

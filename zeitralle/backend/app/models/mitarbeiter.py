@@ -44,7 +44,7 @@ class Mitarbeiter(Base):
     auth_user_id: Mapped[Optional[UUID]] = mapped_column(
         PostgreSQL_UUID(as_uuid=True),
         nullable=True,
-        comment="Supabase Auth User ID (auth.users)"
+        comment="Optional legacy external auth user ID"
     )
     kolonne_id: Mapped[Optional[UUID]] = mapped_column(
         PostgreSQL_UUID(as_uuid=True),
@@ -138,7 +138,7 @@ class Mitarbeiter(Base):
     )
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
 
-    # Self-hosted auth (Supabase is gone): bcrypt hash for password login.
+    # Self-hosted auth: bcrypt hash for password login.
     # NULL = user cannot log in with a password (e.g. pre-migration rows).
     password_hash: Mapped[Optional[str]] = mapped_column(
         Text,

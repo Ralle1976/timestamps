@@ -17,8 +17,9 @@ import { TimezoneSelector } from './TimezoneSelector';
 import { GpsConsentModal } from './GpsConsentModal';
 import { cn } from '../../utils';
 import { getErrorMessage } from '../../services';
+import { formatGpsStatusLabel } from '../gps/osmUtils';
 import toast from 'react-hot-toast';
-import type { TimeEntryType } from '../../types';
+import type { GpsCaptureFields, TimeEntryType } from '../../types';
 
 interface ClockInButtonProps {
   kolonneId?: string;
@@ -52,10 +53,12 @@ export const ClockInButton: React.FC<ClockInButtonProps> = ({
     setSelectedTimezone,
   } = useTimeEntry();
   const [notiz, setNotiz] = useState('');
+  const [lastGpsCapture, setLastGpsCapture] = useState<GpsCaptureFields | null>(null);
 
   const handleClockAction = async (typ: TimeEntryType) => {
     try {
       const gpsFields = await resolveGpsCapture('Arbeitszeiterfassung');
+      setLastGpsCapture(gpsFields);
       await clockIn({
         typ,
         kolonne_id: kolonneId,
@@ -156,7 +159,7 @@ export const ClockInButton: React.FC<ClockInButtonProps> = ({
               onClick={() => void handleClockAction('pause_start')}
               disabled={isClockingIn}
               data-testid="stamp-btn-pause-start"
-              className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-lg border border-ink-strong bg-white px-5 py-3 text-base font-semibold text-ink transition-colors duration-150 hover:bg-surface-sunken disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-lg border border-ink-strong bg-surface px-5 py-3 text-base font-semibold text-ink transition-colors duration-150 hover:bg-surface-sunken disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Coffee className="h-5 w-5 shrink-0 text-warning-600" aria-hidden="true" />
               <span>Pause starten</span>
@@ -227,24 +230,42 @@ export const ClockInButton: React.FC<ClockInButtonProps> = ({
         />
 
         {policy?.effective_enabled && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-ink-border bg-surface-sunken px-3 py-2 text-xs">
-            <span className="inline-flex items-center gap-1.5 text-ink-muted">
-              <MapPin className="h-3.5 w-3.5 text-primary-600" aria-hidden="true" />
-              {isCapturingGps
-                ? t('gps.capture.capturing')
-                : consentChoice === true
-                  ? t('gps.capture.enabledBadge')
-                  : consentChoice === false
-                    ? t('gps.capture.skippedBadge')
-                    : t('gps.capture.askOnStampBadge')}
-            </span>
-            <button
-              type="button"
-              onClick={() => setConsentPreference(consentChoice !== true)}
-              className="min-h-[32px] rounded px-2 py-1 font-medium text-primary-700 hover:bg-surface"
-            >
-              {consentChoice === true ? t('gps.capture.turnOff') : t('gps.capture.turnOn')}
-            </button>
+          <div className="space-y-1.5 rounded-md border border-ink-border bg-surface-sunken px-3 py-2 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-ink-muted">
+                <MapPin className="h-3.5 w-3.5 text-primary-600" aria-hidden="true" />
+                {isCapturingGps
+                  ? t('gps.capture.capturing')
+                  : consentChoice === true
+                    ? t('gps.capture.enabledBadge')
+                    : consentChoice === false
+                      ? t('gps.capture.skippedBadge')
+                      : t('gps.capture.askOnStampBadge')}
+              </span>
+              <button
+                type="button"
+                onClick={() => setConsentPreference(consentChoice !== true)}
+                className="min-h-[32px] rounded px-2 py-1 font-medium text-primary-700 hover:bg-surface"
+              >
+                {consentChoice === true ? t('gps.capture.turnOff') : t('gps.capture.turnOn')}
+              </button>
+            </div>
+            {lastGpsCapture?.gps_status && (
+              <div
+                data-testid="stamp-last-gps-status"
+                className="flex flex-wrap items-center gap-1.5 text-[11px] text-ink-muted"
+              >
+                <span>{formatGpsStatusLabel(t, lastGpsCapture.gps_status)}</span>
+                {lastGpsCapture.gps_accuracy_m != null && (
+                  <span className="tabular-nums">
+                    · ±{Math.round(lastGpsCapture.gps_accuracy_m)} m
+                  </span>
+                )}
+                {lastGpsCapture.gps_platform && (
+                  <span>· {t(`gps.platforms.${lastGpsCapture.gps_platform}`)}</span>
+                )}
+              </div>
+            )}
           </div>
         )}
       </div>

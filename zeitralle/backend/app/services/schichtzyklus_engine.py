@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Schichtzyklus-Engine (MS 8 + Stage-2-Domain-Upgrade)
+ZeitRalle Backend - Schichtzyklus-Engine (MS 8 + Stage-2-Domain-Upgrade)
 
 Aufloesung von Schichtplan-Zyklen (2-/3-/4-Schicht, Vollkonti) als reine
 Zeitmathematik: keine DB, keine Uhr — dadurch ohne Postgres testbar und

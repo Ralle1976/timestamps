@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - MuSchG Service Unit Tests
+ZeitRalle Backend - MuSchG Service Unit Tests
 Tests für Mutterschutzgesetz-Compliance
 """
 import pytest

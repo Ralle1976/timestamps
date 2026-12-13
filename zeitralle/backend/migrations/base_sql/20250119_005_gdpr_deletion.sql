@@ -1,5 +1,5 @@
 -- =============================================================================
--- TIMESTAMPS - GDPR DELETION & PSEUDONYMIZATION
+-- ZEITRALLE - GDPR DELETION & PSEUDONYMIZATION
 -- Migration: 20250119_005_gdpr_deletion.sql
 -- Autor: Ralle
 -- Datum: 2025-01-19

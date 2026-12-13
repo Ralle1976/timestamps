@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Tests für die DAUER-basierte Rundung
+ZeitRalle Backend - Tests für die DAUER-basierte Rundung
 KRITISCH: Abrechnungsrelevanter Pfad (Lohn) — Tests müssen ALLE grün sein!
 
 Getestet werden:

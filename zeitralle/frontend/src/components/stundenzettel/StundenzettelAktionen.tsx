@@ -100,11 +100,11 @@ export const StundenzettelAktionen: React.FC<Props> = ({
       </div>
 
       {offen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/50 p-4">
-          <div role="dialog" aria-modal="true" className="w-full max-w-md rounded-lg bg-white p-6">
-            <h2 className="text-lg font-semibold text-gray-900">{TEXTE[offen].titel}</h2>
-            <p className="mt-2 text-sm text-gray-600">{TEXTE[offen].hinweis}</p>
-            <label htmlFor="aktion-text" className="mt-4 block text-sm font-medium text-gray-700">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+          <div role="dialog" aria-modal="true" className="w-full max-w-md rounded-lg bg-surface p-6">
+            <h2 className="text-lg font-semibold text-ink">{TEXTE[offen].titel}</h2>
+            <p className="mt-2 text-sm text-ink-muted">{TEXTE[offen].hinweis}</p>
+            <label htmlFor="aktion-text" className="mt-4 block text-sm font-medium text-ink">
               {TEXTE[offen].grundPflicht ? 'Begründung' : 'Notiz (optional)'}
             </label>
             <textarea
@@ -112,7 +112,7 @@ export const StundenzettelAktionen: React.FC<Props> = ({
               value={text}
               onChange={(event) => setText(event.target.value)}
               rows={3}
-              className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-md border border-ink-border px-3 py-2 text-sm"
             />
             {fehler && <p className="mt-1 text-sm text-red-600">{fehler}</p>}
             <div className="mt-5 flex justify-end gap-2">

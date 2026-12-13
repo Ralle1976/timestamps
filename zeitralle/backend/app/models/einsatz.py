@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Einsatz Model (MS 10 Leitstand)
+ZeitRalle Backend - Einsatz Model (MS 10 Leitstand)
 
 Geplante Zuordnung eines Mitarbeiters zu Auftrag/Kolonne/Maschine am
 Datum+Slot. Die Planungstafel rendert daraus Zellen; Konflikte

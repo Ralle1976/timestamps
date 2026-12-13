@@ -1,4 +1,4 @@
-"""3-2-1-1-0 Offsite-Backup-Skripte (TimeStamps v2 MS 1).
+"""3-2-1-1-0 Offsite-Backup-Skripte (ZeitRalle v2 MS 1).
 
 Statische Pruefung ohne Ausfuehrung der Backups: Syntax (sh -n),
 restic-Targets (sftp append-only + S3 Object-Lock), Encrypt-First-Gate,
@@ -27,7 +27,7 @@ def test_sh_syntax(script):
 
 def test_backup_uses_restic_with_both_targets():
     src = _BACKUP.read_text(encoding="utf-8")
-    assert "sftp:" in src  # SSH append-only target (<BACKUP-HOST>)
+    assert "sftp:" in src  # SSH append-only target
     assert "s3:" in src  # S3/Hetzner adapter target
     assert "rest-server --append-only" in src  # server-side enforcement doc
     assert "--keep-daily" in src and "--keep-weekly" in src and "--keep-monthly" in src

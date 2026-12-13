@@ -38,7 +38,7 @@ const getEntryTypeColor = (typ: TimeEntryType): string => {
     kommen: 'bg-green-100 text-green-800',
     gehen: 'bg-red-100 text-red-800',
     pause_start: 'bg-orange-100 text-orange-800',
-    pause_ende: 'bg-blue-100 text-blue-800',
+    pause_ende: 'bg-primary-100 text-primary-700',
     dienstgang: 'bg-purple-100 text-purple-800',
   };
   return colors[typ];
@@ -81,18 +81,18 @@ export const TimeEntryRow: React.FC<TimeEntryRowProps> = ({ entry, showDate = fa
   };
 
   return (
-    <div className="flex items-start gap-3 rounded-lg border border-gray-200 p-3 hover:bg-gray-50">
+    <div className="flex items-start gap-3 rounded-lg border border-ink-border p-3 hover:bg-surface-sunken">
       {/* Time */}
       <div className="flex flex-col items-center">
-        <Clock className="h-5 w-5 text-gray-400" />
+        <Clock className="h-5 w-5 text-ink-muted" />
         <span className="text-sm font-medium">
           {formatTime(entry.timestamp_gerundet || entry.timestamp)}
         </span>
         {entry.timestamp_gerundet && entry.timestamp !== entry.timestamp_gerundet && (
-          <span className="text-xs text-gray-400">({formatTime(entry.timestamp)})</span>
+          <span className="text-xs text-ink-muted">({formatTime(entry.timestamp)})</span>
         )}
         {showDate && (
-          <span className="text-xs text-gray-400">
+          <span className="text-xs text-ink-muted">
             {formatTime(entry.timestamp, 'dd.MM.yyyy')}
           </span>
         )}
@@ -110,12 +110,12 @@ export const TimeEntryRow: React.FC<TimeEntryRowProps> = ({ entry, showDate = fa
             {getEntryTypeLabel(entry.typ)}
           </span>
           {entry.is_manual && (
-            <span className="inline-block rounded-full bg-gray-100 px-2 py-1 text-xs text-gray-600">
+            <span className="inline-block rounded-full bg-surface-sunken px-2 py-1 text-xs text-ink-muted">
               Manuell
             </span>
           )}
           {herkunftLabel && (
-            <span className="inline-block rounded-full border border-blue-200 bg-blue-50 px-2 py-1 text-xs font-medium text-blue-800">
+            <span className="inline-block rounded-full border border-primary-200 bg-primary-50 px-2 py-1 text-xs font-medium text-primary-700">
               {herkunftLabel}
             </span>
           )}
@@ -130,7 +130,7 @@ export const TimeEntryRow: React.FC<TimeEntryRowProps> = ({ entry, showDate = fa
               onChange={(e) => setNotizDraft(e.target.value)}
               maxLength={500}
               aria-label="Notiz bearbeiten"
-              className="flex-1 rounded-lg border border-gray-300 px-3 py-1.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+              className="flex-1 rounded-lg border border-ink-border px-3 py-1.5 text-sm focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-200"
             />
             <div className="flex gap-2">
               <Button size="sm" onClick={handleSave} isLoading={isMutatingEntry}>
@@ -142,14 +142,14 @@ export const TimeEntryRow: React.FC<TimeEntryRowProps> = ({ entry, showDate = fa
             </div>
           </div>
         ) : (
-          <div className="mt-1 flex items-start gap-1 text-sm text-gray-600">
+          <div className="mt-1 flex items-start gap-1 text-sm text-ink-muted">
             {entry.notiz ? (
               <>
                 <FileText className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{entry.notiz}</span>
               </>
             ) : (
-              <span className="italic text-gray-400">Keine Notiz</span>
+              <span className="italic text-ink-muted">Keine Notiz</span>
             )}
           </div>
         )}
@@ -163,7 +163,7 @@ export const TimeEntryRow: React.FC<TimeEntryRowProps> = ({ entry, showDate = fa
             onClick={() => setKorrekturOpen(true)}
             aria-label="Korrektur beantragen"
             title="Korrektur beantragen (Original bleibt unverändert, Sachbearbeiter entscheidet)"
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded p-2 text-gray-400 transition-colors hover:bg-gray-100 hover:text-blue-700"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded p-2 text-ink-muted transition-colors hover:bg-surface-sunken hover:text-primary-700"
           >
             <FileEdit className="h-4 w-4" />
           </button>
@@ -173,7 +173,7 @@ export const TimeEntryRow: React.FC<TimeEntryRowProps> = ({ entry, showDate = fa
               onClick={() => setKlonOpen(true)}
               aria-label="Eintrag auf Kollegen klonen"
               title="Eintrag klonen (GoBD, mit Konflikt-Vorschau und Pflichtgrund)"
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded p-2 text-gray-400 transition-colors hover:bg-gray-100 hover:text-blue-700"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded p-2 text-ink-muted transition-colors hover:bg-surface-sunken hover:text-primary-700"
             >
               <Copy className="h-4 w-4" />
             </button>
@@ -189,7 +189,7 @@ export const TimeEntryRow: React.FC<TimeEntryRowProps> = ({ entry, showDate = fa
             }}
             aria-label="Notiz bearbeiten"
             title="Notiz bearbeiten (nur Notiz ist änderbar)"
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded p-2 text-gray-400 transition-colors hover:bg-gray-100 hover:text-blue-600"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded p-2 text-ink-muted transition-colors hover:bg-surface-sunken hover:text-primary-600"
           >
             <Pencil className="h-4 w-4" />
           </button>
@@ -198,7 +198,7 @@ export const TimeEntryRow: React.FC<TimeEntryRowProps> = ({ entry, showDate = fa
             onClick={() => setConfirmDelete(true)}
             aria-label="Eintrag stornieren"
             title="Eintrag stornieren (GoBD, mit Grund)"
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded p-2 text-gray-400 transition-colors hover:bg-gray-100 hover:text-red-600"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded p-2 text-ink-muted transition-colors hover:bg-surface-sunken hover:text-red-600"
           >
             <Trash2 className="h-4 w-4" />
           </button>

@@ -35,7 +35,7 @@
 
 ## 1.1 Physische Zugangskontrolle
 
-### Rechenzentrum (Supabase, Railway)
+### Rechenzentrum (PostgreSQL 16, Railway)
 - **Hosting**: EU-Central (Frankfurt) bei zertifizierten Anbietern
 - **Zertifizierungen**:
   - ISO 27001 (Informationssicherheit)
@@ -75,7 +75,7 @@ Login → JWT (30 Min) + Refresh-Token (7 Tage)
 - **Mindestlänge**: 8 Zeichen
 - **Komplexität**: Buchstaben + Zahlen
 - **Admin**: Mind. 12 Zeichen empfohlen
-- **Speicherung**: Bcrypt-Hash (Supabase Auth)
+- **Speicherung**: Bcrypt-Hash (Self-Hosted JWT Auth)
 - **Max. Login-Versuche**: 5 (dann: Account-Sperre für 15 Min)
 
 #### 2FA (Optional, TODO)
@@ -334,7 +334,7 @@ DELETE FROM audit_log WHERE timestamp < NOW() - INTERVAL '10 years';
 
 ```
 https://zeitralle.de → TLS 1.3 → Backend (Railway)
-Backend → TLS 1.3 → Datenbank (Supabase)
+Backend → TLS 1.3 → Datenbank (PostgreSQL 16)
 ```
 
 ---
@@ -348,9 +348,9 @@ Backend → TLS 1.3 → Datenbank (Supabase)
 
 ## 5.2 Verschlüsselung at Rest (At-Rest Encryption)
 
-### Datenbank (Supabase PostgreSQL)
+### Datenbank (PostgreSQL 16 PostgreSQL)
 - **Encryption**: AES-256
-- **Managed**: Supabase (automatisch)
+- **Managed**: PostgreSQL 16 (automatisch)
 - **Backups**: Verschlüsselt (AES-256)
 
 ### Backups (zusätzlich)
@@ -361,7 +361,7 @@ pg_dump $DATABASE_URL | gpg --encrypt --recipient backup@zeitralle.de > backup.d
 
 ---
 
-### File Storage (Supabase Storage)
+### File Storage (PostgreSQL 16 Storage)
 - **Encryption**: AES-256
 - **Zweck**: AU-Bescheinigungen (PDF/JPG)
 - **Zugriff**: Signed URLs (temporär, 1h Gültigkeit)
@@ -371,12 +371,12 @@ pg_dump $DATABASE_URL | gpg --encrypt --recipient backup@zeitralle.de > backup.d
 ## 5.3 Passwort-Hashing
 
 ### Bcrypt
-- **Algorithmus**: Bcrypt (Supabase Auth)
+- **Algorithmus**: Bcrypt (Self-Hosted JWT Auth)
 - **Work Factor**: 10 (Standard)
 - **Salt**: Automatisch pro Passwort
 
 ```python
-# Backend (Supabase Auth managed)
+# Backend (Self-Hosted JWT Auth managed)
 # Kein Klartext-Passwort gespeichert!
 hashed_password = bcrypt.hashpw(password.encode(), bcrypt.gensalt())
 ```
@@ -415,14 +415,14 @@ hashed_password = bcrypt.hashpw(password.encode(), bcrypt.gensalt())
 |----------------|---------|---------------|
 | **Frontend (Vercel)** | 99.99% | Edge CDN (global) |
 | **Backend (Railway)** | 99.9% | Auto-Scaling (EU-West) |
-| **Datenbank (Supabase)** | 99.95% | Multi-AZ (Frankfurt) |
+| **Datenbank (PostgreSQL 16)** | 99.95% | Multi-AZ (Frankfurt) |
 | **Redis (Railway)** | 99.9% | Persistence (AOF + RDB) |
 
 ---
 
 ### Auto-Scaling
 - **Backend**: Horizontal Scaling (Railway)
-- **Datenbank**: Read-Replicas (Supabase Pro Plan, optional)
+- **Datenbank**: Read-Replicas (PostgreSQL 16 Pro Plan, optional)
 - **CDN**: Edge-Caching (Vercel)
 
 ---
@@ -462,9 +462,9 @@ hashed_password = bcrypt.hashpw(password.encode(), bcrypt.gensalt())
 ## 7.1 Backup-Strategie
 
 ### Täglich (30 Tage Retention)
-- **Durchführung**: Supabase automatisch (PITR)
+- **Durchführung**: PostgreSQL 16 automatisch (PITR)
 - **Zeit**: 03:00 Uhr UTC
-- **Speicherort**: Supabase Backup Storage (EU-Central)
+- **Speicherort**: PostgreSQL 16 Backup Storage (EU-Central)
 - **Verschlüsselung**: AES-256
 
 ### Monatlich (12 Monate Retention)
@@ -495,7 +495,7 @@ hashed_password = bcrypt.hashpw(password.encode(), bcrypt.gensalt())
 ---
 
 ### Wiederherstellungs-Prozedur
-1. **Neues Supabase-Projekt** erstellen
+1. **Neues PostgreSQL 16-Projekt** erstellen
 2. **Backup entschlüsseln**: `gpg --decrypt backup.dump.gpg > backup.dump`
 3. **Restore**: `pg_restore --dbname=$NEW_DB_URL backup.dump`
 4. **Validierung**: Tests durchführen (Login, Clock-In, Reporting)

@@ -21,7 +21,7 @@ test.describe('Auth', () => {
     await page.goto('/login');
     await page.getByLabel('E-Mail').fill(ADMIN_EMAIL);
     await page.getByLabel('Passwort').fill('e2e-definitely-wrong-password');
-    await page.getByRole('button', { name: 'Anmelden' }).click();
+    await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
 
     const alert = page.getByRole('alert');
     await expect(alert).toBeVisible();
@@ -33,7 +33,7 @@ test.describe('Auth', () => {
     await loginThroughForm(page);
     await page.getByRole('button', { name: 'Abmelden' }).click();
     await expect(page).toHaveURL(/\/login$/);
-    await expect(page.getByRole('button', { name: 'Anmelden' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Anmelden', exact: true })).toBeVisible();
 
     // After logout the tokens are gone -> ProtectedRoute bounces to /login
     await page.goto('/dashboard');

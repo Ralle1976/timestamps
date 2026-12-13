@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Zertifikat Router (MS 13), /api/v1/zertifikate
+ZeitRalle Backend - Zertifikat Router (MS 13), /api/v1/zertifikate
 
 TUEV/UVV, first aid and training certificates of the employees with their
 expiry. Reserved to admin and shift lead (require_admin) - the same boundary

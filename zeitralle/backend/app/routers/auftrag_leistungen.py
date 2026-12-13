@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Auftrags-Leistungen Router (MS 6)
+ZeitRalle Backend - Auftrags-Leistungen Router (MS 6)
 
 GAEB-Leistungsverzeichnisse je Auftrag: Ansehen, Import (DA81/DA83/DA86,
 Replace-Semantik), Leeren. Eigenstaendiger Router (statt Anhang an

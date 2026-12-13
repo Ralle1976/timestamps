@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Arbeitszeitkonto (Work Time Account) Model
+ZeitRalle Backend - Arbeitszeitkonto (Work Time Account) Model
 Monthly time tracking and overtime calculation
 """
 from datetime import datetime, date

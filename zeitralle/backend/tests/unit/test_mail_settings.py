@@ -38,7 +38,7 @@ WOERTER = dict(
     smtp_host="mail.example.com",
     smtp_port=587,
     smtp_user="nr@example.com",
-    smtp_from="zeitralle@example.com",
+    smtp_from="timestamps@example.com",
     smtp_security=SmtpSecurity.STARTTLS,
 )
 OFFENE_FELDER = {"smtp_host", "smtp_port", "smtp_user", "smtp_from", "smtp_security", "passwort_gesetzt"}

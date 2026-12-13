@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Pausenautomatik Runner (MS 13)
+ZeitRalle Backend - Pausenautomatik Runner (MS 13)
 
 The per-employee part of a run: load the stamps of the period, pair shifts and
 breaks, plan the missing break (pausen_automatik) and write it as marked manual

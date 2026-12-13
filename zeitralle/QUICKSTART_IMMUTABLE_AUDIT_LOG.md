@@ -6,13 +6,13 @@
 
 ```bash
 # Navigiere zum Projekt
-cd <APP_DIR>/zeitralle
+cd ./zeitralle
 
-# Führe Migration aus (Supabase)
-supabase migration up
+# Führe Migration aus (PostgreSQL 16)
+PostgreSQL 16 migration up
 
 # ODER mit psql (lokale Entwicklung)
-psql -U postgres -d zeitralle -f supabase/migrations/20250119_006_immutable_audit_log.sql
+psql -U postgres -d zeitralle -f backend/migrations/base_sql/20250119_006_immutable_audit_log.sql
 ```
 
 **Erwartete Ausgabe**:
@@ -59,7 +59,7 @@ psql -U postgres -d zeitralle -f scripts/demo_hash_chain.sql
 
 #### SQL-Tests
 ```bash
-psql -U postgres -d zeitralle -f supabase/tests/test_immutable_audit_log.sql
+psql -U postgres -d zeitralle -f backend/tests/test_immutable_audit_log.sql
 ```
 
 **Erwartete Ausgabe**:
@@ -143,13 +143,13 @@ Siehe: `scripts/README_CRONJOB_SETUP.md` für vollständige Anleitung
 sudo crontab -e
 
 # Füge hinzu:
-0 3 * * * /usr/bin/python3 <APP_DIR>/zeitralle/scripts/audit_integrity_check.py >> /var/log/zeitralle/audit_check.log 2>&1
+0 3 * * * /usr/bin/python3 ./zeitralle/scripts/audit_integrity_check.py >> /var/log/zeitralle/audit_check.log 2>&1
 ```
 
 ### 6. Manueller Integrity Check
 
 ```bash
-cd <APP_DIR>/zeitralle
+cd ./zeitralle
 
 # Check für alle Tenants
 python3 scripts/audit_integrity_check.py
@@ -240,7 +240,7 @@ SELECT find_first_tampered_entry('your-tenant-id');
 psql -U postgres -d zeitralle -c "CREATE EXTENSION IF NOT EXISTS pgcrypto;"
 
 # Führe Migration erneut aus
-psql -U postgres -d zeitralle -f supabase/migrations/20250119_006_immutable_audit_log.sql
+psql -U postgres -d zeitralle -f backend/migrations/base_sql/20250119_006_immutable_audit_log.sql
 ```
 
 ### Tests schlagen fehl
@@ -261,7 +261,7 @@ sudo systemctl status cron
 tail -f /var/log/zeitralle/audit_check.log
 
 # Manuell ausführen
-sudo -u www-data python3 <APP_DIR>/zeitralle/scripts/audit_integrity_check.py
+sudo -u www-data python3 ./zeitralle/scripts/audit_integrity_check.py
 ```
 
 ---
@@ -271,7 +271,7 @@ sudo -u www-data python3 <APP_DIR>/zeitralle/scripts/audit_integrity_check.py
 - **Vollständige Dokumentation**: `docs/compliance/AUDIT_LOG_INTEGRITY.md`
 - **Implementation Report**: `docs/compliance/IMMUTABLE_AUDIT_LOG_IMPLEMENTATION_REPORT.md`
 - **Cronjob Setup**: `scripts/README_CRONJOB_SETUP.md`
-- **SQL-Tests**: `supabase/tests/test_immutable_audit_log.sql`
+- **SQL-Tests**: `backend/tests/test_immutable_audit_log.sql`
 - **Python-Tests**: `backend/tests/integration/test_audit_immutability.py`
 
 ---

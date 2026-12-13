@@ -1,4 +1,4 @@
-"""TimeStamps Backend - GDPR/DSGVO Loeschantraege Router (Art. 17 DSGVO).
+"""ZeitRalle Backend - GDPR/DSGVO Loeschantraege Router (Art. 17 DSGVO).
 
 Ergänzt routers/gdpr.py um den Endpunkt-Lebenszyklus fuer Loesch- und
 Pseudonymisierungsantraege auf Basis von GDPRDeletionService. Wegen HGB §257

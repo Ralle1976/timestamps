@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Lohnarten-Positionen (gemeinsamer Datentyp)
+ZeitRalle Backend - Lohnarten-Positionen (gemeinsamer Datentyp)
 
 Eine Position ist eine Zeile, die in einen Lohn-Export geht: Mitarbeiter,
 Lohnart, Wert und Zeitraum. Alle Generatoren (DATEV LODAS, DATEV LuG,

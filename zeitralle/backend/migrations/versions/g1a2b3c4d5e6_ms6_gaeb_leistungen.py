@@ -9,7 +9,7 @@ Import aus GAEB-Dateien (DA81 LV / DA83 Angebot / DA86) oder manuelle
 Pflege. Rechenunterlage fuer Auftrags-Nachkalkulation und Teilleistungen.
 
 Additive only: CREATE TABLE IF NOT EXISTS haelt das Upgrade idempotent,
-uuid_generate_v4() braucht die uuid-ossp-Extension (in Supabase aktiv).
+uuid_generate_v4() braucht die uuid-ossp-Extension (im PostgreSQL-Bootstrap aktiv).
 Merge-Hinweis: falls der MS-2-Parallel-Branch dieselbe Tabelle anlegt,
 bleibt diese Migration trotzdem unbraeuchig-sicher (IF NOT EXISTS) —
 Reconciliation im HANDOVER-Dokument.

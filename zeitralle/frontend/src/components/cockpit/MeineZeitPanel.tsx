@@ -79,7 +79,7 @@ export const MeineZeitPanel: React.FC = () => {
     return (
       <section
         aria-label="Meine Zeit"
-        className="zr-schichtkante-ruht rounded-lg border border-ink-border bg-white p-5"
+        className="zr-schichtkante-ruht rounded-lg border border-ink-border bg-surface p-5"
       >
         <div className="flex items-center gap-2 text-ink">
           <Lock className="h-5 w-5 text-ink-muted" aria-hidden="true" />
@@ -97,7 +97,7 @@ export const MeineZeitPanel: React.FC = () => {
     return (
       <section
         aria-label="Meine Zeit"
-        className="zr-schichtkante-ruht rounded-lg border border-ink-border bg-white p-5"
+        className="zr-schichtkante-ruht rounded-lg border border-ink-border bg-surface p-5"
       >
         <div className="flex items-center gap-2 text-ink">
           <Clock className="h-5 w-5 text-primary-600" aria-hidden="true" />
@@ -175,7 +175,7 @@ export const MeineZeitPanel: React.FC = () => {
       aria-live="polite"
       data-testid="cockpit-meine-zeit-panel"
       className={cn(
-        'rounded-lg border border-ink-border bg-white p-5 shadow-sm',
+        'rounded-lg border border-ink-border bg-surface p-5 shadow-sm',
         kanteClass
       )}
     >

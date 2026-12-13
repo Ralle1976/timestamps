@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Anträge (Leave Requests) Router
+ZeitRalle Backend - Anträge (Leave Requests) Router
 API endpoints for leave/absence requests with full Pydantic validation
 
 Persistenzpfad (Phase 2): schreibt Anträge + AuditLog in derselben

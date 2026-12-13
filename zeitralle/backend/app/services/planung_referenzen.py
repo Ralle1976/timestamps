@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Planung: reference checks (MS 9)
+ZeitRalle Backend - Planung: reference checks (MS 9)
 
 Every id in a request body must belong to the caller's tenant. A foreign
 id is answered like an unknown one (422), so the API never confirms that

@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Maschine Model (MS 10 Leitstand)
+ZeitRalle Backend - Maschine Model (MS 10 Leitstand)
 
 Maschinen als planbare Ressourcen der Planungstafel: die Maschinen-
 Belegung (Print-Dokument + Maschinen-Filter) liest Einsaetze gegen

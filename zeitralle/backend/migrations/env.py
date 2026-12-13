@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Alembic migration environment.
+ZeitRalle Backend - Alembic migration environment.
 
 Async-compatible (SQLAlchemy 2.0 + asyncpg). The database URL comes from
 app.core.config.settings.DATABASE_URL — never hardcode it in alembic.ini.

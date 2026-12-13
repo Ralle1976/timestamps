@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Aufträge API Integration Tests
+ZeitRalle Backend - Aufträge API Integration Tests
 Tests für Auftrags-/Projekt-Management
 """
 import pytest

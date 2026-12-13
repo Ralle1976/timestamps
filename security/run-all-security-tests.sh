@@ -1,7 +1,7 @@
 #!/bin/bash
 #
 # Master Security Test Runner
-# Runs all security tests for TimeStamps Backend
+# Runs all security tests for ZeitRalle Backend
 #
 # Usage: ./security/run-all-security-tests.sh
 #
@@ -63,7 +63,7 @@ run_test() {
 # START TESTS
 # =============================================================================
 
-print_header "TimeStamps Security Test Suite - $TIMESTAMP"
+print_header "ZeitRalle Security Test Suite - $TIMESTAMP"
 
 echo "This will run:"
 echo "  1. Pytest security tests"
@@ -224,7 +224,7 @@ echo ""
 # Generate summary file
 SUMMARY_FILE="$REPORTS_DIR/summary-$TIMESTAMP.txt"
 cat > "$SUMMARY_FILE" << EOF
-TimeStamps Security Test Summary
+ZeitRalle Security Test Summary
 ================================
 Date: $TIMESTAMP
 

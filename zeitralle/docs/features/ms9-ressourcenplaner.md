@@ -502,7 +502,7 @@ preisbewertet. Stornierte zählen nicht.
   nicht 1:1 installierbar — `realtime==2.0.9`, `storage3==0.9.1` und
   `coverage==8.0.0` gibt es im Index nicht, `cffi==1.17.1` kollidiert mit
   `cryptography==46.0.3`; `bcrypt==5.0.0` ist gelockt, `requirements.txt`
-  nennt `4.2.1`. Die Supabase-Pakete importiert die App nicht mehr.
+  nennt `4.2.1`. Die PostgreSQL 16-Pakete importiert die App nicht mehr.
 - Umgebung dieses Laufs: kein PostgreSQL auf dem Rechner → Embedded-
   PostgreSQL 16.2 (pip `pgserver`) auf einem lokalen Port; `uuid-ossp`
   wird dort über lokale Stubs ersetzt, Zeitzonendaten liegen außerhalb des
@@ -513,7 +513,7 @@ preisbewertet. Stornierte zählen nicht.
 
 ## 8. Nachschärfung: SOLL-Planer, Skip-Defaults und Ausnahmen
 
-> Architektur-Vorgabe (v3, 2026-12-08). Der Planer ist strikt vom
+> Orchestrator-Vorgabe (Tango v3, 2026-12-08). Der Planer ist strikt vom
 > IST-Kalender getrennt und liegt auf der eigenen Route `/planer`
 > (`/planung` bleibt als Redirect). Ein mehrträgiger Termin wird je
 > erlaubtem Tag als Block angelegt; der Block über zusammenliegende

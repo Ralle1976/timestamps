@@ -80,13 +80,13 @@ export const TeamMembersPanel: React.FC<TeamMembersPanelProps> = ({ team }) => {
   };
 
   return (
-    <div className="mt-3 space-y-3 rounded-lg bg-gray-50 p-3">
+    <div className="mt-3 space-y-3 rounded-lg bg-surface-sunken p-3">
       <div className="flex items-center justify-between">
-        <h5 className="text-sm font-semibold text-gray-700">Mitglieder</h5>
+        <h5 className="text-sm font-semibold text-ink">Mitglieder</h5>
         <button
           type="button"
           onClick={loadMembers}
-          className="text-xs text-blue-600 hover:underline"
+          className="text-xs text-primary-600 hover:underline"
         >
           Neu laden
         </button>
@@ -114,11 +114,11 @@ export const TeamMembersPanel: React.FC<TeamMembersPanelProps> = ({ team }) => {
                 return (
                   <li
                     key={memberId ?? index}
-                    className="flex items-center justify-between rounded border border-gray-200 bg-white px-2 py-1.5 text-sm"
+                    className="flex items-center justify-between rounded border border-ink-border bg-surface px-2 py-1.5 text-sm"
                   >
                     <span>
                       {member.name ?? member.email ?? (
-                        <span className="font-mono text-xs text-gray-500">{memberId}</span>
+                        <span className="font-mono text-xs text-ink-muted">{memberId}</span>
                       )}
                     </span>
                     {memberId && (
@@ -127,7 +127,7 @@ export const TeamMembersPanel: React.FC<TeamMembersPanelProps> = ({ team }) => {
                         onClick={() => handleRemove(memberId)}
                         disabled={isMutating}
                         aria-label="Mitglied entfernen"
-                        className="rounded p-1 text-gray-400 transition-colors hover:bg-gray-100 hover:text-red-600 disabled:opacity-50"
+                        className="rounded p-1 text-ink-muted transition-colors hover:bg-surface-sunken hover:text-red-600 disabled:opacity-50"
                       >
                         <UserMinus className="h-4 w-4" />
                       </button>
@@ -137,7 +137,7 @@ export const TeamMembersPanel: React.FC<TeamMembersPanelProps> = ({ team }) => {
               })}
             </ul>
           ) : (
-            <p className="text-xs text-gray-500">Keine Mitglieder vorhanden.</p>
+            <p className="text-xs text-ink-muted">Keine Mitglieder vorhanden.</p>
           )}
 
           <div className="flex gap-2">
@@ -147,7 +147,7 @@ export const TeamMembersPanel: React.FC<TeamMembersPanelProps> = ({ team }) => {
               onChange={(e) => setNewMemberId(e.target.value)}
               placeholder="Mitarbeiter-ID (UUID) zuweisen"
               aria-label="Mitarbeiter-ID zuweisen"
-              className="flex-1 rounded-lg border border-gray-300 px-3 py-1.5 font-mono text-xs focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+              className="flex-1 rounded-lg border border-ink-border px-3 py-1.5 font-mono text-xs focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-200"
             />
             <Button size="sm" onClick={handleAssign} disabled={!newMemberId.trim() || isMutating} isLoading={isMutating}>
               <UserPlus className="mr-1 h-4 w-4" />

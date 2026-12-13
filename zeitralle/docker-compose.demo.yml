@@ -1,99 +1,99 @@
-# TimeStamps Isolierte Live-Demo (Template für separaten Port & eigene Demo-DB)
-# Startet vollständig entkoppelt von der Produktion (eigene DB, Redis, Volumes, Ports).
-# DEMO_MODE=true deaktiviert echten SMTP-Versand, schützt Demo-Passwörter und
-# aktiviert 1-Klick-Rollen-Logins auf der Login-Seite.
-#
-# Stündlicher Reset per Host-Cron auf dem Server:
-#   0 * * * * docker exec zeiterfassung-demo-backend python /app/scripts/seed_demo.py --reset
-
-services:
-  demo-db:
-    image: postgres:16-alpine
-    container_name: zeiterfassung-demo-db
-    restart: unless-stopped
-    environment:
-      - POSTGRES_DB=zeiterfassung_demo
-      - POSTGRES_USER=zeiterfassung_demo
-      - POSTGRES_PASSWORD=${DEMO_DB_PASSWORD}
-    ports:
-      - "127.0.0.1:5434:5432"
-    volumes:
-      - /opt/zeiterfassung-demo/data/pgdata:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U zeiterfassung_demo -d zeiterfassung_demo"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
-  demo-redis:
-    image: redis:7-alpine
-    container_name: zeiterfassung-demo-redis
-    restart: unless-stopped
-    volumes:
-      - /opt/zeiterfassung-demo/data/redis:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
-  demo-backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-    container_name: zeiterfassung-demo-backend
-    restart: unless-stopped
-    ports:
-      - "127.0.0.1:8002:8000"
-    environment:
-      - DATABASE_URL=postgresql+asyncpg://zeiterfassung_demo:${DEMO_DB_PASSWORD}@demo-db:5432/zeiterfassung_demo
-      - JWT_SECRET=${DEMO_JWT_SECRET}
-      - ENVIRONMENT=demo
-      - DEMO_MODE=true
-      - BACKEND_CORS_ORIGINS=["${DEMO_FRONTEND_URL:-http://127.0.0.1:5175}"]
-      - REDIS_URL=redis://demo-redis:6379/0
-      - EXPORT_DIR=/app/data/exports
-      # E-Mail-Versand im Demo-Modus strikt deaktiviert
-      - SMTP_HOST=
-      - FRONTEND_URL=${DEMO_FRONTEND_URL:-http://127.0.0.1:5175}
-      - DEFAULT_MINDESTLOHN_EUR=13.90
-      - VAPID_PUBLIC_KEY=${VAPID_PUBLIC_KEY:-}
-      - VAPID_PRIVATE_KEY=${VAPID_PRIVATE_KEY:-}
-      - VAPID_SUBJECT=${VAPID_SUBJECT:-mailto:admin@example.com}
-    volumes:
-      - /opt/zeiterfassung-demo/data:/app/data
-      - ./scripts/seed_demo.py:/app/scripts/seed_demo.py:ro
-      - ./scripts/schichtplan_demo.py:/app/scripts/schichtplan_demo.py:ro
-      # Demo-Seed v3 (MS 11): fachliche Stammdaten und Prozessdaten.
-      - ./scripts/demo_seed:/app/scripts/demo_seed:ro
-    depends_on:
-      demo-db:
-        condition: service_healthy
-      demo-redis:
-        condition: service_healthy
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-
-  demo-frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
-      args:
-        VITE_API_BASE_URL: ${DEMO_FRONTEND_URL:-http://127.0.0.1:5175}
-        VITE_DEMO_MODE: "true"
-        VITE_BUILD_SHA: ${VITE_BUILD_SHA:-dev}
-        VITE_BUILD_DATE: ${VITE_BUILD_DATE:-unknown}
-    container_name: zeiterfassung-demo-frontend
-    restart: unless-stopped
-    ports:
-      - "127.0.0.1:5175:80"
-    depends_on:
-      - demo-backend
-    healthcheck:
-      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:80/ || exit 1"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
+# TimeStamps Isolierte Live-Demo (Template für separaten Port & eigene Demo-DB)
+# Startet vollständig entkoppelt von der Produktion (eigene DB, Redis, Volumes, Ports).
+# DEMO_MODE=true deaktiviert echten SMTP-Versand, schützt Demo-Passwörter und
+# aktiviert 1-Klick-Rollen-Logins auf der Login-Seite.
+#
+# Stündlicher Reset per Host-Cron auf dem Server:
+#   0 * * * * docker exec zeiterfassung-demo-backend python /app/scripts/seed_demo.py --reset
+
+services:
+  demo-db:
+    image: postgres:16-alpine
+    container_name: zeiterfassung-demo-db
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=zeiterfassung_demo
+      - POSTGRES_USER=zeiterfassung_demo
+      - POSTGRES_PASSWORD=${DEMO_DB_PASSWORD}
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - /opt/zeiterfassung-demo/data/pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zeiterfassung_demo -d zeiterfassung_demo"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  demo-redis:
+    image: redis:7-alpine
+    container_name: zeiterfassung-demo-redis
+    restart: unless-stopped
+    volumes:
+      - /opt/zeiterfassung-demo/data/redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  demo-backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: zeiterfassung-demo-backend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8002:8000"
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://zeiterfassung_demo:${DEMO_DB_PASSWORD}@demo-db:5432/zeiterfassung_demo
+      - JWT_SECRET=${DEMO_JWT_SECRET}
+      - ENVIRONMENT=demo
+      - DEMO_MODE=true
+      - BACKEND_CORS_ORIGINS=["${DEMO_FRONTEND_URL:-http://127.0.0.1:5175}"]
+      - REDIS_URL=redis://demo-redis:6379/0
+      - EXPORT_DIR=/app/data/exports
+      # E-Mail-Versand im Demo-Modus strikt deaktiviert
+      - SMTP_HOST=
+      - FRONTEND_URL=${DEMO_FRONTEND_URL:-http://127.0.0.1:5175}
+      - DEFAULT_MINDESTLOHN_EUR=13.90
+      - VAPID_PUBLIC_KEY=${VAPID_PUBLIC_KEY:-}
+      - VAPID_PRIVATE_KEY=${VAPID_PRIVATE_KEY:-}
+      - VAPID_SUBJECT=${VAPID_SUBJECT:-mailto:admin@example.com}
+    volumes:
+      - /opt/zeiterfassung-demo/data:/app/data
+      - ./scripts/seed_demo.py:/app/scripts/seed_demo.py:ro
+      - ./scripts/schichtplan_demo.py:/app/scripts/schichtplan_demo.py:ro
+      # Demo-Seed v3 (MS 11): fachliche Stammdaten und Prozessdaten.
+      - ./scripts/demo_seed:/app/scripts/demo_seed:ro
+    depends_on:
+      demo-db:
+        condition: service_healthy
+      demo-redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  demo-frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ${DEMO_FRONTEND_URL:-http://127.0.0.1:5175}
+        VITE_DEMO_MODE: "true"
+        VITE_BUILD_SHA: ${VITE_BUILD_SHA:-dev}
+        VITE_BUILD_DATE: ${VITE_BUILD_DATE:-unknown}
+    container_name: zeiterfassung-demo-frontend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5175:80"
+    depends_on:
+      - demo-backend
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:80/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3

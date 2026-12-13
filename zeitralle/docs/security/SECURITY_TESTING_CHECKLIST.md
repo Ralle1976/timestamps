@@ -211,7 +211,7 @@ Run SQLMap tests:
   - [ ] Anon key has minimal permissions
   - [ ] Database backups are encrypted
 
-- [ ] **Supabase Security** (if using Supabase)
+- [ ] **PostgreSQL 16 Security** (if using PostgreSQL 16)
   - [ ] JWT secret is properly configured
   - [ ] Service role key is stored in environment variables
   - [ ] Anon key is used for frontend
@@ -244,7 +244,7 @@ Run SQLMap tests:
 - [ ] **Environment Variables**
   - [ ] JWT_SECRET is strong and unique
   - [ ] DATABASE_URL is not exposed
-  - [ ] SUPABASE_SERVICE_ROLE_KEY is not in code
+  - [ ] JWT_SECRET is not in code
   - [ ] All secrets are in .env (not committed)
   - [ ] .env is in .gitignore
 

@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Stundenzettel Repository (MS 13)
+ZeitRalle Backend - Stundenzettel Repository (MS 13)
 
 Data access for the weekly project time sheets: lists, inbox, positions,
 the approved day sums for the Ist-Abgleich and the rows of the customer

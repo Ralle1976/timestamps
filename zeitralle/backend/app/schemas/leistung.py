@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Auftrags-Leistungen Schemas (MS 6)
+ZeitRalle Backend - Auftrags-Leistungen Schemas (MS 6)
 
 API-Schemas fuer den GAEB-Import in auftrag_leistungen.
 """

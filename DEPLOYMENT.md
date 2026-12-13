@@ -1,95 +1,42 @@
-# Deployment Information
+# TimeStamps – Deployment-Leitfaden (Self-Hosted PostgreSQL 16)
 
-## Server: <APP-SERVER> (<SERVER-IP>)
-## Domain: https://zeit.example.com
-## Workspace: /opt/zeiterfassung/repo
-## Database: Supabase (<LEGACY-PROJECT-ID>)
-## Last Updated: 2026-08-17
+TimeStamps läuft **100 % eigenständig** auf einem Linux-Host (Docker Compose mit PostgreSQL 16, Redis 7, FastAPI und React/Nginx bzw. Caddy). Externe Cloud-BaaS-Dienste werden nicht verwendet.
 
-## Status: ✅ LIVE
+---
 
-- **Frontend:** https://zeit.example.com → 127.0.0.1:5174 (container nginx)
-- **Backend:** https://zeit.example.com/api/v1 → 127.0.0.1:8001 (FastAPI)
-- **Health:** https://zeit.example.com/health → 200
-- **Auth:** `/api/v1/*` endpoints require Bearer-JWT with `tenant_id` claim
-- **SSL:** Let's Encrypt cert via certbot (auto-renewal active)
-- **Reverse Proxy:** Host-nginx (shared with 12 other domains on this server)
+## Deployment-Profile im Überblick
 
-## Stack on server
+| Profil | Compose-Datei | Einsatzzweck |
+|---|---|---|
+| **Standard Self-Hosting (mit automatischem HTTPS)** | [`zeitralle/docker-compose.selfhost.yml`](zeitralle/docker-compose.selfhost.yml) | Empfohlen für eigene Firmenserver (Caddy TLS, Backups, PostgreSQL 16, Redis 7) |
+| **Dediziertes Server-Deployment (Host-Nginx)** | [`zeitralle/docker-compose.server.yml`](zeitralle/docker-compose.server.yml) | Server hinter externem Host-Nginx (`127.0.0.1:5174` / `127.0.0.1:8001`), siehe [`zeitralle/docs/deployment/RELEASE.md`](zeitralle/docs/deployment/RELEASE.md) |
+| **Isolierte Demo-Umgebung** | [`zeitralle/docker-compose.demo.yml`](zeitralle/docker-compose.demo.yml) | Getrennte Demo-Instanz mit `DEMO_MODE=true` und `scripts/seed_demo.py --reset` |
+| **Lokale Entwicklung** | [`zeitralle/docker-compose.yml`](zeitralle/docker-compose.yml) | Lokaler Voll-Stack unter `http://localhost:5173` & `http://localhost:8000` |
 
-- `/opt/zeiterfassung/repo/` — git clone of main (live: `auto/session-2026-08-04-*`)
-- `/opt/zeiterfassung/zeitralle/.env` — secrets (gitignored, 19 keys)
-- `/opt/zeiterfassung/zeitralle/docker-compose.server.yml` — loopback-only deployment
-- `/opt/zeiterfassung/data/` — persistent volume for backend
-- `/etc/nginx/sites-available/zeiterfassung` — host-vhost (managed alongside other domains)
+---
 
-## Container layout
+## Erforderliche Konfigurationsvariablen
 
-```
-zeiterfassung-backend  →  127.0.0.1:8001:8000  (FastAPI)
-zeiterfassung-frontend →  127.0.0.1:5174:80    (nginx serving SPA)
-```
+Vollständige Vorlagen liegen in [`zeitralle/.env.example`](zeitralle/.env.example) und [`zeitralle/backend/.env.example`](zeitralle/backend/.env.example):
 
-Neither container binds 80/443 directly — the host-nginx handles TLS and routing.
-This matches the pattern used by reiselog, thai-spa, qr-portal, and other projects.
+- `DB_PASSWORD`: Passwort der PostgreSQL-16-Datenbank
+- `JWT_SECRET`: Kryptografisch zufälliger HS256-Schlüssel (mind. 32 Zeichen; nie im laufenden Betrieb unbedacht rotieren)
+- `SETTINGS_ENCRYPTION_KEY`: 44-stelliger Fernet-Schlüssel für verschlüsselte Mandanten-SMTP-Passwörter (`scripts/ensure_settings_key.sh`)
+- `FRONTEND_URL` & `BACKEND_CORS_ORIGINS`: Öffentliche Ziel-Domain (z. B. `https://zeit.example.com`)
+- `VITE_API_BASE_URL`: Build-Argument für das Frontend (leer für Same-Origin-Proxy oder `https://zeit.example.com`)
+- Optional `SMTP_*`, `EMAIL_FROM`, `VAPID_*`
 
-## How to deploy (server-side)
+---
 
-```bash
-ssh root@<SERVER-IP>
-cd /opt/zeiterfassung/repo
-git fetch origin && git reset --hard origin/main
-cd zeitralle
-docker compose -f docker-compose.server.yml --env-file .env up -d --build
-docker logs zeiterfassung-backend --tail=20
-curl http://127.0.0.1:8001/health  # 200 expected
-```
+## Rehearsal- & Release-Ablauf für Produktiv-Updates
 
-After backend changes, only the backend container needs to be rebuilt:
-```bash
-docker compose -f docker-compose.server.yml --env-file .env up -d --build backend
-```
+Vor jedem Produktiv-Update gelten verbindlich die Phasen aus [`zeitralle/docs/deployment/RELEASE.md`](zeitralle/docs/deployment/RELEASE.md):
 
-## Environment Variables
+1. **Repo-Sync & Docker-Build** (`docker compose -f docker-compose.server.yml build`)
+2. **GoBD-Vollbackup** (`zeitralle/scripts/server_backup.sh`)
+3. **Rehearsal-DB & Migrations-Probe** (`zeitralle/scripts/rehearsal_db.sh` + `REHEARSAL=1 scripts/run_migration.sh` + Schema-Drift-/SQL-Objekt-Check)
+4. **Rehearsal-Smoke-Test** (`e2e_smoke.py`)
+5. **Produktive Migration (`scripts/run_migration.sh`) + Container-Swap + Prod-Smoke**
+6. **Least-Privilege-DB-Rolle & Backup-Restore-Test** (`scripts/harden_db_role.sh`, `scripts/server_restore_test.sh`)
 
-See `zeitralle/backend/.env.example` for the full list. Critical keys:
-
-- `DATABASE_URL` (Supabase Postgres async-DSN)
-- `JWT_SECRET` (HS256 shared secret)
-- `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
-- `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (baked at frontend build time)
-- `VITE_API_URL=https://zeit.example.com/api/v1`
-- `BACKEND_CORS_ORIGINS=["https://zeit.example.com"]`
-
-## Outstanding technical debt
-
-- **Supabase Custom Claims Hook** still not configured → without it, real Supabase JWTs
-  lack `tenant_id` and the backend returns 401. Implementation documented in
-  `CHANGELOG_AUTH_MIDDLEWARE.md` (was the original "Auth Bug" mentioned on 28.03.2026).
-- Frontend on port 5173 (the existing nginx `location /` proxy) was kept to avoid
-  breaking anything else; the new container listens on 5174 because that's what
-  the freshly-rolled frontend image binds.
-- Disk usage on host: 81% (377 GB free of 2 TB) — be careful with Docker build cache.
-- 4 stale migration files in `backend/app/db/database.py` AsyncPG/NullPool handling
-  need a real migration setup (Alembic is referenced but never run).
-
-## Notes on the original "Auth Bug"
-
-The bug report from 28.03.2026 turned out to have **three cascading root causes**,
-not one. Each would have made the entire API invisible by itself:
-
-1. **`schemas/__init__.py`** referenced 3 non-existent class names
-   (NotificationResponse, RemediationResponse, DataBreachListResponse),
-   causing the full router-import chain to fail.
-   → fixed in commit `9c59f8c`.
-
-2. **`app/main.py`** wrapped the api_router import in `try/except ImportError: api_router = None`.
-   This silently swallowed *every* future API-side import error, making them invisible
-   at deploy time. Removed the swallow in commit `eeda93b`.
-
-3. **`db/database.py`** passed `pool_size`/`max_overflow` to `create_async_engine` while
-   also enabling `NullPool` in production → `TypeError` on app startup → container
-   restart loop. Made conditional in commit `eeda93b`.
-
-4. **`requirements.txt`** missing `email-validator`, needed by Pydantic `EmailStr`
-   in user schemas. Added in commit `eeda93b`.
+> Hinweis für Host-Nginx (Bauakte / Dateiuploads bis 10 MB): In der Nginx-Server-Konfiguration mindestens `client_max_body_size 15m;` setzen (Vorlage: [`zeitralle/nginx/timestamps.example.conf`](zeitralle/nginx/timestamps.example.conf)).

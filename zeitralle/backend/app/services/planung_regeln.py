@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Planungs-Regeln (MS 9, ohne DB)
+ZeitRalle Backend - Planungs-Regeln (MS 9, ohne DB)
 
 Status chain and visibility horizon of a planned entry. The services load,
 these functions decide.

@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Zeiterfassung Schemas
+ZeitRalle Backend - Zeiterfassung Schemas
 Pydantic schemas for Time Tracking (Clock In/Out)
 """
 from pydantic import BaseModel, Field, ConfigDict, field_validator

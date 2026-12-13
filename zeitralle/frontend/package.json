@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "ZeitRalle - Multi-Tenant Zeiterfassungssystem (Frontend)",
+  "description": "TimeStamps - Multi-Tenant Zeiterfassungssystem (Frontend)",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build && node scripts/check-css.mjs",

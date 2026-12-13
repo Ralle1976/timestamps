@@ -1,4 +1,4 @@
-"""TimeStamps v2 Rollen-Modell (MS 1)
+"""ZeitRalle v2 Rollen-Modell (MS 1)
 
 Einzige Quelle für das Rollen-Enum. Wird in app/models/schemas.py
 re-exportiert (Abwärtskompatibilität für bestehende Imports) und von
@@ -9,7 +9,7 @@ from typing import Optional
 
 
 class MitarbeiterRolle(str, Enum):
-    """Employee roles (TimeStamps v2 MS 1): Feld-Rollen (stempeln je nach
+    """Employee roles (ZeitRalle v2 MS 1): Feld-Rollen (stempeln je nach
     erfasst_eigene_zeit) und Verwaltungs-Rollen (Backoffice-Cockpit)."""
 
     ADMIN = "admin"
@@ -39,7 +39,7 @@ STANDARD_STEMPEL_ROLES = frozenset(
     {MitarbeiterRolle.MITARBEITER, MitarbeiterRolle.KOLONNENFUEHRER}
 )
 
-# Strikte Rollentrennung (Vorgabe 2026-12-11):
+# Strikte Rollentrennung (Tango-Vorgabe 2026-12-11):
 # - admin verwaltet Mitarbeiter/Auftraege/Exporte und stempelt NICHT im Admin-Konto.
 # - pruefer_readonly hat dauerhaft reinen Lesezugriff ohne Stempel-Zugang.
 # Durchgesetzt als DB-CHECK check_admin_readonly_kein_stempel.

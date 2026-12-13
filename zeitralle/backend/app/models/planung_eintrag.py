@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - PlanEintrag (MS 9 Ressourcenplaner)
+ZeitRalle Backend - PlanEintrag (MS 9 Ressourcenplaner)
 
 One planned appointment (date, time, order, crew, resources). Entries of
 a series keep their original slot in serie_start (UNIQUE with serie_id)

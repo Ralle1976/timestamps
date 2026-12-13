@@ -47,7 +47,7 @@ const STATUS_TEXT: Record<StundenzettelStatus, string> = {
 };
 
 const STATUS_KLASSE: Record<StundenzettelStatus, string> = {
-  entwurf: 'bg-gray-100 text-gray-700',
+  entwurf: 'bg-surface-sunken text-ink',
   abgegeben: 'bg-amber-100 text-amber-800',
   freigegeben: 'bg-green-100 text-green-800',
   storniert: 'bg-red-100 text-red-800',
@@ -192,8 +192,8 @@ export const StundenzettelPage: React.FC = () => {
     <MainLayout>
       <div className="mx-auto max-w-5xl space-y-6">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-gray-900">Stundenzettel</h1>
-          <p className="mt-1 text-gray-600">
+          <h1 className="text-3xl font-bold tracking-tight text-ink">Stundenzettel</h1>
+          <p className="mt-1 text-ink-muted">
             Wochenbogen je Auftrag und Tag – für Büro- und Vertrauensarbeitszeit ohne Stempeluhr.
           </p>
         </div>
@@ -268,10 +268,10 @@ export const StundenzettelPage: React.FC = () => {
                 <CardHeader>
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <h2 className="text-lg font-semibold text-gray-900">
+                      <h2 className="text-lg font-semibold text-ink">
                         Woche ab {formatDate(detail.kw_start)}
                       </h2>
-                      <p className="mt-1 text-sm text-gray-600">
+                      <p className="mt-1 text-sm text-ink-muted">
                         {detail.user_name} · {detail.gesamt_stunden.replace('.', ',')} Stunden
                         {detail.zurueckgabe_grund &&
                           ` · Zurückgegeben: ${detail.zurueckgabe_grund}`}
@@ -311,8 +311,8 @@ export const StundenzettelPage: React.FC = () => {
             {istAdmin && (
               <Card variant="bordered">
                 <CardHeader>
-                  <h2 className="text-lg font-semibold text-gray-900">Kunden-Stundennachweis</h2>
-                  <p className="mt-1 text-sm text-gray-600">
+                  <h2 className="text-lg font-semibold text-ink">Kunden-Stundennachweis</h2>
+                  <p className="mt-1 text-sm text-ink-muted">
                     PDF aus freigegebenen Stunden eines Auftrags, mit Belegnummer und Prüfsumme.
                   </p>
                 </CardHeader>

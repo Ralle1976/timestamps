@@ -47,7 +47,7 @@ export const HinweisBell: React.FC = () => {
       aria-label={
         gesamt > 0 ? `Hinweise: ${gesamt} offen (${zaehler?.kritisch ?? 0} kritisch)` : 'Hinweise'
       }
-      className="relative rounded-lg p-2 text-gray-600 transition-colors hover:bg-gray-100"
+      className="relative rounded-lg p-2 text-ink-muted transition-colors hover:bg-surface-sunken"
     >
       <Bell className="h-5 w-5" />
       {gesamt > 0 && (

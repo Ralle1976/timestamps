@@ -28,18 +28,18 @@ export const Ms13EinstellungenLinks: React.FC = () => (
       <Link
         key={path}
         to={path}
-        className="group flex items-start gap-3 rounded-lg border border-gray-200 bg-white p-4 transition-colors duration-150 hover:border-gray-300"
+        className="group flex items-start gap-3 rounded-lg border border-ink-border bg-surface p-4 transition-colors duration-150 hover:border-ink-strong"
       >
-        <Icon className="h-5 w-5 shrink-0 text-gray-500" aria-hidden="true" />
+        <Icon className="h-5 w-5 shrink-0 text-ink-muted" aria-hidden="true" />
         <span className="min-w-0">
-          <span className="flex items-center gap-1 text-sm font-semibold text-gray-900">
+          <span className="flex items-center gap-1 text-sm font-semibold text-ink">
             {titel}
             <ArrowRight
-              className="h-4 w-4 shrink-0 text-gray-400 transition-transform duration-150 group-hover:translate-x-0.5"
+              className="h-4 w-4 shrink-0 text-ink-muted transition-transform duration-150 group-hover:translate-x-0.5"
               aria-hidden="true"
             />
           </span>
-          <span className="mt-0.5 block text-sm text-gray-600">{text}</span>
+          <span className="mt-0.5 block text-sm text-ink-muted">{text}</span>
         </span>
       </Link>
     ))}

@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - PlanEintrag Repository (MS 9)
+ZeitRalle Backend - PlanEintrag Repository (MS 9)
 
 Data access for planned entries. Write methods only flush: the router
 commits them together with the audit entry (see audit_repo).

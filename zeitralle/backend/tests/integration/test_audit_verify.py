@@ -1,7 +1,7 @@
 """Integration tests: verify_audit_log_integrity v1/v2 (live Postgres).
 
 Braucht eine echte Postgres-DB (DATABASE_URL aus app.core.config, via
-.env.test.example vorgeladen). Ohne DB: pytest.skip
+.env.test vorgeladen - siehe Skill zeiterfassung-dev). Ohne DB: pytest.skip
 mit ehrlichem Reason. Standard-Laeufe (pytest.ini addopts) ignorieren
 tests/integration/ komplett.
 
@@ -75,7 +75,7 @@ async def migrated_conn():
         await engine.dispose()
         pytest.skip(
             f"Postgres nicht erreichbar ({type(exc).__name__}) - "
-            "Integration-Tests brauchen eine echte DB (DATABASE_URL via .env / .env.test.example)"
+            "Integration-Tests brauchen eine echte DB (SKILL zeiterfassung-dev: dotenv .env.test)"
         )
 
     try:

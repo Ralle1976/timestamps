@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - DACH-CSV-Profile + frei konfigurierbarer Template-Builder
+ZeitRalle Backend - DACH-CSV-Profile + frei konfigurierbarer Template-Builder
 
 Vordefinierte Spalten-/Kodierungsprofile fuer Lexware Lohn+Gehalt,
 ADDISON/SBS Lohn, Sage 50/100/HR, Agenda und BRZ-Baulohn. Jedes Profil

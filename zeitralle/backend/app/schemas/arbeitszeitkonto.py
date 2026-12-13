@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Arbeitszeitkonto/Ist-Abgleich Schemas
+ZeitRalle Backend - Arbeitszeitkonto/Ist-Abgleich Schemas
 
 Pydantic-Schemas für die arbeitszeitkonto-Router-Endpunkte
 (Tagesabruf, Monatsabgleich, Recalc).

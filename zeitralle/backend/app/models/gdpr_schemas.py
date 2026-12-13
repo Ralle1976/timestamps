@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - GDPR Pydantic Schemas
+ZeitRalle Backend - GDPR Pydantic Schemas
 DSGVO-konforme Löschung & Pseudonymisierung (Art. 17 DSGVO)
 """
 from pydantic import BaseModel, Field, validator

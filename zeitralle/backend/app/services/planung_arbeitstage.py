@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Planung: Arbeitstage, Feiertage und Ausnahmen (MS 9)
+ZeitRalle Backend - Planung: Arbeitstage, Feiertage und Ausnahmen (MS 9)
 
 Der SOLL-Planer überspringt standardmäßig Sonntage, gesetzliche Feiertage
 und Tage außerhalb des Arbeitszeitmodells. Je Termin und Serie heben

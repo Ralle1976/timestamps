@@ -12,7 +12,7 @@ import { haveSettingsAccount } from './testSetup';
 test.skip(!haveSettingsAccount(), 'E2E_SETTINGS_EMAIL / E2E_SETTINGS_PASSWORD are not set');
 
 const SERVER_HINWEIS = /Buchstaben, Ziffern/;
-const MAIL_ANTWORT = /Test-E-Mail gesendet|Mailserver|Passwort|Verbindung|Adresse/;
+const MAIL_ANTWORT = /Test-E-Mail gesendet|Mailserver|Passwort|Verbindung|Adresse|Demo-Modus/;
 
 test.describe('Einstellungen (Admin)', () => {
   test('Seite und Navigationseintrag', async ({ page }) => {

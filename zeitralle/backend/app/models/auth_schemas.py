@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Auth Schemas (self-hosted login)
+ZeitRalle Backend - Auth Schemas (self-hosted login)
 
 Request/Response models for the /auth router (email+password login,
 refresh rotation, logout, password management). Kept separate from
@@ -43,7 +43,7 @@ class AuthUserResponse(BaseModel):
     rolle: Optional[str] = None
     tenant_id: UUID
     kolonne_id: Optional[UUID] = None
-    # TimeStamps v2 (MS 1): Stempel-Zugang ist entkoppelt von der Rolle —
+    # ZeitRalle v2 (MS 1): Stempel-Zugang ist entkoppelt von der Rolle —
     # FALSE blendet "Meine Zeit" aus (strict check im Frontend).
     erfasst_eigene_zeit: bool = False
     kolonnen: List[UUID] = []

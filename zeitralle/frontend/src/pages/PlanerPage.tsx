@@ -328,17 +328,17 @@ export const PlanerPage: React.FC = () => {
           <>
 
         {/* Klare barrierefreie Legende für Status & Fehlzeiten */}
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-lg border border-[#D8D2C6] bg-white px-4 py-2.5 text-xs">
-          <span className="font-semibold text-[#1C1B18]">Legende:</span>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-lg border border-ink-border bg-surface px-4 py-2.5 text-xs">
+          <span className="font-semibold text-ink">Legende:</span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block h-2.5 w-2.5 rounded-sm bg-sky-700" aria-hidden="true" />
+            <span className="inline-block h-2.5 w-2.5 rounded-sm bg-primary-600" aria-hidden="true" />
             <span>Geplant</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="inline-block h-2.5 w-2.5 rounded-sm bg-emerald-700" aria-hidden="true" />
             <span>Bestätigt</span>
           </span>
-          <span className="h-3.5 w-px bg-[#D8D2C6]" aria-hidden="true" />
+          <span className="h-3.5 w-px bg-ink-border" aria-hidden="true" />
           {FEHLZEIT_LEGENDE.map((item) => (
             <span key={item.gruppe} className="inline-flex items-center gap-1">
               <span
@@ -346,14 +346,14 @@ export const PlanerPage: React.FC = () => {
               >
                 {item.kuerzel}
               </span>
-              <span className="text-[#5E5A50]">{item.kurzLabel}</span>
+              <span className="text-ink-muted">{item.kurzLabel}</span>
             </span>
           ))}
         </div>
 
         {dragInfo && (
           <div className="rounded-lg border border-[#C2410C]/40 bg-[#FDF0E7] px-3.5 py-2.5 text-xs" aria-live="polite">
-            <p className="font-semibold text-[#1C1B18]">
+            <p className="font-semibold text-ink">
               Live-Vorschau ({dragInfo.modus === 'create' ? 'Neue Serie' : dragInfo.modus === 'move' ? 'Verschieben' : 'Verlängern'}
               {dragInfo.von !== dragInfo.bis ? `: ${dragInfo.von} – ${dragInfo.bis}` : `: ${dragInfo.von}`})
               — zum Bestätigen loslassen
@@ -364,11 +364,11 @@ export const PlanerPage: React.FC = () => {
               if (!zeile) return null;
               const ks = vorschauKonflikte(zeile, board.zeilen, dragInfo.von, dragInfo.bis,
                 dragInfo.slot ?? 'tag', null, land);
-              if (ks.length === 0) return <p className="mt-1 font-medium text-[#15803D]">Keine Konflikte erkannt</p>;
+              if (ks.length === 0) return <p className="mt-1 font-medium text-success-600">Keine Konflikte erkannt</p>;
               return (
                 <ul className="mt-1 space-y-1">
                   {ks.map((k, i) => (
-                    <li key={i} className={k.hart ? 'font-medium text-[#B91C1C]' : 'font-medium text-[#A16207]'}>
+                    <li key={i} className={k.hart ? 'font-medium text-[#B91C1C]' : 'font-medium text-warning-600'}>
                       {k.hart ? 'Blockiert' : 'Hinweis'} · {k.regel}: {k.text}
                       {k.hart && (
                         <button type="button" onClick={() => {
@@ -378,7 +378,7 @@ export const PlanerPage: React.FC = () => {
                             setDialogZelle({ zeile, datum: ersatz.von, slot: dragInfo.slot ?? 'tag', einsatz: null });
                             setDialogRange({ von: ersatz.von, bis: ersatz.bis, slot: dragInfo.slot ?? 'tag' });
                           }
-                        }} className="ml-2 rounded border border-[#C2410C] bg-white px-2 py-0.5 text-[11px] font-semibold text-[#C2410C]">
+                        }} className="ml-2 rounded border border-[#C2410C] bg-surface px-2 py-0.5 text-[11px] font-semibold text-[#C2410C]">
                           Ersatzvorschlag übernehmen
                         </button>
                       )}

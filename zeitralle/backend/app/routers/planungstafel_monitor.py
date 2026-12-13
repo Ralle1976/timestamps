@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Planungstafel Monitor Router (MS 10 DSGVO-Zweitmonitor)
+ZeitRalle Backend - Planungstafel Monitor Router (MS 10 DSGVO-Zweitmonitor)
 
 Abkoppelbarer Leitstands-Monitor (/planer/monitor im Frontend). Der
 Payload ist eine WHITELIST ohne Krankheitsgrund/AU, ohne Lohn-/

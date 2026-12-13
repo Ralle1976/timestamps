@@ -1,4 +1,4 @@
-# Blueprint-Erweiterung: Modulares GPS- & OpenStreetMap-Add-on (ZeitRalle)
+# Blueprint-Erweiterung: Modulares GPS- & OpenStreetMap-Add-on (TimeStamps)
 
 > **Basis:** `main @ 4c18305` · **Alembic-Vorläufer:** `w1a2b3c4d5e6` · **Stand:** 2026-12-12
 > **Status:** Verbindlicher Architektur- & Produktvertrag vor Implementierung
@@ -8,7 +8,7 @@
 
 ## 1. Produktziel & Leitprinzipien
 
-Das GPS- & OpenStreetMap-Add-on ergänzt ZeitRalle um eine ehrliche, baustellentaugliche Standorterfassung mit Mehrfach-Standorten je Auftrag, rollen- und abteilungsbezogener Sichtbarkeitssteuerung und interaktiver OpenStreetMap-Auswertung — ohne Überwachungszwang und ohne Fehlverdacht durch ungenaue Mobilfunk-/WLAN-Positionen.
+Das GPS- & OpenStreetMap-Add-on ergänzt TimeStamps um eine ehrliche, baustellentaugliche Standorterfassung mit Mehrfach-Standorten je Auftrag, rollen- und abteilungsbezogener Sichtbarkeitssteuerung und interaktiver OpenStreetMap-Auswertung — ohne Überwachungszwang und ohne Fehlverdacht durch ungenaue Mobilfunk-/WLAN-Positionen.
 
 Fünf Architektur-Regeln sind verbindlich:
 

@@ -21,19 +21,23 @@ export const ADMIN_STATE = resolve(here, '.auth/admin-state.json');
 const ABGEMELDET = JSON.stringify({ cookies: [], origins: [] });
 
 export default async function globalSetup(): Promise<void> {
-  if (!haveAdminPassword()) return; // specs skip on their own
+  mkdirSync(dirname(AUTH_STATE), { recursive: true });
+  if (!haveAdminPassword()) {
+    writeFileSync(AUTH_STATE, ABGEMELDET);
+    writeFileSync(ADMIN_STATE, ABGEMELDET);
+    return; // auth-gated specs skip on their own while smoke runs cleanly
+  }
 
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ args: ['--mute-audio'] });
   try {
-    const page = await browser.newPage({ baseURL: process.env.E2E_BASE_URL ?? 'http://localhost:5173' });
+    const page = await browser.newPage({ baseURL: process.env.E2E_BASE_URL ?? 'http://localhost:5174' });
     // the limit also applies to a second suite run within a minute
     await loginThroughForm(page);
-    mkdirSync(dirname(AUTH_STATE), { recursive: true });
     await page.context().storageState({ path: AUTH_STATE });
 
     if (haveSettingsAccount()) {
-      const adminPage = await browser.newPage({ baseURL: process.env.E2E_BASE_URL ?? 'http://localhost:5173' });
-      await loginThroughForm(adminPage, SETTINGS_EMAIL, SETTINGS_PASSWORD);
+      const adminPage = await browser.newPage({ baseURL: process.env.E2E_BASE_URL ?? 'http://localhost:5174' });
+      await loginThroughForm(adminPage, SETTINGS_EMAIL, SETTINGS_PASSWORD, '/admin/login');
       await adminPage.context().storageState({ path: ADMIN_STATE });
     } else {
       // the project needs the file to start; its specs skip without the account

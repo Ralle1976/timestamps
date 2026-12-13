@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Feiertagskalender-Engine (MS 12)
+ZeitRalle Backend - Feiertagskalender-Engine (MS 12)
 
 Pure Feiertagsberechnung für die DACH-Region ohne DB-Zugriff und ohne
 externe Abhängigkeiten: alle 16 deutschen Bundesländer plus Österreich

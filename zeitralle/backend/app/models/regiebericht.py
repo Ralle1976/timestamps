@@ -1,4 +1,4 @@
-"""TimeStamps Backend - Kunden-Regiebericht (MS 14).
+"""ZeitRalle Backend - Kunden-Regiebericht (MS 14).
 
 Mobiler digitaler Kunden-Regiebericht (Regie-Arbeiten) mit Touch-/Maus-
 Signatur (PNG), Unterzeichner, Zeitstempel und dem gebrandeten Kunden-PDF

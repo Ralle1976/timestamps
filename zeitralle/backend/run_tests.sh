@@ -1,5 +1,5 @@
 #!/bin/bash
-# TimeStamps Backend - Test Runner Script
+# ZeitRalle Backend - Test Runner Script
 # Quick access to common test commands
 
 set -e
@@ -15,7 +15,7 @@ NC='\033[0m' # No Color
 cd "$(dirname "$0")"
 
 echo -e "${BLUE}╔════════════════════════════════════════╗${NC}"
-echo -e "${BLUE}║   TimeStamps Backend - Test Runner    ║${NC}"
+echo -e "${BLUE}║   ZeitRalle Backend - Test Runner    ║${NC}"
 echo -e "${BLUE}╚════════════════════════════════════════╝${NC}"
 echo ""
 

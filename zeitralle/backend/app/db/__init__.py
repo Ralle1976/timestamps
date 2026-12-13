@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Database Module
+ZeitRalle Backend - Database Module
 Database connection and session management
 """
 from app.db.database import (

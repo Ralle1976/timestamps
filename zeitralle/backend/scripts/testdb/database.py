@@ -98,16 +98,15 @@ def ensure_role_and_database(url: str) -> bool:
             else:
                 cur.execute(f'ALTER DATABASE "{database}" OWNER TO "{role}"')
 
-            # Supabase hatte zwei fest eingebaute Rollen. 005_gdpr_deletion.sql
-            # grantet an sie - die selbst gehostete App nutzt sie nicht, aber
-            # ohne sie schlaegt das GRANT fehl. NOLOGIN: sie sind keine
-            # Login-Rollen, nur Gruende fuer die Rechte.
-            for supabase_role in ("authenticated", "service_role"):
+            # Die Basis-SQL-Datei 005_gdpr_deletion.sql grantet Rechte an diese
+            # Legacy-NOLOGIN-Rollen. Die selbst gehostete App nutzt sie nicht,
+            # aber ohne sie schlaegt das GRANT beim Bootstrap fehl.
+            for legacy_role in ("authenticated", "service_role"):
                 cur.execute(
-                    "SELECT 1 FROM pg_roles WHERE rolname = %s", (supabase_role,)
+                    "SELECT 1 FROM pg_roles WHERE rolname = %s", (legacy_role,)
                 )
                 if cur.fetchone() is None:
-                    cur.execute(f'CREATE ROLE "{supabase_role}" NOLOGIN')
+                    cur.execute(f'CREATE ROLE "{legacy_role}" NOLOGIN')
     finally:
         if admin is not None:
             admin.close()

@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Arbeitszeitkalender Repository
+ZeitRalle Backend - Arbeitszeitkalender Repository
 
 Kapselt DB-Zugriffe für den Soll-Arbeitszeitkalender und die
 tenant-eigenen Feiertage. Schreib-Operationen sind transaktional mit

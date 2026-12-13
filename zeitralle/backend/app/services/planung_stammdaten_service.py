@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Planung: Stammdaten-Service (MS 9)
+ZeitRalle Backend - Planung: Stammdaten-Service (MS 9)
 
 Qualifikationskatalog, Ressourcen und der Mitarbeiter-Abgleich. Every
 reference is checked against the caller's tenant; write paths share one

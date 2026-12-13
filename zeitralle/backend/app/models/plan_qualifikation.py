@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - PlanQualifikation (MS 9 Ressourcenplaner)
+ZeitRalle Backend - PlanQualifikation (MS 9 Ressourcenplaner)
 
 Qualification catalogue for machine operator licences and certificates.
 """

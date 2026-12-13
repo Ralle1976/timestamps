@@ -1,4 +1,4 @@
-"""TimeStamps Backend - WebAuthn / Passkeys Router (Smartphone Biometrie).
+"""ZeitRalle Backend - WebAuthn / Passkeys Router (Smartphone Biometrie).
 
 Unterstuetzt drei Flows:
 1. Registrierung & Verwaltung durch den Nutzer (Access-Token oder Forced-Setup mfa_token)

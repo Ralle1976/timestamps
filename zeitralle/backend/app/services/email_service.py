@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Email Service (SMTP transport)
+ZeitRalle Backend - Email Service (SMTP transport)
 
 Generic transport for transactional emails (password reset, GDPR
 notifications). aiosmtplib is not a project dependency, so smtplib

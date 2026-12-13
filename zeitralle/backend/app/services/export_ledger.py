@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Export-Ledger-Planung (pure)
+ZeitRalle Backend - Export-Ledger-Planung (pure)
 
 Vergleicht die aktuell berechneten Lohnarten-Positionen mit dem festge-
 schriebenen Bestand und entscheidet, was exportiert werden muss:

@@ -35,7 +35,7 @@ export const STATUS_META: Record<MatrixStatus, StatusMeta> = {
     icon: Clock3,
     label: 'Offene Schicht',
     kurz: 'Offen',
-    klassen: 'border-blue-300 bg-blue-50 text-blue-900',
+    klassen: 'border-primary-300 bg-primary-50 text-primary-900',
   },
   unvollstaendig: {
     icon: AlertTriangle,
@@ -65,12 +65,12 @@ export const STATUS_META: Record<MatrixStatus, StatusMeta> = {
     icon: MinusCircle,
     label: 'Frei',
     kurz: 'Frei',
-    klassen: 'border-gray-200 bg-gray-50 text-gray-600',
+    klassen: 'border-ink-border bg-surface-sunken text-ink-muted',
   },
   zukunft: {
     icon: CalendarClock,
     label: 'Zukunft',
     kurz: '—',
-    klassen: 'border-dashed border-gray-200 bg-white text-gray-400',
+    klassen: 'border-dashed border-ink-border bg-surface text-ink-muted',
   },
 };

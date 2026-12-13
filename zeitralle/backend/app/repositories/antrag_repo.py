@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Antrag Repository
+ZeitRalle Backend - Antrag Repository
 
 Kapselt DB-Zugriffe für Anträge (Urlaub, krank, gleitzeit, sonderurlaub,
 unbezahlt). Schreib-Operationen sind transaktional mit dem Audit-Log

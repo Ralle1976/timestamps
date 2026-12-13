@@ -19,7 +19,7 @@ function Badge({ typ }: { typ: string }): React.ReactElement {
   return (
     <span
       className={`inline-block rounded px-2 py-0.5 text-xs font-medium ${
-        BADGE[typ] ?? 'bg-gray-100 text-gray-700'
+        BADGE[typ] ?? 'bg-surface-sunken text-ink'
       }`}
     >
       {typ}
@@ -39,23 +39,23 @@ export const LohnVorschauBericht: React.FC<{ vorschau: LohnExportVorschau }> = (
     <CardContent>
       <dl className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-5">
         <div>
-          <dt className="text-gray-600">Neu</dt>
+          <dt className="text-ink-muted">Neu</dt>
           <dd className="font-semibold tabular-nums">{vorschau.anzahl.neu}</dd>
         </div>
         <div>
-          <dt className="text-gray-600">Korrekturen</dt>
+          <dt className="text-ink-muted">Korrekturen</dt>
           <dd className="font-semibold tabular-nums">{vorschau.anzahl.korrekturen}</dd>
         </div>
         <div>
-          <dt className="text-gray-600">Stornos</dt>
+          <dt className="text-ink-muted">Stornos</dt>
           <dd className="font-semibold tabular-nums">{vorschau.anzahl.stornos}</dd>
         </div>
         <div>
-          <dt className="text-gray-600">Unverändert</dt>
+          <dt className="text-ink-muted">Unverändert</dt>
           <dd className="font-semibold tabular-nums">{vorschau.anzahl.unveraendert}</dd>
         </div>
         <div>
-          <dt className="text-gray-600">Summe</dt>
+          <dt className="text-ink-muted">Summe</dt>
           <dd className="font-semibold tabular-nums">{vorschau.summe_wert}</dd>
         </div>
       </dl>
@@ -74,7 +74,7 @@ export const LohnVorschauBericht: React.FC<{ vorschau: LohnExportVorschau }> = (
       )}
 
       {vorschau.hinweise.length > 0 && (
-        <ul className="mt-3 list-inside list-disc text-sm text-gray-700">
+        <ul className="mt-3 list-inside list-disc text-sm text-ink">
           {vorschau.hinweise.map((hinweis) => (
             <li key={hinweis}>{hinweis}</li>
           ))}
@@ -82,9 +82,9 @@ export const LohnVorschauBericht: React.FC<{ vorschau: LohnExportVorschau }> = (
       )}
 
       {vorschau.positionen.length > 0 ? (
-        <div className="mt-3 max-h-72 overflow-auto rounded border border-gray-200">
+        <div className="mt-3 max-h-72 overflow-auto rounded border border-ink-border">
           <table className="min-w-full text-sm">
-            <thead className="sticky top-0 bg-gray-50 text-left text-xs uppercase text-gray-600">
+            <thead className="sticky top-0 bg-surface-sunken text-left text-xs uppercase text-ink-muted">
               <tr>
                 <th className="px-2 py-1.5">Personalnr.</th>
                 <th className="px-2 py-1.5">Lohnart</th>
@@ -98,7 +98,7 @@ export const LohnVorschauBericht: React.FC<{ vorschau: LohnExportVorschau }> = (
               {vorschau.positionen.map((position, index) => (
                 <tr
                   key={`${position.personalnummer}-${position.lohnart}-${index}`}
-                  className="border-t border-gray-100"
+                  className="border-t border-ink-border/70"
                 >
                   <td className="px-2 py-1.5 tabular-nums">{position.personalnummer}</td>
                   <td className="px-2 py-1.5 tabular-nums">{position.lohnart}</td>
@@ -114,7 +114,7 @@ export const LohnVorschauBericht: React.FC<{ vorschau: LohnExportVorschau }> = (
           </table>
         </div>
       ) : (
-        <p className="mt-3 text-sm text-gray-600">Keine Positionen zu exportieren.</p>
+        <p className="mt-3 text-sm text-ink-muted">Keine Positionen zu exportieren.</p>
       )}
     </CardContent>
   </Card>

@@ -7,6 +7,7 @@ import tr from '../../locales/tr.json';
 import el from '../../locales/el.json';
 import ar from '../../locales/ar.json';
 import { classifyClientFix, captureGpsForStamp } from '../gpsCapture';
+import { formatGpsStatusLabel, KNOWN_GPS_STATUSES } from '../../components/gps/osmUtils';
 import { GpsConsentModal } from '../../components/time/GpsConsentModal';
 import { GpsSettingsCard } from '../../components/settings/GpsSettingsCard';
 import type { GpsPolicy } from '../../types';
@@ -90,5 +91,20 @@ describe('gpsCapture & i18n parity', () => {
 
     const cardHtml = renderToStaticMarkup(<GpsSettingsCard />);
     expect(cardHtml.length).toBeGreaterThan(20);
+  });
+
+  it('formats all 8 known GPS status codes across locales without leaking raw keys', () => {
+    const mockT = (key: string) => {
+      const k = key.replace('gps.statuses.', '');
+      return (de.gps.statuses as Record<string, string>)[k] ?? key;
+    };
+    expect(KNOWN_GPS_STATUSES.size).toBe(8);
+    for (const status of KNOWN_GPS_STATUSES) {
+      const label = formatGpsStatusLabel(mockT, status);
+      expect(label).not.toContain('gps.statuses.');
+      expect(label.trim().length).toBeGreaterThan(3);
+    }
+    expect(formatGpsStatusLabel(mockT, null)).toBe('—');
+    expect(formatGpsStatusLabel(mockT, 'custom_fallback')).toBe('custom_fallback');
   });
 });

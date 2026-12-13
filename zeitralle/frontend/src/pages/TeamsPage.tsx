@@ -26,15 +26,15 @@ export const TeamsPage: React.FC = () => {
     <MainLayout>
       <div className="space-y-8">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Kolonnen</h1>
-          <p className="mt-1 text-gray-600">
+          <h1 className="text-3xl font-bold text-ink">Kolonnen</h1>
+          <p className="mt-1 text-ink-muted">
             Verwalten Sie Kolonnen und Mitglieder
             {ownKolonneId ? ' — Ihre Kolonne ist markiert' : ''}
           </p>
         </div>
 
         {ownKolonneId && (
-          <div className="flex items-start gap-2 rounded-lg bg-blue-50 p-3 text-sm text-blue-800">
+          <div className="flex items-start gap-2 rounded-lg bg-primary-50 p-3 text-sm text-primary-700">
             <Info className="mt-0.5 h-4 w-4 shrink-0" />
             <p>
               Die Markierung „Eigene Kolonne" basiert auf Ihren Profil-Metadaten
@@ -51,8 +51,8 @@ export const TeamsPage: React.FC = () => {
             className={cn(
               'rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
               !showInactive
-                ? 'bg-blue-600 text-white'
-                : 'bg-white text-gray-600 hover:bg-gray-100 border border-gray-200'
+                ? 'bg-primary-600 text-white'
+                : 'bg-surface text-ink-muted hover:bg-surface-sunken border border-ink-border'
             )}
           >
             Aktiv
@@ -63,8 +63,8 @@ export const TeamsPage: React.FC = () => {
             className={cn(
               'rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
               showInactive
-                ? 'bg-blue-600 text-white'
-                : 'bg-white text-gray-600 hover:bg-gray-100 border border-gray-200'
+                ? 'bg-primary-600 text-white'
+                : 'bg-surface text-ink-muted hover:bg-surface-sunken border border-ink-border'
             )}
           >
             Inaktiv
@@ -79,7 +79,7 @@ export const TeamsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowCreate(true)}
-                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700"
+                className="rounded-lg bg-primary-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-700"
               >
                 + Neue Kolonne
               </button>

@@ -14,6 +14,8 @@ import {
   HelpCircle,
   Lock,
   MapPin,
+  Maximize2,
+  Minimize2,
   Navigation,
   RefreshCw,
   Route,
@@ -31,6 +33,7 @@ import {
   createWaypointIcon,
   DEFAULT_MAP_CENTER,
   formatDistanceLabel,
+  formatGpsStatusLabel,
   getZoneVisualMeta,
   OSM_ATTRIBUTION,
   OSM_TILE_URL,
@@ -79,9 +82,11 @@ export const OsmRouteTimelineViewer: React.FC<OsmRouteTimelineViewerProps> = ({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedWpId, setSelectedWpId] = useState<string | null>(null);
+  const [fullscreenMap, setFullscreenMap] = useState(false);
 
   const mapBoxRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
+  const boundsRef = useRef<L.LatLngExpression[]>([]);
   const wpMarkersRef = useRef<Record<string, L.Marker>>({});
   const accCirclesRef = useRef<Record<string, L.Circle>>({});
 
@@ -258,6 +263,7 @@ export const OsmRouteTimelineViewer: React.FC<OsmRouteTimelineViewerProps> = ({
         wpMarkersRef.current[wp.id] = marker;
       });
 
+      boundsRef.current = bounds;
       if (bounds.length === 1) {
         map.setView(bounds[0], 16);
       } else if (bounds.length > 1) {
@@ -273,11 +279,34 @@ export const OsmRouteTimelineViewer: React.FC<OsmRouteTimelineViewerProps> = ({
     return () => {
       disposed = true;
       if (raf) cancelAnimationFrame(raf);
+      boundsRef.current = [];
       mapRef.current?.remove();
       mapRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, locale]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    const tId = window.setTimeout(() => {
+      if (!map) return;
+      map.invalidateSize();
+      if (boundsRef.current.length === 1) {
+        map.setView(boundsRef.current[0], 16);
+      } else if (boundsRef.current.length > 1) {
+        map.fitBounds(boundsRef.current as L.LatLngBoundsExpression, { padding: [32, 32], maxZoom: 17 });
+      }
+    }, 60);
+    if (!fullscreenMap) return () => window.clearTimeout(tId);
+    const onKey = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape') setFullscreenMap(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.clearTimeout(tId);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [fullscreenMap]);
 
   // Pan/open popup when user clicks a timeline item on the left
   useEffect(() => {
@@ -510,7 +539,7 @@ export const OsmRouteTimelineViewer: React.FC<OsmRouteTimelineViewerProps> = ({
                           >
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink">
-                                <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-ink text-[11px] tabular-nums text-white">
+                                <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-ink text-[11px] tabular-nums text-surface">
                                   {idx + 1}
                                 </span>
                                 <span>{t(`gps.events.${wp.ereignis_typ}`)}</span>
@@ -561,7 +590,7 @@ export const OsmRouteTimelineViewer: React.FC<OsmRouteTimelineViewerProps> = ({
 
                             {wp.gps_status && (
                               <div className="mt-1 text-[11px] text-ink-muted">
-                                {t(`gps.statuses.${wp.gps_status}`)}
+                                {formatGpsStatusLabel(t, wp.gps_status)}
                                 {wp.gps_source_hint ? ` · ${t(`gps.sources.${wp.gps_source_hint}`)}` : ''}
                               </div>
                             )}
@@ -575,27 +604,59 @@ export const OsmRouteTimelineViewer: React.FC<OsmRouteTimelineViewerProps> = ({
             </Card>
 
             {/* OpenStreetMap Right */}
-            <Card className="lg:col-span-7">
+            <Card
+              className={
+                fullscreenMap
+                  ? 'fixed inset-0 z-[1200] !mt-0 flex flex-col overflow-hidden rounded-none border-0 bg-surface'
+                  : 'lg:col-span-7'
+              }
+            >
               <CardHeader>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <CardTitle className="text-base">{t('gps.analytics.title')}</CardTitle>
                   <div className="flex flex-wrap items-center gap-2 text-[11px] text-ink-muted">
-                    <span className="inline-flex items-center gap-1">
-                      <span className="h-2.5 w-2.5 rounded-full bg-success-600" />
-                      {t('gps.zones.green')}
+                    <span className="inline-flex items-center gap-1 rounded border border-success-600/30 bg-success-50 px-1.5 py-0.5 text-success-600">
+                      <span className="h-2 w-2 rounded-full bg-success-600" />
+                      {t('gps.analytics.legendGreen', { m: data.default_radius_green_m })}
                     </span>
-                    <span className="inline-flex items-center gap-1">
-                      <span className="h-2.5 w-2.5 rounded-full bg-warning-600" />
-                      {t('gps.zones.yellow')}
+                    <span className="inline-flex items-center gap-1 rounded border border-warning-600/30 bg-warning-50 px-1.5 py-0.5 text-warning-600">
+                      <span className="h-2 w-2 rounded-full bg-warning-600" />
+                      {t('gps.analytics.legendYellow', { m: data.default_radius_yellow_m })}
                     </span>
-                    <span className="inline-flex items-center gap-1">
-                      <span className="h-2.5 w-2.5 rounded-full bg-primary-600" />
-                      ±Accuracy
+                    <span className="inline-flex items-center gap-1 rounded border border-danger-600/30 bg-danger-50 px-1.5 py-0.5 text-danger-600">
+                      <span className="h-2 w-2 rounded-full bg-danger-600" />
+                      {t('gps.analytics.legendRed', { m: data.default_radius_yellow_m })}
                     </span>
+                    <span className="inline-flex items-center gap-1 rounded border border-primary-600/30 bg-primary-50 px-1.5 py-0.5 text-primary-600">
+                      <span className="h-2 w-2 rounded-full bg-primary-600" />
+                      {t('gps.analytics.legendUncertain', { m: data.max_accuracy_m })}
+                    </span>
+                    {!data.gps_redacted &&
+                      (data.wegpunkte.some((w) => w.gps_lat != null && w.gps_lng != null) ||
+                        data.standorte.length > 0) && (
+                        <button
+                          type="button"
+                          onClick={() => setFullscreenMap((v) => !v)}
+                          data-testid="route-map-fullscreen-btn"
+                          className="inline-flex min-h-[32px] items-center gap-1 rounded border border-ink-border bg-surface-sunken px-2 py-1 text-xs font-medium text-ink hover:bg-primary-50"
+                        >
+                          {fullscreenMap ? (
+                            <>
+                              <Minimize2 className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>{t('gps.analytics.fullscreenClose')}</span>
+                            </>
+                          ) : (
+                            <>
+                              <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>{t('gps.analytics.fullscreenOpen')}</span>
+                            </>
+                          )}
+                        </button>
+                      )}
                   </div>
                 </div>
               </CardHeader>
-              <CardContent>
+              <CardContent className={fullscreenMap ? 'flex flex-1 flex-col' : undefined}>
                 {data.gps_redacted ? (
                   <div className="flex h-[440px] items-center justify-center rounded-md border border-dashed border-ink-border bg-surface-sunken p-6 text-center text-sm text-ink-muted">
                     <div>
@@ -605,11 +666,17 @@ export const OsmRouteTimelineViewer: React.FC<OsmRouteTimelineViewerProps> = ({
                   </div>
                 ) : data.wegpunkte.some((w) => w.gps_lat != null && w.gps_lng != null) ||
                   data.standorte.length > 0 ? (
-                  <div className="relative z-0 isolate overflow-hidden rounded-md border border-ink-strong">
+                  <div
+                    className={
+                      fullscreenMap
+                        ? 'relative z-0 isolate min-h-[70vh] flex-1 overflow-hidden rounded-md border border-ink-strong'
+                        : 'relative z-0 isolate h-[480px] w-full overflow-hidden rounded-md border border-ink-strong'
+                    }
+                  >
                     <div
                       ref={mapBoxRef}
                       data-testid="osm-route-map"
-                      className="h-[460px] w-full"
+                      className="h-full w-full"
                     />
                   </div>
                 ) : (

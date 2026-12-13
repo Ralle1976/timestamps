@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - §3b EStG Zuschlags-Engine (MS 8)
+ZeitRalle Backend - §3b EStG Zuschlags-Engine (MS 8)
 
 Minutengenaue Split-Rechnung fuer steuerfreie Zuschlaege (SFN = Sonntag,
 Feiertag, Nacht) nach §3b EStG. Bewusst GETRENNT von der ArbZG-Nacht

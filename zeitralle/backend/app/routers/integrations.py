@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Integrations-Router (Auftrags-Inbound & Bidirectional REST Pull, MS 5 / Wave 4)
+ZeitRalle Backend - Integrations-Router (Auftrags-Inbound & Bidirectional REST Pull, MS 5 / Wave 4)
 
   POST /integrations/orders/sync             versionierte API/Webhook (idempotent)
   POST /integrations/orders/import/vorschau    CSV/Excel-Dry-Run

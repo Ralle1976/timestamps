@@ -1,5 +1,5 @@
 """
-Custom exceptions for TimeStamps
+Custom exceptions for ZeitRalle
 """
 from fastapi import HTTPException, status
 

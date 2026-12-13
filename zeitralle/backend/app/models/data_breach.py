@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - DataBreach Model (DSGVO Art. 33/34)
+ZeitRalle Backend - DataBreach Model (DSGVO Art. 33/34)
 
 Persistente Ablage von Datenpannen pro Mandant. Vorher in-memory
 (verschwand bei jedem Restart — DSGVO-Nachweis nicht erbringbar).

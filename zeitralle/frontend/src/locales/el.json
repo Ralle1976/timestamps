@@ -462,7 +462,9 @@
       "customYellowLabel": "Προσαρμοσμένη κίτρινη ακτίνα m (προεπ.: {{defaultM}})",
       "ringSummary": "Πράσινη: {{green}} m · Κίτρινη: {{yellow}} m · Κόκκινη: πέραν",
       "confirmBtn": "Χρήση θέσης",
-      "pinSelectedSummary": "Επιλέχθηκε πινέζα OSM ({{name}}): {{lat}}, {{lng}}"
+      "pinSelectedSummary": "Επιλέχθηκε πινέζα OSM ({{name}}): {{lat}}, {{lng}}",
+      "fullscreenOpen": "Μεγέθυνση χάρτη",
+      "fullscreenClose": "Έξοδος πλήρους οθόνης"
     },
     "standorte": {
       "title": "Σημεία έργου / Πινέζες OSM (Πολλαπλές)",
@@ -475,7 +477,16 @@
       "createdToast": "Προστέθηκε σημείο τοποθεσίας.",
       "updatedToast": "Ενημερώθηκε το σημείο.",
       "primaryToast": "Ενημερώθηκε το κύριο σημείο.",
-      "deletedToast": "Απενεργοποιήθηκε το σημείο."
+      "deletedToast": "Απενεργοποιήθηκε το σημείο.",
+      "fullscreenOpen": "Μεγέθυνση χάρτη",
+      "fullscreenClose": "Έξοδος πλήρους οθόνης",
+      "legendGreen": "Πράσινο ≤ {{m}} μ.",
+      "legendYellow": "Κίτρινο ≤ {{m}} μ.",
+      "legendRed": "Κόκκινο > {{m}} μ.",
+      "legendAccuracy": "Μέγ. απόκλιση ±{{m}} μ.",
+      "editThresholds": "Όρια",
+      "resetThresholds": "Προεπιλογή εταιρείας",
+      "globalDefaultsLink": "Ρύθμιση γενικών ορίων"
     },
     "consent": {
       "title": "Κοινοποίηση τοποθεσίας κατά τη σήμανση;",
@@ -523,7 +534,13 @@
       "accuracyLabel": "±{{acc}} m",
       "distanceToSiteLabel": "Απόσταση: {{dist}}",
       "segmentLabel": "Τμήμα: {{dist}}",
-      "mapEmptyHint": "Δεν υπάρχουν συντεταγμένες ή πινέζες έργων για προβολή."
+      "mapEmptyHint": "Δεν υπάρχουν συντεταγμένες ή πινέζες έργων για προβολή.",
+      "fullscreenOpen": "Μεγέθυνση χάρτη",
+      "fullscreenClose": "Έξοδος πλήρους οθόνης",
+      "legendGreen": "Πράσινο ≤ {{m}} μ.",
+      "legendYellow": "Κίτρινο ≤ {{m}} μ.",
+      "legendRed": "Κόκκινο > {{m}} μ.",
+      "legendUncertain": "Fused / > ±{{m}} μ."
     }
   },
   "brand": {

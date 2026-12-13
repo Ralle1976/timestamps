@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Temporale Saetze (MS 4)
+ZeitRalle Backend - Temporale Saetze (MS 4)
 Pydantic schemas for /api/v1/saetze
 
 Geldbetraege kommen als str mit zwei Nachkommastellen zurueck

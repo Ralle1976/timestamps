@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Abwesenheitskatalog-Service (MS 12)
+ZeitRalle Backend - Abwesenheitskatalog-Service (MS 12)
 
 Pro Mandant pflegbarer DACH-Abwesenheitskatalog (Antragstypen mit
 Rechtshinweisen) und Betriebsferien. Der Standardkatalog wird beim

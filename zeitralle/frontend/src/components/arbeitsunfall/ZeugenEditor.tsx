@@ -30,17 +30,17 @@ export const ZeugenEditor: React.FC<Props> = ({ zeugen, onChange }) => {
 
   return (
     <div>
-      <label className="mb-1 block text-sm font-medium text-gray-700">Zeugen</label>
+      <label className="mb-1 block text-sm font-medium text-ink">Zeugen</label>
       {zeugen.length > 0 && (
         <ul className="mb-2 space-y-1">
           {zeugen.map((z, i) => (
-            <li key={i} className="flex items-center gap-2 text-sm text-gray-700">
+            <li key={i} className="flex items-center gap-2 text-sm text-ink">
               <span>{z}</span>
               <button
                 type="button"
                 aria-label={`Zeuge ${z} entfernen`}
                 onClick={() => onChange(zeugen.filter((_, j) => j !== i))}
-                className="rounded p-0.5 text-gray-400 hover:bg-gray-100 hover:text-red-600"
+                className="rounded p-0.5 text-ink-muted hover:bg-surface-sunken hover:text-red-600"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -56,7 +56,7 @@ export const ZeugenEditor: React.FC<Props> = ({ zeugen, onChange }) => {
           placeholder="Name eines Zeugen"
           maxLength={200}
           aria-label="Name eines Zeugen"
-          className="max-w-xs flex-1 rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+          className="max-w-xs flex-1 rounded-md border border-ink-border px-3 py-2 text-sm focus:border-primary-600 focus:outline-none focus:ring-1 focus:ring-primary-500"
         />
         <Button type="button" variant="secondary" size="sm" onClick={hinzufuegen}>
           <Plus className="mr-1 h-4 w-4" />

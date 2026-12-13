@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Urlaubskonto-Service (MS 12)
+ZeitRalle Backend - Urlaubskonto-Service (MS 12)
 
 Jahres-Urlaubskonto: anteiliger Anspruch bei Ein-/Austritt (1/12 je
 voller Beschäftigungsmonat, §3-BUrlG-Logik), Resturlaub mit Verfall

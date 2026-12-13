@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - ArbZG-Erweiterte Compliance (§3 Abs. 2, §6, §9/§11)
+ZeitRalle Backend - ArbZG-Erweiterte Compliance (§3 Abs. 2, §6, §9/§11)
 
 Recalc-gebundene Compliance-Pruefungen auf Basis des arbeitstag-Aggregats.
 Anders als der clock_in-Pre-Check (arbzg_service.py) haben diese Checks

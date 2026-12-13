@@ -30,10 +30,7 @@ alembic==1.17.2  # 1.13.1 → 1.17.2
 psycopg2-binary==2.9.11  # 2.9.9 → 2.9.11
 asyncpg==0.30.0  # 0.29.0 → 0.30.0
 
-# Supabase Integration
-# WARNING: Large version jumps - test thoroughly
-supabase==2.24.0  # 2.3.0 → 2.24.0 (MAJOR)
-postgrest==2.24.0  # 0.13.0 → 2.24.0 (MAJOR - API changes möglich)
+# (Self-hosted PostgreSQL 16 — no external BaaS dependencies)
 
 # Authentication & Security
 # SECURITY: CVE-2024-33663, CVE-2024-33664
@@ -107,7 +104,7 @@ mypy==1.18.2  # 1.7.1 → 1.18.2
 #
 # PHASE 3 (nach ausführlichen Tests): Major Updates
 # --------------------------------------------------
-# supabase, postgrest, bcrypt, pandas, python-json-logger, structlog
+# bcrypt, pandas, python-json-logger, structlog
 # redis, pytest, pytest-asyncio, pytest-cov, black
 #
 # =============================================================================

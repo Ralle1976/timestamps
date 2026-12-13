@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - ArbZG Compliance Engine
+ZeitRalle Backend - ArbZG Compliance Engine
 
 Erzwingt Arbeitszeitgesetz-Grundregeln serverseitig im Schreibpfad
 (VOR dem clock_in). Compliance-Dokumente (LEGAL_COMPLIANCE_REQUIREMENTS.md

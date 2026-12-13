@@ -1,4 +1,4 @@
-"""TimeStamps v2 (MS 1): Stempel-Flag-Gate + pruefer_readonly-Schreibblock.
+"""ZeitRalle v2 (MS 1): Stempel-Flag-Gate + pruefer_readonly-Schreibblock.
 
 DB-los wie test_auth_router.py: Mitarbeiter als SimpleNamespace,
 resolve_mitarbeiter und AuthService.decode_token werden gemonkeypatched,

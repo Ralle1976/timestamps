@@ -462,7 +462,9 @@
       "customYellowLabel": "Eigener Gelb-Radius in m (Standard: {{defaultM}})",
       "ringSummary": "Grün: {{green}} m · Gelb: {{yellow}} m · Rot: darüber",
       "confirmBtn": "Position übernehmen",
-      "pinSelectedSummary": "OSM-Pin gewählt ({{name}}): {{lat}}, {{lng}}"
+      "pinSelectedSummary": "OSM-Pin gewählt ({{name}}): {{lat}}, {{lng}}",
+      "fullscreenOpen": "Karte vergrößern",
+      "fullscreenClose": "Vollbild beenden"
     },
     "standorte": {
       "title": "Einsatzorte / OSM-Pins (Mehrfach-Standorte)",
@@ -475,7 +477,16 @@
       "createdToast": "Standort-Pin hinzugefügt.",
       "updatedToast": "Standort-Pin aktualisiert.",
       "primaryToast": "Primär-Standort gewechselt.",
-      "deletedToast": "Standort-Pin deaktiviert."
+      "deletedToast": "Standort-Pin deaktiviert.",
+      "fullscreenOpen": "Karte vergrößern",
+      "fullscreenClose": "Vollbild beenden",
+      "legendGreen": "Grün ≤ {{m}} m",
+      "legendYellow": "Gelb ≤ {{m}} m",
+      "legendRed": "Rot > {{m}} m",
+      "legendAccuracy": "Max. Streuung ±{{m}} m",
+      "editThresholds": "Schwellenwerte",
+      "resetThresholds": "Mandanten-Standard",
+      "globalDefaultsLink": "Globale Standardwerte anpassen"
     },
     "consent": {
       "title": "Standort beim Stempeln erfassen?",
@@ -523,7 +534,13 @@
       "accuracyLabel": "±{{acc}} m",
       "distanceToSiteLabel": "Abstand: {{dist}}",
       "segmentLabel": "Abschnitt: {{dist}}",
-      "mapEmptyHint": "Für diesen Zeitraum liegen keine darstellbaren Koordinaten oder Auftragspins vor."
+      "mapEmptyHint": "Für diesen Zeitraum liegen keine darstellbaren Koordinaten oder Auftragspins vor.",
+      "fullscreenOpen": "Karte vergrößern",
+      "fullscreenClose": "Vollbild beenden",
+      "legendGreen": "Grün ≤ {{m}} m",
+      "legendYellow": "Gelb ≤ {{m}} m",
+      "legendRed": "Rot > {{m}} m",
+      "legendUncertain": "Fused / > ±{{m}} m"
     }
   },
   "brand": {

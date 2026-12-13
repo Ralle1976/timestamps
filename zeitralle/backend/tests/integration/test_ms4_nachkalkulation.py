@@ -1,4 +1,4 @@
-"""TimeStamps MS 4 - Integrationstests fuer die Soll-Ist-Nachkalkulation.
+"""ZeitRalle MS 4 - Integrationstests fuer die Soll-Ist-Nachkalkulation.
 
 Kernversprechen: die Saetze werden HISTORISCH zum Buchungstag aufgeloest
 (Satzwechsel zwischen zwei Buchungstagen), Zuschlaege greifen nur in ihre

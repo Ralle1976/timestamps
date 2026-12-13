@@ -105,22 +105,22 @@ export const KlonDialog: React.FC<KlonDialogProps> = ({
       aria-modal="true"
       aria-labelledby="klon-dialog-title"
     >
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-lg border border-gray-200 bg-white p-5 shadow-md">
+      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-lg border border-ink-border bg-surface p-5 shadow-md">
         <h2
           id="klon-dialog-title"
-          className="flex items-center gap-2 text-lg font-semibold text-gray-900"
+          className="flex items-center gap-2 text-lg font-semibold text-ink"
         >
-          <Copy className="h-5 w-5 text-blue-600" aria-hidden />
+          <Copy className="h-5 w-5 text-primary-600" aria-hidden />
           Eintrag klonen
         </h2>
-        <p className="mt-1 text-sm text-gray-600">
+        <p className="mt-1 text-sm text-ink-muted">
           Quelle: {entry.typ} vom {formatDateTime(entry.timestamp, 'dd.MM.yyyy HH:mm')}. Der Klon
           ist ein neuer Eintrag mit Herkunft „geklont“; das Original bleibt unverändert.
         </p>
 
         <div className="mt-4 space-y-3">
           <div>
-            <label htmlFor="klon-ziel" className="block text-sm font-medium text-gray-700">
+            <label htmlFor="klon-ziel" className="block text-sm font-medium text-ink">
               Ziel-Mitarbeiter
             </label>
             <select
@@ -131,7 +131,7 @@ export const KlonDialog: React.FC<KlonDialogProps> = ({
                 setZielUserId(e.target.value);
                 setVorschau(null);
               }}
-              className="mt-1 min-h-[44px] w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+              className="mt-1 min-h-[44px] w-full rounded-lg border border-ink-border px-3 py-2 text-sm focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-200"
             >
               <option value="">— Ich selbst —</option>
               {mitarbeiter.map((person) => (
@@ -143,7 +143,7 @@ export const KlonDialog: React.FC<KlonDialogProps> = ({
           </div>
 
           <div>
-            <label htmlFor="klon-datum" className="block text-sm font-medium text-gray-700">
+            <label htmlFor="klon-datum" className="block text-sm font-medium text-ink">
               Zieldatum
             </label>
             <input
@@ -155,12 +155,12 @@ export const KlonDialog: React.FC<KlonDialogProps> = ({
                 setDatum(e.target.value);
                 setVorschau(null);
               }}
-              className="mt-1 min-h-[44px] w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+              className="mt-1 min-h-[44px] w-full rounded-lg border border-ink-border px-3 py-2 text-sm focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-200"
             />
           </div>
 
           <div>
-            <label htmlFor="klon-grund" className="block text-sm font-medium text-gray-700">
+            <label htmlFor="klon-grund" className="block text-sm font-medium text-ink">
               Grund <span className="text-red-600">*</span>
             </label>
             <textarea
@@ -173,16 +173,16 @@ export const KlonDialog: React.FC<KlonDialogProps> = ({
                 setVorschau(null);
               }}
               placeholder="z. B. Kollege hat am Zieldatum am selben Auftrag gearbeitet, Stempel fehlt"
-              className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+              className="mt-1 w-full rounded-lg border border-ink-border px-3 py-2 text-sm focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-200"
             />
-            <p className="mt-1 text-xs text-gray-500">
+            <p className="mt-1 text-xs text-ink-muted">
               Mindestens 10 Zeichen — der Grund wird am Klon und im Audit-Log gespeichert.
             </p>
           </div>
 
           {vorschau && (
-            <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
-              <p className="text-sm font-medium text-gray-800">
+            <div className="rounded-lg border border-ink-border bg-surface-sunken p-3">
+              <p className="text-sm font-medium text-ink">
                 Ziel: {vorschau.ziel_user_name ?? 'Ich selbst'} am {vorschau.ziel_datum},{' '}
                 {formatDateTime(vorschau.neuer_timestamp, 'HH:mm')} Uhr
               </p>

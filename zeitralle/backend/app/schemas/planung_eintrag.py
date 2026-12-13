@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Planung Schemas: Termine, Konflikte, Kapazität (MS 9)
+ZeitRalle Backend - Planung Schemas: Termine, Konflikte, Kapazität (MS 9)
 
 Entry times are timezone-aware ISO 8601 (the frontend sends
 toISOString()); naive timestamps are rejected instead of being stored as

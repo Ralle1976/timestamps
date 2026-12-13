@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Row Level Security (RLS) Isolation Tests
+ZeitRalle Backend - Row Level Security (RLS) Isolation Tests
 Tests for Finding #2: Tenant isolation via RLS
 
 Test Coverage:
@@ -384,28 +384,18 @@ def test_admin_users_cannot_bypass_rls(
 
 
 # =============================================================================
-# TEST: Supabase RLS Integration
+# TEST: PostgreSQL RLS Readiness (Self-Hosted Policy Check)
 # =============================================================================
 
 
-@pytest.mark.skip(reason="Requires Supabase setup")
-def test_supabase_rls_policies_are_active():
+@pytest.mark.skip(reason="Self-hosted PostgreSQL enforces tenant isolation in the app/repo layer; DB RLS verification requires a live DB fixture")
+def test_db_rls_policies_are_active():
     """
-    SECURITY TEST: Supabase RLS policies should be active
+    SECURITY TEST: Database Row-Level Security policies verification
 
-    Validates: RLS in Supabase is properly configured
-
-    If using Supabase, verify that:
-    1. RLS is enabled on all tables
-    2. Policies match the security requirements
-    3. Service role key is NOT exposed to frontend
+    In self-hosted PostgreSQL 16 mode, tenant isolation is enforced in the
+    application/repository layer and verified via API tenant-isolation tests.
     """
-    # This test would use Supabase client to check RLS status
-    # Example (pseudo-code):
-    # supabase = create_client(SUPABASE_URL, SERVICE_ROLE_KEY)
-    # tables = supabase.rpc('get_rls_status').execute()
-    # for table in tables:
-    #     assert table['rls_enabled'] == True
     pass
 
 

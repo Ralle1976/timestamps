@@ -58,7 +58,7 @@ export const ObjektHistorieAnsicht: React.FC<ObjektHistorieAnsichtProps> = ({
       <CardHeader>
         <CardTitle>
           <span className="inline-flex items-center gap-2">
-            <History className="h-5 w-5 text-blue-600" aria-hidden />
+            <History className="h-5 w-5 text-primary-600" aria-hidden />
             Objekt-Historie — wer hat das geändert?
           </span>
         </CardTitle>
@@ -72,14 +72,14 @@ export const ObjektHistorieAnsicht: React.FC<ObjektHistorieAnsichtProps> = ({
           }}
         >
           <div className="sm:w-52">
-            <label htmlFor="audit-typ" className="block text-xs font-medium text-gray-600">
+            <label htmlFor="audit-typ" className="block text-xs font-medium text-ink-muted">
               Objekttyp
             </label>
             <select
               id="audit-typ"
               value={typ}
               onChange={(event) => setTyp(event.target.value)}
-              className="mt-1 min-h-[44px] w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+              className="mt-1 min-h-[44px] w-full rounded-lg border border-ink-border px-3 py-2 text-sm focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-200"
             >
               {ENTITAET_TYPEN.map((eintrag) => (
                 <option key={eintrag.wert} value={eintrag.wert}>
@@ -89,7 +89,7 @@ export const ObjektHistorieAnsicht: React.FC<ObjektHistorieAnsichtProps> = ({
             </select>
           </div>
           <div className="flex-1">
-            <label htmlFor="audit-id" className="block text-xs font-medium text-gray-600">
+            <label htmlFor="audit-id" className="block text-xs font-medium text-ink-muted">
               Objekt-ID (UUID)
             </label>
             <input
@@ -97,7 +97,7 @@ export const ObjektHistorieAnsicht: React.FC<ObjektHistorieAnsichtProps> = ({
               value={id}
               onChange={(event) => setId(event.target.value)}
               placeholder="z. B. 12345678-1234-1234-1234-123456789012"
-              className="mt-1 min-h-[44px] w-full rounded-lg border border-gray-300 px-3 py-2 font-mono text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+              className="mt-1 min-h-[44px] w-full rounded-lg border border-ink-border px-3 py-2 font-mono text-sm focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-200"
             />
           </div>
           <Button type="submit" isLoading={laedt}>
@@ -114,14 +114,14 @@ export const ObjektHistorieAnsicht: React.FC<ObjektHistorieAnsichtProps> = ({
           </div>
         ) : historie ? (
           <div className="mt-4 space-y-3">
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-ink-muted">
               {historie.gesamt}{' '}
               {historie.gesamt === 1 ? 'Eintrag' : 'Einträge'} für{' '}
               {historie.entitaet_typ}{' '}
               <span className="font-mono text-xs">{historie.entitaet_id}</span>
             </p>
             {historie.gesamt === 0 && (
-              <p className="rounded border border-gray-200 bg-gray-50 p-3 text-sm text-gray-700">
+              <p className="rounded border border-ink-border bg-surface-sunken p-3 text-sm text-ink">
                 Keine Änderungen protokolliert. (Der Eintrag kann vor Einführung des Audit-Logs
                 entstanden sein.)
               </p>

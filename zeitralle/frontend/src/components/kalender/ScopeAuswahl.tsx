@@ -21,7 +21,7 @@ export const ScopeAuswahl: React.FC<ScopeAuswahlProps> = ({
   onChange,
   disabled = false,
 }) => (
-  <label className="flex items-center gap-2 text-sm text-gray-700">
+  <label className="flex items-center gap-2 text-sm text-ink">
     <span className="whitespace-nowrap">Umfang</span>
     <select
       value={scope.art === 'kolonne' ? scope.kolonneId : ''}
@@ -33,7 +33,7 @@ export const ScopeAuswahl: React.FC<ScopeAuswahlProps> = ({
             : { art: 'alle' }
         )
       }
-      className="min-h-[44px] rounded-md border border-gray-300 bg-white px-2 text-sm text-gray-900 disabled:opacity-50"
+      className="min-h-[44px] rounded-md border border-ink-border bg-surface px-2 text-sm text-ink disabled:opacity-50"
     >
       {optionen.map((option) => (
         <option key={option.id || 'alle'} value={option.id}>

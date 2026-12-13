@@ -7,21 +7,18 @@
 import React from 'react';
 import { MainLayout } from '../layouts';
 import { BereichsHistorieButton } from '../components/audit';
-import { BereichsLeitfaden, Card, CardContent } from '../components/common';
+import { BereichsLeitfaden } from '../components/common';
 import {
   AuftragBuchungPanel,
   ClockInButton,
   HistoryEntryList,
-  TimezoneSelector,
   WorkDurationDisplay,
 } from '../components/time';
 import { SyncStatusIndicator } from '../components/sync/SyncStatusIndicator';
-import { useTimeEntry } from '../hooks';
 import { useSyncStatus } from '../hooks/useSyncStatus';
 
 export const TimeTrackingPage: React.FC = () => {
   const { status, pendingOperations, unresolvedConflicts, lastSyncAt, syncNow } = useSyncStatus();
-  const { selectedTimezone, setSelectedTimezone } = useTimeEntry();
 
   return (
     <MainLayout>
@@ -49,20 +46,7 @@ export const TimeTrackingPage: React.FC = () => {
 
         <WorkDurationDisplay />
 
-        {/* 2:1-Fokus-Split: Stempelaktion links, Zeitzonen-Kontext rechts */}
-        <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-          <div className="xl:col-span-2">
-            <ClockInButton className="max-w-none" />
-          </div>
-          <Card variant="bordered">
-            <CardContent>
-              <TimezoneSelector
-                value={selectedTimezone}
-                onChange={setSelectedTimezone}
-              />
-            </CardContent>
-          </Card>
-        </div>
+        <ClockInButton className="max-w-none" />
 
         <AuftragBuchungPanel />
 

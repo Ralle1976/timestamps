@@ -23,7 +23,7 @@ vi.mock('../../hooks', async (importOriginal) => {
     useAuth: () => ({
       user: {
         id: 'u-1',
-        email: 'a@example.de',
+        email: 'a@example.com',
         vorname: 'Max',
         nachname: 'Muster',
         rolle: 'admin',

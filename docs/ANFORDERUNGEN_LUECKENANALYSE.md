@@ -197,7 +197,7 @@ Die vorhandene Anforderungsdokumentation umfasst **~1,740 Anforderungen** in 5 D
 
 | Req-ID | Prio | Beschreibung | DSGVO-Artikel |
 |--------|------|--------------|---------------|
-| DS-NEW-016 | MUSS | Transfer Impact Assessment bei US-Diensten (Supabase, Vercel) | Art. 44-46, EuGH C-311/18 |
+| DS-NEW-016 | MUSS | Transfer Impact Assessment bei US-Diensten (PostgreSQL 16, Vercel) | Art. 44-46, EuGH C-311/18 |
 
 ### 3.8 Auftragsverarbeiter-Kontrolle
 

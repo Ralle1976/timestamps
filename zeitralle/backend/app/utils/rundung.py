@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Rundungslogik
+ZeitRalle Backend - Rundungslogik
 Kritisch für korrekte Zeiterfassung und Lohnberechnung
 
 TWO-TRACK-Rundung:

@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - DATEV-Paket-Builder und Format-Pruefung (MS 6)
+ZeitRalle Backend - DATEV-Paket-Builder und Format-Pruefung (MS 6)
 
 Baut das Upload-Paket fuer den DATEV Lohnimportdatenservice (ZIP mit
 metadaten.xml + lohn.csv) und spiegelt die typischen Kriterien der

@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Anträge API Integration Tests
+ZeitRalle Backend - Anträge API Integration Tests
 Tests für Urlaubsanträge und krank = Anzeige (§5 EFZG)
 
 Hinweis: pytest.ini ignoriert tests/integration/ im Default-Run; die

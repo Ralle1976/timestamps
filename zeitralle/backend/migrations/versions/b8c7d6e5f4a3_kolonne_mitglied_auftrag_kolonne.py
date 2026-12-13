@@ -12,11 +12,11 @@ set (no data migration: legacy column keeps working unchanged).
 
 AUF-023: auftraege.kolonne_id chains Mitarbeiter -> Kolonne -> Auftrag.
 
-Additive only: kolonnen/auftraege exist in the Supabase initial SQL
+Additive only: kolonnen/auftraege exist in the base initial SQL
 (20250116_001) — no CREATE TABLE for them, just ADD COLUMN IF NOT EXISTS.
 CREATE TABLE IF NOT EXISTS keeps the upgrade idempotent on environments
 where the table was already created manually. uuid_generate_v4()
-requires the uuid-ossp extension (active in Supabase by default).
+requires the uuid-ossp extension (active in PostgreSQL bootstrap).
 """
 from alembic import op
 

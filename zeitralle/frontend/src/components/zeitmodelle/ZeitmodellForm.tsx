@@ -59,7 +59,7 @@ export const ZeitmodellForm: React.FC<Props> = ({ modell, onGespeichert, onAbbre
     }
   };
 
-  const inputCls = 'w-full rounded border border-gray-300 px-2 py-1 text-sm';
+  const inputCls = 'w-full rounded border border-ink-border px-2 py-1 text-sm';
   const brauchtArbeitstage = typ === 'woche' || typ === 'saison' || typ === 'gleitzeit';
 
   return (
@@ -70,11 +70,11 @@ export const ZeitmodellForm: React.FC<Props> = ({ modell, onGespeichert, onAbbre
       <CardContent className="space-y-3">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
-            <label className="text-xs font-medium text-gray-700" htmlFor="zm-name">Name</label>
+            <label className="text-xs font-medium text-ink" htmlFor="zm-name">Name</label>
             <input id="zm-name" className={inputCls} value={name} onChange={(e) => setName(e.target.value)} />
           </div>
           <div>
-            <label className="text-xs font-medium text-gray-700" htmlFor="zm-typ">Typ</label>
+            <label className="text-xs font-medium text-ink" htmlFor="zm-typ">Typ</label>
             <select id="zm-typ" className={inputCls} value={typ} onChange={(e) => setTyp(e.target.value as Zeitmodell['typ'])}>
               {ZEITMODELL_TYPEN.map((t) => (
                 <option key={t.wert} value={t.wert}>{t.label}</option>
@@ -84,10 +84,10 @@ export const ZeitmodellForm: React.FC<Props> = ({ modell, onGespeichert, onAbbre
         </div>
         {brauchtArbeitstage && (
           <div>
-            <span className="text-xs font-medium text-gray-700">Arbeitstage</span>
+            <span className="text-xs font-medium text-ink">Arbeitstage</span>
             <div className="mt-1 flex flex-wrap gap-2">
               {WOCHENTAGE.map((tag) => (
-                <label key={tag} className="flex items-center gap-1 text-sm text-gray-700">
+                <label key={tag} className="flex items-center gap-1 text-sm text-ink">
                   <input type="checkbox" checked={arbeitstage.includes(tag)} onChange={() => toggleTag(tag)} />
                   {tag}
                 </label>
@@ -97,7 +97,7 @@ export const ZeitmodellForm: React.FC<Props> = ({ modell, onGespeichert, onAbbre
         )}
         {(typ === 'woche' || typ === 'gleitzeit') && (
           <div>
-            <label className="text-xs font-medium text-gray-700" htmlFor="zm-ws">Soll-Wochenstunden</label>
+            <label className="text-xs font-medium text-ink" htmlFor="zm-ws">Soll-Wochenstunden</label>
             <input id="zm-ws" type="number" step="0.5" className={inputCls}
               value={(konfig.soll_wochenstunden as number) ?? ''}
               onChange={(e) => setFeld('soll_wochenstunden', e.target.value === '' ? undefined : Number(e.target.value))} />
@@ -105,7 +105,7 @@ export const ZeitmodellForm: React.FC<Props> = ({ modell, onGespeichert, onAbbre
         )}
         {typ === 'monat' && (
           <div>
-            <label className="text-xs font-medium text-gray-700" htmlFor="zm-ms">Soll-Monatsstunden</label>
+            <label className="text-xs font-medium text-ink" htmlFor="zm-ms">Soll-Monatsstunden</label>
             <input id="zm-ms" type="number" step="0.5" className={inputCls}
               value={(konfig.soll_monatsstunden as number) ?? ''}
               onChange={(e) => setFeld('soll_monatsstunden', e.target.value === '' ? undefined : Number(e.target.value))} />
@@ -113,7 +113,7 @@ export const ZeitmodellForm: React.FC<Props> = ({ modell, onGespeichert, onAbbre
         )}
         {typ === 'jahr' && (
           <div>
-            <label className="text-xs font-medium text-gray-700" htmlFor="zm-js">Soll-Jahresstunden</label>
+            <label className="text-xs font-medium text-ink" htmlFor="zm-js">Soll-Jahresstunden</label>
             <input id="zm-js" type="number" step="1" className={inputCls}
               value={(konfig.soll_jahresstunden as number) ?? ''}
               onChange={(e) => setFeld('soll_jahresstunden', e.target.value === '' ? undefined : Number(e.target.value))} />
@@ -122,25 +122,25 @@ export const ZeitmodellForm: React.FC<Props> = ({ modell, onGespeichert, onAbbre
         {typ === 'saison' && (
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-medium text-gray-700" htmlFor="zm-sw">Sommer-Wochenstunden</label>
+              <label className="text-xs font-medium text-ink" htmlFor="zm-sw">Sommer-Wochenstunden</label>
               <input id="zm-sw" type="number" step="0.5" className={inputCls}
                 value={(konfig.sommer_wochenstunden as number) ?? ''}
                 onChange={(e) => setFeld('sommer_wochenstunden', e.target.value === '' ? undefined : Number(e.target.value))} />
             </div>
             <div>
-              <label className="text-xs font-medium text-gray-700" htmlFor="zm-ww">Winter-Wochenstunden</label>
+              <label className="text-xs font-medium text-ink" htmlFor="zm-ww">Winter-Wochenstunden</label>
               <input id="zm-ww" type="number" step="0.5" className={inputCls}
                 value={(konfig.winter_wochenstunden as number) ?? ''}
                 onChange={(e) => setFeld('winter_wochenstunden', e.target.value === '' ? undefined : Number(e.target.value))} />
             </div>
             <div>
-              <label className="text-xs font-medium text-gray-700" htmlFor="zm-sv">Sommer von (MM-DD)</label>
+              <label className="text-xs font-medium text-ink" htmlFor="zm-sv">Sommer von (MM-DD)</label>
               <input id="zm-sv" className={inputCls} placeholder="04-01"
                 value={(konfig.sommer_von as string) ?? ''}
                 onChange={(e) => setFeld('sommer_von', e.target.value)} />
             </div>
             <div>
-              <label className="text-xs font-medium text-gray-700" htmlFor="zm-sb">Sommer bis (MM-DD)</label>
+              <label className="text-xs font-medium text-ink" htmlFor="zm-sb">Sommer bis (MM-DD)</label>
               <input id="zm-sb" className={inputCls} placeholder="10-31"
                 value={(konfig.sommer_bis as string) ?? ''}
                 onChange={(e) => setFeld('sommer_bis', e.target.value)} />
@@ -150,32 +150,32 @@ export const ZeitmodellForm: React.FC<Props> = ({ modell, onGespeichert, onAbbre
         {typ === 'gleitzeit' && (
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-medium text-gray-700" htmlFor="zm-rv">Rahmenzeit von (HH:MM)</label>
+              <label className="text-xs font-medium text-ink" htmlFor="zm-rv">Rahmenzeit von (HH:MM)</label>
               <input id="zm-rv" className={inputCls} placeholder="06:00"
                 value={(konfig.rahmenzeit_von as string) ?? ''}
                 onChange={(e) => setFeld('rahmenzeit_von', e.target.value)} />
             </div>
             <div>
-              <label className="text-xs font-medium text-gray-700" htmlFor="zm-rb">Rahmenzeit bis (HH:MM)</label>
+              <label className="text-xs font-medium text-ink" htmlFor="zm-rb">Rahmenzeit bis (HH:MM)</label>
               <input id="zm-rb" className={inputCls} placeholder="20:00"
                 value={(konfig.rahmenzeit_bis as string) ?? ''}
                 onChange={(e) => setFeld('rahmenzeit_bis', e.target.value)} />
             </div>
             <div>
-              <label className="text-xs font-medium text-gray-700" htmlFor="zm-kv">Kernzeit von (HH:MM)</label>
+              <label className="text-xs font-medium text-ink" htmlFor="zm-kv">Kernzeit von (HH:MM)</label>
               <input id="zm-kv" className={inputCls} placeholder="09:00"
                 value={(konfig.kernzeit_von as string) ?? ''}
                 onChange={(e) => setFeld('kernzeit_von', e.target.value)} />
             </div>
             <div>
-              <label className="text-xs font-medium text-gray-700" htmlFor="zm-kb">Kernzeit bis (HH:MM)</label>
+              <label className="text-xs font-medium text-ink" htmlFor="zm-kb">Kernzeit bis (HH:MM)</label>
               <input id="zm-kb" className={inputCls} placeholder="15:00"
                 value={(konfig.kernzeit_bis as string) ?? ''}
                 onChange={(e) => setFeld('kernzeit_bis', e.target.value)} />
             </div>
           </div>
         )}
-        <label className="flex items-center gap-2 text-sm text-gray-800">
+        <label className="flex items-center gap-2 text-sm text-ink">
           <input type="checkbox" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} />
           Aktiv
         </label>

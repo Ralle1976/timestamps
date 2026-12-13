@@ -1,4 +1,4 @@
-"""TimeStamps v2 (D-R1 / D-R3): Einheitliches Selbst-Stempeln im Workspace.
+"""ZeitRalle v2 (D-R1 / D-R3): Einheitliches Selbst-Stempeln im Workspace.
 
 Loest die alte MS-11-Zwei-Konten-Sperre gezielt ab:
 - Eine Person = ein Konto. Jede aktive schreibberechtigte Rolle (admin,

@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Data Breach Router
+ZeitRalle Backend - Data Breach Router
 API Endpoints für DSGVO Art. 33/34 Data Breach Management.
 
 Multi-Tenancy: tenant_id kommt IMMER aus dem JWT (get_current_tenant_id),

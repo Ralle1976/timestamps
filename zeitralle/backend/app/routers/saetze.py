@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Temporale Saetze (MS 4) - /api/v1/saetze
+ZeitRalle Backend - Temporale Saetze (MS 4) - /api/v1/saetze
 
 Verwaltung der versionierten Lohn-/Kosten-/Verrechnungs-/Zuschlags-
 saetze. Rueckwirkende Aenderungen (gueltig_von < heute) antworten mit

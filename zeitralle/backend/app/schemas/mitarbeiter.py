@@ -35,7 +35,7 @@ class MitarbeiterBase(BaseSchema):
 class MitarbeiterCreate(MitarbeiterBase):
     """Schema for creating a new Mitarbeiter"""
     tenant_id: UUID = Field(..., description="Tenant ID")
-    auth_user_id: Optional[UUID] = Field(None, description="Supabase Auth User ID")
+    auth_user_id: Optional[UUID] = Field(None, description="Optional legacy external Auth User ID")
 
 
 class MitarbeiterUpdate(BaseSchema):

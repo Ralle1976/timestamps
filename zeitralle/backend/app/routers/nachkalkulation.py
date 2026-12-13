@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Soll-Ist-Nachkalkulation (MS 4) - /api/v1/nachkalkulation
+ZeitRalle Backend - Soll-Ist-Nachkalkulation (MS 4) - /api/v1/nachkalkulation
 
 Controlling-Sicht: historische Saetze zum Buchungsdatum, Zuschlaege und
 Verrechnung je Auftrag/Kolonne. CSV/PDF-Export offline erzeugt.

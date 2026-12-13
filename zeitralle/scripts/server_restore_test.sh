@@ -1,5 +1,5 @@
 #!/bin/sh
-# GoBD restore gate test for TimeStamps Zeiterfassung.
+# GoBD restore gate test for ZeitRalle Zeiterfassung.
 # Restores the newest dump into a disposable postgres:16-alpine container,
 # compares row counts of all public tables against the source database and
 # verifies the audit hash chain by recomputing the stored hashes for the

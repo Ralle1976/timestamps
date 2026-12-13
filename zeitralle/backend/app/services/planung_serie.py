@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Serientermine (MS 9, ohne DB)
+ZeitRalle Backend - Serientermine (MS 9, ohne DB)
 
 Turns an RRULE into concrete occurrences. The rule walks the local wall
 clock (naive) and every occurrence is then placed in Europe/Berlin on its

@@ -11,7 +11,7 @@ import { cn } from '../../utils';
 
 const CODE_STYLES: Record<string, string> = {
   F: 'bg-amber-50 text-amber-900 border-amber-300',
-  S: 'bg-sky-50 text-sky-900 border-sky-300',
+  S: 'bg-primary-50 text-primary-900 border-primary-300',
   N: 'bg-stone-800 text-stone-50 border-stone-900',
   WE: 'bg-primary-50 text-primary-900 border-primary-300',
 };
@@ -53,7 +53,7 @@ export const PlanGrid: React.FC<PlanGridProps> = ({ plan, definitionen }) => {
 
   if (plan.tage.length === 0 || gruppen.length === 0) {
     return (
-      <div className="rounded-lg border border-ink-border bg-white p-6 text-sm text-ink-muted">
+      <div className="rounded-lg border border-ink-border bg-surface p-6 text-sm text-ink-muted">
         Noch kein aktives Schichtraster im Zeitraum. Legen Sie im Tab{' '}
         <strong className="text-ink">Zyklen &amp; Stammdaten</strong> eine Vorlage und mindestens
         eine Gruppe an.
@@ -65,7 +65,7 @@ export const PlanGrid: React.FC<PlanGridProps> = ({ plan, definitionen }) => {
     <div className="space-y-3">
       {/* Legende: immer Code + Text + Zeit (nie Farbe allein) */}
       <div
-        className="flex flex-wrap items-center gap-2 rounded-lg border border-ink-border bg-white px-3 py-2 text-xs"
+        className="flex flex-wrap items-center gap-2 rounded-lg border border-ink-border bg-surface px-3 py-2 text-xs"
         aria-label="Schichtlegende"
       >
         <span className="font-semibold text-ink">Legende:</span>
@@ -113,7 +113,7 @@ export const PlanGrid: React.FC<PlanGridProps> = ({ plan, definitionen }) => {
           return (
             <div
               key={tag.datum}
-              className="zr-schichtkante-ruht rounded-lg border border-ink-border bg-white p-3"
+              className="zr-schichtkante-ruht rounded-lg border border-ink-border bg-surface p-3"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-semibold tabular-nums text-ink">
@@ -153,7 +153,7 @@ export const PlanGrid: React.FC<PlanGridProps> = ({ plan, definitionen }) => {
       </div>
 
       {/* Desktop-Raster (>= sm) */}
-      <div className="hidden overflow-x-auto rounded-lg border border-ink-border bg-white sm:block">
+      <div className="hidden overflow-x-auto rounded-lg border border-ink-border bg-surface sm:block">
         <table className="min-w-full border-collapse text-sm" role="grid">
           <thead>
             <tr className="border-b border-ink-border bg-surface-sunken">
@@ -185,7 +185,7 @@ export const PlanGrid: React.FC<PlanGridProps> = ({ plan, definitionen }) => {
                 .filter(Boolean);
               return (
                 <tr key={tag.datum} className="border-t border-ink-border hover:bg-surface-canvas/70">
-                  <td className="sticky left-0 bg-white px-3 py-2 whitespace-nowrap font-medium tabular-nums text-ink">
+                  <td className="sticky left-0 bg-surface px-3 py-2 whitespace-nowrap font-medium tabular-nums text-ink">
                     {fmtTag(tag.datum)}
                   </td>
                   {gruppen.map((g) => {

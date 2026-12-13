@@ -4,7 +4,7 @@ Revision ID: c7d6e5f4a3b2
 Revises: b8c7d6e5f4a3
 Create Date: 2026-11-19
 
-The Supabase project is dead (NXDOMAIN) — auth is now self-hosted.
+Self-hosted PostgreSQL auth upgrade — password_hash + token_version.
 Login verifies bcrypt hashes stored on mitarbeiter (password_hash,
 NULL = no password login, so existing rows keep working untouched).
 token_version enables refresh-token revocation: it is bumped on

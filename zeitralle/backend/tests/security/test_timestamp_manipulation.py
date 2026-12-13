@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Timestamp Manipulation Security Tests
+ZeitRalle Backend - Timestamp Manipulation Security Tests
 Tests for Finding #3: Client-controlled timestamps
 
 Test Coverage:

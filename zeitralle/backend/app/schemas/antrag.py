@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Antrag Schemas
+ZeitRalle Backend - Antrag Schemas
 Pydantic schemas for Request management (Urlaub, Krank, etc.)
 """
 from pydantic import BaseModel, Field, ConfigDict, field_validator

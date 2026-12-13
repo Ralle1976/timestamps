@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Schichtplan Models (MS 8 Mehrschicht-Engine)
+ZeitRalle Backend - Schichtplan Models (MS 8 Mehrschicht-Engine)
 
 Vier Tabellen imselben Data-Layer wie der Rest des Stacks:
 

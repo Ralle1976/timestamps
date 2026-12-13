@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - MuSchG Router
+ZeitRalle Backend - MuSchG Router
 API Endpoints fuer Mutterschutzgesetz Compliance (Art. 9 DSGVO besondere Kategorie).
 
 Zugriffsschutz:

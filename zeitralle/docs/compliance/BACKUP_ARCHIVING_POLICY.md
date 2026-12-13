@@ -1,4 +1,4 @@
-# Zeitralle - Backup & Archivierungs-Policy
+# TimeStamps - Backup & Archivierungs-Policy
 
 **Version**: 1.0
 **Datum**: 2025-01-19
@@ -90,7 +90,7 @@ pg_dump zeitralle_db | openssl enc -aes-256-cbc -salt -out backup.sql.enc
 #### Monatliche Archivierung (1. Tag des Monats)
 
 ```sql
--- Automatisch via Supabase Cron
+-- Automatisch via PostgreSQL 16 Cron
 SELECT archive_old_data(
     tenant_id,
     CURRENT_DATE - INTERVAL '1 year'
@@ -113,7 +113,7 @@ WHERE is_active = true;
 #### Jährliche 10-Jahres-Löschung (1. Januar)
 
 ```sql
--- Automatisch via Supabase Cron
+-- Automatisch via PostgreSQL 16 Cron
 SELECT delete_old_archived_data(
     tenant_id,
     10  -- Retention: 10 Jahre (HGB §257)
@@ -175,7 +175,7 @@ psql -c "SELECT COUNT(*) FROM zeiteintrag;"
 
 ### 3. Point-in-Time Recovery (PITR)
 
-Supabase bietet automatisch PITR für 7 Tage.
+PostgreSQL 16 bietet automatisch PITR für 7 Tage.
 
 ```sql
 -- Restore zu bestimmtem Zeitpunkt
@@ -262,7 +262,7 @@ ORDER BY archive_date DESC;
 
 ## 🚀 Automatisierung
 
-### 1. Supabase Cron Jobs
+### 1. PostgreSQL 16 Cron Jobs
 
 ```sql
 -- Monatliche Archivierung (1. Tag des Monats um 2 AM)
@@ -304,7 +304,7 @@ python /opt/zeitralle/scripts/archive_old_data.py --tenant-id <UUID>
 ```ini
 # /etc/systemd/system/zeitralle-archive.timer
 [Unit]
-Description=Zeitralle monatliche Archivierung
+Description=TimeStamps monatliche Archivierung
 
 [Timer]
 OnCalendar=monthly
@@ -354,14 +354,14 @@ WantedBy=timers.target
 | Rolle | Name | Email | Telefon |
 |-------|------|-------|---------|
 | **DevOps Lead** | TBD | devops@zeitralle.de | +49 XXX XXXXXXX |
-| **Datenschutzbeauftragter** | TBD | datenschutz@zeitralle.de | +49 XXX XXXXXXX |
+| **Datenschutzbeauftragter** | TBD | noreply@example.com | +49 XXX XXXXXXX |
 | **Compliance Officer** | TBD | compliance@zeitralle.de | +49 XXX XXXXXXX |
 
 ---
 
 ## 📚 Weitere Dokumentation
 
-- [Supabase Cron Setup](../deployment/SUPABASE_CRON_SETUP.md)
+- [PostgreSQL 16 Cron Setup](zeitralle/scripts/README_CRONJOB_SETUP.md)
 - [Archive API Dokumentation](../api/ARCHIVE_API.md)
 - [GoBD & EU-Compliance Report](./GOBD_EU_COMPLIANCE_REPORT.md)
 

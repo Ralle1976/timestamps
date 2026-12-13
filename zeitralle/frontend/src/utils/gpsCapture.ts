@@ -155,11 +155,27 @@ export async function captureGpsForStamp(options: {
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           clearTimeout(guardTimer);
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
           const acc = Number.isFinite(pos.coords.accuracy) ? pos.coords.accuracy : null;
+          if (
+            !Number.isFinite(lat) ||
+            !Number.isFinite(lng) ||
+            (lat === 0 && lng === 0 && acc === null)
+          ) {
+            finish({
+              gps_status: 'signal_unavailable',
+              gps_source_hint: 'unavailable',
+              gps_platform: platform,
+              gps_consent: true,
+              gps_zweck: zweck,
+            });
+            return;
+          }
           finish(
             classifyClientFix(
-              pos.coords.latitude,
-              pos.coords.longitude,
+              lat,
+              lng,
               acc,
               platform,
               policy.max_accuracy_m || 150,

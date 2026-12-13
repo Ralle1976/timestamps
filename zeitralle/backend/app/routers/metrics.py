@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Metrics Endpoint
+ZeitRalle Backend - Metrics Endpoint
 Exposes security and application metrics for monitoring.
 Security event & summary routes require tenant admin authorization.
 """

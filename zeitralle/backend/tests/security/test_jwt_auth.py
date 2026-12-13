@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - JWT Authentication Security Tests
+ZeitRalle Backend - JWT Authentication Security Tests
 Tests for Finding #1: JWT Authentication vulnerabilities
 
 Test Coverage:

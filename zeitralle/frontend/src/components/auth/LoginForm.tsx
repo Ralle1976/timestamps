@@ -159,7 +159,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ portal }) => {
         <div className="flex flex-col items-center gap-2 text-center">
           {isAdminPortal ? (
             <>
-              <span className="inline-flex items-center gap-1.5 rounded-md border border-ink-strong bg-ink px-3 py-1 text-xs font-semibold text-white">
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-ink-strong bg-ink px-3 py-1 text-xs font-semibold text-surface">
                 <Shield className="h-3.5 w-3.5 text-primary-400" aria-hidden="true" />
                 Geschützter Verwaltungszugang
               </span>

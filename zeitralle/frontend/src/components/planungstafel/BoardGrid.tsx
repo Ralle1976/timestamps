@@ -182,7 +182,7 @@ export default function BoardGrid({
               const sonntag = istSonntag(col.datum);
               return (
                 <th key={i}
-                  className={`min-w-[64px] border-b border-r border-[#D8D2C6]/80 px-1.5 py-2 text-center text-xs font-semibold tabular-nums ${feierName || sonntag ? 'bg-[#E5E0D5]/60 text-[#A16207]' : ''}`}
+                  className={`min-w-[64px] border-b border-r border-ink-border/80 px-1.5 py-2 text-center text-xs font-semibold tabular-nums ${feierName || sonntag ? 'bg-surface-sunken/60 text-warning-600' : ''}`}
                   title={feierName ?? (sonntag ? 'Sonntag' : undefined)}>
                   {tagLabel(col.datum)}
                   {feierName && <span className="block truncate text-[10px] font-medium">{feierName}</span>}
@@ -208,7 +208,7 @@ export default function BoardGrid({
                     className={`mt-0.5 block text-[10px] font-medium tabular-nums ${
                       (zeile.plan_stunden ?? 0) > (zeile.soll_stunden ?? 0) && (zeile.soll_stunden ?? 0) > 0
                         ? 'text-[#C2410C]'
-                        : 'text-[#5E5A50]'
+                        : 'text-ink-muted'
                     }`}
                   >
                     Plan {(zeile.plan_stunden ?? 0).toFixed(1)} / Soll {(zeile.soll_stunden ?? 0).toFixed(1)} h
@@ -229,7 +229,7 @@ export default function BoardGrid({
                   return (
                     <td
                       key={i}
-                      className={`border-b border-r border-[#D8D2C6]/70 px-1 py-1 text-center align-middle ${konflikte.length ? t.konflikt : 'bg-[#F7F5F0]'}`}
+                      className={`border-b border-r border-ink-border/70 px-1 py-1 text-center align-middle ${konflikte.length ? t.konflikt : 'bg-surface-canvas'}`}
                       title={`${abw.typ} (${style.lohnWertung})${konflikte.length ? ' · KONFLIKT mit Einsatz!' : ''}`}
                     >
                       <span
@@ -237,7 +237,7 @@ export default function BoardGrid({
                       >
                         <span>{style.kuerzel}</span>
                       </span>
-                      <span className="mt-0.5 block truncate text-[10px] font-medium text-[#5E5A50]">
+                      <span className="mt-0.5 block truncate text-[10px] font-medium text-ink-muted">
                         {style.kurzLabel}
                       </span>
                     </td>
@@ -254,7 +254,7 @@ export default function BoardGrid({
                     className={[
                       'select-none cursor-pointer border-b text-center text-[10px]',
                       konflikte.length ? t.konflikt : '',
-                      imDrag ? 'ring-2 ring-sky-500 ring-inset bg-sky-100' : '',
+                      imDrag ? 'ring-2 ring-primary-500 ring-inset bg-primary-100' : '',
                     ].join(' ')}
                     style={freieZeile && !e && imDrag === false ? {
                       backgroundImage: 'repeating-linear-gradient(45deg, rgba(217,119,6,.18) 0 5px, transparent 5px 10px)',

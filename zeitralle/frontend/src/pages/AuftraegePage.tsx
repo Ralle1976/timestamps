@@ -90,12 +90,12 @@ export const AuftraegePage: React.FC = () => {
 
   const statusBadge = (a: Auftrag): string => {
     const basis = 'rounded px-1.5 py-0.5 text-xs font-medium ';
-    if (a.typ === 'intern') return basis + 'bg-blue-100 text-blue-700';
+    if (a.typ === 'intern') return basis + 'bg-primary-100 text-primary-700';
     switch (a.status) {
       case 'aktiv': return basis + 'bg-green-100 text-green-700';
       case 'pausiert': return basis + 'bg-yellow-100 text-yellow-700';
-      case 'abgeschlossen': return basis + 'bg-gray-100 text-gray-600';
-      default: return basis + 'bg-gray-100 text-gray-500';
+      case 'abgeschlossen': return basis + 'bg-surface-sunken text-ink-muted';
+      default: return basis + 'bg-surface-sunken text-ink-muted';
     }
   };
 
@@ -112,8 +112,8 @@ export const AuftraegePage: React.FC = () => {
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Aufträge & Leistungen</h1>
-            <p className="mt-1 text-gray-600">
+            <h1 className="text-3xl font-bold text-ink">Aufträge & Leistungen</h1>
+            <p className="mt-1 text-ink-muted">
               Abrechnungsaufträge und Tätigkeiten für die Auftragsbuchung (Schicht B)
             </p>
           </div>
@@ -129,7 +129,7 @@ export const AuftraegePage: React.FC = () => {
           <Card variant="elevated">
             <CardHeader>
               <div className="flex items-center gap-2">
-                <Briefcase className="h-5 w-5 text-blue-600" />
+                <Briefcase className="h-5 w-5 text-primary-600" />
                 <CardTitle>Aufträge ({liste.length})</CardTitle>
                 <InfoTooltip
                   title={DOMAIN_TOOLTIPS.auftragsbuchung.title}
@@ -148,8 +148,8 @@ export const AuftraegePage: React.FC = () => {
                     className={
                       'w-full rounded-md px-3 py-2 text-left text-sm transition-colors duration-150 ' +
                       (gewaehlt?.id === a.id
-                        ? 'bg-blue-50 text-blue-900 ring-1 ring-blue-200'
-                        : 'text-gray-700 hover:bg-gray-50')
+                        ? 'bg-primary-50 text-primary-900 ring-1 ring-primary-300'
+                        : 'text-ink hover:bg-surface-sunken')
                     }
                   >
                     <span className="flex items-center justify-between gap-2">
@@ -161,7 +161,7 @@ export const AuftraegePage: React.FC = () => {
                         {a.typ === 'intern' ? 'intern' : a.status}
                       </span>
                     </span>
-                    {a.kunde && <span className="block truncate text-xs text-gray-500">{a.kunde}</span>}
+                    {a.kunde && <span className="block truncate text-xs text-ink-muted">{a.kunde}</span>}
                   </button>
                 ))}
               </div>
@@ -180,7 +180,7 @@ export const AuftraegePage: React.FC = () => {
                     <div className="flex flex-wrap gap-2">
                       <Link
                         to={`/auftraege/${gewaehlt.id}`}
-                        className="inline-flex items-center gap-1.5 rounded-md border border-[#1E3A8A]/40 bg-[#EFF6FF] px-3 py-1.5 text-xs font-semibold text-[#1E3A8A] hover:bg-[#DBEAFE]"
+                        className="inline-flex items-center gap-1.5 rounded-md border border-primary-300 bg-primary-50 px-3 py-1.5 text-xs font-semibold text-primary-800 hover:bg-primary-100"
                       >
                         <FolderKanban className="h-3.5 w-3.5" aria-hidden="true" />
                         Bauakte &amp; Fotos
@@ -198,13 +198,13 @@ export const AuftraegePage: React.FC = () => {
                 </CardHeader>
                 <CardContent>
                   {gewaehlt.typ === 'intern' ? (
-                    <p className="mb-3 rounded-md bg-blue-50 px-3 py-2 text-xs text-blue-700">
+                    <p className="mb-3 rounded-md bg-primary-50 px-3 py-2 text-xs text-primary-700">
                       Interner Gemeinkosten-Sammelauftrag — immer aktiv und buchbar,
                       nicht löschbar oder deaktivierbar.
                     </p>
                   ) : (
                     <div className="mb-3 flex flex-wrap items-center gap-2">
-                      <label htmlFor="status-select" className="text-sm font-medium text-gray-700">
+                      <label htmlFor="status-select" className="text-sm font-medium text-ink">
                         Status
                       </label>
                       <select
@@ -212,22 +212,22 @@ export const AuftraegePage: React.FC = () => {
                         value={gewaehlt.status}
                         disabled={busy}
                         onChange={(e) => void statusAendern(gewaehlt, e.target.value as ProjectStatus)}
-                        className="rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                        className="rounded-md border border-ink-border px-3 py-2 text-sm focus:border-primary-600 focus:outline-none focus:ring-1 focus:ring-primary-500"
                       >
                         {STATUS_OPTIONEN.map((o) => (
                           <option key={o.wert} value={o.wert}>{o.label}</option>
                         ))}
                       </select>
-                      {gewaehlt.kunde && <span className="text-sm text-gray-600">Kunde: {gewaehlt.kunde}</span>}
+                      {gewaehlt.kunde && <span className="text-sm text-ink-muted">Kunde: {gewaehlt.kunde}</span>}
                       {gewaehlt.start_datum && (
-                        <span className="text-sm text-gray-600">ab {gewaehlt.start_datum}</span>
+                        <span className="text-sm text-ink-muted">ab {gewaehlt.start_datum}</span>
                       )}
                       {gewaehlt.ende_datum && (
-                        <span className="text-sm text-gray-600">bis {gewaehlt.ende_datum}</span>
+                        <span className="text-sm text-ink-muted">bis {gewaehlt.ende_datum}</span>
                       )}
                     </div>
                   )}
-                  <h3 className="mb-1 text-sm font-semibold text-gray-900">Leistungen / Tätigkeiten</h3>
+                  <h3 className="mb-1 text-sm font-semibold text-ink">Leistungen / Tätigkeiten</h3>
                   <LeistungenPanel auftrag={gewaehlt} kannBearbeiten={isAdmin} />
                   {gewaehlt.typ !== 'intern' && (
                     <AuftragStandortePanel
@@ -241,7 +241,7 @@ export const AuftraegePage: React.FC = () => {
               </>
             ) : (
               <CardContent>
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-ink-muted">
                   Auftrag links wählen oder neu anlegen.
                 </p>
               </CardContent>

@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Qualifikation (Qualifikationen/Tarifgruppen) Model
+ZeitRalle Backend - Qualifikation (Qualifikationen/Tarifgruppen) Model
 
 Katalog der Qualifikationen (Tarifgruppen) mit temporal versionierten
 Saetzen (gueltig_von/gueltig_bis). Der Mitarbeiter haengt per

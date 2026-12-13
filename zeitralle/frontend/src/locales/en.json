@@ -462,7 +462,9 @@
       "customYellowLabel": "Custom yellow radius in m (default: {{defaultM}})",
       "ringSummary": "Green: {{green}} m · Yellow: {{yellow}} m · Red: beyond",
       "confirmBtn": "Use Position",
-      "pinSelectedSummary": "OSM pin selected ({{name}}): {{lat}}, {{lng}}"
+      "pinSelectedSummary": "OSM pin selected ({{name}}): {{lat}}, {{lng}}",
+      "fullscreenOpen": "Expand map",
+      "fullscreenClose": "Exit fullscreen"
     },
     "standorte": {
       "title": "Job Sites / OSM Pins (Multi-Site)",
@@ -475,7 +477,16 @@
       "createdToast": "Site pin added.",
       "updatedToast": "Site pin updated.",
       "primaryToast": "Primary site updated.",
-      "deletedToast": "Site pin deactivated."
+      "deletedToast": "Site pin deactivated.",
+      "fullscreenOpen": "Expand map",
+      "fullscreenClose": "Exit fullscreen",
+      "legendGreen": "Green ≤ {{m}} m",
+      "legendYellow": "Yellow ≤ {{m}} m",
+      "legendRed": "Red > {{m}} m",
+      "legendAccuracy": "Max spread ±{{m}} m",
+      "editThresholds": "Thresholds",
+      "resetThresholds": "Use tenant defaults",
+      "globalDefaultsLink": "Adjust global defaults"
     },
     "consent": {
       "title": "Share location when clocking?",
@@ -523,7 +534,13 @@
       "accuracyLabel": "±{{acc}} m",
       "distanceToSiteLabel": "Dist: {{dist}}",
       "segmentLabel": "Leg: {{dist}}",
-      "mapEmptyHint": "No map coordinates or order pins available for this range."
+      "mapEmptyHint": "No map coordinates or order pins available for this range.",
+      "fullscreenOpen": "Expand map",
+      "fullscreenClose": "Exit fullscreen",
+      "legendGreen": "Green ≤ {{m}} m",
+      "legendYellow": "Yellow ≤ {{m}} m",
+      "legendRed": "Red > {{m}} m",
+      "legendUncertain": "Fused / > ±{{m}} m"
     }
   },
   "brand": {

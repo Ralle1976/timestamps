@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Schichtplan Service (MS 8)
+ZeitRalle Backend - Schichtplan Service (MS 8)
 
 Verbindet die reinen Engines (schichtzyklus_engine, sfn_3b,
 schicht_guards) mit dem Data-Layer:

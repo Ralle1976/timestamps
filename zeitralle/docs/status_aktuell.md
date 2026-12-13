@@ -31,7 +31,7 @@
 **Deployment:**
 - ✅ Backend: Railway (FastAPI)
 - ✅ Frontend: Vercel (React)
-- ✅ Database: Supabase (PostgreSQL)
+- ✅ Database: PostgreSQL 16 (PostgreSQL)
 
 ---
 

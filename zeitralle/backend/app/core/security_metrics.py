@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Security Metrics & Monitoring
+ZeitRalle Backend - Security Metrics & Monitoring
 Tracks security events and exposes Prometheus metrics for monitoring
 
 Metrics Tracked:

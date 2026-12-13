@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Arbeitszeitkalender API Integration Tests
+ZeitRalle Backend - Arbeitszeitkalender API Integration Tests
 Tests für den Soll-Arbeitszeitkalender pro Tenant und die Feiertagsverwaltung
 
 Hinweis: pytest.ini ignoriert tests/integration/ im Default-Run; die

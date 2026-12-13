@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Kolonnen API Integration Tests
+ZeitRalle Backend - Kolonnen API Integration Tests
 Tests für Kolonnen-Management (Teams)
 """
 import pytest

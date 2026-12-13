@@ -26,10 +26,12 @@ import {
 } from 'lucide-react';
 import { KpiKarte } from '../analytics';
 import { ErrorBanner } from '../common';
-import { formatDateTime, formatStunden } from '../../utils';
+import { useI18n } from '../../i18n';
+import { formatDateTime } from '../../utils';
 import type { CockpitKpi, KpiTone } from '../../types';
 
 interface Kachel {
+  id: string;
   /** Name der Kennzahl-Gruppe laut KPI.fehler. */
   kennzahl: string;
   titel: string;
@@ -45,111 +47,149 @@ function zahl(wert: number): string {
   return Number.isInteger(wert) ? String(wert) : wert.toFixed(2).replace('.', ',');
 }
 
-function kacheln(kpi: CockpitKpi): Kachel[] {
+function formatStundenWert(wert: number): string {
+  const gerundet = Math.round((Number.isFinite(wert) ? wert : 0) * 100) / 100;
+  return gerundet.toFixed(2).replace('.', ',');
+}
+
+type TranslateFn = (key: string, vars?: Record<string, string | number>) => string;
+
+function kacheln(kpi: CockpitKpi, t: TranslateFn): Kachel[] {
+  const stageKey = kpi.monatsabschluss.stufe.toLowerCase();
+  const stagePath = `cockpit.kpi.monthCloseStages.${stageKey}`;
+  const stageTranslated = t(stagePath);
+  const stageLabel = stageTranslated !== stagePath ? stageTranslated : kpi.monatsabschluss.stufe;
+
   return [
     {
+      id: 'employeesTotal',
       kennzahl: 'mitarbeiter',
-      titel: 'Mitarbeiter gesamt',
+      titel: t('cockpit.kpi.employeesTotal'),
       wert: zahl(kpi.mitarbeiter.gesamt),
-      hinweis: `aktiv ${zahl(kpi.mitarbeiter.aktiv)} · heute im Dienst ${zahl(kpi.mitarbeiter.heute_im_dienst)}`,
+      hinweis: t('cockpit.kpi.employeesHint', {
+        active: zahl(kpi.mitarbeiter.aktiv),
+        onDuty: zahl(kpi.mitarbeiter.heute_im_dienst),
+      }),
       icon: Users,
       ton: 'blue',
     },
     {
+      id: 'onDutyToday',
       kennzahl: 'mitarbeiter',
-      titel: 'Heute im Dienst',
+      titel: t('cockpit.kpi.onDutyToday'),
       wert: zahl(kpi.mitarbeiter.heute_im_dienst),
-      hinweis: `heute offen ${zahl(kpi.mitarbeiter.heute_offen)}`,
+      hinweis: t('cockpit.kpi.onDutyHint', { open: zahl(kpi.mitarbeiter.heute_offen) }),
       icon: UserCheck,
       ton: 'green',
     },
     {
+      id: 'clockedInToday',
       kennzahl: 'heute',
-      titel: 'Heute gekommen',
+      titel: t('cockpit.kpi.clockedInToday'),
       wert: zahl(kpi.heute.gekommen),
-      hinweis: `heute gegangen ${zahl(kpi.heute.gegangen)}`,
+      hinweis: t('cockpit.kpi.clockedInHint', { out: zahl(kpi.heute.gegangen) }),
       icon: LogIn,
       ton: 'blue',
     },
     {
+      id: 'clockedOutToday',
       kennzahl: 'heute',
-      titel: 'Heute gegangen',
+      titel: t('cockpit.kpi.clockedOutToday'),
       wert: zahl(kpi.heute.gegangen),
-      hinweis: `offene Schichten ${zahl(kpi.heute.offene_schichten)}`,
+      hinweis: t('cockpit.kpi.clockedOutHint', {
+        openShifts: zahl(kpi.heute.offene_schichten),
+      }),
       icon: LogOut,
       ton: 'blue',
     },
     {
+      id: 'openShifts',
       kennzahl: 'heute',
-      titel: 'Offene Schichten',
+      titel: t('cockpit.kpi.openShifts'),
       wert: zahl(kpi.heute.offene_schichten),
-      hinweis: 'Schichten ohne Gehen',
+      hinweis: t('cockpit.kpi.openShiftsHint'),
       icon: Clock,
       ton: 'amber',
     },
     {
+      id: 'openRequests',
       kennzahl: 'antraege',
-      titel: 'Offene Anträge',
+      titel: t('cockpit.kpi.openRequests'),
       wert: zahl(kpi.antraege.offen),
-      hinweis: `krank ${zahl(kpi.antraege.krank)}`,
+      hinweis: t('cockpit.kpi.openRequestsHint', { sick: zahl(kpi.antraege.krank) }),
       icon: FileText,
       ton: 'amber',
     },
     {
+      id: 'openCorrections',
       kennzahl: 'korrekturen',
-      titel: 'Offene Korrekturen',
+      titel: t('cockpit.kpi.openCorrections'),
       wert: zahl(kpi.korrekturen.offen),
-      hinweis: `Rückfrage ${zahl(kpi.korrekturen.rueckfrage)}`,
+      hinweis: t('cockpit.kpi.openCorrectionsHint', {
+        inquiry: zahl(kpi.korrekturen.rueckfrage),
+      }),
       icon: ClipboardCheck,
       ton: 'amber',
     },
     {
+      id: 'monthClose',
       kennzahl: 'monatsabschluss',
-      titel: 'Monatsabschluss',
-      wert: kpi.monatsabschluss.stufe,
-      hinweis: `Stufe ${zahl(kpi.monatsabschluss.stufe_nummer)} · ${zahl(kpi.monatsabschluss.abgeschlossen)}/${zahl(kpi.monatsabschluss.gesamt)} abgeschlossen`,
+      titel: t('cockpit.kpi.monthClose'),
+      wert: stageLabel,
+      hinweis: t('cockpit.kpi.monthCloseHint', {
+        stage: zahl(kpi.monatsabschluss.stufe_nummer),
+        done: zahl(kpi.monatsabschluss.abgeschlossen),
+        total: zahl(kpi.monatsabschluss.gesamt),
+      }),
       icon: FileCheck,
       ton: 'blue',
     },
     {
+      id: 'auditIntegrity',
       kennzahl: 'audit',
-      titel: 'Audit-Integrität',
+      titel: t('cockpit.kpi.auditIntegrity'),
       wert: `${zahl(kpi.audit.integritaet_prozent)} %`,
-      hinweis: `${zahl(kpi.audit.eintraege)} Einträge geprüft`,
+      hinweis: t('cockpit.kpi.auditHint', { count: zahl(kpi.audit.eintraege) }),
       icon: ShieldCheck,
       ton: kpi.audit.integritaet_prozent >= 100 ? 'green' : 'amber',
     },
     {
+      id: 'overtime',
       kennzahl: 'ueberstunden',
-      titel: 'Überstunden',
-      wert: formatStunden(kpi.ueberstunden_stunden),
-      hinweis: 'im laufenden Monat',
+      titel: t('cockpit.kpi.overtime'),
+      wert: t('cockpit.kpi.hoursValue', { value: formatStundenWert(kpi.ueberstunden_stunden) }),
+      hinweis: t('cockpit.kpi.overtimeHint'),
       icon: TrendingUp,
       ton: kpi.ueberstunden_stunden > 0 ? 'amber' : 'blue',
     },
     {
+      id: 'remainingLeave',
       kennzahl: 'urlaub',
-      titel: 'Resturlaub',
-      wert: `${zahl(kpi.urlaub.resturlaub_tage)} Tage`,
-      hinweis: `offene Anträge ${zahl(kpi.urlaub.offene_antraege_tage)} Tage`,
+      titel: t('cockpit.kpi.remainingLeave'),
+      wert: t('cockpit.kpi.daysValue', { count: zahl(kpi.urlaub.resturlaub_tage) }),
+      hinweis: t('cockpit.kpi.remainingLeaveHint', {
+        days: zahl(kpi.urlaub.offene_antraege_tage),
+      }),
       icon: Palmtree,
       ton: 'blue',
     },
     {
+      id: 'export',
       kennzahl: 'export',
-      titel: 'Export',
-      wert: kpi.export.gesperrt ? 'Gesperrt' : 'Frei',
+      titel: t('cockpit.kpi.export'),
+      wert: kpi.export.gesperrt ? t('cockpit.kpi.exportLocked') : t('cockpit.kpi.exportFree'),
       hinweis: kpi.export.letzter_lauf
-        ? `letzter Lauf ${formatDateTime(kpi.export.letzter_lauf)}`
-        : 'noch kein Lauf',
+        ? t('cockpit.kpi.exportLastRun', { time: formatDateTime(kpi.export.letzter_lauf) })
+        : t('cockpit.kpi.exportNoRun'),
       icon: kpi.export.gesperrt ? Lock : Unlock,
       ton: kpi.export.gesperrt ? 'red' : 'green',
     },
     {
+      id: 'openNotices',
       kennzahl: 'hinweise',
-      titel: 'Offene Hinweise',
+      titel: t('cockpit.kpi.openNotices'),
       wert: zahl(kpi.hinweise.offen),
-      hinweis: 'Hinweise aus den Modulen',
+      hinweis: t('cockpit.kpi.openNoticesHint'),
       icon: Bell,
       ton: 'amber',
     },
@@ -169,8 +209,10 @@ export const CockpitKpiBlock: React.FC<CockpitKpiBlockProps> = ({
   fehler = null,
   veraltet = false,
 }) => {
+  const { t } = useI18n();
+
   if (!kpi) {
-    return <ErrorBanner message={fehler ?? 'Keine Kennzahlen verfügbar.'} />;
+    return <ErrorBanner message={fehler ?? t('cockpit.kpi.unavailable')} />;
   }
 
   const nichtBerechenbar = kpi.fehler ?? [];
@@ -181,27 +223,26 @@ export const CockpitKpiBlock: React.FC<CockpitKpiBlockProps> = ({
 
       {veraltet && (
         <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900" role="status">
-          Der letzte Abruf ist fehlgeschlagen. Die Werte stammen vom Stand{' '}
-          {formatDateTime(kpi.stand)} und sind veraltet.
+          {t('cockpit.kpi.staleNotice', { time: formatDateTime(kpi.stand) })}
         </p>
       )}
 
       {nichtBerechenbar.length > 0 && (
         <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
-          Nicht berechenbare Kennzahlen: {nichtBerechenbar.join(', ')}
+          {t('cockpit.kpi.uncomputable', { list: nichtBerechenbar.join(', ') })}
         </p>
       )}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {kacheln(kpi).map((kachel) => {
+        {kacheln(kpi, t).map((kachel) => {
           const ohneWert = nichtBerechenbar.includes(kachel.kennzahl);
           const Icon = kachel.icon;
           return (
             <KpiKarte
-              key={kachel.titel}
+              key={kachel.id}
               title={kachel.titel}
               value={ohneWert ? '—' : kachel.wert}
-              hint={ohneWert ? 'nicht berechenbar' : kachel.hinweis}
+              hint={ohneWert ? t('cockpit.kpi.notComputableShort') : kachel.hinweis}
               tone={ohneWert ? 'purple' : kachel.ton}
               icon={Icon}
             />

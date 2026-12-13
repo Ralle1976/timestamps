@@ -1,5 +1,5 @@
 #!/bin/sh
-# GoBD backup for TimeStamps Zeiterfassung (zeiterfassung-db on <APP-SERVER>).
+# GoBD backup for TimeStamps (zeiterfassung-db on production host).
 # Runs on the host via cron (see zeiterfassung-backup.cron) or manually via
 # (the host path MUST be mounted at the same path - the script writes to
 # /opt/zeiterfassung/data/backups; with the repo mounted at /repo it reported

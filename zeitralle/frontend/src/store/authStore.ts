@@ -68,14 +68,19 @@ async function runPasswordLogin(
   tenantSlug?: string
 ): Promise<void> {
   set({ isLoading: true, error: null });
-  const data = await authenticate(email, password, tenantSlug);
-  if (!('access_token' in data)) {
+  try {
+    const data = await authenticate(email, password, tenantSlug);
+    if (!('access_token' in data)) {
+      set({ isLoading: false });
+      throw new MfaChallengeRequired(data);
+    }
+    setTokens(data.access_token, data.refresh_token);
+    authValidated = true;
+    set({ user: data.user, isAuthenticated: true, isLoading: false, error: null });
+  } catch (error) {
     set({ isLoading: false });
-    throw new MfaChallengeRequired(data);
+    throw error;
   }
-  setTokens(data.access_token, data.refresh_token);
-  authValidated = true;
-  set({ user: data.user, isAuthenticated: true, isLoading: false, error: null });
 }
 
 export const useAuthStore = create<AuthState>()(

@@ -1,4 +1,4 @@
-# Coverage.py configuration for TimeStamps
+# Coverage.py configuration for ZeitRalle
 
 [run]
 source = app

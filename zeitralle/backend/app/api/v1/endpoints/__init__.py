@@ -1,3 +1,3 @@
 """
-TimeStamps Backend - API v1 Endpoints Package
+ZeitRalle Backend - API v1 Endpoints Package
 """

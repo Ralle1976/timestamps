@@ -288,7 +288,7 @@ Nach der Schulung können Administratoren:
 ### Modul 10: System-Architektur (30 Min)
 - **Frontend**: React PWA (Vercel)
 - **Backend**: FastAPI (Railway)
-- **Datenbank**: PostgreSQL (Supabase)
+- **Datenbank**: PostgreSQL (PostgreSQL 16)
 - **Multi-Tenant-Isolation**: RLS
 
 ### Modul 11: Systemkonfiguration (30 Min)

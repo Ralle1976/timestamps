@@ -27,7 +27,7 @@ const SCHRITT_ICON: Record<KioskNaechsterSchritt, React.ReactNode> = {
 
 const SCHRITT_KLASSE: Record<KioskNaechsterSchritt, string> = {
   kommen: 'bg-green-700 text-white hover:bg-green-800',
-  gehen: 'bg-blue-700 text-white hover:bg-blue-800',
+  gehen: 'bg-primary-700 text-white hover:bg-primary-700',
   pause_start: 'bg-amber-600 text-white hover:bg-amber-700',
   pause_ende: 'bg-amber-700 text-white hover:bg-amber-800',
 };
@@ -58,10 +58,10 @@ export const KioskTerminal: React.FC<Props> = ({
   <div className="mx-auto w-full max-w-xl space-y-5">
     <div className="flex items-start justify-between gap-4">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-gray-900">
+        <h1 className="text-2xl font-bold tracking-tight text-ink">
           {status.mitarbeiter.vorname} {status.mitarbeiter.nachname}
         </h1>
-        <p className="mt-1 text-sm text-gray-600">
+        <p className="mt-1 text-sm text-ink-muted">
           {status.offene_schicht
             ? `Schicht seit ${formatDateTime(status.offene_schicht.kommen_am)}`
             : 'Keine offene Schicht'}
@@ -96,12 +96,12 @@ export const KioskTerminal: React.FC<Props> = ({
 
     {auftraege.length > 0 && (
       <label className="block text-sm">
-        <span className="font-medium text-gray-700">Auftrag für den nächsten Stempel</span>
+        <span className="font-medium text-ink">Auftrag für den nächsten Stempel</span>
         <select
           value={auftragId}
           onChange={(event) => onAuftrag(event.target.value)}
           disabled={busy}
-          className="mt-1 w-full rounded-md border border-gray-300 px-3 py-3 text-base"
+          className="mt-1 w-full rounded-md border border-ink-border px-3 py-3 text-base"
         >
           <option value="">ohne Auftrag</option>
           {auftraege.map((auftrag) => (
@@ -133,7 +133,7 @@ export const KioskTerminal: React.FC<Props> = ({
     </div>
 
     {status.letzter_stempel && (
-      <p className="text-center text-xs text-gray-500">
+      <p className="text-center text-xs text-ink-muted">
         Letzter Stempel: {status.letzter_stempel.typ} am{' '}
         {formatDateTime(status.letzter_stempel.timestamp)}
         {status.letzter_stempel.auftrag_name && ` · ${status.letzter_stempel.auftrag_name}`}

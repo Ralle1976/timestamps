@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Analytics-Router (Wochen-/Monatsauswertung)
+ZeitRalle Backend - Analytics-Router (Wochen-/Monatsauswertung)
 
 GET /analytics/uebersicht liefert Soll/Ist/Saldo, kumulativen Saldo,
 Zuschlagsstunden und ArbZG-Ampel je Mitarbeiter plus die Verlaufsserie.

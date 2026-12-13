@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Zeiterfassung API Integration Tests
+ZeitRalle Backend - Zeiterfassung API Integration Tests
 Tests für Clock-In/Out, Historie, Korrekturen, Export
 """
 import pytest

@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - FastAPI Application
+ZeitRalle Backend - FastAPI Application
 Haupteinstiegspunkt für die API
 """
 from fastapi import FastAPI, Request, status

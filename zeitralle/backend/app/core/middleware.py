@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Secure Middleware (UPDATED)
+ZeitRalle Backend - Secure Middleware (UPDATED)
 Replaces middleware.py with full security implementation
 
 IMPORTANT: Rename this file to middleware.py or update imports in main.py

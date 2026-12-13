@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - DATEV LODAS ASCII-Import (Satzarten 100/200)
+ZeitRalle Backend - DATEV LODAS ASCII-Import (Satzarten 100/200)
 
 Erzeugt eine ASCII-Datei mit festem Satzarten-Layout und einem lokalen
 Syntax-Validator. Bewusste Abgrenzung (wie datev_export.py): Das Layout ist

@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Arbeitszeitkalender Model
+ZeitRalle Backend - Arbeitszeitkalender Model
 Soll-Arbeitszeitkalender pro Tenant (Arbeitstage, Soll-Wochenstunden)
 und betriebliche Feiertage
 

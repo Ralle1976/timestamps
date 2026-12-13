@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Kapazitaetsrechnung (MS 9, ohne DB)
+ZeitRalle Backend - Kapazitaetsrechnung (MS 9, ohne DB)
 
 Gross capacity per resource and day, minus blocked days, compared with the
 planned hours. What-if factors scale one resource type linearly.

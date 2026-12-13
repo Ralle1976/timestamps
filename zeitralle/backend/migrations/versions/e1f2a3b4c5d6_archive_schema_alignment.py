@@ -4,7 +4,7 @@ Revision ID: e1f2a3b4c5d6
 Revises: d4e5f6a7b8c9
 Create Date: 2026-11-26
 
-Die Archivfunktionen (supabase/migrations/20250119_007_archive_schema.sql)
+Die Archivfunktionen (backend/migrations/base_sql/20250119_007_archive_schema.sql)
 sind gegen das Schema geschrieben, das es 2025 gab. Die Quelltabellen sind
 seitdem weitergewandert - die Archivfunktion lief deshalb ins Leere:
 

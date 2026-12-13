@@ -54,7 +54,7 @@ Das Audit-Log-System implementiert Append-only-Speicherung mit SHA256-Hash-Chain
 
 ### 1. Datenbank-Migration ✅
 
-**Datei**: `<APP_DIR>/zeitralle/supabase/migrations/20250119_006_immutable_audit_log.sql`
+**Datei**: `./zeitralle/backend/migrations/base_sql/20250119_006_immutable_audit_log.sql`
 
 **Änderungen**:
 - Neue Spalten: `previous_hash`, `current_hash`, `sequence_number`, `signature`
@@ -74,7 +74,7 @@ CREATE INDEX idx_audit_log_hash ON audit_log(current_hash);
 
 ### 2. API-Endpoints ✅
 
-**Datei**: `<APP_DIR>/zeitralle/backend/app/routers/audit.py`
+**Datei**: `./zeitralle/backend/app/routers/audit.py`
 
 **Endpoints**:
 
@@ -87,11 +87,11 @@ CREATE INDEX idx_audit_log_hash ON audit_log(current_hash);
 | POST | `/api/v1/audit/manual-check` | Manuellen Check auslösen | Admin |
 
 **Registrierung**:
-- Router in `<APP_DIR>/zeitralle/backend/app/api/v1/api.py` eingebunden
+- Router in `./zeitralle/backend/app/api/v1/api.py` eingebunden
 
 ### 3. Monitoring-Service ✅
 
-**Datei**: `<APP_DIR>/zeitralle/backend/app/services/audit_monitoring.py`
+**Datei**: `./zeitralle/backend/app/services/audit_monitoring.py`
 
 **Klasse**: `AuditIntegrityMonitor`
 
@@ -109,7 +109,7 @@ CREATE INDEX idx_audit_log_hash ON audit_log(current_hash);
 ### 4. Tests ✅
 
 #### SQL-Tests
-**Datei**: `<APP_DIR>/zeitralle/supabase/tests/test_immutable_audit_log.sql`
+**Datei**: `./zeitralle/backend/tests/test_immutable_audit_log.sql`
 
 **Test-Coverage**:
 1. ✅ INSERT funktioniert (Append-Only)
@@ -124,7 +124,7 @@ CREATE INDEX idx_audit_log_hash ON audit_log(current_hash);
 10. ✅ Audit Log Chain View funktioniert
 
 #### Python Integration Tests
-**Datei**: `<APP_DIR>/zeitralle/backend/tests/integration/test_audit_immutability.py`
+**Datei**: `./zeitralle/backend/tests/integration/test_audit_immutability.py`
 
 **Test-Coverage**:
 - ✅ Audit-Log-Insert funktioniert
@@ -144,14 +144,14 @@ CREATE INDEX idx_audit_log_hash ON audit_log(current_hash);
 ### 5. Dokumentation ✅
 
 **Dateien**:
-- `<APP_DIR>/zeitralle/docs/compliance/AUDIT_LOG_INTEGRITY.md`
+- `./zeitralle/docs/compliance/AUDIT_LOG_INTEGRITY.md`
   - Vollständige technische Dokumentation
   - Blockchain-Prinzip erklärt
   - Visualisierungen der Hash-Chain
   - FAQ & Troubleshooting
   - Compliance-Erklärungen (GoBD, DSGVO)
 
-- `<APP_DIR>/zeitralle/scripts/README_CRONJOB_SETUP.md`
+- `./zeitralle/scripts/README_CRONJOB_SETUP.md`
   - Cronjob-Installation
   - Systemd-Timer-Setup
   - Log-Rotation
@@ -159,7 +159,7 @@ CREATE INDEX idx_audit_log_hash ON audit_log(current_hash);
 
 ### 6. Cronjob-Script ✅
 
-**Datei**: `<APP_DIR>/zeitralle/scripts/audit_integrity_check.py`
+**Datei**: `./zeitralle/scripts/audit_integrity_check.py`
 
 **Features**:
 - Täglicher Check für alle Tenants (3:00 AM)
@@ -192,7 +192,7 @@ python3 audit_integrity_check.py --dry-run
 
 ### 7. Demo-Script ✅
 
-**Datei**: `<APP_DIR>/zeitralle/scripts/demo_hash_chain.sql`
+**Datei**: `./zeitralle/scripts/demo_hash_chain.sql`
 
 **Features**:
 - Erstellt 4 Beispiel-Blöcke (Genesis, Clockout, Edit, Approve)

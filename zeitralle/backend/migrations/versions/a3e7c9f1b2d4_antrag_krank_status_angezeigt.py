@@ -29,7 +29,7 @@ _NEW_CHECK = (
 
 
 def upgrade() -> None:
-    # Constraint-Name variiert je nach Bootstrap-Pfad: Supabase-Initial-SQL
+    # Constraint-Name variiert je nach Bootstrap-Pfad: Basis-Initial-SQL
     # nutzte check_status_values, frisches Postgres erzeugt antrag_status_check.
     # Daher namen-agnostisch die status-Check-Constraint entfernen.
     op.execute(

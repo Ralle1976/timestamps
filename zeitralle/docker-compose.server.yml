@@ -1,127 +1,126 @@
-# Zeiterfassung Server-Deployment (<APP-SERVER>) — SELF-HOSTED
-# Loops back only (127.0.0.1) - Host-nginx does TLS+Routing
-#
-# Layout on server:
-#   /opt/zeiterfassung/          # git repo (this file: zeitralle/)
-#   /opt/zeiterfassung/data/     # persistent volume
-#     ├── deploy.env             # secrets (not in git): DB_PASSWORD, JWT_SECRET
-#     ├── pgdata/                # postgres data
-#     ├── exports/               # GoBD exports (10 years)
-#     └── backups/               # pg_dump backups
-#
-# Supabase ist abgeloest (Projekt war NXDOMAIN/tot, User-Entscheidung 2026-11-19:
-# komplett self-hosten inkl. Auth). DB = postgres:16 im eigenen Container.
-
-services:
-  db:
-    image: postgres:16-alpine
-    container_name: zeiterfassung-db
-    restart: unless-stopped
-    environment:
-      - POSTGRES_DB=zeiterfassung
-      - POSTGRES_USER=zeiterfassung
-      - POSTGRES_PASSWORD=${DB_PASSWORD}
-    ports:
-      - "127.0.0.1:5433:5432"
-    volumes:
-      - /opt/zeiterfassung/data/pgdata:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U zeiterfassung -d zeiterfassung"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
-  redis:
-    image: redis:7-alpine
-    container_name: zeiterfassung-redis
-    restart: unless-stopped
-    # Rate-Limit-Storage (S6) — nur intern im Compose-Netz erreichbar.
-    # Bewusst KEIN Host-Port: der Server ist geteilt, 127.0.0.1:6380 ist dort
-    # bereits von einem anderen Projekt belegt (Start schlug damit fehl).
-    # Debugging: docker exec zeiterfassung-redis redis-cli
-    volumes:
-      - /opt/zeiterfassung/data/redis:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
-  backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-    container_name: zeiterfassung-backend
-    restart: unless-stopped
-    ports:
-      - "127.0.0.1:8001:8000"
-    environment:
-      # App-Verbindung ohne Superuser-Rechte: Rolle zeitralle_app (angelegt von
-      # scripts/harden_db_role.sh, Passwort in .env). Ohne APP_DB_* faellt die
-      # URL auf den Owner zurueck. Migrationen laufen IMMER als Owner, siehe
-      # docs/deployment/PHASE3_DEPLOY.md.
-      - DATABASE_URL=postgresql+asyncpg://${APP_DB_USER:-zeiterfassung}:${APP_DB_PASSWORD:-${DB_PASSWORD}}@db:5432/zeiterfassung
-      - JWT_SECRET=${JWT_SECRET}
-      - ENVIRONMENT=production
-      - BACKEND_CORS_ORIGINS=["https://zeit.example.com"]
-      # Zentraler Rate Limiter (S6): worker-übergreifender Zähler
-      - REDIS_URL=redis://redis:6379/0
-      # Exporte auf dem persistenten Volume (GoBD: 10 Jahre Aufbewahrung)
-      - EXPORT_DIR=/app/data/exports
-      # SMTP/Reset (S7): ohne Durchreichung waeren Reset-Mails in Prod tot,
-      # selbst wenn die Werte in .env stehen. Leer = kein Versand (generisch 202).
-      - SMTP_HOST=${SMTP_HOST:-}
-      - SMTP_PORT=${SMTP_PORT:-587}
-      - SMTP_USER=${SMTP_USER:-}
-      - SMTP_PASSWORD=${SMTP_PASSWORD:-}
-      # Schluessel fuer Geheimnisse aus der Einstellungen-Seite (SMTP-Passwort
-      # des Mandanten). Erzeugt scripts/ensure_settings_key.sh in data/deploy.env;
-      # fehlt er, nimmt die API kein Passwort an (kein Klartext in der DB).
-      - SETTINGS_ENCRYPTION_KEY=${SETTINGS_ENCRYPTION_KEY:-}
-      # Only for an own network with an internal mail relay: allows private
-      # mail servers and unencrypted SMTP. Leave off in multi-tenant operation.
-      - SMTP_ALLOW_PRIVATE_HOSTS=${SMTP_ALLOW_PRIVATE_HOSTS:-false}
-      - EMAIL_FROM=${EMAIL_FROM:-TimeStamps <noreply@example.com>}
-      - FRONTEND_URL=${FRONTEND_URL:-https://zeit.example.com}
-      - RESET_PASSWORD_PATH=${RESET_PASSWORD_PATH:-/passwort-reset}
-      - PASSWORD_RESET_TOKEN_EXPIRE_MINUTES=${PASSWORD_RESET_TOKEN_EXPIRE_MINUTES:-60}
-      - DEFAULT_MINDESTLOHN_EUR=${DEFAULT_MINDESTLOHN_EUR:-13.90}
-      - VAPID_PUBLIC_KEY=${VAPID_PUBLIC_KEY:-}
-      - VAPID_PRIVATE_KEY=${VAPID_PRIVATE_KEY:-}
-      - VAPID_SUBJECT=${VAPID_SUBJECT:-mailto:admin@example.com}
-    volumes:
-      - /opt/zeiterfassung/data:/app/data
-    depends_on:
-      db:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-
-  frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
-      # VITE_* muss zur BUILD-Zeit gesetzt werden (statische Assets).
-      # api.ts haengt /api/v1 selbst an -> Base-URL ohne Pfad.
-      args:
-        VITE_API_BASE_URL: https://zeit.example.com
-        VITE_BUILD_SHA: ${VITE_BUILD_SHA:-dev}
-        VITE_BUILD_DATE: ${VITE_BUILD_DATE:-unknown}
-    container_name: zeiterfassung-frontend
-    restart: unless-stopped
-    ports:
-      - "127.0.0.1:5174:80"
-    depends_on:
-      - backend
-    healthcheck:
-      # 127.0.0.1 statt localhost: in Alpine loest localhost bevorzugt auf ::1 auf,
-      # nginx lauscht dort nur auf IPv4 -> der Check war seit dem ersten Start unhealthy.
-      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:80/ || exit 1"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
+# TimeStamps Server-Deployment (Production Host) — SELF-HOSTED PostgreSQL 16 + Redis 7
+# Loops back only (127.0.0.1) - Host-nginx does TLS+Routing
+#
+# Layout on server:
+#   /opt/zeiterfassung/          # git repo (this file: zeitralle/)
+#   /opt/zeiterfassung/data/     # persistent volume
+#     ├── deploy.env             # secrets & domain config (not in git): DB_PASSWORD, JWT_SECRET, FRONTEND_URL, BACKEND_CORS_ORIGINS
+#     ├── pgdata/                # postgres 16 data
+#     ├── exports/               # GoBD exports (10 years)
+#     └── backups/               # pg_dump backups
+#
+# 100% self-hosted PostgreSQL 16 + own HS256 JWT auth (zero external BaaS).
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: zeiterfassung-db
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=zeiterfassung
+      - POSTGRES_USER=zeiterfassung
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - /opt/zeiterfassung/data/pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zeiterfassung -d zeiterfassung"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: zeiterfassung-redis
+    restart: unless-stopped
+    # Rate-Limit-Storage (S6) — nur intern im Compose-Netz erreichbar.
+    # Bewusst KEIN Host-Port: der Server ist geteilt, 127.0.0.1:6380 ist dort
+    # bereits von einem anderen Projekt belegt (Start schlug damit fehl).
+    # Debugging: docker exec zeiterfassung-redis redis-cli
+    volumes:
+      - /opt/zeiterfassung/data/redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: zeiterfassung-backend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8001:8000"
+    environment:
+      # App-Verbindung ohne Superuser-Rechte: Rolle zeitralle_app (angelegt von
+      # scripts/harden_db_role.sh, Passwort in .env). Ohne APP_DB_* faellt die
+      # URL auf den Owner zurueck. Migrationen laufen IMMER als Owner, siehe
+      # docs/deployment/PHASE3_DEPLOY.md.
+      - DATABASE_URL=postgresql+asyncpg://${APP_DB_USER:-zeiterfassung}:${APP_DB_PASSWORD:-${DB_PASSWORD}}@db:5432/zeiterfassung
+      - JWT_SECRET=${JWT_SECRET}
+      - ENVIRONMENT=production
+      - BACKEND_CORS_ORIGINS=${BACKEND_CORS_ORIGINS:-["https://zeit.example.com"]}
+      # Zentraler Rate Limiter (S6): worker-übergreifender Zähler
+      - REDIS_URL=redis://redis:6379/0
+      # Exporte auf dem persistenten Volume (GoBD: 10 Jahre Aufbewahrung)
+      - EXPORT_DIR=/app/data/exports
+      # SMTP/Reset (S7): ohne Durchreichung waeren Reset-Mails in Prod tot,
+      # selbst wenn die Werte in .env stehen. Leer = kein Versand (generisch 202).
+      - SMTP_HOST=${SMTP_HOST:-}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_USER=${SMTP_USER:-}
+      - SMTP_PASSWORD=${SMTP_PASSWORD:-}
+      # Schluessel fuer Geheimnisse aus der Einstellungen-Seite (SMTP-Passwort
+      # des Mandanten). Erzeugt scripts/ensure_settings_key.sh in data/deploy.env;
+      # fehlt er, nimmt die API kein Passwort an (kein Klartext in der DB).
+      - SETTINGS_ENCRYPTION_KEY=${SETTINGS_ENCRYPTION_KEY:-}
+      # Only for an own network with an internal mail relay: allows private
+      # mail servers and unencrypted SMTP. Leave off in multi-tenant operation.
+      - SMTP_ALLOW_PRIVATE_HOSTS=${SMTP_ALLOW_PRIVATE_HOSTS:-false}
+      - EMAIL_FROM=${EMAIL_FROM:-TimeStamps <noreply@example.com>}
+      - FRONTEND_URL=${FRONTEND_URL:-https://zeit.example.com}
+      - RESET_PASSWORD_PATH=${RESET_PASSWORD_PATH:-/passwort-reset}
+      - PASSWORD_RESET_TOKEN_EXPIRE_MINUTES=${PASSWORD_RESET_TOKEN_EXPIRE_MINUTES:-60}
+      - DEFAULT_MINDESTLOHN_EUR=${DEFAULT_MINDESTLOHN_EUR:-13.90}
+      - VAPID_PUBLIC_KEY=${VAPID_PUBLIC_KEY:-}
+      - VAPID_PRIVATE_KEY=${VAPID_PRIVATE_KEY:-}
+      - VAPID_SUBJECT=${VAPID_SUBJECT:-mailto:admin@example.com}
+    volumes:
+      - /opt/zeiterfassung/data:/app/data
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      # VITE_* muss zur BUILD-Zeit gesetzt werden (statische Assets).
+      # api.ts haengt /api/v1 selbst an -> Base-URL ohne Pfad.
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-}
+        VITE_BUILD_SHA: ${VITE_BUILD_SHA:-dev}
+        VITE_BUILD_DATE: ${VITE_BUILD_DATE:-unknown}
+    container_name: zeiterfassung-frontend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5174:80"
+    depends_on:
+      - backend
+    healthcheck:
+      # 127.0.0.1 statt localhost: in Alpine loest localhost bevorzugt auf ::1 auf,
+      # nginx lauscht dort nur auf IPv4 -> der Check war seit dem ersten Start unhealthy.
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:80/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Kolonnen Router
+ZeitRalle Backend - Kolonnen Router
 CRUD for crews/teams incl. memberships (kolonne_mitglied, ORG-014)
 
 Persistenz (D3): Repo-Pattern wie antraege.py — Schreiboperationen

@@ -237,7 +237,7 @@ Geplant:
 ## Support
 
 Bei Fragen zu den Templates:
-- **Email**: dev@zeitralle.de
+- **Email**: dev@example.com
 - **Dokumentation**: `/docs/compliance/GDPR_DELETION_PROCESS.md`
 
 ---

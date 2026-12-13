@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Antrag (Request) Model
+ZeitRalle Backend - Antrag (Request) Model
 Leave requests (vacation, sick leave, etc.)
 """
 from datetime import datetime, date

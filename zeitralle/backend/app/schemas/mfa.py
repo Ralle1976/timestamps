@@ -1,4 +1,4 @@
-"""TimeStamps Backend - MFA (TOTP) Schemas.
+"""ZeitRalle Backend - MFA (TOTP) Schemas.
 
 Requests/Responses fuer /api/v1/auth/mfa/*: Setup (Secret + otpauth-URI),
 Bestaetigung (Recovery-Codes EINMALIG), Login-Verifikation und Status.

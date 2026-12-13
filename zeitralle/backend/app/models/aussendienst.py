@@ -1,4 +1,4 @@
-"""TimeStamps Backend - Aussendienst-Buchung (MS 14).
+"""ZeitRalle Backend - Aussendienst-Buchung (MS 14).
 
 Optionales Modul "Aussendienst Pro" (Tenant-Feature-Flag
 ``tenant_settings.aussendienst_pro_aktiv``): Fahrtzeit (bezahlt/unbezahlt),

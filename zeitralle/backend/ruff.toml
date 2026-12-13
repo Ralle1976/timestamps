@@ -1,4 +1,4 @@
-# Ruff configuration for the TimeStamps backend.
+# Ruff configuration for the ZeitRalle backend.
 #
 # The model modules declare SQLAlchemy typed relationships as
 # `Mapped["Tenant"] = relationship("Tenant", ...)`. The quoted target is

@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Lohn-Export Router (MS 5)
+ZeitRalle Backend - Lohn-Export Router (MS 5)
 
 Administrator-Endpunkte fuer Exportlaeufe mit Festschreibung:
 

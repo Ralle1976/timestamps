@@ -5,7 +5,7 @@ Revises: f4a3b2c1d0e5
 Create Date: 2026-11-23
 
 Haertung des Audit-Hash-Chain (Nachfolger von
-supabase/migrations/20250119_006_immutable_audit_log.sql):
+backend/migrations/base_sql/20250119_006_immutable_audit_log.sql):
 
 - hash_version-Spalte: Alt-Rows bleiben v1, historische Hashes werden NICHT
   neu geschrieben (KEIN Genesis-Reset - Beweiskraft bleibt unangetastet).

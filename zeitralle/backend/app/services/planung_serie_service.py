@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Planung: Serientermine mit DB-Anbindung (MS 9)
+ZeitRalle Backend - Planung: Serientermine mit DB-Anbindung (MS 9)
 
 A series is a template (RRULE + first start + holiday rule); its
 occurrences are materialised as regular entries. Regenerating is

@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - CSV-Monatsbericht (Analytics)
+ZeitRalle Backend - CSV-Monatsbericht (Analytics)
 
 Excel-kompatibles CSV: Semikolon, UTF-8 mit BOM, CRLF, Dezimalkomma.
 Textfelder (Name, Personalnummer) laufen durch den zentralen

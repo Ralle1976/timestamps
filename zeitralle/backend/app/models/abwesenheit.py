@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Abwesenheit Models (MS 12)
+ZeitRalle Backend - Abwesenheit Models (MS 12)
 
 Abwesenheitsart: der pro Mandant pflegbare DACH-Abwesenheitskatalog
 (Urlaub, Sonderurlaub, Krank/eAU, Kind-krank, Berufsschule, Fortbildung,

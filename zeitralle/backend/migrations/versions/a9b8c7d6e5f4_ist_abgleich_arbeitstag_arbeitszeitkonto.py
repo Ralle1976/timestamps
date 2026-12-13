@@ -6,11 +6,11 @@ Create Date: 2026-11-19
 
 D1 Ist-Abgleich: Tagesaggregat `arbeitstag` (Schicht-Paarung, Pausen-Union
 geclippt, Rundungs-Snapshot, Soll je Tag, Saldierungs-Typ) als neue Tabelle.
-`arbeitszeitkonto` existierte bisher nur im Supabase-Initial-SQL, nicht in
+`arbeitszeitkonto` existierte bisher nur im Basis-Initial-SQL, nicht in
 der Alembic-Kette — wird hier mit IF NOT EXISTS nachgezogen (idempotent auf
 der Live-DB, vollständig für frische Umgebungen). IF NOT EXISTS fuer
 arbeitstag aus demselben Grund (schema-drift-sicher).
-uuid_generate_v4() erfordert die uuid-ossp-Extension (Supabase: aktiv).
+uuid_generate_v4() erfordert die uuid-ossp-Extension (PostgreSQL-Bootstrap).
 
 Downgrade-Hinweis: arbeitszeitkonto kann aeltere Bestandsdaten enthalten,
 die nicht von dieser Revision stammen — DROP nur mit bewusster Entscheidung.

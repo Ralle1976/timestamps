@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - DataBreach Service (DSGVO Art. 33/34)
+ZeitRalle Backend - DataBreach Service (DSGVO Art. 33/34)
 
 Business-Logik fuer Datenpannen-Management. Persistiert jetzt in der
 Datenbank ueber DataBreachRepo (vorher in-memory — bei jedem Restart weg,

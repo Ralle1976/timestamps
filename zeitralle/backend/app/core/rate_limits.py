@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Rate Limiting Strategy
+ZeitRalle Backend - Rate Limiting Strategy
 Zentrale Konfiguration für API Rate Limits
 
 WICHTIG: Diese Limits schützen die API vor Missbrauch und Denial-of-Service Attacken

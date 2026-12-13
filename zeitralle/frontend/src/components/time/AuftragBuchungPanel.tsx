@@ -434,7 +434,7 @@ export const AuftragBuchungPanel: React.FC = () => {
           <AussendienstFelderPanel zeitbuchungId={aktive.id} />
           </>
         ) : (
-          <p className="mb-4 text-sm text-gray-500">
+          <p className="mb-4 text-sm text-ink-muted">
             Keine aktive Auftragsbuchung — Auftrag antippen startet die Schicht-B-Buchung.
           </p>
         )}
@@ -451,7 +451,7 @@ export const AuftragBuchungPanel: React.FC = () => {
           disabled={busy}
         />
 
-        <p className="mt-4 mb-2 text-sm font-medium text-gray-700">Auftrag wählen (1-Klick)</p>
+        <p className="mt-4 mb-2 text-sm font-medium text-ink">Auftrag wählen (1-Klick)</p>
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
@@ -478,7 +478,7 @@ export const AuftragBuchungPanel: React.FC = () => {
 
         {auftragId && leistungen.length > 0 && (
           <div className="mt-4">
-            <p className="mb-2 text-sm font-medium text-gray-700">Tätigkeit / Leistung (optional)</p>
+            <p className="mb-2 text-sm font-medium text-ink">Tätigkeit / Leistung (optional)</p>
             <div className="flex flex-wrap gap-2">
               {leistungen.map((l) => (
                 <button

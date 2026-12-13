@@ -209,7 +209,7 @@ export const QualifikationenSection: React.FC<Props> = ({ qualifikationen, onRel
               {satzFehler}
             </div>
           )}
-          <p className="mt-2 text-xs text-gray-500">
+          <p className="mt-2 text-xs text-ink-muted">
             Zeitraum überschneidet sich mit einer bestehenden Version → 409. Rückwirkende Änderungen
             (Gültig-von vor heute) erfordern eine Vier-Augen-Freigabe durch eine zweite Person.
           </p>
@@ -221,13 +221,13 @@ export const QualifikationenSection: React.FC<Props> = ({ qualifikationen, onRel
           <CardTitle>Qualifikationen & Satz-Versionen</CardTitle>
         </CardHeader>
         <CardContent>
-          {qualifikationen.length === 0 && <p className="text-sm text-gray-500">Noch keine Qualifikationen.</p>}
+          {qualifikationen.length === 0 && <p className="text-sm text-ink-muted">Noch keine Qualifikationen.</p>}
           <ul className="divide-y divide-gray-100">
             {qualifikationen.map((q) => (
               <li key={q.id} className="py-2">
                 <button
                   type="button"
-                  className="flex w-full items-center gap-2 text-left text-sm font-medium text-gray-900 hover:text-blue-700"
+                  className="flex w-full items-center gap-2 text-left text-sm font-medium text-ink hover:text-primary-700"
                   onClick={() => void versionenLaden(q.id)}
                   aria-expanded={aufgeklappt === q.id}
                 >
@@ -237,14 +237,14 @@ export const QualifikationenSection: React.FC<Props> = ({ qualifikationen, onRel
                     <ChevronRight className="h-4 w-4" aria-hidden="true" />
                   )}
                   {q.name}
-                  {!q.is_active && <span className="text-xs text-gray-500">(inaktiv)</span>}
+                  {!q.is_active && <span className="text-xs text-ink-muted">(inaktiv)</span>}
                 </button>
                 {aufgeklappt === q.id && (
                   <div className="mt-2 ml-6">
-                    {laedtVersionen && <p className="text-xs text-gray-500">Lade Versionen…</p>}
+                    {laedtVersionen && <p className="text-xs text-ink-muted">Lade Versionen…</p>}
                     <table className="w-full text-xs">
                       <thead>
-                        <tr className="text-left text-gray-500">
+                        <tr className="text-left text-ink-muted">
                           <th className="py-1 pr-2">Zeitraum</th>
                           <th className="py-1 pr-2">Lohn EUR/Std</th>
                           <th className="py-1 pr-2">Kosten EUR/Std</th>
@@ -253,11 +253,11 @@ export const QualifikationenSection: React.FC<Props> = ({ qualifikationen, onRel
                       </thead>
                       <tbody>
                         {(versionen[q.id] ?? []).map((v) => (
-                          <tr key={v.id} className="border-t border-gray-100">
+                          <tr key={v.id} className="border-t border-ink-border/70">
                             <td className="py-1 pr-2">{v.gueltig_von} bis {v.gueltig_bis ?? 'offen'}</td>
                             <td className="py-1 pr-2">{eu(v.lohnsatz_eur)}</td>
                             <td className="py-1 pr-2">{eu(v.kostensatz_eur)}</td>
-                            <td className="py-1 text-gray-600">{v.grund}</td>
+                            <td className="py-1 text-ink-muted">{v.grund}</td>
                           </tr>
                         ))}
                       </tbody>

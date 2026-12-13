@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Planungstafel Schemas (MS 10 Leitstand)
+ZeitRalle Backend - Planungstafel Schemas (MS 10 Leitstand)
 
 Board- und Monitor-Payloads. Der Monitor-Payload ist eine bewusste
 WHITELIST: das Schema kennt Felder wie `grund` oder Satz-/Lohnfelder

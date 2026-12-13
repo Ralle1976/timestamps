@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Lohnart- & Kostenstellen-Mapping-Engine
+ZeitRalle Backend - Lohnart- & Kostenstellen-Mapping-Engine
 
 Mandantenfaellige Zuordnung der internen Lohnarten (normalstunden,
 ueberstunden, ...) auf die Ziel-Lohnart des Lohnprogramms plus Kostenstelle

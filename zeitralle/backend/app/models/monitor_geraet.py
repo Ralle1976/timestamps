@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - MonitorGeraet Model (MS 10 DSGVO-Zweitmonitor)
+ZeitRalle Backend - MonitorGeraet Model (MS 10 DSGVO-Zweitmonitor)
 
 Abkoppelbare Leitstands-Monitore authentifizieren sich mit einem
 Mandanten-Geraete-Token, das nur gegen die gehashte Referenz in dieser

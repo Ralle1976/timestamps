@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Kiosk Service (MS 13)
+ZeitRalle Backend - Kiosk Service (MS 13)
 
 Identity at the shared wall device: prove who is standing there with a PIN or
 a badge and hand out a short-lived kiosk token. Nothing here ever logs a PIN

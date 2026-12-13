@@ -1,4 +1,4 @@
-"""Pure data contracts for TimeStamps R1-R8 calculation invariants & §12.3-§12.5."""
+"""Pure data contracts for ZeitRalle R1-R8 calculation invariants & §12.3-§12.5."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field

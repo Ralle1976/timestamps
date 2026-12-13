@@ -1,5 +1,5 @@
 #!/bin/sh
-# Least-privilege database role for the TimeStamps app connection.
+# Least-privilege database role for the ZeitRalle app connection.
 #
 # Why: the app used to connect as the cluster superuser (POSTGRES_USER), which
 # can create roles/databases, read every database and even execute OS

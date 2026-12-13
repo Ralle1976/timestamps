@@ -11,7 +11,7 @@ export const BranchenGrundsaetzeCard: React.FC = () => {
   const [offen, setOffen] = useState(true);
 
   return (
-    <Card variant="bordered" className="zr-schichtkante-ruht border-ink-border bg-white">
+    <Card variant="bordered" className="zr-schichtkante-ruht border-ink-border bg-surface">
       <CardContent className="pt-1">
         <button
           type="button"

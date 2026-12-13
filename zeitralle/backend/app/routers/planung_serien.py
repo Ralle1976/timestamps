@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Planung: Serientermine (MS 9)
+ZeitRalle Backend - Planung: Serientermine (MS 9)
 
 /api/v1/planung/serien - template, preview and generation of recurring
 appointments. Planner only; generation is idempotent over the series slot

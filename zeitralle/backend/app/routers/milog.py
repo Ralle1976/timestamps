@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - MiLoG Router (BP-014/015)
+ZeitRalle Backend - MiLoG Router (BP-014/015)
 
 GET /milog/status: §2-Unterschreitungs-Prüfung + §17-Aufzeichnungs-
 Vollständigkeit je Mitarbeiter/Zeitraum. Ohne user_id die eigenen Daten

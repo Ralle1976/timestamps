@@ -1,4 +1,4 @@
-"""TimeStamps Backend - Arbeitsunfall-Lifecycle-Router (MS 15).
+"""ZeitRalle Backend - Arbeitsunfall-Lifecycle-Router (MS 15).
 
 BG-Meldung, Abschluss, Melde-PDF und Storno statt Loeschung (GoBD) fuer
 die Arbeitsunfall-Dokumentation. Schreiben: admin/kolonnenfuehrer; das

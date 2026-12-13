@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Schichtplan Repository (MS 8)
+ZeitRalle Backend - Schichtplan Repository (MS 8)
 
 Kapselt DB-Zugriffe auf schicht_definitionen, schicht_zyklen,
 schicht_gruppen und schicht_zuordnungen. Multi-Tenancy: jede Query

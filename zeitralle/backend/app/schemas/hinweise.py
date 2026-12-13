@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Schemas fuer Hinweise und Zertifikate (MS 13)
+ZeitRalle Backend - Schemas fuer Hinweise und Zertifikate (MS 13)
 
 Pydantic models for /api/v1/hinweise and /api/v1/zertifikate (one model
 module, app/models/hinweis.py, therefore one schema file), plus the table

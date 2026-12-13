@@ -1,3 +1,3 @@
 """
-TimeStamps Backend - Security Tests
+ZeitRalle Backend - Security Tests
 """

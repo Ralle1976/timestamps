@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - HTTP-Header fuer Datei-Downloads
+ZeitRalle Backend - HTTP-Header fuer Datei-Downloads
 
 Content-Disposition nach RFC 6266: ASCII-Fallback plus UTF-8-Dateiname
 (filename*). Dateinamen werden serverseitig gebaut; zusaetzlich werden

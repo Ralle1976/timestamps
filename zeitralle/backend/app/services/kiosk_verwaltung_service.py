@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Kiosk Verwaltung (MS 13)
+ZeitRalle Backend - Kiosk Verwaltung (MS 13)
 
 The backoffice side of the terminal: issue and remove PINs and badges, block
 an access. A PIN is valid four digits, not all equal and no run up or down;

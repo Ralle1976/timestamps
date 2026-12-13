@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Planung: Konflikt-Wächter mit DB-Anbindung (MS 9)
+ZeitRalle Backend - Planung: Konflikt-Wächter mit DB-Anbindung (MS 9)
 
 Loads one window, builds the pure RessourcePruefung records and lets
 planung_konflikt.pruefe_eintrag decide. All loaded facts stay dates-only

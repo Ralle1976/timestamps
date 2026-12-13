@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Ist-Abgleich: reine Tag-/Paarungslogik (D1)
+ZeitRalle Backend - Ist-Abgleich: reine Tag-/Paarungslogik (D1)
 
 Kommen/gehen-Paarung (FIFO), Pausen-Union mit Clip auf die Schichtfenster
 und die Tagesbewertung — alles ohne DB-Zugriff, direkt testbar.

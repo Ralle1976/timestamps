@@ -154,7 +154,7 @@ export const SchichtplanPage: React.FC = () => {
             <div
               role="group"
               aria-label="Schichtplan Zeitraum"
-              className="inline-flex overflow-hidden rounded-md border border-ink-border bg-white"
+              className="inline-flex overflow-hidden rounded-md border border-ink-border bg-surface"
             >
               {SCHICHT_ZOOMS.map((z) => (
                 <button
@@ -176,7 +176,7 @@ export const SchichtplanPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setStart(new Date(start.getFullYear(), start.getMonth(), start.getDate() - zeitraumTage))}
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-ink-strong bg-white text-ink transition-colors duration-150 hover:bg-surface-sunken"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-ink-strong bg-surface text-ink transition-colors duration-150 hover:bg-surface-sunken"
               aria-label={`${zeitraumTage} Tage zurück`}
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
@@ -187,7 +187,7 @@ export const SchichtplanPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setStart(new Date(start.getFullYear(), start.getMonth(), start.getDate() + zeitraumTage))}
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-ink-strong bg-white text-ink transition-colors duration-150 hover:bg-surface-sunken"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-ink-strong bg-surface text-ink transition-colors duration-150 hover:bg-surface-sunken"
               aria-label={`${zeitraumTage} Tage vor`}
             >
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -229,7 +229,7 @@ export const SchichtplanPage: React.FC = () => {
                   'inline-flex min-h-[44px] items-center gap-2 rounded-md px-3.5 py-2 text-sm font-medium transition-colors duration-150',
                   aktiv
                     ? 'bg-primary-600 text-white'
-                    : 'border border-ink-border bg-white text-ink hover:bg-surface-sunken'
+                    : 'border border-ink-border bg-surface text-ink hover:bg-surface-sunken'
                 )}
               >
                 <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -283,7 +283,7 @@ export const SchichtplanPage: React.FC = () => {
         )}
 
         {activeTab === 'zuordnung' && isAdmin && (
-          <section aria-label="Zuordnung" className="rounded-lg border border-ink-border bg-white p-5">
+          <section aria-label="Zuordnung" className="rounded-lg border border-ink-border bg-surface p-5">
             <h2 className="mb-1 text-lg font-semibold text-ink">Manuelle Zuordnung &amp; Ausnahme</h2>
             <p className="mb-4 text-sm text-ink-muted">
               Jede Einzelzuordnung wird serverseitig gegen ArbZG §5 (11 h Ruhezeit), ArbZG §6 und

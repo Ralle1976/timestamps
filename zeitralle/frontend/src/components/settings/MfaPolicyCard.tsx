@@ -57,7 +57,7 @@ export const MfaPolicyCard: React.FC = () => {
     }
   };
 
-  if (laedt) return <p className="text-sm text-gray-500">Lade 2FA-Policy…</p>;
+  if (laedt) return <p className="text-sm text-ink-muted">Lade 2FA-Policy…</p>;
   if (fehler || !policy) {
     return <p role="alert" className="text-sm text-red-600">{fehler ?? 'Unbekannter Fehler'}</p>;
   }
@@ -66,20 +66,20 @@ export const MfaPolicyCard: React.FC = () => {
     <Card variant="bordered">
       <CardHeader>
         <div className="flex items-center gap-2">
-          <Lock className="h-5 w-5 text-blue-600" />
+          <Lock className="h-5 w-5 text-primary-600" />
           <CardTitle>2FA-Pflicht (mandantenweit)</CardTitle>
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="rounded-md border border-blue-200 bg-blue-50 px-3 py-2.5 text-xs leading-relaxed text-blue-900">
+        <div className="rounded-md border border-primary-200 bg-primary-50 px-3 py-2.5 text-xs leading-relaxed text-primary-900">
           <strong>Admin-Trennung &amp; Kundenwahl bei Mitarbeitern:</strong> Administratoren
-          melden sich getrennt über <code className="rounded bg-white px-1 py-0.5 font-mono text-[11px]">/admin/login</code>{' '}
+          melden sich getrennt über <code className="rounded bg-surface px-1 py-0.5 font-mono text-[11px]">/admin/login</code>{' '}
           an. Ob auch <strong>Mitarbeiter</strong> oder <strong>Kolonnenführer</strong> 2FA
           nutzen müssen, entscheidet jeder Betrieb hier selbst (standardmäßig aus). Alternativ
           zur Authenticator-App können Mitarbeiter auf ihrem Smartphone Gesichtserkennung /
           Fingerabdruck (Passkey) hinterlegen.
         </div>
-        <label className="flex items-center gap-2 text-sm text-gray-800">
+        <label className="flex items-center gap-2 text-sm text-ink">
           <input
             type="checkbox"
             checked={policy.mfa_pflicht_aktiv}
@@ -87,7 +87,7 @@ export const MfaPolicyCard: React.FC = () => {
           />
           2FA-Pflicht aktiv
         </label>
-        <label className="flex items-center gap-2 text-sm text-gray-800">
+        <label className="flex items-center gap-2 text-sm text-ink">
           <input
             type="checkbox"
             checked={policy.mfa_pflicht_alle_rollen}
@@ -98,7 +98,7 @@ export const MfaPolicyCard: React.FC = () => {
         {!policy.mfa_pflicht_alle_rollen && (
           <div className="space-y-1">
             {ROLLEN.map((r) => (
-              <label key={r.wert} className="flex items-center gap-2 text-sm text-gray-700">
+              <label key={r.wert} className="flex items-center gap-2 text-sm text-ink">
                 <input
                   type="checkbox"
                   checked={policy.mfa_pflicht_rollen.includes(r.wert)}

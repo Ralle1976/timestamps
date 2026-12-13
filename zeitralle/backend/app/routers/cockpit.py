@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Cockpit Router (MS 11)
+ZeitRalle Backend - Cockpit Router (MS 11)
 
 GET /cockpit/kpi — die Kennzahlen des Verwaltungs-Cockpits in einem Abruf.
 

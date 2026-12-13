@@ -1,16 +1,16 @@
 #!/bin/sh
-# 3-2-1-1-0 offsite backup for TimeStamps (Stufe 2: external copy).
+# 3-2-1-1-0 offsite backup for TimeStamps (stage 2: external copy).
 # Pushes the newest local dump (server_backup.sh output in
 # /opt/zeiterfassung/data/backups) plus its matching chain anchor into
 # ONE or TWO client-side-encrypted restic repositories:
 #
-#   1. SSH append-only (Stufe 1 <BACKUP-HOST>):
-#        OFFSITE_SSH_TARGET="backup@<BACKUP-HOST>"   # user@host
-#        OFFSITE_SSH_PORT=22                      # optional
+#   1. SSH append-only (stage 1 secondary backup host):
+#        OFFSITE_SSH_TARGET="backup@backup.example.com"   # user@host
+#        OFFSITE_SSH_PORT=22                              # optional
 #        OFFSITE_SSH_REPO_PATH="/srv/zeiterfassung-offsite"  # optional
 #      repo = sftp:<target>:<path>. Append-only is enforced SERVER-SIDE,
-#      not by this script: run restic rest-server --append-only on
-#      <BACKUP-HOST> (or rclone serve restic --append-only) behind a
+#      not by this script: run restic rest-server --append-only on the
+#      backup host (or rclone serve restic --append-only) behind a
 #      restricted SSH key so the backup identity cannot delete or
 #      overwrite existing snapshots. Without server-side append-only
 #      this is NOT an immutability guarantee - do not skip that step.
@@ -39,9 +39,9 @@
 # elevated identity on a schedule you accept). Policy mirrors
 # server_backup.sh: 14 daily + 8 weekly + 12 monthly.
 #
-# Run on <APP-SERVER> after server_backup.sh (cron), e.g.:
+# Run on production host after server_backup.sh (cron), e.g.:
 #   RESTIC_PASSWORD_FILE=/etc/zeiterfassung/offsite.pw
-#   OFFSITE_SSH_TARGET=backup@<BACKUP-HOST>
+#   OFFSITE_SSH_TARGET=backup@backup.example.com
 #   sh /opt/zeiterfassung/zeitralle/scripts/offsite_backup.sh
 
 set -u

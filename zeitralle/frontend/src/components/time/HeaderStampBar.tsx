@@ -131,7 +131,7 @@ const HeaderStampBarInner: React.FC = () => {
           disabled={isClockingIn}
           onClick={() => void handleStamp('pause_start')}
           data-testid="header-stamp-pause"
-          className="hidden min-h-[44px] items-center gap-1.5 rounded-md border border-ink-strong bg-white px-2.5 py-2 text-xs font-medium text-ink transition-colors duration-150 hover:bg-surface-sunken disabled:opacity-50 sm:inline-flex"
+          className="hidden min-h-[44px] items-center gap-1.5 rounded-md border border-ink-strong bg-surface px-2.5 py-2 text-xs font-medium text-ink transition-colors duration-150 hover:bg-surface-sunken disabled:opacity-50 sm:inline-flex"
         >
           <Coffee className="h-4 w-4 shrink-0 text-warning-600" aria-hidden="true" />
           <span>Pause starten</span>

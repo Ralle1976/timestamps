@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Export Service (Job-Lifecycle, GoBD/Betriebsprüfung)
+ZeitRalle Backend - Export Service (Job-Lifecycle, GoBD/Betriebsprüfung)
 
 Orchestriert Export-Jobs: Anlegen, Verarbeiten, Archivieren, Signieren.
 Die Inhaltserzeugung (Daten/CSV/XML/Dateien/Prüfsummen) liegt in

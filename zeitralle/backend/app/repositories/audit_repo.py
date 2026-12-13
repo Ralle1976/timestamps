@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Audit Repository
+ZeitRalle Backend - Audit Repository
 
 Schreibt AuditLog-Einträge innerhalb derselben Transaktion wie der
 fachliche Vorgang. GoBD-Vollständigkeit: kein Zustandwechsel ohne

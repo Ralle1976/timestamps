@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Planung: domain errors (MS 9)
+ZeitRalle Backend - Planung: domain errors (MS 9)
 
 The planner services raise these; only the routers turn them into HTTP
 answers (same split as the other routers: no HTTPException below them).

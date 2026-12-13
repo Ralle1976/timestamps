@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Auftrags-Inbound (REST/Webhook + CSV/Excel-Import)
+ZeitRalle Backend - Auftrags-Inbound (REST/Webhook + CSV/Excel-Import)
 
 Zwei Wege in dasselbe Ziel: Auftraege idempotent anlegen/aktualisieren.
 

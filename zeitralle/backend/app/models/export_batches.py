@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Export-Ledger (Festschreibung & Delta)
+ZeitRalle Backend - Export-Ledger (Festschreibung & Delta)
 
 `export_batches` ist ein abgeschlossener Lohn-Exportlauf, `export_batch_items`
 sind die darin festgeschriebenen Lohnarten-Werte. Das Ledger ist append-only:

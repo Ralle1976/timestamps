@@ -1,5 +1,5 @@
 """
-TimeStamps - Audit Log Integrity Monitoring Service
+ZeitRalle - Audit Log Integrity Monitoring Service
 Überwacht die Integrität der Audit-Log-Hash-Chain
 """
 import uuid

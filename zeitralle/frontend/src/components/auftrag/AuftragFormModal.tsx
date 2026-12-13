@@ -15,7 +15,7 @@ import { useI18n } from '../../i18n';
 import { OsmPinPickerModal, type OsmPinSelection } from './OsmPinPickerModal';
 
 const FELD =
-  'mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500';
+  'mt-1 w-full rounded-md border border-ink-border px-3 py-2 text-sm focus:border-primary-600 focus:outline-none focus:ring-1 focus:ring-primary-500';
 
 interface FormState {
   name: string;
@@ -146,12 +146,12 @@ export const AuftragFormModal: React.FC<AuftragFormModalProps> = ({ auftrag, onC
       aria-modal="true"
       aria-labelledby="auftrag-form-title"
     >
-      <div className="mx-4 w-full max-w-lg rounded-lg border border-gray-200 bg-white p-6 shadow-md">
-        <h2 id="auftrag-form-title" className="text-lg font-semibold text-gray-900">
+      <div className="mx-4 w-full max-w-lg rounded-lg border border-ink-border bg-surface p-6 shadow-md">
+        <h2 id="auftrag-form-title" className="text-lg font-semibold text-ink">
           {auftrag ? (intern ? 'Interner Auftrag' : 'Auftrag bearbeiten') : 'Neuer Auftrag'}
         </h2>
         {intern && (
-          <p className="mt-1 text-xs text-gray-500">
+          <p className="mt-1 text-xs text-ink-muted">
             Der interne Gemeinkosten-Sammelauftrag ist immer aktiv und nicht löschbar —
             nur Name und Beschreibung sind änderbar.
           </p>
@@ -159,7 +159,7 @@ export const AuftragFormModal: React.FC<AuftragFormModalProps> = ({ auftrag, onC
 
         <div className="mt-4 space-y-3">
           <div>
-            <label htmlFor="auf-name" className="block text-sm font-medium text-gray-700">
+            <label htmlFor="auf-name" className="block text-sm font-medium text-ink">
               Name <span className="text-red-500">*</span>
             </label>
             <input id="auf-name" type="text" value={form.name} onChange={setze('name')}
@@ -169,14 +169,14 @@ export const AuftragFormModal: React.FC<AuftragFormModalProps> = ({ auftrag, onC
           {!intern && (
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label htmlFor="auf-nummer" className="block text-sm font-medium text-gray-700">
+                <label htmlFor="auf-nummer" className="block text-sm font-medium text-ink">
                   Nummer
                 </label>
                 <input id="auf-nummer" type="text" value={form.nummer} onChange={setze('nummer')}
                   className={FELD} maxLength={50} placeholder="z.B. B-2026-014" />
               </div>
               <div>
-                <label htmlFor="auf-kunde" className="block text-sm font-medium text-gray-700">
+                <label htmlFor="auf-kunde" className="block text-sm font-medium text-ink">
                   Kunde
                 </label>
                 <input id="auf-kunde" type="text" value={form.kunde} onChange={setze('kunde')}
@@ -188,14 +188,14 @@ export const AuftragFormModal: React.FC<AuftragFormModalProps> = ({ auftrag, onC
           {!intern && (
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label htmlFor="auf-start" className="block text-sm font-medium text-gray-700">
+                <label htmlFor="auf-start" className="block text-sm font-medium text-ink">
                   Start
                 </label>
                 <input id="auf-start" type="date" value={form.start_datum}
                   onChange={setze('start_datum')} className={FELD} />
               </div>
               <div>
-                <label htmlFor="auf-ende" className="block text-sm font-medium text-gray-700">
+                <label htmlFor="auf-ende" className="block text-sm font-medium text-ink">
                   Ende
                 </label>
                 <input id="auf-ende" type="date" value={form.ende_datum}
@@ -206,7 +206,7 @@ export const AuftragFormModal: React.FC<AuftragFormModalProps> = ({ auftrag, onC
 
           {!intern && (
             <div className="space-y-1.5">
-              <label htmlFor="auf-adresse" className="block text-sm font-medium text-gray-700">
+              <label htmlFor="auf-adresse" className="block text-sm font-medium text-ink">
                 {t('gps.picker.addressLabel')}
               </label>
               <div className="flex flex-col gap-2 sm:flex-row">
@@ -245,7 +245,7 @@ export const AuftragFormModal: React.FC<AuftragFormModalProps> = ({ auftrag, onC
 
           {!intern && (
             <div>
-              <label htmlFor="auf-budget" className="block text-sm font-medium text-gray-700">
+              <label htmlFor="auf-budget" className="block text-sm font-medium text-ink">
                 Budget (Stunden)
               </label>
               <input id="auf-budget" type="number" min="0" step="0.5" value={form.budget_stunden}
@@ -254,7 +254,7 @@ export const AuftragFormModal: React.FC<AuftragFormModalProps> = ({ auftrag, onC
           )}
 
           <div>
-            <label htmlFor="auf-beschreibung" className="block text-sm font-medium text-gray-700">
+            <label htmlFor="auf-beschreibung" className="block text-sm font-medium text-ink">
               Beschreibung
             </label>
             <textarea id="auf-beschreibung" rows={3} value={form.beschreibung}

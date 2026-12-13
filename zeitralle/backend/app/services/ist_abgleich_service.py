@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Ist-Abgleich Service (D1)
+ZeitRalle Backend - Ist-Abgleich Service (D1)
 
 Orchestriert den Recalc: holt Stempel-Rohdaten + Kalender + Abwesenheiten,
 berechnet je lokalem Kalendertag (Europe/Berlin) das arbeitstag-Aggregat

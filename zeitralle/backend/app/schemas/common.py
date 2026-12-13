@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Common Schemas
+ZeitRalle Backend - Common Schemas
 Shared schemas for pagination, responses, etc.
 """
 from pydantic import BaseModel, Field, ConfigDict

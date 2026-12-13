@@ -20,9 +20,9 @@ const WOCHENTAGE = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 const STUNDEN = [0, 3, 6, 9, 12, 15, 18, 21, 24];
 
 const BLOCK_KLASSEN: Record<ZeitBlock['art'], string> = {
-  arbeit: 'border-blue-600 bg-blue-500/80 text-white',
+  arbeit: 'border-primary-600 bg-primary-600/80 text-white',
   pause: 'border-amber-500 bg-amber-300/90 text-amber-950',
-  offen: 'border-blue-600 border-dashed bg-blue-100 text-blue-900',
+  offen: 'border-primary-600 border-dashed bg-primary-100 text-primary-900',
 };
 
 interface WochenKalenderProps {
@@ -53,7 +53,7 @@ export const WochenKalender: React.FC<WochenKalenderProps> = ({
     <div className="overflow-x-auto">
       <div className="min-w-[720px]">
         {/* Kopfzeile */}
-        <div className="grid grid-cols-[56px_repeat(7,minmax(0,1fr))] border-b border-gray-200">
+        <div className="grid grid-cols-[56px_repeat(7,minmax(0,1fr))] border-b border-ink-border">
           <div aria-hidden />
           {tage.map((tag, index) => {
             const iso = toIsoDate(tag);
@@ -62,19 +62,19 @@ export const WochenKalender: React.FC<WochenKalenderProps> = ({
               <div
                 key={iso}
                 className={cn(
-                  'border-l border-gray-100 px-2 py-2 text-center',
-                  ausserhalb && 'bg-gray-50/60 text-gray-400',
-                  iso === heuteIso && 'bg-blue-50'
+                  'border-l border-ink-border/70 px-2 py-2 text-center',
+                  ausserhalb && 'bg-surface-sunken/60 text-ink-muted',
+                  iso === heuteIso && 'bg-primary-50'
                 )}
               >
-                <div className="text-xs font-medium uppercase tracking-wide text-gray-500">
+                <div className="text-xs font-medium uppercase tracking-wide text-ink-muted">
                   {WOCHENTAGE[index]}
                 </div>
                 <div
                   className={cn(
                     'text-sm font-semibold',
-                    iso === heuteIso ? 'text-blue-700' : 'text-gray-900',
-                    ausserhalb && 'text-gray-400'
+                    iso === heuteIso ? 'text-primary-700' : 'text-ink',
+                    ausserhalb && 'text-ink-muted'
                   )}
                 >
                   {tag.getDate()}.{String(tag.getMonth() + 1).padStart(2, '0')}.
@@ -90,7 +90,7 @@ export const WochenKalender: React.FC<WochenKalenderProps> = ({
             {STUNDEN.map((stunde) => (
               <div
                 key={stunde}
-                className="absolute right-1 -translate-y-1/2 text-xs tabular-nums text-gray-400"
+                className="absolute right-1 -translate-y-1/2 text-xs tabular-nums text-ink-muted"
                 style={{ top: `${(stunde / 24) * 100}%` }}
               >
                 {String(stunde).padStart(2, '0')}:00
@@ -107,9 +107,9 @@ export const WochenKalender: React.FC<WochenKalenderProps> = ({
               <div
                 key={iso}
                 className={cn(
-                  'relative h-[576px] border-l border-gray-100',
-                  ausserhalb ? 'bg-gray-50/60' : 'bg-white',
-                  iso === heuteIso && 'bg-blue-50/40'
+                  'relative h-[576px] border-l border-ink-border/70',
+                  ausserhalb ? 'bg-surface-sunken/60' : 'bg-surface',
+                  iso === heuteIso && 'bg-primary-50/40'
                 )}
                 aria-label={`${WOCHENTAGE[tag.getDay() === 0 ? 6 : tag.getDay() - 1]}, ${iso}`}
               >
@@ -117,7 +117,7 @@ export const WochenKalender: React.FC<WochenKalenderProps> = ({
                 {STUNDEN.map((stunde) => (
                   <div
                     key={stunde}
-                    className="absolute inset-x-0 border-t border-gray-100"
+                    className="absolute inset-x-0 border-t border-ink-border/70"
                     style={{ top: `${(stunde / 24) * 100}%` }}
                     aria-hidden
                   />
@@ -145,7 +145,7 @@ export const WochenKalender: React.FC<WochenKalenderProps> = ({
                   );
                 })}
                 {entries.length === 0 && !ausserhalb && (
-                  <span className="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center text-[10px] text-gray-300">
+                  <span className="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center text-[10px] text-ink-muted">
                     keine Stempel
                   </span>
                 )}

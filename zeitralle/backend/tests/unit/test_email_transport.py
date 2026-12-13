@@ -98,7 +98,7 @@ def test_plaintext_refused(monkeypatch):
     ssl_factory.assert_not_called()
 
 
-@pytest.mark.parametrize("ziel", ["localhost", "127.0.0.1", "10.0." + "0.1", "192.168." + "1.1", "169.254.169.254", "::1"])
+@pytest.mark.parametrize("ziel", ["localhost", "127.0.0.1", "10.0.0.1", "192.168.1.1", "169.254.169.254", "::1"])
 def test_internal_targets_refused(monkeypatch, ziel):
     monkeypatch.setattr(settings, "SMTP_ALLOW_PRIVATE_HOSTS", False)
     plain, ssl_factory, _ = _dialog(monkeypatch)

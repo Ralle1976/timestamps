@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Zeit-Auswertung (reine Zeitmathematik)
+ZeitRalle Backend - Zeit-Auswertung (reine Zeitmathematik)
 
 Pure Helfer fuer die Auswertung eines arbeitstag-Aggregats:
 Schichtfenster, Ueberlappung mit Nacht-/Sonntags-/Feiertagsfenstern und

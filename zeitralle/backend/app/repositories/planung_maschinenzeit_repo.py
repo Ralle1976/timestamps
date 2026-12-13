@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Planung: Maschinenzeiten (MS 9)
+ZeitRalle Backend - Planung: Maschinenzeiten (MS 9)
 
 Actual machine hours on orders. Write methods only flush; the router commits
 together with the audit entry.

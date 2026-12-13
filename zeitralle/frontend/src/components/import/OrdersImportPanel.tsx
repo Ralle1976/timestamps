@@ -18,7 +18,7 @@ import type { ImportVorschau } from '../../types';
 
 const AKTION_STIL: Record<string, string> = {
   anlegen: 'bg-green-100 text-green-800',
-  aktualisieren: 'bg-blue-100 text-blue-800',
+  aktualisieren: 'bg-primary-100 text-primary-700',
   fehler: 'bg-red-100 text-red-800',
 };
 
@@ -81,7 +81,7 @@ export const OrdersImportPanel: React.FC = () => {
       <Card variant="elevated">
         <CardHeader>
           <CardTitle>Aufträge importieren (CSV / Excel)</CardTitle>
-          <p className="mt-1 text-sm text-gray-600">
+          <p className="mt-1 text-sm text-ink-muted">
             Pflichtspalten: Name und Auftragsnummer. Vor dem Schreiben zeigt die Vorschau
             je Zeile, ob angelegt, aktualisiert oder abgelehnt wird.
           </p>
@@ -89,13 +89,13 @@ export const OrdersImportPanel: React.FC = () => {
         <CardContent>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto]">
             <label className="block text-sm">
-              <span className="mb-1 block font-medium text-gray-700">Datei</span>
+              <span className="mb-1 block font-medium text-ink">Datei</span>
               <input
                 ref={dateiRef}
                 type="file"
                 accept=".csv,.xlsx,.xlsm,text/csv"
                 onChange={handleDatei}
-                className="block w-full cursor-pointer rounded-md border border-gray-300 p-2 text-sm file:mr-3 file:min-h-[36px] file:rounded file:border-0 file:bg-blue-50 file:px-3 file:text-blue-700"
+                className="block w-full cursor-pointer rounded-md border border-ink-border p-2 text-sm file:mr-3 file:min-h-[36px] file:rounded file:border-0 file:bg-primary-50 file:px-3 file:text-primary-700"
               />
             </label>
             <div className="flex items-end">
@@ -139,26 +139,26 @@ export const OrdersImportPanel: React.FC = () => {
           <CardContent>
             <dl className="mb-3 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
               <div>
-                <dt className="text-gray-600">Zeilen</dt>
+                <dt className="text-ink-muted">Zeilen</dt>
                 <dd className="font-semibold tabular-nums">{vorschau.anzahl.zeilen}</dd>
               </div>
               <div>
-                <dt className="text-gray-600">Anlegen</dt>
+                <dt className="text-ink-muted">Anlegen</dt>
                 <dd className="font-semibold tabular-nums">{vorschau.anzahl.anlegen}</dd>
               </div>
               <div>
-                <dt className="text-gray-600">Aktualisieren</dt>
+                <dt className="text-ink-muted">Aktualisieren</dt>
                 <dd className="font-semibold tabular-nums">{vorschau.anzahl.aktualisieren}</dd>
               </div>
               <div>
-                <dt className="text-gray-600">Fehler</dt>
+                <dt className="text-ink-muted">Fehler</dt>
                 <dd className="font-semibold tabular-nums">{vorschau.anzahl.fehler}</dd>
               </div>
             </dl>
 
-            <div className="max-h-80 overflow-auto rounded border border-gray-200">
+            <div className="max-h-80 overflow-auto rounded border border-ink-border">
               <table className="min-w-full text-sm">
-                <thead className="sticky top-0 bg-gray-50 text-left text-xs uppercase text-gray-600">
+                <thead className="sticky top-0 bg-surface-sunken text-left text-xs uppercase text-ink-muted">
                   <tr>
                     <th className="px-2 py-1.5">Zeile</th>
                     <th className="px-2 py-1.5">Name</th>
@@ -171,26 +171,26 @@ export const OrdersImportPanel: React.FC = () => {
                 </thead>
                 <tbody>
                   {vorschau.zeilen.map((zeile) => (
-                    <tr key={zeile.zeilennummer} className="border-t border-gray-100">
-                      <td className="px-2 py-1.5 tabular-nums text-gray-500">
+                    <tr key={zeile.zeilennummer} className="border-t border-ink-border/70">
+                      <td className="px-2 py-1.5 tabular-nums text-ink-muted">
                         {zeile.zeilennummer}
                       </td>
                       <td className="px-2 py-1.5">{zeile.name || '—'}</td>
                       <td className="px-2 py-1.5 tabular-nums">{zeile.nummer || '—'}</td>
                       <td className="px-2 py-1.5">{zeile.kunde || '—'}</td>
-                      <td className="px-2 py-1.5 text-gray-600">
+                      <td className="px-2 py-1.5 text-ink-muted">
                         {zeile.start_datum ?? '—'} – {zeile.ende_datum ?? '—'}
                       </td>
                       <td className="px-2 py-1.5">
                         <span
                           className={`inline-block rounded px-2 py-0.5 text-xs font-medium ${
-                            AKTION_STIL[zeile.aktion] ?? 'bg-gray-100 text-gray-700'
+                            AKTION_STIL[zeile.aktion] ?? 'bg-surface-sunken text-ink'
                           }`}
                         >
                           {zeile.aktion}
                         </span>
                       </td>
-                      <td className="px-2 py-1.5 text-xs text-gray-700">
+                      <td className="px-2 py-1.5 text-xs text-ink">
                         {zeile.fehler.length > 0
                           ? zeile.fehler.join(' · ')
                           : zeile.hinweis ?? ''}

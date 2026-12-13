@@ -28,7 +28,7 @@ const STATUS_CHIP: Record<
   gemeldet: { label: "BG-gemeldet", klasse: "bg-green-100 text-green-800" },
   abgeschlossen: {
     label: "Abgeschlossen",
-    klasse: "bg-blue-100 text-blue-800",
+    klasse: "bg-primary-100 text-primary-700",
   },
   storniert: { label: "Storniert", klasse: "bg-red-100 text-red-800" },
 };
@@ -85,14 +85,14 @@ export const ArbeitsunfaellePage: React.FC = () => {
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <h1 className="text-xl font-semibold text-gray-900">
+            <h1 className="text-xl font-semibold text-ink">
               Arbeitsunfälle
             </h1>
             <select
               aria-label="Nach Status filtern"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
-              className="rounded-md border border-gray-300 px-2 py-1.5 text-sm"
+              className="rounded-md border border-ink-border px-2 py-1.5 text-sm"
             >
               {STATUS_FILTER.map((f) => (
                 <option key={f.label} value={f.wert}>
@@ -123,7 +123,7 @@ export const ArbeitsunfaellePage: React.FC = () => {
 
         {neu ? (
           <Card>
-            <h2 className="mb-4 text-lg font-semibold text-gray-900">
+            <h2 className="mb-4 text-lg font-semibold text-ink">
               Neue Unfall-Dokumentation
             </h2>
             <UnfallForm
@@ -145,10 +145,10 @@ export const ArbeitsunfaellePage: React.FC = () => {
           />
         ) : (
           <>
-            {lade && <p className="text-sm text-gray-500">Lade …</p>}
+            {lade && <p className="text-sm text-ink-muted">Lade …</p>}
             {!lade && liste.length === 0 && (
               <Card>
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-ink-muted">
                   Keine Unfall-Dokumentationen vorhanden.
                 </p>
               </Card>
@@ -157,7 +157,7 @@ export const ArbeitsunfaellePage: React.FC = () => {
               <Card className="overflow-x-auto">
                 <table className="min-w-full divide-y divide-gray-200 text-sm">
                   <thead>
-                    <tr className="text-left text-xs uppercase tracking-wide text-gray-500">
+                    <tr className="text-left text-xs uppercase tracking-wide text-ink-muted">
                       <th className="px-3 py-2">Nummer</th>
                       <th className="px-3 py-2">Person</th>
                       <th className="px-3 py-2">Zeitpunkt</th>
@@ -173,7 +173,7 @@ export const ArbeitsunfaellePage: React.FC = () => {
                         <tr
                           key={u.id}
                           onClick={() => setAusgewaehlt(u)}
-                          className="cursor-pointer hover:bg-gray-50"
+                          className="cursor-pointer hover:bg-surface-sunken"
                           data-testid="unfall-row"
                         >
                           <td className="px-3 py-2 font-mono text-xs">

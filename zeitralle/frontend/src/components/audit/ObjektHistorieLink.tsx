@@ -27,7 +27,7 @@ export const ObjektHistorieLink: React.FC<ObjektHistorieLinkProps> = ({
     title={label}
     aria-label={label}
     className={cn(
-      'inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded p-2 text-gray-400 transition-colors hover:bg-gray-100 hover:text-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500',
+      'inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded p-2 text-ink-muted transition-colors hover:bg-surface-sunken hover:text-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500',
       className
     )}
   >

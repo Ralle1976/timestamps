@@ -1,11 +1,10 @@
 """
 TimeStamps Backend - Auth Router (self-hosted login)
 
-Email+password login with bcrypt (Supabase is dead), refresh rotation
-with token_version revocation, logout, /me and password management.
-Token contracts: see app/core/security.py (aud="authenticated",
-iss="zeitralle", type access/refresh) — sub=mitarbeiter.id keeps the
-existing identity resolution (core/identity.py) working unchanged.
+Email+password login with bcrypt, refresh rotation with token_version
+revocation, logout, /me and password management. Token contracts: see
+app/core/security.py (aud="authenticated", type access/refresh) —
+sub=mitarbeiter.id keeps core/identity.py working unchanged.
 """
 from datetime import datetime, timezone
 from typing import Optional

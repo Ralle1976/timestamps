@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-TIMESTAMPS - Automatische Archivierung alter Daten
+TimeStamps - Automatische Archivierung alter Daten
 ==================================================
 
 RECHTLICHE GRUNDLAGE:
@@ -19,7 +19,7 @@ USAGE:
 
 CRONJOB:
     # Monatlich am 1. Tag des Monats um 2:00 AM
-    0 2 1 * * /usr/bin/python3 /path/to/archive_old_data.py >> /var/log/zeitralle/archive.log 2>&1
+    0 2 1 * * /usr/bin/python3 /path/to/archive_old_data.py >> /var/log/timestamps/archive.log 2>&1
 """
 
 import asyncio
@@ -41,7 +41,7 @@ logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
     handlers=[
-        logging.FileHandler('/var/log/zeitralle/archive.log'),
+        logging.FileHandler(os.getenv('ARCHIVE_LOG_FILE', './archive.log')),
         logging.StreamHandler(sys.stdout)
     ]
 )
@@ -49,14 +49,14 @@ logger = logging.getLogger(__name__)
 
 # Konfiguration
 DATABASE_URL = os.getenv(
-    'SUPABASE_DB_URL',
-    'postgresql://postgres:postgres@localhost:54322/postgres'
+    'DATABASE_URL',
+    'postgresql://postgres:postgres@localhost:5432/zeiterfassung'
 )
 SMTP_SERVER = os.getenv('SMTP_SERVER', 'localhost')
 SMTP_PORT = int(os.getenv('SMTP_PORT', '587'))
 SMTP_USER = os.getenv('SMTP_USER', '')
 SMTP_PASSWORD = os.getenv('SMTP_PASSWORD', '')
-FROM_EMAIL = os.getenv('FROM_EMAIL', 'noreply@zeitralle.de')
+FROM_EMAIL = os.getenv('FROM_EMAIL', 'noreply@example.com')
 
 
 class ArchiveManager:

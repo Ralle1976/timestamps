@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Schichtplan-Guards (MS 8)
+ZeitRalle Backend - Schichtplan-Guards (MS 8)
 
 Rechtliche Pruefungen bei Planung und Tausch. Rein funktional (keine DB):
 Der Service reicht die geplanten Schichtfenster der Nachbar-Tage ein.

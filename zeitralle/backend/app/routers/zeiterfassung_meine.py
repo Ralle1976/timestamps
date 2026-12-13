@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Selbst-Stempeln Einstellungen & Status (/zeiterfassung/meine/*)
+ZeitRalle Backend - Selbst-Stempeln Einstellungen & Status (/zeiterfassung/meine/*)
 
 Endpunkt-Segregation (K-3, D-R1):
 - GET /zeiterfassung/meine/status       Eigener Stempel-Status (nur current_user)

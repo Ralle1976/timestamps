@@ -56,7 +56,7 @@ def test_view_runs_with_the_rights_of_the_caller(migration):
     assert "LEFT JOIN mitarbeiter m ON m.id = a.user_id" in migration.SQL_CHAIN_VIEW
 
 
-def test_no_supabase_relics(migration):
+def test_no_legacy_auth_relics(migration):
     for statement in migration.upgrade_statements():
         assert "auth.uid()" not in statement
         assert "SECURITY DEFINER" not in statement

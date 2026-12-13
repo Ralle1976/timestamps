@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Pausenautomatik Schemas (MS 13)
+ZeitRalle Backend - Pausenautomatik Schemas (MS 13)
 
 Settings, run request and result of /pausen-automatik. The placement is either
 'mitte' (center of the longest pause-free span) or 'fest' (a fixed local time).

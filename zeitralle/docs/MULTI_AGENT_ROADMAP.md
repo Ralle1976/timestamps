@@ -3,7 +3,7 @@
 ## Projekt-Übersicht
 
 **Projektziel**: Multi-Tenant Zeiterfassungs-Web-App (PWA) mit EU-DSGVO-Compliance
-**Tech-Stack**: React + Vite (Frontend), Python FastAPI (Backend), Supabase PostgreSQL (Database)
+**Tech-Stack**: React + Vite (Frontend), Python FastAPI (Backend), PostgreSQL 16 PostgreSQL (Database)
 **Entwicklungsprinzip**: Maximale Agent-Parallelität mit MCP-Plugin-Integration (Gemini, Codex)
 **Qualitätsrichtlinie**: Keine Datei >500 Zeilen, modulare Struktur, testgetrieben
 
@@ -51,7 +51,7 @@
 ### 🎯 Meilenstein 1: Foundation
 
 **Ziele**:
-- ✅ Supabase Projekt aufgesetzt (EU-Region)
+- ✅ PostgreSQL 16 Projekt aufgesetzt (EU-Region)
 - ✅ Database Schema v1.0 (9 Tabellen mit RLS)
 - ✅ Multi-Tenant Isolation funktionsfähig
 - ✅ JWT-Authentifizierung implementiert
@@ -61,8 +61,8 @@
 **Parallel arbeitende Agents**:
 
 1. **Agent A: devops-infra-engineer**
-   - Task: Supabase Setup + Migrations
-   - Output: `supabase/migrations/*.sql`
+   - Task: PostgreSQL 16 Setup + Migrations
+   - Output: `backend/migrations/base_sql/*.sql`
    - MCP: Keine
 
 2. **Agent B: security-reviewer**
@@ -398,7 +398,7 @@
 
 ```bash
 # RLS-Tests
-supabase db test --file tests/rls_tests.sql
+PostgreSQL 16 db test --file tests/rls_tests.sql
 
 # JWT-Tests
 pytest tests/test_auth.py -v
@@ -588,7 +588,7 @@ git merge m2/api-architect/clockin-endpoint  # DANN
 
 1. **Meilenstein 1 starten**:
    - 4 Agents parallel launchen
-   - Supabase Setup, RLS-Audit, OpenAPI-Schema, Frontend-Architektur
+   - PostgreSQL 16 Setup, RLS-Audit, OpenAPI-Schema, Frontend-Architektur
 
 2. **MCP-Plugins testen**:
    - Gemini für Rundungslogik-Review

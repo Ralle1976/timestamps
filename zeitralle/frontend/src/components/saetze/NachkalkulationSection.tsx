@@ -175,7 +175,7 @@ export const NachkalkulationSection: React.FC = () => {
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs">
                     <thead>
-                      <tr className="text-left text-gray-500">
+                      <tr className="text-left text-ink-muted">
                         <th className="py-1 pr-2">Tag</th>
                         <th className="py-1 pr-2">Mitarbeiter</th>
                         <th className="py-1 pr-2">Std</th>
@@ -191,7 +191,7 @@ export const NachkalkulationSection: React.FC = () => {
                     </thead>
                     <tbody>
                       {gruppe.zeilen.map((z, zi) => (
-                        <tr key={zi} className="border-t border-gray-100">
+                        <tr key={zi} className="border-t border-ink-border/70">
                           <td className="py-1 pr-2">{z.tag ?? '–'}</td>
                           <td className="py-1 pr-2">{z.mitarbeiter_name}</td>
                           <td className="py-1 pr-2">{String(z.stunden).replace('.', ',')}</td>
@@ -209,7 +209,7 @@ export const NachkalkulationSection: React.FC = () => {
                   </table>
                 </div>
                 {gruppe.summe && (
-                  <p className="mt-2 text-xs text-gray-700">
+                  <p className="mt-2 text-xs text-ink">
                     Summe: {String(gruppe.summe.stunden).replace('.', ',')} Std · Zuschläge {eu(gruppe.summe.zuschlag_eur)} · Lohn{' '}
                     {eu(gruppe.summe.lohn_eur)} · Kosten {eu(gruppe.summe.kosten_eur)} · Verrechnung {eu(gruppe.summe.verrechnung_eur)} ·{' '}
                     <span className={Number(gruppe.summe.deckungsbeitrag_eur) < 0 ? 'text-red-600' : 'font-medium'}>
@@ -228,12 +228,12 @@ export const NachkalkulationSection: React.FC = () => {
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-6">
-                <div><span className="text-gray-500">Std:</span> {String(ergebnis.summen.stunden).replace('.', ',')}</div>
-                <div><span className="text-gray-500">Zuschläge:</span> {eu(ergebnis.summen.zuschlag_eur)}</div>
-                <div><span className="text-gray-500">Lohn:</span> {eu(ergebnis.summen.lohn_eur)}</div>
-                <div><span className="text-gray-500">Kosten:</span> {eu(ergebnis.summen.kosten_eur)}</div>
-                <div><span className="text-gray-500">Verrechnung:</span> {eu(ergebnis.summen.verrechnung_eur)}</div>
-                <div><span className="text-gray-500">DB:</span> {eu(ergebnis.summen.deckungsbeitrag_eur)}</div>
+                <div><span className="text-ink-muted">Std:</span> {String(ergebnis.summen.stunden).replace('.', ',')}</div>
+                <div><span className="text-ink-muted">Zuschläge:</span> {eu(ergebnis.summen.zuschlag_eur)}</div>
+                <div><span className="text-ink-muted">Lohn:</span> {eu(ergebnis.summen.lohn_eur)}</div>
+                <div><span className="text-ink-muted">Kosten:</span> {eu(ergebnis.summen.kosten_eur)}</div>
+                <div><span className="text-ink-muted">Verrechnung:</span> {eu(ergebnis.summen.verrechnung_eur)}</div>
+                <div><span className="text-ink-muted">DB:</span> {eu(ergebnis.summen.deckungsbeitrag_eur)}</div>
               </div>
             </CardContent>
           </Card>

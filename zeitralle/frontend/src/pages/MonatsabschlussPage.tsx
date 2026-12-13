@@ -63,7 +63,7 @@ const STUFE_LABEL: Record<string, string> = {
 const PERIODE_BADGE: Record<PeriodeStatus, { label: string; cls: string }> = {
   OPEN: {
     label: 'Offen',
-    cls: 'border-[#D8D2C6] bg-[#F7F5F0] text-[#5E5A50]',
+    cls: 'border-ink-border bg-surface-canvas text-ink-muted',
   },
   REVIEW_LOCKED: {
     label: 'Vorgesetzt geprüft',
@@ -71,7 +71,7 @@ const PERIODE_BADGE: Record<PeriodeStatus, { label: string; cls: string }> = {
   },
   CLOSED_GOBD: {
     label: 'GoBD festgeschrieben',
-    cls: 'border-[#15803D]/40 bg-[#ECFDF5] text-[#15803D]',
+    cls: 'border-[#15803D]/40 bg-[#ECFDF5] text-success-600',
   },
 };
 
@@ -370,25 +370,25 @@ export const MonatsabschlussPage: React.FC = () => {
     <MainLayout>
       <div className="mx-auto max-w-6xl space-y-6">
         {/* Seitenkopf */}
-        <div className="flex flex-col gap-3 rounded-lg border border-[#D8D2C6] border-l-[3px] border-l-[#C2410C] bg-white px-4 py-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-5">
+        <div className="flex flex-col gap-3 rounded-lg border border-ink-border border-l-[3px] border-l-primary-600 bg-surface px-4 py-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <div>
-            <h1 className="flex items-center gap-2 text-2xl font-bold text-[#1C1B18]">
+            <h1 className="flex items-center gap-2 text-2xl font-bold text-ink">
               <FileCheck className="h-6 w-6 text-[#C2410C]" aria-hidden="true" />
               Monatsabschluss &amp; DATEV-Übergabe
             </h1>
-            <p className="mt-0.5 text-sm text-[#5E5A50]">
+            <p className="mt-0.5 text-sm text-ink-muted">
               3-Stufen-Freigabe, Abschlussprüfung, Nachberechnungen, Festgehalt-Schutz und GoBD-Prüfpaket.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <label htmlFor="monat-select" className="text-xs font-medium text-[#5E5A50]">
+            <label htmlFor="monat-select" className="text-xs font-medium text-ink-muted">
               Periode:
             </label>
             <select
               id="monat-select"
               value={monat}
               onChange={(e) => setMonat(Number(e.target.value))}
-              className="min-h-[38px] rounded border border-[#8A8375]/60 bg-white px-2.5 py-1 text-xs font-semibold text-[#1C1B18]"
+              className="min-h-[38px] rounded border border-ink-strong/60 bg-surface px-2.5 py-1 text-xs font-semibold text-ink"
             >
               {MONAT_NAMEN.map((n, i) => (
                 <option key={n} value={i + 1}>
@@ -404,7 +404,7 @@ export const MonatsabschlussPage: React.FC = () => {
               max={2100}
               value={jahr}
               onChange={(e) => setJahr(Number(e.target.value))}
-              className="min-h-[38px] w-20 rounded border border-[#8A8375]/60 bg-white px-2 py-1 text-xs font-semibold text-[#1C1B18] tabular-nums"
+              className="min-h-[38px] w-20 rounded border border-ink-strong/60 bg-surface px-2 py-1 text-xs font-semibold text-ink tabular-nums"
             />
             <BereichsHistorieButton bereich="auswertung" label="Historie" />
           </div>
@@ -421,7 +421,7 @@ export const MonatsabschlussPage: React.FC = () => {
 
         {error && <ErrorBanner message={error} />}
         {info && (
-          <div className="rounded-lg border border-[#15803D]/40 bg-[#ECFDF5] px-4 py-2.5 text-sm font-medium text-[#15803D]">
+          <div className="rounded-lg border border-[#15803D]/40 bg-[#ECFDF5] px-4 py-2.5 text-sm font-medium text-success-600">
             {info}
           </div>
         )}
@@ -433,9 +433,9 @@ export const MonatsabschlussPage: React.FC = () => {
               data-testid="d6-stepper"
               className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
             >
-              <div className="rounded-lg border border-[#D8D2C6] bg-white px-4 py-3">
-                <p className="text-xs font-medium text-[#5E5A50]">Stufe 1 · Offen / Freigabe</p>
-                <p className="mt-1 text-xl font-bold tabular-nums text-[#1C1B18]">
+              <div className="rounded-lg border border-ink-border bg-surface px-4 py-3">
+                <p className="text-xs font-medium text-ink-muted">Stufe 1 · Offen / Freigabe</p>
+                <p className="mt-1 text-xl font-bold tabular-nums text-ink">
                   {metrics.openCount} / {metrics.total}
                 </p>
               </div>
@@ -446,8 +446,8 @@ export const MonatsabschlussPage: React.FC = () => {
                 </p>
               </div>
               <div className="rounded-lg border border-[#15803D]/40 bg-[#ECFDF5] px-4 py-3">
-                <p className="text-xs font-medium text-[#15803D]">Stufe 3 · GoBD festgeschrieben</p>
-                <p className="mt-1 text-xl font-bold tabular-nums text-[#15803D]">
+                <p className="text-xs font-medium text-success-600">Stufe 3 · GoBD festgeschrieben</p>
+                <p className="mt-1 text-xl font-bold tabular-nums text-success-600">
                   {metrics.closedCount} / {metrics.total}
                 </p>
               </div>
@@ -455,8 +455,8 @@ export const MonatsabschlussPage: React.FC = () => {
                 data-testid="d6-export-gate"
                 className={`rounded-lg border px-4 py-3 ${
                   metrics.gateReady
-                    ? 'border-[#15803D] bg-[#ECFDF5] text-[#15803D]'
-                    : 'border-[#B91C1C]/50 bg-[#FEF2F2] text-[#B91C1C]'
+                    ? 'border-[#15803D] bg-[#ECFDF5] text-success-600'
+                    : 'border-danger-600/50 bg-danger-50 text-[#B91C1C]'
                 }`}
               >
                 <p className="text-xs font-semibold">Abschluss- &amp; Exportprüfung</p>
@@ -555,9 +555,9 @@ export const MonatsabschlussPage: React.FC = () => {
                 {vorschau && (
                   <div
                     data-testid="d6-datev-vorschau"
-                    className="rounded-lg border border-[#D8D2C6] bg-[#F7F5F0] p-3 text-xs space-y-2"
+                    className="rounded-lg border border-ink-border bg-surface-canvas p-3 text-xs space-y-2"
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2 font-semibold text-[#1C1B18]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 font-semibold text-ink">
                       <span>
                         Vorschau: {vorschau.profil} ({vorschau.zeitraum.label}) · Summe:{' '}
                         {vorschau.summe_wert} h
@@ -565,7 +565,7 @@ export const MonatsabschlussPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setVorschau(null)}
-                        className="text-[#5E5A50] hover:underline"
+                        className="text-ink-muted hover:underline"
                       >
                         Schließen
                       </button>
@@ -578,10 +578,10 @@ export const MonatsabschlussPage: React.FC = () => {
                       </ul>
                     )}
                     {vorschau.positionen.length > 0 && (
-                      <div className="overflow-x-auto rounded border border-[#D8D2C6] bg-white">
+                      <div className="overflow-x-auto rounded border border-ink-border bg-surface">
                         <table className="min-w-full text-xs">
                           <thead>
-                            <tr className="border-b bg-[#EFEBE3] text-left">
+                            <tr className="border-b bg-surface-sunken text-left">
                               <th className="px-2.5 py-1.5">PNr</th>
                               <th className="px-2.5 py-1.5">Mitarbeiter</th>
                               <th className="px-2.5 py-1.5">Lohnart</th>
@@ -621,7 +621,7 @@ export const MonatsabschlussPage: React.FC = () => {
                 <div className="overflow-x-auto">
                   <table className="min-w-full text-sm">
                     <thead>
-                      <tr className="border-b text-left text-xs font-semibold text-[#5E5A50]">
+                      <tr className="border-b text-left text-xs font-semibold text-ink-muted">
                         <th className="py-2 pe-3">Mitarbeiter</th>
                         <th className="py-2 pe-3">Vergütung / Schutz</th>
                         <th className="py-2 pe-3">Status</th>
@@ -636,7 +636,7 @@ export const MonatsabschlussPage: React.FC = () => {
                         return (
                           <tr key={z.user_id} className="align-middle">
                             <td className="py-2.5 pe-3">
-                              <div className="font-medium text-[#1C1B18]">{z.name}</div>
+                              <div className="font-medium text-ink">{z.name}</div>
                               <Link
                                 to={`/zeitkarten/${z.user_id}/${jahr}-${String(monat).padStart(2, '0')}`}
                                 className="text-xs text-[#1E3A8A] hover:underline"
@@ -652,7 +652,7 @@ export const MonatsabschlussPage: React.FC = () => {
                                 className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors ${
                                   z.ist_festgehalt
                                     ? 'border-[#1E3A8A]/40 bg-[#EFF6FF] text-[#1E3A8A]'
-                                    : 'border-[#D8D2C6] bg-white text-[#5E5A50] hover:bg-[#F7F5F0]'
+                                    : 'border-ink-border bg-surface text-ink-muted hover:bg-surface-canvas'
                                 } disabled:opacity-60`}
                               >
                                 <ShieldCheck className="h-3 w-3" aria-hidden="true" />
@@ -671,7 +671,7 @@ export const MonatsabschlussPage: React.FC = () => {
                             </td>
                             <td className="py-2.5 pe-3">
                               {z.r8_blocker_count === 0 ? (
-                                <span className="text-xs font-medium text-[#15803D]">0 Blocker</span>
+                                <span className="text-xs font-medium text-success-600">0 Blocker</span>
                               ) : (
                                 <div className="space-y-1">
                                   <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#B91C1C]">
@@ -685,7 +685,7 @@ export const MonatsabschlussPage: React.FC = () => {
                                         <Link
                                           key={code}
                                           to={target.to}
-                                          className="rounded bg-[#FEF2F2] px-1.5 py-0.5 text-[11px] font-medium text-[#B91C1C] underline"
+                                          className="rounded bg-danger-50 px-1.5 py-0.5 text-[11px] font-medium text-[#B91C1C] underline"
                                         >
                                           {target.label}
                                         </Link>
@@ -744,11 +744,11 @@ export const MonatsabschlussPage: React.FC = () => {
                 </div>
 
                 {checkliste && (
-                  <div className="rounded border border-[#D8D2C6] bg-[#F7F5F0] p-3 text-sm">
-                    <p className="flex items-center gap-2 font-semibold text-[#1C1B18]">
+                  <div className="rounded border border-ink-border bg-surface-canvas p-3 text-sm">
+                    <p className="flex items-center gap-2 font-semibold text-ink">
                       {checkliste.ok ? (
                         <>
-                          <CheckCircle2 className="h-5 w-5 text-[#15803D]" />
+                          <CheckCircle2 className="h-5 w-5 text-success-600" />
                           Keine Blocker für {checklisteName}
                         </>
                       ) : (
@@ -757,7 +757,7 @@ export const MonatsabschlussPage: React.FC = () => {
                           Offene Blocker für {checklisteName}
                         </>
                       )}
-                      <span className="text-xs font-normal text-[#5E5A50]">
+                      <span className="text-xs font-normal text-ink-muted">
                         · ArbZG-Warnungen: {checkliste.arbzg_anzahl}
                       </span>
                     </p>
@@ -769,7 +769,7 @@ export const MonatsabschlussPage: React.FC = () => {
                             <li key={b.code}>
                               <span>{b.text}</span>
                               {b.details.length > 0 && (
-                                <span className="text-[#5E5A50]"> ({b.details.join('; ')})</span>
+                                <span className="text-ink-muted"> ({b.details.join('; ')})</span>
                               )}
                               {jump && (
                                 <Link to={jump.to} className="ms-2 font-semibold text-[#1E3A8A] underline">
@@ -817,14 +817,14 @@ export const MonatsabschlussPage: React.FC = () => {
                 {showRetroForm && canWriteLohn && (
                   <form
                     onSubmit={(e) => void handleCreateRetroDelta(e)}
-                    className="grid grid-cols-1 gap-3 rounded-lg border border-[#D8D2C6] bg-[#F7F5F0] p-4 sm:grid-cols-3"
+                    className="grid grid-cols-1 gap-3 rounded-lg border border-ink-border bg-surface-canvas p-4 sm:grid-cols-3"
                   >
                     <div>
-                      <label className="block text-xs font-medium text-[#5E5A50]">Mitarbeiter</label>
+                      <label className="block text-xs font-medium text-ink-muted">Mitarbeiter</label>
                       <select
                         value={retroUserId}
                         onChange={(e) => setRetroUserId(e.target.value)}
-                        className="mt-1 w-full rounded border border-[#8A8375]/60 bg-white px-2.5 py-1.5 text-sm"
+                        className="mt-1 w-full rounded border border-ink-strong/60 bg-surface px-2.5 py-1.5 text-sm"
                       >
                         {cockpit.zeilen.map((z) => (
                           <option key={z.user_id} value={z.user_id}>
@@ -835,64 +835,64 @@ export const MonatsabschlussPage: React.FC = () => {
                     </div>
                     <div className="flex gap-2">
                       <div className="flex-1">
-                        <label className="block text-xs font-medium text-[#5E5A50]">Ursprung Monat</label>
+                        <label className="block text-xs font-medium text-ink-muted">Ursprung Monat</label>
                         <input
                           type="number"
                           min={1}
                           max={12}
                           value={retroUrsprungMonat}
                           onChange={(e) => setRetroUrsprungMonat(Number(e.target.value))}
-                          className="mt-1 w-full rounded border border-[#8A8375]/60 bg-white px-2.5 py-1.5 text-sm"
+                          className="mt-1 w-full rounded border border-ink-strong/60 bg-surface px-2.5 py-1.5 text-sm"
                         />
                       </div>
                       <div className="flex-1">
-                        <label className="block text-xs font-medium text-[#5E5A50]">Ursprung Jahr</label>
+                        <label className="block text-xs font-medium text-ink-muted">Ursprung Jahr</label>
                         <input
                           type="number"
                           min={2000}
                           max={2100}
                           value={retroUrsprungJahr}
                           onChange={(e) => setRetroUrsprungJahr(Number(e.target.value))}
-                          className="mt-1 w-full rounded border border-[#8A8375]/60 bg-white px-2.5 py-1.5 text-sm"
+                          className="mt-1 w-full rounded border border-ink-strong/60 bg-surface px-2.5 py-1.5 text-sm"
                         />
                       </div>
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-[#5E5A50]">Belegdatum im Ursprungsmonat</label>
+                      <label className="block text-xs font-medium text-ink-muted">Belegdatum im Ursprungsmonat</label>
                       <input
                         type="date"
                         value={retroDatum}
                         onChange={(e) => setRetroDatum(e.target.value)}
-                        className="mt-1 w-full rounded border border-[#8A8375]/60 bg-white px-2.5 py-1.5 text-sm"
+                        className="mt-1 w-full rounded border border-ink-strong/60 bg-surface px-2.5 py-1.5 text-sm"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-[#5E5A50]">Lohnart</label>
+                      <label className="block text-xs font-medium text-ink-muted">Lohnart</label>
                       <input
                         type="text"
                         value={retroLohnart}
                         onChange={(e) => setRetroLohnart(e.target.value)}
-                        className="mt-1 w-full rounded border border-[#8A8375]/60 bg-white px-2.5 py-1.5 text-sm"
+                        className="mt-1 w-full rounded border border-ink-strong/60 bg-surface px-2.5 py-1.5 text-sm"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-[#5E5A50]">Stunden-Delta (+/-)</label>
+                      <label className="block text-xs font-medium text-ink-muted">Stunden-Delta (+/-)</label>
                       <input
                         type="number"
                         step="0.25"
                         value={retroStunden}
                         onChange={(e) => setRetroStunden(e.target.value)}
-                        className="mt-1 w-full rounded border border-[#8A8375]/60 bg-white px-2.5 py-1.5 text-sm"
+                        className="mt-1 w-full rounded border border-ink-strong/60 bg-surface px-2.5 py-1.5 text-sm"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-[#5E5A50]">Begründung (GoBD)</label>
+                      <label className="block text-xs font-medium text-ink-muted">Begründung (GoBD)</label>
                       <input
                         type="text"
                         value={retroGrund}
                         onChange={(e) => setRetroGrund(e.target.value)}
                         placeholder="z.B. Vergessener Baustelleneinsatz"
-                        className="mt-1 w-full rounded border border-[#8A8375]/60 bg-white px-2.5 py-1.5 text-sm"
+                        className="mt-1 w-full rounded border border-ink-strong/60 bg-surface px-2.5 py-1.5 text-sm"
                       />
                     </div>
                     <div className="sm:col-span-3 flex justify-end gap-2">
@@ -907,14 +907,14 @@ export const MonatsabschlussPage: React.FC = () => {
                 )}
 
                 {cockpit.retro_deltas.length === 0 ? (
-                  <p className="text-sm text-[#5E5A50]">
+                  <p className="text-sm text-ink-muted">
                     Keine Nachberechnungs-Deltas für {MONAT_NAMEN[monat - 1]} {jahr}.
                   </p>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="min-w-full text-sm">
                       <thead>
-                        <tr className="border-b text-left text-xs font-semibold text-[#5E5A50]">
+                        <tr className="border-b text-left text-xs font-semibold text-ink-muted">
                           <th className="py-2 pe-3">Mitarbeiter</th>
                           <th className="py-2 pe-3">Ursprungsmonat</th>
                           <th className="py-2 pe-3">Datum</th>
@@ -932,12 +932,12 @@ export const MonatsabschlussPage: React.FC = () => {
                             </td>
                             <td className="py-2 pe-3 tabular-nums">{d.datum}</td>
                             <td className="py-2 pe-3 tabular-nums">{d.lohnart}</td>
-                            <td className="py-2 pe-3 text-right font-semibold tabular-nums text-[#15803D]">
+                            <td className="py-2 pe-3 text-right font-semibold tabular-nums text-success-600">
                               {d.stunden_delta > 0
                                 ? `+${d.stunden_delta.toFixed(2)}`
                                 : d.stunden_delta.toFixed(2)}
                             </td>
-                            <td className="py-2 text-[#5E5A50]">{d.grund}</td>
+                            <td className="py-2 text-ink-muted">{d.grund}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -957,7 +957,7 @@ export const MonatsabschlussPage: React.FC = () => {
           <CardContent>
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b text-left text-gray-500">
+                <tr className="border-b text-left text-ink-muted">
                   <th className="py-2">Monat</th>
                   <th className="py-2">Status</th>
                   <th className="py-2 text-right">Aktion</th>
@@ -991,7 +991,7 @@ export const MonatsabschlussPage: React.FC = () => {
               placeholder="Optionaler Kommentar zur Freigabe"
               value={kommentar}
               onChange={(e) => setKommentar(e.target.value)}
-              className="mt-3 w-full rounded border border-gray-300 px-3 py-2 text-sm"
+              className="mt-3 w-full rounded border border-ink-border px-3 py-2 text-sm"
             />
           </CardContent>
         </Card>

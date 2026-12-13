@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Tenant Context Middleware Tests
+ZeitRalle Backend - Tenant Context Middleware Tests
 Split from test_middleware.py (file-size governance >500 lines)
 """
 import pytest

@@ -1,4 +1,4 @@
-"""TimeStamps MS 4 - Integrationstests fuer die versionierten Saetze.
+"""ZeitRalle MS 4 - Integrationstests fuer die versionierten Saetze.
 
 API-getrieben ueber /api/v1/saetze: Qualifikationen, die vier Satz-Typen,
 die 409-Vertraege (satz_ueberschneidung per DB-Trigger,

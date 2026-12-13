@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Leistung Repository (MS 6)
+ZeitRalle Backend - Leistung Repository (MS 6)
 
 DB-Zugriff fuer auftrag_leistungen: Listen, Import (Replace-Semantik
 innerhalb der laufenden Transaktion), Leeren. Multi-Tenancy: jede Query

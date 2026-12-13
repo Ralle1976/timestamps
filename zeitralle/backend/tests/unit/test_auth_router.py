@@ -6,7 +6,7 @@ DB-Zugriffe gemockt wie in test_kolonnen_crud.py (AsyncMock, kein
 Postgres): auth_service-Suche wird gemonkeypatchet, reine Funktionen
 (build_token_pair, set_password, bump_token_version, security.*) laufen
 echt. Tokens werden mit dem echten security-Code erzeugt (JWT_SECRET
-aus .env.test.example / Conftest-Default). slowapi verlangt echte starlette.Requests.
+aus .env.test). slowapi verlangt echte starlette.Requests.
 """
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock

@@ -1,4 +1,4 @@
-"""TimeStamps pure stateless 10-stage calculation core (R1-R8, 45-pair matrix, G01-G10)."""
+"""ZeitRalle pure stateless 10-stage calculation core (R1-R8, 45-pair matrix, G01-G10)."""
 from app.domain.calc_engine.breaks import BreakEvalResult, evaluate_day_breaks
 from app.domain.calc_engine.exclusion_matrix import (
     PAIRWISE_EXCLUSION_MATRIX,

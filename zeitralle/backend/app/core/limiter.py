@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Zentraler Rate Limiter (S6)
+ZeitRalle Backend - Zentraler Rate Limiter (S6)
 
 EIN Limiter für die gesamte App. Vorher hatte jeder Router eine eigene
 Limiter-Instanz mit eigenem In-Memory-Speicher: Limits waren pro Worker

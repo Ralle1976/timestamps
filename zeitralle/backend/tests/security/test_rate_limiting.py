@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Rate Limiting Security Tests
+ZeitRalle Backend - Rate Limiting Security Tests
 Tests for Finding #4: Rate limiting implementation
 
 Test Coverage:

@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Lohn-Export-Service (Lauf-Lifecycle)
+ZeitRalle Backend - Lohn-Export-Service (Lauf-Lifecycle)
 
 Orchestriert einen Exportlauf:
 

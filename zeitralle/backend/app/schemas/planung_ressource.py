@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Planung Schemas: Ressourcen-Stammdaten (MS 9)
+ZeitRalle Backend - Planung Schemas: Ressourcen-Stammdaten (MS 9)
 
 Employees, machines and external workers share one resource shape; the
 detail schema adds the time-valid rates and the blocked days.

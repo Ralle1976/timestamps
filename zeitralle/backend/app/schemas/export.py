@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Export Schemas
+ZeitRalle Backend - Export Schemas
 Pydantic Models für Betriebsprüfungs-Export API
 """
 from datetime import datetime

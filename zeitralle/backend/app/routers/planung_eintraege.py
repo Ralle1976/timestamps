@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Planung: Termine, Konflikte, Kapazität (MS 9)
+ZeitRalle Backend - Planung: Termine, Konflikte, Kapazität (MS 9)
 
 /api/v1/planung/eintraege|konflikte|kapazitaet - the planning board. Planner
 only. A draft is always saved; any other status answers a blocking conflict

@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - DATEV Router (MS 6)
+ZeitRalle Backend - DATEV Router (MS 6)
 
 Lohnimportdatenservice-Anbindung je Mandant: Einstellungen speichern
 (Client-Secret nie im Klartext - Fernet via SETTINGS_ENCRYPTION_KEY),

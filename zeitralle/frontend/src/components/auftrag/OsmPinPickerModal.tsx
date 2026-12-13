@@ -6,7 +6,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type L from 'leaflet';
 import toast from 'react-hot-toast';
-import { Check, Crosshair, MapPin, Search, X } from 'lucide-react';
+import { Check, Crosshair, MapPin, Maximize2, Minimize2, Search, X } from 'lucide-react';
 import { Button } from '../common';
 import { useI18n } from '../../i18n';
 import { geocodeAddress, getErrorMessage } from '../../services';
@@ -67,12 +67,17 @@ export const OsmPinPickerModal: React.FC<OsmPinPickerModalProps> = ({
   const [hits, setHits] = useState<GeocodeResultItem[]>([]);
   const [searching, setSearching] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [fullscreenMap, setFullscreenMap] = useState(false);
+  const savingRef = useRef(false);
 
   const latestRef = useRef({ name, adresse, customGreen, customYellow, isPrimary });
   latestRef.current = { name, adresse, customGreen, customYellow, isPrimary };
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      setFullscreenMap(false);
+      return;
+    }
     setName(initial?.name || 'Haupteingang');
     setAdresse(initial?.adresse || '');
     setLat(initial?.lat ?? DEFAULT_MAP_CENTER[0]);
@@ -87,6 +92,7 @@ export const OsmPinPickerModal: React.FC<OsmPinPickerModalProps> = ({
   const effectiveYellow = customYellow ? Number(customYellow) || defaultYellowM : defaultYellowM;
 
   const submitPin = async (targetLat: number, targetLng: number) => {
+    if (savingRef.current) return;
     const cur = latestRef.current;
     const g = cur.customGreen ? Number(cur.customGreen) : null;
     const y = cur.customYellow ? Number(cur.customYellow) : null;
@@ -94,6 +100,7 @@ export const OsmPinPickerModal: React.FC<OsmPinPickerModalProps> = ({
       toast.error(t('gps.settings.radiiOrderError'));
       return;
     }
+    savingRef.current = true;
     setSaving(true);
     try {
       await onConfirm({
@@ -109,6 +116,7 @@ export const OsmPinPickerModal: React.FC<OsmPinPickerModalProps> = ({
     } catch (err) {
       toast.error(getErrorMessage(err));
     } finally {
+      savingRef.current = false;
       setSaving(false);
     }
   };
@@ -168,6 +176,12 @@ export const OsmPinPickerModal: React.FC<OsmPinPickerModalProps> = ({
         yellowCircle.setLatLng([rLat, rLng]);
       };
 
+      marker.on('drag', () => {
+        const p = marker.getLatLng();
+        greenCircle.setLatLng([p.lat, p.lng]);
+        yellowCircle.setLatLng([p.lat, p.lng]);
+      });
+
       marker.on('dragend', () => {
         const p = marker.getLatLng();
         syncCoords(p.lat, p.lng);
@@ -208,6 +222,20 @@ export const OsmPinPickerModal: React.FC<OsmPinPickerModalProps> = ({
     yellowCircleRef.current?.setLatLng([lat, lng]).setRadius(Math.max(20, effectiveYellow));
   }, [lat, lng, effectiveGreen, effectiveYellow]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const tId = window.setTimeout(() => mapRef.current?.invalidateSize(), 60);
+    if (!fullscreenMap) return () => window.clearTimeout(tId);
+    const onKey = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape') setFullscreenMap(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.clearTimeout(tId);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [fullscreenMap, isOpen]);
+
   const handleSearch = async () => {
     const q = adresse.trim();
     if (q.length < 3) {
@@ -244,7 +272,13 @@ export const OsmPinPickerModal: React.FC<OsmPinPickerModalProps> = ({
       aria-modal="true"
       aria-labelledby="osm-picker-title"
     >
-      <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-lg border border-ink-border bg-surface text-ink">
+      <div
+        className={
+          fullscreenMap
+            ? 'flex h-[94vh] w-full max-w-[96vw] flex-col overflow-hidden rounded-lg border border-ink-border bg-surface text-ink'
+            : 'flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-lg border border-ink-border bg-surface text-ink'
+        }
+      >
         <div className="flex items-center justify-between border-b border-ink-border px-4 py-3">
           <div className="flex items-center gap-2">
             <MapPin className="h-5 w-5 text-primary-600" aria-hidden="true" />
@@ -318,12 +352,53 @@ export const OsmPinPickerModal: React.FC<OsmPinPickerModalProps> = ({
             </div>
           )}
 
-          {/* Interactive Leaflet Map */}
-          <div className="relative z-0 isolate overflow-hidden rounded-md border border-ink-strong">
+          {/* Interactive Leaflet Map + Fullscreen Toggle */}
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="flex flex-wrap items-center gap-2 text-[11px] text-ink-muted">
+              <span className="inline-flex items-center gap-1 rounded border border-success-600/30 bg-success-50 px-2 py-0.5 font-medium text-success-600">
+                <span className="h-2 w-2 rounded-full bg-success-600" />
+                {t('gps.standorte.legendGreen', { m: effectiveGreen })}
+              </span>
+              <span className="inline-flex items-center gap-1 rounded border border-warning-600/30 bg-warning-50 px-2 py-0.5 font-medium text-warning-600">
+                <span className="h-2 w-2 rounded-full bg-warning-600" />
+                {t('gps.standorte.legendYellow', { m: effectiveYellow })}
+              </span>
+              <span className="inline-flex items-center gap-1 rounded border border-danger-600/30 bg-danger-50 px-2 py-0.5 font-medium text-danger-600">
+                <span className="h-2 w-2 rounded-full bg-danger-600" />
+                {t('gps.standorte.legendRed', { m: effectiveYellow })}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setFullscreenMap((v) => !v)}
+              data-testid="osm-picker-fullscreen-btn"
+              className="inline-flex min-h-[34px] items-center gap-1.5 rounded border border-ink-border bg-surface-sunken px-2.5 py-1 text-xs font-medium text-ink hover:bg-primary-50"
+            >
+              {fullscreenMap ? (
+                <>
+                  <Minimize2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{t('gps.picker.fullscreenClose')}</span>
+                </>
+              ) : (
+                <>
+                  <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{t('gps.picker.fullscreenOpen')}</span>
+                </>
+              )}
+            </button>
+          </div>
+
+          <div
+            className={
+              fullscreenMap
+                ? 'relative z-0 isolate h-[58vh] w-full overflow-hidden rounded-md border border-ink-strong'
+                : 'relative z-0 isolate h-64 w-full overflow-hidden rounded-md border border-ink-strong sm:h-80 lg:h-[420px]'
+            }
+          >
             <div
               ref={mapContainerRef}
               data-testid="osm-picker-map"
-              className="h-60 w-full sm:h-72"
+              className="h-full w-full"
             />
           </div>
 

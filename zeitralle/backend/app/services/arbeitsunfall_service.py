@@ -1,4 +1,4 @@
-"""TimeStamps Backend - Arbeitsunfall-Service (MS 15).
+"""ZeitRalle Backend - Arbeitsunfall-Service (MS 15).
 
 Lifecycle-Service fuer die Arbeitsunfall-Dokumentation: anlegen (erfasst),
 bearbeiten (nur erfasst), BG-Meldung (erfasst -> gemeldet), Abschluss und

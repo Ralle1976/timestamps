@@ -78,15 +78,15 @@ export const ZuordnungForm: React.FC<ZuordnungFormProps> = ({
   }
 
   return (
-    <form onSubmit={submit} className="space-y-3 rounded-lg border border-gray-200 p-4">
+    <form onSubmit={submit} className="space-y-3 rounded-lg border border-ink-border p-4">
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="text-sm">
-          <span className="mb-1 block font-medium text-gray-700">Mitarbeiter</span>
+          <span className="mb-1 block font-medium text-ink">Mitarbeiter</span>
           <select
             value={userId}
             onChange={(e) => setUserId(e.target.value)}
             required
-            className="w-full rounded-lg border border-gray-300 px-3 py-2"
+            className="w-full rounded-lg border border-ink-border px-3 py-2"
           >
             <option value="" disabled>Bitte wählen…</option>
             {mitarbeiter.map((m) => (
@@ -95,23 +95,23 @@ export const ZuordnungForm: React.FC<ZuordnungFormProps> = ({
           </select>
         </label>
         <label className="text-sm">
-          <span className="mb-1 block font-medium text-gray-700">Datum</span>
+          <span className="mb-1 block font-medium text-ink">Datum</span>
           <input
             type="date"
             value={datum}
             onChange={(e) => setDatum(e.target.value)}
             required
-            className="w-full rounded-lg border border-gray-300 px-3 py-2"
+            className="w-full rounded-lg border border-ink-border px-3 py-2"
           />
         </label>
         <label className="text-sm">
-          <span className="mb-1 block font-medium text-gray-700">Schicht</span>
+          <span className="mb-1 block font-medium text-ink">Schicht</span>
           <select
             value={typ === 'ausnahme' ? '' : definitionId}
             onChange={(e) => setDefinitionId(e.target.value)}
             disabled={typ === 'ausnahme'}
             required={typ !== 'ausnahme'}
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 disabled:bg-gray-100"
+            className="w-full rounded-lg border border-ink-border px-3 py-2 disabled:bg-surface-sunken"
           >
             <option value="" disabled>Bitte wählen…</option>
             {definitionen.filter((d) => d.ist_aktiv).map((d) => (
@@ -122,11 +122,11 @@ export const ZuordnungForm: React.FC<ZuordnungFormProps> = ({
           </select>
         </label>
         <label className="text-sm">
-          <span className="mb-1 block font-medium text-gray-700">Typ</span>
+          <span className="mb-1 block font-medium text-ink">Typ</span>
           <select
             value={typ}
             onChange={(e) => setTyp(e.target.value as 'manuell' | 'ausnahme')}
-            className="w-full rounded-lg border border-gray-300 px-3 py-2"
+            className="w-full rounded-lg border border-ink-border px-3 py-2"
           >
             <option value="manuell">Manuell</option>
             <option value="ausnahme">Ausnahme (bewusst frei)</option>
@@ -134,13 +134,13 @@ export const ZuordnungForm: React.FC<ZuordnungFormProps> = ({
         </label>
       </div>
       <label className="block text-sm">
-        <span className="mb-1 block font-medium text-gray-700">Grund (optional)</span>
+        <span className="mb-1 block font-medium text-ink">Grund (optional)</span>
         <input
           type="text"
           value={grund}
           onChange={(e) => setGrund(e.target.value)}
           placeholder="z. B. Krankheitsvertretung"
-          className="w-full rounded-lg border border-gray-300 px-3 py-2"
+          className="w-full rounded-lg border border-ink-border px-3 py-2"
         />
       </label>
 
@@ -159,12 +159,12 @@ export const ZuordnungForm: React.FC<ZuordnungFormProps> = ({
         <button
           type="submit"
           disabled={busy}
-          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+          className="rounded-lg bg-primary-600 px-4 py-2 text-sm font-medium text-white hover:bg-primary-700 disabled:opacity-50"
         >
           {busy ? 'Speichert…' : 'Zuordnen'}
         </button>
         {isAdmin && (
-          <label className="flex items-center gap-2 text-sm text-gray-600">
+          <label className="flex items-center gap-2 text-sm text-ink-muted">
             <input type="checkbox" checked={force} onChange={(e) => setForce(e.target.checked)} />
             Trotzdem zuordnen (force, auditiert)
           </label>

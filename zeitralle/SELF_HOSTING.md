@@ -6,7 +6,7 @@
 
 ## Lizenz- & Support-Abgrenzung (Bitte vorab lesen)
 
-- **Lizenz (`ELv2`):** TimeStamps steht unter der **Elastic License 2.0** (siehe [`LICENSE`](../LICENSE)) — für den eigenen internen Betrieb in Ihrem Unternehmen kostenfrei nutzbar; kein Weiterverkauf als gehosteter SaaS-Dienst für Dritte ohne gesonderte Lizenzvereinbarung.
+- **Lizenzstatus (Vormerkung bis zur öffentlichen Freigabe):** Die endgültige Open-Source-Lizenz wird beim Public-Release festgelegt *(Vormerkung: `ELv2` / Dual-License analog RustDesk/n8n — für den eigenen internen Betrieb in Ihrem Unternehmen kostenfrei nutzbar, kein Weiterverkauf als gehosteter SaaS-Dienst für Dritte ohne gesonderte Lizenzvereinbarung)*.
 - **Community-Support:** Hilfe bei Fragen oder Fehlermeldungen erhalten Sie über öffentliche GitHub Issues / Discussions — es besteht kein Anspruch auf kostenlosen 1:1-Einrichtungs- oder Bereitschaftssupport.
 - **Rechtlicher Hinweis:** Die Software unterstützt GoBD-konforme Protokollierung, ArbZG-Warnungen und DATEV-Exporte, ersetzt jedoch keine individuelle Rechts- oder Steuerberatung.
 
@@ -23,7 +23,7 @@
 
 ### 1. Projekt herunterladen
 ```sh
-git clone https://github.com/Ralle1976/timestamps.git timestamps
+git clone <REPOSITORY-URL> timestamps
 cd timestamps/zeitralle
 ```
 

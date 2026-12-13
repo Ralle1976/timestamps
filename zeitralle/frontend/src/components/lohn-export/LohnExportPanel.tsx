@@ -126,7 +126,7 @@ export const LohnExportPanel: React.FC = () => {
       <Card variant="elevated">
         <CardHeader>
           <CardTitle>Lohn-Export mit Festschreibung</CardTitle>
-          <p className="mt-1 text-sm text-gray-600">
+          <p className="mt-1 text-sm text-ink-muted">
             Erst prüfen (Dry-Run), dann festschreiben. Bereits exportierte Werte werden nie
             erneut in voller Höhe gebucht — Korrekturen gehen als Differenz raus.
           </p>
@@ -134,9 +134,9 @@ export const LohnExportPanel: React.FC = () => {
         <CardContent>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <label className="block text-sm">
-              <span className="mb-1 block font-medium text-gray-700">Profil</span>
+              <span className="mb-1 block font-medium text-ink">Profil</span>
               <select
-                className="min-h-[44px] w-full rounded-md border border-gray-300 px-2"
+                className="min-h-[44px] w-full rounded-md border border-ink-border px-2"
                 value={profilCode}
                 onChange={(event) => setProfilCode(event.target.value)}
               >
@@ -148,9 +148,9 @@ export const LohnExportPanel: React.FC = () => {
               </select>
             </label>
             <label className="block text-sm">
-              <span className="mb-1 block font-medium text-gray-700">Zeitraum</span>
+              <span className="mb-1 block font-medium text-ink">Zeitraum</span>
               <select
-                className="min-h-[44px] w-full rounded-md border border-gray-300 px-2"
+                className="min-h-[44px] w-full rounded-md border border-ink-border px-2"
                 value={zeitraum}
                 onChange={(event) => setZeitraum(event.target.value as ZeitraumTyp)}
               >
@@ -159,18 +159,18 @@ export const LohnExportPanel: React.FC = () => {
               </select>
             </label>
             <label className="block text-sm">
-              <span className="mb-1 block font-medium text-gray-700">Stichtag</span>
+              <span className="mb-1 block font-medium text-ink">Stichtag</span>
               <input
                 type="date"
-                className="min-h-[44px] w-full rounded-md border border-gray-300 px-2"
+                className="min-h-[44px] w-full rounded-md border border-ink-border px-2"
                 value={stichtag}
                 onChange={(event) => setStichtag(event.target.value)}
               />
             </label>
             <label className="block text-sm">
-              <span className="mb-1 block font-medium text-gray-700">Modus</span>
+              <span className="mb-1 block font-medium text-ink">Modus</span>
               <select
-                className="min-h-[44px] w-full rounded-md border border-gray-300 px-2"
+                className="min-h-[44px] w-full rounded-md border border-ink-border px-2"
                 value={modus}
                 onChange={(event) => setModus(event.target.value as ExportModus)}
               >
@@ -181,18 +181,18 @@ export const LohnExportPanel: React.FC = () => {
             {profil?.braucht_kopfdaten && (
               <>
                 <label className="block text-sm">
-                  <span className="mb-1 block font-medium text-gray-700">Beraternummer</span>
+                  <span className="mb-1 block font-medium text-ink">Beraternummer</span>
                   <input
-                    className="min-h-[44px] w-full rounded-md border border-gray-300 px-2"
+                    className="min-h-[44px] w-full rounded-md border border-ink-border px-2"
                     value={beraternummer}
                     onChange={(event) => setBeraternummer(event.target.value)}
                     placeholder="z.B. 1234567"
                   />
                 </label>
                 <label className="block text-sm">
-                  <span className="mb-1 block font-medium text-gray-700">Mandantennummer</span>
+                  <span className="mb-1 block font-medium text-ink">Mandantennummer</span>
                   <input
-                    className="min-h-[44px] w-full rounded-md border border-gray-300 px-2"
+                    className="min-h-[44px] w-full rounded-md border border-ink-border px-2"
                     value={mandantennummer}
                     onChange={(event) => setMandantennummer(event.target.value)}
                     placeholder="z.B. 98765"
@@ -200,7 +200,7 @@ export const LohnExportPanel: React.FC = () => {
                 </label>
               </>
             )}
-            <label className="flex min-h-[44px] items-center gap-2 text-sm text-gray-700">
+            <label className="flex min-h-[44px] items-center gap-2 text-sm text-ink">
               <input
                 type="checkbox"
                 className="h-4 w-4"
@@ -212,7 +212,7 @@ export const LohnExportPanel: React.FC = () => {
           </div>
 
           {profil && (
-            <p className="mt-3 text-xs text-gray-500">
+            <p className="mt-3 text-xs text-ink-muted">
               {profil.beschreibung} · {profil.format} · {profil.encoding}
             </p>
           )}
@@ -250,24 +250,24 @@ export const LohnExportPanel: React.FC = () => {
         </CardHeader>
         <CardContent>
           {laeufe.length === 0 ? (
-            <p className="text-sm text-gray-600">Noch kein Lauf festgeschrieben.</p>
+            <p className="text-sm text-ink-muted">Noch kein Lauf festgeschrieben.</p>
           ) : (
             <ul className="divide-y divide-gray-100">
               {laeufe.map((lauf) => (
                 <li key={lauf.id} className="flex flex-wrap items-center gap-2 py-2 text-sm">
                   <span className="font-semibold tabular-nums">#{lauf.batch_nummer}</span>
-                  <span className="text-gray-700">{lauf.profil_code}</span>
-                  <span className="text-gray-500">
+                  <span className="text-ink">{lauf.profil_code}</span>
+                  <span className="text-ink-muted">
                     {lauf.zeitraum_von} – {lauf.zeitraum_bis}
                   </span>
-                  <span className="rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-700">
+                  <span className="rounded bg-surface-sunken px-1.5 py-0.5 text-xs text-ink">
                     {lauf.lauf_typ}
                   </span>
-                  <span className="tabular-nums text-gray-700">
+                  <span className="tabular-nums text-ink">
                     {lauf.positionen_anzahl} Zeilen · {lauf.summe_wert}
                   </span>
                   <span className="ml-auto flex items-center gap-2">
-                    <code className="hidden text-xs text-gray-400 sm:inline">
+                    <code className="hidden text-xs text-ink-muted sm:inline">
                       {lauf.pruefsumme_sha256?.slice(0, 12)}
                     </code>
                     <Button
@@ -294,7 +294,7 @@ export const LohnExportPanel: React.FC = () => {
               ))}
             </ul>
           )}
-          <p className="mt-3 flex items-center gap-1.5 text-xs text-gray-500">
+          <p className="mt-3 flex items-center gap-1.5 text-xs text-ink-muted">
             <Play className="h-3.5 w-3.5" />
             Jede Datei ist über ihre SHA256-Prüfsumme an den Lauf gebunden.
           </p>

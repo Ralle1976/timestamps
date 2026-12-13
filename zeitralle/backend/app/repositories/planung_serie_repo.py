@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Planung: Serienvorlagen (MS 9)
+ZeitRalle Backend - Planung: Serienvorlagen (MS 9)
 
 A series keeps its RRULE and first start; its occurrences live as regular
 plan_eintraege (materialised, one row per date), so this repo only handles

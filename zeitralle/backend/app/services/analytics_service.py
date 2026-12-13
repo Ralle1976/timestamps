@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Analytics-Service (DB-Zugriff + Scope)
+ZeitRalle Backend - Analytics-Service (DB-Zugriff + Scope)
 
 Laedt arbeitstag-Zeilen strikt tenant-scoped, begrenzt den Mitarbeiter-
 kreis nach Rolle (admin = Mandant, kolonnenfuehrer = eigene Kolonne,

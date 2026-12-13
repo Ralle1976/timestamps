@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Planung: Arbeitstage mit DB-Anbindung (MS 9)
+ZeitRalle Backend - Planung: Arbeitstage mit DB-Anbindung (MS 9)
 
 Loads the tenant calendar and holidays, then uses the pure rules of
 planung_arbeitstage: which days may be planned and how a multi-day span

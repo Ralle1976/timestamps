@@ -8,18 +8,18 @@
 
 ## WOCHE 1: FOUNDATION & INFRASTRUCTURE
 
-### W1-T1: Supabase Projekt Setup (P0 - BLOCKER)
+### W1-T1: PostgreSQL 16 Projekt Setup (P0 - BLOCKER)
 **Zeitschätzung**: 4 Stunden
 **Dependencies**: Keine
 **Beschreibung**:
-- Supabase Projekt erstellen (Frankfurt/EU Region)
+- PostgreSQL 16 Projekt erstellen (Frankfurt/EU Region)
 - Environment Variables in .env eintragen
 - Migrations ausführen (initial_schema.sql, rls_policies.sql)
 - Test-User anlegen (admin@zeitralle.local)
 - RLS Policies validieren
 
 **Acceptance Criteria**:
-- [ ] Supabase Projekt läuft
+- [ ] PostgreSQL 16 Projekt läuft
 - [ ] Alle Tabellen erstellt
 - [ ] RLS aktiviert und getestet
 - [ ] Test-User kann sich anmelden
@@ -27,18 +27,18 @@
 
 **Commands**:
 ```bash
-# Supabase CLI installieren
-npm install -g supabase
+# PostgreSQL 16 CLI installieren
+npm install -g PostgreSQL 16
 
-# Supabase Login
-supabase login
+# PostgreSQL 16 Login
+PostgreSQL 16 login
 
 # Migrations ausführen
-cd zeitralle/supabase
-supabase db push
+cd zeitralle/PostgreSQL 16
+PostgreSQL 16 db push
 
 # Test
-supabase db test
+PostgreSQL 16 db test
 ```
 
 ---
@@ -79,7 +79,7 @@ uvicorn app.main:app --reload
 **Beschreibung**:
 - npm install für Frontend
 - Vite Dev Server starten
-- Supabase Client konfigurieren
+- PostgreSQL 16 Client konfigurieren
 - React Router Setup
 - Tailwind CSS validieren
 - PWA Manifest testen
@@ -87,7 +87,7 @@ uvicorn app.main:app --reload
 **Acceptance Criteria**:
 - [ ] Frontend startet auf localhost:5173
 - [ ] Tailwind CSS funktioniert
-- [ ] Supabase Client verbindet
+- [ ] PostgreSQL 16 Client verbindet
 - [ ] PWA Manifest korrekt
 - [ ] Hot Reload funktioniert
 
@@ -106,7 +106,7 @@ npm run dev
 **Beschreibung**:
 - LoginForm.tsx implementieren
 - RegisterForm.tsx implementieren
-- useAuth Hook für Supabase Auth
+- useAuth Hook für Self-Hosted JWT Auth
 - JWT Storage (localStorage)
 - Protected Routes
 - Logout Funktionalität
@@ -511,7 +511,7 @@ assert runde_zeit("07:08:00", "5_min") == "07:10"
 ## PRIORITÄTEN-MATRIX
 
 ### P0 - BLOCKER (MUSS für MVP)
-- W1-T1: Supabase Setup
+- W1-T1: PostgreSQL 16 Setup
 - W1-T2: Backend Core
 - W1-T3: Frontend Core
 - W1-T4: Authentication
@@ -542,7 +542,7 @@ assert runde_zeit("07:08:00", "5_min") == "07:10"
 
 ## NÄCHSTE SCHRITTE
 
-1. **SOFORT**: Supabase Projekt erstellen (W1-T1)
+1. **SOFORT**: PostgreSQL 16 Projekt erstellen (W1-T1)
 2. **TAG 1**: Backend & Frontend Setup parallel (W1-T2, W1-T3)
 3. **TAG 2-3**: Authentication implementieren (W1-T4)
 4. **WOCHE 2**: Fokus auf Zeiterfassung Core

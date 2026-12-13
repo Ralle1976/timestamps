@@ -45,7 +45,7 @@ KOLONNENFUERER_ID = uuid.UUID("12345678-1234-1234-1234-123456789014")
 # =============================================================================
 
 
-def _payload(sub, tenant_id, email="test.user@zeitralle.local") -> dict:
+def _payload(sub, tenant_id, email="test.user@testbetrieb.de") -> dict:
     """JWT-Payload mit int-Timestamps (exp/iat als Epoch-Sekunden)."""
     now = datetime.now(timezone.utc)
     return {
@@ -72,7 +72,7 @@ def _encode(payload: dict) -> str:
 @pytest.fixture
 def user_token(test_user_id, test_tenant_id):
     """Token der Test-Identitaet mit Rolle 'mitarbeiter' (aus der DB)."""
-    payload = _payload(test_user_id, test_tenant_id, "test.user@zeitralle.local")
+    payload = _payload(test_user_id, test_tenant_id, "test.user@testbetrieb.de")
     return _encode(payload), payload
 
 
@@ -84,7 +84,7 @@ def admin_token(admin_user_id, test_tenant_id):
     zeigt der Token auf die eigene Admin-Kennung und nicht auf die des
     Normal-Users.
     """
-    payload = _payload(admin_user_id, test_tenant_id, "test.admin@zeitralle.local")
+    payload = _payload(admin_user_id, test_tenant_id, "test.admin@testbetrieb.de")
     return _encode(payload), payload
 
 
@@ -99,7 +99,7 @@ async def kolonnenfuehrer_token(db, test_tenant_id):
             """
             INSERT INTO mitarbeiter
                 (id, tenant_id, auth_user_id, email, name, rolle, is_active)
-            VALUES (:id, :tenant_id, :id, 'test.kolonnenfuehrer@zeitralle.local',
+            VALUES (:id, :tenant_id, :id, 'test.kolonnenfuehrer@testbetrieb.de',
                     'Testperson', 'kolonnenführer', true)
             ON CONFLICT (id) DO UPDATE
                 SET rolle = EXCLUDED.rolle, is_active = true
@@ -110,7 +110,7 @@ async def kolonnenfuehrer_token(db, test_tenant_id):
     await db.commit()
 
     payload = _payload(
-        KOLONNENFUERER_ID, test_tenant_id, "test.kolonnenfuehrer@zeitralle.local"
+        KOLONNENFUERER_ID, test_tenant_id, "test.kolonnenfuehrer@testbetrieb.de"
     )
     return _encode(payload), payload
 
@@ -147,9 +147,9 @@ async def db(test_user_id, test_tenant_id, other_user_id, admin_user_id):
                 session,
                 tenant_id=test_tenant_id,
                 users=(
-                    (test_user_id, "test.user@zeitralle.local", "mitarbeiter"),
-                    (admin_user_id, "test.admin@zeitralle.local", "admin"),
-                    (other_user_id, "test.other@zeitralle.local", "mitarbeiter"),
+                    (test_user_id, "test.user@testbetrieb.de", "mitarbeiter"),
+                    (admin_user_id, "test.admin@testbetrieb.de", "admin"),
+                    (other_user_id, "test.other@testbetrieb.de", "mitarbeiter"),
                 ),
             )
             yield session

@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - AuftragsLeistung Repository (MS 2, Schicht B)
+ZeitRalle Backend - AuftragsLeistung Repository (MS 2, Schicht B)
 Katalogzugriff fuer Leistungen je Auftrag. Multi-Tenancy: jede Query
 erzwingt tenant_id; Schreib-OPs flushen — Commit/Audit uebernimmt der
 Router in derselben Transaktion (Muster auftrag_repo).

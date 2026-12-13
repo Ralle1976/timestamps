@@ -1,4 +1,4 @@
-"""ZeitRalle Backend - OpenStreetMap Nominatim Geocoding Proxy."""
+"""TimeStamps Backend - OpenStreetMap Nominatim Geocoding Proxy."""
 from __future__ import annotations
 
 from typing import List
@@ -11,7 +11,7 @@ from app.schemas.gps import GeocodeResultItem
 logger = structlog.get_logger()
 
 NOMINATIM_SEARCH_URL = "https://nominatim.openstreetmap.org/search"
-NOMINATIM_USER_AGENT = "ZeitRalle-OSM-Geocoder/1.0 (https://openstreetmap.org)"
+NOMINATIM_USER_AGENT = "TimeStamps-OSM-Geocoder/1.0 (https://openstreetmap.org)"
 
 
 class GeocodingUnavailableError(Exception):

@@ -5,7 +5,7 @@
 > Produktion angefasst wird. Alle Server-Schritte sind versionierte Scripte in
 > `zeitralle/scripts/`.
 
-Ziel: `https://zeit.example.com` auf <APP-SERVER>, Repo `/opt/zeiterfassung`,
+Ziel: Produktive Domain auf Ziel-Host, Repo `/opt/zeiterfassung`,
 Compose-Netz `zeitralle_default`. Server-Befehle laufen über den Control Tower
 (`exec_on_server`, Allowlist `docker`/`ls`) bzw. den Bridge-Client (siehe Skill).
 
@@ -23,7 +23,7 @@ Compose-Netz `zeitralle_default`. Server-Befehle laufen über den Control Tower
 | 8 | Rechte gegen die Kopie | wie 4, zusätzlich `-e REHEARSAL=1 -e DB_CONTAINER=zeiterfassung-rehearsal-db`, Script `scripts/harden_db_role.sh` → `13/13` |
 | 9 | Smoke gegen die Kopie | Probe-Backend als `zeitralle_app` starten, `e2e_smoke.py`, `e2e_routes.py`, `openapi_sweep.py`, `e2e_settings.py` aus `zeitralle/scripts/` nach `/tmp` kopieren, `python /tmp/e2e_smoke.py` |
 | 9a | Mailweg in der Probe | SMTP-Sink starten: `docker run -d --name zeiterfassung-mailhog --network zeitralle_default mailhog/mailhog`; das Probe-Backend mit `SETTINGS_ENCRYPTION_KEY=<Wegwerf-Schlüssel>` und `SMTP_ALLOW_PRIVATE_HOSTS=true` starten; den Smoke mit `E2E_MAIL_SINK=zeiterfassung-mailhog E2E_REHEARSAL=1` ausführen. Dann speichert er einen Mailserver, schickt eine Testmail und eine echte Reset-Mail in den Sink |
-| 10 | Produktion | `scripts/run_migration.sh` (ohne `REHEARSAL_DB`) → Container tauschen (`compose up -d --no-deps --wait <dienst>`) → Smoke intern und mit `E2E_BASE=https://zeit.example.com` |
+| 10 | Produktion | `scripts/run_migration.sh` (ohne `REHEARSAL_DB`) → Container tauschen (`compose up -d --no-deps --wait <dienst>`) → Smoke intern und mit `E2E_BASE=https://<IHRE-DOMAIN>` |
 | 11 | Aufräumen | `docker rm -f -v zeiterfassung-rehearsal-backend zeiterfassung-rehearsal-db zeiterfassung-mailhog`, `/tmp` im Backend-Container leeren |
 
 Nur Frontend: Schritte 1–3, Tausch von `frontend`, danach die Playwright-Suite
@@ -77,6 +77,6 @@ ein eigenes Netz mit internem Relay gedacht.
 ## nginx
 
 Der Vhost `/etc/nginx/sites-available/zeiterfassung` entspricht der Vorlage
-`zeitralle/nginx/zeitralle.example.conf` und überschreibt
+`zeitralle/nginx/timestamps.example.conf` und überschreibt
 `X-Forwarded-For` für `/api/` (`$remote_addr`). Änderungen: Vorlage im Repo
 pflegen, auf dem Host mit Sicherungskopie + `nginx -t` + Reload übernehmen.

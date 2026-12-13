@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Zertifikat Service (MS 13)
+ZeitRalle Backend - Zertifikat Service (MS 13)
 
 Certificates of the employees with their status: gueltig, laeuft_ab (30 days
 or less) or abgelaufen. A certificate is never deleted, only deactivated - the

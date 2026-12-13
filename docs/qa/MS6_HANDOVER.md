@@ -1,6 +1,9 @@
 # MS 6 Handover — DATEV, GAEB-Import, Offline-Baustellen-PWA
 
-**Stand:** 2026-12-08 · Meilenstein-Übergabe DATEV, GAEB-Import & Offline-Baustellen-PWA.
+**Branch:** `fleet/job-mxep2a57-740324` (Fleet-Job `job-mxep2a57-740324`)
+**Stand:** 2026-12-08 · Alle Änderungen liegen auf diesem Branch, **kein
+Merge auf `main`, kein Prod-Deploy** (Red Line: Prod-Deploy erfordert Go von
+Tango).
 
 ---
 
@@ -124,7 +127,7 @@ npm run test:run && npx tsc --noEmit && npm run lint && npm run build
 
 ## 5. Nächste Schritte (Post-MS 6)
 
-1. Merge-Fenster und Produktivfreigabe über den Maintainer abstimmen.
+1. Merge-Fenster planen (siehe Merge-Risiken oben) — **nur mit Go von Tango**.
 2. DATEV-Sandbox-Lauf mit echten Mandanten-Zugangsdaten (Konfiguration über
    `PUT /api/v1/datev/einstellungen`, Umgebung `sandbox`), danach
    Formatprüfung + Upload-Ende-zu-Ende verifizieren.

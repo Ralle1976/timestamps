@@ -1,4 +1,4 @@
-# Phase-3 Deploy-Runbook (Selfhost, <APP-SERVER>)
+# Phase-3 Deploy-Runbook (Selfhost)
 
 > Historisches Runbook des Phase-3-Rollouts. Für Folgereleases gilt
 > [`RELEASE.md`](RELEASE.md): Migrationen laufen dort als Eigentümer über
@@ -23,7 +23,7 @@ Backup/Restore-Scripts.
 
 ## 1. main-Merge (manuell/freigegeben)
 ```bash
-# in <REPO_DIR>
+# Im lokalen Arbeits-Clone
 git checkout main && git merge --ff-only auto/executor-20260926-zeiterfassung
 git push origin main
 git rev-parse HEAD   # -> DEPLOY_SHA
@@ -83,7 +83,7 @@ Via `docker exec zeiterfassung-backend python` (urllib gegen localhost:8000):
 - [ ] POST /export/jobs + /process → COMPLETED, CSV auf /app/data/exports
 - [ ] POST /auth/password-reset-request → 202 generisch
 - [ ] Audit-Hash-Chain: SELECT count(*), count(current_hash) FROM audit_log
-- [ ] PUBLIC: https://zeit.example.com/ → 200 (TimeStamps-Titel), /health → 200
+- [ ] PUBLIC: `https://<IHRE-DOMAIN>/` → 200 (`TimeStamps` Titel), `/health` → 200
 - [ ] Rate-Limit: 10× schneller Request → 429 + X-RateLimit-Header (Redis)
 
 ## 8. SMTP für Reset-Mails (sonst nur admin-reset)

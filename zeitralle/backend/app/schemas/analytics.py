@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Analytics-Schemas (Wochen-/Monatsauswertung)
+ZeitRalle Backend - Analytics-Schemas (Wochen-/Monatsauswertung)
 
 API-Vertrag fuer /analytics/uebersicht. Stunden sind floats mit zwei
 Dezimalstellen (in Decimal gerechnet, einmalig konvertiert), der

@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Mutterschutz Schemas
+ZeitRalle Backend - Mutterschutz Schemas
 Pydantic v2 schemas for maternity protection (MuSchG) data structures
 """
 

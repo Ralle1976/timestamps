@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Planung: Abfragen für Tafel, Konfliktleiste und
+ZeitRalle Backend - Planung: Abfragen für Tafel, Konfliktleiste und
 Mitarbeiter-Ansicht (MS 9)
 
 Loads a window once and reuses the context for every entry, so the board

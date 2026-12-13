@@ -127,27 +127,27 @@ export const AbwesenheitenPage: React.FC = () => {
     <MainLayout>
       <div className="space-y-6">
         {/* Seitenkopf */}
-        <div className="flex flex-col gap-3 rounded-lg border border-[#D8D2C6] border-l-[3px] border-l-[#C2410C] bg-white px-4 py-4 shadow-[0_1px_2px_rgba(0,0,0,0.05)] sm:flex-row sm:items-center sm:justify-between sm:px-5">
+        <div className="flex flex-col gap-3 rounded-lg border border-ink-border border-l-[3px] border-l-primary-600 bg-surface px-4 py-4 shadow-[0_1px_2px_rgba(0,0,0,0.05)] sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <div>
             <div className="flex items-center gap-2">
               <Palmtree className="h-5 w-5 text-[#C2410C]" aria-hidden="true" />
-              <h1 className="text-2xl font-semibold tracking-tight text-[#1C1B18]">
+              <h1 className="text-2xl font-semibold tracking-tight text-ink">
                 Abwesenheiten &amp; Betriebsferien
               </h1>
             </div>
-            <p className="mt-0.5 text-sm text-[#5E5A50]">
+            <p className="mt-0.5 text-sm text-ink-muted">
               Zeitachsen-Übersicht, Fehlzeiten-Katalog mit Lohn-Wertung (EFZG / BUrlG) und Betriebssperrzeiten.
             </p>
           </div>
-          <label className="inline-flex min-h-[40px] items-center gap-2 rounded-md border border-[#8A8375]/60 bg-[#F7F5F0] px-3 py-1.5 text-sm text-[#1C1B18]">
-            <span className="font-medium text-[#5E5A50]">Jahr</span>
+          <label className="inline-flex min-h-[40px] items-center gap-2 rounded-md border border-ink-strong/60 bg-surface-canvas px-3 py-1.5 text-sm text-ink">
+            <span className="font-medium text-ink-muted">Jahr</span>
             <input
               type="number"
               min={2000}
               max={2100}
               value={jahr}
               onChange={(e) => setJahr(Number(e.target.value))}
-              className="w-20 rounded border border-[#D8D2C6] bg-white px-2 py-0.5 text-sm font-semibold tabular-nums text-[#1C1B18]"
+              className="w-20 rounded border border-ink-border bg-surface px-2 py-0.5 text-sm font-semibold tabular-nums text-ink"
               aria-label="Jahr"
             />
           </label>
@@ -161,24 +161,24 @@ export const AbwesenheitenPage: React.FC = () => {
         {/* Betriebsferien */}
         <section
           aria-labelledby="ferien-heading"
-          className="space-y-3 rounded-lg border border-[#D8D2C6] bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-5"
+          className="space-y-3 rounded-lg border border-ink-border bg-surface p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-5"
         >
           <div className="flex items-center gap-2">
             <CalendarOff className="h-4 w-4 text-[#C2410C]" aria-hidden="true" />
-            <h2 id="ferien-heading" className="text-lg font-semibold text-[#1C1B18]">
+            <h2 id="ferien-heading" className="text-lg font-semibold text-ink">
               Betriebsferien {jahr}
             </h2>
           </div>
 
           {ferien.length === 0 ? (
-            <p className="text-sm text-[#5E5A50]">Keine Betriebsferien für {jahr} hinterlegt.</p>
+            <p className="text-sm text-ink-muted">Keine Betriebsferien für {jahr} hinterlegt.</p>
           ) : (
-            <ul className="divide-y divide-[#D8D2C6] rounded-md border border-[#D8D2C6]">
+            <ul className="divide-y divide-ink-border rounded-md border border-ink-border">
               {ferien.map((f) => (
                 <li key={f.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 text-sm">
                   <div>
-                    <span className="font-semibold text-[#1C1B18]">{f.bezeichnung}</span>
-                    <span className="ml-2 text-[#5E5A50] tabular-nums">
+                    <span className="font-semibold text-ink">{f.bezeichnung}</span>
+                    <span className="ml-2 text-ink-muted tabular-nums">
                       {f.von_datum} – {f.bis_datum}
                     </span>
                   </div>
@@ -200,27 +200,27 @@ export const AbwesenheitenPage: React.FC = () => {
           {isAdmin && (
             <form
               onSubmit={ferienAnlegen}
-              className="flex flex-wrap items-end gap-3 rounded-md border border-[#D8D2C6] bg-[#F7F5F0] p-3.5"
+              className="flex flex-wrap items-end gap-3 rounded-md border border-ink-border bg-surface-canvas p-3.5"
             >
-              <label className="text-xs font-medium text-[#1C1B18]">
+              <label className="text-xs font-medium text-ink">
                 Von
                 <input
                   type="date"
                   value={fVon}
                   onChange={(e) => setFVon(e.target.value)}
-                  className="mt-1 block min-h-[40px] rounded border border-[#8A8375]/60 bg-white px-2.5 py-1.5 text-sm"
+                  className="mt-1 block min-h-[40px] rounded border border-ink-strong/60 bg-surface px-2.5 py-1.5 text-sm"
                 />
               </label>
-              <label className="text-xs font-medium text-[#1C1B18]">
+              <label className="text-xs font-medium text-ink">
                 Bis
                 <input
                   type="date"
                   value={fBis}
                   onChange={(e) => setFBis(e.target.value)}
-                  className="mt-1 block min-h-[40px] rounded border border-[#8A8375]/60 bg-white px-2.5 py-1.5 text-sm"
+                  className="mt-1 block min-h-[40px] rounded border border-ink-strong/60 bg-surface px-2.5 py-1.5 text-sm"
                 />
               </label>
-              <label className="text-xs font-medium text-[#1C1B18]">
+              <label className="text-xs font-medium text-ink">
                 Bezeichnung
                 <input
                   type="text"
@@ -228,7 +228,7 @@ export const AbwesenheitenPage: React.FC = () => {
                   onChange={(e) => setFName(e.target.value)}
                   placeholder="z. B. Betriebsruhe Winter"
                   maxLength={200}
-                  className="mt-1 block min-h-[40px] rounded border border-[#8A8375]/60 bg-white px-2.5 py-1.5 text-sm"
+                  className="mt-1 block min-h-[40px] rounded border border-ink-strong/60 bg-surface px-2.5 py-1.5 text-sm"
                 />
               </label>
               <Button type="submit">
@@ -237,7 +237,7 @@ export const AbwesenheitenPage: React.FC = () => {
               {fFehler && <p className="w-full text-sm text-[#B91C1C]">{fFehler}</p>}
             </form>
           )}
-          <p className="text-xs text-[#5E5A50]">
+          <p className="text-xs text-ink-muted">
             Betriebsferien sperren den Betrieb vollständig: Tage zählen nicht als Arbeitstage für den Urlaubskonto-Verbrauch.
           </p>
         </section>
@@ -245,21 +245,21 @@ export const AbwesenheitenPage: React.FC = () => {
         {/* Abwesenheitskatalog als strukturierte Tabelle */}
         <section
           aria-labelledby="katalog-heading"
-          className="space-y-3 rounded-lg border border-[#D8D2C6] bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-5"
+          className="space-y-3 rounded-lg border border-ink-border bg-surface p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-5"
         >
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id="katalog-heading" className="text-lg font-semibold text-[#1C1B18]">
+            <h2 id="katalog-heading" className="text-lg font-semibold text-ink">
               Abwesenheitskatalog &amp; Lohn-Wertung
             </h2>
-            <span className="text-xs text-[#5E5A50] tabular-nums">
+            <span className="text-xs text-ink-muted tabular-nums">
               {(katalog?.katalog ?? []).length} Arten im Mandanten
             </span>
           </div>
 
-          <div className="overflow-x-auto rounded-md border border-[#D8D2C6]">
+          <div className="overflow-x-auto rounded-md border border-ink-border">
             <table className="min-w-full border-collapse text-sm">
               <thead>
-                <tr className="border-b border-[#D8D2C6] bg-[#EFEBE3] text-left text-xs font-semibold text-[#1C1B18]">
+                <tr className="border-b border-ink-border bg-surface-sunken text-left text-xs font-semibold text-ink">
                   <th className="px-3.5 py-2.5">Kürzel &amp; Art</th>
                   <th className="px-3 py-2.5">Kategorie</th>
                   <th className="px-3 py-2.5">Lohn-Wertung</th>
@@ -267,13 +267,13 @@ export const AbwesenheitenPage: React.FC = () => {
                   {isAdmin && <th className="px-3.5 py-2.5 text-right">Status</th>}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#D8D2C6]">
+              <tbody className="divide-y divide-ink-border">
                 {(katalog?.katalog ?? []).map((art) => {
                   const style = fehlzeitStyleFuer(art.code);
                   return (
                     <tr
                       key={art.code}
-                      className={art.aktiv ? 'bg-white hover:bg-[#F7F5F0]/70' : 'bg-[#F7F5F0] opacity-60'}
+                      className={art.aktiv ? 'bg-surface hover:bg-surface-canvas/70' : 'bg-surface-canvas opacity-60'}
                     >
                       <td className="px-3.5 py-2.5">
                         <div className="flex items-start gap-2.5">
@@ -283,22 +283,22 @@ export const AbwesenheitenPage: React.FC = () => {
                             {style.kuerzel}
                           </span>
                           <div>
-                            <div className="font-semibold text-[#1C1B18]">{art.bezeichnung}</div>
+                            <div className="font-semibold text-ink">{art.bezeichnung}</div>
                             {art.hinweis && (
-                              <p className="mt-0.5 text-xs text-[#5E5A50]">{art.hinweis}</p>
+                              <p className="mt-0.5 text-xs text-ink-muted">{art.hinweis}</p>
                             )}
                           </div>
                         </div>
                       </td>
-                      <td className="px-3 py-2.5 text-xs text-[#5E5A50]">
+                      <td className="px-3 py-2.5 text-xs text-ink-muted">
                         {KATEGORIE_LABEL[art.kategorie] ?? art.kategorie}
                       </td>
                       <td className="px-3 py-2.5">
                         <span
                           className={
                             art.bezahlt
-                              ? 'inline-flex rounded border border-[#15803D]/30 bg-[#F0FDF4] px-2 py-0.5 text-xs font-medium text-[#15803D]'
-                              : 'inline-flex rounded border border-[#A16207]/30 bg-[#FEFCE8] px-2 py-0.5 text-xs font-medium text-[#A16207]'
+                              ? 'inline-flex rounded border border-[#15803D]/30 bg-[#F0FDF4] px-2 py-0.5 text-xs font-medium text-success-600'
+                              : 'inline-flex rounded border border-[#A16207]/30 bg-[#FEFCE8] px-2 py-0.5 text-xs font-medium text-warning-600'
                           }
                         >
                           {art.code === 'krank_ohne_lfz'
@@ -310,12 +310,12 @@ export const AbwesenheitenPage: React.FC = () => {
                                 : 'Unbezahlt'}
                         </span>
                         {art.max_tage_jahr != null && (
-                          <span className="ml-1.5 text-xs text-[#5E5A50] tabular-nums">
+                          <span className="ml-1.5 text-xs text-ink-muted tabular-nums">
                             (max. {art.max_tage_jahr} T/J)
                           </span>
                         )}
                       </td>
-                      <td className="px-3 py-2.5 text-xs text-[#5E5A50]">
+                      <td className="px-3 py-2.5 text-xs text-ink-muted">
                         {art.genehmigung_noetig ? 'Antrag (Genehmigung)' : 'Anzeige (§5 EFZG)'}
                       </td>
                       {isAdmin && (

@@ -4,13 +4,13 @@
  * stack and Tower deploys happen outside the test run.
  *
  * Env:
- *   E2E_BASE_URL       target base URL (default http://localhost:5173)
+ *   E2E_BASE_URL       target base URL (default http://localhost:5174)
  *   E2E_ADMIN_EMAIL    login user (default admin@demo.local)
  *   E2E_ADMIN_PASSWORD login password (REQUIRED — specs skip without it)
  */
 import { defineConfig, devices } from '@playwright/test';
 
-const BASE_URL = process.env.E2E_BASE_URL ?? 'http://localhost:5173';
+const BASE_URL = process.env.E2E_BASE_URL ?? 'http://localhost:5174';
 
 export default defineConfig({
   testDir: './e2e',
@@ -30,6 +30,7 @@ export default defineConfig({
     baseURL: BASE_URL,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
+    launchOptions: { args: ['--mute-audio'] },
   },
   projects: [
     {
@@ -41,7 +42,7 @@ export default defineConfig({
     {
       // journeys of the employee account
       name: 'chromium',
-      testIgnore: [/auth\.spec\.ts/, /settings\.spec\.ts/],
+      testIgnore: [/auth\.spec\.ts/, /settings\.spec\.ts/, /visual\//],
       use: { ...devices['Desktop Chrome'], storageState: './e2e/.auth/state.json' },
     },
     {

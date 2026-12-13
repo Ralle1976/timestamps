@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 TimeStamps CLI - Command Line Interface
-Usage: python3 zeitralle_cli.py [command]
+Usage: python3 cli.py [command]
 """
 
 import sqlite3
@@ -10,7 +10,7 @@ import sys
 import json
 from datetime import datetime, timedelta
 
-DB_PATH = os.environ.get("ZEITRALLE_CLI_DB", os.path.join(".", "data", "zeiterfassung.db"))
+DB_PATH = os.environ.get("TIMESTAMPS_CLI_DB_PATH", os.path.join(".", "data", "timestamps.db"))
 
 def init_db():
     """Initialize database"""
@@ -195,7 +195,7 @@ def cmd_antrag_create(typ, start_date, end_date, reason=""):
 def cmd_help():
     """Show help"""
     print("""
-TimeStamps CLI
+ZeitRalle CLI
 
 Commands:
   start [emp_id] [proj_id]   Start timer

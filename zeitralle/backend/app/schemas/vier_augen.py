@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Vier-Augen-Freigaben (MS 4)
+ZeitRalle Backend - Vier-Augen-Freigaben (MS 4)
 Pydantic schemas for /api/v1/vier-augen
 
 Ablauf: anfordern -> entscheiden (nur eine zweite Person kann freigeben;

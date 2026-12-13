@@ -1,4 +1,4 @@
-"""TimeStamps Backend - Kunden-Regiebericht als gebrandetes PDF (MS 14).
+"""ZeitRalle Backend - Kunden-Regiebericht als gebrandetes PDF (MS 14).
 
 ReportLab offline + deterministisch (pageCompression=0, invariant=1,
 Muster report_pdf.py): Kopf mit Mandanten-Firma, Positionen-Tabelle,

@@ -53,7 +53,7 @@ export const AussendienstCard: React.FC = () => {
     return (
       <Card>
         <CardContent>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-ink-muted">
             {fehler ? fehler : 'Einstellungen werden geladen…'}
           </p>
         </CardContent>
@@ -65,12 +65,12 @@ export const AussendienstCard: React.FC = () => {
     <Card>
       <CardHeader>
         <div className="flex items-center gap-2">
-          <Car className="h-5 w-5 text-blue-600" />
+          <Car className="h-5 w-5 text-primary-600" />
           <CardTitle>Aussendienst Pro</CardTitle>
         </div>
       </CardHeader>
       <CardContent>
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-ink-muted">
           Fahrtzeit, Kilometer, VMA, Auslöse und digitale Kunden-Regieberichte
           mit Touch-/Maus-Signatur. Ist das Modul aus, verschwinden die
           Aussendienst-Felder und die Regieberichte aus der Oberfläche.
@@ -83,7 +83,7 @@ export const AussendienstCard: React.FC = () => {
               'rounded-full px-2 py-0.5 text-xs font-medium ' +
               (settings.aussendienst_pro_aktiv
                 ? 'bg-green-100 text-green-800'
-                : 'bg-gray-100 text-gray-600')
+                : 'bg-surface-sunken text-ink-muted')
             }
           >
             {settings.aussendienst_pro_aktiv ? 'Aktiv' : 'Inaktiv'}
@@ -105,11 +105,11 @@ export const AussendienstCard: React.FC = () => {
           </Button>
         </div>
 
-        <p className="mt-5 text-sm font-medium text-gray-700">Vorauswahl für Aussendienst Pro</p>
-        <p className="text-xs text-gray-500">
+        <p className="mt-5 text-sm font-medium text-ink">Vorauswahl für Aussendienst Pro</p>
+        <p className="text-xs text-ink-muted">
           Schaltet ausschließlich das Modul Aussendienst Pro ein oder aus. Die übrige
           Branchen- und Modulanpassung finden Sie unter{' '}
-          <Link to="/einstellungen/branchen" className="font-medium text-blue-600 hover:underline">
+          <Link to="/einstellungen/branchen" className="font-medium text-primary-600 hover:underline">
             Branche &amp; Module
           </Link>
           .
@@ -130,13 +130,13 @@ export const AussendienstCard: React.FC = () => {
               className={
                 'rounded-lg border p-3 text-left transition-colors disabled:cursor-not-allowed ' +
                 (preset.aussendienst_pro_aktiv
-                  ? 'border-blue-200 bg-blue-50 hover:border-blue-400'
-                  : 'border-gray-200 bg-white hover:border-gray-400')
+                  ? 'border-primary-200 bg-primary-50 hover:border-primary-400'
+                  : 'border-ink-border bg-surface hover:border-ink-strong')
               }
             >
-              <p className="text-sm font-medium text-gray-900">{preset.name}</p>
-              <p className="mt-0.5 text-xs text-gray-500">{preset.beschreibung}</p>
-              <p className="mt-1 text-xs font-medium text-gray-600">
+              <p className="text-sm font-medium text-ink">{preset.name}</p>
+              <p className="mt-0.5 text-xs text-ink-muted">{preset.beschreibung}</p>
+              <p className="mt-1 text-xs font-medium text-ink-muted">
                 Modul: {preset.aussendienst_pro_aktiv ? 'an' : 'aus'}
               </p>
             </button>

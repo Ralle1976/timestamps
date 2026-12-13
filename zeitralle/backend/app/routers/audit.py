@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Audit Log API
+ZeitRalle Backend - Audit Log API
 Immutable Audit-Log mit Hash-Chain (Blockchain-Prinzip)
 """
 import uuid

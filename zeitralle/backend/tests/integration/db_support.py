@@ -151,9 +151,9 @@ def seed_identities(cur) -> None:
         (str(OTHER_TENANT_ID),),
     )
     for user_id, email, rolle in (
-        (USER_ID, "test.user@zeitralle.local", "mitarbeiter"),
-        (ADMIN_ID, "test.admin@zeitralle.local", "admin"),
-        (OTHER_USER_ID, "test.other@zeitralle.local", "mitarbeiter"),
+        (USER_ID, "test.user@testbetrieb.de", "mitarbeiter"),
+        (ADMIN_ID, "test.admin@testbetrieb.de", "admin"),
+        (OTHER_USER_ID, "test.other@testbetrieb.de", "mitarbeiter"),
     ):
         cur.execute(
             """

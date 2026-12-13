@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Planungsansicht Model (MS 10 Leitstand)
+ZeitRalle Backend - Planungsansicht Model (MS 10 Leitstand)
 
 Gespeicherte Ansichten der Planungstafel: Filter, Farbmodus, Thema,
 Zoom und Zeilenhoehe als JSON-Blob, je Nutzer. Bewusst einfach —

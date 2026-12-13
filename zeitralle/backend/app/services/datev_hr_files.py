@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - DATEV Lohnimportdatenservice-Client (MS 6)
+ZeitRalle Backend - DATEV Lohnimportdatenservice-Client (MS 6)
 
 REST-Client fuer DATEV hr:files: OAuth-2.0-Client-Credentials, Upload in
 Chunks von maximal 3 MiB (DATEV-Grenze), Job-Status. Der Transport

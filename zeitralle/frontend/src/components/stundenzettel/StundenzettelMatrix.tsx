@@ -132,7 +132,7 @@ export const StundenzettelMatrix: React.FC<Props> = ({
       <div className="overflow-x-auto">
         <table className="w-full min-w-[720px] border-collapse text-sm">
           <thead>
-            <tr className="border-b border-gray-200 text-left text-xs uppercase tracking-wide text-gray-500">
+            <tr className="border-b border-ink-border text-left text-xs uppercase tracking-wide text-ink-muted">
               <th className="py-2 pr-3 font-medium">Auftrag</th>
               {TAGE.map((tag) => (
                 <th key={tag} className="px-1 py-2 text-right font-medium">
@@ -146,7 +146,7 @@ export const StundenzettelMatrix: React.FC<Props> = ({
           <tbody>
             {zeilen.length === 0 && (
               <tr>
-                <td colSpan={editierbar ? 10 : 9} className="py-6 text-center text-sm text-gray-500">
+                <td colSpan={editierbar ? 10 : 9} className="py-6 text-center text-sm text-ink-muted">
                   Noch keine Zeile – fügen Sie unten einen Auftrag hinzu.
                 </td>
               </tr>
@@ -154,11 +154,11 @@ export const StundenzettelMatrix: React.FC<Props> = ({
             {zeilen.map((zeile, zeilenIndex) => {
               const auftrag = label.get(zeile.auftragId);
               return (
-                <tr key={zeile.auftragId} className="border-b border-gray-100">
+                <tr key={zeile.auftragId} className="border-b border-ink-border/70">
                   <td className="py-1.5 pr-3">
-                    <div className="font-medium text-gray-900">{auftrag?.name ?? 'Auftrag'}</div>
+                    <div className="font-medium text-ink">{auftrag?.name ?? 'Auftrag'}</div>
                     {auftrag?.nummer && (
-                      <div className="text-xs text-gray-500">{auftrag.nummer}</div>
+                      <div className="text-xs text-ink-muted">{auftrag.nummer}</div>
                     )}
                   </td>
                   {zeile.stunden.map((wert, tag) => (
@@ -169,14 +169,14 @@ export const StundenzettelMatrix: React.FC<Props> = ({
                           aria-label={`${auftrag?.name ?? 'Auftrag'} ${TAGE[tag]}`}
                           value={wert}
                           onChange={(event) => setzeZelle(zeilenIndex, tag, event.target.value)}
-                          className="w-16 rounded-md border border-gray-300 px-2 py-1 text-right tabular-nums focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
+                          className="w-16 rounded-md border border-ink-border px-2 py-1 text-right tabular-nums focus:border-primary-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
                         />
                       ) : (
-                        <span className="tabular-nums text-gray-900">{wert ? `${wert}` : '–'}</span>
+                        <span className="tabular-nums text-ink">{wert ? `${wert}` : '–'}</span>
                       )}
                     </td>
                   ))}
-                  <td className="py-1.5 pl-3 text-right font-semibold tabular-nums text-gray-900">
+                  <td className="py-1.5 pl-3 text-right font-semibold tabular-nums text-ink">
                     {de(summe(zeile.stunden))}
                   </td>
                   {editierbar && (
@@ -185,7 +185,7 @@ export const StundenzettelMatrix: React.FC<Props> = ({
                         type="button"
                         aria-label={`Zeile ${auftrag?.name ?? ''} entfernen`}
                         onClick={() => zeileLoeschen(zeilenIndex)}
-                        className="rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-red-600"
+                        className="rounded p-1 text-ink-muted hover:bg-surface-sunken hover:text-red-600"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -196,14 +196,14 @@ export const StundenzettelMatrix: React.FC<Props> = ({
             })}
           </tbody>
           <tfoot>
-            <tr className="border-t border-gray-300 font-semibold">
-              <td className="py-2 pr-3 text-gray-900">Summe</td>
+            <tr className="border-t border-ink-border font-semibold">
+              <td className="py-2 pr-3 text-ink">Summe</td>
               {tagessummen.map((wert, index) => (
-                <td key={index} className="px-1 py-2 text-right tabular-nums text-gray-900">
+                <td key={index} className="px-1 py-2 text-right tabular-nums text-ink">
                   {de(wert)}
                 </td>
               ))}
-              <td className="py-2 pl-3 text-right tabular-nums text-blue-700">{de(gesamt)}</td>
+              <td className="py-2 pl-3 text-right tabular-nums text-primary-700">{de(gesamt)}</td>
               {editierbar && <td />}
             </tr>
           </tfoot>
@@ -216,7 +216,7 @@ export const StundenzettelMatrix: React.FC<Props> = ({
             value={neu}
             onChange={(event) => setNeu(event.target.value)}
             aria-label="Auftrag hinzufügen"
-            className="min-h-[44px] min-w-[240px] rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="min-h-[44px] min-w-[240px] rounded-md border border-ink-border px-3 py-2 text-sm"
           >
             <option value="">Auftrag wählen …</option>
             {offeneAuftraege.map((auftrag) => (

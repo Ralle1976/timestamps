@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - PlanSerie (MS 9 Ressourcenplaner)
+ZeitRalle Backend - PlanSerie (MS 9 Ressourcenplaner)
 
 Template of a recurring appointment: an RRULE, the first start, the
 duration in minutes and the holiday rule. Its occurrences are materialised

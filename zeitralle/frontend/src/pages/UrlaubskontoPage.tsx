@@ -118,15 +118,15 @@ export const UrlaubskontoPage: React.FC = () => {
     <MainLayout>
       <div className="space-y-6">
         {/* Seitenkopf mit 3px Schichtkante */}
-        <div className="flex flex-col gap-3 rounded-lg border border-[#D8D2C6] border-l-[3px] border-l-[#C2410C] bg-white px-4 py-4 shadow-[0_1px_2px_rgba(0,0,0,0.05)] sm:flex-row sm:items-center sm:justify-between sm:px-5">
+        <div className="flex flex-col gap-3 rounded-lg border border-ink-border border-l-[3px] border-l-primary-600 bg-surface px-4 py-4 shadow-[0_1px_2px_rgba(0,0,0,0.05)] sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <div>
             <div className="flex items-center gap-2">
               <Wallet className="h-5 w-5 text-[#C2410C]" aria-hidden="true" />
-              <h1 className="text-2xl font-semibold tracking-tight text-[#1C1B18]">
+              <h1 className="text-2xl font-semibold tracking-tight text-ink">
                 Urlaubskonto &amp; Abwesenheitsplaner
               </h1>
             </div>
-            <p className="mt-0.5 text-sm text-[#5E5A50]">
+            <p className="mt-0.5 text-sm text-ink-muted">
               Urlaubsanspruch, Team-Zeitachse mit Kollisionswarnung und Fehlzeiten-Lohnwertung auf einen Blick.
             </p>
           </div>
@@ -138,15 +138,15 @@ export const UrlaubskontoPage: React.FC = () => {
               <CalendarDays className="h-4 w-4" aria-hidden="true" />
               Antrag / Krankmeldung
             </Link>
-            <label className="inline-flex min-h-[40px] items-center gap-2 rounded-md border border-[#8A8375]/60 bg-[#F7F5F0] px-3 py-1.5 text-sm text-[#1C1B18]">
-              <span className="font-medium text-[#5E5A50]">Jahr</span>
+            <label className="inline-flex min-h-[40px] items-center gap-2 rounded-md border border-ink-strong/60 bg-surface-canvas px-3 py-1.5 text-sm text-ink">
+              <span className="font-medium text-ink-muted">Jahr</span>
               <input
                 type="number"
                 min={2000}
                 max={2100}
                 value={jahr}
                 onChange={(e) => setJahr(Number(e.target.value))}
-                className="w-20 rounded border border-[#D8D2C6] bg-white px-2 py-0.5 text-sm font-semibold tabular-nums text-[#1C1B18]"
+                className="w-20 rounded border border-ink-border bg-surface px-2 py-0.5 text-sm font-semibold tabular-nums text-ink"
                 aria-label="Jahr"
               />
             </label>
@@ -159,14 +159,14 @@ export const UrlaubskontoPage: React.FC = () => {
         {mein ? (
           <section aria-labelledby="stand-heading" className="space-y-2.5">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 id="stand-heading" className="text-lg font-semibold text-[#1C1B18]">
+              <h2 id="stand-heading" className="text-lg font-semibold text-ink">
                 Mein Urlaubsstand {mein.stand.jahr}
               </h2>
-              <p className="text-xs text-[#5E5A50]">
+              <p className="text-xs text-ink-muted">
                 {mein.stand.uebertrag_verfallen
                   ? 'Übertrag Vorjahr verfallen am '
                   : 'Übertrag Vorjahr gültig bis '}
-                <strong className="font-semibold text-[#1C1B18] tabular-nums">
+                <strong className="font-semibold text-ink tabular-nums">
                   {mein.stand.verfallen_am}
                 </strong>{' '}
                 (§7 BUrlG)
@@ -177,23 +177,23 @@ export const UrlaubskontoPage: React.FC = () => {
                 <div
                   key={key}
                   className={[
-                    'rounded-lg border bg-white px-4 py-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]',
+                    'rounded-lg border bg-surface px-4 py-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]',
                     accent
-                      ? 'border-[#C2410C]/40 border-l-[3px] border-l-[#C2410C] bg-[#FDF0E7]/40'
-                      : 'border-[#D8D2C6]',
+                      ? 'border-[#C2410C]/40 border-l-[3px] border-l-primary-600 bg-[#FDF0E7]/40'
+                      : 'border-ink-border',
                   ].join(' ')}
                 >
-                  <p className="text-xs font-medium text-[#5E5A50]">{label}</p>
-                  <p className="mt-1 flex items-baseline gap-1.5 text-2xl font-semibold tabular-nums text-[#1C1B18]">
+                  <p className="text-xs font-medium text-ink-muted">{label}</p>
+                  <p className="mt-1 flex items-baseline gap-1.5 text-2xl font-semibold tabular-nums text-ink">
                     <span>{Number(mein.stand[key]).toFixed(1)}</span>
-                    <span className="text-xs font-normal text-[#5E5A50]">{einheit}</span>
+                    <span className="text-xs font-normal text-ink-muted">{einheit}</span>
                   </p>
                 </div>
               ))}
             </div>
           </section>
         ) : (
-          <div className="rounded-lg border border-[#D8D2C6] bg-white px-4 py-3 text-sm text-[#5E5A50]">
+          <div className="rounded-lg border border-ink-border bg-surface px-4 py-3 text-sm text-ink-muted">
             Für {jahr} ist für Ihr Konto noch kein individuelles Urlaubskonto angelegt.
           </div>
         )}
@@ -204,31 +204,31 @@ export const UrlaubskontoPage: React.FC = () => {
         {/* Individuelle Zeitraum-Kollisionsprüfung (Zusatz-Schnellcheck für eigenen Antrag) */}
         <section
           aria-labelledby="kollision-heading"
-          className="rounded-lg border border-[#D8D2C6] bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-5"
+          className="rounded-lg border border-ink-border bg-surface p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-5"
         >
-          <h2 id="kollision-heading" className="text-base font-semibold text-[#1C1B18]">
+          <h2 id="kollision-heading" className="text-base font-semibold text-ink">
             Wunschzeitraum gegen eigene Kolonne &amp; Vertreter prüfen
           </h2>
-          <p className="mt-0.5 text-xs text-[#5E5A50]">
+          <p className="mt-0.5 text-xs text-ink-muted">
             Prüft vor dem Einreichen eines Urlaubsantrags, ob Kolonnenkollegen oder Ihr Vertreter abwesend sind.
           </p>
           <div className="mt-3 flex flex-wrap items-end gap-3">
-            <label className="text-xs font-medium text-[#1C1B18]">
+            <label className="text-xs font-medium text-ink">
               Von
               <input
                 type="date"
                 value={kVon}
                 onChange={(e) => setKVon(e.target.value)}
-                className="mt-1 block min-h-[40px] rounded border border-[#8A8375]/60 bg-white px-2.5 py-1.5 text-sm text-[#1C1B18]"
+                className="mt-1 block min-h-[40px] rounded border border-ink-strong/60 bg-surface px-2.5 py-1.5 text-sm text-ink"
               />
             </label>
-            <label className="text-xs font-medium text-[#1C1B18]">
+            <label className="text-xs font-medium text-ink">
               Bis
               <input
                 type="date"
                 value={kBis}
                 onChange={(e) => setKBis(e.target.value)}
-                className="mt-1 block min-h-[40px] rounded border border-[#8A8375]/60 bg-white px-2.5 py-1.5 text-sm text-[#1C1B18]"
+                className="mt-1 block min-h-[40px] rounded border border-ink-strong/60 bg-surface px-2.5 py-1.5 text-sm text-ink"
               />
             </label>
             <Button onClick={kollisionenPruefen}>
@@ -237,19 +237,19 @@ export const UrlaubskontoPage: React.FC = () => {
           </div>
           {kollisionen !== null &&
             (kollisionen.length === 0 ? (
-              <p className="mt-3 text-sm font-medium text-[#15803D]">
+              <p className="mt-3 text-sm font-medium text-success-600">
                 Keine Kollisionen im gewählten Zeitraum.
               </p>
             ) : (
-              <ul className="mt-3 divide-y divide-[#D8D2C6] rounded-md border border-[#B91C1C]/30 bg-[#FEF2F2]/50">
+              <ul className="mt-3 divide-y divide-ink-border rounded-md border border-danger-600/30 bg-danger-50/50">
                 {kollisionen.map((k) => (
                   <li key={`${k.user_id}-${k.von_datum}`} className="flex flex-wrap items-center gap-2 px-3.5 py-2 text-sm">
-                    <span className="font-semibold text-[#1C1B18]">{k.name}</span>
-                    <span className="text-[#5E5A50] tabular-nums">
+                    <span className="font-semibold text-ink">{k.name}</span>
+                    <span className="text-ink-muted tabular-nums">
                       {k.typ}: {k.von_datum} – {k.bis_datum}
                     </span>
                     {k.ist_vertreter && (
-                      <span className="rounded border border-[#B91C1C]/40 bg-[#FEF2F2] px-2 py-0.5 text-xs font-semibold text-[#B91C1C]">
+                      <span className="rounded border border-danger-600/40 bg-danger-50 px-2 py-0.5 text-xs font-semibold text-[#B91C1C]">
                         Ihr Vertreter
                       </span>
                     )}
@@ -263,19 +263,19 @@ export const UrlaubskontoPage: React.FC = () => {
         {isAdmin && (
           <section
             aria-labelledby="konten-heading"
-            className="space-y-3 rounded-lg border border-[#D8D2C6] bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-5"
+            className="space-y-3 rounded-lg border border-ink-border bg-surface p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-5"
           >
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 id="konten-heading" className="text-lg font-semibold text-[#1C1B18]">
+              <h2 id="konten-heading" className="text-lg font-semibold text-ink">
                 Urlaubskonten aller Mitarbeiter ({jahr})
               </h2>
-              <span className="text-xs text-[#5E5A50] tabular-nums">{konten.length} Konten</span>
+              <span className="text-xs text-ink-muted tabular-nums">{konten.length} Konten</span>
             </div>
 
-            <div className="overflow-x-auto rounded-md border border-[#D8D2C6]">
+            <div className="overflow-x-auto rounded-md border border-ink-border">
               <table className="min-w-full border-collapse text-sm">
                 <thead>
-                  <tr className="border-b border-[#D8D2C6] bg-[#EFEBE3] text-left text-xs font-semibold text-[#1C1B18]">
+                  <tr className="border-b border-ink-border bg-surface-sunken text-left text-xs font-semibold text-ink">
                     <th className="px-3.5 py-2.5">Mitarbeiter</th>
                     <th className="px-3 py-2.5 text-right">Anspruch</th>
                     <th className="px-3 py-2.5 text-right">Anteilig</th>
@@ -285,18 +285,18 @@ export const UrlaubskontoPage: React.FC = () => {
                     <th className="px-3.5 py-2.5 text-right">Verfall</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#D8D2C6]">
+                <tbody className="divide-y divide-ink-border">
                   {konten.map((zeile) => {
                     const displayName =
                       zeile.konto.mitarbeiter_name ||
                       nameLookup.get(zeile.konto.user_id) ||
                       zeile.konto.user_id.slice(0, 8);
                     return (
-                      <tr key={zeile.konto.id} className="hover:bg-[#F7F5F0]">
+                      <tr key={zeile.konto.id} className="hover:bg-surface-canvas">
                         <td className="px-3.5 py-2.5">
-                          <span className="font-medium text-[#1C1B18]">{displayName}</span>
+                          <span className="font-medium text-ink">{displayName}</span>
                           {zeile.konto.personalnummer && (
-                            <span className="ml-2 text-xs text-[#5E5A50] tabular-nums">
+                            <span className="ml-2 text-xs text-ink-muted tabular-nums">
                               #{zeile.konto.personalnummer}
                             </span>
                           )}
@@ -313,10 +313,10 @@ export const UrlaubskontoPage: React.FC = () => {
                         <td className="px-3 py-2.5 text-right tabular-nums">
                           {Number(zeile.stand.verbraucht_tage).toFixed(1)}
                         </td>
-                        <td className="px-3 py-2.5 text-right font-semibold tabular-nums text-[#15803D]">
+                        <td className="px-3 py-2.5 text-right font-semibold tabular-nums text-success-600">
                           {Number(zeile.stand.verbleibend_tage).toFixed(1)}
                         </td>
-                        <td className="px-3.5 py-2.5 text-right text-xs text-[#5E5A50] tabular-nums">
+                        <td className="px-3.5 py-2.5 text-right text-xs text-ink-muted tabular-nums">
                           {zeile.stand.verfallen_am}
                         </td>
                       </tr>
@@ -324,7 +324,7 @@ export const UrlaubskontoPage: React.FC = () => {
                   })}
                   {konten.length === 0 && (
                     <tr>
-                      <td colSpan={7} className="px-4 py-4 text-center text-[#5E5A50]">
+                      <td colSpan={7} className="px-4 py-4 text-center text-ink-muted">
                         Noch keine Urlaubskonten für {jahr} angelegt.
                       </td>
                     </tr>
@@ -335,14 +335,14 @@ export const UrlaubskontoPage: React.FC = () => {
 
             <form
               onSubmit={kontoAnlegen}
-              className="flex flex-wrap items-end gap-3 rounded-md border border-[#D8D2C6] bg-[#F7F5F0] p-3.5"
+              className="flex flex-wrap items-end gap-3 rounded-md border border-ink-border bg-surface-canvas p-3.5"
             >
-              <label className="text-xs font-medium text-[#1C1B18]">
+              <label className="text-xs font-medium text-ink">
                 Mitarbeiter
                 <select
                   value={nUser}
                   onChange={(e) => setNUser(e.target.value)}
-                  className="mt-1 block min-h-[40px] rounded border border-[#8A8375]/60 bg-white px-2.5 py-1.5 text-sm text-[#1C1B18]"
+                  className="mt-1 block min-h-[40px] rounded border border-ink-strong/60 bg-surface px-2.5 py-1.5 text-sm text-ink"
                 >
                   <option value="">— wählen —</option>
                   {mitarbeiter.map((m) => (
@@ -352,7 +352,7 @@ export const UrlaubskontoPage: React.FC = () => {
                   ))}
                 </select>
               </label>
-              <label className="text-xs font-medium text-[#1C1B18]">
+              <label className="text-xs font-medium text-ink">
                 Jahresanspruch (Tage)
                 <input
                   type="number"
@@ -361,10 +361,10 @@ export const UrlaubskontoPage: React.FC = () => {
                   step={0.5}
                   value={nAnspruch}
                   onChange={(e) => setNAnspruch(e.target.value)}
-                  className="mt-1 block min-h-[40px] w-28 rounded border border-[#8A8375]/60 bg-white px-2.5 py-1.5 text-sm tabular-nums text-[#1C1B18]"
+                  className="mt-1 block min-h-[40px] w-28 rounded border border-ink-strong/60 bg-surface px-2.5 py-1.5 text-sm tabular-nums text-ink"
                 />
               </label>
-              <label className="text-xs font-medium text-[#1C1B18]">
+              <label className="text-xs font-medium text-ink">
                 Übertrag (Tage)
                 <input
                   type="number"
@@ -373,7 +373,7 @@ export const UrlaubskontoPage: React.FC = () => {
                   step={0.5}
                   value={nUebertrag}
                   onChange={(e) => setNUebertrag(e.target.value)}
-                  className="mt-1 block min-h-[40px] w-28 rounded border border-[#8A8375]/60 bg-white px-2.5 py-1.5 text-sm tabular-nums text-[#1C1B18]"
+                  className="mt-1 block min-h-[40px] w-28 rounded border border-ink-strong/60 bg-surface px-2.5 py-1.5 text-sm tabular-nums text-ink"
                 />
               </label>
               <Button type="submit">

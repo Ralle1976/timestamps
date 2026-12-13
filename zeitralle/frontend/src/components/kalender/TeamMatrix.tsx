@@ -17,11 +17,11 @@ import type { MatrixStatus, MatrixTon, TeamMatrix as TeamMatrixTyp } from '../..
 
 const TON_KLASSEN: Record<MatrixTon, string> = {
   gruen: 'bg-green-500',
-  blau: 'bg-blue-500',
+  blau: 'bg-primary-500',
   orange: 'bg-amber-500',
   rot: 'bg-red-600',
   violett: 'bg-violet-500',
-  grau: 'bg-gray-300',
+  grau: 'bg-ink-border',
 };
 
 interface TeamMatrixProps {
@@ -46,7 +46,7 @@ function zellTitel(
 export const TeamMatrix: React.FC<TeamMatrixProps> = ({ matrix }) => {
   if (matrix.mitarbeiter.length === 0) {
     return (
-      <p className="py-8 text-center text-sm text-gray-500">
+      <p className="py-8 text-center text-sm text-ink-muted">
         Keine aktiven Mitarbeiter im gewählten Zeitraum.
       </p>
     );
@@ -54,17 +54,17 @@ export const TeamMatrix: React.FC<TeamMatrixProps> = ({ matrix }) => {
 
   return (
     <div className="space-y-4">
-      <div className="overflow-x-auto rounded-lg border border-gray-200">
+      <div className="overflow-x-auto rounded-lg border border-ink-border">
         <table className="min-w-full border-collapse text-sm">
           <caption className="sr-only">
             Team-Matrix: Status je Mitarbeiter und Tag von {matrix.von_datum} bis{' '}
             {matrix.bis_datum}
           </caption>
           <thead>
-            <tr className="bg-gray-50">
+            <tr className="bg-surface-sunken">
               <th
                 scope="col"
-                className="sticky left-0 z-10 min-w-[180px] border-b border-r border-gray-200 bg-gray-50 px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-gray-600"
+                className="sticky left-0 z-10 min-w-[180px] border-b border-r border-ink-border bg-surface-sunken px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-ink-muted"
               >
                 Mitarbeiter
               </th>
@@ -74,8 +74,8 @@ export const TeamMatrix: React.FC<TeamMatrixProps> = ({ matrix }) => {
                   scope="col"
                   title={tag.feiertag ?? undefined}
                   className={cn(
-                    'min-w-[64px] border-b border-gray-200 px-1 py-2 text-center text-xs font-medium',
-                    tag.ist_heute ? 'bg-blue-50 text-blue-800' : 'text-gray-600',
+                    'min-w-[64px] border-b border-ink-border px-1 py-2 text-center text-xs font-medium',
+                    tag.ist_heute ? 'bg-primary-50 text-primary-700' : 'text-ink-muted',
                     tag.ist_feiertag && 'bg-violet-50 text-violet-800'
                   )}
                 >
@@ -90,16 +90,16 @@ export const TeamMatrix: React.FC<TeamMatrixProps> = ({ matrix }) => {
           </thead>
           <tbody>
             {matrix.mitarbeiter.map((mitarbeiter) => (
-              <tr key={mitarbeiter.id} className="odd:bg-white even:bg-gray-50/50">
+              <tr key={mitarbeiter.id} className="odd:bg-surface even:bg-surface-sunken/50">
                 <th
                   scope="row"
-                  className="sticky left-0 z-10 border-b border-r border-gray-200 bg-inherit px-3 py-2 text-left font-medium text-gray-900"
+                  className="sticky left-0 z-10 border-b border-r border-ink-border bg-inherit px-3 py-2 text-left font-medium text-ink"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="min-w-0">
                       <div className="truncate">{mitarbeiter.name}</div>
                       {mitarbeiter.kolonne_name && (
-                        <div className="truncate text-xs font-normal text-gray-500">
+                        <div className="truncate text-xs font-normal text-ink-muted">
                           {mitarbeiter.kolonne_name}
                         </div>
                       )}
@@ -107,7 +107,7 @@ export const TeamMatrix: React.FC<TeamMatrixProps> = ({ matrix }) => {
                     <Link
                       to={`/audit?objekt=mitarbeiter&id=${mitarbeiter.id}`}
                       title={`Änderungshistorie von ${mitarbeiter.name}`}
-                      className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded text-gray-400 hover:bg-gray-100 hover:text-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded text-ink-muted hover:bg-surface-sunken hover:text-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500"
                     >
                       <History className="h-4 w-4" aria-hidden />
                       <span className="sr-only">Historie {mitarbeiter.name}</span>
@@ -120,7 +120,7 @@ export const TeamMatrix: React.FC<TeamMatrixProps> = ({ matrix }) => {
                     return (
                       <td
                         key={tag.datum}
-                        className="border-b border-gray-100 px-1 py-2 text-center text-gray-300"
+                        className="border-b border-ink-border/70 px-1 py-2 text-center text-ink-muted"
                       >
                         —
                       </td>
@@ -130,8 +130,8 @@ export const TeamMatrix: React.FC<TeamMatrixProps> = ({ matrix }) => {
                     <td
                       key={tag.datum}
                       className={cn(
-                        'border-b border-gray-100 px-1 py-2 text-center align-middle',
-                        tag.ist_heute && 'bg-blue-50/40'
+                        'border-b border-ink-border/70 px-1 py-2 text-center align-middle',
+                        tag.ist_heute && 'bg-primary-50/40'
                       )}
                       title={zellTitel(
                         zelle.status,
@@ -147,7 +147,7 @@ export const TeamMatrix: React.FC<TeamMatrixProps> = ({ matrix }) => {
                         exportGesperrt={zelle.export_gesperrt}
                       />
                       {zelle.netto_stunden > 0 && (
-                        <div className="mt-0.5 text-[10px] tabular-nums text-gray-600">
+                        <div className="mt-0.5 text-[10px] tabular-nums text-ink-muted">
                           {formatStunden(zelle.netto_stunden * 3600)}
                         </div>
                       )}
@@ -165,18 +165,18 @@ export const TeamMatrix: React.FC<TeamMatrixProps> = ({ matrix }) => {
         </table>
       </div>
 
-      <div className="flex flex-wrap gap-3 rounded-lg border border-gray-200 bg-gray-50 p-3">
-        <span className="text-xs font-semibold uppercase tracking-wide text-gray-600">
+      <div className="flex flex-wrap gap-3 rounded-lg border border-ink-border bg-surface-sunken p-3">
+        <span className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
           Legende
         </span>
         {Object.entries(matrix.legende).map(([status, eintrag]) => (
-          <span key={status} className="inline-flex items-center gap-1.5 text-xs text-gray-700">
+          <span key={status} className="inline-flex items-center gap-1.5 text-xs text-ink">
             <span
               className={cn('h-2.5 w-2.5 rounded-full', TON_KLASSEN[eintrag.ton])}
               aria-hidden
             />
             <span className="font-medium">{eintrag.label}</span>
-            <span className="hidden text-gray-500 sm:inline">– {eintrag.beschreibung}</span>
+            <span className="hidden text-ink-muted sm:inline">– {eintrag.beschreibung}</span>
           </span>
         ))}
       </div>

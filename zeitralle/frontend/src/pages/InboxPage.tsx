@@ -179,7 +179,7 @@ export const InboxPage: React.FC = () => {
     }
     if (state === 'OVERRIDDEN_WORKED_THROUGH') {
       return (
-        <span className="inline-flex items-center gap-1 rounded border border-blue-600/40 bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-900">
+        <span className="inline-flex items-center gap-1 rounded border border-primary-600/40 bg-primary-50 px-2 py-0.5 text-xs font-semibold text-primary-900">
           <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
           {t('d1.state.OVERRIDDEN_WORKED_THROUGH')}
         </span>
@@ -256,7 +256,7 @@ export const InboxPage: React.FC = () => {
             className={`min-h-[44px] rounded-md px-4 py-2 text-sm font-medium transition-colors ${
               activeTab === 'auto_pause'
                 ? 'bg-primary-600 text-white'
-                : 'bg-white text-ink hover:bg-surface-sunken'
+                : 'bg-surface text-ink hover:bg-surface-sunken'
             }`}
           >
             {t('d1.autoPauseTab')} ({overview?.auto_pause_konflikte.length ?? 0})
@@ -269,7 +269,7 @@ export const InboxPage: React.FC = () => {
             className={`min-h-[44px] rounded-md px-4 py-2 text-sm font-medium transition-colors ${
               activeTab === 'nachbearbeitung'
                 ? 'bg-primary-600 text-white'
-                : 'bg-white text-ink hover:bg-surface-sunken'
+                : 'bg-surface text-ink hover:bg-surface-sunken'
             }`}
           >
             {t('d1.nachbearbeitungTab')} ({overview?.nachbearbeitungen.length ?? 0})
@@ -384,7 +384,7 @@ export const InboxPage: React.FC = () => {
                       )}
 
                       {breakModalId === item.id && (
-                        <div className="space-y-2 rounded border border-primary-600/30 bg-white p-3">
+                        <div className="space-y-2 rounded border border-primary-600/30 bg-surface p-3">
                           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                             <label className="flex flex-col gap-1">
                               <span>Pause Beginn (UTC)</span>
@@ -438,7 +438,7 @@ export const InboxPage: React.FC = () => {
                             <select
                               value={overrideCode}
                               onChange={(e) => setOverrideCode(e.target.value)}
-                              className="mt-1 min-h-[40px] w-full rounded border border-ink-border bg-white px-2"
+                              className="mt-1 min-h-[40px] w-full rounded border border-ink-border bg-surface px-2"
                             >
                               {OVERRIDE_OPTIONS.map((o) => (
                                 <option key={o.code} value={o.code}>
@@ -455,7 +455,7 @@ export const InboxPage: React.FC = () => {
                               placeholder="z. B. Wasserrohrbruch durfte nicht unterbrochen werden"
                               value={overrideReason}
                               onChange={(e) => setOverrideReason(e.target.value)}
-                              className="min-h-[40px] rounded border border-ink-border bg-white px-2"
+                              className="min-h-[40px] rounded border border-ink-border bg-surface px-2"
                             />
                           </label>
                           <div className="flex gap-2">
@@ -565,7 +565,7 @@ export const InboxPage: React.FC = () => {
                           placeholder="Ablehnungsgrund (mind. 5 Zeichen)"
                           value={rejectReason}
                           onChange={(e) => setRejectReason(e.target.value)}
-                          className="min-h-[40px] rounded border border-ink-border bg-white px-2"
+                          className="min-h-[40px] rounded border border-ink-border bg-surface px-2"
                         />
                         <div className="flex gap-2">
                           <Button

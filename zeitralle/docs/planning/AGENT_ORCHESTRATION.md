@@ -16,7 +16,7 @@ Dieses Dokument definiert **wer macht was wann** in der Multi-Agent-Entwicklung 
 ```bash
 # Beispiel: 4 Agents parallel für Meilenstein 1
 claude-code agent run --parallel \
-  --agent1 "type:devops-infra-engineer,task:supabase-setup" \
+  --agent1 "type:devops-infra-engineer,task:PostgreSQL 16-setup" \
   --agent2 "type:security-reviewer,task:rls-audit" \
   --agent3 "type:api-architect,task:openapi-schema" \
   --agent4 "type:web-app-architect,task:frontend-architecture"
@@ -30,36 +30,36 @@ claude-code agent run --parallel \
 
 #### 🤖 Agent 1: DevOps-Infra-Engineer
 
-**Aufgabe**: Supabase Project Setup + Database Migrations
+**Aufgabe**: PostgreSQL 16 Project Setup + Database Migrations
 
 **Input**: Keine (startet als erstes)
 
 **Output**:
 ```
 zeitralle/
-  supabase/
+  PostgreSQL 16/
     migrations/
       20250116_001_initial_schema.sql
       20250116_002_rls_policies.sql
     config.toml
-  .env.example (mit SUPABASE_URL, SUPABASE_ANON_KEY)
+  .env.example (mit DATABASE_URL, JWT_SECRET)
 ```
 
 **Commands**:
 ```bash
-# Supabase CLI Setup
-npx supabase init
-npx supabase login
+# PostgreSQL 16 CLI Setup
+npx PostgreSQL 16 init
+npx PostgreSQL 16 login
 
 # Migrationen ausführen
-npx supabase db push
+npx PostgreSQL 16 db push
 
 # Verify
-npx supabase db test
+npx PostgreSQL 16 db test
 ```
 
 **Erfolgs-Kriterien**:
-- ✅ Supabase Project in EU-Region live
+- ✅ PostgreSQL 16 Project in EU-Region live
 - ✅ 9 Tabellen erstellt (tenants, mitarbeiter, kolonnen, etc.)
 - ✅ RLS aktiviert auf allen Tabellen
 - ✅ Test-Tenant erstellt
@@ -73,7 +73,7 @@ npx supabase db test
 **Aufgabe**: RLS-Policies Security-Audit
 
 **Input**:
-- `supabase/migrations/20250116_002_rls_policies.sql` (von Agent 1)
+- `backend/migrations/base_sql/20250116_002_rls_policies.sql` (von Agent 1)
 
 **Output**:
 ```
@@ -677,7 +677,7 @@ def test_full_clockin_workflow():
 **Befehl** (Pseudo-Code für parallele Agent-Execution):
 ```bash
 claude-code orchestrate meilenstein-1 \
-  --agent devops-infra-engineer:supabase-setup \
+  --agent devops-infra-engineer:PostgreSQL 16-setup \
   --agent security-reviewer:rls-audit \
   --agent api-architect:openapi-schema \
   --agent web-app-architect:frontend-architecture \
@@ -690,7 +690,7 @@ claude-code orchestrate meilenstein-1 \
 claude-code agent status --meilenstein m1
 
 # Output:
-# ✅ devops-infra-engineer: COMPLETED (supabase-setup)
+# ✅ devops-infra-engineer: COMPLETED (PostgreSQL 16-setup)
 # 🔄 security-reviewer: IN_PROGRESS (rls-audit)
 # ⏳ api-architect: WAITING (openapi-schema)
 # ✅ web-app-architect: COMPLETED (frontend-architecture)

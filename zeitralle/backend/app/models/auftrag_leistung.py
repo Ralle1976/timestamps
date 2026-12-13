@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - AuftragLeistung Model (Unified MS 2 + MS 6)
+ZeitRalle Backend - AuftragLeistung Model (Unified MS 2 + MS 6)
 
 Vereint auf derselben Tabelle `auftrag_leistungen`:
 - MS 6 GAEB-Leistungsverzeichnisse (DA81 LV / DA83 Angebot / DA86 AB)

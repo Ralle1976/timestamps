@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Redis Client
+ZeitRalle Backend - Redis Client
 Redis Connection für persistentes Rate-Limiting und Caching
 
 WICHTIG: Falls Redis nicht verfügbar, fällt SlowAPI automatisch auf In-Memory zurück

@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Lohn-Export-Profile & Dateierzeugung
+ZeitRalle Backend - Lohn-Export-Profile & Dateierzeugung
 
 Trennt die Formatseite (welches Profil erzeugt welche Datei, wie wird sie
 lokal geprueft) vom Lauf-Lifecycle (lohn_export_service.py). Die Datei wird

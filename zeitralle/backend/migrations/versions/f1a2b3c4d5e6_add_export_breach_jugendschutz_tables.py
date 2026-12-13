@@ -6,9 +6,9 @@ Create Date: 2026-11-18
 
 Aktive Router (export, data_breach, jarbschg) nutzten Tabellen, die keine
 Migration erzeugt hat. DDL aus den ORM-Modellen gerendert (PostgreSQL).
-IF NOT EXISTS: die Live-Supabase-DB kann einzelne Tabellen bereits manuell
+IF NOT EXISTS: bestehende Produktiv-DBs koennen einzelne Tabellen bereits manuell
 enthalten; Upgrade bleibt idempotent. uuid_generate_v4() erfordert die
-uuid-ossp-Extension (in Supabase standardmaessig aktiv).
+uuid-ossp-Extension (im PostgreSQL-Bootstrap aktiv).
 """
 from alembic import op
 

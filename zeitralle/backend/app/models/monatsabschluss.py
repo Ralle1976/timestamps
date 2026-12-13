@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Monatsabschluss Model (MS 12)
+ZeitRalle Backend - Monatsabschluss Model (MS 12)
 
 3-Stufen-Monatsabschluss je Mitarbeiter und Monat:
 

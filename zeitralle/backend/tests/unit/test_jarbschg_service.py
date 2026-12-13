@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - JArbSchG Service Unit Tests
+ZeitRalle Backend - JArbSchG Service Unit Tests
 Tests für Jugendarbeitsschutzgesetz-Compliance
 """
 import pytest

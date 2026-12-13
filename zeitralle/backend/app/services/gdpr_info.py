@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - DSGVO-Auskunftsinformationen (Art. 13/15)
+TimeStamps Backend - GDPR Info Service (Art. 13/15 DSGVO)
 
 Statische Informationsbausteine: Aufbewahrungsfristen, Rechtsgrundlagen,
 Datenverwendungs-Uebersicht. Aus gdpr_export.py extrahiert.
@@ -96,7 +96,7 @@ def get_data_usage_info() -> GDPRDataUsageInfo:
         ],
         contact={
             "name": "Datenschutzbeauftragter",
-            "email": "datenschutz@zeitralle.de",
+            "email": "privacy@example.com",
             "phone": "+49 XXX XXXXXXX",
             "address": "Musterstraße 1, 12345 Musterstadt",
         },

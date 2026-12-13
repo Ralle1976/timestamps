@@ -4,7 +4,7 @@ Revision ID: a1b2c3d4e5h0
 Revises: f6a5b4c3d2e1
 Create Date: 2026-12-08
 
-Mehrschicht-Engine (TimeStamps v2 Welle 2, MS 8): Vier tenant-scoped
+Mehrschicht-Engine (ZeitRalle v2 Welle 2, MS 8): Vier tenant-scoped
 Tabellen fuer Schichtstammdaten, Zyklus-Muster, Besatzungsgruppen und
 auditierte Zuordnungs-Overrides. Ausserdem das konfigurierbare
 Beginn-Tag-Prinzip fuer Arbeitszeitkonto/Soll als neue Spalte

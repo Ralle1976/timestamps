@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Planung: Maschinenzeiten (MS 9)
+ZeitRalle Backend - Planung: Maschinenzeiten (MS 9)
 
 Actual machine hours on orders, corrections only as a storno, and the
 per-order costing (Nachkalkulation) that prices each entry with the rate

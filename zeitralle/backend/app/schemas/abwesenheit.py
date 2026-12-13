@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Abwesenheit Schemas (MS 12)
+ZeitRalle Backend - Abwesenheit Schemas (MS 12)
 
 Pydantic-Schemas für den mandant-pflegbaren Abwesenheitskatalog und
 Betriebsferien. Eigenes Schema-File (app/models/schemas.py ist >400

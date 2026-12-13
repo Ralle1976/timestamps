@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - AuditLog Model
+ZeitRalle Backend - AuditLog Model
 Audit trail for security and compliance (DSGVO)
 """
 from datetime import datetime

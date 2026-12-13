@@ -462,7 +462,9 @@
       "customYellowLabel": "نطاق أصفر مخصص بالمتر (الافتراضي: {{defaultM}})",
       "ringSummary": "أخضر: {{green}} م · أصفر: {{yellow}} م · أحمر: أبعد من ذلك",
       "confirmBtn": "اعتماد الموقع",
-      "pinSelectedSummary": "تم اختيار دبوس OSM ({{name}}): {{lat}}, {{lng}}"
+      "pinSelectedSummary": "تم اختيار دبوس OSM ({{name}}): {{lat}}, {{lng}}",
+      "fullscreenOpen": "تكبير الخريطة",
+      "fullscreenClose": "إغلاق ملء الشاشة"
     },
     "standorte": {
       "title": "مواقع العمل / دبابيس OSM (مواقع متعددة)",
@@ -475,7 +477,16 @@
       "createdToast": "تمت إضافة دبوس الموقع.",
       "updatedToast": "تم تحديث دبوس الموقع.",
       "primaryToast": "تم تغيير الموقع الأساسي.",
-      "deletedToast": "تم تعطيل دبوس الموقع."
+      "deletedToast": "تم تعطيل دبوس الموقع.",
+      "fullscreenOpen": "تكبير الخريطة",
+      "fullscreenClose": "إغلاق ملء الشاشة",
+      "legendGreen": "أخضر ≤ {{m}} م",
+      "legendYellow": "أصفر ≤ {{m}} م",
+      "legendRed": "أحمر > {{m}} م",
+      "legendAccuracy": "أقصى تشتت ±{{m}} م",
+      "editThresholds": "الحدود",
+      "resetThresholds": "الافتراضي للشركة",
+      "globalDefaultsLink": "تعديل الحدود الافتراضية"
     },
     "consent": {
       "title": "مشاركة الموقع عند تسجيل الوقت؟",
@@ -523,7 +534,13 @@
       "accuracyLabel": "±{{acc}} م",
       "distanceToSiteLabel": "المسافة: {{dist}}",
       "segmentLabel": "المقطع: {{dist}}",
-      "mapEmptyHint": "لا توجد إحداثيات أو دبابيس مواقع للعرض في هذه الفترة."
+      "mapEmptyHint": "لا توجد إحداثيات أو دبابيس مواقع للعرض في هذه الفترة.",
+      "fullscreenOpen": "تكبير الخريطة",
+      "fullscreenClose": "إغلاق ملء الشاشة",
+      "legendGreen": "أخضر ≤ {{m}} م",
+      "legendYellow": "أصفر ≤ {{m}} م",
+      "legendRed": "أحمر > {{m}} م",
+      "legendUncertain": "Fused / > ±{{m}} م"
     }
   },
   "brand": {

@@ -65,16 +65,16 @@ export const HilfePage: React.FC = () => {
         {/* Header + Search */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
+            <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
               Hilfe & Schnellstart
             </h1>
-            <p className="mt-1 text-sm text-gray-600 sm:text-base">
+            <p className="mt-1 text-sm text-ink-muted sm:text-base">
               Rollen, Arbeitsabläufe, gesetzliche Regeln (ArbZG, JArbSchG, GoBD) und häufige Fragen.
             </p>
           </div>
           <div className="relative w-full sm:w-80">
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
               aria-hidden="true"
             />
             <input
@@ -83,7 +83,7 @@ export const HilfePage: React.FC = () => {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Thema oder Frage suchen..."
               aria-label="Hilfe durchsuchen"
-              className="min-h-[44px] w-full rounded-md border border-gray-300 bg-white pl-9 pr-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100"
+              className="min-h-[44px] w-full rounded-md border border-ink-border bg-surface pl-9 pr-3 text-sm text-ink placeholder:text-ink-muted focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-100"
             />
           </div>
         </div>
@@ -91,28 +91,28 @@ export const HilfePage: React.FC = () => {
         {/* Rollen-Übersicht */}
         <section aria-labelledby="rollen-heading" className="space-y-3">
           <div className="flex items-center gap-2">
-            <Users className="h-5 w-5 text-blue-600" aria-hidden="true" />
-            <h2 id="rollen-heading" className="text-lg font-semibold text-gray-900">
+            <Users className="h-5 w-5 text-primary-600" aria-hidden="true" />
+            <h2 id="rollen-heading" className="text-lg font-semibold text-ink">
               Rollen & Berechtigungen
             </h2>
           </div>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             {ROLE_GUIDES.map((item) => (
-              <Card key={item.role} className="border border-gray-200 bg-white">
+              <Card key={item.role} className="border border-ink-border bg-surface">
                 <CardHeader className="pb-2">
                   <div className="flex items-center justify-between gap-2">
                     <CardTitle className="text-base">{item.role}</CardTitle>
-                    <span className="rounded-md border border-gray-200 bg-gray-50 px-2 py-0.5 text-xs font-medium text-gray-700">
+                    <span className="rounded-md border border-ink-border bg-surface-sunken px-2 py-0.5 text-xs font-medium text-ink">
                       {item.badge}
                     </span>
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-3">
-                  <p className="text-sm text-gray-600">{item.summary}</p>
-                  <ul className="space-y-1.5 text-xs text-gray-700">
+                  <p className="text-sm text-ink-muted">{item.summary}</p>
+                  <ul className="space-y-1.5 text-xs text-ink">
                     {item.permissions.map((perm) => (
                       <li key={perm} className="flex items-start gap-2">
-                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600" />
+                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary-600" />
                         <span>{perm}</span>
                       </li>
                     ))}
@@ -126,8 +126,8 @@ export const HilfePage: React.FC = () => {
         {/* Compliance-Glossar */}
         <section aria-labelledby="compliance-heading" className="space-y-3">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="h-5 w-5 text-blue-600" aria-hidden="true" />
-            <h2 id="compliance-heading" className="text-lg font-semibold text-gray-900">
+            <ShieldCheck className="h-5 w-5 text-primary-600" aria-hidden="true" />
+            <h2 id="compliance-heading" className="text-lg font-semibold text-ink">
               Compliance-Regeln auf einen Blick
             </h2>
           </div>
@@ -135,10 +135,10 @@ export const HilfePage: React.FC = () => {
             {Object.entries(DOMAIN_TOOLTIPS).map(([key, item]) => (
               <div
                 key={key}
-                className="rounded-lg border border-gray-200 bg-white p-4"
+                className="rounded-lg border border-ink-border bg-surface p-4"
               >
-                <h3 className="text-sm font-semibold text-gray-900">{item.title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-gray-600">{item.text}</p>
+                <h3 className="text-sm font-semibold text-ink">{item.title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">{item.text}</p>
               </div>
             ))}
           </div>
@@ -147,26 +147,26 @@ export const HilfePage: React.FC = () => {
         {/* Modul-Schnellstart */}
         <section aria-labelledby="module-heading" className="space-y-3">
           <div className="flex items-center gap-2">
-            <BookOpen className="h-5 w-5 text-blue-600" aria-hidden="true" />
-            <h2 id="module-heading" className="text-lg font-semibold text-gray-900">
+            <BookOpen className="h-5 w-5 text-primary-600" aria-hidden="true" />
+            <h2 id="module-heading" className="text-lg font-semibold text-ink">
               Module & Schritt-für-Schritt-Anleitungen
             </h2>
           </div>
 
           {filteredModules.length === 0 ? (
-            <div className="rounded-lg border border-gray-200 bg-white p-6 text-center text-sm text-gray-500">
+            <div className="rounded-lg border border-ink-border bg-surface p-6 text-center text-sm text-ink-muted">
               Keine Modulanleitung für „{query}“ gefunden.
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {filteredModules.map((mod) => (
-                <Card key={mod.route} className="border border-gray-200 bg-white">
+                <Card key={mod.route} className="border border-ink-border bg-surface">
                   <CardHeader className="pb-2">
                     <div className="flex items-center justify-between gap-2">
                       <CardTitle className="text-base">{mod.title}</CardTitle>
                       <Link
                         to={mod.route}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 transition-colors duration-150 hover:text-blue-700"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-primary-600 transition-colors duration-150 hover:text-primary-700"
                       >
                         Öffnen
                         <ArrowRight className="h-3.5 w-3.5" />
@@ -174,8 +174,8 @@ export const HilfePage: React.FC = () => {
                     </div>
                   </CardHeader>
                   <CardContent className="space-y-3">
-                    <p className="text-sm text-gray-600">{mod.description}</p>
-                    <ol className="list-decimal space-y-1 pl-4 text-xs text-gray-700">
+                    <p className="text-sm text-ink-muted">{mod.description}</p>
+                    <ol className="list-decimal space-y-1 pl-4 text-xs text-ink">
                       {mod.steps.map((step) => (
                         <li key={step}>{step}</li>
                       ))}
@@ -190,18 +190,18 @@ export const HilfePage: React.FC = () => {
         {/* FAQ */}
         <section aria-labelledby="faq-heading" className="space-y-3">
           <div className="flex items-center gap-2">
-            <HelpCircle className="h-5 w-5 text-blue-600" aria-hidden="true" />
-            <h2 id="faq-heading" className="text-lg font-semibold text-gray-900">
+            <HelpCircle className="h-5 w-5 text-primary-600" aria-hidden="true" />
+            <h2 id="faq-heading" className="text-lg font-semibold text-ink">
               Häufige Fragen (FAQ)
             </h2>
           </div>
 
           {filteredFaqs.length === 0 ? (
-            <div className="rounded-lg border border-gray-200 bg-white p-6 text-center text-sm text-gray-500">
+            <div className="rounded-lg border border-ink-border bg-surface p-6 text-center text-sm text-ink-muted">
               Keine FAQ-Einträge für „{query}“ gefunden.
             </div>
           ) : (
-            <div className="divide-y divide-gray-200 rounded-lg border border-gray-200 bg-white">
+            <div className="divide-y divide-gray-200 rounded-lg border border-ink-border bg-surface">
               {filteredFaqs.map((faq, idx) => {
                 const isOpen = openFaqIndex === idx;
                 return (
@@ -210,17 +210,17 @@ export const HilfePage: React.FC = () => {
                       type="button"
                       onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
                       aria-expanded={isOpen}
-                      className="flex min-h-[44px] w-full items-center justify-between gap-4 px-4 py-3 text-left text-sm font-medium text-gray-900 transition-colors duration-150 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500"
+                      className="flex min-h-[44px] w-full items-center justify-between gap-4 px-4 py-3 text-left text-sm font-medium text-ink transition-colors duration-150 hover:bg-surface-sunken focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-500"
                     >
                       <span>{faq.question}</span>
                       {isOpen ? (
-                        <ChevronUp className="h-4 w-4 shrink-0 text-gray-500" />
+                        <ChevronUp className="h-4 w-4 shrink-0 text-ink-muted" />
                       ) : (
-                        <ChevronDown className="h-4 w-4 shrink-0 text-gray-500" />
+                        <ChevronDown className="h-4 w-4 shrink-0 text-ink-muted" />
                       )}
                     </button>
                     {isOpen && (
-                      <div className="border-t border-gray-100 bg-gray-50/60 px-4 py-3 text-sm leading-relaxed text-gray-700">
+                      <div className="border-t border-ink-border/70 bg-surface-sunken/60 px-4 py-3 text-sm leading-relaxed text-ink">
                         {faq.answer}
                       </div>
                     )}

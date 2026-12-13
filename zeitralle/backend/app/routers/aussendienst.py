@@ -1,4 +1,4 @@
-"""TimeStamps Backend - Aussendienst Pro Router (MS 14).
+"""ZeitRalle Backend - Aussendienst Pro Router (MS 14).
 
 Feature-Flag-Gate (403 wenn Modul aus), VMA-Vorschlag und die
 Aussendienst-Felder 1:1 zur Auftragsbuchung (Schicht B). GET /status ist

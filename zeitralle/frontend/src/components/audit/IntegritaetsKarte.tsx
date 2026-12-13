@@ -83,7 +83,7 @@ export const IntegritaetsKarte: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle>
             <span className="inline-flex items-center gap-2">
-              <ShieldCheck className="h-5 w-5 text-blue-600" aria-hidden />
+              <ShieldCheck className="h-5 w-5 text-primary-600" aria-hidden />
               Integrität der Audit-Hash-Chain
             </span>
           </CardTitle>
@@ -105,9 +105,9 @@ export const IntegritaetsKarte: React.FC = () => {
         ) : health ? (
           <div className="space-y-3">
             <div className="grid gap-3 sm:grid-cols-4">
-              <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
-                <p className="text-xs font-medium uppercase tracking-wide text-gray-600">Einträge</p>
-                <p className="text-2xl font-semibold tabular-nums text-gray-900">
+              <div className="rounded-lg border border-ink-border bg-surface-sunken p-3">
+                <p className="text-xs font-medium uppercase tracking-wide text-ink-muted">Einträge</p>
+                <p className="text-2xl font-semibold tabular-nums text-ink">
                   {health.total_entries}
                 </p>
               </div>
@@ -121,21 +121,21 @@ export const IntegritaetsKarte: React.FC = () => {
                 className={
                   health.invalid_entries > 0
                     ? 'rounded-lg border border-red-300 bg-red-50 p-3'
-                    : 'rounded-lg border border-gray-200 bg-gray-50 p-3'
+                    : 'rounded-lg border border-ink-border bg-surface-sunken p-3'
                 }
               >
-                <p className="text-xs font-medium uppercase tracking-wide text-gray-600">
+                <p className="text-xs font-medium uppercase tracking-wide text-ink-muted">
                   Ungültig
                 </p>
-                <p className="text-2xl font-semibold tabular-nums text-gray-900">
+                <p className="text-2xl font-semibold tabular-nums text-ink">
                   {health.invalid_entries}
                 </p>
               </div>
-              <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
-                <p className="text-xs font-medium uppercase tracking-wide text-gray-600">
+              <div className="rounded-lg border border-ink-border bg-surface-sunken p-3">
+                <p className="text-xs font-medium uppercase tracking-wide text-ink-muted">
                   Integrität
                 </p>
-                <p className="text-2xl font-semibold tabular-nums text-gray-900">
+                <p className="text-2xl font-semibold tabular-nums text-ink">
                   {health.integrity_percentage.toFixed(1).replace('.', ',')} %
                 </p>
               </div>
@@ -160,8 +160,8 @@ export const IntegritaetsKarte: React.FC = () => {
             </p>
 
             {report && (
-              <div className="rounded-lg border border-gray-200 bg-white p-3 text-sm">
-                <p className="text-gray-700">
+              <div className="rounded-lg border border-ink-border bg-surface p-3 text-sm">
+                <p className="text-ink">
                   Prüfung vom {formatDateTime(report.check_timestamp)} ·{' '}
                   {report.valid_entries} von {report.total_entries} Einträgen gültig
                   {report.first_tampered_entry && (
@@ -188,7 +188,7 @@ export const IntegritaetsKarte: React.FC = () => {
             )}
           </div>
         ) : (
-          <p className="text-sm text-gray-600">Keine Integritätsdaten verfügbar.</p>
+          <p className="text-sm text-ink-muted">Keine Integritätsdaten verfügbar.</p>
         )}
       </CardContent>
     </Card>

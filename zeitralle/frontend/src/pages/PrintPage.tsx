@@ -44,17 +44,17 @@ export const PrintPage: React.FC = () => {
   }, [von, bis]);
 
   return (
-    <div className="min-h-screen bg-white p-6 print:p-0">
+    <div className="min-h-screen bg-surface p-6 text-ink print:bg-white print:p-0 print:text-black">
       <style>{`@page { size: ${papier} landscape; margin: 12mm; }
         @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }`}</style>
       <div className="mb-4 flex items-center gap-3 print:hidden">
-        <Link to="/planer" className="flex items-center gap-1 text-sm text-sky-700 hover:underline">
+        <Link to="/planer" className="flex items-center gap-1 text-sm text-primary-700 hover:underline">
           <ArrowLeft className="h-4 w-4" /> Zur Tafel
         </Link>
         <span className="flex-1" />
         {(['A4', 'A3'] as Papier[]).map((p) => (
           <button key={p} type="button" onClick={() => setPapier(p)}
-            className={`rounded border px-3 py-1.5 text-sm font-semibold ${papier === p ? 'bg-slate-800 text-white' : 'border-slate-300 text-slate-600'}`}>
+            className={`rounded border px-3 py-1.5 text-sm font-semibold ${papier === p ? 'border-primary-600 bg-primary-600 text-[var(--zr-accent-contrast)]' : 'border-ink-border bg-surface text-ink-muted hover:text-ink'}`}>
             {p} Querformat
           </button>
         ))}
@@ -64,7 +64,7 @@ export const PrintPage: React.FC = () => {
         </button>
       </div>
       {error && <p className="rounded bg-red-50 p-3 text-sm text-red-800">{error}</p>}
-      {!board && !error && <p className="text-sm text-slate-500">Board wird geladen…</p>}
+      {!board && !error && <p className="text-sm text-ink-muted">Board wird geladen…</p>}
       {board && (
         <>
           <DokumentWochenplan board={board} von={von} bis={bis} />
@@ -79,9 +79,9 @@ export const PrintPage: React.FC = () => {
 
 function Kopf(titel: string, bereich: string): React.ReactNode {
   return (
-    <div className="mb-3 border-b-2 border-slate-800 pb-2">
+    <div className="mb-3 border-b-2 border-ink-strong pb-2 print:border-black">
       <h1 className="text-xl font-bold">TimeStamps — {titel}</h1>
-      <p className="text-xs text-slate-600">Zeitraum: {bereich} · Erstellt: {new Date().toLocaleString('de-DE')} · Ohne Lohn-/Kostensätze</p>
+      <p className="text-xs text-ink-muted print:text-black">Zeitraum: {bereich} · Erstellt: {new Date().toLocaleString('de-DE')} · Ohne Lohn-/Kostensätze</p>
     </div>
   );
 }
@@ -96,25 +96,25 @@ function DokumentWochenplan({ board, von, bis }: { board: BoardResponse; von: st
       <table className="w-full border-collapse text-[10px]">
         <thead>
           <tr>
-            <th className="border border-slate-400 px-1 py-0.5">Mitarbeiter</th>
+            <th className="border border-ink-border print:border-black px-1 py-0.5">Mitarbeiter</th>
             {tage.map((d) => (
-              <th key={d} className="border border-slate-400 px-1 py-0.5">{tagLabel(d)}</th>
+              <th key={d} className="border border-ink-border print:border-black px-1 py-0.5">{tagLabel(d)}</th>
             ))}
           </tr>
         </thead>
         <tbody>
           {board.zeilen.map((z) => (
             <tr key={z.mitarbeiter_id}>
-              <th className="border border-slate-400 px-1 py-0.5 text-left">{z.name}</th>
+              <th className="border border-ink-border print:border-black px-1 py-0.5 text-left">{z.name}</th>
               {tage.map((d) => {
                 const es = z.einsaetze.filter((x) => x.datum === d && x.status !== 'abgesagt');
                 if (es.length === 0) {
                   const abw = z.abwesenheiten.find((a) => a.von_datum <= d && d <= a.bis_datum);
                   // Aushang: Abwesenheitsgrund bleibt draussen (nur 'Abwesend')
-                  return <td key={d} className="border border-slate-400 px-1 py-0.5 text-center text-slate-500">{abw ? 'Abwesend' : '—'}</td>;
+                  return <td key={d} className="border border-ink-border print:border-black px-1 py-0.5 text-center text-ink-muted print:text-black">{abw ? 'Abwesend' : '—'}</td>;
                 }
                 const text = es.map((x) => `${SLOT_LANG[x.slot] ?? x.slot}${x.auftrag_name ? ` · ${x.auftrag_name}` : ''}`).join(' / ');
-                return <td key={d} className="border border-slate-400 px-1 py-0.5">{text}</td>;
+                return <td key={d} className="border border-ink-border print:border-black px-1 py-0.5">{text}</td>;
               })}
             </tr>
           ))}
@@ -142,15 +142,15 @@ function DokumentBaustellen({ board, von, bis }: { board: BoardResponse; von: st
   return (
     <section className="print:break-after-page">
       {Kopf('Baustellen-Besetzung', `${von} – ${bis}`)}
-      {einsaetzeJeAuftrag.size === 0 && <p className="text-xs text-slate-500">Keine zugeordneten Einsätze im Zeitraum.</p>}
+      {einsaetzeJeAuftrag.size === 0 && <p className="text-xs text-ink-muted print:text-black">Keine zugeordneten Einsätze im Zeitraum.</p>}
       {Array.from(einsaetzeJeAuftrag.entries()).map(([aid, liste]) => (
         <div key={aid} className="mb-4">
           <h2 className="mb-1 text-sm font-bold">Baustelle: {auftraege.get(aid) ?? 'Unbenannt'}</h2>
           <table className="w-full border-collapse text-[10px]">
             <thead>
               <tr>
-                <th className="border border-slate-400 px-1 py-0.5">Mitarbeiter</th>
-                {tage.map((d) => <th key={d} className="border border-slate-400 px-1 py-0.5">{tagLabel(d)}</th>)}
+                <th className="border border-ink-border print:border-black px-1 py-0.5">Mitarbeiter</th>
+                {tage.map((d) => <th key={d} className="border border-ink-border print:border-black px-1 py-0.5">{tagLabel(d)}</th>)}
               </tr>
             </thead>
             <tbody>
@@ -158,11 +158,11 @@ function DokumentBaustellen({ board, von, bis }: { board: BoardResponse; von: st
                 const zeile = board.zeilen.find((z) => z.mitarbeiter_id === mid);
                 return (
                   <tr key={mid}>
-                    <th className="border border-slate-400 px-1 py-0.5 text-left">{zeile?.name ?? mid.slice(0, 8)}</th>
+                    <th className="border border-ink-border print:border-black px-1 py-0.5 text-left">{zeile?.name ?? mid.slice(0, 8)}</th>
                     {tage.map((d) => {
                       const es = liste.filter((e) => e.mitarbeiter_id === mid && e.datum === d && e.status !== 'abgesagt');
                       return (
-                        <td key={d} className="border border-slate-400 px-1 py-0.5 text-center">
+                        <td key={d} className="border border-ink-border print:border-black px-1 py-0.5 text-center">
                           {es.map((x) => SLOT_KURZ[x.slot] ?? x.slot).join(', ') || '—'}
                         </td>
                       );
@@ -195,14 +195,14 @@ function DokumentMaschinen({ board, von, bis }: { board: BoardResponse; von: str
   return (
     <section className="print:break-after-page">
       {Kopf('Maschinen-Belegung', `${von} – ${bis}`)}
-      {maschinen.length === 0 && <p className="text-xs text-slate-500">Keine Maschinen angelegt.</p>}
+      {maschinen.length === 0 && <p className="text-xs text-ink-muted print:text-black">Keine Maschinen angelegt.</p>}
       {maschinen.map((m) => {
         const belegung = board.zeilen.flatMap((z) => z.einsaetze)
           .filter((e) => e.maschine_id === m.id && e.status !== 'abgesagt');
         if (belegung.length === 0) return (
           <div key={m.id} className="mb-3">
             <h2 className="text-sm font-bold">{m.name}</h2>
-            <p className="text-xs text-slate-500">Im Zeitraum nicht belegt.</p>
+            <p className="text-xs text-ink-muted print:text-black">Im Zeitraum nicht belegt.</p>
           </div>
         );
         return (
@@ -211,10 +211,10 @@ function DokumentMaschinen({ board, von, bis }: { board: BoardResponse; von: str
             <table className="w-full border-collapse text-[10px]">
               <thead>
                 <tr>
-                  <th className="border border-slate-400 px-1 py-0.5">Datum</th>
-                  <th className="border border-slate-400 px-1 py-0.5">Slot</th>
-                  <th className="border border-slate-400 px-1 py-0.5">Mitarbeiter</th>
-                  <th className="border border-slate-400 px-1 py-0.5">Auftrag</th>
+                  <th className="border border-ink-border print:border-black px-1 py-0.5">Datum</th>
+                  <th className="border border-ink-border print:border-black px-1 py-0.5">Slot</th>
+                  <th className="border border-ink-border print:border-black px-1 py-0.5">Mitarbeiter</th>
+                  <th className="border border-ink-border print:border-black px-1 py-0.5">Auftrag</th>
                 </tr>
               </thead>
               <tbody>
@@ -222,10 +222,10 @@ function DokumentMaschinen({ board, von, bis }: { board: BoardResponse; von: str
                   .sort((a, b) => (a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : 0))
                   .map((e) => (
                     <tr key={`${e.id}-${e.slot}`}>
-                      <td className="border border-slate-400 px-1 py-0.5">{e.datum}</td>
-                      <td className="border border-slate-400 px-1 py-0.5">{SLOT_KURZ[e.slot] ?? e.slot}</td>
-                      <td className="border border-slate-400 px-1 py-0.5">{maName.get(e.mitarbeiter_id) ?? '—'}</td>
-                      <td className="border border-slate-400 px-1 py-0.5">{e.auftrag_name ?? '—'}</td>
+                      <td className="border border-ink-border print:border-black px-1 py-0.5">{e.datum}</td>
+                      <td className="border border-ink-border print:border-black px-1 py-0.5">{SLOT_KURZ[e.slot] ?? e.slot}</td>
+                      <td className="border border-ink-border print:border-black px-1 py-0.5">{maName.get(e.mitarbeiter_id) ?? '—'}</td>
+                      <td className="border border-ink-border print:border-black px-1 py-0.5">{e.auftrag_name ?? '—'}</td>
                     </tr>
                   ))}
               </tbody>
@@ -252,13 +252,13 @@ function DokumentSchichten({ board, von, bis }: { board: BoardResponse; von: str
       <table className="w-full border-collapse text-[10px]">
         <thead>
           <tr>
-            <th className="border border-slate-400 px-1 py-0.5">Datum</th>
-            {SLOTS.map((s) => <th key={s} className="border border-slate-400 px-1 py-0.5">{SLOT_LABELS[s]}</th>)}
+            <th className="border border-ink-border print:border-black px-1 py-0.5">Datum</th>
+            {SLOTS.map((s) => <th key={s} className="border border-ink-border print:border-black px-1 py-0.5">{SLOT_LABELS[s]}</th>)}
           </tr>
           <tr>
-            <th className="border border-slate-400 px-1 py-0.5" />
+            <th className="border border-ink-border print:border-black px-1 py-0.5" />
             {SLOTS.map((s) => (
-              <th key={s} className="border border-slate-400 px-1 py-0.5 text-[9px] font-normal text-slate-600">
+              <th key={s} className="border border-ink-border print:border-black px-1 py-0.5 text-[9px] font-normal text-ink-muted print:text-black">
                 {s === 'nacht' ? '22–06' : s === 'frueh' ? '06–14' : s === 'spaet' ? '14–22' : '08–17'}
               </th>
             ))}
@@ -274,9 +274,9 @@ function DokumentSchichten({ board, von, bis }: { board: BoardResponse; von: str
             }));
             return (
               <tr key={d}>
-                <td className="border border-slate-400 px-1 py-0.5">{d}</td>
+                <td className="border border-ink-border print:border-black px-1 py-0.5">{d}</td>
                 {zeilenJeSlot.map((x) => (
-                  <td key={x.slot} className="border border-slate-400 px-1 py-0.5">
+                  <td key={x.slot} className="border border-ink-border print:border-black px-1 py-0.5">
                     {x.names.length ? x.names.join(', ') : '—'}
                   </td>
                 ))}

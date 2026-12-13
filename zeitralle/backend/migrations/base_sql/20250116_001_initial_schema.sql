@@ -1,5 +1,5 @@
 -- =============================================================================
--- TIMESTAMPS - INITIAL DATABASE SCHEMA
+-- ZEITRALLE - INITIAL DATABASE SCHEMA
 -- Migration: 20250116_001_initial_schema.sql
 -- Autor: Ralle
 -- Datum: 2025-01-16
@@ -44,7 +44,7 @@ CREATE TABLE tenant_settings (
 CREATE TABLE mitarbeiter (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     tenant_id UUID NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
-    auth_user_id UUID, -- Supabase Auth User ID (auth.users)
+    auth_user_id UUID, -- Optional legacy external auth user ID
     email TEXT UNIQUE NOT NULL,
     name TEXT NOT NULL,
     vorname TEXT,
@@ -192,5 +192,5 @@ CREATE TABLE arbeitszeitkonto (
 -- Success Message
 DO $$
 BEGIN
-    RAISE NOTICE 'TimeStamps Initial Schema erfolgreich erstellt!';
+    RAISE NOTICE 'ZeitRalle Initial Schema erfolgreich erstellt!';
 END $$;

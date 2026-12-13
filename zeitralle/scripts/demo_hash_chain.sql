@@ -1,5 +1,5 @@
 -- =============================================================================
--- TIMESTAMPS - HASH-CHAIN DEMONSTRATION
+-- ZEITRALLE - HASH-CHAIN DEMONSTRATION
 -- Zeigt Beispiel-Hash-Chain mit 4 Einträgen
 -- =============================================================================
 

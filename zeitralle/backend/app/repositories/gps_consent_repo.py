@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - GPS-Consent Repository
+ZeitRalle Backend - GPS-Consent Repository
 
 Persistiert Einwilligungen zur Standorterfassung (DSGVO Art. 7 Abs. 1:
 die Verantwortlichkeit fuer den Nachweis liegt beim Verantwortlichen).

@@ -235,7 +235,7 @@ Informiert User �ber gespeicherte Daten und deren Verwendung (DSGVO Art. 13/14
   ],
   "contact": {
     "name": "Datenschutzbeauftragter",
-    "email": "datenschutz@zeitralle.de",
+    "email": "noreply@example.com",
     "phone": "+49 XXX XXXXXXX",
     "address": "Musterstra�e 1, 12345 Musterstadt"
   },
@@ -330,7 +330,7 @@ Health Check f�r GDPR Export Service.
 
 ### 2. Autorisierung
 
-- **RLS Policies**: Supabase Row-Level Security stellt sicher, dass User **NUR eigene Daten** exportieren k�nnen
+- **RLS Policies**: PostgreSQL 16 Row-Level Security stellt sicher, dass User **NUR eigene Daten** exportieren k�nnen
 - **Tenant Isolation**: Queries sind automatisch auf `tenant_id` gefiltert
 - **Kein Admin-Zugriff**: Admins k�nnen NICHT die Daten anderer User exportieren (ohne deren Token)
 
@@ -360,7 +360,7 @@ Alle GDPR-Export-Requests werden im Audit-Log protokolliert:
   "user_id": "...",
   "tenant_id": "...",
   "timestamp": "2025-11-19T12:00:00Z",
-  "ip_address": "198.51.100.1",
+  "ip_address": "198.51.100.10",
   "user_agent": "Mozilla/5.0...",
   "details": {
     "format": "json",
@@ -430,7 +430,7 @@ Alle GDPR-Export-Requests werden im Audit-Log protokolliert:
 ```txt
 # requirements.txt
 fastapi==0.108.0
-supabase==2.3.0
+PostgreSQL 16==2.3.0
 reportlab==4.0.7  # PDF-Generierung
 structlog==24.1.0  # Logging
 slowapi==0.1.9     # Rate Limiting
@@ -522,7 +522,7 @@ Nutze `/my-data-summary` f�r Dashboard-Anzeigen, `/export-my-data` f�r volls
 
 Bei Fragen oder Problemen:
 
-- **Email**: datenschutz@zeitralle.de
+- **Email**: noreply@example.com
 - **Dokumentation**: https://docs.zeitralle.de/gdpr
 - **API Docs**: https://api.zeitralle.de/api/v1/docs
 

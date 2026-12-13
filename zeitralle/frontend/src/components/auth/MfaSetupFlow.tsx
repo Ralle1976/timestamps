@@ -82,11 +82,11 @@ export const MfaSetupFlow: React.FC<MfaSetupFlowProps> = ({
           </div>
         </CardHeader>
         <CardContent>
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-ink-muted">
             2FA ist aktiviert. Diese einmaligen Codes ersetzen den Authenticator,
             wenn Sie Ihr Gerät verlieren. Sie werden nur jetzt angezeigt.
           </p>
-          <ul className="my-4 grid grid-cols-2 gap-2 rounded-lg bg-gray-50 p-3 font-mono text-sm text-gray-800">
+          <ul className="my-4 grid grid-cols-2 gap-2 rounded-lg bg-surface-sunken p-3 font-mono text-sm text-ink">
             {bestaetigt.recovery_codes.map((c) => (
               <li key={c}>{c}</li>
             ))}
@@ -103,28 +103,28 @@ export const MfaSetupFlow: React.FC<MfaSetupFlowProps> = ({
     <Card variant="elevated" className="w-full max-w-md">
       <CardHeader>
         <div className="flex items-center justify-center gap-2">
-          <KeyRound className="h-6 w-6 text-blue-600" />
+          <KeyRound className="h-6 w-6 text-primary-600" />
           <CardTitle>Zwei-Faktor-Authentifizierung einrichten</CardTitle>
         </div>
       </CardHeader>
       <CardContent>
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-ink-muted">
           Geben Sie diesen Schlüssel in Ihrer Authenticator-App ein
           (Google Authenticator, Microsoft Authenticator, Bitwarden o. Ä.):
         </p>
         {setup ? (
           <div className="my-4 space-y-3">
-            <div className="flex items-center gap-2 rounded-lg bg-gray-50 p-3">
-              <code className="min-w-0 flex-1 break-all font-mono text-sm text-gray-800">{setup.secret}</code>
+            <div className="flex items-center gap-2 rounded-lg bg-surface-sunken p-3">
+              <code className="min-w-0 flex-1 break-all font-mono text-sm text-ink">{setup.secret}</code>
               <button type="button" onClick={() => void kopieren()} aria-label="Schlüssel kopieren"
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-gray-200 text-gray-500 hover:bg-gray-100">
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-ink-border text-ink-muted hover:bg-surface-sunken">
                 {kopiert ? <Check className="h-4 w-4 text-green-600" /> : <Copy className="h-4 w-4" />}
               </button>
             </div>
-            <p className="break-all text-xs text-gray-400">{setup.otpauth_uri}</p>
+            <p className="break-all text-xs text-ink-muted">{setup.otpauth_uri}</p>
           </div>
         ) : (
-          <p className="my-4 text-sm text-gray-500">{error ?? 'Lade Schlüssel …'}</p>
+          <p className="my-4 text-sm text-ink-muted">{error ?? 'Lade Schlüssel …'}</p>
         )}
 
         {error && setup && (
@@ -145,7 +145,7 @@ export const MfaSetupFlow: React.FC<MfaSetupFlowProps> = ({
             inputMode="numeric"
             value={code}
             onChange={(e) => setCode(e.target.value)}
-            className="w-full rounded-lg border border-gray-300 px-4 py-2 text-center font-mono text-lg tracking-widest focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+            className="w-full rounded-lg border border-ink-border px-4 py-2 text-center font-mono text-lg tracking-widest focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-200"
             placeholder="6-stelliger Code"
             autoFocus
           />

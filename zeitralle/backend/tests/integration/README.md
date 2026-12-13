@@ -12,8 +12,8 @@ pip install -r requirements.txt
 
 2. **Environment konfigurieren**:
 ```bash
-# Kopiere .env.test.example oder erstelle eigene .env
-cp .env.test.example .env
+# Kopiere .env.test oder erstelle eigene .env
+cp .env.test .env
 
 # Wichtig: JWT_SECRET setzen
 export JWT_SECRET="your_test_secret_key"
@@ -97,9 +97,9 @@ Test failed: 404 Not Found on /api/v1/mitarbeiter/
 
 ## Nächste Schritte
 
-1. **Supabase Custom Claims Hook** einrichten
+1. **PostgreSQL 16 Custom Claims Hook** einrichten
 2. **Router mit Auth-Dependencies** updaten
-3. **End-to-End Tests** mit echten Supabase JWTs
+3. **End-to-End Tests** mit echten PostgreSQL 16 JWTs
 4. **RLS Policies** testen
 
 ## Troubleshooting
@@ -114,4 +114,4 @@ Test failed: 404 Not Found on /api/v1/mitarbeiter/
 
 ### Import Errors
 → Stelle sicher, dass du im `backend/` Verzeichnis bist
-→ `PYTHONPATH` sollte `<APP_DIR>/zeitralle/backend` enthalten
+→ `PYTHONPATH` sollte `./zeitralle/backend` enthalten

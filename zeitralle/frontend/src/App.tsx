@@ -477,8 +477,8 @@ function App() {
           element={
             <div className="flex min-h-screen items-center justify-center">
               <div className="text-center">
-                <h1 className="text-4xl font-bold text-gray-900">404</h1>
-                <p className="mt-2 text-gray-600">Seite nicht gefunden</p>
+                <h1 className="text-4xl font-bold text-ink">404</h1>
+                <p className="mt-2 text-ink-muted">Seite nicht gefunden</p>
               </div>
             </div>
           }

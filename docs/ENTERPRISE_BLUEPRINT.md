@@ -1438,7 +1438,7 @@ Gegenprüfung unterzogen. Ergebnis: **`NEEDS_BLUEPRINT_PATCH`**.
 
 **Sechs neue P0-Befunde** stehen in `docs/GAP_AUDIT.md` §1: P0-6 bis P0-11.
 
-**Die neun Bedingungen für `GO_FOR_RELEASE_REVIEW`** stehen in
+**Die neun Bedingungen für `GO_FOR_TANGO_REVIEW`** stehen in
 `docs/BLUEPRINT_EGM_VETO.md` §9.
 
 ### 13.1 Stage-2-Patch vom 2026-12-10

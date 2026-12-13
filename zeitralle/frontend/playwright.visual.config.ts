@@ -24,6 +24,7 @@ export default defineConfig({
     serviceWorkers: 'block',
     trace: 'retain-on-failure',
     screenshot: 'off',
+    launchOptions: { args: ['--mute-audio'] },
   },
   webServer: {
     command: `npm run dev -- --port ${PORT} --strictPort`,

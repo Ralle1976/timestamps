@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Jugendschutz (Youth Protection) Models
+ZeitRalle Backend - Jugendschutz (Youth Protection) Models
 JArbSchG (Jugendarbeitsschutzgesetz) compliance models for youth employment protection
 """
 from datetime import datetime, date

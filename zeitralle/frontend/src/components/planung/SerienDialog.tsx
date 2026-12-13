@@ -150,14 +150,14 @@ export const SerienDialog: React.FC<SerienDialogProps> = ({ offen, ressourcen, o
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-gray-900/40 p-4 sm:items-center">
-      <div role="dialog" aria-modal="true" aria-label="Serientermine" className="w-full max-w-3xl rounded-lg border border-gray-200 bg-white p-4 shadow-lg">
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-4 sm:items-center">
+      <div role="dialog" aria-modal="true" aria-label="Serientermine" className="w-full max-w-3xl rounded-lg border border-ink-border bg-surface p-4 shadow-lg">
         <div className="mb-3 flex items-start justify-between">
           <div>
-            <h2 className="text-lg font-semibold text-gray-900">Serientermine</h2>
-            <p className="text-xs text-gray-500">RRULE, Feiertags-Regel, Vorschau und Erzeugen.</p>
+            <h2 className="text-lg font-semibold text-ink">Serientermine</h2>
+            <p className="text-xs text-ink-muted">RRULE, Feiertags-Regel, Vorschau und Erzeugen.</p>
           </div>
-          <button type="button" onClick={onClose} aria-label="Dialog schließen" className="rounded-md p-1.5 text-gray-500 hover:bg-gray-100">
+          <button type="button" onClick={onClose} aria-label="Dialog schließen" className="rounded-md p-1.5 text-ink-muted hover:bg-surface-sunken">
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
@@ -174,67 +174,67 @@ export const SerienDialog: React.FC<SerienDialogProps> = ({ offen, ressourcen, o
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label className="sm:col-span-2">
-            <span className="text-xs font-medium text-gray-700">Titel</span>
-            <input value={titel} onChange={(event) => setTitel(event.target.value)} maxLength={200} className="mt-1 min-h-[44px] w-full rounded-md border border-gray-300 px-3 text-sm" />
+            <span className="text-xs font-medium text-ink">Titel</span>
+            <input value={titel} onChange={(event) => setTitel(event.target.value)} maxLength={200} className="mt-1 min-h-[44px] w-full rounded-md border border-ink-border px-3 text-sm" />
           </label>
           <label>
-            <span className="text-xs font-medium text-gray-700">Wiederholung</span>
-            <select value={rrule} onChange={(event) => setRrule(event.target.value)} className="mt-1 min-h-[44px] w-full rounded-md border border-gray-300 bg-white px-2 text-sm">
+            <span className="text-xs font-medium text-ink">Wiederholung</span>
+            <select value={rrule} onChange={(event) => setRrule(event.target.value)} className="mt-1 min-h-[44px] w-full rounded-md border border-ink-border bg-surface px-2 text-sm">
               {REGEL_VORLAGEN.map((vorlage) => (
                 <option key={vorlage.rrule} value={vorlage.rrule}>{vorlage.label}</option>
               ))}
             </select>
-            <input value={rrule} onChange={(event) => setRrule(event.target.value)} aria-label="RRULE" className="mt-1 min-h-[36px] w-full rounded-md border border-gray-200 px-2 font-mono text-[11px] text-gray-600" />
+            <input value={rrule} onChange={(event) => setRrule(event.target.value)} aria-label="RRULE" className="mt-1 min-h-[36px] w-full rounded-md border border-ink-border px-2 font-mono text-[11px] text-ink-muted" />
           </label>
           <label>
-            <span className="text-xs font-medium text-gray-700">Erster Termin</span>
-            <input type="datetime-local" value={start} onChange={(event) => setStart(event.target.value)} className="mt-1 min-h-[44px] w-full rounded-md border border-gray-300 px-3 text-sm tabular-nums" />
+            <span className="text-xs font-medium text-ink">Erster Termin</span>
+            <input type="datetime-local" value={start} onChange={(event) => setStart(event.target.value)} className="mt-1 min-h-[44px] w-full rounded-md border border-ink-border px-3 text-sm tabular-nums" />
           </label>
           <label>
-            <span className="text-xs font-medium text-gray-700">Dauer (Minuten)</span>
-            <input type="number" min={1} max={1440} value={dauer} onChange={(event) => setDauer(event.target.value)} className="mt-1 min-h-[44px] w-full rounded-md border border-gray-300 px-3 text-sm tabular-nums" />
+            <span className="text-xs font-medium text-ink">Dauer (Minuten)</span>
+            <input type="number" min={1} max={1440} value={dauer} onChange={(event) => setDauer(event.target.value)} className="mt-1 min-h-[44px] w-full rounded-md border border-ink-border px-3 text-sm tabular-nums" />
           </label>
           <label>
-            <span className="text-xs font-medium text-gray-700">Feiertags-Regel</span>
-            <select value={feiertagsRegel} onChange={(event) => setFeiertagsRegel(event.target.value as FeiertagsRegel)} className="mt-1 min-h-[44px] w-full rounded-md border border-gray-300 bg-white px-2 text-sm">
+            <span className="text-xs font-medium text-ink">Feiertags-Regel</span>
+            <select value={feiertagsRegel} onChange={(event) => setFeiertagsRegel(event.target.value as FeiertagsRegel)} className="mt-1 min-h-[44px] w-full rounded-md border border-ink-border bg-surface px-2 text-sm">
               <option value="auslassen">Auslassen (skip)</option>
               <option value="verschieben">Auf nächsten Arbeitstag verschieben (shift_next_workday)</option>
               <option value="ignorieren">Trotzdem planen (include)</option>
             </select>
           </label>
           <div className="sm:col-span-2">
-            <p className="text-xs font-medium text-gray-700">Ausnahmen (Standard: überspringen)</p>
+            <p className="text-xs font-medium text-ink">Ausnahmen (Standard: überspringen)</p>
             <div className="mt-1 flex flex-wrap gap-3">
-              <label className="inline-flex items-center gap-1.5 text-sm text-gray-800">
+              <label className="inline-flex items-center gap-1.5 text-sm text-ink">
                 <input
                   type="checkbox"
                   checked={includeSaturdays}
                   onChange={(event) => setIncludeSaturdays(event.target.checked)}
-                  className="h-4 w-4 rounded border-gray-300 text-blue-600"
+                  className="h-4 w-4 rounded border-ink-border text-primary-600"
                 />
                 Samstag planen
               </label>
-              <label className="inline-flex items-center gap-1.5 text-sm text-gray-800">
+              <label className="inline-flex items-center gap-1.5 text-sm text-ink">
                 <input
                   type="checkbox"
                   checked={includeSundays}
                   onChange={(event) => setIncludeSundays(event.target.checked)}
-                  className="h-4 w-4 rounded border-gray-300 text-blue-600"
+                  className="h-4 w-4 rounded border-ink-border text-primary-600"
                 />
                 Sonntag planen
               </label>
             </div>
-            <p className="mt-1 text-[11px] text-gray-500">
+            <p className="mt-1 text-[11px] text-ink-muted">
               Feiertage, Sonntage und freie Tage laut Arbeitszeitmodell werden standardmäßig übersprungen.
             </p>
           </div>
         </div>
 
         <fieldset className="mt-3">
-          <legend className="text-xs font-medium text-gray-700">Ressourcen je Termin</legend>
-          <div className="mt-1 flex max-h-28 flex-wrap gap-2 overflow-y-auto rounded-md border border-gray-200 p-2">
+          <legend className="text-xs font-medium text-ink">Ressourcen je Termin</legend>
+          <div className="mt-1 flex max-h-28 flex-wrap gap-2 overflow-y-auto rounded-md border border-ink-border p-2">
             {ressourcen.filter((ressource) => ressource.ist_aktiv).map((ressource) => (
-              <label key={ressource.id} className="flex items-center gap-1.5 text-sm text-gray-800">
+              <label key={ressource.id} className="flex items-center gap-1.5 text-sm text-ink">
                 <input
                   type="checkbox"
                   checked={ressourcenIds.includes(ressource.id)}
@@ -243,7 +243,7 @@ export const SerienDialog: React.FC<SerienDialogProps> = ({ offen, ressourcen, o
                       event.target.checked ? [...alt, ressource.id] : alt.filter((id) => id !== ressource.id)
                     )
                   }
-                  className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                  className="h-4 w-4 rounded border-ink-border text-primary-600 focus:ring-primary-500"
                 />
                 {ressource.name}
               </label>
@@ -253,22 +253,22 @@ export const SerienDialog: React.FC<SerienDialogProps> = ({ offen, ressourcen, o
 
         <div className="mt-3 flex flex-wrap items-end gap-2">
           <label>
-            <span className="text-xs font-medium text-gray-700">Erzeugen bis</span>
-            <input type="date" value={bis} onChange={(event) => setBis(event.target.value)} className="mt-1 min-h-[44px] rounded-md border border-gray-300 px-3 text-sm tabular-nums" />
+            <span className="text-xs font-medium text-ink">Erzeugen bis</span>
+            <input type="date" value={bis} onChange={(event) => setBis(event.target.value)} className="mt-1 min-h-[44px] rounded-md border border-ink-border px-3 text-sm tabular-nums" />
           </label>
           <Button size="sm" variant="primary" onClick={() => void anlegen()} disabled={!titel.trim() || !start} isLoading={arbeitet}>
             Serie anlegen
           </Button>
         </div>
 
-        <div className="mt-4 border-t border-gray-100 pt-3">
-          <h3 className="text-sm font-semibold text-gray-900">Bestehende Serien</h3>
+        <div className="mt-4 border-t border-ink-border/70 pt-3">
+          <h3 className="text-sm font-semibold text-ink">Bestehende Serien</h3>
           <ul className="mt-1 divide-y divide-gray-100">
             {serien.map((serie) => (
               <li key={serie.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-gray-900">{serie.titel}</p>
-                  <p className="text-[11px] text-gray-500">
+                  <p className="truncate text-sm font-medium text-ink">{serie.titel}</p>
+                  <p className="text-[11px] text-ink-muted">
                     {serie.regel_text} · {serie.dauer_minuten} Min · Feiertag: {serie.feiertags_regel}
                     {!serie.ist_aktiv && ' · inaktiv'}
                   </p>
@@ -282,25 +282,25 @@ export const SerienDialog: React.FC<SerienDialogProps> = ({ offen, ressourcen, o
                 </div>
               </li>
             ))}
-            {serien.length === 0 && <li className="py-2 text-sm text-gray-500">Noch keine Serie angelegt.</li>}
+            {serien.length === 0 && <li className="py-2 text-sm text-ink-muted">Noch keine Serie angelegt.</li>}
           </ul>
         </div>
 
         {vorschau && (
-          <div className="mt-3 rounded-md border border-gray-200 bg-gray-50 p-2">
-            <p className="text-xs font-medium text-gray-700">
+          <div className="mt-3 rounded-md border border-ink-border bg-surface-sunken p-2">
+            <p className="text-xs font-medium text-ink">
               Vorschau für {auswahl?.titel}: {vorschau.anzahl} Termine
             </p>
-            <ul className="mt-1 max-h-32 space-y-0.5 overflow-y-auto text-[11px] text-gray-600">
+            <ul className="mt-1 max-h-32 space-y-0.5 overflow-y-auto text-[11px] text-ink-muted">
               {vorschau.termine.slice(0, 40).map((termin) => (
                 <li key={termin.serie_start} className="flex items-center gap-2 tabular-nums">
-                  <span className={termin.wird_angelegt ? '' : 'line-through text-gray-400'}>
+                  <span className={termin.wird_angelegt ? '' : 'line-through text-ink-muted'}>
                     {formatDate(termin.start)} {format(new Date(termin.start), 'HH:mm')}
                   </span>
                   {termin.hindernis && <span className="text-amber-700">{termin.hindernis}</span>}
                   {termin.feiertag && <span className="text-amber-700">Feiertag</span>}
-                  {termin.verschoben && <span className="text-blue-700">verschoben</span>}
-                  {termin.existiert && <span className="text-gray-500">existiert</span>}
+                  {termin.verschoben && <span className="text-primary-700">verschoben</span>}
+                  {termin.existiert && <span className="text-ink-muted">existiert</span>}
                 </li>
               ))}
             </ul>

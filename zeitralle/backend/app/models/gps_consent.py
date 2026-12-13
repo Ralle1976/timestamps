@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - GPS-Consent Model (DSGVO Art. 7 Abs. 1)
+ZeitRalle Backend - GPS-Consent Model (DSGVO Art. 7 Abs. 1)
 
 Persistiert die Einwilligung zur GPS-Erfassung beim Stempeln. Der bisherige
 Weg validierte Consent nur im Request (ClockInRequest.validate_gps_consent)

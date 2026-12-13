@@ -1,4 +1,4 @@
-"""TimeStamps v2 MS 1: Rollen-Modell - erfasst_eigene_zeit + 6 Rollen
+"""ZeitRalle v2 MS 1: Rollen-Modell - erfasst_eigene_zeit + 6 Rollen
 
 Revision ID: f9a8b7c6d5e4
 Revises: e1f2a3b4c5d6
@@ -32,7 +32,7 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 _UPGRADE_STATEMENTS: List[str] = [
-    # Stempel-Zugang entkoppelt von der Rolle (TimeStamps v2 MS 1). PG11+
+    # Stempel-Zugang entkoppelt von der Rolle (ZeitRalle v2 MS 1). PG11+
     # fuellt NOT NULL DEFAULT ohne Table-Rewrite.
     "ALTER TABLE mitarbeiter ADD COLUMN IF NOT EXISTS erfasst_eigene_zeit "
     "BOOLEAN NOT NULL DEFAULT false",

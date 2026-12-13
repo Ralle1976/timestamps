@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Abwesenheiten Router (MS 12)
+ZeitRalle Backend - Abwesenheiten Router (MS 12)
 
 Mandant-pflegbarer DACH-Abwesenheitskatalog (Antragstypen mit Rechts-
 hinweisen, genehmigung_noetig steuert Antrag vs. Anzeige) und

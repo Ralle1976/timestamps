@@ -28,7 +28,7 @@ from app.services.gdpr_export import GDPRExportService
 
 TENANT = uuid4()
 MITARBEITER_ID = uuid4()
-AUTH_USER_ID = uuid4()  # JWT-sub (Supabase), differing deliberately
+AUTH_USER_ID = uuid4()  # JWT-sub (legacy external auth_user_id), differing deliberately
 
 UTC = timezone.utc
 TS = datetime(2026, 11, 18, 8, 30, tzinfo=UTC)
@@ -112,7 +112,7 @@ def audit_log_stub():
         entitaet_typ="zeiteintrag",
         entitaet_id=uuid4(),
         neuer_wert={"typ": "kommen"},
-        ip_adresse="192.0.2.1",
+        ip_adresse="10.0.0.1",
         user_agent="test-agent",
     )
 
@@ -190,7 +190,7 @@ async def test_collect_liefert_befuellte_strukturen():
     assert log.action == "clockin"
     assert log.resource_type == "zeiteintrag"
     assert log.details == {"typ": "kommen"}
-    assert log.ip_address == "192.0.2.1"
+    assert log.ip_address == "10.0.0.1"
 
     # Statistiken konsistent mit Listen (keine stillen Leer-Exports)
     assert data.total_time_entries == 1

@@ -36,7 +36,7 @@ export const ListeAnsicht: React.FC<ListeAnsichtProps> = ({ entries, von, bis })
 
   if (gruppen.size === 0) {
     return (
-      <p className="py-8 text-center text-sm text-gray-500">
+      <p className="py-8 text-center text-sm text-ink-muted">
         Keine Einträge im Zeitraum {formatDate(von)} – {formatDate(bis)}.
       </p>
     );
@@ -53,9 +53,9 @@ export const ListeAnsicht: React.FC<ListeAnsichtProps> = ({ entries, von, bis })
           const summe = tagSumme(tagesEintraege);
           return (
             <section key={tag} aria-label={formatDate(tag)}>
-              <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2 border-b border-gray-200 pb-1">
-                <h3 className="text-sm font-semibold text-gray-900">{formatDate(tag)}</h3>
-                <p className="text-xs text-gray-600">
+              <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2 border-b border-ink-border pb-1">
+                <h3 className="text-sm font-semibold text-ink">{formatDate(tag)}</h3>
+                <p className="text-xs text-ink-muted">
                   Arbeit {Math.floor(summe.arbeit / 60)}:
                   {String(summe.arbeit % 60).padStart(2, '0')} h · Pause{' '}
                   {Math.floor(summe.pause / 60)}:

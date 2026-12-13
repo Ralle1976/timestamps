@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Hinweis-Uebersicht per Mail (MS 13)
+ZeitRalle Backend - Hinweis-Uebersicht per Mail (MS 13)
 
 Sends the open hints of a tenant to the admin's own address. The mail server
 comes from the tenant settings and falls back to the environment; without one

@@ -49,9 +49,9 @@ def test_password_reset_token_is_not_accepted_as_bearer():
         AuthService.decode_token(token)
 
 
-def test_legacy_supabase_token_without_type_still_works():
-    """Legacy Supabase access tokens have no type claim; rejecting them
-    would lock out every existing session."""
+def test_legacy_token_without_type_still_works():
+    """Legacy access tokens may have no type claim; rejecting them
+    would lock out older existing sessions."""
     claims = {
         "sub": USER_ID,
         "tenant_id": TENANT_ID,

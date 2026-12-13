@@ -218,7 +218,7 @@ export const ZuschlagVerrechnungSection: React.FC<Props> = ({ qualifikationen })
               {zFehler}
             </div>
           )}
-          <p className="mt-2 text-xs text-gray-500">Genau eines von Prozent oder Fixbetrag muss gesetzt sein.</p>
+          <p className="mt-2 text-xs text-ink-muted">Genau eines von Prozent oder Fixbetrag muss gesetzt sein.</p>
         </CardContent>
       </Card>
 
@@ -289,10 +289,10 @@ export const ZuschlagVerrechnungSection: React.FC<Props> = ({ qualifikationen })
           <CardTitle>Bestehende Sätze</CardTitle>
         </CardHeader>
         <CardContent>
-          <h3 className="text-sm font-semibold text-gray-900">Zuschläge</h3>
+          <h3 className="text-sm font-semibold text-ink">Zuschläge</h3>
           <table className="mt-2 w-full text-xs">
             <thead>
-              <tr className="text-left text-gray-500">
+              <tr className="text-left text-ink-muted">
                 <th className="py-1 pr-2">Typ</th>
                 <th className="py-1 pr-2">Wert</th>
                 <th className="py-1 pr-2">Zeitraum</th>
@@ -301,19 +301,19 @@ export const ZuschlagVerrechnungSection: React.FC<Props> = ({ qualifikationen })
             </thead>
             <tbody>
               {zuschlaege.map((z) => (
-                <tr key={z.id} className="border-t border-gray-100">
+                <tr key={z.id} className="border-t border-ink-border/70">
                   <td className="py-1 pr-2">{z.typ}</td>
                   <td className="py-1 pr-2">{z.prozent ? `${eu(z.prozent)} %` : `${eu(z.fix_eur)} EUR/Std`}</td>
                   <td className="py-1 pr-2">{z.gueltig_von} bis {z.gueltig_bis ?? 'offen'}</td>
-                  <td className="py-1 text-gray-600">{z.grund}</td>
+                  <td className="py-1 text-ink-muted">{z.grund}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <h3 className="mt-4 text-sm font-semibold text-gray-900">Verrechnungssätze</h3>
+          <h3 className="mt-4 text-sm font-semibold text-ink">Verrechnungssätze</h3>
           <table className="mt-2 w-full text-xs">
             <thead>
-              <tr className="text-left text-gray-500">
+              <tr className="text-left text-ink-muted">
                 <th className="py-1 pr-2">Leistung</th>
                 <th className="py-1 pr-2">Satz EUR/Std</th>
                 <th className="py-1 pr-2">Zeitraum</th>
@@ -322,11 +322,11 @@ export const ZuschlagVerrechnungSection: React.FC<Props> = ({ qualifikationen })
             </thead>
             <tbody>
               {verrechnungen.map((v) => (
-                <tr key={v.id} className="border-t border-gray-100">
+                <tr key={v.id} className="border-t border-ink-border/70">
                   <td className="py-1 pr-2">{v.leistung}</td>
                   <td className="py-1 pr-2">{eu(v.satz_eur)}</td>
                   <td className="py-1 pr-2">{v.gueltig_von} bis {v.gueltig_bis ?? 'offen'}</td>
-                  <td className="py-1 text-gray-600">{v.grund}</td>
+                  <td className="py-1 text-ink-muted">{v.grund}</td>
                 </tr>
               ))}
             </tbody>

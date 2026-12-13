@@ -23,41 +23,65 @@ test.describe('Zeiterfassung Stempeln + Storno', () => {
   }) => {
     await loginAsAdmin(page);
 
-    // The big round button on /dashboard; its label mirrors the clock state.
-    const mainButton = page.getByRole('button', {
-      name: /^(Kommen|Gehen|Pause beenden)$/,
-    });
+    const dismissGpsIfOpen = async () => {
+      const skipGps = page.getByRole('button', { name: /Ohne Standort stempeln/i });
+      if (await skipGps.isVisible({ timeout: 1_200 }).catch(() => false)) {
+        await skipGps.click();
+      }
+    };
 
-    // ArbZG §5 (11 h rest after 'gehen') is enforced in the backend, so the
-    // journey cannot stamp 'gehen' and 'kommen' back to back. It starts from
-    // whatever state earlier runs left: a fresh 'kommen' only when the button
-    // offers it. After this test the account is checked in again (the 'gehen'
-    // is storniert), so the next run starts at 'Gehen'.
-    const label = async () => (await mainButton.innerText()).trim();
-    if ((await label()) === 'Pause beenden') {
-      await mainButton.click();
-      await expect.poll(label).toBe('Gehen');
+    const kommenBtn = page.getByTestId('stamp-btn-kommen');
+    const gehenBtn = page.getByTestId('stamp-btn-gehen');
+    const pauseStartBtn = page.getByTestId('stamp-btn-pause-start');
+    const pauseEndeBtn = page.getByTestId('stamp-btn-pause-ende');
+
+    if (await pauseEndeBtn.isVisible().catch(() => false)) {
+      await pauseEndeBtn.click();
+      await dismissGpsIfOpen();
+      await expect(gehenBtn).toBeVisible();
     }
-    if ((await label()) === 'Kommen') {
-      // kommen -> checked_in (button flips to 'Gehen', 'Pause' appears)
-      await mainButton.click();
+    if (await kommenBtn.isVisible().catch(() => false)) {
+      await kommenBtn.click();
+      await dismissGpsIfOpen();
+      const restAlert = page.getByText(/11-Stunden-Ruhezeit/i);
+      if (await restAlert.isVisible({ timeout: 1_500 }).catch(() => false)) {
+        // Prior run left an uncancelled 'gehen' within 11h: GoBD-cancel it on /time-tracking first
+        await page.getByRole('link', { name: 'Stempeln' }).click();
+        await expect(page).toHaveURL(/\/time-tracking$/);
+        const stornoBtn = page.getByRole('button', { name: 'Eintrag stornieren' }).first();
+        await expect(stornoBtn).toBeVisible();
+        await stornoBtn.click();
+        const dlg = page.getByRole('dialog');
+        await dlg.getByLabel(/Storno-Grund/).fill('E2E ArbZG Ruhezeit Reset');
+        await dlg.getByRole('button', { name: 'Stornieren' }).click();
+        await expect(dlg).not.toBeVisible();
+        await page.getByRole('link', { name: 'Meine Zeit' }).click();
+        await expect(page).toHaveURL(/\/dashboard$/);
+        if (await kommenBtn.isVisible().catch(() => false)) {
+          await kommenBtn.click();
+          await dismissGpsIfOpen();
+        }
+      }
     }
-    await expect.poll(label).toBe('Gehen');
+    await expect(gehenBtn).toBeVisible({ timeout: 10_000 });
 
-    // pause_start (secondary button, only rendered while checked_in)
-    await page.getByRole('button', { name: 'Pause', exact: true }).click();
-    await expect.poll(label).toBe('Pause beenden');
+    // pause_start -> on_break
+    await pauseStartBtn.click();
+    await dismissGpsIfOpen();
+    await expect(pauseEndeBtn).toBeVisible();
 
-    // pause_ende -> back to checked_in
-    await mainButton.click();
-    await expect.poll(label).toBe('Gehen');
+    // pause_ende -> checked_in
+    await pauseEndeBtn.click();
+    await dismissGpsIfOpen();
+    await expect(gehenBtn).toBeVisible();
 
     // gehen -> checked_out
-    await mainButton.click();
-    await expect.poll(label).toBe('Kommen');
+    await gehenBtn.click();
+    await dismissGpsIfOpen();
+    await expect(kommenBtn).toBeVisible();
 
     // History shows the fresh entries
-    await page.getByRole('link', { name: 'Zeiterfassung' }).click();
+    await page.getByRole('link', { name: 'Stempeln' }).click();
     await expect(page).toHaveURL(/\/time-tracking$/);
     const history = page.getByRole('heading', { name: 'Historie' });
     await expect(history).toBeVisible();

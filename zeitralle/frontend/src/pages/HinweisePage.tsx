@@ -111,8 +111,8 @@ export const HinweisePage: React.FC = () => {
       <div className="mx-auto max-w-4xl space-y-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-gray-900">Hinweise</h1>
-            <p className="mt-1 text-gray-600">
+            <h1 className="text-3xl font-bold tracking-tight text-ink">Hinweise</h1>
+            <p className="mt-1 text-ink-muted">
               Was Aufmerksamkeit braucht – berechnet bei jedem Aufruf, ohne Job und ohne
               veralteten Stand.
             </p>
@@ -170,7 +170,7 @@ export const HinweisePage: React.FC = () => {
                       onClick={() => setFilter(wert)}
                       className={cn(
                         'rounded px-2 py-1 transition-colors',
-                        filter === wert ? 'bg-gray-900 text-white' : 'text-gray-600 hover:bg-gray-100',
+                        filter === wert ? 'bg-ink text-surface' : 'text-ink-muted hover:bg-surface-sunken',
                       )}
                     >
                       {wert === 'alle' ? 'Alle' : 'Nur kritische'}
@@ -182,7 +182,7 @@ export const HinweisePage: React.FC = () => {
               {regelnOffen && regeln && istAdmin && (
                 <Card variant="bordered">
                   <CardHeader>
-                    <h2 className="text-lg font-semibold text-gray-900">Schwellen</h2>
+                    <h2 className="text-lg font-semibold text-ink">Schwellen</h2>
                   </CardHeader>
                   <CardContent>
                     <HinweisRegelnForm regeln={regeln} busy={busy === 'regeln'} onSpeichern={(neu) => void regelnSpeichern(neu)} />
@@ -193,8 +193,8 @@ export const HinweisePage: React.FC = () => {
               {sichtbar.length === 0 ? (
                 <Card variant="bordered">
                   <CardContent>
-                    <div className="flex flex-col items-center gap-2 py-10 text-center text-gray-500">
-                      <BellRing className="h-8 w-8 text-gray-300" />
+                    <div className="flex flex-col items-center gap-2 py-10 text-center text-ink-muted">
+                      <BellRing className="h-8 w-8 text-ink-muted" />
                       <p className="text-sm">Keine offenen Hinweise.</p>
                     </div>
                   </CardContent>
@@ -205,7 +205,7 @@ export const HinweisePage: React.FC = () => {
                     <li
                       key={hinweis.schluessel}
                       className={cn(
-                        'rounded-lg border bg-white p-4',
+                        'rounded-lg border bg-surface p-4',
                         hinweis.schwere === 'kritisch'
                           ? 'border-red-200 border-l-4 border-l-red-600'
                           : 'border-amber-200 border-l-4 border-l-amber-500',
@@ -224,15 +224,15 @@ export const HinweisePage: React.FC = () => {
                             >
                               {hinweis.schwere}
                             </span>
-                            <span className="text-xs text-gray-500">
+                            <span className="text-xs text-ink-muted">
                               {REGEL_LABEL[hinweis.regel] ?? hinweis.regel}
                             </span>
                             {hinweis.datum && (
-                              <span className="text-xs text-gray-500">{formatDate(hinweis.datum)}</span>
+                              <span className="text-xs text-ink-muted">{formatDate(hinweis.datum)}</span>
                             )}
                           </div>
-                          <p className="mt-1 font-semibold text-gray-900">{hinweis.titel}</p>
-                          <p className="mt-0.5 text-sm text-gray-700">{hinweis.text}</p>
+                          <p className="mt-1 font-semibold text-ink">{hinweis.titel}</p>
+                          <p className="mt-0.5 text-sm text-ink">{hinweis.text}</p>
                         </div>
                         <Button
                           variant="ghost"

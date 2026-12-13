@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - MiLoG-Schemas
+ZeitRalle Backend - MiLoG-Schemas
 
 Pydantic-Response für den /milog/status-Endpoint (BP-014/015).
 """

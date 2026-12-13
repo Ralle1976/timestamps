@@ -347,7 +347,7 @@ const OBJEKT_ITEMS = [
     previous_hash: '9f1c2d3e4a5b6c7d8e9f0a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f',
     current_hash: '1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f80',
     hash_version: 2,
-    ip_adresse: '192.0.2.12',
+    ip_adresse: '10.0.0.12',
   },
   {
     id: 'a-2',
@@ -367,7 +367,7 @@ const OBJEKT_ITEMS = [
     previous_hash: '8e0b1c2d3e4a5b6c7d8e9f0a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5',
     current_hash: '9f1c2d3e4a5b6c7d8e9f0a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f',
     hash_version: 2,
-    ip_adresse: '192.0.2.12',
+    ip_adresse: '10.0.0.12',
   },
   {
     id: 'a-1',
@@ -383,7 +383,7 @@ const OBJEKT_ITEMS = [
     previous_hash: '7d9a0b1c2d3e4a5b6c7d8e9f0a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e',
     current_hash: '8e0b1c2d3e4a5b6c7d8e9f0a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5',
     hash_version: 2,
-    ip_adresse: '192.0.2.31',
+    ip_adresse: '10.0.0.31',
   },
 ];
 

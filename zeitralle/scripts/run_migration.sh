@@ -1,5 +1,5 @@
 #!/bin/sh
-# Alembic upgrade for TimeStamps as the database owner.
+# Alembic upgrade for ZeitRalle as the database owner.
 #
 # The app connects as the least-privilege role zeitralle_app, which may not
 # create functions or views - and new objects have to be created by the

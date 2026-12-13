@@ -28,22 +28,18 @@ class Settings(BaseSettings):
     JWT_ALGORITHM: str = "HS256"
     JWT_ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     JWT_REFRESH_TOKEN_EXPIRE_DAYS: int = 7
-    # Issuer claim for self-issued tokens; verification accepts tokens
-    # without iss (legacy) but rejects foreign issuers.
-    JWT_ISSUER: str = "zeitralle"
+    # Issuer claim for self-issued tokens; verification accepts legacy
+    # issuers ("zeitralle") and tokens without iss (legacy), rejecting foreign issuers.
+    JWT_ISSUER: str = "timestamps"
     # Dedicated admin login separation: admins authenticate via /admin/login
     # + /api/v1/auth/admin/login rather than the employee /login portal.
     ADMIN_LOGIN_SEPARATE: bool = True
     ADMIN_LOGIN_PATH: str = "/admin/login"
 
     # =============================================================================
-    # DATABASE (self-hosted PostgreSQL; Supabase abgeloest 2026-11-19)
+    # DATABASE (self-hosted PostgreSQL 16 + SQLAlchemy asyncpg)
     # =============================================================================
     DATABASE_URL: str
-    # Legacy-Felder, optional: kein Code-Konsument mehr (supabase-py entfernt).
-    SUPABASE_URL: Optional[str] = None
-    SUPABASE_ANON_KEY: Optional[str] = None
-    SUPABASE_SERVICE_ROLE_KEY: Optional[str] = None
 
     # =============================================================================
     # CORS
@@ -51,7 +47,6 @@ class Settings(BaseSettings):
     BACKEND_CORS_ORIGINS: List[str] = [
         "http://localhost:5173",
         "http://localhost:3000",
-        "https://zeitralle.vercel.app"
     ]
 
     # =============================================================================
@@ -71,7 +66,7 @@ class Settings(BaseSettings):
     SMTP_PORT: int = 587
     SMTP_USER: Optional[str] = None
     SMTP_PASSWORD: Optional[str] = None
-    EMAIL_FROM: str = "TimeStamps <noreply@zeitralle.de>"
+    EMAIL_FROM: str = "TimeStamps <noreply@example.com>"
     # Key (Fernet, urlsafe base64 of 32 bytes) for secrets from the settings
     # page (the tenant's SMTP password). Lives in data/deploy.env and never
     # leaves the server. Without a key the API accepts no password - plain
@@ -105,7 +100,7 @@ class Settings(BaseSettings):
     # Web-Push VAPID keys (§12.1) live strictly in server .env / env vars (never in Git).
     VAPID_PUBLIC_KEY: Optional[str] = None
     VAPID_PRIVATE_KEY: Optional[str] = None
-    VAPID_SUBJECT: str = "mailto:admin@zeitralle.local"
+    VAPID_SUBJECT: str = "mailto:admin@example.com"
 
     # =============================================================================
     # EXPORT & ARCHIVIERUNG (GoBD: 10 Jahre Aufbewahrung, DSGVO Art. 32)
@@ -128,6 +123,7 @@ class Settings(BaseSettings):
     class Config:
         env_file = ".env"
         case_sensitive = True
+        extra = "ignore"
 
 
 @lru_cache()

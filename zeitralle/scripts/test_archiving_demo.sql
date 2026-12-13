@@ -1,5 +1,5 @@
 -- =============================================================================
--- TIMESTAMPS - ARCHIVIERUNGS-DEMO
+-- ZEITRALLE - ARCHIVIERUNGS-DEMO
 -- Demonstriert Archivierung mit 1000 Datensätzen
 -- =============================================================================
 
@@ -22,7 +22,7 @@ DECLARE
 BEGIN
     RAISE NOTICE '';
     RAISE NOTICE '=============================================================================';
-    RAISE NOTICE 'TIMESTAMPS - ARCHIVIERUNGS-DEMO (1000 Datensätze)';
+    RAISE NOTICE 'ZEITRALLE - ARCHIVIERUNGS-DEMO (1000 Datensätze)';
     RAISE NOTICE '=============================================================================';
     RAISE NOTICE '';
 

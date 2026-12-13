@@ -1,4 +1,4 @@
-"""TimeStamps Backend - Cockpit-Kennzahlen (MS 11)
+"""ZeitRalle Backend - Cockpit-Kennzahlen (MS 11)
 
 Vertrag von GET /cockpit/kpi. Jede Kennzahl ist einzeln berechenbar: der
 Service liefert fuer jede Gruppe einen Wert, und eine Kennzahl, die nicht

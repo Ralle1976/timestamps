@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Rundungslogik Tests (zeitpunkt-basiert)
+ZeitRalle Backend - Rundungslogik Tests (zeitpunkt-basiert)
 KRITISCH: Diese Tests müssen ALLE grün sein vor Deployment!
 
 Test-Coverage für runde_zeit() (Anzeige-/Buchungsrundung von Zeitstempeln):
@@ -90,7 +90,7 @@ class TestRundungsService:
         assert result == original
 
     # =========================================================================
-    # 15-MINUTEN-RUNDUNG (STANDARD für TimeStamps)
+    # 15-MINUTEN-RUNDUNG (STANDARD für ZeitRalle)
     # =========================================================================
 
     def test_15min_clock_in_morgens(self, service):

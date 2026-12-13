@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Export Models
+ZeitRalle Backend - Export Models
 GoBD-konforme Betriebsprüfungs-Exports mit Unveränderbarkeit
 """
 from datetime import datetime

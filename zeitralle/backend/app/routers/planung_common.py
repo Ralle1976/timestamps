@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Planung: gemeinsame Router-Helfer (MS 9)
+ZeitRalle Backend - Planung: gemeinsame Router-Helfer (MS 9)
 
 Domain errors become HTTP answers only here, the request window becomes a
 bounded calendar-day range, and audit context comes from one place.

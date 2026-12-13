@@ -32,7 +32,7 @@ def _token(sub, tenant_id) -> str:
         {
             "sub": str(sub),
             "tenant_id": str(tenant_id),
-            "email": "test.user@zeitralle.local",
+            "email": "test.user@testbetrieb.de",
             "role": "authenticated",  # Rolle kommt aus der DB, nicht aus dem Token
             "aud": "authenticated",
             "exp": int((now + timedelta(hours=1)).timestamp()),

@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - JArbSchG Schemas
+ZeitRalle Backend - JArbSchG Schemas
 Pydantic v2 Schemas für Jugendarbeitsschutzgesetz API
 """
 from datetime import date, time, datetime

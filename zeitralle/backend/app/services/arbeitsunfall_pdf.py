@@ -1,4 +1,4 @@
-"""TimeStamps Backend - Arbeitsunfall als Melde-PDF (MS 15).
+"""ZeitRalle Backend - Arbeitsunfall als Melde-PDF (MS 15).
 
 ReportLab offline + deterministisch (pageCompression=0, invariant=1,
 Muster regiebericht_pdf.py): Kopf mit Mandanten-Firma, Dokument-Nr,

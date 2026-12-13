@@ -97,15 +97,15 @@ export const PausenAutomatikPage: React.FC = () => {
         <div>
           <Link
             to="/einstellungen"
-            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50"
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-ink-border bg-surface px-3 py-1.5 text-sm font-medium text-ink transition-colors hover:bg-surface-sunken"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Zurück zu Einstellungen
           </Link>
         </div>
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-gray-900">Pausenautomatik</h1>
-          <p className="mt-1 text-gray-600">
+          <h1 className="text-3xl font-bold tracking-tight text-ink">Pausenautomatik</h1>
+          <p className="mt-1 text-ink-muted">
             Ergänzt fehlende Pausen geschlossener Schichten als manuelle, gekennzeichnete
             Einträge – erst nach Ihrer Freigabe, nie rückwirkend ohne Spur.
           </p>
@@ -134,8 +134,8 @@ export const PausenAutomatikPage: React.FC = () => {
               <Card variant="bordered">
                 <CardHeader>
                   <div className="flex items-center gap-2">
-                    <Coffee className="h-4 w-4 text-gray-500" />
-                    <h2 className="text-lg font-semibold text-gray-900">Einstellungen</h2>
+                    <Coffee className="h-4 w-4 text-ink-muted" />
+                    <h2 className="text-lg font-semibold text-ink">Einstellungen</h2>
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -146,16 +146,16 @@ export const PausenAutomatikPage: React.FC = () => {
                       onChange={(event) =>
                         setEinstellungen({ ...einstellungen, aktiv: event.target.checked })
                       }
-                      className="h-5 w-5 rounded border-gray-300"
+                      className="h-5 w-5 rounded border-ink-border"
                     />
-                    <span className="font-medium text-gray-900">
+                    <span className="font-medium text-ink">
                       Pausenautomatik aktiv
                     </span>
                   </label>
 
                   <div className="grid gap-3 sm:grid-cols-3">
                     <label className="block text-sm">
-                      <span className="font-medium text-gray-700">Pausendauer (Minuten)</span>
+                      <span className="font-medium text-ink">Pausendauer (Minuten)</span>
                       <input
                         type="number"
                         min={5}
@@ -167,11 +167,11 @@ export const PausenAutomatikPage: React.FC = () => {
                             dauer_minuten: Number(event.target.value),
                           })
                         }
-                        className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
+                        className="mt-1 w-full rounded-md border border-ink-border px-3 py-2"
                       />
                     </label>
                     <label className="block text-sm">
-                      <span className="font-medium text-gray-700">Platzierung</span>
+                      <span className="font-medium text-ink">Platzierung</span>
                       <select
                         value={einstellungen.platzierung}
                         onChange={(event) =>
@@ -180,14 +180,14 @@ export const PausenAutomatikPage: React.FC = () => {
                             platzierung: event.target.value as 'mitte' | 'fest',
                           })
                         }
-                        className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
+                        className="mt-1 w-full rounded-md border border-ink-border px-3 py-2"
                       >
                         <option value="mitte">Mitte der längsten Arbeitsphase</option>
                         <option value="fest">Feste Uhrzeit</option>
                       </select>
                     </label>
                     <label className="block text-sm">
-                      <span className="font-medium text-gray-700">Feste Uhrzeit</span>
+                      <span className="font-medium text-ink">Feste Uhrzeit</span>
                       <input
                         type="time"
                         lang="de"
@@ -196,7 +196,7 @@ export const PausenAutomatikPage: React.FC = () => {
                         onChange={(event) =>
                           setEinstellungen({ ...einstellungen, feste_uhrzeit: event.target.value })
                         }
-                        className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 disabled:bg-gray-100"
+                        className="mt-1 w-full rounded-md border border-ink-border px-3 py-2 disabled:bg-surface-sunken"
                       />
                     </label>
                   </div>
@@ -217,33 +217,33 @@ export const PausenAutomatikPage: React.FC = () => {
               <Card variant="bordered">
                 <CardHeader>
                   <div className="flex items-center gap-2">
-                    <PlayCircle className="h-4 w-4 text-gray-500" />
-                    <h2 className="text-lg font-semibold text-gray-900">Lauf</h2>
+                    <PlayCircle className="h-4 w-4 text-ink-muted" />
+                    <h2 className="text-lg font-semibold text-ink">Lauf</h2>
                   </div>
-                  <p className="mt-1 text-sm text-gray-600">
+                  <p className="mt-1 text-sm text-ink-muted">
                     Ohne Zeitraum prüft der Lauf gestern und heute.
                   </p>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="grid gap-3 sm:grid-cols-2">
                     <label className="block text-sm">
-                      <span className="font-medium text-gray-700">Von (optional)</span>
+                      <span className="font-medium text-ink">Von (optional)</span>
                       <input
                         type="date"
                         lang="de"
                         value={von}
                         onChange={(event) => setVon(event.target.value)}
-                        className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
+                        className="mt-1 w-full rounded-md border border-ink-border px-3 py-2"
                       />
                     </label>
                     <label className="block text-sm">
-                      <span className="font-medium text-gray-700">Bis (optional)</span>
+                      <span className="font-medium text-ink">Bis (optional)</span>
                       <input
                         type="date"
                         lang="de"
                         value={bis}
                         onChange={(event) => setBis(event.target.value)}
-                        className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
+                        className="mt-1 w-full rounded-md border border-ink-border px-3 py-2"
                       />
                     </label>
                   </div>
@@ -257,8 +257,8 @@ export const PausenAutomatikPage: React.FC = () => {
                   </div>
 
                   {ergebnis && (
-                    <div className="space-y-3 border-t border-gray-200 pt-3 text-sm">
-                      <p className="text-gray-700">
+                    <div className="space-y-3 border-t border-ink-border pt-3 text-sm">
+                      <p className="text-ink">
                         {ergebnis.gepruefte_tage} Tage geprüft · {ergebnis.ergaenzt.length} Pausen
                         ergänzt · {ergebnis.uebersprungen.length} übersprungen
                       </p>
@@ -269,8 +269,8 @@ export const PausenAutomatikPage: React.FC = () => {
                               key={`${eintrag.user_id}-${eintrag.tag}-${index}`}
                               className="flex flex-wrap justify-between gap-2 py-1"
                             >
-                              <span className="font-medium text-gray-900">{eintrag.user_name}</span>
-                              <span className="text-gray-600">
+                              <span className="font-medium text-ink">{eintrag.user_name}</span>
+                              <span className="text-ink-muted">
                                 {formatDate(eintrag.tag)} · {eintrag.dauer_minuten} Min.
                                 {eintrag.nach_sechs_stunden && ' · nach 6 Stunden'}
                               </span>

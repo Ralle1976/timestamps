@@ -1,4 +1,4 @@
-"""TimeStamps Backend - Cockpit-Kennzahlen (MS 11), Orchestrierung
+"""ZeitRalle Backend - Cockpit-Kennzahlen (MS 11), Orchestrierung
 
 Sammelt die Kennzahlen, die eine Verwaltung morgens braucht, in EINEM
 konsistenten Moment: Bestand, heutige Anwesenheit, offene Anträge und

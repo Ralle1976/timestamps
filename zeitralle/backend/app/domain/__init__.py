@@ -1,1 +1,1 @@
-"""Pure domain layer package for TimeStamps."""
+"""Pure domain layer package for ZeitRalle."""

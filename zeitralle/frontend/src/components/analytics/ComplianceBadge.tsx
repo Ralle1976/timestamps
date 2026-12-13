@@ -13,7 +13,7 @@ const STYLES: Record<ComplianceStatus, string> = {
   gruen: 'bg-green-100 text-green-800',
   gelb: 'bg-amber-100 text-amber-800',
   rot: 'bg-red-100 text-red-800',
-  keine_daten: 'bg-gray-100 text-gray-600',
+  keine_daten: 'bg-surface-sunken text-ink-muted',
 };
 
 const ICONS: Record<ComplianceStatus, React.ComponentType<{ className?: string }>> = {

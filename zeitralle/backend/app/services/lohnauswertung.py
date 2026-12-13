@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Lohnarten aus der Auswertung ableiten
+ZeitRalle Backend - Lohnarten aus der Auswertung ableiten
 
 Reine Abbildung: Mitarbeiter-Kennzahlen der Analytics-Auswertung plus
 aufgeloestes Lohnart-Mapping -> LohnartPositionen fuer den Export.

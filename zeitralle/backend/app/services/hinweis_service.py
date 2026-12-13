@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Hinweis Service (MS 13)
+ZeitRalle Backend - Hinweis Service (MS 13)
 
 Proactive notices of a tenant: forgotten clock-outs, requests waiting too long,
 expiring certificates, order budgets and account balances beyond the amber

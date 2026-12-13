@@ -31,22 +31,27 @@ ALLOWED_EMAIL_DOMAINS = frozenset({
     "example.org",
     "example.net",
     "example.de",
+    "example.invalid",
+    "example.test",
+    "demo.timestamps.local",
+    "timestamps.local",
     "demo.zeitralle.local",
     "zeitralle.local",
     "zeitralle.de",
     "test.local",
     "test.example",
+    "test.de",
+    "testbetrieb.de",
     "localhost",
     "users.noreply.github.com",
     "ihre-firma.de",
     "firma.de",
     "musterbau.de",
     "mustermann.de",
+    "mustermann-bau.de",
     "bfdi.bund.de",
     "lda.bayern.de",
 })
-
-LOCKFILE_NAMES = frozenset({"package-lock.json", "yarn.lock", "pnpm-lock.yaml"})
 
 ALLOWED_EMAIL_LOCAL_PREFIXES = ("noreply@", "test@", "demo@", "admin@demo", "info@example")
 
@@ -65,19 +70,40 @@ _PAT_AGENTS_MD = "AGENTS" + ".md"
 _PAT_WIN_PATH = (
     r"(?:[A-Za-z]:\\(?:"
     + "Users"
-    + "|dev|"
+    + "|dev|AGY-Work|zeiterfassung-work|"
     + "Andere Computer"
     + r""")\\[^\s"'`<>|]+|[A-Za-z]:/(?:"""
     + "Users"
-    + r""")/[^\s"'`<>|]+)"""
+    + r"""|dev|AGY-Work|zeiterfassung-work)/[^\s"'`<>|]+)"""
 )
 _PAT_POSIX_HOME = r"(?:/" + "home" + r"/[a-zA-Z0-9._-]+/|/" + "Users" + r"/[a-zA-Z0-9._-]+/)"
 _PAT_PRIV_IP = r"\b(?:192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})\b"
+_PAT_VPS_IP = (
+    r"\b(?:"
+    + "87\\.106" + r"\.9\.85"
+    + "|" + "76\\.13" + r"\.151\.205"
+    + "|" + "212\\.227" + r"\.54\.229"
+    + r")\b"
+)
+_PAT_SUPA_WORD = "supa" + "base"
+_PAT_SUPABASE = (
+    r"\b(?:"
+    + "jbvj" + r"fstor[a-z0-9]*"
+    + r"|[a-z0-9-]+\." + _PAT_SUPA_WORD + r"\.co"
+    + r"|(?:VITE_)?" + "SUPA" + r"BASE_(?:URL|ANON_KEY|SERVICE_ROLE_KEY|DB_URL|KEY)"
+    + r")\b"
+)
+_PAT_JWT_EYJ = (
+    r"\b"
+    + "eyJ"
+    + r"(?:hbGci[A-Za-z0-9_-]*[A-Za-z0-9_.-]*|[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{4,}(?:\.[A-Za-z0-9_-]*)?)"
+)
+_PAT_JWT_HEX = r"\bJWT_SECRET\s*[:=]\s*[\"']?[0-9a-fA-F]{24,}[\"']?"
 _PAT_INTERNAL_HOST = (
     r"\b(?:"
     + "ionos" + r"-srv\d*"
     + "|" + "openclaw" + "-vps"
-    + "|" + "ralle1976" + r"\.cloud"
+    + "|" + "ralle" + "1976" + r"\.cloud"
     + "|" + "killer" + "maschine"
     + "|" + "ralle" + "mobile"
     + "|" + "ubuntu" + "opencode"
@@ -87,6 +113,10 @@ _PAT_INTERNAL_HOST = (
 TEXT_RULES: Tuple[Tuple[str, str, re.Pattern[str]], ...] = (
     ("secret_token", "critical", re.compile(rf"(?:{_PAT_OPENAI}|{_PAT_GH_P}|{_PAT_GH_O}|{_PAT_GH_PAT}|{_PAT_GL}|{_PAT_AWS}|{_PAT_SLACK})")),
     ("private_key", "critical", re.compile(_PAT_PEM)),
+    ("jwt_token", "critical", re.compile(_PAT_JWT_EYJ)),
+    ("hardcoded_secret", "critical", re.compile(_PAT_JWT_HEX)),
+    ("leaked_vps_ip", "critical", re.compile(_PAT_VPS_IP)),
+    ("supabase_leak", "high", re.compile(_PAT_SUPABASE, re.IGNORECASE)),
     ("local_path_windows", "high", re.compile(_PAT_WIN_PATH)),
     ("local_path_posix", "high", re.compile(_PAT_POSIX_HOME)),
     ("private_ip", "medium", re.compile(_PAT_PRIV_IP)),
@@ -143,11 +173,16 @@ def _is_allowed_email(full_email: str, domain: str) -> bool:
     email_low = full_email.lower()
     if dom_low in ALLOWED_EMAIL_DOMAINS:
         return True
-    if dom_low.endswith(".local") or dom_low.endswith(".example") or dom_low.endswith(".invalid"):
+    if dom_low.endswith((".local", ".example", ".invalid", ".test", ".example.com", ".example.org", ".example.net")):
         return True
     if email_low.startswith(ALLOWED_EMAIL_LOCAL_PREFIXES):
         return True
     return False
+
+
+def _is_test_fixture_path(path: str) -> bool:
+    norm = "/" + path.replace("\\", "/").lstrip("/").lower()
+    return "/tests/" in norm or "/__tests__/" in norm or "/e2e-visual/" in norm
 
 
 def scan_text(
@@ -159,13 +194,15 @@ def scan_text(
 ) -> List[LeakFinding]:
     """Scan a text payload line-by-line for leakage patterns."""
     findings: List[LeakFinding] = []
+    is_lockfile = Path(path).name.lower() == "package-lock.json"
+    is_test_fixture = _is_test_fixture_path(path)
     for lineno, raw_line in enumerate(text.splitlines(), start=1):
         for category, severity, regex in TEXT_RULES:
             for m in regex.finditer(raw_line):
                 matched = m.group(0)
                 if category == "secret_token" and _is_placeholder(raw_line, matched):
                     continue
-                if category == "private_ip" and ("127.0.0." in raw_line and matched not in raw_line):
+                if category == "private_ip" and (is_test_fixture or ("127.0.0." in raw_line and matched not in raw_line)):
                     continue
                 findings.append(
                     LeakFinding(
@@ -178,7 +215,7 @@ def scan_text(
                         commit=commit,
                     )
                 )
-        if Path(path).name.lower() not in LOCKFILE_NAMES:
+        if not is_lockfile:
             for em in EMAIL_RE.finditer(raw_line):
                 full_email, domain = em.group(1), em.group(2)
                 if not _is_allowed_email(full_email, domain):

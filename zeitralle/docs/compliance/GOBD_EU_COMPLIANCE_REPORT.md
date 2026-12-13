@@ -778,7 +778,7 @@ COMMENT ON FUNCTION apply_retention_policy() IS
 ## Backup-Strategie
 
 ### Täglich (30 Tage Retention)
-- Supabase automatisch (Pro Plan)
+- PostgreSQL 16 automatisch (Pro Plan)
 - Export: `pg_dump $DATABASE_URL | gpg --encrypt > backup-daily.sql.gpg`
 - Speicherort: S3 Glacier (verschlüsselt)
 

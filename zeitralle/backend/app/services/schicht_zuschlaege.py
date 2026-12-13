@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - §3b-Zuschlags-Feed (MS 8 → MS 5/DATEV)
+ZeitRalle Backend - §3b-Zuschlags-Feed (MS 8 → MS 5/DATEV)
 
 Berechnet je (Tag, Mitarbeiter, Schicht) die steuerfreien Zuschlags-
 Anteile mit der sfn_3b-Engine (minutengenaues Mitternachts-Split,

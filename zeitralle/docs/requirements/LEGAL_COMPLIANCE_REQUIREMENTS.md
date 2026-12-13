@@ -260,7 +260,7 @@ Verordnung (EU) 2016/679 (DSGVO) sowie Bundesdatenschutzgesetz (BDSG) in der Fas
 | Req-ID | Anforderung | Rechtsgrundlage | Prioritaet |
 |--------|-------------|-----------------|------------|
 | DS-034 | Der Systembetreiber (SaaS) MUSS einen Auftragsverarbeitungsvertrag (AVV) mit jedem Kunden abschliessen | Art. 28 DSGVO | MUSS |
-| DS-035 | Unterauftragsverarbeiter (Supabase, Railway, Vercel) MUESSEN vertraglich gebunden sein | Art. 28 Abs. 4 DSGVO | MUSS |
+| DS-035 | Unterauftragsverarbeiter (PostgreSQL 16, Railway, Vercel) MUESSEN vertraglich gebunden sein | Art. 28 Abs. 4 DSGVO | MUSS |
 | DS-036 | Datenverarbeitung MUSS in der EU/EWR erfolgen oder SCCs/Angemessenheitsbeschluss vorliegen | Art. 44-49 DSGVO | MUSS |
 
 ### 4.11 Datenschutz-Folgenabschaetzung

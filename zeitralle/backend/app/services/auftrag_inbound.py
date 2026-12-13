@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Auftrags-Inbound (Persistenz)
+ZeitRalle Backend - Auftrags-Inbound (Persistenz)
 
 Idempotentes Anlegen/Aktualisieren von Auftraegen aus externen Quellen.
 Zwei Schluessel:

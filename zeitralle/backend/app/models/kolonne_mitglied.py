@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - KolonneMitglied Model
+ZeitRalle Backend - KolonneMitglied Model
 ORG-014: Employees can be members of multiple crews.
 
 `kolonne_mitglied` is the normalized membership table (m:n). The legacy

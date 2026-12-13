@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Kolonne Repository
+ZeitRalle Backend - Kolonne Repository
 
 Kapselt DB-Zugriffe für Kolonnen und Kolonnen-Mitgliedschaften
 (kolonne_mitglied, ORG-014: Mitarbeiter in mehreren Kolonnen).

@@ -41,7 +41,7 @@ function renderWertInhalt(wert: unknown): React.ReactNode {
         className={
           wert
             ? 'inline-flex rounded bg-emerald-50 px-1.5 py-0.5 text-[11px] font-medium text-emerald-800'
-            : 'inline-flex rounded bg-gray-100 px-1.5 py-0.5 text-[11px] font-medium text-gray-600'
+            : 'inline-flex rounded bg-surface-sunken px-1.5 py-0.5 text-[11px] font-medium text-ink-muted'
         }
       >
         {wert ? 'Aktiv' : 'Aus'}
@@ -71,8 +71,8 @@ function renderWertInhalt(wert: unknown): React.ReactNode {
                 activeBool
                   ? subVal
                     ? 'inline-flex items-center gap-1 whitespace-nowrap rounded border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 text-[11px] text-emerald-900'
-                    : 'inline-flex items-center gap-1 whitespace-nowrap rounded border border-gray-200 bg-gray-50 px-1.5 py-0.5 text-[11px] text-gray-600'
-                  : 'inline-flex items-center gap-1 rounded border border-gray-200 bg-white px-1.5 py-0.5 text-[11px] text-gray-800'
+                    : 'inline-flex items-center gap-1 whitespace-nowrap rounded border border-ink-border bg-surface-sunken px-1.5 py-0.5 text-[11px] text-ink-muted'
+                  : 'inline-flex items-center gap-1 rounded border border-ink-border bg-surface px-1.5 py-0.5 text-[11px] text-ink'
               }
             >
               <span className="font-medium">{labelForKey(subKey)}:</span>
@@ -99,14 +99,14 @@ function FeldTabelle({
   if (eintraege.length === 0) return null;
   return (
     <div className="mt-1.5 min-w-0 max-w-full">
-      <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-500">{titel}</p>
+      <p className="text-[10px] font-semibold uppercase tracking-wide text-ink-muted">{titel}</p>
       <dl className="mt-1 grid min-w-0 gap-x-3 gap-y-1.5 text-xs sm:grid-cols-[minmax(120px,auto)_1fr]">
         {eintraege.map(([schluessel, wert]) => (
           <React.Fragment key={schluessel}>
-            <dt className="min-w-0 break-words font-medium text-gray-700">
+            <dt className="min-w-0 break-words font-medium text-ink">
               {labelForKey(schluessel)}
             </dt>
-            <dd className="min-w-0 break-words text-gray-800">{renderWertInhalt(wert)}</dd>
+            <dd className="min-w-0 break-words text-ink">{renderWertInhalt(wert)}</dd>
           </React.Fragment>
         ))}
       </dl>
@@ -118,27 +118,27 @@ export const AuditTimelineList: React.FC<{
   items: AuditLogDetail[];
   showObjectLink?: boolean;
 }> = ({ items, showObjectLink = false }) => (
-  <ol className="relative min-w-0 max-w-full space-y-3 border-s border-gray-200 ps-4">
+  <ol className="relative min-w-0 max-w-full space-y-3 border-s border-ink-border ps-4">
     {items.map((eintrag) => (
       <li key={eintrag.id} className="relative min-w-0">
         <span
-          className="absolute -start-[21px] top-1.5 h-2.5 w-2.5 rounded-full border border-white bg-blue-600"
+          className="absolute -start-[21px] top-1.5 h-2.5 w-2.5 rounded-full border border-white bg-primary-600"
           aria-hidden
         />
-        <div className="min-w-0 max-w-full overflow-hidden rounded-lg border border-gray-200 bg-white p-3">
+        <div className="min-w-0 max-w-full overflow-hidden rounded-lg border border-ink-border bg-surface p-3">
           <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-            <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-sm font-semibold text-gray-900">
+            <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-sm font-semibold text-ink">
               <span className="break-words">{aktionLabel(eintrag.aktion)}</span>
-              <span className="inline-flex max-w-full truncate rounded bg-gray-100 px-1.5 py-0.5 text-xs font-medium text-gray-700">
+              <span className="inline-flex max-w-full truncate rounded bg-surface-sunken px-1.5 py-0.5 text-xs font-medium text-ink">
                 {eintrag.entitaet_typ}
               </span>
               {eintrag.sequence_number != null && (
-                <span className="inline-flex rounded bg-gray-100 px-1.5 py-0.5 text-xs font-medium tabular-nums text-gray-600">
+                <span className="inline-flex rounded bg-surface-sunken px-1.5 py-0.5 text-xs font-medium tabular-nums text-ink-muted">
                   Seq. {eintrag.sequence_number}
                 </span>
               )}
             </div>
-            <p className="min-w-0 break-words text-xs tabular-nums text-gray-600">
+            <p className="min-w-0 break-words text-xs tabular-nums text-ink-muted">
               {formatDateTime(eintrag.timestamp)} ·{' '}
               {eintrag.user_name ?? (eintrag.user_id ? 'Mitarbeiter' : 'System')}
             </p>
@@ -146,14 +146,14 @@ export const AuditTimelineList: React.FC<{
           <FeldTabelle titel="Alt" daten={eintrag.alt_wert} />
           <FeldTabelle titel="Neu" daten={eintrag.neuer_wert} />
           <div className="mt-1.5 flex min-w-0 flex-wrap items-center justify-between gap-2">
-            <p className="min-w-0 break-all font-mono text-[10px] text-gray-400">
+            <p className="min-w-0 break-all font-mono text-[10px] text-ink-muted">
               Hash {eintrag.current_hash?.slice(0, 16) ?? '—'}…{' '}
               {eintrag.hash_version ? `· v${eintrag.hash_version}` : ''}
             </p>
             {showObjectLink && (
               <Link
                 to={`/audit?objekt=${encodeURIComponent(eintrag.entitaet_typ)}&id=${encodeURIComponent(eintrag.entitaet_id)}`}
-                className="text-xs font-medium text-blue-600 hover:underline"
+                className="text-xs font-medium text-primary-600 hover:underline"
               >
                 Objekt im GoBD-Audit prüfen →
               </Link>

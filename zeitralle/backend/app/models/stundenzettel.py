@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Projekt-Stundenzettel (MS 13)
+ZeitRalle Backend - Projekt-Stundenzettel (MS 13)
 
 Wochenmatrix Auftrag x Mo-So fuer Buero-/Vertrauensarbeitszeit ohne
 Live-Stempeluhr. Der Bogen speichert nur das, was der Mitarbeiter

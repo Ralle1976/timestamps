@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Temporale Saetze (MS 4)
+ZeitRalle Backend - Temporale Saetze (MS 4)
 
 Versionierte Saetze mit gueltig_von/gueltig_bis (gueltig_bis = letzter
 gueltiger Tag, inklusive; NULL = unbefristet):

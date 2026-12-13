@@ -77,11 +77,11 @@ export const RessourcenPage: React.FC = () => {
       <div className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <Link to="/planer" className="inline-flex items-center gap-1 text-xs text-blue-700 hover:underline">
+            <Link to="/planer" className="inline-flex items-center gap-1 text-xs text-primary-700 hover:underline">
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" /> zurück zum Planer
             </Link>
-            <h1 className="mt-1 text-3xl font-bold tracking-tight text-gray-900">Ressourcen</h1>
-            <p className="mt-1 text-sm text-gray-600">
+            <h1 className="mt-1 text-3xl font-bold tracking-tight text-ink">Ressourcen</h1>
+            <p className="mt-1 text-sm text-ink-muted">
               Mitarbeiter, Maschinen und Externe mit Qualifikationen, Sätzen, Sperrzeiten und Bedienpflicht.
             </p>
           </div>
@@ -166,7 +166,7 @@ export const RessourcenPage: React.FC = () => {
               ) : (
                 <Card variant="bordered">
                   <CardContent>
-                    <p className="py-6 text-sm text-gray-500">Ressource auswählen, um Details zu bearbeiten.</p>
+                    <p className="py-6 text-sm text-ink-muted">Ressource auswählen, um Details zu bearbeiten.</p>
                   </CardContent>
                 </Card>
               )}

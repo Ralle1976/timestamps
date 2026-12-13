@@ -47,7 +47,7 @@ export const TerminAktionen: React.FC<TerminAktionenProps> = ({
   onErsatzSchliessen,
 }) => (
   <>
-    <div className="mt-3 flex flex-wrap gap-1.5 border-t border-gray-100 pt-3">
+    <div className="mt-3 flex flex-wrap gap-1.5 border-t border-ink-border/70 pt-3">
       {termin.ressourcen.map((ressource) => (
         <Button key={ressource.id} size="sm" variant="ghost" onClick={() => onErsatzLaden(ressource.id)}>
           Ersatz für {ressource.name}
@@ -67,15 +67,15 @@ export const TerminAktionen: React.FC<TerminAktionenProps> = ({
     </div>
 
     {ersatzFuer && (
-      <div className="mt-2 rounded-md border border-blue-200 bg-blue-50 p-2 text-sm">
+      <div className="mt-2 rounded-md border border-primary-200 bg-primary-50 p-2 text-sm">
         <div className="flex items-center justify-between">
-          <span className="font-medium text-blue-900">Ersatzvorschläge</span>
-          <button type="button" className="text-xs text-blue-700 underline" onClick={onErsatzSchliessen}>
+          <span className="font-medium text-primary-900">Ersatzvorschläge</span>
+          <button type="button" className="text-xs text-primary-700 underline" onClick={onErsatzSchliessen}>
             schließen
           </button>
         </div>
         {ersatzListe.length === 0 ? (
-          <p className="text-xs text-blue-800">Kein freier qualifizierter Ersatz gefunden.</p>
+          <p className="text-xs text-primary-700">Kein freier qualifizierter Ersatz gefunden.</p>
         ) : (
           <ul className="mt-1 flex flex-wrap gap-1">
             {ersatzListe.map((ressource) => (

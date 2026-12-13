@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Soll-Arbeitszeit-Berechnung Unit Tests
+ZeitRalle Backend - Soll-Arbeitszeit-Berechnung Unit Tests
 Pure function tests for soll_stunden_fuer_zeitraum (no database)
 
 Referenzdaten 2025/2026 (verifiziert gegen date.weekday()):

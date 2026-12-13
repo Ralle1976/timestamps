@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Data Breach API Integration Tests
+ZeitRalle Backend - Data Breach API Integration Tests
 Tests für DSGVO Art. 33/34 - Datenpannen-Meldung
 """
 import pytest

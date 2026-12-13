@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Pytest Configuration & Fixtures
+ZeitRalle Backend - Pytest Configuration & Fixtures
 Provides shared test fixtures for security testing
 """
 import os

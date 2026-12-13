@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Monatsabschluss Router (MS 12)
+ZeitRalle Backend - Monatsabschluss Router (MS 12)
 
 3-Stufen-Monatsabschluss: Mitarbeiter-Freigabe (self) → Vorgesetzten-
 Prüfung mit Blocker-Checkliste (admin) → Lohn-Festschreibung (admin).

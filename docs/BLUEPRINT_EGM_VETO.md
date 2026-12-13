@@ -876,7 +876,7 @@ Loch).
 | P0-2 `require_admin` schließt `kolonnenführer` ein | **CONFIRMED** | `core/auth.py:250` — `ADMIN_ROLES = ("admin", "kolonnenführer")`, durchgesetzt bei `:275-283`. **142 Aufrufstellen** von `Depends(require_admin)`. Nur `require_tenant_admin` (`:288-306`) schließt ihn aus |
 | P0-3 Rollenkette fehlt | **PARTLY** | Die **Zustandsmaschine** existiert und wird in Reihenfolge erzwungen: `models/monatsabschluss.py:73-80` (`keine\|mitarbeiter\|vorgesetzt\|lohn`), `monatsabschluss_service.py:284-286`, `:305-308`, `:336-337`. Was fehlt, ist die **Rollentrennung**: Stufe 2 und 3 hängen beide an `require_admin` (`routers/monatsabschluesse.py:219`, `:285`) — **kein Vier-Augen**. `vier_augen_service.py:130` zeigt, wie es geht; der Monatsabschluss nutzt es nicht |
 | P0-4 `ist_festgeschrieben` ungenutzt | **CONFIRMED, Wortlaut korrigiert** | Es ist **kein Modellfeld**, sondern ein Service-Helper: `monatsabschluss_service.py:352-356`. Repo-weit genau 2 Vorkommen: der Docstring (`models/monatsabschluss.py:14`) und die `def`. **Null Aufrufer, null Tests.** Das Modell trägt `festgeschrieben_am`/`festgeschrieben_von`, aber nichts liest sie als Wächter |
-| P0-5 keine Mandantentrennung auf DB-Ebene | **PARTLY — Prämisse falsch** | RLS-SQL **existiert**: `supabase/migrations/20250116_002_rls_policies.sql:8-16` (9 Tabellen, 24 `CREATE POLICY`), `20250119_007_archive_schema.sql:135-138`, `migrations/2025_11_23_jugendschutz_tables.sql:163-177`. Es ist aber **wirkungslos**: (a) die Policies lesen `request.jwt.claims` bzw. `app.current_tenant_id`, und **nichts in `app/` setzt das jemals**; (b) **kein `FORCE ROW LEVEL SECURITY`** im ganzen Repo — die Owner-Rolle aus `backend/.env.example:30` umgeht jede Policy; (c) 9 Alt-Tabellen gegen ~60 Modelle, und alle 34 `migrations/versions/*` legen Tabellen ohne RLS an. Jedes Modell hat `tenant_id` — die Isolation ist reine Applikationsschicht |
+| P0-5 keine Mandantentrennung auf DB-Ebene | **PARTLY — Prämisse falsch** | RLS-SQL **existiert**: `backend/migrations/base_sql/20250116_002_rls_policies.sql:8-16` (9 Tabellen, 24 `CREATE POLICY`), `20250119_007_archive_schema.sql:135-138`, `migrations/2025_11_23_jugendschutz_tables.sql:163-177`. Es ist aber **wirkungslos**: (a) die Policies lesen `request.jwt.claims` bzw. `app.current_tenant_id`, und **nichts in `app/` setzt das jemals**; (b) **kein `FORCE ROW LEVEL SECURITY`** im ganzen Repo — die Owner-Rolle aus `backend/.env.example:30` umgeht jede Policy; (c) 9 Alt-Tabellen gegen ~60 Modelle, und alle 34 `migrations/versions/*` legen Tabellen ohne RLS an. Jedes Modell hat `tenant_id` — die Isolation ist reine Applikationsschicht |
 
 #### P0-10 · LIVE — Laterale Privilegieneskalation über den Admin-Passwort-Reset
 
@@ -1377,7 +1377,7 @@ hier die Zusammenfassung.
 | Stelle | Änderung |
 |---|---|
 | §1 P0 | **Ergänzt um sechs Befunde:** P0-6 DATEV-Doppelzählung, P0-7 §3b-Lohnarten nicht emittiert, P0-8 Offline-Stempel mit Server-Timestamp, P0-9 CRDT-Stack ist toter Code, P0-10 Laterale Eskalation über Admin-Passwort-Reset (live), P0-11 MuSchG Cross-Tenant-IDOR auf Art.-9-Daten (latent) |
-| §1 P0-5 | **Präzisiert:** RLS-SQL existiert in `supabase/migrations/`, ist aber wirkungslos — `request.jwt.claims` wird nie gesetzt, kein `FORCE ROW LEVEL SECURITY`, 9 Alt-Tabellen gegen ~60 Modelle |
+| §1 P0-5 | **Präzisiert:** RLS-SQL existiert in `backend/migrations/base_sql/`, ist aber wirkungslos — `request.jwt.claims` wird nie gesetzt, kein `FORCE ROW LEVEL SECURITY`, 9 Alt-Tabellen gegen ~60 Modelle |
 | §1 P0-4 | **Präzisiert:** `ist_festgeschrieben` ist ein Service-Helper, kein Modellfeld; `festgeschrieben_am`/`festgeschrieben_von` existieren, werden aber von keinem Wächter gelesen |
 | §1 P0-3 | **Präzisiert:** Die Zustandsmaschine existiert und wird erzwungen; es fehlt die Rollentrennung und das Vier-Augen zwischen Stufe 2 und 3 |
 | §2 P1 | **Ergänzt um vier Befunde:** P1-12 DSGVO-Breach-Register für alle lesbar (live), P1-13 Regiebericht-BOLA inkl. Unterschrift (live), P1-14 `/metrics/security/*` ohne Dependency (latent), P1-15 Maschinen ohne Stundensatz |
@@ -1496,7 +1496,7 @@ Betriebsrat-Mitbestimmung (ohne die rollt kein 500-MA-Betrieb aus).
 
 **Was `NEEDS_BLUEPRINT_PATCH` konkret heißt:**
 
-| # | Bedingung für `GO_FOR_RELEASE_REVIEW` | Betroffen |
+| # | Bedingung für `GO_FOR_TANGO_REVIEW` | Betroffen |
 |---|---|---|
 | 1 | P0-6 und P0-7 behoben oder als S0-Pflicht mit Test benannt | `datev_export.py` |
 | 2 | P0-10 behoben — `/auth/admin/reset-password` auf `require_tenant_admin` | `auth.py:381-386` |
@@ -1508,7 +1508,7 @@ Betriebsrat-Mitbestimmung (ohne die rollt kein 500-MA-Betrieb aus).
 | 8 | P0-11 und P1-14 (latente Router) gemountet-mit-Wächter oder gelöscht | §2.10 |
 | 9 | RPO/RTO entweder technisch erreicht oder vertraglich zurückgenommen | §2.8 |
 
-**Nach diesen neun Punkten: `GO_FOR_RELEASE_REVIEW`.** Die Architektur trägt.
+**Nach diesen neun Punkten: `GO_FOR_TANGO_REVIEW`.** Die Architektur trägt.
 Die Lücken sind scharf umrissen und in S0/S1 zu schließen.
 
 **Was dieses Dokument nicht tut:** Es ändert keinen Code. Alle Nachträge

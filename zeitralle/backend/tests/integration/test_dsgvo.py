@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - DSGVO Compliance Tests
+ZeitRalle Backend - DSGVO Compliance Tests
 Tests für DSGVO-Anforderungen (Art. 15-20 DSGVO)
 """
 import pytest

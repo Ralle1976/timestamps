@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Planung: Ersatzvorschläge (MS 9)
+ZeitRalle Backend - Planung: Ersatzvorschläge (MS 9)
 
 When someone is ill or on vacation the planner needs a free qualified
 replacement. Candidates are active resources of the same type; a candidate

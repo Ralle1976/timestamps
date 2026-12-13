@@ -15,9 +15,9 @@ mv backend/app/core/middleware.py backend/app/core/middleware_old.py
 mv backend/app/core/middleware_secure.py backend/app/core/middleware.py
 ```
 
-**Supabase JWT Hook einrichten**:
+**PostgreSQL 16 JWT Hook einrichten**:
 ```sql
--- In Supabase SQL Editor ausführen:
+-- In PostgreSQL 16 SQL Editor ausführen:
 -- docs/security/SECURITY_AUDIT_2025.md → Finding #1 → SQL Code kopieren
 ```
 
@@ -28,7 +28,7 @@ cd backend
 uvicorn app.main:app --reload
 
 # Request MIT Token (funktioniert):
-curl -H "Authorization: Bearer YOUR_SUPABASE_JWT" \
+curl -H "Authorization: Bearer <ACCESS_JWT>" \
      http://localhost:8000/api/v1/zeiterfassung/history
 
 # Request OHNE Token (wird abgelehnt):
@@ -45,11 +45,11 @@ curl http://localhost:8000/api/v1/zeiterfassung/history
 cd zeitralle
 
 # Migration anwenden
-supabase db push --include-all
+PostgreSQL 16 db push --include-all
 
 # Oder manuell:
-# 1. Öffne Supabase SQL Editor
-# 2. Kopiere Inhalt von supabase/migrations/20250119_003_security_fixes.sql
+# 1. Öffne PostgreSQL 16 SQL Editor
+# 2. Kopiere Inhalt von backend/migrations/base_sql/20250119_003_security_fixes.sql
 # 3. Führe aus
 ```
 
@@ -111,7 +111,7 @@ async def clock_in(...):
   - [x] `middleware_secure.py` aktivieren → `middleware.py` ersetzt
   - [x] `backend/app/core/auth.py` integriert
   - [x] Integration-Tests erstellt (`tests/integration/test_auth_middleware.py`)
-  - [ ] Supabase Custom Claims Hook einrichten (noch TODO)
+  - [ ] PostgreSQL 16 Custom Claims Hook einrichten (noch TODO)
   - [ ] Alle Router updaten (Dependencies) (noch TODO)
   - [ ] Testen: RLS mit echten JWT-Tokens (noch TODO)
 
@@ -167,7 +167,7 @@ async def clock_in(...):
 
 - [ ] **F11: Backup Policy** (1h)
   - [ ] Dokumentiert in `docs/security/BACKUP_POLICY.md`
-  - [ ] Supabase Auto-Backup aktiv
+  - [ ] PostgreSQL 16 Auto-Backup aktiv
   - [ ] Manueller Backup-Test
 
 - [ ] **Security Testing** (8h)
@@ -234,7 +234,7 @@ Vor dem Produktivstart:
 - [ ] HTTPS erzwungen (HSTS Header aktiv)
 
 ### Production
-- [ ] Supabase: RLS aktiviert und getestet
+- [ ] PostgreSQL 16: RLS aktiviert und getestet
 - [ ] Sentry konfiguriert (Error Tracking)
 - [ ] Backups automatisiert
 - [ ] Monitoring aktiv (Uptime, Performance)
@@ -253,7 +253,7 @@ Vor dem Produktivstart:
 **Bei Fragen**:
 1. Siehe `docs/security/SECURITY_AUDIT_2025.md` → Detaillierte Lösungen
 2. Beispiel-Code: `backend/app/routers/zeiterfassung_secure.py`
-3. Supabase Docs: https://supabase.com/docs/guides/auth/row-level-security
+3. PostgreSQL 16 Docs: https://PostgreSQL 16.com/docs/guides/auth/row-level-security
 
 **Bei Security-Incidents**:
 1. Siehe `docs/security/INCIDENT_RESPONSE.md` (TODO: erstellen)
@@ -264,7 +264,7 @@ Vor dem Produktivstart:
 
 **Status**: F1 (JWT Auth Middleware) ✅ Implementiert (2025-11-19)
 **Nächste Schritte**:
-1. Supabase Custom Claims Hook einrichten (F1 vollständig abschließen)
+1. PostgreSQL 16 Custom Claims Hook einrichten (F1 vollständig abschließen)
 2. Router mit Auth-Dependencies updaten
 3. Integration-Tests ausführen: `pytest backend/tests/integration/test_auth_middleware.py -v`
 

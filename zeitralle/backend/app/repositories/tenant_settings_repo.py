@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - TenantSettings Repo
+ZeitRalle Backend - TenantSettings Repo
 Reads and creates the one settings row per tenant (tenant_settings).
 """
 from typing import Optional

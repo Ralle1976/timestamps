@@ -6,7 +6,7 @@
 WOCHE 1: FOUNDATION
 ┌─────────────────────────────────────────────────────────────┐
 │                                                             │
-│  W1-T1 (Supabase Setup)                                    │
+│  W1-T1 (PostgreSQL 16 Setup)                                    │
 │    ↓                                                        │
 │  W1-T2 (Backend Core) ────┐                                │
 │    ↓                       ↓                                │
@@ -101,7 +101,7 @@ TOTAL CRITICAL PATH: 77 Stunden (≈ 19 Arbeitstage bei 4h/Tag)
 
 | Task       | Abhängig von      | Blockiert        | Dateien (Konfliktpotential)           |
 |------------|-------------------|------------------|---------------------------------------|
-| W1-T1      | -                 | W1-T2            | supabase/migrations/*.sql             |
+| W1-T1      | -                 | W1-T2            | backend/migrations/base_sql/*.sql             |
 | W1-T2      | W1-T1             | W1-T4, W2-T1     | backend/app/main.py                   |
 | W1-T3      | -                 | W1-T4            | frontend/src/App.tsx                  |
 | W1-T4      | W1-T2, W1-T3      | W1-T5, W2-T3     | auth.service.ts, useAuth.ts           |
@@ -175,7 +175,7 @@ TOTAL CRITICAL PATH: 77 Stunden (≈ 19 Arbeitstage bei 4h/Tag)
 
 ---
 
-## SUPABASE SCHEMA ↔ FASTAPI MODELS
+## PostgreSQL 16 SCHEMA ↔ FASTAPI MODELS
 
 ### Schema-Migration-Dependencies
 
@@ -220,7 +220,7 @@ STAGE 5: Deploy (sequential)
 
 **Deployment Dependencies**:
 - Frontend KANN NICHT deployed werden OHNE Backend API erreichbar
-- Backend KANN NICHT deployed werden OHNE Supabase Migrations
+- Backend KANN NICHT deployed werden OHNE PostgreSQL 16 Migrations
 
 ---
 
@@ -228,7 +228,7 @@ STAGE 5: Deploy (sequential)
 
 ### Ende Woche 1: Foundation Check
 **Kriterien**:
-- [ ] Supabase läuft, RLS funktioniert
+- [ ] PostgreSQL 16 läuft, RLS funktioniert
 - [ ] Backend /health gibt 200
 - [ ] Frontend lädt ohne Fehler
 - [ ] Login/Logout funktioniert

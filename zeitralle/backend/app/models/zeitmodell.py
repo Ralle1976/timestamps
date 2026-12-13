@@ -1,4 +1,4 @@
-"""TimeStamps Backend - Zeitmodell-Engine (MS 7)
+"""ZeitRalle Backend - Zeitmodell-Engine (MS 7)
 
 Temporale Arbeitszeitmodelle lösen die starre Tenant-Kalender-Bindung ab:
   - zeitmodelle             Modell je Mandant mit typ-spezifischer

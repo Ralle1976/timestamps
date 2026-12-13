@@ -142,7 +142,7 @@ export const BranchenPage: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             to="/einstellungen"
-            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50"
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-ink-border bg-surface px-3 py-1.5 text-sm font-medium text-ink transition-colors hover:bg-surface-sunken"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Zurück zu Einstellungen
@@ -155,8 +155,8 @@ export const BranchenPage: React.FC = () => {
         </div>
 
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-gray-900">Branche &amp; Module</h1>
-          <p className="mt-1 text-gray-600">
+          <h1 className="text-3xl font-bold tracking-tight text-ink">Branche &amp; Module</h1>
+          <p className="mt-1 text-ink-muted">
             Wählen Sie eine Branchenvorlage als Startpunkt oder passen Sie jedes Modul einzeln an.
           </p>
           <div className="mt-3">
@@ -236,7 +236,7 @@ export const BranchenPage: React.FC = () => {
                 </div>
               </CardHeader>
               <CardContent>
-                <p className="text-sm text-gray-700">
+                <p className="text-sm text-ink">
                   <span className="font-semibold">{einstellungen.preset_name}</span>
                   {einstellungen.preset_gewaehlt_am
                     ? ` · bestätigt am ${new Date(einstellungen.preset_gewaehlt_am).toLocaleDateString('de-DE')}`
@@ -245,7 +245,7 @@ export const BranchenPage: React.FC = () => {
                     ? ` · ${anzahlUeberschrieben} manuelle Modul-Anpassung(en)`
                     : ''}
                 </p>
-                <p className="mt-1 text-xs text-gray-500">
+                <p className="mt-1 text-xs text-ink-muted">
                   Klicken Sie unten auf eine Branche, um vor dem Speichern die Vorschau der
                   enthaltenen Module zu prüfen.
                 </p>
@@ -253,7 +253,7 @@ export const BranchenPage: React.FC = () => {
             </Card>
 
             <section aria-labelledby="preset-titel" className="space-y-3">
-              <h2 id="preset-titel" className="text-lg font-semibold text-gray-900">
+              <h2 id="preset-titel" className="text-lg font-semibold text-ink">
                 Branche wählen (mit Modul-Vorschau)
               </h2>
               <div className="grid gap-3 sm:grid-cols-2">
@@ -281,7 +281,7 @@ export const BranchenPage: React.FC = () => {
                           ? 'border-warning-600 bg-warning-50'
                           : aktiv
                             ? 'border-primary-600 bg-primary-50'
-                            : 'border-ink-border bg-white hover:border-ink-strong',
+                            : 'border-ink-border bg-surface hover:border-ink-strong',
                       )}
                     >
                       <div>
@@ -306,7 +306,7 @@ export const BranchenPage: React.FC = () => {
                         {aktiveModule.map((modul) => (
                           <span
                             key={modul.id}
-                            className="rounded border border-ink-border bg-white px-1.5 py-0.5 text-[11px] font-medium text-ink"
+                            className="rounded border border-ink-border bg-surface px-1.5 py-0.5 text-[11px] font-medium text-ink"
                           >
                             {modul.label}
                           </span>
@@ -321,7 +321,7 @@ export const BranchenPage: React.FC = () => {
                 <Card variant="bordered" className="border-amber-300 bg-amber-50/70">
                   <CardContent className="space-y-3 pt-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h3 className="text-sm font-semibold text-gray-900">
+                      <h3 className="text-sm font-semibold text-ink">
                         Vorschau: Wechsel auf „{vorschauPreset.name}“
                       </h3>
                       {anzahlUeberschrieben > 0 && (
@@ -345,7 +345,7 @@ export const BranchenPage: React.FC = () => {
                                 ? nachher
                                   ? 'border-green-300 bg-green-50 text-green-900'
                                   : 'border-red-200 bg-red-50 text-red-900'
-                                : 'border-gray-200 bg-white text-gray-600',
+                                : 'border-ink-border bg-surface text-ink-muted',
                             )}
                           >
                             <span>{modul.label}</span>
@@ -435,8 +435,8 @@ export const BranchenPage: React.FC = () => {
 
             <Card variant="bordered">
               <CardHeader>
-                <h2 className="text-lg font-semibold text-gray-900">Module im Detail</h2>
-                <p className="mt-1 text-sm text-gray-600">
+                <h2 className="text-lg font-semibold text-ink">Module im Detail</h2>
+                <p className="mt-1 text-sm text-ink-muted">
                   Jedes Modul lässt sich unabhängig von der Branche zu- oder abschalten.
                   Abgeschaltete Module verschwinden aus Navigation und Hilfe (gesetzliche
                   Pflichtbereiche bleiben davon unberührt).

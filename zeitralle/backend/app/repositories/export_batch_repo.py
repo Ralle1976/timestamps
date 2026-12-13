@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Export-Ledger Repository
+ZeitRalle Backend - Export-Ledger Repository
 
 DB-Zugriff fuer Export-Laeufe, Festschreibung und Lohnart-Mappings.
 Schreiboperationen flushen nur; Commit/Audit macht der Router in derselben

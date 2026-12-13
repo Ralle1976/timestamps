@@ -1,5 +1,5 @@
 -- =============================================================================
--- TIMESTAMPS - IMMUTABLE AUDIT LOG MIT HASH-CHAIN
+-- ZEITRALLE - IMMUTABLE AUDIT LOG MIT HASH-CHAIN
 -- Migration: 20250119_006_immutable_audit_log.sql
 -- Autor: Ralle
 -- Datum: 2025-01-19

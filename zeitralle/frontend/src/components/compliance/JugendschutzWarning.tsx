@@ -22,7 +22,7 @@ export const JugendschutzWarning: React.FC<JugendschutzWarningProps> = ({
   if (altersgruppe === "VOLLJAEHRIG") return null;
 
   const bgColor = status === "RED" ? "bg-red-50 border-red-200" :
-                  status === "YELLOW" ? "bg-yellow-50 border-yellow-200" : "bg-blue-50 border-blue-200";
+                  status === "YELLOW" ? "bg-yellow-50 border-yellow-200" : "bg-primary-50 border-primary-200";
 
   return (
     <div className={"rounded-lg p-4 mb-4 border " + bgColor}>
@@ -30,8 +30,8 @@ export const JugendschutzWarning: React.FC<JugendschutzWarningProps> = ({
         <div className="flex items-center">
           <span className="text-2xl mr-3">{altersgruppe === "KIND" ? "👶" : "🧒"}</span>
           <div>
-            <h3 className="font-semibold text-gray-900">JArbSchG-Schutz aktiv</h3>
-            <p className="text-sm text-gray-600">
+            <h3 className="font-semibold text-ink">JArbSchG-Schutz aktiv</h3>
+            <p className="text-sm text-ink-muted">
               {employeeName} ({altersgruppe === "KIND" ? "Kind" : "Jugendlicher"})
             </p>
           </div>
@@ -39,15 +39,15 @@ export const JugendschutzWarning: React.FC<JugendschutzWarningProps> = ({
         <ComplianceStatusBadge status={status} />
       </div>
       <div className="mt-4 grid grid-cols-2 gap-4">
-        <div className="bg-white rounded p-3">
-          <p className="text-xs text-gray-500 uppercase">Verbleibend heute</p>
-          <p className={"text-xl font-bold " + (remainingDailyHours <= 1 ? "text-red-600" : "text-gray-900")}>
+        <div className="bg-surface rounded p-3">
+          <p className="text-xs text-ink-muted uppercase">Verbleibend heute</p>
+          <p className={"text-xl font-bold " + (remainingDailyHours <= 1 ? "text-red-600" : "text-ink")}>
             {remainingDailyHours.toFixed(1)}h
           </p>
         </div>
-        <div className="bg-white rounded p-3">
-          <p className="text-xs text-gray-500 uppercase">Verbleibend Woche</p>
-          <p className={"text-xl font-bold " + (remainingWeeklyHours <= 5 ? "text-red-600" : "text-gray-900")}>
+        <div className="bg-surface rounded p-3">
+          <p className="text-xs text-ink-muted uppercase">Verbleibend Woche</p>
+          <p className={"text-xl font-bold " + (remainingWeeklyHours <= 5 ? "text-red-600" : "text-ink")}>
             {remainingWeeklyHours.toFixed(1)}h
           </p>
         </div>

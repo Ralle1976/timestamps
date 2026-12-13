@@ -262,8 +262,8 @@ export const PlanungPage: React.FC = () => {
             )}
 
             {konflikte.length > 0 && (
-              <div className="rounded-lg border border-gray-200 bg-white p-3">
-                <h2 className="mb-2 text-sm font-semibold text-gray-900">Konflikte dieser Woche</h2>
+              <div className="rounded-lg border border-ink-border bg-surface p-3">
+                <h2 className="mb-2 text-sm font-semibold text-ink">Konflikte dieser Woche</h2>
                 <KonfliktListe konflikte={konflikte} />
               </div>
             )}

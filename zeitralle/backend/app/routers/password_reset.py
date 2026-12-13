@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Self-Service Password Reset Router (S7)
+ZeitRalle Backend - Self-Service Password Reset Router (S7)
 
 Forgot-password flow: request a reset link by email (generic answer,
 no user enumeration), confirm with the token from the mail and set a

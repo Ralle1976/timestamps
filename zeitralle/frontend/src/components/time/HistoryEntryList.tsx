@@ -54,7 +54,7 @@ export const HistoryEntryList: React.FC = () => {
           </div>
           <div className="flex flex-wrap items-end gap-2">
             <div>
-              <label htmlFor="history-von" className="mb-1 block text-xs font-medium text-gray-500">
+              <label htmlFor="history-von" className="mb-1 block text-xs font-medium text-ink-muted">
                 Von
               </label>
               <input
@@ -63,11 +63,11 @@ export const HistoryEntryList: React.FC = () => {
                 value={von}
                 max={bis}
                 onChange={(e) => setVon(e.target.value)}
-                className="min-h-[44px] rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+                className="min-h-[44px] rounded-lg border border-ink-border px-3 py-2 text-sm focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-200"
               />
             </div>
             <div>
-              <label htmlFor="history-bis" className="mb-1 block text-xs font-medium text-gray-500">
+              <label htmlFor="history-bis" className="mb-1 block text-xs font-medium text-ink-muted">
                 Bis
               </label>
               <input
@@ -76,7 +76,7 @@ export const HistoryEntryList: React.FC = () => {
                 value={bis}
                 min={von}
                 onChange={(e) => setBis(e.target.value)}
-                className="min-h-[44px] rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+                className="min-h-[44px] rounded-lg border border-ink-border px-3 py-2 text-sm focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-200"
               />
             </div>
             <Button size="sm" onClick={applyFilter} disabled={isLoadingHistory || bis < von}>
@@ -92,7 +92,7 @@ export const HistoryEntryList: React.FC = () => {
         {isLoadingHistory && historyEntries.length === 0 ? (
           <Spinner size="md" />
         ) : historyEntries.length === 0 ? (
-          <div className="py-8 text-center text-gray-500">
+          <div className="py-8 text-center text-ink-muted">
             Keine Einträge im Zeitraum {von} – {bis}
           </div>
         ) : (
@@ -116,7 +116,7 @@ export const HistoryEntryList: React.FC = () => {
               </div>
             )}
             {!hasMoreHistory && (
-              <p className="mt-4 text-center text-xs text-gray-400">
+              <p className="mt-4 text-center text-xs text-ink-muted">
                 Alle Einträge im Zeitraum geladen
               </p>
             )}

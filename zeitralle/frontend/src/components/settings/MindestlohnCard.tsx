@@ -70,13 +70,13 @@ export const MindestlohnCard: React.FC<MindestlohnCardProps> = ({ initialSetting
   };
 
   const inputClass =
-    'w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200';
+    'w-full rounded-lg border border-ink-border px-4 py-2 focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-200';
 
   return (
     <Card>
       <CardHeader>
         <div className="flex items-center gap-2">
-          <Euro className="h-5 w-5 text-blue-600" />
+          <Euro className="h-5 w-5 text-primary-600" />
           <CardTitle>Mindestlohn (MiLoG)</CardTitle>
           <InfoTooltip
             title={DOMAIN_TOOLTIPS.mindestlohn.title}
@@ -86,14 +86,14 @@ export const MindestlohnCard: React.FC<MindestlohnCardProps> = ({ initialSetting
         </div>
       </CardHeader>
       <CardContent>
-        <p className="mb-4 text-sm text-gray-600">
+        <p className="mb-4 text-sm text-ink-muted">
           Wirksam: {toGermanDecimal(settings.wirksam_eur)} EUR –{' '}
           {settings.quelle === 'mandant' ? 'Mandant' : 'Server-Voreinstellung'}
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label htmlFor="mindestlohn_eur" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="mindestlohn_eur" className="block text-sm font-medium text-ink mb-1">
               Mindestlohn pro Stunde in EUR
             </label>
             <input
@@ -107,7 +107,7 @@ export const MindestlohnCard: React.FC<MindestlohnCardProps> = ({ initialSetting
               disabled={isSaving}
               autoComplete="off"
             />
-            <p className="mt-1 text-xs text-gray-500">
+            <p className="mt-1 text-xs text-ink-muted">
               Leer lassen, um die Server-Voreinstellung zu verwenden.
             </p>
           </div>

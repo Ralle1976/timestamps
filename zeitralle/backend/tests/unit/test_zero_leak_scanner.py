@@ -47,7 +47,7 @@ def test_detects_local_paths_private_ips_and_internal_hosts() -> None:
     win_path = "C:\\" + "Users" + "\\alice\\secret\\repo"
     posix_path = "/" + "home" + "/bob/project/data"
     priv_ip = "192.168." + "10.42"
-    int_host = "https://zeiterfassung." + "ralle1976" + ".cloud"
+    int_host = "https://zeiterfassung." + "ralle" + "1976" + ".cloud"
     srv = "ssh " + "ionos" + "-srv2"
     sample = f"{win_path}\n{posix_path}\n{priv_ip}\n{int_host}\n{srv}\n"
     findings = zl.scan_text(sample, path="deploy.sh")
@@ -127,3 +127,28 @@ def test_git_tree_and_deleted_secret_in_history(tmp_path: Path) -> None:
     # CLI exit code test: tree is clean (0), history fails with --fail-on-findings (1).
     assert zl.main(["--root", str(repo), "--mode", "tree", "--fail-on-findings"]) == 0
     assert zl.main(["--root", str(repo), "--mode", "history", "--fail-on-findings"]) == 1
+
+
+def test_hardened_scanner_catches_vps_ip_supabase_jwt_and_hex_secret():
+    vps_ip = "87.106" + ".9.85"
+    supa_ref = "jbvj" + "fstorpgdropxezrv"
+    supa_host = "demo." + "supa" + "base.co"
+    supa_env = "SUPA" + "BASE_SERVICE_ROLE_KEY=dummy"
+    jwt_tok = "eyJ" + "hbGciOiJIUzI1NiJ9.payload123.sig456"
+    jwt_hex = "JWT_SECRET=" + ("ab" * 24)
+    win_ext = "E:\\" + "AGY-Work\\Zeiterfassung"
+    blob = "\n".join([vps_ip, supa_ref, supa_host, supa_env, jwt_tok, jwt_hex, win_ext])
+
+    cats = {f.category for f in zl.scan_text(blob, path="docs/leak.md")}
+    assert {"leaked_vps_ip", "supabase_leak", "jwt_token", "hardcoded_secret", "local_path_windows"} <= cats
+
+    # Even inside tests/, leaked VPS IPs & secrets must still fail while synthetic RFC1918 fixtures pass.
+    test_blob = vps_ip + "\n10.0.0.5\n"
+    test_cats = {f.category for f in zl.scan_text(test_blob, path="zeitralle/backend/tests/unit/sample.py")}
+    assert "leaked_vps_ip" in test_cats
+    assert "private_ip" not in test_cats
+
+
+def test_allowed_env_test_example_and_lockfile_emails():
+    assert zl.check_path_artifact("zeitralle/backend/.env.test.example") is None
+    assert zl.scan_text('{"email":"maint@' + 'pkg.org"}', path="zeitralle/frontend/package-lock.json") == []

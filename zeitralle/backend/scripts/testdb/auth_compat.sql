@@ -2,16 +2,15 @@
 --
 -- Warum es das braucht
 -- --------------------
--- Die handgeschriebenen Basis-SQL-Dateien stammen aus der Supabase-Zeit und
--- benutzen auth.uid() / auth.tenant_id() / auth.user_id() / auth.is_admin().
--- In Supabase lieferte das Schema `auth` diese Funktionen mit; die App ist
--- aber self-hosted (Supabase wurde am 2026-11-19 abgeloest) und setzt
--- keinerlei Session-Settings - die Aufrufe liefern in Produktion also NULL.
+-- Die handgeschriebenen Basis-SQL-Dateien benutzen auth.uid() / auth.tenant_id() /
+-- auth.user_id() / auth.is_admin(). In selbst gehostetem PostgreSQL existiert
+-- kein eingebautes Schema `auth`, da die App eigene JWTs nutzt und keine
+-- Session-Settings setzt - die Aufrufe liefern in Produktion also NULL.
 --
 -- Damit die Basis-SQL-Dateien unveraendert anwendbar bleiben, legt dieser
--- Shim das Schema und die vier Funktionen an. auth.uid() liest zuerst
--- app.current_user_id, dann den Supabase-JWT-Claim - dieselbe Reihenfolge,
--- die die Legacy-Policies erwarten. Ist nichts gesetzt, kommt NULL heraus:
+-- Shim das Schema und die Funktionen an. auth.uid() liest zuerst
+-- app.current_user_id, dann request.jwt.claims - dieselbe Reihenfolge,
+-- die die Basis-Policies erwarten. Ist nichts gesetzt, kommt NULL heraus:
 -- das entspricht dem Produktionsverhalten.
 --
 -- Der Shim aendert keine App-Logik. Er macht nur den Aufbau der Test-DB

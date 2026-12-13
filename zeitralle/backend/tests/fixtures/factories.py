@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Test Data Factories
+ZeitRalle Backend - Test Data Factories
 Factory Boy factories für strukturierte Test-Daten-Generierung
 """
 import factory

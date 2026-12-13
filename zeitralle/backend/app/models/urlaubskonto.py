@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Urlaubskonto Model (MS 12)
+ZeitRalle Backend - Urlaubskonto Model (MS 12)
 
 Jahres-Urlaubskonto je Mitarbeiter: Anspruch, anteilige Kürzung bei
 Ein-/Austritt, Resturlaub aus dem Vorjahr (mit Verfallsdatum, §7 BUrlG:

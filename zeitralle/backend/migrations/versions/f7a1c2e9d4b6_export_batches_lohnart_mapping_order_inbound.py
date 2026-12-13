@@ -4,7 +4,7 @@ Revision ID: f7a1c2e9d4b6
 Revises: e1f2a3b4c5d6
 Create Date: 2026-12-08
 
-MS 5 (TimeStamps v2) in drei Teilen:
+MS 5 (ZeitRalle v2) in drei Teilen:
 
 1. export_batches / export_batch_items - Festschreibung exportierter
    Lohnarten-Werte. Append-only: eine Korrektur ist eine neue Zeile mit

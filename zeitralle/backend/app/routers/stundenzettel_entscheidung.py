@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Stundenzettel-Entscheidungen (MS 13), /api/v1/stundenzettel
+ZeitRalle Backend - Stundenzettel-Entscheidungen (MS 13), /api/v1/stundenzettel
 
 The backoffice's transitions of a submitted sheet: approve (four eyes),
 return it to the owner with a reason, or cancel a whole approved sheet. They

@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - GAEB-Import (MS 6)
+ZeitRalle Backend - GAEB-Import (MS 6)
 
 Liest Leistungsverzeichnisse aus GAEB-DA-XML (Phasen DA81 LV, DA83
 Angebot, DA86 Auftragsbestaetigung; Dateiendungen .X81/.X83/.X86 und

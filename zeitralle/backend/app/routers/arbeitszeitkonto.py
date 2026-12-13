@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Arbeitszeitkonto Router (Ist-Abgleich, D1)
+ZeitRalle Backend - Arbeitszeitkonto Router (Ist-Abgleich, D1)
 
 Lese-Endpunkte für die Tages-/Monatsabgleichsdaten und der admin-only
 Recalc-Trigger. Identity: get_current_user löst JWT-sub zentral auf

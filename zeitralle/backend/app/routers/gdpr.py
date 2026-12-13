@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - GDPR/DSGVO Router
+ZeitRalle Backend - GDPR/DSGVO Router
 API endpoints für DSGVO-Compliance (Art. 15 DSGVO - Auskunftsrecht)
 
 WICHTIG: Diese Endpoints ermöglichen Usern den Export ihrer Personendaten

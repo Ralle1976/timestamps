@@ -1,4 +1,4 @@
-"""TimeStamps Backend - Arbeitsunfaelle-Router (MS 15).
+"""ZeitRalle Backend - Arbeitsunfaelle-Router (MS 15).
 
 Arbeitsunfall-Dokumentation nach SGB VII §193: erfassen (erfasst),
 bearbeiten (nur erfasst), BG-Meldung binnen Meldefrist, Abschluss,

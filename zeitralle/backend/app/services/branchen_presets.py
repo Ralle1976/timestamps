@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Branchen-Presets (MS 13)
+ZeitRalle Backend - Branchen-Presets (MS 13)
 
 Catalog of the industry presets and their module matrix, union with the
 tenant's overrides (tenant_settings.module_flags) and read/write access to

@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Planung: Qualifikationskatalog (MS 9)
+ZeitRalle Backend - Planung: Qualifikationskatalog (MS 9)
 
 /api/v1/planung/qualifikationen - the tenant's tickets, licences and
 trainings. Planner only; the code is unique per tenant.

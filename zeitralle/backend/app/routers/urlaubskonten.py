@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Urlaubskonten Router (MS 12)
+ZeitRalle Backend - Urlaubskonten Router (MS 12)
 
 Jahres-Urlaubskonten: Admin pflegt Anspruch/Übertrag/Beschäftigungs-
 fenster, Mitarbeiter sehen ihren eigenen Stand und prüfen Team-

@@ -39,7 +39,7 @@ def _encode(payload: dict) -> str:
     return jwt.encode(payload, settings.JWT_SECRET, algorithm=settings.JWT_ALGORITHM)
 
 
-def _payload(sub, tenant_id=None, email="test.user@zeitralle.local", expires_in=timedelta(hours=1)) -> dict:
+def _payload(sub, tenant_id=None, email="test.user@testbetrieb.de", expires_in=timedelta(hours=1)) -> dict:
     """JWT-Payload mit int-Timestamps.
 
     expires_in als Dauer: negative Werte ergeben ein abgelaufenes Token.

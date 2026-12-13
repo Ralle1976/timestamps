@@ -35,18 +35,18 @@ export const IntegrationenPage: React.FC = () => {
     <MainLayout>
       <div className="space-y-6">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-bold text-gray-900 sm:text-3xl">
-            <Plug className="h-6 w-6 text-blue-600" aria-hidden="true" />
+          <h1 className="flex items-center gap-2 text-2xl font-bold text-ink sm:text-3xl">
+            <Plug className="h-6 w-6 text-primary-600" aria-hidden="true" />
             Integrationen
           </h1>
-          <p className="mt-1 text-sm text-gray-600 sm:text-base">
+          <p className="mt-1 text-sm text-ink-muted sm:text-base">
             Schnittstellen zur Buchhaltung und zu vorgelagerten Systemen — beides mit
             Prüfschritt vor dem Schreiben.
           </p>
         </div>
 
         <div
-          className="flex flex-wrap gap-2 border-b border-gray-200"
+          className="flex flex-wrap gap-2 border-b border-ink-border"
           role="tablist"
           aria-label="Integrationsbereiche"
         >
@@ -60,8 +60,8 @@ export const IntegrationenPage: React.FC = () => {
               className={cn(
                 'min-h-[44px] border-b-2 px-3 py-2 text-sm font-medium transition-colors duration-150',
                 tab === eintrag.id
-                  ? 'border-blue-600 text-blue-700'
-                  : 'border-transparent text-gray-600 hover:border-gray-300 hover:text-gray-800'
+                  ? 'border-primary-600 text-primary-700'
+                  : 'border-transparent text-ink-muted hover:border-ink-strong hover:text-ink'
               )}
             >
               {eintrag.label}
@@ -69,7 +69,7 @@ export const IntegrationenPage: React.FC = () => {
           ))}
         </div>
 
-        <p className="text-sm text-gray-600">{aktiv.beschreibung}</p>
+        <p className="text-sm text-ink-muted">{aktiv.beschreibung}</p>
 
         <div role="tabpanel" aria-label={aktiv.label}>
           {tab === 'export' ? <LohnExportPanel /> : <OrdersImportPanel />}

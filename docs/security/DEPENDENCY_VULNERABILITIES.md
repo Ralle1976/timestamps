@@ -196,7 +196,7 @@ GitHub hat **11 Sicherheitslücken** in den Backend-Dependencies gemeldet:
 | alembic | 1.13.1 | 1.17.2 | ✅ Kompatibel |
 | psycopg2-binary | 2.9.9 | 2.9.11 | ✅ Kompatibel |
 | asyncpg | 0.29.0 | 0.30.0 | ✅ Kompatibel |
-| supabase | 2.3.0 | 2.24.0 | ⚠️ Zu prüfen |
+| PostgreSQL 16 | 2.3.0 | 2.24.0 | ⚠️ Zu prüfen |
 | postgrest | 0.13.0 | 2.24.0 | ⚠️ Major Update |
 | python-multipart | 0.0.6 | 0.0.20 | ✅ Kompatibel |
 | bcrypt | 4.1.2 | 5.0.0 | ⚠️ Major Update |

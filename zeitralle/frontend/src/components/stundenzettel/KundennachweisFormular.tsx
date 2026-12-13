@@ -50,11 +50,11 @@ export const KundennachweisFormular: React.FC<{ auftraege: Auftrag[] }> = ({ auf
     <div className="space-y-3">
       <div className="grid gap-2 sm:grid-cols-3">
         <label className="block text-sm">
-          <span className="font-medium text-gray-700">Auftrag</span>
+          <span className="font-medium text-ink">Auftrag</span>
           <select
             value={auftragId}
             onChange={(event) => setAuftragId(event.target.value)}
-            className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
+            className="mt-1 w-full rounded-md border border-ink-border px-3 py-2"
           >
             <option value="">wählen …</option>
             {auftraege.map((auftrag) => (
@@ -66,23 +66,23 @@ export const KundennachweisFormular: React.FC<{ auftraege: Auftrag[] }> = ({ auf
           </select>
         </label>
         <label className="block text-sm">
-          <span className="font-medium text-gray-700">Von</span>
+          <span className="font-medium text-ink">Von</span>
           <input
             type="date"
             lang="de"
             value={von}
             onChange={(event) => setVon(event.target.value)}
-            className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
+            className="mt-1 w-full rounded-md border border-ink-border px-3 py-2"
           />
         </label>
         <label className="block text-sm">
-          <span className="font-medium text-gray-700">Bis</span>
+          <span className="font-medium text-ink">Bis</span>
           <input
             type="date"
             lang="de"
             value={bis}
             onChange={(event) => setBis(event.target.value)}
-            className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
+            className="mt-1 w-full rounded-md border border-ink-border px-3 py-2"
           />
         </label>
       </div>

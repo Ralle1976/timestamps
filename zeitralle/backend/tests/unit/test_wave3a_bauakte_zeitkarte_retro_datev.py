@@ -491,3 +491,202 @@ async def test_lohn_export_vorschau_mit_ueberstunden_und_retro_delta_ohne_doppel
     assert res["format_fehler"] == []
     assert any("Nachberechnung 2026-11" in p["bezeichnung"] for p in res["positionen"])
     assert any(p["lohnart"] == "1001" and p["wert"] == "4.00" for p in res["positionen"])
+
+
+@pytest.mark.asyncio
+async def test_bauakte_ordner_normalisierung_verschieben_und_gobd_storno():
+    from app.models.audit_change_history import AuditChangeHistory
+    from app.models.wave3a import AuftragAkteEintrag, AuftragDokument
+    from app.services.bauakte_service import (
+        dokument_ordner_aendern,
+        dokument_stornieren,
+        normalisiere_ordner,
+    )
+
+    assert normalisiere_ordner("  Pläne & Statik  ") == "Pläne & Statik"
+    assert normalisiere_ordner("../../etc/passwd") == "--etc-passwd"
+    assert normalisiere_ordner("   ") == "Allgemein"
+    assert len(normalisiere_ordner("X" * 120)) == 80
+
+    tid, aid, uploader_id, other_id, admin_id, dok_id = (
+        uuid4(),
+        uuid4(),
+        uuid4(),
+        uuid4(),
+        uuid4(),
+        uuid4(),
+    )
+    dok = AuftragDokument(
+        id=dok_id,
+        tenant_id=tid,
+        auftrag_id=aid,
+        uploaded_by=uploader_id,
+        datei_typ="pdf",
+        datei_name="grundriss.pdf",
+        mime_type="application/pdf",
+        groesse_bytes=1234,
+        raw_storage_key="k",
+        raw_sha256="a" * 64,
+        ordner="Allgemein",
+        is_storniert=False,
+    )
+    eintrag = AuftragAkteEintrag(
+        id=uuid4(),
+        tenant_id=tid,
+        auftrag_id=aid,
+        author_user_id=uploader_id,
+        typ="pdf_dokument",
+        sichtbarkeit="intern",
+        inhalt_text="Bauplan hochgeladen",
+        dokument_id=dok_id,
+        is_storniert=False,
+    )
+
+    class AuditDb(FakeQueueDb):
+        def __init__(self, results):
+            super().__init__(results)
+            self.added = []
+            self.flushed = False
+
+        def add(self, obj):
+            self.added.append(obj)
+
+        async def flush(self):
+            self.flushed = True
+
+    # Unrelated worker cannot move folder
+    with pytest.raises(HTTPException) as exc_move:
+        await dokument_ordner_aendern(
+            AuditDb([FakeScalarResult([dok])]),
+            tenant_id=tid,
+            auftrag_id=aid,
+            dok_id=dok_id,
+            ordner="Abnahme",
+            actor_user_id=other_id,
+            actor_role="mitarbeiter",
+            is_backoffice=False,
+        )
+    assert exc_move.value.status_code == 403
+
+    # Uploader can move folder & writes AuditChangeHistory
+    db_move = AuditDb([FakeScalarResult([dok])])
+    moved = await dokument_ordner_aendern(
+        db_move,
+        tenant_id=tid,
+        auftrag_id=aid,
+        dok_id=dok_id,
+        ordner="Pläne & Statik",
+        actor_user_id=uploader_id,
+        actor_role="mitarbeiter",
+        is_backoffice=False,
+    )
+    assert moved.ordner == "Pläne & Statik"
+    assert any(isinstance(o, AuditChangeHistory) and o.action == "MOVE_FOLDER" for o in db_move.added)
+
+    # Unrelated worker cannot storno
+    with pytest.raises(HTTPException) as exc_storno:
+        await dokument_stornieren(
+            AuditDb([FakeScalarResult([dok])]),
+            tenant_id=tid,
+            auftrag_id=aid,
+            dok_id=dok_id,
+            actor_user_id=other_id,
+            actor_role="mitarbeiter",
+            is_backoffice=False,
+            grund="Falscher Upload",
+        )
+    assert exc_storno.value.status_code == 403
+
+    # Backoffice storno syncs linked entry and writes AuditChangeHistory
+    db_storno = AuditDb([FakeScalarResult([dok]), FakeScalarResult([eintrag])])
+    storned = await dokument_stornieren(
+        db_storno,
+        tenant_id=tid,
+        auftrag_id=aid,
+        dok_id=dok_id,
+        actor_user_id=admin_id,
+        actor_role="admin",
+        is_backoffice=True,
+        grund="Falscher Plan hochgeladen",
+    )
+    assert storned.is_storniert is True
+    assert storned.storno_grund == "Falscher Plan hochgeladen"
+    assert storned.storniert_von == admin_id
+    assert eintrag.is_storniert is True
+    assert eintrag.storno_grund == "Falscher Plan hochgeladen"
+    assert sum(1 for o in db_storno.added if isinstance(o, AuditChangeHistory) and o.action == "STORNO") == 2
+
+    # Repeat storno fails with 409 Conflict
+    with pytest.raises(HTTPException) as exc_dup:
+        await dokument_stornieren(
+            AuditDb([FakeScalarResult([dok])]),
+            tenant_id=tid,
+            auftrag_id=aid,
+            dok_id=dok_id,
+            actor_user_id=admin_id,
+            actor_role="admin",
+            is_backoffice=True,
+            grund="Nochmals stornieren",
+        )
+    assert exc_dup.value.status_code == 409
+
+
+def test_build_audit_verlauf_deduplicates_cascaded_storno_pair() -> None:
+    """Kaskadierte STORNO-Eintraege zu einem Dokument erscheinen nicht doppelt im Verlauf."""
+    from datetime import datetime, timezone
+    from types import SimpleNamespace
+    from uuid import uuid4
+
+    from app.services.bauakte_service import _build_audit_verlauf
+
+    dok_id = uuid4()
+    ent_id = uuid4()
+    actor_id = uuid4()
+    now = datetime.now(timezone.utc)
+
+    eintrag = SimpleNamespace(id=ent_id, dokument_id=dok_id)
+    dok_row = SimpleNamespace(
+        id=uuid4(),
+        entity_type="auftrag_dokument",
+        entity_id=str(dok_id),
+        action="STORNO",
+        actor_user_id=actor_id,
+        actor_role="admin",
+        reason="Doppelaufnahme ersetzt",
+        changed_fields=["is_storniert"],
+        changed_at_utc=now,
+    )
+    ent_row = SimpleNamespace(
+        id=uuid4(),
+        entity_type="auftrag_akte_eintrag",
+        entity_id=str(ent_id),
+        action="STORNO",
+        actor_user_id=actor_id,
+        actor_role="admin",
+        reason="Doppelaufnahme ersetzt",
+        changed_fields=["is_storniert"],
+        changed_at_utc=now,
+    )
+    standalone_row = SimpleNamespace(
+        id=uuid4(),
+        entity_type="auftrag_akte_eintrag",
+        entity_id=str(uuid4()),
+        action="STORNO",
+        actor_user_id=actor_id,
+        actor_role="admin",
+        reason="Notiz korrigiert",
+        changed_fields=["is_storniert"],
+        changed_at_utc=now,
+    )
+
+    verlauf = _build_audit_verlauf(
+        audit_rows=[dok_row, ent_row, standalone_row],
+        eintraege=[eintrag],
+        dok_name_by_str={str(dok_id): "aufmass.png"},
+        eintrag_label_by_str={str(ent_id): "aufmass.png"},
+        namen={actor_id: "Sabine Mustermann"},
+    )
+    assert len(verlauf) == 2
+    assert verlauf[0]["entity_type"] == "auftrag_dokument"
+    assert verlauf[0]["entity_label"] == "aufmass.png"
+    assert verlauf[1]["reason"] == "Notiz korrigiert"

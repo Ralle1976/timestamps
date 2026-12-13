@@ -2,7 +2,7 @@
 
 **Datum**: 2025-11-19
 **Feature**: F1 + F7 - JWT Auth Middleware + CSRF Protection
-**Status**: ✅ Implementiert (teilweise - Supabase Hook noch TODO)
+**Status**: ✅ Implementiert (teilweise - PostgreSQL 16 Hook noch TODO)
 
 ---
 
@@ -53,7 +53,7 @@ JWT_REFRESH_TOKEN_EXPIRE_DAYS: int = 7
 
 ### 5. Environment Templates erstellt
 - **Neu**: `.env.example` - Produktions-Template
-- **Neu**: `.env.test.example` - Test-Environment (nur für Tests!)
+- **Neu**: `.env.test` - Test-Environment (nur für Tests!)
 
 ### 6. Dokumentation aktualisiert
 - **Datei**: `docs/security/IMPLEMENTATION_GUIDE.md`
@@ -88,9 +88,9 @@ curl -H "Authorization: Bearer YOUR_JWT_TOKEN" \
 
 ### Frontend muss angepasst werden:
 
-1. **Supabase JWT holen**:
+1. **PostgreSQL 16 JWT holen**:
 ```typescript
-const { data: { session } } = await supabase.auth.getSession();
+const { data: { session } } = await PostgreSQL 16.auth.getSession();
 const token = session?.access_token;
 ```
 
@@ -151,11 +151,11 @@ curl -H "Authorization: Bearer YOUR_TOKEN" \
 
 ## Nächste Schritte
 
-### 1. Supabase Custom Claims Hook einrichten
+### 1. PostgreSQL 16 Custom Claims Hook einrichten
 **CRITICAL**: Ohne diesen Hook fehlt `tenant_id` im JWT!
 
 ```sql
--- In Supabase SQL Editor ausführen:
+-- In PostgreSQL 16 SQL Editor ausführen:
 -- Siehe docs/security/SECURITY_AUDIT_2025.md → Finding #1
 ```
 
@@ -175,10 +175,10 @@ async def get_history(
 ```
 
 ### 3. Frontend anpassen
-- Supabase JWT in jeden Request einfügen
+- PostgreSQL 16 JWT in jeden Request einfügen
 - Error-Handling für 401 (Session abgelaufen → Re-Login)
 
-### 4. End-to-End Tests mit echten Supabase JWTs
+### 4. End-to-End Tests mit echten PostgreSQL 16 JWTs
 - User registrieren
 - JWT holen
 - API-Requests mit JWT testen

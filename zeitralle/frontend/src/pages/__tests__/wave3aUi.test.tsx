@@ -16,6 +16,7 @@ import el from '../../locales/el.json';
 import ar from '../../locales/ar.json';
 
 import { ZeitkartePanel } from '../../components/analytics/ZeitkartePanel';
+import { STANDARD_BAUAKTE_ORDNER } from '../../services/bauakteService';
 import { AuftragAktePage } from '../AuftragAktePage';
 import { MonatsabschlussPage } from '../MonatsabschlussPage';
 
@@ -26,7 +27,7 @@ vi.mock('../../hooks', async (importOriginal) => {
     useAuth: () => ({
       user: {
         id: '11111111-1111-1111-1111-111111111111',
-        email: 'admin@demo.zeitralle.local',
+        email: 'admin@demo.timestamps.local',
         vorname: 'Sabine',
         nachname: 'Mustermann',
         name: 'Sabine Mustermann',
@@ -107,5 +108,12 @@ describe('Wave 3A i18n, Zeitkarte, Monatsabschluss & Bauakte UI', () => {
       </MemoryRouter>
     );
     expect(akteHtml).not.toContain('§ 5.4');
+    expect(STANDARD_BAUAKTE_ORDNER).toEqual([
+      'Allgemein',
+      'Pläne & Statik',
+      'Aufmaß & Fotos',
+      'Regie & Protokolle',
+      'Abnahme',
+    ]);
   });
 });

@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Planung: Mitarbeiter-Terminansicht (MS 9)
+ZeitRalle Backend - Planung: Mitarbeiter-Terminansicht (MS 9)
 
 /api/v1/planung/meine-termine und /horizont. Every authenticated employee
 sees only their own appointments: status released or later, start not beyond

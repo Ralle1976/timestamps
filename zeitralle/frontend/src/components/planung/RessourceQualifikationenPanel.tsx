@@ -70,10 +70,10 @@ export const RessourceQualifikationenPanel: React.FC<RessourceQualifikationenPan
           return (
             <li key={nachweis.qualifikation_id} className="flex items-center justify-between gap-2 py-1.5 text-sm">
               <div className="min-w-0">
-                <p className="truncate text-gray-900">
-                  <span className="font-mono text-xs text-gray-500">{nachweis.code}</span> {nachweis.bezeichnung}
+                <p className="truncate text-ink">
+                  <span className="font-mono text-xs text-ink-muted">{nachweis.code}</span> {nachweis.bezeichnung}
                 </p>
-                <p className={abgelaufen ? 'text-[11px] text-red-700' : 'text-[11px] text-gray-500'}>
+                <p className={abgelaufen ? 'text-[11px] text-red-700' : 'text-[11px] text-ink-muted'}>
                   {nachweis.gueltig_bis ? `gültig bis ${formatDate(nachweis.gueltig_bis)}` : 'unbefristet'}
                   {abgelaufen && ' · abgelaufen'}
                 </p>
@@ -82,23 +82,23 @@ export const RessourceQualifikationenPanel: React.FC<RessourceQualifikationenPan
                 type="button"
                 aria-label={`${nachweis.bezeichnung} entfernen`}
                 onClick={() => void entfernen(nachweis.qualifikation_id)}
-                className="rounded-md p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-700"
+                className="rounded-md p-1.5 text-ink-muted hover:bg-red-50 hover:text-red-700"
               >
                 <Trash2 className="h-4 w-4" aria-hidden="true" />
               </button>
             </li>
           );
         })}
-        {detail.qualifikationen.length === 0 && <li className="py-1.5 text-sm text-gray-500">Keine Nachweise.</li>}
+        {detail.qualifikationen.length === 0 && <li className="py-1.5 text-sm text-ink-muted">Keine Nachweise.</li>}
       </ul>
 
       <div className="flex flex-wrap items-end gap-2">
         <label className="min-w-[160px] flex-1">
-          <span className="text-[11px] text-gray-600">Qualifikation</span>
+          <span className="text-[11px] text-ink-muted">Qualifikation</span>
           <select
             value={qualifikationId}
             onChange={(event) => setQualifikationId(event.target.value)}
-            className="mt-0.5 min-h-[36px] w-full rounded-md border border-gray-300 bg-white px-2 text-sm"
+            className="mt-0.5 min-h-[36px] w-full rounded-md border border-ink-border bg-surface px-2 text-sm"
           >
             <option value="">Auswählen…</option>
             {offene.map((qualifikation) => (
@@ -107,12 +107,12 @@ export const RessourceQualifikationenPanel: React.FC<RessourceQualifikationenPan
           </select>
         </label>
         <label>
-          <span className="text-[11px] text-gray-600">Gültig bis</span>
+          <span className="text-[11px] text-ink-muted">Gültig bis</span>
           <input
             type="date"
             value={gueltigBis}
             onChange={(event) => setGueltigBis(event.target.value)}
-            className="mt-0.5 min-h-[36px] rounded-md border border-gray-300 px-2 text-sm tabular-nums"
+            className="mt-0.5 min-h-[36px] rounded-md border border-ink-border px-2 text-sm tabular-nums"
           />
         </label>
         <Button size="sm" variant="secondary" onClick={() => void hinzufuegen()} disabled={!qualifikationId} isLoading={arbeitet}>

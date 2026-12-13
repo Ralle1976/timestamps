@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Schutzstatus (JArbSchG/MuSchG) fuer Analytics
+ZeitRalle Backend - Schutzstatus (JArbSchG/MuSchG) fuer Analytics
 
 Eigener Service, damit analytics_service.py sich auf Scope, Zeilen und
 Auswertung konzentriert. Liefert je Mitarbeiter nur, was im Zeitraum

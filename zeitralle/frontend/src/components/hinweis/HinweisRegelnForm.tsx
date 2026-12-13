@@ -39,7 +39,7 @@ export const HinweisRegelnForm: React.FC<Props> = ({ regeln, busy, onSpeichern }
       <div className="grid gap-3 sm:grid-cols-2">
         {FELDER.map((feld) => (
           <label key={feld.key} className="block text-sm">
-            <span className="font-medium text-gray-700">{feld.label}</span>
+            <span className="font-medium text-ink">{feld.label}</span>
             <div className="mt-1 flex items-center gap-2">
               <input
                 type="number"
@@ -49,9 +49,9 @@ export const HinweisRegelnForm: React.FC<Props> = ({ regeln, busy, onSpeichern }
                 onChange={(event) =>
                   setWerte({ ...werte, [feld.key]: Number(event.target.value) })
                 }
-                className="w-full rounded-md border border-gray-300 px-3 py-2"
+                className="w-full rounded-md border border-ink-border px-3 py-2"
               />
-              <span className="shrink-0 text-xs text-gray-500">{feld.einheit}</span>
+              <span className="shrink-0 text-xs text-ink-muted">{feld.einheit}</span>
             </div>
           </label>
         ))}

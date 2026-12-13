@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Planung: Termin-Service (MS 9)
+ZeitRalle Backend - Planung: Termin-Service (MS 9)
 
 Create, change, status chain and replacement of planned entries. The
 conflict guard runs when times or resources change and on every transition

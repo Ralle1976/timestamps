@@ -66,7 +66,7 @@ export const TeamForm: React.FC<TeamFormProps> = ({ team, onDone, onCancel }) =>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label htmlFor="kolonne-name" className="mb-1 block text-sm font-medium text-gray-700">
+            <label htmlFor="kolonne-name" className="mb-1 block text-sm font-medium text-ink">
               Name
             </label>
             <input
@@ -76,15 +76,15 @@ export const TeamForm: React.FC<TeamFormProps> = ({ team, onDone, onCancel }) =>
               onChange={(e) => setName(e.target.value)}
               maxLength={100}
               required
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+              className="w-full rounded-lg border border-ink-border px-3 py-2 focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-200"
             />
-            <p className="mt-1 text-xs text-gray-500">
+            <p className="mt-1 text-xs text-ink-muted">
               Nur Buchstaben, Zahlen, Leerzeichen, Bindestriche, Unterstriche
             </p>
           </div>
 
           <div>
-            <label htmlFor="kolonne-beschreibung" className="mb-1 block text-sm font-medium text-gray-700">
+            <label htmlFor="kolonne-beschreibung" className="mb-1 block text-sm font-medium text-ink">
               Beschreibung (optional)
             </label>
             <textarea
@@ -93,12 +93,12 @@ export const TeamForm: React.FC<TeamFormProps> = ({ team, onDone, onCancel }) =>
               onChange={(e) => setBeschreibung(e.target.value)}
               maxLength={500}
               rows={2}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+              className="w-full rounded-lg border border-ink-border px-3 py-2 focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-200"
             />
           </div>
 
           <div>
-            <label htmlFor="kolonne-fuehrer" className="mb-1 block text-sm font-medium text-gray-700">
+            <label htmlFor="kolonne-fuehrer" className="mb-1 block text-sm font-medium text-ink">
               Kolonnenführer: Mitarbeiter-ID (optional, UUID)
             </label>
             <input
@@ -107,7 +107,7 @@ export const TeamForm: React.FC<TeamFormProps> = ({ team, onDone, onCancel }) =>
               value={kolonnenführerId}
               onChange={(e) => setKolonnenführerId(e.target.value)}
               placeholder="Mitarbeiter-ID"
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 font-mono text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+              className="w-full rounded-lg border border-ink-border px-3 py-2 font-mono text-sm focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-200"
             />
           </div>
 

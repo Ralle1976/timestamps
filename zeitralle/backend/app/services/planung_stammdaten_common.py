@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Planung: gemeinsame Stammdaten-Helfer (MS 9)
+ZeitRalle Backend - Planung: gemeinsame Stammdaten-Helfer (MS 9)
 
 Checks and payload helpers both master-data services need, so the rules are
 not duplicated: tenant-bound references, weekday text, audit values.

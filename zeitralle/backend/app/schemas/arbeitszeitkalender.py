@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Arbeitszeitkalender Schemas
+ZeitRalle Backend - Arbeitszeitkalender Schemas
 Pydantic schemas for the tenant-wide soll work-time calendar
 (eigenes Schema-File: app/models/schemas.py ist >400 Zeilen)
 """

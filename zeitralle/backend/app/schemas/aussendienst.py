@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Aussendienst Pro (MS 14)
+ZeitRalle Backend - Aussendienst Pro (MS 14)
 Pydantic schemas for /api/v1/aussendienst and /api/v1/settings/aussendienst
 """
 import base64

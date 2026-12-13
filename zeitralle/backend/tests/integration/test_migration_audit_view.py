@@ -1,7 +1,7 @@
 """Integration: die Audit-Read-Model-Migration auf einer Legacy-DB.
 
 Braucht eine echte Postgres-DB (DATABASE_URL aus app.core.config, via
-.env.test.example vorgeladen). Ohne DB: pytest.skip
+.env.test vorgeladen - siehe Skill zeiterfassung-dev). Ohne DB: pytest.skip
 mit ehrlichem Reason. Standard-Laeufe (pytest.ini addopts) ignorieren
 tests/integration/ komplett.
 

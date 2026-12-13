@@ -17,7 +17,7 @@ const STATUS_TEXT: Record<string, string> = {
 };
 
 const STATUS_KLASSE: Record<string, string> = {
-  entwurf: 'bg-gray-100 text-gray-700',
+  entwurf: 'bg-surface-sunken text-ink',
   abgegeben: 'bg-amber-100 text-amber-800',
   freigegeben: 'bg-green-100 text-green-800',
   storniert: 'bg-red-100 text-red-800',
@@ -48,13 +48,13 @@ export const StundenzettelWochenListe: React.FC<Props> = ({
 }) => (
   <div>
     <div className="flex flex-wrap items-end justify-between gap-3">
-      <h2 className="text-lg font-semibold text-gray-900">Meine Wochen</h2>
-      <label className="text-sm text-gray-600">
+      <h2 className="text-lg font-semibold text-ink">Meine Wochen</h2>
+      <label className="text-sm text-ink-muted">
         Jahr
         <select
           value={jahr}
           onChange={(event) => onJahr(Number(event.target.value))}
-          className="ml-2 rounded-md border border-gray-300 px-2 py-1"
+          className="ml-2 rounded-md border border-ink-border px-2 py-1"
         >
           {[0, 1, 2].map((zurueck) => {
             const wert = new Date().getFullYear() - zurueck;
@@ -69,7 +69,7 @@ export const StundenzettelWochenListe: React.FC<Props> = ({
     </div>
 
     {boegen.length === 0 ? (
-      <p className="mt-3 text-sm text-gray-500">Noch kein Stundenzettel in diesem Jahr.</p>
+      <p className="mt-3 text-sm text-ink-muted">Noch kein Stundenzettel in diesem Jahr.</p>
     ) : (
       <ul className="mt-3 divide-y divide-gray-100">
         {boegen.map((bogen) => (
@@ -78,15 +78,15 @@ export const StundenzettelWochenListe: React.FC<Props> = ({
               type="button"
               onClick={() => onOeffnen(bogen.id)}
               className={cn(
-                'flex w-full flex-wrap items-center justify-between gap-2 rounded-md px-2 py-2 text-left text-sm transition-colors hover:bg-gray-50',
-                aktivId === bogen.id && 'bg-blue-50',
+                'flex w-full flex-wrap items-center justify-between gap-2 rounded-md px-2 py-2 text-left text-sm transition-colors hover:bg-surface-sunken',
+                aktivId === bogen.id && 'bg-primary-50',
               )}
             >
-              <span className="flex items-center gap-2 font-medium text-gray-900">
-                <FileText className="h-4 w-4 text-gray-400" />
+              <span className="flex items-center gap-2 font-medium text-ink">
+                <FileText className="h-4 w-4 text-ink-muted" />
                 Woche ab {formatDate(bogen.kw_start)}
               </span>
-              <span className="tabular-nums text-gray-600">
+              <span className="tabular-nums text-ink-muted">
                 {bogen.gesamt_stunden.replace('.', ',')} h
               </span>
               <span
@@ -103,21 +103,21 @@ export const StundenzettelWochenListe: React.FC<Props> = ({
       </ul>
     )}
 
-    <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-gray-200 pt-4">
-      <label className="text-sm text-gray-700">
+    <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-ink-border pt-4">
+      <label className="text-sm text-ink">
         Neue Woche
         <input
           type="week"
           lang="de"
           value={woche}
           onChange={(event) => onWoche(event.target.value)}
-          className="ml-2 rounded-md border border-gray-300 px-2 py-1"
+          className="ml-2 rounded-md border border-ink-border px-2 py-1"
         />
       </label>
       <Button size="sm" onClick={onAnlegen} isLoading={busy}>
         Woche anlegen
       </Button>
-      <span className="text-xs text-gray-500">
+      <span className="text-xs text-ink-muted">
         Netto-Stunden je Auftrag und Tag; die Woche beginnt am Montag.
       </span>
     </div>

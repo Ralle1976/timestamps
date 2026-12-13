@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-TimeStamps - Audit Log Integrity Check Cronjob
+ZeitRalle - Audit Log Integrity Check Cronjob
 Läuft täglich um 3:00 AM und prüft die Integrität der Audit-Logs
 
 Usage:
@@ -189,7 +189,7 @@ async def main():
     start_time = datetime.utcnow()
 
     logger.info("=" * 80)
-    logger.info("TIMESTAMPS - AUDIT LOG INTEGRITY CHECK")
+    logger.info("ZEITRALLE - AUDIT LOG INTEGRITY CHECK")
     logger.info(f"Started at: {start_time.isoformat()}")
     logger.info("=" * 80)
 
@@ -252,7 +252,7 @@ async def main():
 if __name__ == "__main__":
     # Parse arguments
     parser = argparse.ArgumentParser(
-        description="TimeStamps Audit Log Integrity Check",
+        description="ZeitRalle Audit Log Integrity Check",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=__doc__
     )

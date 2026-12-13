@@ -423,5 +423,5 @@ def test_gdpr_export_only_own_data(client, auth_headers, other_auth_headers):
     assert data_user1 != data_user2
 
     # Jeder Export gehört genau dem Mitarbeiter, dessen Token er benutzt
-    assert data_user1["stammdaten"]["email"] == "test.user@zeitralle.local"
-    assert data_user2["stammdaten"]["email"] == "test.other@zeitralle.local"
+    assert data_user1["stammdaten"]["email"] == "test.user@testbetrieb.de"
+    assert data_user2["stammdaten"]["email"] == "test.other@testbetrieb.de"

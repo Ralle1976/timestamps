@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Planungstafel Service (MS 10 Leitstand)
+ZeitRalle Backend - Planungstafel Service (MS 10 Leitstand)
 
 Board-Assembly fuer Planer-Sicht und DSGVO-maskierte Monitor-Sicht.
 Das Masking ist eine WHITELIST im Monitor-Pfad: der Monitor-Builder

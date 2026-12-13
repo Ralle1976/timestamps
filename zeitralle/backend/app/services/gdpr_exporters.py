@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - GDPR Export-Formatter (Art. 15 DSGVO)
+ZeitRalle Backend - GDPR Export-Formatter (Art. 15 DSGVO)
 
 JSON/CSV/PDF-Exporter + Facade, extrahiert aus gdpr_export.py
 (Single Responsibility: dort sammelt der Service die Daten).

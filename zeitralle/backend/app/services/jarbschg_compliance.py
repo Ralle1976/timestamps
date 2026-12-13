@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - JArbSchG Compliance-Pruefungen (DB-gestuetzt, tenant-scoped)
+ZeitRalle Backend - JArbSchG Compliance-Pruefungen (DB-gestuetzt, tenant-scoped)
 
 Alle Queries filtern auf tenant_id — Jugendschutz-Daten (Geburtsdaten
 Minderjaehriger) sind besonders schutzbeduerftig (Cross-Tenant-IDOR).

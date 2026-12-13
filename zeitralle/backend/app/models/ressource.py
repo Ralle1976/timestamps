@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Ressource (MS 9 Kapazitaets- & Ressourcenplaner)
+ZeitRalle Backend - Ressource (MS 9 Kapazitaets- & Ressourcenplaner)
 
 Employees, machines and external workers are planned through ONE model.
 A resource carries its qualifications (with an expiry date), time-valid

@@ -2,10 +2,9 @@
 Unit-Tests fuer das zentrale Identity-Mapping
 (app/core/identity.py + app/core/auth.py get_current_user).
 
-Kernvertrag: JWT-sub ist die Supabase auth_user_id; die Datenbank ist die
-Autoritaet fuer mitarbeiter.id und tenant_id (FK-sichere Schreibpfade).
-Der tenant_id-Claim ist optional (Supabase-Hook nicht konfiguriert) —
-bei Abweichung gewinnt die DB.
+Kernvertrag: JWT-sub ist die auth_user_id (oder mitarbeiter.id); die Datenbank
+ist die Autoritaet fuer mitarbeiter.id und tenant_id (FK-sichere Schreibpfade).
+Der tenant_id-Claim ist optional — bei Abweichung gewinnt die DB.
 """
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
@@ -32,7 +31,7 @@ FUTURE_EXP = int((datetime.now(timezone.utc) + timedelta(hours=1)).timestamp())
 
 
 def make_token(sub, tenant_id=None, expired=False):
-    """JWT wie Supabase ihn ausstellt (aud=authenticated, tenant optional)."""
+    """Standard-JWT mit aud=authenticated (tenant claim optional)."""
     delta = timedelta(hours=-1) if expired else timedelta(hours=1)
     payload = {
         "sub": str(sub),
@@ -115,7 +114,7 @@ class TestGetCurrentUserResolution:
         assert request.state.user is payload
 
     async def test_fehlender_tenant_claim_kein_401(self):
-        """Ohne tenant_id-Claim (Supabase-Hook nicht konfiguriert) muss
+        """Ohne tenant_id-Claim (nur sub im JWT) muss
         die Aufloesung klappen — bisher flog hier validate() mit 401."""
         auth_uid = uuid4()
         m = mitarbeiter_row(auth_user_id=auth_uid)

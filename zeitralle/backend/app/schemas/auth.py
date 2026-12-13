@@ -99,8 +99,8 @@ class TokenResponse(BaseModel):
     class Config:
         json_schema_extra = {
             "example": {
-                "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-                "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+                "access_token": "<jwt-access-token>",
+                "refresh_token": "<jwt-refresh-token>",
                 "token_type": "bearer",
                 "expires_in": 1800
             }
@@ -114,7 +114,7 @@ class TokenRefresh(BaseModel):
     class Config:
         json_schema_extra = {
             "example": {
-                "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                "refresh_token": "<jwt-refresh-token>"
             }
         }
 
@@ -222,7 +222,7 @@ class PasswordResetConfirm(BaseModel):
     class Config:
         json_schema_extra = {
             "example": {
-                "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+                "token": "<password-reset-token>",
                 "new_password": "NewSecurePass123!",
                 "new_password_confirm": "NewSecurePass123!"
             }

@@ -5,7 +5,7 @@ Unit-Tests fuer den Self-Service Password-Reset (S7):
 DB/SMTP gemockt wie in test_auth_router.py (AsyncMock/Monkeypatch, kein
 Postgres, kein echter Mailversand): auth_service-Suche und send_email
 werden gepatcht; Token-Erzeugung (security), set_password und das
-Template-Rendering laufen echt (JWT_SECRET aus .env.test.example / Conftest-Default).
+Template-Rendering laufen echt (JWT_SECRET aus .env.test).
 """
 import re
 from datetime import timedelta

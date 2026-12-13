@@ -102,22 +102,22 @@ const PresetOnboardingDialog: React.FC = () => {
   if (!offen || presets.length === 0) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/50 p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="branchen-onboarding-titel"
-        className="w-full max-w-2xl rounded-lg border border-gray-200 bg-white p-6"
+        className="w-full max-w-2xl rounded-lg border border-ink-border bg-surface p-6"
       >
         <div className="flex items-start justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <Building2 className="h-5 w-5 text-blue-600" />
-              <h2 id="branchen-onboarding-titel" className="text-xl font-bold text-gray-900">
+              <Building2 className="h-5 w-5 text-primary-600" />
+              <h2 id="branchen-onboarding-titel" className="text-xl font-bold text-ink">
                 Welche Branche passt zu Ihrem Betrieb?
               </h2>
             </div>
-            <p className="mt-2 text-sm text-gray-600">
+            <p className="mt-2 text-sm text-ink-muted">
               Die Wahl steuert, welche Module sichtbar sind – etwa Kolonnen und GAEB im
               Handwerk oder Stundenzettel im Büro. Sie können alles später ändern.
             </p>
@@ -126,7 +126,7 @@ const PresetOnboardingDialog: React.FC = () => {
             type="button"
             onClick={spaeter}
             aria-label="Dialog schließen"
-            className="rounded p-1 text-gray-500 hover:bg-gray-100"
+            className="rounded p-1 text-ink-muted hover:bg-surface-sunken"
           >
             <X className="h-5 w-5" />
           </button>
@@ -141,24 +141,24 @@ const PresetOnboardingDialog: React.FC = () => {
               className={cn(
                 'rounded-md border p-3 text-left transition-colors',
                 gewaehlt === preset.id
-                  ? 'border-blue-600 bg-blue-50'
-                  : 'border-gray-200 hover:border-gray-300',
+                  ? 'border-primary-600 bg-primary-50'
+                  : 'border-ink-border hover:border-ink-strong',
               )}
             >
-              <div className="text-sm font-semibold text-gray-900">{preset.name}</div>
-              <p className="mt-1 text-xs text-gray-600">{preset.beschreibung}</p>
+              <div className="text-sm font-semibold text-ink">{preset.name}</div>
+              <p className="mt-1 text-xs text-ink-muted">{preset.beschreibung}</p>
             </button>
           ))}
         </div>
 
         {gewaehlt && (
-          <div className="mt-3 rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-700">
+          <div className="mt-3 rounded-md border border-ink-border bg-surface-sunken px-3 py-2 text-xs text-ink">
             <span className="font-semibold">Enthaltene Komfortmodule: </span>
             {Object.entries(presets.find((p) => p.id === gewaehlt)?.flags ?? {})
               .filter(([, aktiv]) => aktiv)
               .map(([id]) => moduleLabels[id] ?? id)
               .join(', ') || 'nur gesetzliche Basismodule'}
-            <span className="mt-1 block text-gray-500">
+            <span className="mt-1 block text-ink-muted">
               Pflichtbereiche (Urlaub, Abwesenheiten, Monatsabschluss, Arbeitsunfälle &amp; Audit)
               bleiben immer aktiv. Jederzeit unter „Einstellungen → Branche &amp; Module“
               anpassbar oder rückgängig zu machen.

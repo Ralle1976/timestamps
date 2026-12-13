@@ -1,9 +1,9 @@
 """
 TimeStamps Backend - GDPR Export Repository
 
-Kapselt alle Lese-Queries fuer den Art.-15-Export (GDPR-Strangler:
-ersetzt den letzten supabase-py-Konsumenten). Multi-Tenancy: jede
-Query erzwingt tenant_id, damit kein Cross-Tenant-Zugriff moeglich ist.
+Kapselt alle Lese-Queries fuer den Art.-15-Export ueber SQLAlchemy asyncpg.
+Multi-Tenancy: jede Query erzwingt tenant_id, damit kein Cross-Tenant-Zugriff
+moeglich ist.
 """
 from datetime import datetime
 from typing import List, Optional
@@ -23,7 +23,7 @@ from app.utils.zeitfenster import kalendertag_filter
 
 # Audit-Log im Export begrenzen: Art. 15 verlangt Vollstaendigkeit der
 # Kategorien, nicht jede einzelne Zeile — 1000 neueste Eintraege decken
-# regulare Nutzerhistories ab (wie bisheriger Supabase-Export).
+# regulaere Nutzerhistorien ab.
 AUDIT_LOG_LIMIT = 1000
 
 

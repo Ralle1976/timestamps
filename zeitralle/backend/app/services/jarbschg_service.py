@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - JArbSchG Service (API-Operationen, tenant-scoped)
+ZeitRalle Backend - JArbSchG Service (API-Operationen, tenant-scoped)
 
 Fassade fuer den JArbSchG-Router. Aufgeteilt nach Single Responsibility:
 - jarbschg_regeln.py:     reine Regel-Funktionen (ohne DB)

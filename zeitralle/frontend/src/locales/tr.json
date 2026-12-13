@@ -462,7 +462,9 @@
       "customYellowLabel": "Özel sarı yarıçap m (varsayılan: {{defaultM}})",
       "ringSummary": "Yeşil: {{green}} m · Sarı: {{yellow}} m · Kırmızı: ötesi",
       "confirmBtn": "Konumu Kullan",
-      "pinSelectedSummary": "OSM pini seçildi ({{name}}): {{lat}}, {{lng}}"
+      "pinSelectedSummary": "OSM pini seçildi ({{name}}): {{lat}}, {{lng}}",
+      "fullscreenOpen": "Haritayı büyüt",
+      "fullscreenClose": "Tam ekrandan çık"
     },
     "standorte": {
       "title": "İş Konumları / OSM Pinleri (Çoklu Konum)",
@@ -475,7 +477,16 @@
       "createdToast": "Konum pini eklendi.",
       "updatedToast": "Konum pini güncellendi.",
       "primaryToast": "Birincil konum güncellendi.",
-      "deletedToast": "Konum pini devre dışı bırakıldı."
+      "deletedToast": "Konum pini devre dışı bırakıldı.",
+      "fullscreenOpen": "Haritayı büyüt",
+      "fullscreenClose": "Tam ekrandan çık",
+      "legendGreen": "Yeşil ≤ {{m}} m",
+      "legendYellow": "Sarı ≤ {{m}} m",
+      "legendRed": "Kırmızı > {{m}} m",
+      "legendAccuracy": "Maks. sapma ±{{m}} m",
+      "editThresholds": "Eşik değerleri",
+      "resetThresholds": "Firma varsayılanı",
+      "globalDefaultsLink": "Genel varsayılanları düzenle"
     },
     "consent": {
       "title": "Kayıt sırasında konum paylaşılsın mı?",
@@ -523,7 +534,13 @@
       "accuracyLabel": "±{{acc}} m",
       "distanceToSiteLabel": "Mesafe: {{dist}}",
       "segmentLabel": "Etap: {{dist}}",
-      "mapEmptyHint": "Bu aralık için haritada gösterilecek koordinat veya pin yok."
+      "mapEmptyHint": "Bu aralık için haritada gösterilecek koordinat veya pin yok.",
+      "fullscreenOpen": "Haritayı büyüt",
+      "fullscreenClose": "Tam ekrandan çık",
+      "legendGreen": "Yeşil ≤ {{m}} m",
+      "legendYellow": "Sarı ≤ {{m}} m",
+      "legendRed": "Kırmızı > {{m}} m",
+      "legendUncertain": "Fused / > ±{{m}} m"
     }
   },
   "brand": {

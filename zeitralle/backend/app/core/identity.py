@@ -1,10 +1,10 @@
 """
 TimeStamps Backend - Identity Resolution
 
-Central mapping JWT-sub (Supabase auth_user_id) -> Mitarbeiter row.
+Central mapping JWT-sub (auth_user_id or mitarbeiter.id) -> Mitarbeiter row.
 The database is the authority for identity and tenant membership; the
-tenant_id JWT claim is only a hint (the Supabase custom-claims hook is
-optional). Used by get_current_user so every router sees FK-safe ids.
+tenant_id JWT claim is only an optional hint. Used by get_current_user
+so every router sees FK-safe ids.
 """
 from typing import Optional
 from uuid import UUID
@@ -24,9 +24,9 @@ async def resolve_mitarbeiter(
 ) -> Optional[Mitarbeiter]:
     """Resolve a JWT subject to its Mitarbeiter row.
 
-    Lookup order (same semantics as the former require_admin lookup):
-    auth_user_id first (Supabase identity), then id (legacy rows that
-    share the UUID). With a tenant claim present, lookups are scoped to
+    Lookup order:
+    auth_user_id first (external/legacy identity), then id (self-hosted rows).
+    With a tenant claim present, lookups are scoped to
     the claimed tenant; if nothing matches there, one unscoped retry
     lets the DB win over a wrong claim (mismatch logged as warning).
     """

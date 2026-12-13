@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Branchen-Presets Schemas (MS 13)
+ZeitRalle Backend - Branchen-Presets Schemas (MS 13)
 
 Catalog (presets with their module matrix, module labels) and the effective
 settings of a tenant. Presets only steer the visible complexity of the UI.

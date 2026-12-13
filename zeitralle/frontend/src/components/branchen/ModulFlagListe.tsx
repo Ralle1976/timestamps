@@ -36,18 +36,18 @@ export const ModulFlagListe: React.FC<Props> = ({
         return (
           <div
             key={eintrag.id}
-            className="flex items-start justify-between gap-4 rounded-md border border-gray-200 px-3 py-3"
+            className="flex items-start justify-between gap-4 rounded-md border border-ink-border px-3 py-3"
           >
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm font-semibold text-gray-900">{eintrag.label}</span>
+                <span className="text-sm font-semibold text-ink">{eintrag.label}</span>
                 {abweichend && (
                   <span className="rounded bg-amber-50 px-1.5 py-0.5 text-xs font-medium text-amber-800">
                     abweichend vom Preset
                   </span>
                 )}
               </div>
-              <p className="mt-0.5 text-sm text-gray-600">{eintrag.beschreibung}</p>
+              <p className="mt-0.5 text-sm text-ink-muted">{eintrag.beschreibung}</p>
             </div>
             <button
               type="button"
@@ -63,7 +63,7 @@ export const ModulFlagListe: React.FC<Props> = ({
             >
               <span
                 className={cn(
-                  'absolute left-0 top-0.5 h-5 w-5 rounded-full bg-white transition-transform duration-150',
+                  'absolute left-0 top-0.5 h-5 w-5 rounded-full bg-surface transition-transform duration-150',
                   aktiv ? 'translate-x-5' : 'translate-x-0.5',
                 )}
               />

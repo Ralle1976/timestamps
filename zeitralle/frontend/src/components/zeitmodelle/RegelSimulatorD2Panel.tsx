@@ -363,7 +363,7 @@ export const RegelSimulatorD2Panel: React.FC<RegelSimulatorD2PanelProps> = ({
                 type="date"
                 value={draft.effective_from}
                 onChange={(e) => setDraft({ ...draft, effective_from: e.target.value })}
-                className="min-h-[42px] rounded border border-ink-border bg-white px-2.5 text-sm tabular-nums text-ink"
+                className="min-h-[42px] rounded border border-ink-border bg-surface px-2.5 text-sm tabular-nums text-ink"
               />
             </label>
 
@@ -372,7 +372,7 @@ export const RegelSimulatorD2Panel: React.FC<RegelSimulatorD2PanelProps> = ({
               <select
                 value={draft.time_model_type}
                 onChange={(e) => setDraft({ ...draft, time_model_type: e.target.value })}
-                className="min-h-[42px] rounded border border-ink-border bg-white px-2.5 text-sm text-ink"
+                className="min-h-[42px] rounded border border-ink-border bg-surface px-2.5 text-sm text-ink"
               >
                 {TIME_MODEL_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -387,7 +387,7 @@ export const RegelSimulatorD2Panel: React.FC<RegelSimulatorD2PanelProps> = ({
               <select
                 value={draft.employment_type}
                 onChange={(e) => setDraft({ ...draft, employment_type: e.target.value })}
-                className="min-h-[42px] rounded border border-ink-border bg-white px-2.5 text-sm text-ink"
+                className="min-h-[42px] rounded border border-ink-border bg-surface px-2.5 text-sm text-ink"
               >
                 {EMPLOYMENT_TYPE_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -404,7 +404,7 @@ export const RegelSimulatorD2Panel: React.FC<RegelSimulatorD2PanelProps> = ({
                 step="0.10"
                 value={draft.hourly_wage_eur}
                 onChange={(e) => setDraft({ ...draft, hourly_wage_eur: e.target.value })}
-                className="min-h-[42px] rounded border border-ink-border bg-white px-2.5 text-sm tabular-nums text-ink"
+                className="min-h-[42px] rounded border border-ink-border bg-surface px-2.5 text-sm tabular-nums text-ink"
               />
             </label>
 
@@ -448,7 +448,7 @@ export const RegelSimulatorD2Panel: React.FC<RegelSimulatorD2PanelProps> = ({
                 max={120}
                 value={draft.karenz_before_min}
                 onChange={(e) => setDraft({ ...draft, karenz_before_min: Number(e.target.value || 0) })}
-                className="min-h-[42px] rounded border border-ink-border bg-white px-2.5 text-sm tabular-nums text-ink"
+                className="min-h-[42px] rounded border border-ink-border bg-surface px-2.5 text-sm tabular-nums text-ink"
               />
             </label>
 
@@ -460,7 +460,7 @@ export const RegelSimulatorD2Panel: React.FC<RegelSimulatorD2PanelProps> = ({
                 max={120}
                 value={draft.karenz_after_min}
                 onChange={(e) => setDraft({ ...draft, karenz_after_min: Number(e.target.value || 0) })}
-                className="min-h-[42px] rounded border border-ink-border bg-white px-2.5 text-sm tabular-nums text-ink"
+                className="min-h-[42px] rounded border border-ink-border bg-surface px-2.5 text-sm tabular-nums text-ink"
               />
             </label>
 
@@ -469,7 +469,7 @@ export const RegelSimulatorD2Panel: React.FC<RegelSimulatorD2PanelProps> = ({
               <select
                 value={draft.karenz_order_policy}
                 onChange={(e) => setDraft({ ...draft, karenz_order_policy: e.target.value })}
-                className="min-h-[42px] rounded border border-ink-border bg-white px-2.5 text-sm text-ink"
+                className="min-h-[42px] rounded border border-ink-border bg-surface px-2.5 text-sm text-ink"
               >
                 <option value="ORDER_OVERRIDES_KARENZ">Auftrag übersteuert Karenz</option>
                 <option value="BLOCK_ORDER_IN_KARENZ">Auftragsbuchung in Karenz sperren</option>
@@ -482,7 +482,7 @@ export const RegelSimulatorD2Panel: React.FC<RegelSimulatorD2PanelProps> = ({
               <select
                 value={draft.auto_break_order_policy}
                 onChange={(e) => setDraft({ ...draft, auto_break_order_policy: e.target.value })}
-                className="min-h-[42px] rounded border border-ink-border bg-white px-2.5 text-sm text-ink"
+                className="min-h-[42px] rounded border border-ink-border bg-surface px-2.5 text-sm text-ink"
               >
                 <option value="STRICT_NO_FALSIFICATION">Streng unverfälscht (Auftragszeit bleibt roh)</option>
                 <option value="SYNC_ORDER_AND_WAGE">Lohn und Auftrag synchron abgleichen</option>
@@ -552,7 +552,7 @@ export const RegelSimulatorD2Panel: React.FC<RegelSimulatorD2PanelProps> = ({
             </CardHeader>
             <CardContent className="space-y-2 text-xs text-red-900">
               {conflicts.map((c, idx) => (
-                <div key={`${c.code}-${idx}`} className="rounded border border-red-300 bg-white p-2">
+                <div key={`${c.code}-${idx}`} className="rounded border border-red-300 bg-surface p-2">
                   <p className="font-semibold">
                     Unzulässige Regelkombination ({c.action === 'HARD_BLOCK' ? 'Gesperrt' : 'Warnung'})
                   </p>
@@ -688,7 +688,7 @@ export const RegelSimulatorD2Panel: React.FC<RegelSimulatorD2PanelProps> = ({
                   <select
                     value={selectedModellId}
                     onChange={(e) => setSelectedModellId(e.target.value)}
-                    className="min-h-[40px] rounded border border-ink-border bg-white px-2 text-ink"
+                    className="min-h-[40px] rounded border border-ink-border bg-surface px-2 text-ink"
                   >
                     {modelle.map((m) => (
                       <option key={m.id} value={m.id}>
@@ -705,7 +705,7 @@ export const RegelSimulatorD2Panel: React.FC<RegelSimulatorD2PanelProps> = ({
                     placeholder="z. B. Betriebsvereinbarung 2026 Pausenregel angepasst"
                     value={saveReason}
                     onChange={(e) => setSaveReason(e.target.value)}
-                    className="min-h-[40px] rounded border border-ink-border bg-white px-2 text-ink"
+                    className="min-h-[40px] rounded border border-ink-border bg-surface px-2 text-ink"
                   />
                 </label>
                 <Button

@@ -1,4 +1,4 @@
-"""TimeStamps v2 (MS 1): Rollen-Modell + Migration + Head-Pin.
+"""ZeitRalle v2 (MS 1): Rollen-Modell + Migration + Head-Pin.
 
 Reine Tests ohne DB: Enum-Werte, Rollen-Mengen, ist_backoffice-Property,
 Migration-Integritaet (Umlaut-Wert im CHECK, Backfill vorhanden, Chain

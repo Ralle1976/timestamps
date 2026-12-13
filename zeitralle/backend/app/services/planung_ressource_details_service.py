@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Planung: Ressourcen-Details (MS 9)
+ZeitRalle Backend - Planung: Ressourcen-Details (MS 9)
 
 Qualifications with expiry dates, time-valid hourly rates and blocked days
 of one resource. The resource itself belongs to planung_stammdaten_service.

@@ -1,4 +1,4 @@
-"""TimeStamps Backend - Zeitmodell-Router (MS 7).
+"""ZeitRalle Backend - Zeitmodell-Router (MS 7).
 
 CRUD fuer Zeitmodelle + zeitliche Zuweisungen pro Mitarbeiter
 (gueltig_von/bis, DB-Trigger verhindert Ueberschneidungen -> 400) und

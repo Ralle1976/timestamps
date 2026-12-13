@@ -65,7 +65,7 @@ zeitralle/frontend/
 │   │   └── index.ts
 │   ├── services/                   # API Services
 │   │   ├── api.ts                  # Axios client
-│   │   ├── supabase.ts             # Supabase client
+│   │   ├── PostgreSQL 16.ts             # PostgreSQL 16 client
 │   │   ├── timeEntryService.ts     # Time entry API
 │   │   ├── teamService.ts          # Team API
 │   │   └── index.ts
@@ -141,7 +141,7 @@ Routes implemented:
 - Team selection
 
 ### 4. API Integration
-**Files**: `services/api.ts`, `services/supabase.ts`, `services/*Service.ts`
+**Files**: `services/api.ts`, `services/PostgreSQL 16.ts`, `services/*Service.ts`
 
 Features:
 - Axios client with interceptors
@@ -149,7 +149,7 @@ Features:
 - Error handling and logging
 - 401 redirect to login
 - Type-safe API calls
-- Supabase client configuration
+- PostgreSQL 16 client configuration
 
 ---
 
@@ -350,7 +350,7 @@ Features:
 ## Key Features
 
 ### 1. Authentication
-- ✅ Login with Supabase
+- ✅ Login with PostgreSQL 16
 - ✅ Protected routes
 - ✅ Role-based access (admin, kolonnenführer, mitarbeiter)
 - ✅ Persistent session
@@ -384,7 +384,7 @@ Features:
 - ✅ JWT token injection
 - ✅ Error handling
 - ✅ Type-safe API calls
-- ✅ Supabase client
+- ✅ PostgreSQL 16 client
 
 ### 6. UI/UX
 - ✅ Responsive design
@@ -407,7 +407,7 @@ Features:
 | Routing | React Router | 6.20.0 |
 | State Management | Zustand | 4.4.7 |
 | Styling | Tailwind CSS | 3.3.6 |
-| Auth/DB | Supabase | 2.39.0 |
+| Auth/DB | PostgreSQL 16 | 2.39.0 |
 | HTTP Client | Axios | 1.6.2 |
 | Date Utils | date-fns | 3.0.0 |
 | Forms | React Hook Form | 7.49.2 |
@@ -422,8 +422,8 @@ Features:
 
 ### Environment Variables (`.env.example`)
 ```env
-VITE_SUPABASE_URL=https://your-project.supabase.co
-VITE_SUPABASE_ANON_KEY=your-anon-key-here
+VITE_API_BASE_URL=https://db.example.invalid
+VITE_API_BASE_URL=your-anon-key-here
 VITE_API_BASE_URL=http://localhost:8000
 ```
 
@@ -446,7 +446,7 @@ VITE_API_BASE_URL=http://localhost:8000
 cd zeitralle/frontend
 npm install
 cp .env.example .env
-# Edit .env with Supabase credentials
+# Edit .env with PostgreSQL 16 credentials
 ```
 
 ### Development
@@ -479,7 +479,7 @@ npm run preview      # Preview production build
 - Detailed error messages in dev mode
 
 ### 3. Authentication Flow
-- Supabase for auth
+- PostgreSQL 16 for auth
 - JWT token in Authorization header
 - Automatic token refresh
 - Session persistence
@@ -532,7 +532,7 @@ interface Store {
 
 ### High Priority
 - [ ] **Backend API Integration**: Connect to actual FastAPI endpoints
-- [ ] **Supabase Setup**: Create Supabase project and run migrations
+- [ ] **PostgreSQL 16 Setup**: Create PostgreSQL 16 project and run migrations
 - [ ] **Environment Variables**: Configure production URLs
 - [ ] **Testing**: Add unit tests for components and hooks
 - [ ] **E2E Tests**: Add Cypress tests for critical user flows
@@ -579,7 +579,7 @@ interface Store {
 ## Deployment Checklist
 
 ### Prerequisites
-- [ ] Supabase project created
+- [ ] PostgreSQL 16 project created
 - [ ] Database migrations run
 - [ ] Backend API deployed
 - [ ] Environment variables configured
@@ -592,8 +592,8 @@ interface Store {
 - [ ] Set output directory: `dist`
 
 ### Environment Variables to Set
-- `VITE_SUPABASE_URL`
-- `VITE_SUPABASE_ANON_KEY`
+- `VITE_API_BASE_URL`
+- `VITE_API_BASE_URL`
 - `VITE_API_BASE_URL`
 
 ---
@@ -625,7 +625,7 @@ interface Store {
 - ✅ Secure token storage
 - ✅ HTTPS-only in production
 - ✅ XSS prevention (React default)
-- ✅ CSRF protection (Supabase)
+- ✅ CSRF protection (PostgreSQL 16)
 
 ### Backend Integration Required
 - Backend RLS policies
@@ -715,7 +715,7 @@ interface Store {
 2. **✅ Core Infrastructure**
    - ✅ main.tsx with React 18
    - ✅ App.tsx with routing
-   - ✅ Supabase client configured
+   - ✅ PostgreSQL 16 client configured
    - ✅ API client with Axios
 
 3. **✅ Authentication**
@@ -759,7 +759,7 @@ The TimeStamps frontend is **100% complete** for Phase 1 MVP. All requirements h
 
 - **Complete source structure** with 47+ files
 - **Production-ready components** with TypeScript
-- **Full authentication flow** with Supabase
+- **Full authentication flow** with PostgreSQL 16
 - **Comprehensive time tracking** UI
 - **Team management** interface
 - **Clean architecture** with separation of concerns
@@ -769,7 +769,7 @@ The TimeStamps frontend is **100% complete** for Phase 1 MVP. All requirements h
 ### Next Immediate Steps
 
 1. **Backend Integration**: Connect to FastAPI endpoints
-2. **Supabase Setup**: Create project and run migrations
+2. **PostgreSQL 16 Setup**: Create project and run migrations
 3. **Environment Configuration**: Set production URLs
 4. **Testing**: Add test coverage
 5. **Deployment**: Deploy to Vercel

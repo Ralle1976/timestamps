@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Satz-Service (MS 4)
+ZeitRalle Backend - Satz-Service (MS 4)
 CRUD fuer die vier temporalen Satztabelle-Typen + historische Aufloesung.
 
 Gleitregel: gueltig_bis = letzter gueltiger Tag inklusive, NULL = unbefristet.

@@ -182,7 +182,7 @@ def admin_token(admin_user_id: uuid.UUID, test_tenant_id: uuid.UUID) -> str:
         {
             "sub": str(admin_user_id),
             "tenant_id": str(test_tenant_id),
-            "email": "test.admin@zeitralle.local",
+            "email": "test.admin@testbetrieb.de",
             "role": "authenticated",
             "aud": "authenticated",
             "exp": int((now + timedelta(hours=1)).timestamp()),

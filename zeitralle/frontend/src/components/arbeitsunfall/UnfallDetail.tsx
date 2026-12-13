@@ -34,7 +34,7 @@ interface Props {
 const STATUS_CHIP: Record<Arbeitsunfall['status'], { label: string; klasse: string }> = {
   erfasst: { label: 'Erfasst', klasse: 'bg-yellow-100 text-yellow-800' },
   gemeldet: { label: 'BG-gemeldet', klasse: 'bg-green-100 text-green-800' },
-  abgeschlossen: { label: 'Abgeschlossen', klasse: 'bg-blue-100 text-blue-800' },
+  abgeschlossen: { label: 'Abgeschlossen', klasse: 'bg-primary-100 text-primary-700' },
   storniert: { label: 'Storniert', klasse: 'bg-red-100 text-red-800' },
 };
 
@@ -62,8 +62,8 @@ function fristBadge(unfall: Arbeitsunfall): { text: string; klasse: string } | n
 function Feld({ label, wert }: { label: string; wert: React.ReactNode }) {
   return (
     <div>
-      <p className="text-xs font-medium uppercase tracking-wide text-gray-500">{label}</p>
-      <p className="mt-0.5 text-sm text-gray-800">{wert || '—'}</p>
+      <p className="text-xs font-medium uppercase tracking-wide text-ink-muted">{label}</p>
+      <p className="mt-0.5 text-sm text-ink">{wert || '—'}</p>
     </div>
   );
 }
@@ -136,13 +136,13 @@ export const UnfallDetail: React.FC<Props> = ({ unfall, mitarbeiter, onGeaendert
   };
 
   const input =
-    'w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500';
+    'w-full rounded-md border border-ink-border px-3 py-2 text-sm focus:border-primary-600 focus:outline-none focus:ring-1 focus:ring-primary-500';
 
   if (bearbeiten) {
     return (
       <Card>
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-gray-900">
+          <h2 className="text-lg font-semibold text-ink">
             Bearbeiten: {unfall.unfall_nummer}
           </h2>
           <Button variant="secondary" size="sm" onClick={() => setBearbeiten(false)}>
@@ -170,7 +170,7 @@ export const UnfallDetail: React.FC<Props> = ({ unfall, mitarbeiter, onGeaendert
             <ArrowLeft className="mr-1 h-4 w-4" />
             Zurück
           </Button>
-          <h2 className="text-lg font-semibold text-gray-900">{unfall.unfall_nummer}</h2>
+          <h2 className="text-lg font-semibold text-ink">{unfall.unfall_nummer}</h2>
           <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${chip.klasse}`}>
             {chip.label}
           </span>
@@ -218,10 +218,10 @@ export const UnfallDetail: React.FC<Props> = ({ unfall, mitarbeiter, onGeaendert
 
       {meldungOffen && (
         <Card>
-          <h3 className="mb-3 text-sm font-semibold text-gray-900">BG-Meldung dokumentieren</h3>
+          <h3 className="mb-3 text-sm font-semibold text-ink">BG-Meldung dokumentieren</h3>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label htmlFor="bg-gemeldet-am" className="mb-1 block text-sm font-medium text-gray-700">
+              <label htmlFor="bg-gemeldet-am" className="mb-1 block text-sm font-medium text-ink">
                 Gemeldet am
               </label>
               <input
@@ -233,7 +233,7 @@ export const UnfallDetail: React.FC<Props> = ({ unfall, mitarbeiter, onGeaendert
               />
             </div>
             <div>
-              <label htmlFor="bg-az" className="mb-1 block text-sm font-medium text-gray-700">
+              <label htmlFor="bg-az" className="mb-1 block text-sm font-medium text-ink">
                 BG-Aktenzeichen
               </label>
               <input
@@ -255,14 +255,14 @@ export const UnfallDetail: React.FC<Props> = ({ unfall, mitarbeiter, onGeaendert
               Abbrechen
             </Button>
           </div>
-          <p className="mt-2 text-xs text-gray-500">
+          <p className="mt-2 text-xs text-ink-muted">
             Nach der Meldung ist der Eintrag unveränderlich. Korrekturen laufen über Storno + Neuanlage.
           </p>
         </Card>
       )}
 
       <Card>
-        <h3 className="mb-3 text-sm font-semibold text-gray-900">Ereignis</h3>
+        <h3 className="mb-3 text-sm font-semibold text-ink">Ereignis</h3>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Feld label="Betroffene Person" wert={unfall.betroffener_name} />
           <Feld label="Zeitpunkt" wert={zeitpunkt(unfall.ereignis_zeitpunkt)} />
@@ -277,7 +277,7 @@ export const UnfallDetail: React.FC<Props> = ({ unfall, mitarbeiter, onGeaendert
       </Card>
 
       <Card>
-        <h3 className="mb-3 text-sm font-semibold text-gray-900">Erste Hilfe &amp; Zeugen</h3>
+        <h3 className="mb-3 text-sm font-semibold text-ink">Erste Hilfe &amp; Zeugen</h3>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Feld label="Erste Hilfe" wert={unfall.erste_hilfe ? <span className="whitespace-pre-wrap">{unfall.erste_hilfe}</span> : null} />
           <Feld label="Erste Hilfe durch" wert={unfall.erste_hilfe_durch} />
@@ -294,7 +294,7 @@ export const UnfallDetail: React.FC<Props> = ({ unfall, mitarbeiter, onGeaendert
       </Card>
 
       <Card>
-        <h3 className="mb-3 text-sm font-semibold text-gray-900">BG-Meldung</h3>
+        <h3 className="mb-3 text-sm font-semibold text-ink">BG-Meldung</h3>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Feld label="Gemeldet am" wert={unfall.bg_gemeldet_am ? datum(`${unfall.bg_gemeldet_am}T00:00:00`) : null} />
           <Feld label="BG-Aktenzeichen" wert={unfall.bg_aktenzeichen} />

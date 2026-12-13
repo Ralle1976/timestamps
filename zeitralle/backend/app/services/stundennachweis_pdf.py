@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Kunden-Stundennachweis als PDF (MS 13)
+ZeitRalle Backend - Kunden-Stundennachweis als PDF (MS 13)
 
 Pure function: approved time-sheet rows of one order become a printable
 evidence document for the customer - header with tenant, order, customer and

@@ -27,8 +27,8 @@ interface ProtectedRouteProps {
 const ZugriffVerweigert: React.FC<{ hinweis: string }> = ({ hinweis }) => (
   <div className="flex h-screen items-center justify-center">
     <div className="text-center">
-      <h1 className="text-2xl font-bold text-gray-900">Zugriff verweigert</h1>
-      <p className="mt-2 text-gray-600">{hinweis}</p>
+      <h1 className="text-2xl font-bold text-ink">Zugriff verweigert</h1>
+      <p className="mt-2 text-ink-muted">{hinweis}</p>
     </div>
   </div>
 );

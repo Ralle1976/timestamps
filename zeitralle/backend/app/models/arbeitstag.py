@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Arbeitstag Model (Ist-Abgleich, D1)
+ZeitRalle Backend - Arbeitstag Model (Ist-Abgleich, D1)
 
 Eine Zeile pro (tenant_id, user_id, tag) — tag ist das LOKALE Datum
 (Europe/Berlin) des Schicht-STARTS; Nachtschichten gehören dem Start-Tag.

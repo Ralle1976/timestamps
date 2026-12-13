@@ -108,7 +108,7 @@ export const RessourcenTabelle: React.FC<RessourcenTabelleProps> = ({
     }
   };
 
-  const EINGABE = 'min-h-[36px] rounded-md border border-gray-300 px-2 text-sm';
+  const EINGABE = 'min-h-[36px] rounded-md border border-ink-border px-2 text-sm';
 
   return (
     <div className="space-y-3">
@@ -125,22 +125,22 @@ export const RessourcenTabelle: React.FC<RessourcenTabelleProps> = ({
       </div>
 
       {neuTyp && (
-        <div className="rounded-md border border-blue-200 bg-blue-50 p-2">
-          <p className="text-xs font-semibold text-blue-900">Neue {RESSOURCE_TYP_LABEL[neuTyp]}-Ressource</p>
+        <div className="rounded-md border border-primary-200 bg-primary-50 p-2">
+          <p className="text-xs font-semibold text-primary-900">Neue {RESSOURCE_TYP_LABEL[neuTyp]}-Ressource</p>
           <div className="mt-1 flex flex-wrap items-end gap-1.5">
             <label>
-              <span className="block text-[11px] text-gray-600">Name</span>
+              <span className="block text-[11px] text-ink-muted">Name</span>
               <input value={name} onChange={(event) => setName(event.target.value)} className={EINGABE} />
             </label>
             {neuTyp === 'maschine' && (
               <>
                 <label>
-                  <span className="block text-[11px] text-gray-600">Kennzeichen</span>
+                  <span className="block text-[11px] text-ink-muted">Kennzeichen</span>
                   <input value={kennzeichen} onChange={(event) => setKennzeichen(event.target.value)} className={EINGABE} />
                 </label>
                 <label>
-                  <span className="block text-[11px] text-gray-600">Pflicht-Qualifikation</span>
-                  <select value={qualifikationId} onChange={(event) => setQualifikationId(event.target.value)} className={`${EINGABE} bg-white`}>
+                  <span className="block text-[11px] text-ink-muted">Pflicht-Qualifikation</span>
+                  <select value={qualifikationId} onChange={(event) => setQualifikationId(event.target.value)} className={`${EINGABE} bg-surface`}>
                     <option value="">Keine</option>
                     {qualifikationen.map((qualifikation) => (
                       <option key={qualifikation.id} value={qualifikation.id}>{qualifikation.code}</option>
@@ -150,12 +150,12 @@ export const RessourcenTabelle: React.FC<RessourcenTabelleProps> = ({
               </>
             )}
             <label>
-              <span className="block text-[11px] text-gray-600">Tages-Soll</span>
+              <span className="block text-[11px] text-ink-muted">Tages-Soll</span>
               <input value={tagesSoll} onChange={(event) => setTagesSoll(event.target.value)} className={`${EINGABE} w-20 tabular-nums`} />
             </label>
             <label>
-              <span className="block text-[11px] text-gray-600">Kolonne</span>
-              <select value={kolonneId} onChange={(event) => setKolonneId(event.target.value)} className={`${EINGABE} bg-white`}>
+              <span className="block text-[11px] text-ink-muted">Kolonne</span>
+              <select value={kolonneId} onChange={(event) => setKolonneId(event.target.value)} className={`${EINGABE} bg-surface`}>
                 <option value="">Keine</option>
                 {kolonnen.map((kolonne) => (
                   <option key={kolonne.id} value={kolonne.id}>{kolonne.name}</option>
@@ -165,7 +165,7 @@ export const RessourcenTabelle: React.FC<RessourcenTabelleProps> = ({
           </div>
           <div className="mt-1 flex flex-wrap gap-1">
             {ARBEITSTAGE.map((tag: Arbeitstag) => (
-              <label key={tag} className="inline-flex items-center gap-1 rounded border border-blue-200 bg-white px-1.5 py-0.5 text-[11px]">
+              <label key={tag} className="inline-flex items-center gap-1 rounded border border-primary-200 bg-surface px-1.5 py-0.5 text-[11px]">
                 <input
                   type="checkbox"
                   checked={arbeitstage.includes(tag)}
@@ -174,7 +174,7 @@ export const RessourcenTabelle: React.FC<RessourcenTabelleProps> = ({
                       event.target.checked ? [...alt, tag] : alt.filter((wert) => wert !== tag)
                     )
                   }
-                  className="h-3 w-3 rounded border-gray-300 text-blue-600"
+                  className="h-3 w-3 rounded border-ink-border text-primary-600"
                 />
                 {ARBEITSTAG_LABEL[tag]}
               </label>
@@ -190,7 +190,7 @@ export const RessourcenTabelle: React.FC<RessourcenTabelleProps> = ({
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead>
-            <tr className="border-b border-gray-200 text-[11px] uppercase tracking-wide text-gray-500">
+            <tr className="border-b border-ink-border text-[11px] uppercase tracking-wide text-ink-muted">
               <th className="py-2 pr-2">Name</th>
               <th className="py-2 pr-2">Typ</th>
               <th className="py-2 pr-2">Bediener</th>
@@ -206,26 +206,26 @@ export const RessourcenTabelle: React.FC<RessourcenTabelleProps> = ({
                 <tr
                   key={ressource.id}
                   onClick={() => onAuswahl(ressource.id)}
-                  className={`cursor-pointer border-b border-gray-100 transition-colors duration-150 hover:bg-gray-50 ${
-                    ausgewaehlt === ressource.id ? 'bg-blue-50' : ''
+                  className={`cursor-pointer border-b border-ink-border/70 transition-colors duration-150 hover:bg-surface-sunken ${
+                    ausgewaehlt === ressource.id ? 'bg-primary-50' : ''
                   }`}
                 >
                   <td className="py-2 pr-2">
-                    <p className="font-medium text-gray-900">{ressource.name}</p>
-                    {ressource.kennzeichen && <p className="text-[11px] text-gray-500">{ressource.kennzeichen}</p>}
+                    <p className="font-medium text-ink">{ressource.name}</p>
+                    {ressource.kennzeichen && <p className="text-[11px] text-ink-muted">{ressource.kennzeichen}</p>}
                   </td>
-                  <td className="py-2 pr-2 text-gray-600">{RESSOURCE_TYP_LABEL[ressource.typ]}</td>
-                  <td className="py-2 pr-2 text-gray-600">
+                  <td className="py-2 pr-2 text-ink-muted">{RESSOURCE_TYP_LABEL[ressource.typ]}</td>
+                  <td className="py-2 pr-2 text-ink-muted">
                     {ressource.benoetigte_qualifikation ? (
                       <span className="rounded bg-amber-50 px-1 text-[11px] text-amber-800">
                         {ressource.benoetigte_qualifikation.code}
                       </span>
                     ) : '—'}
                   </td>
-                  <td className="py-2 pr-2 text-gray-600 tabular-nums">
+                  <td className="py-2 pr-2 text-ink-muted tabular-nums">
                     {ressource.tages_soll_stunden ?? 'Kalender'}
                   </td>
-                  <td className="py-2 pr-2 text-gray-600 tabular-nums">
+                  <td className="py-2 pr-2 text-ink-muted tabular-nums">
                     {ressource.qualifikationen.length}
                     {abgelaufen > 0 && (
                       <span className="ml-1 inline-flex items-center gap-0.5 text-[11px] text-red-700">
@@ -237,7 +237,7 @@ export const RessourcenTabelle: React.FC<RessourcenTabelleProps> = ({
                     {ressource.ist_aktiv ? (
                       <span className="text-[11px] text-green-700">aktiv</span>
                     ) : (
-                      <span className="text-[11px] text-gray-500">inaktiv</span>
+                      <span className="text-[11px] text-ink-muted">inaktiv</span>
                     )}
                   </td>
                 </tr>
@@ -245,7 +245,7 @@ export const RessourcenTabelle: React.FC<RessourcenTabelleProps> = ({
             })}
             {ressourcen.length === 0 && (
               <tr>
-                <td colSpan={6} className="py-4 text-sm text-gray-500">
+                <td colSpan={6} className="py-4 text-sm text-ink-muted">
                   Keine Ressourcen. „Mitarbeiter übernehmen“ legt die Mitarbeiter an.
                 </td>
               </tr>

@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Pausenautomatik Router (MS 13), /api/v1/pausen-automatik
+ZeitRalle Backend - Pausenautomatik Router (MS 13), /api/v1/pausen-automatik
 
 Settings for the tenant admin; preview (writes nothing) and run for the
 backoffice. The run documents the statutory break of closed shifts as marked

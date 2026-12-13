@@ -599,6 +599,7 @@ async def clone_sandbox_from_template(
                         "tenant_id": new_tid,
                         "auftrag_id": new_aid,
                         "uploaded_by": id_map.get(d.uploaded_by, d.uploaded_by),
+                        "storniert_von": id_map.get(d.storniert_von, d.storniert_von),
                         "raw_storage_key": _copy_key(d.raw_storage_key),
                         "preview_storage_key": _copy_key(d.preview_storage_key),
                     },

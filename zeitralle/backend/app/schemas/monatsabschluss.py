@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Monatsabschluss Schemas (MS 12)
+ZeitRalle Backend - Monatsabschluss Schemas (MS 12)
 
 Pydantic-Schemas für den 3-Stufen-Monatsabschluss (Mitarbeiter-Freigabe
 → Vorgesetzten-Prüfung mit Blocker-Checkliste → Lohn-Festschreibung).

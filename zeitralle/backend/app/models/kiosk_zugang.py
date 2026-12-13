@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Kiosk-Zugang und Anmelde-Sperre (MS 13)
+ZeitRalle Backend - Kiosk-Zugang und Anmelde-Sperre (MS 13)
 
 KioskZugang: Zugangsdaten eines Mitarbeiters fuer das stationaere
 Kiosk-/Wandterminal.

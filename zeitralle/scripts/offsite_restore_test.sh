@@ -1,5 +1,5 @@
 #!/bin/sh
-# 3-2-1-1-0 offsite restore gate test for TimeStamps.
+# 3-2-1-1-0 offsite restore gate test for ZeitRalle.
 # Proves the OFFSITE copy is actually restorable - stronger than
 # server_restore_test.sh because the source DB is not trusted here:
 #

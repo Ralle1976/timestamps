@@ -1,5 +1,5 @@
 #!/bin/sh
-# Rehearsal database for TimeStamps: restores the newest dump (or the dump
+# Rehearsal database for ZeitRalle: restores the newest dump (or the dump
 # given as $1) into a kept postgres:16-alpine container on the compose
 # network, so a migration and the e2e smoke run against a copy of production
 # before they touch production.

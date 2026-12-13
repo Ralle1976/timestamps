@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Kiosk Verwaltung Router (MS 13), /api/v1/kiosk/verwaltung
+ZeitRalle Backend - Kiosk Verwaltung Router (MS 13), /api/v1/kiosk/verwaltung
 
 PINs, badges and access locks for the terminal. Reserved to the tenant's
 'admin' (require_tenant_admin): the kiosk reaches every employee, so it is a

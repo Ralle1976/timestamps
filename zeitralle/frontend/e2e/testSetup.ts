@@ -26,12 +26,18 @@ export async function signInThroughForm(
   page: Page,
   email: string = ADMIN_EMAIL,
   password: string = ADMIN_PASSWORD,
+  loginPath: string = '/login',
 ): Promise<void> {
   await page.getByLabel('E-Mail').fill(email);
   await page.getByLabel('Passwort').fill(password);
-  await page.getByRole('button', { name: 'Anmelden' }).click();
-  await expect(page).toHaveURL(/\/dashboard$/, { timeout: 10_000 });
-  await expect(page.getByRole('heading', { name: /Willkommen/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
+  if (loginPath === '/admin/login') {
+    await expect(page).toHaveURL(/\/(cockpit|dashboard)$/, { timeout: 10_000 });
+    await expect(page.getByRole('button', { name: 'Abmelden' })).toBeVisible();
+  } else {
+    await expect(page).toHaveURL(/\/dashboard$/, { timeout: 10_000 });
+    await expect(page.getByRole('heading', { name: /Willkommen/ })).toBeVisible();
+  }
 }
 
 /**
@@ -43,17 +49,18 @@ export async function loginThroughForm(
   page: Page,
   email: string = ADMIN_EMAIL,
   password: string = ADMIN_PASSWORD,
+  loginPath: string = '/login',
 ): Promise<void> {
-  await page.goto('/login');
+  await page.goto(loginPath);
   try {
-    await signInThroughForm(page, email, password);
+    await signInThroughForm(page, email, password, loginPath);
     return;
   } catch (error) {
     const alertText = await page.getByRole('alert').textContent().catch(() => '');
     if (!alertText || !/429|Zu viele Anfragen/i.test(alertText)) throw error;
     await page.waitForTimeout(62_000);
-    await page.goto('/login');
-    await signInThroughForm(page, email, password);
+    await page.goto(loginPath);
+    await signInThroughForm(page, email, password, loginPath);
   }
 }
 

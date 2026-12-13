@@ -1,4 +1,4 @@
-"""TimeStamps Backend - Regiebericht-Service (MS 14).
+"""ZeitRalle Backend - Regiebericht-Service (MS 14).
 
 Anlage, Bearbeitung (nur Status 'offen'), digitale Signatur mit
 serverseitigem Zeitstempel + SHA-256-Nachweis-Hash, gebrandetes Kunden-PDF

@@ -1,4 +1,4 @@
-"""TimeStamps Backend - Arbeitsunfall-Schemas (MS 15).
+"""ZeitRalle Backend - Arbeitsunfall-Schemas (MS 15).
 
 Request/Response-Modelle fuer die Arbeitsunfall-Dokumentation. Health
 data (Art. 9 DSGVO) ist hier enthalten - deshalb minimale Felder, keine

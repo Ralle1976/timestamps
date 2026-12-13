@@ -35,12 +35,12 @@ export const KioskBadgeDialog: React.FC<Props> = ({ mitarbeiterName, badge, onCl
   }, [badge.qr_inhalt]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/50 p-4">
-      <div role="dialog" aria-modal="true" className="w-full max-w-md rounded-lg bg-white p-6">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+      <div role="dialog" aria-modal="true" className="w-full max-w-md rounded-lg bg-surface p-6">
         <div className="flex items-start justify-between">
           <div>
-            <h2 className="text-lg font-semibold text-gray-900">Badge für {mitarbeiterName}</h2>
-            <p className="mt-1 text-sm text-gray-600">
+            <h2 className="text-lg font-semibold text-ink">Badge für {mitarbeiterName}</h2>
+            <p className="mt-1 text-sm text-ink-muted">
               Dieser Code wird nur jetzt angezeigt. Drucken oder kopieren Sie ihn sofort.
             </p>
           </div>
@@ -48,7 +48,7 @@ export const KioskBadgeDialog: React.FC<Props> = ({ mitarbeiterName, badge, onCl
             type="button"
             onClick={onClose}
             aria-label="Dialog schließen"
-            className="rounded p-1 text-gray-500 hover:bg-gray-100"
+            className="rounded p-1 text-ink-muted hover:bg-surface-sunken"
           >
             <X className="h-5 w-5" />
           </button>
@@ -58,19 +58,19 @@ export const KioskBadgeDialog: React.FC<Props> = ({ mitarbeiterName, badge, onCl
           {datenUrl ? (
             <img src={datenUrl} alt={`QR-Code für ${mitarbeiterName}`} className="h-64 w-64" />
           ) : (
-            <div className="flex h-64 w-64 items-center justify-center rounded border border-dashed border-gray-300 text-sm text-gray-500">
+            <div className="flex h-64 w-64 items-center justify-center rounded border border-dashed border-ink-border text-sm text-ink-muted">
               {fehler ?? 'QR-Code wird erzeugt …'}
             </div>
           )}
         </div>
 
         <label className="mt-4 block text-sm">
-          <span className="font-medium text-gray-700">Badge-Token</span>
+          <span className="font-medium text-ink">Badge-Token</span>
           <input
             readOnly
             value={badge.badge_token}
             onFocus={(event) => event.currentTarget.select()}
-            className="mt-1 w-full rounded-md border border-gray-300 bg-gray-50 px-3 py-2 font-mono text-xs"
+            className="mt-1 w-full rounded-md border border-ink-border bg-surface-sunken px-3 py-2 font-mono text-xs"
           />
         </label>
 

@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Antrag Domain Enums
+ZeitRalle Backend - Antrag Domain Enums
 
 AntragTyp (MS 12: additive Erweiterung um den DACH-Abwesenheitskatalog,
 Codes = abwesenheitskatalog_service.STANDARD_KATALOG) und AntragStatus.

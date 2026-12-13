@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Export-Generatoren (Daten, CSV/XML, Dateien, Prüfsummen)
+ZeitRalle Backend - Export-Generatoren (Daten, CSV/XML, Dateien, Prüfsummen)
 
 Aus export_service.py extrahiert (Single Responsibility): hier entsteht
 der Export-INHALT, der Service orchestriert den Job-Lifecycle.

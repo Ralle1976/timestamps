@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Planung: model -> API shape (MS 9)
+ZeitRalle Backend - Planung: model -> API shape (MS 9)
 
 One place decides what the planner answers, so the board, the conflict
 guard and the employee view show the same resource and the same entry.

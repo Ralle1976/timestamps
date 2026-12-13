@@ -56,8 +56,8 @@ export const KolonneModusForm: React.FC<KolonneModusFormProps> = ({
             className={cn(
               'min-h-[44px] rounded-md px-3 py-2 text-sm font-medium transition-colors duration-150',
               modus === wert
-                ? 'bg-blue-600 text-white hover:bg-blue-700'
-                : 'bg-gray-100 text-gray-700 hover:bg-gray-200',
+                ? 'bg-primary-600 text-white hover:bg-primary-700'
+                : 'bg-surface-sunken text-ink hover:bg-surface-sunken',
               disabled && 'cursor-not-allowed opacity-50'
             )}
           >
@@ -68,7 +68,7 @@ export const KolonneModusForm: React.FC<KolonneModusFormProps> = ({
 
       {modus !== 'einzelbuchung' && (
         <div className="mt-3">
-          <label htmlFor="kolonne-select" className="block text-sm font-medium text-gray-700">
+          <label htmlFor="kolonne-select" className="block text-sm font-medium text-ink">
             Kolonne <span className="text-red-500">*</span>
           </label>
           <select
@@ -76,7 +76,7 @@ export const KolonneModusForm: React.FC<KolonneModusFormProps> = ({
             value={kolonneId}
             onChange={(e) => onKolonneChange(e.target.value)}
             disabled={disabled}
-            className="mt-1 w-full max-w-xs rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            className="mt-1 w-full max-w-xs rounded-md border border-ink-border px-3 py-2 text-sm focus:border-primary-600 focus:outline-none focus:ring-1 focus:ring-primary-500"
           >
             <option value="">Kolonne wählen…</option>
             {kolonnen.map((k) => (
@@ -89,7 +89,7 @@ export const KolonneModusForm: React.FC<KolonneModusFormProps> = ({
           {modus === 'kolonne' && kolonneId && (
             <div className="mt-2">
               {mitglieder.length === 0 ? (
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-ink-muted">
                   Diese Kolonne hat keine Mitglieder.
                 </p>
               ) : (
@@ -103,8 +103,8 @@ export const KolonneModusForm: React.FC<KolonneModusFormProps> = ({
                         className={cn(
                           'inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition-colors duration-150',
                           selectedMitglieder.has(id)
-                            ? 'border-blue-600 bg-blue-50 text-blue-700'
-                            : 'border-gray-300 bg-white text-gray-600 hover:bg-gray-50'
+                            ? 'border-primary-600 bg-primary-50 text-primary-700'
+                            : 'border-ink-border bg-surface text-ink-muted hover:bg-surface-sunken'
                         )}
                       >
                         <input
@@ -119,14 +119,14 @@ export const KolonneModusForm: React.FC<KolonneModusFormProps> = ({
                   })}
                 </div>
               )}
-              <p className="mt-1 text-xs text-gray-500">
+              <p className="mt-1 text-xs text-ink-muted">
                 Nicht angehakte Mitglieder werden für diesen Start nicht gebucht.
               </p>
             </div>
           )}
 
           {modus === 'multikolonne' && (
-            <p className="mt-2 max-w-md text-xs text-gray-500">
+            <p className="mt-2 max-w-md text-xs text-ink-muted">
               Es werden alle Kolonnen-Mitglieder gebucht; Mitarbeiter mit offener oder
               überlappender Buchung werden übersprungen (kein Konflikt-Abbruch).
             </p>

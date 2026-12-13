@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Planung Schemas: Serientermine (MS 9)
+ZeitRalle Backend - Planung Schemas: Serientermine (MS 9)
 
 A series stores the RRULE and its first start; occurrences are shown in a
 preview before they are materialised as entries. Ausnahmen: include_*-Flags

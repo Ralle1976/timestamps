@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Monatsabschluss-Service (MS 12)
+ZeitRalle Backend - Monatsabschluss-Service (MS 12)
 
 3-Stufen-Monatsabschluss je Mitarbeiter und Monat:
 1. Mitarbeiter-Freigabe (self-service)

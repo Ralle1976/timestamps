@@ -45,7 +45,7 @@ export const AuditKette: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle>
             <span className="inline-flex items-center gap-2">
-              <Link2 className="h-5 w-5 text-blue-600" aria-hidden />
+              <Link2 className="h-5 w-5 text-primary-600" aria-hidden />
               Audit-Kette
             </span>
           </CardTitle>
@@ -60,12 +60,12 @@ export const AuditKette: React.FC = () => {
         {laedt && eintraege.length === 0 ? (
           <Spinner size="md" />
         ) : eintraege.length === 0 ? (
-          <p className="py-6 text-center text-sm text-gray-600">Noch keine Audit-Einträge.</p>
+          <p className="py-6 text-center text-sm text-ink-muted">Noch keine Audit-Einträge.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="min-w-full text-sm">
               <caption className="sr-only">Audit-Kette, neueste Einträge zuerst</caption>
-              <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-600">
+              <thead className="bg-surface-sunken text-xs uppercase tracking-wide text-ink-muted">
                 <tr>
                   <th scope="col" className="px-2 py-2 text-right">Seq.</th>
                   <th scope="col" className="px-2 py-2 text-left">Zeitpunkt</th>
@@ -77,28 +77,28 @@ export const AuditKette: React.FC = () => {
               </thead>
               <tbody>
                 {eintraege.map((eintrag) => (
-                  <tr key={eintrag.id} className="border-t border-gray-100 odd:bg-white even:bg-gray-50/60">
-                    <td className="px-2 py-1.5 text-right tabular-nums text-gray-600">
+                  <tr key={eintrag.id} className="border-t border-ink-border/70 odd:bg-surface even:bg-surface-sunken/60">
+                    <td className="px-2 py-1.5 text-right tabular-nums text-ink-muted">
                       {eintrag.sequence_number}
                     </td>
-                    <td className="whitespace-nowrap px-2 py-1.5 text-gray-700">
+                    <td className="whitespace-nowrap px-2 py-1.5 text-ink">
                       {formatDateTime(eintrag.timestamp)}
                     </td>
                     <td className="px-2 py-1.5">
-                      <span className="rounded bg-blue-50 px-1.5 py-0.5 text-xs font-medium text-blue-900">
+                      <span className="rounded bg-primary-50 px-1.5 py-0.5 text-xs font-medium text-primary-900">
                         {eintrag.aktion}
                       </span>
                     </td>
-                    <td className="px-2 py-1.5 text-gray-700">
+                    <td className="px-2 py-1.5 text-ink">
                       {eintrag.entitaet_typ}
-                      <span className="ml-1 font-mono text-[10px] text-gray-400">
+                      <span className="ml-1 font-mono text-[10px] text-ink-muted">
                         {eintrag.entitaet_id.slice(0, 8)}…
                       </span>
                     </td>
-                    <td className="px-2 py-1.5 text-gray-700">
+                    <td className="px-2 py-1.5 text-ink">
                       {eintrag.user_name ?? (eintrag.user_id ? 'Unbekannt' : 'System')}
                     </td>
-                    <td className="px-2 py-1.5 font-mono text-[10px] text-gray-500">
+                    <td className="px-2 py-1.5 font-mono text-[10px] text-ink-muted">
                       {eintrag.current_hash?.slice(0, 12) ?? '—'}…
                     </td>
                   </tr>

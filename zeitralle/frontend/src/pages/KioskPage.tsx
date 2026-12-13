@@ -173,36 +173,36 @@ export const KioskPage: React.FC = () => {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-gray-50 px-4 py-10">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-surface-sunken px-4 py-10">
       {!konfiguration ? (
         <form
           onSubmit={einrichten}
-          className="w-full max-w-md space-y-4 rounded-lg border border-gray-200 bg-white p-6"
+          className="w-full max-w-md space-y-4 rounded-lg border border-ink-border bg-surface p-6"
         >
           <div className="flex items-center gap-2">
-            <MonitorSmartphone className="h-5 w-5 text-blue-600" />
-            <h1 className="text-xl font-bold text-gray-900">Terminal einrichten</h1>
+            <MonitorSmartphone className="h-5 w-5 text-primary-600" />
+            <h1 className="text-xl font-bold text-ink">Terminal einrichten</h1>
           </div>
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-ink-muted">
             Dieses Gerät wird einmalig mit dem Mandanten verbunden. Danach melden sich alle
             Mitarbeiter hier mit PIN oder Badge an.
           </p>
           <label className="block text-sm">
-            <span className="font-medium text-gray-700">Mandanten-ID (UUID)</span>
+            <span className="font-medium text-ink">Mandanten-ID (UUID)</span>
             <input
               value={tenantEingabe}
               onChange={(event) => setTenantEingabe(event.target.value)}
               placeholder="00000000-0000-0000-0000-000000000000"
-              className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 font-mono text-sm"
+              className="mt-1 w-full rounded-md border border-ink-border px-3 py-2 font-mono text-sm"
             />
           </label>
           <label className="block text-sm">
-            <span className="font-medium text-gray-700">Bezeichnung des Terminals (optional)</span>
+            <span className="font-medium text-ink">Bezeichnung des Terminals (optional)</span>
             <input
               value={nameEingabe}
               onChange={(event) => setNameEingabe(event.target.value)}
               placeholder="Werkstatt"
-              className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
+              className="mt-1 w-full rounded-md border border-ink-border px-3 py-2"
             />
           </label>
           {fehler && (
@@ -219,7 +219,7 @@ export const KioskPage: React.FC = () => {
         </form>
       ) : (
         <div className="w-full max-w-xl">
-          <div className="mb-6 flex items-center justify-between text-sm text-gray-500">
+          <div className="mb-6 flex items-center justify-between text-sm text-ink-muted">
             <span className="flex items-center gap-2">
               <MonitorSmartphone className="h-4 w-4" />
               {konfiguration.tenant_name ?? 'Terminal'}
@@ -227,7 +227,7 @@ export const KioskPage: React.FC = () => {
             <button
               type="button"
               onClick={neuEinrichten}
-              className="flex items-center gap-1 rounded px-2 py-1 hover:bg-gray-100"
+              className="flex items-center gap-1 rounded px-2 py-1 hover:bg-surface-sunken"
             >
               <Settings className="h-4 w-4" />
               Einrichtung

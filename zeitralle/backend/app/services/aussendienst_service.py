@@ -1,4 +1,4 @@
-"""TimeStamps Backend - Aussendienst Pro Service (MS 14).
+"""ZeitRalle Backend - Aussendienst Pro Service (MS 14).
 
 Feature-Flag ``tenant_settings.aussendienst_pro_aktiv`` (Default AUS) +
 Aussendienst-Felder 1:1 zur Auftragsbuchung (Schicht B): Fahrtzeit

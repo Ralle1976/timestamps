@@ -1,7 +1,7 @@
 # DESIGN.md — TimeStamps
 
 > **Fassung 3 (Multi-Tenant Theme & Branding Update 2026-12-12).** Verbindlicher
-> Design-Vertrag für **TimeStamps** (ehemals ZeitRalle) mit dynamischen
+> Design-Vertrag für **TimeStamps** (ehemals TimeStamps) mit dynamischen
 > Mandanten-Themes (`--zr-*`), 5 Branchen-Presets, optionaler Markenfarbe +
 > Header-Namen sowie hellem Tageslicht- und Nachtschicht-Dunkelmodus.
 

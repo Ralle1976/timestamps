@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Auftrag Schemas
+ZeitRalle Backend - Auftrag Schemas
 Pydantic schemas for Project/Job management
 """
 from pydantic import BaseModel, Field, ConfigDict

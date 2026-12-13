@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Kolonne (Team) Model
+ZeitRalle Backend - Kolonne (Team) Model
 Team/crew management for construction workers
 """
 from datetime import datetime

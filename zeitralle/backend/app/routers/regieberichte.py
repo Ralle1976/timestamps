@@ -1,4 +1,4 @@
-"""TimeStamps Backend - Regieberichte-Router (MS 14).
+"""ZeitRalle Backend - Regieberichte-Router (MS 14).
 
 Mobiler digitaler Kunden-Regiebericht: anlegen (offen), bearbeiten (nur
 offen), mit Touch-/Maus-Signatur signieren (PNG data-URL + Unterzeichner +

@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - VierAugenFreigabe Model (MS 4)
+ZeitRalle Backend - VierAugenFreigabe Model (MS 4)
 
 Technisches Vier-Augen-Prinzip fuer kritische Aktionen:
   - sammel_storno          Sammel-Storno von Zeiteintraegen

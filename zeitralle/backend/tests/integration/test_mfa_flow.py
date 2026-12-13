@@ -23,7 +23,7 @@ from tests.integration.db_support import ADMIN_ID, TENANT_ID, USER_ID, connect
 API = "/api/v1"
 TEST_PASSWORD = "TestPasswort123!"
 ZWEIT_ADMIN_ID = uuid.UUID("12345678-1234-1234-1234-123456789014")
-ZWEIT_ADMIN_EMAIL = "test.zweitadmin@zeitralle.local"
+ZWEIT_ADMIN_EMAIL = "test.zweitadmin@testbetrieb.de"
 
 
 @pytest.fixture(autouse=True)
@@ -81,7 +81,7 @@ def _zweit_admin_anlegen():
         conn.close()
 
 
-def _login(client, email="test.user@zeitralle.local", password=TEST_PASSWORD):
+def _login(client, email="test.user@testbetrieb.de", password=TEST_PASSWORD):
     # Flow-Test macht 7 Logins; Limit ist 5/minute -> pro Login freigeben.
     from app.core.limiter import limiter
 

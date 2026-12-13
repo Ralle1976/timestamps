@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Planung: wirksamer Sichtbarkeits-Horizont (MS 9)
+ZeitRalle Backend - Planung: wirksamer Sichtbarkeits-Horizont (MS 9)
 
 A crew row wins over the tenant row, which wins over the default of 28 days.
 Only the tenant's role 'admin' writes the setting; planners may read it.

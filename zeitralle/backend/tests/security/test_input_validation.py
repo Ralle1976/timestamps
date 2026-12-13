@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Input Validation Security Tests
+ZeitRalle Backend - Input Validation Security Tests
 Tests for Finding #5: Input validation & XSS protection
 
 Test Coverage:
@@ -423,9 +423,9 @@ def test_valid_typ_values_are_accepted(
 
     Validates: Enum validation doesn't block valid values
 
-    Klassifizierung: Veraltete Werte — die DB-Constraint/Eum-Welt ist
+    Klassifizierung: Veraltete Werte — die DB-Constraint/Enum-Welt ist
     kommen/gehen/pause_start/pause_ende/dienstgang (ZeitTyp-Enum im
-    Schema), nicht start/ende aus der Supabase-Fruehphase.
+    Schema), nicht alte Fruehphasen-Werte wie start/ende.
     """
     valid_types = ["kommen", "gehen", "pause_start", "pause_ende"]
 

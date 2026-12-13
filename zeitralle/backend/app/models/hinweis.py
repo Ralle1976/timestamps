@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Zertifikate und Hinweis-Quittungen (MS 13)
+ZeitRalle Backend - Zertifikate und Hinweis-Quittungen (MS 13)
 
 MitarbeiterZertifikat: TUEV-/UVV-Nachweise, Erste-Hilfe- und Schulungsscheine
 mit Ablaufdatum. Ein Zertifikat wird nie geloescht, nur deaktiviert

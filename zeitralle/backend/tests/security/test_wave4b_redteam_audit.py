@@ -1,4 +1,4 @@
-"""TimeStamps Backend - Wave 4B Independent Red-Team Security & RBAC Audit Tests.
+"""ZeitRalle Backend - Wave 4B Independent Red-Team Security & RBAC Audit Tests.
 
 Covers department/crew RBAC hardening, IDOR & self-decision blocks, GoBD
 immutability invariants, JWT/MFA/Passkey/Middleware auth hardening, and

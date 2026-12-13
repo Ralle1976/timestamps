@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Hinweis Repository (MS 13)
+ZeitRalle Backend - Hinweis Repository (MS 13)
 
 Data access for the hint rules, the quittungen and the daily digest. Every
 query filters by tenant_id; aggregates run in the database so that a tenant

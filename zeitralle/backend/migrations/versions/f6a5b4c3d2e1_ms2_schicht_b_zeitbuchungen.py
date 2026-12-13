@@ -4,7 +4,7 @@ Revision ID: f6a5b4c3d2e1
 Revises: h1a2b3c4d5e6
 Create Date: 2026-12-08
 
-Zwei-Schichten-Zeitmodell (TimeStamps v2 MS 2):
+Zwei-Schichten-Zeitmodell (ZeitRalle v2 MS 2):
 - Schicht A (Anwesenheit, `zeiteintrag`) bleibt unveraendert und funktioniert
   immer - auch ohne Auftrag/Kolonne.
 - Schicht B: erweitert `auftrag_leistungen` (bereits durch MS 6 GAEB angelegt)

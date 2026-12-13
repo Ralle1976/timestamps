@@ -6,8 +6,8 @@
 import React from 'react';
 
 export const INPUT_CLASS =
-  'w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200';
-export const LABEL_CLASS = 'mb-1 block text-sm font-medium text-gray-700';
+  'w-full rounded-lg border border-ink-border px-4 py-2 focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-200';
+export const LABEL_CLASS = 'mb-1 block text-sm font-medium text-ink';
 
 interface EingabeProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label: string;
@@ -22,6 +22,6 @@ export const Eingabe: React.FC<EingabeProps> = ({ id, label, hinweis, blockClass
       {label}
     </label>
     <input id={id} {...input} className={INPUT_CLASS} />
-    {hinweis && <p className="mt-1 text-xs text-gray-500">{hinweis}</p>}
+    {hinweis && <p className="mt-1 text-xs text-ink-muted">{hinweis}</p>}
   </div>
 );

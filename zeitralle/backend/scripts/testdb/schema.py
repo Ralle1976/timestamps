@@ -27,19 +27,19 @@ PROJECT_ROOT = BACKEND_ROOT.parent
 # 003_security_fixes_CORRECTED.sql ist die produktionsreife Fassung;
 # 004 ist nur der Rollback und gehoert nicht in den Aufbau.
 BASE_SQL_STEPS = [
-    "supabase/migrations/20250116_001_initial_schema.sql",
-    "supabase/migrations/20250119_003_security_fixes_CORRECTED.sql",
-    "supabase/migrations/20250116_002_rls_policies.sql",
-    "supabase/migrations/20250119_005_gdpr_deletion.sql",
-    "supabase/migrations/20250119_006_immutable_audit_log.sql",
-    "supabase/migrations/20250119_007_archive_schema.sql",
+    "backend/migrations/base_sql/20250116_001_initial_schema.sql",
+    "backend/migrations/base_sql/20250119_003_security_fixes_CORRECTED.sql",
+    "backend/migrations/base_sql/20250116_002_rls_policies.sql",
+    "backend/migrations/base_sql/20250119_005_gdpr_deletion.sql",
+    "backend/migrations/base_sql/20250119_006_immutable_audit_log.sql",
+    "backend/migrations/base_sql/20250119_007_archive_schema.sql",
     "backend/migrations/2025_11_23_jugendschutz_tables.sql",
 ]
 
 # Die Schritte-Tabelle liegt in der Test-DB und macht den Aufbau resumierbar.
 STEPS_TABLE = "_bootstrap_steps"
 
-# Shim fuer das Supabase-Schema `auth` - die Basis-SQL-Dateien brauchen es.
+# Shim fuer das Legacy-Schema `auth` - die Basis-SQL-Dateien brauchen es.
 AUTH_COMPAT_SQL = Path(__file__).resolve().parent / "auth_compat.sql"
 
 # Nur Platzhalter: config.py verlangt JWT_SECRET, der Wert wird hier nie

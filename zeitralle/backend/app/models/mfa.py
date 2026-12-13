@@ -1,4 +1,4 @@
-"""TimeStamps Backend - Multi-Faktor-Authentifizierung (MS 7)
+"""ZeitRalle Backend - Multi-Faktor-Authentifizierung (MS 7)
 
 Pflicht-2FA per TOTP (RFC 6238):
   - user_mfa_totp           genau eine Zeile je Konto; das Secret liegt als

@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Schemas fuer Lohn-Export & Lohnart-Mapping (MS 5)
+ZeitRalle Backend - Schemas fuer Lohn-Export & Lohnart-Mapping (MS 5)
 """
 from datetime import date
 from typing import List, Literal, Optional

@@ -876,7 +876,7 @@
 | Frontend | React 18 + Vite | Vue 3, SvelteKit |
 | State | Zustand | Redux Toolkit, Jotai |
 | Backend | FastAPI (Python) | NestJS (Node), Go |
-| Database | PostgreSQL (Supabase) | MySQL, CockroachDB |
+| Database | PostgreSQL (PostgreSQL 16) | MySQL, CockroachDB |
 | Cache | Redis | Memcached, DragonflyDB |
 | Queue | Celery / Bull | RabbitMQ, SQS |
 | Search | PostgreSQL FTS | Elasticsearch, Meilisearch |

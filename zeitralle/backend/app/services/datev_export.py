@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - DATEV-Lohnartenexport
+ZeitRalle Backend - DATEV-Lohnartenexport
 
 Erzeugt eine DATEV-kompatible Lohnarten-Datei (LODAS-Lohnarten-Import):
 Semikolon-getrennt, Kopfzeile, eine Zeile je (Mitarbeiter, Lohnart),

@@ -1,4 +1,4 @@
-"""TimeStamps Backend - Branchen-Presets Aussendienst Pro (MS 14).
+"""ZeitRalle Backend - Branchen-Presets Aussendienst Pro (MS 14).
 
 Code-Map (keine DB-Tabelle): Ein Preset setzt nur das Modul-Flag vor -
 alles Weitere bleibt Mandanten-Einstellung (handwerk / reinigung /

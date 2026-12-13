@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Kolonnen Response-Mapping
+ZeitRalle Backend - Kolonnen Response-Mapping
 
 ORM -> API-Schema-Mapping für Kolonnen und Mitgliedschaften. Eigenes
 Modul, um den Router unter der File-Size-Governance (<500 Zeilen) zu

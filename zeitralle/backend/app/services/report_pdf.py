@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - PDF-Monatsbericht (Analytics)
+ZeitRalle Backend - PDF-Monatsbericht (Analytics)
 
 Erzeugt offline und deterministisch ein PDF mit reportlab (kein Cloud-
 Dienst, keine externen Assets): Kopf, Tabelle je Mitarbeiter mit Soll/Ist/

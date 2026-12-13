@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Stundensaetze (MS 9, ohne DB)
+ZeitRalle Backend - Stundensaetze (MS 9, ohne DB)
 
 Rates of one resource must not overlap; between two rates there may be
 gaps, which mean "no rate" for that time.

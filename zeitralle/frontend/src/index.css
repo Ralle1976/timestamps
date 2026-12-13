@@ -55,13 +55,13 @@
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --zr-canvas: #14161A;
-  --zr-surface: #1B1E23;
-  --zr-surface-sunken: #101216;
-  --zr-border: #2E333A;
-  --zr-border-strong: #6B7484;
-  --zr-text: #ECEBE6;
-  --zr-text-muted: #A8A69E;
+  --zr-canvas: #171513;
+  --zr-surface: #201D1A;
+  --zr-surface-sunken: #11100E;
+  --zr-border: #342F28;
+  --zr-border-strong: #787064;
+  --zr-text: #ECEAE3;
+  --zr-text-muted: #AEA89E;
   --zr-accent: #FB923C;
   --zr-accent-hover: #F97316;
   --zr-accent-subtle: #2A1B12;
@@ -69,15 +69,15 @@
   --zr-success: #86EFAC;
   --zr-warning: #FCD34D;
   --zr-danger: #FCA5A5;
-  --zr-focus: #ECEBE6;
+  --zr-focus: #ECEAE3;
 
-  --zr-canvas-rgb: 20 22 26;
-  --zr-surface-rgb: 27 30 35;
-  --zr-surface-sunken-rgb: 16 18 22;
-  --zr-border-rgb: 46 51 58;
-  --zr-border-strong-rgb: 107 116 132;
-  --zr-text-rgb: 236 235 230;
-  --zr-text-muted-rgb: 168 166 158;
+  --zr-canvas-rgb: 23 21 19;
+  --zr-surface-rgb: 32 29 26;
+  --zr-surface-sunken-rgb: 17 16 14;
+  --zr-border-rgb: 52 47 40;
+  --zr-border-strong-rgb: 120 112 100;
+  --zr-text-rgb: 236 234 227;
+  --zr-text-muted-rgb: 174 168 158;
   --zr-accent-rgb: 251 146 60;
   --zr-accent-hover-rgb: 249 115 22;
   --zr-accent-subtle-rgb: 42 27 18;
@@ -284,6 +284,7 @@
   border-color: rgb(var(--zr-accent-rgb) / 0.35);
 }
 
+[data-theme="dark"] .bg-primary-500.text-white,
 [data-theme="dark"] .bg-primary-600.text-white,
 [data-theme="dark"] .bg-primary-700.text-white,
 [data-theme="dark"] .bg-\[\#C2410C\].text-white {
@@ -296,6 +297,29 @@
   background-color: var(--zr-surface);
   color: var(--zr-text);
   border-color: var(--zr-border-strong);
+  color-scheme: dark;
+}
+
+[data-theme="dark"] .leaflet-popup-content-wrapper,
+[data-theme="dark"] .leaflet-popup-tip {
+  background-color: var(--zr-surface);
+  color: var(--zr-text);
+  border: 1px solid var(--zr-border);
+}
+
+[data-theme="dark"] .leaflet-control-zoom a {
+  background-color: var(--zr-surface);
+  color: var(--zr-text);
+  border-color: var(--zr-border);
+}
+
+[data-theme="dark"] .leaflet-control-zoom a:hover {
+  background-color: var(--zr-surface-sunken);
+}
+
+[data-theme="dark"] .leaflet-control-attribution {
+  background-color: rgb(var(--zr-surface-rgb) / 0.85);
+  color: var(--zr-text-muted);
 }
 
 @layer base {

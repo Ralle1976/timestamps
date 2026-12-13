@@ -135,8 +135,8 @@ export const ZertifikatePage: React.FC = () => {
       <div className="mx-auto max-w-5xl space-y-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-gray-900">Zertifikate</h1>
-            <p className="mt-1 text-gray-600">
+            <h1 className="text-3xl font-bold tracking-tight text-ink">Zertifikate</h1>
+            <p className="mt-1 text-ink-muted">
               Nachweise mit Ablaufdatum – TÜV, UVV, Erste Hilfe und Schulungen. Abgelaufene
               Nachweise werden deaktiviert, nicht gelöscht.
             </p>
@@ -165,17 +165,17 @@ export const ZertifikatePage: React.FC = () => {
         {formOffen && (
           <Card variant="bordered">
             <CardHeader>
-              <h2 className="text-lg font-semibold text-gray-900">Neues Zertifikat</h2>
+              <h2 className="text-lg font-semibold text-ink">Neues Zertifikat</h2>
             </CardHeader>
             <CardContent>
               <form onSubmit={anlegen} className="grid gap-3 sm:grid-cols-2">
                 <label className="block text-sm sm:col-span-2">
-                  <span className="font-medium text-gray-700">Mitarbeiter</span>
+                  <span className="font-medium text-ink">Mitarbeiter</span>
                   <select
                     required
                     value={neu.mitarbeiter_id}
                     onChange={(event) => setNeu({ ...neu, mitarbeiter_id: event.target.value })}
-                    className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
+                    className="mt-1 w-full rounded-md border border-ink-border px-3 py-2"
                   >
                     <option value="">wählen …</option>
                     {mitarbeiter.map((person) => (
@@ -186,13 +186,13 @@ export const ZertifikatePage: React.FC = () => {
                   </select>
                 </label>
                 <label className="block text-sm">
-                  <span className="font-medium text-gray-700">Typ</span>
+                  <span className="font-medium text-ink">Typ</span>
                   <select
                     value={neu.typ}
                     onChange={(event) =>
                       setNeu({ ...neu, typ: event.target.value as ZertifikatTyp })
                     }
-                    className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
+                    className="mt-1 w-full rounded-md border border-ink-border px-3 py-2"
                   >
                     {TYPEN.map((typ) => (
                       <option key={typ.id} value={typ.id}>
@@ -202,41 +202,41 @@ export const ZertifikatePage: React.FC = () => {
                   </select>
                 </label>
                 <label className="block text-sm">
-                  <span className="font-medium text-gray-700">Bezeichnung</span>
+                  <span className="font-medium text-ink">Bezeichnung</span>
                   <input
                     required
                     value={neu.bezeichnung}
                     onChange={(event) => setNeu({ ...neu, bezeichnung: event.target.value })}
                     placeholder="Kranprüfung"
-                    className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
+                    className="mt-1 w-full rounded-md border border-ink-border px-3 py-2"
                   />
                 </label>
                 <label className="block text-sm">
-                  <span className="font-medium text-gray-700">Ausgestellt am</span>
+                  <span className="font-medium text-ink">Ausgestellt am</span>
                   <input
                     type="date"
                     lang="de"
                     value={neu.ausgestellt_am}
                     onChange={(event) => setNeu({ ...neu, ausgestellt_am: event.target.value })}
-                    className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
+                    className="mt-1 w-full rounded-md border border-ink-border px-3 py-2"
                   />
                 </label>
                 <label className="block text-sm">
-                  <span className="font-medium text-gray-700">Gültig bis (leer = unbefristet)</span>
+                  <span className="font-medium text-ink">Gültig bis (leer = unbefristet)</span>
                   <input
                     type="date"
                     lang="de"
                     value={neu.gueltig_bis}
                     onChange={(event) => setNeu({ ...neu, gueltig_bis: event.target.value })}
-                    className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
+                    className="mt-1 w-full rounded-md border border-ink-border px-3 py-2"
                   />
                 </label>
                 <label className="block text-sm sm:col-span-2">
-                  <span className="font-medium text-gray-700">Notiz (optional)</span>
+                  <span className="font-medium text-ink">Notiz (optional)</span>
                   <input
                     value={neu.notiz}
                     onChange={(event) => setNeu({ ...neu, notiz: event.target.value })}
-                    className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
+                    className="mt-1 w-full rounded-md border border-ink-border px-3 py-2"
                   />
                 </label>
                 <div className="flex justify-end gap-2 sm:col-span-2">
@@ -258,7 +258,7 @@ export const ZertifikatePage: React.FC = () => {
           <Card variant="bordered">
             <CardHeader>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-lg font-semibold text-gray-900">Nachweise</h2>
+                <h2 className="text-lg font-semibold text-ink">Nachweise</h2>
                 <div className="flex gap-1 text-sm">
                   {(['alle', 'bald'] as const).map((wert) => (
                     <button
@@ -267,7 +267,7 @@ export const ZertifikatePage: React.FC = () => {
                       onClick={() => setFilter(wert)}
                       className={cn(
                         'rounded px-2 py-1 transition-colors',
-                        filter === wert ? 'bg-gray-900 text-white' : 'text-gray-600 hover:bg-gray-100',
+                        filter === wert ? 'bg-ink text-surface' : 'text-ink-muted hover:bg-surface-sunken',
                       )}
                     >
                       {wert === 'alle' ? 'Alle' : 'Ablaufend/abgelaufen'}
@@ -278,15 +278,15 @@ export const ZertifikatePage: React.FC = () => {
             </CardHeader>
             <CardContent>
               {sichtbar.length === 0 ? (
-                <div className="flex flex-col items-center gap-2 py-10 text-center text-gray-500">
-                  <FileBadge className="h-8 w-8 text-gray-300" />
+                <div className="flex flex-col items-center gap-2 py-10 text-center text-ink-muted">
+                  <FileBadge className="h-8 w-8 text-ink-muted" />
                   <p className="text-sm">Keine Zertifikate in dieser Ansicht.</p>
                 </div>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[720px] border-collapse text-sm">
                     <thead>
-                      <tr className="border-b border-gray-200 text-left text-xs uppercase tracking-wide text-gray-500">
+                      <tr className="border-b border-ink-border text-left text-xs uppercase tracking-wide text-ink-muted">
                         <th className="py-2 pr-3 font-medium">Mitarbeiter</th>
                         <th className="px-2 py-2 font-medium">Nachweis</th>
                         <th className="px-2 py-2 font-medium">Gültig bis</th>
@@ -296,17 +296,17 @@ export const ZertifikatePage: React.FC = () => {
                     </thead>
                     <tbody>
                       {sichtbar.map((zertifikat) => (
-                        <tr key={zertifikat.id} className="border-b border-gray-100">
-                          <td className="py-2 pr-3 font-medium text-gray-900">
+                        <tr key={zertifikat.id} className="border-b border-ink-border/70">
+                          <td className="py-2 pr-3 font-medium text-ink">
                             {zertifikat.mitarbeiter_vorname} {zertifikat.mitarbeiter_nachname}
                           </td>
-                          <td className="px-2 py-2 text-gray-700">
+                          <td className="px-2 py-2 text-ink">
                             {zertifikat.bezeichnung}
-                            <span className="ml-2 text-xs text-gray-500">
+                            <span className="ml-2 text-xs text-ink-muted">
                               {TYPEN.find((typ) => typ.id === zertifikat.typ)?.label ?? zertifikat.typ}
                             </span>
                           </td>
-                          <td className="px-2 py-2 tabular-nums text-gray-700">
+                          <td className="px-2 py-2 tabular-nums text-ink">
                             {zertifikat.gueltig_bis ? formatDate(zertifikat.gueltig_bis) : 'unbefristet'}
                           </td>
                           <td className="px-2 py-2">

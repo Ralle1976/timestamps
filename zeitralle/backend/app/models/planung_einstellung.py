@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - PlanEinstellung (MS 9 Ressourcenplaner)
+ZeitRalle Backend - PlanEinstellung (MS 9 Ressourcenplaner)
 
 How far ahead employees may see released appointments (visibility
 horizon, in days). One value per tenant, optionally one per crew

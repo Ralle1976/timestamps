@@ -1,3 +1,3 @@
 """
-TimeStamps Backend - Tests
+ZeitRalle Backend - Tests
 """

@@ -1,4 +1,4 @@
-"""TimeStamps Backend - Wave 4 Negative Security Tests (Slice 2D).
+"""ZeitRalle Backend - Wave 4 Negative Security Tests (Slice 2D).
 
 Active, non-skipped negative security test suite (zero Postgres required):
 - SQL Injection (SQLi) in query params, UUID path params, and JSON bodies

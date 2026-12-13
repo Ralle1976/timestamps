@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Projekt-Stundenzettel Router (MS 13), /api/v1/stundenzettel
+ZeitRalle Backend - Projekt-Stundenzettel Router (MS 13), /api/v1/stundenzettel
 
 Weekly matrix order x Monday-Sunday for office and trust-based working time.
 Drafts and submission belong to the owner (stamp permission); approval,

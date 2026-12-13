@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - GAEB 90 Textparser (MS 6)
+ZeitRalle Backend - GAEB 90 Textparser (MS 6)
 
 Liest GAEB-90-Dateien (.D81/.D83/.D86): 80-Zeichen-Saetze, Kodierung
 CP850/CP1252. Nur die fuer den Import nötigen Saetze:

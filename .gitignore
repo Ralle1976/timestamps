@@ -93,11 +93,12 @@ temp/
 .LSOverride
 ._*
 
+# ZCode harness local directory
+.zcode/
+
+# ZCode harness local directory (cloud placeholder, not stat-able)
+.zcode
+
 # GoBD-Exportablage des lokalen Backend-Defaults (settings.EXPORT_DIR =
 # backend/var/exports) — Laufzeit-Artefakt, kein Quelltext.
 zeitralle/backend/var/
-
-# Playwright & local test artifacts
-zeitralle/frontend/playwright-report/
-zeitralle/frontend/test-results/
-zeitralle/frontend/e2e/.auth/

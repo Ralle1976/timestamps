@@ -462,7 +462,9 @@
       "customYellowLabel": "Własny promień żółty w m (domyślnie: {{defaultM}})",
       "ringSummary": "Zielony: {{green}} m · Żółty: {{yellow}} m · Czerwony: powyżej",
       "confirmBtn": "Zatwierdź pozycję",
-      "pinSelectedSummary": "Wybrano pinezkę OSM ({{name}}): {{lat}}, {{lng}}"
+      "pinSelectedSummary": "Wybrano pinezkę OSM ({{name}}): {{lat}}, {{lng}}",
+      "fullscreenOpen": "Powiększ mapę",
+      "fullscreenClose": "Zamknij pełny ekran"
     },
     "standorte": {
       "title": "Lokalizacje / pinezki OSM (wiele punktów)",
@@ -475,7 +477,16 @@
       "createdToast": "Dodano punkt lokalizacji.",
       "updatedToast": "Zaktualizowano punkt.",
       "primaryToast": "Zmieniono punkt główny.",
-      "deletedToast": "Dezaktywowano punkt."
+      "deletedToast": "Dezaktywowano punkt.",
+      "fullscreenOpen": "Powiększ mapę",
+      "fullscreenClose": "Zamknij pełny ekran",
+      "legendGreen": "Zielony ≤ {{m}} m",
+      "legendYellow": "Żółty ≤ {{m}} m",
+      "legendRed": "Czerwony > {{m}} m",
+      "legendAccuracy": "Maks. rozrzut ±{{m}} m",
+      "editThresholds": "Progi",
+      "resetThresholds": "Domyślne firmy",
+      "globalDefaultsLink": "Zmień domyślne progi"
     },
     "consent": {
       "title": "Udostępnić lokalizację przy odbiciu?",
@@ -523,7 +534,13 @@
       "accuracyLabel": "±{{acc}} m",
       "distanceToSiteLabel": "Dystans: {{dist}}",
       "segmentLabel": "Odcinek: {{dist}}",
-      "mapEmptyHint": "Brak współrzędnych lub pinezek zleceń w tym okresie."
+      "mapEmptyHint": "Brak współrzędnych lub pinezek zleceń w tym okresie.",
+      "fullscreenOpen": "Powiększ mapę",
+      "fullscreenClose": "Zamknij pełny ekran",
+      "legendGreen": "Zielony ≤ {{m}} m",
+      "legendYellow": "Żółty ≤ {{m}} m",
+      "legendRed": "Czerwony > {{m}} m",
+      "legendUncertain": "Fused / > ±{{m}} m"
     }
   },
   "brand": {

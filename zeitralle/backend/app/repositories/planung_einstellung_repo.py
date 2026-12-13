@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Planung: Sichtbarkeits-Horizont (MS 9)
+ZeitRalle Backend - Planung: Sichtbarkeits-Horizont (MS 9)
 
 One row per tenant, optionally one per crew (kolonne). A crew without its
 own row inherits the tenant value.

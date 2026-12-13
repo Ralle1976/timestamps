@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Planung: Sichtbarkeits-Horizont (MS 9)
+ZeitRalle Backend - Planung: Sichtbarkeits-Horizont (MS 9)
 
 /api/v1/planung/einstellungen - planners read the effective value, only the
 tenant's role 'admin' writes it. A crew row wins over the tenant row.

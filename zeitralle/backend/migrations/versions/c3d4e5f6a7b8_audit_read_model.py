@@ -5,7 +5,7 @@ Revises: b2c1d0e5f4a3
 Create Date: 2026-11-24
 
 Both objects are defined in
-supabase/migrations/20250119_006_immutable_audit_log.sql, but after the
+backend/migrations/base_sql/20250119_006_immutable_audit_log.sql, but after the
 statement at which that script stopped on the deploy target (postgres:16),
 so they never reached the database. GET /audit/verify-integrity, /audit/chain
 and /audit/entry/{id} answered 500 in production until this migration.

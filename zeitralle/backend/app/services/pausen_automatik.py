@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Pausenautomatik Planung (MS 13)
+ZeitRalle Backend - Pausenautomatik Planung (MS 13)
 
 Pure planning of the statutory break (ArbZG §4) for one closed shift: where a
 missing break has to be documented so that the record matches the law, split

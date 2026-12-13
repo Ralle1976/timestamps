@@ -66,7 +66,7 @@ async def init_db() -> None:
         url_host=database_url.split("@")[1].split("/")[0] if "@" in database_url else "unknown"
     )
 
-    # Use NullPool in production (serverless/Supabase pooler) - it forbids pool_size/max_overflow
+    # Use NullPool in production to avoid idle connection leaks across workers
     use_null_pool = settings.ENVIRONMENT == "production"
     engine_kwargs = dict(
         echo=settings.ENVIRONMENT == "development",

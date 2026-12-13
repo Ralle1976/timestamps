@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Kiosk Terminal Service (MS 13)
+ZeitRalle Backend - Kiosk Terminal Service (MS 13)
 
 State and stamping at the shared device: pair the stamps of yesterday and
 today, name the legal next step, and write kommen/pause/gehen onto an order -

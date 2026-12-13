@@ -164,14 +164,14 @@ export const MailSettingsCard: React.FC<MailSettingsCardProps> = ({ initialSetti
     <Card>
       <CardHeader>
         <div className="flex items-center gap-2">
-          <Mail className="h-5 w-5 text-blue-600" />
+          <Mail className="h-5 w-5 text-primary-600" />
           <CardTitle>E-Mail-Versand (SMTP)</CardTitle>
         </div>
       </CardHeader>
       <CardContent>
-        <p className="mb-4 flex items-start gap-2 rounded-lg bg-gray-50 px-3 py-2 text-sm text-gray-700">
+        <p className="mb-4 flex items-start gap-2 rounded-lg bg-surface-sunken px-3 py-2 text-sm text-ink">
           <span
-            className={cn('mt-1.5 h-2 w-2 shrink-0 rounded-full', settings.quelle === 'mandant' ? 'bg-green-500' : 'bg-gray-400')}
+            className={cn('mt-1.5 h-2 w-2 shrink-0 rounded-full', settings.quelle === 'mandant' ? 'bg-green-500' : 'bg-ink-muted')}
             aria-hidden="true"
           />
           <span>{statusText}</span>
@@ -225,7 +225,7 @@ export const MailSettingsCard: React.FC<MailSettingsCardProps> = ({ initialSetti
                 disabled={isBusy}
               />
               {settings.passwort_gesetzt && (
-                <p className="mt-1 text-xs text-gray-500">
+                <p className="mt-1 text-xs text-ink-muted">
                   Ein Passwort ist gespeichert. Es bleibt bei unverändertem Server, Benutzer und
                   Verschlüsselung erhalten – nach einer Änderung bitte neu eingeben.
                 </p>
@@ -291,7 +291,7 @@ export const MailSettingsCard: React.FC<MailSettingsCardProps> = ({ initialSetti
           </div>
         </form>
 
-        <div className="mt-4 space-y-1 rounded-lg bg-blue-50 p-3 text-xs text-blue-800">
+        <div className="mt-4 space-y-1 rounded-lg bg-primary-50 p-3 text-xs text-primary-700">
           <p>
             STARTTLS baut die Verbindung zunächst unverschlüsselt auf und aktiviert dann TLS (üblich auf Port 587).
             SSL/TLS verschlüsselt die Verbindung von Beginn an (üblich auf Port 465).

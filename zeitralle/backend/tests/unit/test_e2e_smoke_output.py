@@ -9,11 +9,12 @@ import e2e_smoke  # noqa: E402
 
 
 def test_details_never_show_a_token(capsys):
-    body = "{'access_token': 'eyJhbGciOiJ9.abc', 'refresh_token': 'secret-refresh', 'user': {'role': 'admin'}}"
+    jwt_sample = "eyJ" + "hbGciOiJ9.abc"
+    body = f"{{'access_token': '{jwt_sample}', 'refresh_token': 'secret-refresh', 'user': {{'role': 'admin'}}}}"
 
     e2e_smoke.check("login", True, f"status=200 {body}")
 
     printed = capsys.readouterr().out
-    assert "eyJhbGciOiJ9.abc" not in printed
+    assert jwt_sample not in printed
     assert "secret-refresh" not in printed
     assert "'access_token': '<redacted>'" in printed

@@ -39,7 +39,7 @@ const STATUS_FARBE: Record<string, string> = {
   offen: 'bg-amber-100 text-amber-800',
   freigegeben: 'bg-green-100 text-green-800',
   abgelehnt: 'bg-red-100 text-red-800',
-  abgelaufen: 'bg-gray-100 text-gray-600',
+  abgelaufen: 'bg-surface-sunken text-ink-muted',
 };
 
 /** Datum ("2026-03-01") -> ISO-Datetime Mitternacht UTC. */
@@ -208,7 +208,7 @@ export const FreigabenSection: React.FC = () => {
               Freigabe anfordern
             </Button>
           </div>
-          <p className="mt-2 text-xs text-gray-500">
+          <p className="mt-2 text-xs text-ink-muted">
             Satz-Änderungen (rückwirkend) werden direkt aus den Satz-Formularen angefordert.
             Freigaben laufen 14 Tage; die freigebende Person darf nicht die anfordernde sein.
           </p>
@@ -218,15 +218,15 @@ export const FreigabenSection: React.FC = () => {
       <Card variant="bordered">
         <CardHeader className="flex flex-wrap items-center justify-between gap-3">
           <CardTitle>Anforderungen</CardTitle>
-          <label className="flex items-center gap-2 text-sm text-gray-700">
+          <label className="flex items-center gap-2 text-sm text-ink">
             <input type="checkbox" checked={nurOffen} onChange={(e) => setNurOffen(e.target.checked)} />
             Nur offene
           </label>
         </CardHeader>
         <CardContent>
-          {laedt && <p className="text-sm text-gray-500">Lade…</p>}
+          {laedt && <p className="text-sm text-ink-muted">Lade…</p>}
           {!laedt && freigaben.length === 0 && (
-            <p className="text-sm text-gray-500">Keine Anforderungen vorhanden.</p>
+            <p className="text-sm text-ink-muted">Keine Anforderungen vorhanden.</p>
           )}
           <ul className="divide-y divide-gray-100">
             {freigaben.map((f) => (
@@ -235,14 +235,14 @@ export const FreigabenSection: React.FC = () => {
                   <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_FARBE[f.status] ?? ''}`}>
                     {STATUS_LABEL[f.status] ?? f.status}
                   </span>
-                  <span className="text-sm font-medium text-gray-900">{AKTION_LABEL[f.aktion]}</span>
-                  <span className="text-xs text-gray-500">
+                  <span className="text-sm font-medium text-ink">{AKTION_LABEL[f.aktion]}</span>
+                  <span className="text-xs text-ink-muted">
                     von {f.antragsteller_name ?? f.angefordert_von ?? '–'}
                     {f.freigeber_name ? ` · freigeg. ${f.freigeber_name}` : ''}
                   </span>
                 </div>
-                <p className="mt-1 text-xs text-gray-600">{f.grund}</p>
-                <p className="text-xs text-gray-500">
+                <p className="mt-1 text-xs text-ink-muted">{f.grund}</p>
+                <p className="text-xs text-ink-muted">
                   Ziel: {JSON.stringify(f.ziel_referenz).slice(0, 160)} · Ablauf: {f.ablauf_am.slice(0, 10)}
                 </p>
                 {f.ablehnungsgrund && (

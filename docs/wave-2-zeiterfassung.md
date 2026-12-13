@@ -1,14 +1,18 @@
 # Wave 2 — Zeiterfassung: PR-Readiness & Handover
 
-Stand: 2026-12-09 · Ziel: `main`
+Stand: 2026-12-09 · Branch: `fleet/job-mxfx3wr6-74d89c` · Ziel: `main`
 
-## 1. Wave-2-Etappen
+## 1. Wave-2-Etappen & Branch-Kette
 
-| Etappe | Inhalt |
-|---|---|
-| Plan & Implement | MS11-Kette aufgebaut, Demo-Seed v3 |
-| Verify & Visual-Proof | MS15 Feature + Fixes, 71 Visual-Proofs |
-| Konsolidierung | Verifikation, Doku-Sync, Handover |
+| Etappe | Branch | Inhalt |
+|---|---|---|
+| Plan & Implement | `fleet/job-mxfnvwmh-55470f` | MS11-Kette aufgebaut, Demo-Seed v3 |
+| Verify & Visual-Proof | `fleet/job-mxfruh7h-d4b72f` | MS15 Feature + Fixes, 71 Visual-Proofs |
+| **Konsolidierung (dieser Lauf)** | `fleet/job-mxfx3wr6-74d89c` | Verifikation, STATUS.md-Sync, Handover |
+
+Alle früheren Etappen sind vollständig in `fleet/job-mxfx3wr6-74d89c`
+enthalten (Ancestor-Check bestätigt) — kein Parallel-Stand, keine
+Duplikat-Implementierung.
 
 ## 2. Was Wave 2 produktiv bringt (Endnutzer-Funktionen)
 

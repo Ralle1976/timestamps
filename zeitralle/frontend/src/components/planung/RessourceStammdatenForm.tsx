@@ -17,7 +17,7 @@ import {
 } from '../../utils';
 
 const EINGABE =
-  'mt-1 min-h-[44px] w-full rounded-md border border-gray-300 px-3 text-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100';
+  'mt-1 min-h-[44px] w-full rounded-md border border-ink-border px-3 text-sm focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-100';
 
 export interface RessourceStammdatenFormProps {
   detail: RessourceDetail;
@@ -68,23 +68,23 @@ export const RessourceStammdatenForm: React.FC<RessourceStammdatenFormProps> = (
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {detail.typ !== 'mitarbeiter' && (
           <label>
-            <span className="text-xs font-medium text-gray-700">Name</span>
+            <span className="text-xs font-medium text-ink">Name</span>
             <input value={form.name} onChange={(event) => setzen('name', event.target.value)} className={EINGABE} />
           </label>
         )}
         {detail.typ === 'maschine' && (
           <label>
-            <span className="text-xs font-medium text-gray-700">Kennzeichen / Inventar</span>
+            <span className="text-xs font-medium text-ink">Kennzeichen / Inventar</span>
             <input value={form.kennzeichen} onChange={(event) => setzen('kennzeichen', event.target.value)} className={EINGABE} />
           </label>
         )}
         {detail.typ === 'maschine' && (
           <label>
-            <span className="text-xs font-medium text-gray-700">Pflicht-Qualifikation (Bediener)</span>
+            <span className="text-xs font-medium text-ink">Pflicht-Qualifikation (Bediener)</span>
             <select
               value={form.benoetigteQualifikationId}
               onChange={(event) => setzen('benoetigteQualifikationId', event.target.value)}
-              className={`${EINGABE} bg-white px-2`}
+              className={`${EINGABE} bg-surface px-2`}
             >
               <option value="">Keine Bedienpflicht</option>
               {qualifikationen.filter((qualifikation) => qualifikation.ist_aktiv).map((qualifikation) => (
@@ -96,7 +96,7 @@ export const RessourceStammdatenForm: React.FC<RessourceStammdatenFormProps> = (
           </label>
         )}
         <label>
-          <span className="text-xs font-medium text-gray-700">Tages-Soll-Stunden</span>
+          <span className="text-xs font-medium text-ink">Tages-Soll-Stunden</span>
           <input
             value={form.tagesSollStunden}
             onChange={(event) => setzen('tagesSollStunden', event.target.value)}
@@ -107,10 +107,10 @@ export const RessourceStammdatenForm: React.FC<RessourceStammdatenFormProps> = (
       </div>
 
       <div>
-        <p className="text-xs font-medium text-gray-700">Arbeitstage (leer = Mandantenkalender)</p>
+        <p className="text-xs font-medium text-ink">Arbeitstage (leer = Mandantenkalender)</p>
         <div className="mt-1 flex flex-wrap gap-1">
           {ARBEITSTAGE.map((tag: Arbeitstag) => (
-            <label key={tag} className="inline-flex items-center gap-1 rounded-md border border-gray-200 px-2 py-1 text-xs text-gray-700">
+            <label key={tag} className="inline-flex items-center gap-1 rounded-md border border-ink-border px-2 py-1 text-xs text-ink">
               <input
                 type="checkbox"
                 checked={form.arbeitstage.includes(tag)}
@@ -122,7 +122,7 @@ export const RessourceStammdatenForm: React.FC<RessourceStammdatenFormProps> = (
                       : form.arbeitstage.filter((wert) => wert !== tag)
                   )
                 }
-                className="h-3.5 w-3.5 rounded border-gray-300 text-blue-600"
+                className="h-3.5 w-3.5 rounded border-ink-border text-primary-600"
               />
               {ARBEITSTAG_LABEL[tag]}
             </label>
@@ -131,12 +131,12 @@ export const RessourceStammdatenForm: React.FC<RessourceStammdatenFormProps> = (
       </div>
 
       <div className="flex items-center justify-between gap-2">
-        <label className="flex items-center gap-2 text-sm text-gray-800">
+        <label className="flex items-center gap-2 text-sm text-ink">
           <input
             type="checkbox"
             checked={form.istAktiv}
             onChange={(event) => setzen('istAktiv', event.target.checked)}
-            className="h-4 w-4 rounded border-gray-300 text-blue-600"
+            className="h-4 w-4 rounded border-ink-border text-primary-600"
           />
           Ressource aktiv (deaktivieren statt löschen)
         </label>

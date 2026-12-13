@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Controlling-Export (MS 4)
+ZeitRalle Backend - Controlling-Export (MS 4)
 
 CSV/PDF der Soll-Ist-Nachkalkulation. CSV Excel-kompatibel wie
 report_csv (Semikolon, UTF-8 mit BOM, CRLF, Dezimalkomma, Formula-

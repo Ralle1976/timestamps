@@ -13,7 +13,7 @@ per-tenant/crew visibility horizon. Machine hours on orders
 Additive only - ten new tables, no existing table is touched. DDL rendered
 from app/models/{ressource,planung}_*.py (PostgreSQL). IF NOT EXISTS keeps
 the upgrade idempotent; uuid_generate_v4() requires the uuid-ossp
-extension (active in Supabase by default).
+extension (active in PostgreSQL bootstrap).
 """
 from alembic import op
 

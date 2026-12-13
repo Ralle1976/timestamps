@@ -200,26 +200,26 @@ export const PlanungsTafel: React.FC<PlanungsTafelProps> = ({
   };
 
   return (
-    <section className="overflow-hidden rounded-lg border border-gray-200 bg-white" aria-label="Feinplanung Tafel">
+    <section className="overflow-hidden rounded-lg border border-ink-border bg-surface" aria-label="Feinplanung Tafel">
       <div className="overflow-x-auto">
         <div className="min-w-[820px]">
-          <div className="flex border-b border-gray-200 bg-gray-50">
-            <div className="w-44 shrink-0 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
+          <div className="flex border-b border-ink-border bg-surface-sunken">
+            <div className="w-44 shrink-0 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-ink-muted">
               Ressource
             </div>
             {tage.map((tag) => (
-              <div key={tag.toISOString()} className="flex-1 border-l border-gray-200 px-2 py-2 text-center">
-                <p className="text-xs font-semibold text-gray-700">{format(tag, 'EEE', { locale: de })}</p>
-                <p className="text-[11px] text-gray-500 tabular-nums">{format(tag, 'dd.MM.')}</p>
+              <div key={tag.toISOString()} className="flex-1 border-l border-ink-border px-2 py-2 text-center">
+                <p className="text-xs font-semibold text-ink">{format(tag, 'EEE', { locale: de })}</p>
+                <p className="text-[11px] text-ink-muted tabular-nums">{format(tag, 'dd.MM.')}</p>
               </div>
             ))}
           </div>
 
           {zeilen.map((zeile) => (
-            <div key={zeile.key} className="flex border-b border-gray-100 last:border-b-0">
+            <div key={zeile.key} className="flex border-b border-ink-border/70 last:border-b-0">
               <div className="w-44 shrink-0 px-3 py-2">
-                <p className="truncate text-sm font-medium text-gray-900">{zeile.name}</p>
-                <p className="text-[11px] text-gray-500">
+                <p className="truncate text-sm font-medium text-ink">{zeile.name}</p>
+                <p className="text-[11px] text-ink-muted">
                   {zeile.typ === 'mitarbeiter' ? 'Mitarbeiter' : zeile.typ === 'maschine' ? 'Maschine' : zeile.typ === 'extern' ? 'Extern' : '—'}
                 </p>
               </div>
@@ -230,7 +230,7 @@ export const PlanungsTafel: React.FC<PlanungsTafelProps> = ({
                     spaltenRefs.current[spalte] = element;
                   }}
                   onDoubleClick={(event) => neuAmTag(event, tag)}
-                  className="relative flex-1 border-l border-gray-100"
+                  className="relative flex-1 border-l border-ink-border/70"
                   style={{
                     height: (FENSTER_MINUTEN / 60) * PX_STUNDE,
                     backgroundImage:
@@ -268,13 +268,13 @@ export const PlanungsTafel: React.FC<PlanungsTafelProps> = ({
           ))}
 
           {zeilen.length === 0 && (
-            <p className="px-3 py-6 text-sm text-gray-500">
+            <p className="px-3 py-6 text-sm text-ink-muted">
               Keine Ressourcen — bitte zuerst unter „Ressourcen“ anlegen.
             </p>
           )}
         </div>
       </div>
-      <p className="border-t border-gray-100 bg-gray-50 px-3 py-1.5 text-[11px] text-gray-500">
+      <p className="border-t border-ink-border/70 bg-surface-sunken px-3 py-1.5 text-[11px] text-ink-muted">
         Ziehen verschiebt im 15-Minuten-Raster · Unterkante zieht die Dauer · Doppelklick legt einen Termin an
       </p>
     </section>

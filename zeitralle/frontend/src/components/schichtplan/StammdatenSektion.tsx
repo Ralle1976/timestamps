@@ -149,11 +149,11 @@ export const StammdatenSektion: React.FC<Props> = ({
       <section aria-label="Schicht-Definitionen">
         <h2 className="mb-2 text-lg font-semibold text-ink">Schicht-Definitionen</h2>
         {definitionen.length === 0 ? (
-          <p className="rounded-lg border border-ink-border bg-white p-4 text-sm text-ink-muted">
+          <p className="rounded-lg border border-ink-border bg-surface p-4 text-sm text-ink-muted">
             Noch keine Schichten definiert (F/S/N/WE) — Backend-Seed oder Admin-Anlage nötig.
           </p>
         ) : (
-          <div className="overflow-x-auto rounded-lg border border-ink-border bg-white">
+          <div className="overflow-x-auto rounded-lg border border-ink-border bg-surface">
             <table className="min-w-full text-sm">
               <thead className="border-b border-ink-border bg-surface-sunken">
                 <tr>
@@ -210,7 +210,7 @@ export const StammdatenSektion: React.FC<Props> = ({
             </div>
           )}
 
-          <div className="space-y-4 rounded-lg border border-ink-border bg-white p-4">
+          <div className="space-y-4 rounded-lg border border-ink-border bg-surface p-4">
             <div>
               <h3 className="text-base font-semibold text-ink">Zyklus anlegen</h3>
               <p className="mt-0.5 text-xs text-ink-muted">
@@ -249,7 +249,7 @@ export const StammdatenSektion: React.FC<Props> = ({
                 <input
                   value={zyklusName}
                   onChange={(e) => setZyklusName(e.target.value)}
-                  className="min-h-[44px] w-full rounded-md border border-ink-strong bg-white px-3 py-2 text-sm text-ink"
+                  className="min-h-[44px] w-full rounded-md border border-ink-strong bg-surface px-3 py-2 text-sm text-ink"
                 />
               </label>
               <label className="text-sm">
@@ -261,7 +261,7 @@ export const StammdatenSektion: React.FC<Props> = ({
                     setVorschau(null);
                   }}
                   placeholder="2F-2S-2N-4FREI"
-                  className="min-h-[44px] w-full rounded-md border border-ink-strong bg-white px-3 py-2 font-mono text-sm text-ink"
+                  className="min-h-[44px] w-full rounded-md border border-ink-strong bg-surface px-3 py-2 font-mono text-sm text-ink"
                 />
               </label>
               <label className="text-sm">
@@ -270,7 +270,7 @@ export const StammdatenSektion: React.FC<Props> = ({
                   type="date"
                   value={startdatum}
                   onChange={(e) => setStartdatum(e.target.value)}
-                  className="min-h-[44px] w-full rounded-md border border-ink-strong bg-white px-3 py-2 text-sm tabular-nums text-ink"
+                  className="min-h-[44px] w-full rounded-md border border-ink-strong bg-surface px-3 py-2 text-sm tabular-nums text-ink"
                 />
               </label>
             </div>
@@ -347,7 +347,7 @@ export const StammdatenSektion: React.FC<Props> = ({
                       {vorschau.vorschau.map((t) => (
                         <div
                           key={t.datum}
-                          className="rounded border border-ink-border bg-white px-2 py-1 text-center text-xs"
+                          className="rounded border border-ink-border bg-surface px-2 py-1 text-center text-xs"
                         >
                           <div className="text-[11px] text-ink-muted">
                             {t.wochentag} {t.datum.slice(8, 10)}.{t.datum.slice(5, 7)}.
@@ -363,7 +363,7 @@ export const StammdatenSektion: React.FC<Props> = ({
           </div>
 
           {zyklen.length > 0 && (
-            <div className="rounded-lg border border-ink-border bg-white p-4">
+            <div className="rounded-lg border border-ink-border bg-surface p-4">
               <h3 className="mb-3 text-base font-semibold text-ink">Schichtgruppe anlegen</h3>
               <div className="grid items-end gap-3 sm:grid-cols-4">
                 <label className="text-sm">
@@ -371,7 +371,7 @@ export const StammdatenSektion: React.FC<Props> = ({
                   <input
                     value={gruppenName}
                     onChange={(e) => setGruppenName(e.target.value)}
-                    className="min-h-[44px] w-full rounded-md border border-ink-strong bg-white px-3 py-2 text-sm text-ink"
+                    className="min-h-[44px] w-full rounded-md border border-ink-strong bg-surface px-3 py-2 text-sm text-ink"
                   />
                 </label>
                 <label className="text-sm">
@@ -379,7 +379,7 @@ export const StammdatenSektion: React.FC<Props> = ({
                   <select
                     value={zyklusFuerGruppe}
                     onChange={(e) => setZyklusFuerGruppe(e.target.value)}
-                    className="min-h-[44px] w-full rounded-md border border-ink-strong bg-white px-3 py-2 text-sm text-ink"
+                    className="min-h-[44px] w-full rounded-md border border-ink-strong bg-surface px-3 py-2 text-sm text-ink"
                   >
                     <option value="" disabled>
                       Bitte wählen…
@@ -398,7 +398,7 @@ export const StammdatenSektion: React.FC<Props> = ({
                     min={0}
                     value={gruppenOffset}
                     onChange={(e) => setGruppenOffset(Number(e.target.value))}
-                    className="min-h-[44px] w-full rounded-md border border-ink-strong bg-white px-3 py-2 text-sm tabular-nums text-ink"
+                    className="min-h-[44px] w-full rounded-md border border-ink-strong bg-surface px-3 py-2 text-sm tabular-nums text-ink"
                   />
                 </label>
                 <Button type="button" variant="primary" size="sm" onClick={() => void anlegenGruppe()}>
@@ -414,7 +414,7 @@ export const StammdatenSektion: React.FC<Props> = ({
       <section aria-label="Gruppen">
         <h2 className="mb-2 text-lg font-semibold text-ink">Aktive Schichtgruppen</h2>
         {gruppen.length === 0 ? (
-          <p className="rounded-lg border border-ink-border bg-white p-4 text-sm text-ink-muted">
+          <p className="rounded-lg border border-ink-border bg-surface p-4 text-sm text-ink-muted">
             Noch keine Gruppen angelegt.
           </p>
         ) : (
@@ -424,7 +424,7 @@ export const StammdatenSektion: React.FC<Props> = ({
               return (
                 <li
                   key={g.id}
-                  className="rounded-md border border-ink-border bg-white px-3 py-2 text-sm"
+                  className="rounded-md border border-ink-border bg-surface px-3 py-2 text-sm"
                 >
                   <span className="font-semibold text-ink">Gruppe {g.name}</span>
                   <span className="ml-2 font-mono text-xs text-ink-muted">

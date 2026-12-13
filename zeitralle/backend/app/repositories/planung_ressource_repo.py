@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Ressourcen des Planers: Lesezugriffe (MS 9)
+ZeitRalle Backend - Ressourcen des Planers: Lesezugriffe (MS 9)
 
 Every query filters by the tenant from the token. The write side of the
 master data lives in planung_stammdaten_repo.py.

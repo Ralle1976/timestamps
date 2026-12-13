@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Soll-Ist-Nachkalkulation (MS 4)
+ZeitRalle Backend - Soll-Ist-Nachkalkulation (MS 4)
 Pydantic schemas for /api/v1/nachkalkulation
 
 Soll-Ist-Vergleich pro Auftrag/Kolonne/Zeitraum: Lohn- und Kostensaetze

@@ -1,4 +1,4 @@
-"""TimeStamps v2 (MS 11): Cockpit-Kennzahlen.
+"""ZeitRalle v2 (MS 11): Cockpit-Kennzahlen.
 
 Drei Dinge sind hier wichtig und werden ohne DB geprueft:
 - Der Vertrag (GET /cockpit/kpi) hat die erwartete Form.

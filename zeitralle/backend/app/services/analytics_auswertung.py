@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Analytics-Auswertung (reine Aggregation)
+ZeitRalle Backend - Analytics-Auswertung (reine Aggregation)
 
 Rechnet aus arbeitstag-Zeilen je Mitarbeiter Kennzahlen fuer Wochen- und
 Monatsauswertungen: Soll/Ist/Saldo, kumulativer Saldo, Urlaub/Krank,

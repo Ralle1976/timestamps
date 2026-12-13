@@ -47,7 +47,7 @@ export const ZeitraumWaehler: React.FC<ZeitraumWaehlerProps> = ({
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-end gap-2">
         <div>
-          <label htmlFor="kalender-von" className="mb-1 block text-xs font-medium text-gray-500">
+          <label htmlFor="kalender-von" className="mb-1 block text-xs font-medium text-ink-muted">
             Von
           </label>
           <input
@@ -57,11 +57,11 @@ export const ZeitraumWaehler: React.FC<ZeitraumWaehlerProps> = ({
             max={bis}
             disabled={disabled}
             onChange={(e) => onChange(e.target.value, bis)}
-            className="min-h-[44px] rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+            className="min-h-[44px] rounded-lg border border-ink-border px-3 py-2 text-sm focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-200"
           />
         </div>
         <div>
-          <label htmlFor="kalender-bis" className="mb-1 block text-xs font-medium text-gray-500">
+          <label htmlFor="kalender-bis" className="mb-1 block text-xs font-medium text-ink-muted">
             Bis
           </label>
           <input
@@ -71,7 +71,7 @@ export const ZeitraumWaehler: React.FC<ZeitraumWaehlerProps> = ({
             min={von}
             disabled={disabled}
             onChange={(e) => onChange(von, e.target.value)}
-            className="min-h-[44px] rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+            className="min-h-[44px] rounded-lg border border-ink-border px-3 py-2 text-sm focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-200"
           />
         </div>
       </div>
@@ -83,7 +83,7 @@ export const ZeitraumWaehler: React.FC<ZeitraumWaehlerProps> = ({
             type="button"
             disabled={disabled}
             onClick={() => onChange(wahl.von, wahl.bis)}
-            className="min-h-[44px] rounded-md border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1 disabled:opacity-50"
+            className="min-h-[44px] rounded-md border border-ink-border bg-surface px-3 py-2 text-xs font-medium text-ink transition-colors hover:bg-surface-sunken focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-1 disabled:opacity-50"
           >
             {wahl.label}
           </button>

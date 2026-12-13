@@ -1,5 +1,5 @@
 -- =============================================================================
--- TIMESTAMPS - 10-JAHRES-ARCHIVIERUNG (HGB §257)
+-- ZEITRALLE - 10-JAHRES-ARCHIVIERUNG (HGB §257)
 -- Migration: 20250119_007_archive_schema.sql
 -- Autor: Ralle
 -- Datum: 2025-01-19

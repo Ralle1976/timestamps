@@ -1,4 +1,4 @@
-"""TimeStamps v2 MS 11: strikte Trennung Admin-Backoffice vs. Stempel-App
+"""ZeitRalle v2 MS 11: strikte Trennung Admin-Backoffice vs. Stempel-App
 
 Revision ID: m1a2b3c4d5e6
 Revises: l1a2b3c4d5e6

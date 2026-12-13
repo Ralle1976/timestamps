@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Vier-Augen-Service (MS 4)
+ZeitRalle Backend - Vier-Augen-Service (MS 4)
 
 Workflow fuer kritische Aktionen: anfordern -> entscheiden (nur eine zweite
 Person, DB-CHECK check_vier_augen_fremd ist die harte Schranke) ->

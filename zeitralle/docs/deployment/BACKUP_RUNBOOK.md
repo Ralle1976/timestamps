@@ -1,7 +1,7 @@
-# Backup & Restore Runbook (<APP-SERVER>, GoBD)
+# Backup & Restore Runbook (Production Host, GoBD)
 
 Gilt für das Self-Hosted-Deployment unter `/opt/zeiterfassung`
-(<APP-SERVER>, Container `zeiterfassung-db` = postgres:16-alpine, DB/User
+(Production Host, Container `zeiterfassung-db` = postgres:16-alpine, DB/User
 `zeiterfassung`, siehe `zeitralle/docker-compose.server.yml`).
 Zugehörige Dateien:
 

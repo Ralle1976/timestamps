@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Kiosk Terminal Router (MS 13), /api/v1/kiosk
+ZeitRalle Backend - Kiosk Terminal Router (MS 13), /api/v1/kiosk
 
 Tokenless paths for the shared wall device: the device has no user login, so
 these routes are in PUBLIC_PATHS and carry PUBLIC_TAG. After the PIN/badge

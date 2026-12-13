@@ -89,7 +89,7 @@ def make_consent(**overrides):
         consent_given=True,
         gegeben_am=TS,
         widerrufen_am=None,
-        ip_adresse="192.0.2.5",
+        ip_adresse="10.0.0.5",
         user_agent="test-agent",
     )
     base.update(overrides)
@@ -121,7 +121,7 @@ async def test_record_consent_schreibt_alle_nachweisfelder():
         user_id=USER,
         zweck="Arbeitszeitnachweis Baustelle",
         given=True,
-        ip_adresse="192.0.2.5",
+        ip_adresse="10.0.0.5",
         user_agent="Mozilla/5.0",
         zeiteintrag_id=entry_id,
     )
@@ -133,7 +133,7 @@ async def test_record_consent_schreibt_alle_nachweisfelder():
     assert consent.zweck == "Arbeitszeitnachweis Baustelle"
     assert consent.consent_given is True
     assert consent.zeiteintrag_id == entry_id
-    assert consent.ip_adresse == "192.0.2.5"
+    assert consent.ip_adresse == "10.0.0.5"
     assert consent.user_agent == "Mozilla/5.0"
     assert consent.gegeben_am is not None
     assert consent.widerrufen_am is None

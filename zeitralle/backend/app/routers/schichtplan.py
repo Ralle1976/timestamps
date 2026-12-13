@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Schichtplan Router (MS 8 Mehrschicht-Engine)
+ZeitRalle Backend - Schichtplan Router (MS 8 Mehrschicht-Engine)
 
 Endpunkte:
 - GET/POST /schichtplan/definitionen   Schichtstammdaten (Lesen: alle,

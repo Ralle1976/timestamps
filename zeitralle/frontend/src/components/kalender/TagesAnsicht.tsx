@@ -47,24 +47,24 @@ export const TagesAnsicht: React.FC<TagesAnsichtProps> = ({ entries, von, bis })
         return (
           <section
             key={tag}
-            className="rounded-lg border border-gray-200 bg-white p-3"
+            className="rounded-lg border border-ink-border bg-surface p-3"
             aria-label={`Tag ${formatDate(tag)}`}
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h4 className="text-sm font-semibold text-gray-900">
+              <h4 className="text-sm font-semibold text-ink">
                 {formatDate(tag, 'EEEE, dd.MM.yyyy')}
               </h4>
               <div className="flex items-center gap-2">
                 <StatusBadge status={zukunft ? 'zukunft' : uebersicht.status} kompakt />
-                <span className="text-sm tabular-nums text-gray-700">
+                <span className="text-sm tabular-nums text-ink">
                   {formatStunden(uebersicht.nettoMinuten * 60)}
                 </span>
               </div>
             </div>
             {tagesEntries.length === 0 ? (
-              <p className="mt-1 text-sm text-gray-500">Keine Einträge an diesem Tag.</p>
+              <p className="mt-1 text-sm text-ink-muted">Keine Einträge an diesem Tag.</p>
             ) : (
-              <ul className="mt-2 space-y-1 text-sm text-gray-700">
+              <ul className="mt-2 space-y-1 text-sm text-ink">
                 {tagesEntries.map((entry) => (
                   <li key={entry.id} className="flex items-center justify-between gap-2">
                     <span>{typLabel(entry.typ)}</span>

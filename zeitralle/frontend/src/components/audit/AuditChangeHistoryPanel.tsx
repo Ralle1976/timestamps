@@ -53,7 +53,7 @@ function renderReadableFields(val: Record<string, unknown> | null): React.ReactN
       {Object.entries(val).map(([k, v]) => (
         <span
           key={k}
-          className="inline-flex flex-wrap items-center gap-1 rounded border border-ink-border/60 bg-white px-1.5 py-0.5 text-[11px] text-ink"
+          className="inline-flex flex-wrap items-center gap-1 rounded border border-ink-border/60 bg-surface px-1.5 py-0.5 text-[11px] text-ink"
         >
           <span className="font-medium text-ink-muted">{FIELD_VALUE_LABELS[k] ?? k}:</span>
           <span className="break-words tabular-nums">
@@ -131,7 +131,7 @@ export const AuditChangeHistoryPanel: React.FC<AuditChangeHistoryPanelProps> = (
                 value={entityTypeFilter}
                 onChange={(e) => setEntityTypeFilter(e.target.value)}
                 placeholder="z.B. zeitmodell, tarif_rate"
-                className="min-h-[40px] w-full rounded border border-ink-border bg-white px-2.5 py-1.5 text-xs text-ink"
+                className="min-h-[40px] w-full rounded border border-ink-border bg-surface px-2.5 py-1.5 text-xs text-ink"
               />
             </label>
           )}
@@ -142,7 +142,7 @@ export const AuditChangeHistoryPanel: React.FC<AuditChangeHistoryPanelProps> = (
               value={feldFilter}
               onChange={(e) => setFeldFilter(e.target.value)}
               placeholder="z.B. hourly_rate_eur"
-              className="min-h-[40px] w-full rounded border border-ink-border bg-white px-2.5 py-1.5 text-xs text-ink"
+              className="min-h-[40px] w-full rounded border border-ink-border bg-surface px-2.5 py-1.5 text-xs text-ink"
             />
           </label>
           <div className="flex items-end">
@@ -165,7 +165,7 @@ export const AuditChangeHistoryPanel: React.FC<AuditChangeHistoryPanelProps> = (
             {items.map((item) => (
               <li
                 key={item.id}
-                className="min-w-0 max-w-full overflow-hidden rounded-lg border border-ink-border bg-white p-3 text-xs"
+                className="min-w-0 max-w-full overflow-hidden rounded-lg border border-ink-border bg-surface p-3 text-xs"
               >
                 <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
                   <div className="flex min-w-0 flex-wrap items-center gap-1.5">

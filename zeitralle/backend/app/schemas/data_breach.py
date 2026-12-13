@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Data Breach Schemas
+ZeitRalle Backend - Data Breach Schemas
 Pydantic v2 Schemas für DSGVO Art. 33/34 Data Breach Management
 """
 from datetime import datetime

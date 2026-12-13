@@ -175,11 +175,11 @@ export const KalenderPage: React.FC = () => {
       <div className="space-y-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h1 className="flex items-center gap-2 text-3xl font-bold text-gray-900">
-              <CalendarRange className="h-7 w-7 text-blue-600" aria-hidden />
+            <h1 className="flex items-center gap-2 text-3xl font-bold text-ink">
+              <CalendarRange className="h-7 w-7 text-primary-600" aria-hidden />
               Kalender
             </h1>
-            <p className="mt-1 max-w-2xl text-gray-600">
+            <p className="mt-1 max-w-2xl text-ink-muted">
               Beliebige Zeiträume in fünf Ansichten: Tag, Liste, Wochenkalender
               (Mo–So), Monatsraster und Team-Matrix mit Status, Fehlbuchungen und
               Export-Sperre.
@@ -216,8 +216,8 @@ export const KalenderPage: React.FC = () => {
               </p>
             ) : ansicht === 'team' ? (
               !teamErlaubt ? (
-                <div className="flex flex-col items-center gap-2 py-10 text-center text-gray-600">
-                  <Users className="h-8 w-8 text-gray-400" aria-hidden />
+                <div className="flex flex-col items-center gap-2 py-10 text-center text-ink-muted">
+                  <Users className="h-8 w-8 text-ink-muted" aria-hidden />
                   <p className="text-sm font-medium">Team-Matrix ist Sachbearbeitern vorbehalten</p>
                   <p className="text-xs">Admin oder Kolonnenführer sehen hier alle Mitarbeiter.</p>
                 </div>
@@ -230,7 +230,7 @@ export const KalenderPage: React.FC = () => {
                       onChange={setScope}
                       disabled={scopeLaedt}
                     />
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-ink-muted">
                       Die Matrix filtert nach Kolonne — einzelne Mitarbeiter kann
                       das Backend nicht filtern.
                     </p>
@@ -243,7 +243,7 @@ export const KalenderPage: React.FC = () => {
                   ) : matrix ? (
                     <TeamMatrix matrix={matrix} />
                   ) : (
-                    <p className="py-6 text-center text-sm text-gray-600">
+                    <p className="py-6 text-center text-sm text-ink-muted">
                       Keine Matrix-Daten verfügbar.
                     </p>
                   )}
@@ -259,7 +259,7 @@ export const KalenderPage: React.FC = () => {
               <div className="space-y-8">
                 {wochen.map((woche) => (
                   <section key={toIsoDate(woche[0])} aria-label={`Woche ab ${toIsoDate(woche[0])}`}>
-                    <h3 className="mb-2 text-sm font-semibold text-gray-900">
+                    <h3 className="mb-2 text-sm font-semibold text-ink">
                       Woche {formatDate(toIsoDate(woche[0]))} – {formatDate(toIsoDate(woche[6]))}
                     </h3>
                     <WochenKalender tage={woche} entriesByDay={entriesByDay} von={von} bis={bis} />

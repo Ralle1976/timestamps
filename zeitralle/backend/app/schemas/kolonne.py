@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Kolonne Schemas
+ZeitRalle Backend - Kolonne Schemas
 Pydantic schemas for Team management
 """
 from pydantic import BaseModel, Field, ConfigDict

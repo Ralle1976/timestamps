@@ -5,6 +5,7 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
+import { I18nProvider } from '../../i18n';
 import type { CockpitKpi } from '../../types';
 
 interface CockpitZustand {
@@ -194,5 +195,30 @@ describe('CockpitPage', () => {
     const roMarkup = html();
     expect(roMarkup).not.toContain('Einstempeln (Kommen)');
     expect(roMarkup).not.toContain('Eigene Zeiterfassung aktivieren');
+  });
+
+  it('rendert alle Cockpit-Ueberschriften und KPI-Kacheln unter Locale ar auf Arabisch mit logischem me-1.5 Abstand', () => {
+    cockpit.kpi = KPI;
+    cockpit.laedt = false;
+    const arMarkup = renderToStaticMarkup(
+      <MemoryRouter>
+        <I18nProvider initialLocale="ar">
+          <CockpitPage />
+        </I18nProvider>
+      </MemoryRouter>,
+    );
+
+    expect(arMarkup).toContain('لوحة الإدارة');
+    expect(arMarkup).toContain('مؤشرات التشغيل');
+    expect(arMarkup).toContain('تحديث');
+    expect(arMarkup).toContain('إجمالي الموظفين');
+    expect(arMarkup).toContain('في الخدمة اليوم');
+    expect(arMarkup).toContain('مساحات العمل');
+    expect(arMarkup).toContain('me-1.5');
+    expect(arMarkup).not.toContain('mr-1.5');
+    expect(arMarkup).not.toContain('Verwaltungs-Cockpit');
+    expect(arMarkup).not.toContain('Betriebs-Kennzahlen');
+    expect(arMarkup).not.toContain('Mitarbeiter gesamt');
+    expect(arMarkup).not.toContain('Aktualisieren');
   });
 });

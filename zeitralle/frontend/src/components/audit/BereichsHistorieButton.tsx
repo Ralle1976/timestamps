@@ -68,14 +68,14 @@ export const BereichsHistorieButton: React.FC<BereichsHistorieButtonProps> = ({
       </div>
 
       {offen && (
-        <Card variant="bordered" className="min-w-0 max-w-full overflow-hidden bg-gray-50/70">
+        <Card variant="bordered" className="min-w-0 max-w-full overflow-hidden bg-surface-sunken/70">
           <CardContent className="min-w-0 space-y-3 pt-4">
             <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
               <div className="min-w-0">
-                <h2 className="break-words text-sm font-semibold text-gray-900">
+                <h2 className="break-words text-sm font-semibold text-ink">
                   {daten?.titel ?? label} — Änderungsverlauf
                 </h2>
-                <p className="break-words text-xs text-gray-600">
+                <p className="break-words text-xs text-ink-muted">
                   {daten?.nur_eigene
                     ? 'Zeigt ausschließlich Ihre eigenen protokollierten Änderungen in diesem Bereich.'
                     : 'Revisionssicheres Audit-Protokoll (Alt → Neu, Bearbeiter und Zeitstempel).'}
@@ -92,7 +92,7 @@ export const BereichsHistorieButton: React.FC<BereichsHistorieButtonProps> = ({
             {laedt && !daten ? (
               <Spinner size="sm" />
             ) : daten && daten.gesamt === 0 ? (
-              <p className="rounded border border-gray-200 bg-white p-3 text-xs text-gray-600">
+              <p className="rounded border border-ink-border bg-surface p-3 text-xs text-ink-muted">
                 In diesem Bereich sind noch keine Änderungen protokolliert.
               </p>
             ) : daten ? (

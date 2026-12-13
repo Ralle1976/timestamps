@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Projekt-Stundenzettel Abbildung (MS 13)
+ZeitRalle Backend - Projekt-Stundenzettel Abbildung (MS 13)
 
 Turns the row of a sheet into the API models: the head of the list view and
 the detail with its matrix sums. Employee names are resolved in one batch

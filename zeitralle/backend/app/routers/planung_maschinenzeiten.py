@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Planung: Maschinenzeiten (MS 9)
+ZeitRalle Backend - Planung: Maschinenzeiten (MS 9)
 
 /api/v1/planung/maschinenzeiten - actual machine hours on orders and the
 per-order costing. Planner only; corrections are stornos, never deletes.

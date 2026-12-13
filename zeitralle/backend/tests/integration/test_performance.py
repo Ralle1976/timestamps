@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Performance Tests
+ZeitRalle Backend - Performance Tests
 Tests für kritische Performance-Anforderungen
 """
 import pytest

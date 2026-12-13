@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Arbeitstag Repository (Ist-Abgleich)
+ZeitRalle Backend - Arbeitstag Repository (Ist-Abgleich)
 
 Kapselt DB-Zugriffe für das Tagesaggregat `arbeitstag` und den monatlichen
 Fortschluss des `arbeitszeitkonto`. Upserts laufen über ON CONFLICT, damit

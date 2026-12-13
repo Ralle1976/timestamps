@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Projekt-Stundenzettel Service (MS 13)
+ZeitRalle Backend - Projekt-Stundenzettel Service (MS 13)
 
 What the employee does with the sheet: create the draft of a week, fill the
 weekly matrix, and fetch the customer evidence of an order. The approval

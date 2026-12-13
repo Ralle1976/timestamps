@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - DATEV Lohn und Gehalt (LuG) Bewegungsdaten + Standard.ini
+ZeitRalle Backend - DATEV Lohn und Gehalt (LuG) Bewegungsdaten + Standard.ini
 
 Erzeugt zwei Dateien fuer den LuG-ASCII-Import:
 

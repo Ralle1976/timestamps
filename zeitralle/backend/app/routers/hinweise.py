@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Hinweise Router (MS 13), /api/v1/hinweise
+ZeitRalle Backend - Hinweise Router (MS 13), /api/v1/hinweise
 
 Proactive notices for every signed-in user (own stamps, own requests, own
 account) and for the backoffice (everything, including certificates and order

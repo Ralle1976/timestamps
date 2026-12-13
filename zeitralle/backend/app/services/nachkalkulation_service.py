@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Soll-Ist-Nachkalkulation (MS 4)
+ZeitRalle Backend - Soll-Ist-Nachkalkulation (MS 4)
 
 Pro (Mitarbeiter, Buchungstag) werden die historisch zum Buchungsdatum
 gueltigen Saetze aufgeloest (nicht die von heute!): Mitarbeiter-Stundensatz

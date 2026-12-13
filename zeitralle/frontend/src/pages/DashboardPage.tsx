@@ -69,7 +69,7 @@ export const DashboardPage: React.FC = () => {
           <div
             role="tablist"
             aria-label="Stempelmodus"
-            className="grid grid-cols-1 gap-2 rounded-lg border border-ink-border bg-white p-1.5 sm:grid-cols-2"
+            className="grid grid-cols-1 gap-2 rounded-lg border border-ink-border bg-surface p-1.5 sm:grid-cols-2"
           >
             <button
               type="button"

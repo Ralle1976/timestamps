@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Planung: Ressourcen-Details (MS 9)
+ZeitRalle Backend - Planung: Ressourcen-Details (MS 9)
 
 /api/v1/planung/ressourcen/{id}/... - qualifications with expiry dates,
 time-valid hourly rates and blocked days. Planner only.

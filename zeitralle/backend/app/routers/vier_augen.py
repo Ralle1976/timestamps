@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Vier-Augen-Freigaben (MS 4) - /api/v1/vier-augen
+ZeitRalle Backend - Vier-Augen-Freigaben (MS 4) - /api/v1/vier-augen
 
 Anfordern -> entscheiden (zweite Person; DB-CHECK erzwingt fremd) ->
 ausfuehren. Nur Mandanten-Admins: alle vier Aktionen betreffen GoBD-

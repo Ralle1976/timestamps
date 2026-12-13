@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - DataBreach Repository
+ZeitRalle Backend - DataBreach Repository
 
 Persistenter Zugriff auf Datenpannen-Register (DSGVO Art. 33/34).
 Ersetzt die vorherige In-Memory-Lösung (data_breach_service._breaches).

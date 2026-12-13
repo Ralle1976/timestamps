@@ -4,7 +4,7 @@ Revision ID: j1a2b3c4d5e6
 Revises: 9a7c3e1f5b2d
 Create Date: 2026-12-08
 
-Planungstafel (Leitstand) fuer TimeStamps v2 Welle 2: Maschinen als
+Planungstafel (Leitstand) fuer ZeitRalle v2 Welle 2: Maschinen als
 planbare Ressourcen, Einsaetze (Mitarbeiter x Datum x Slot x
 Auftrag/Kolonne/Maschine), gespeicherte Nutzer-Ansichten und die
 Monitor-Geraete (token-hash, revokierbar) fuer den abkoppelbaren

@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Projekt-Stundenzettel Schemas (MS 13)
+ZeitRalle Backend - Projekt-Stundenzettel Schemas (MS 13)
 
 Request bodies and responses of /stundenzettel. Hours travel as decimal
 strings with two decimal places ("7.50"), dates ISO, timestamps ISO 8601

@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Configuration Tests
+ZeitRalle Backend - Configuration Tests
 Tests für Konfiguration und Settings
 """
 import pytest
@@ -28,9 +28,6 @@ class TestSettings:
         with patch.dict(os.environ, {
             "JWT_SECRET": "test-secret",
             "DATABASE_URL": "postgresql://test",
-            "SUPABASE_URL": "https://test.supabase.co",
-            "SUPABASE_ANON_KEY": "test-key",
-            "SUPABASE_SERVICE_ROLE_KEY": "test-service-key"
         }):
             settings = Settings()
 
@@ -82,9 +79,18 @@ class TestSettings:
             "ENVIRONMENT": env,
             "JWT_SECRET": "test",
             "DATABASE_URL": "test",
-            "SUPABASE_URL": "test",
-            "SUPABASE_ANON_KEY": "test",
-            "SUPABASE_SERVICE_ROLE_KEY": "test"
         }):
             settings = Settings()
             assert settings.ENVIRONMENT == expected
+
+    def test_ignores_unknown_legacy_env_vars(self):
+        """Test: Unbekannte oder entfernte Legacy-Env-Vars stürzen Settings nicht ab"""
+        from app.core.config import Settings
+
+        with patch.dict(os.environ, {
+            "JWT_SECRET": "test-secret",
+            "DATABASE_URL": "postgresql+asyncpg://u:p@localhost/db",
+            "LEGACY_UNUSED_KEY": "ignored",
+        }):
+            s = Settings(_env_file=None)
+            assert s.JWT_SECRET == "test-secret"

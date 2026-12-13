@@ -20,10 +20,8 @@ alembic==1.14.0
 psycopg2-binary==2.9.13
 asyncpg==0.30.0
 
-# NOTE: supabase-py/postgrest removed 2026-11-19 (GDPR-Strangler complete).
-# Auth runs via frontend supabase-js + backend python-jose; all backend
-# data access goes through SQLAlchemy async. SUPABASE_* settings remain
-# as env placeholders for the JWT config.
+# NOTE: 100% self-hosted PostgreSQL 16 + SQLAlchemy asyncpg + own HS256 JWT
+# auth (python-jose). Zero external BaaS dependencies.
 
 # Authentication & Security
 # SECURITY FIX: Updated from 3.3.0 to fix CVE-2024-33663 and CVE-2024-33664

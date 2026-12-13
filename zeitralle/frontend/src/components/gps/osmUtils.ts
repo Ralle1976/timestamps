@@ -102,3 +102,25 @@ export function formatDistanceLabel(meters?: number | null): string {
   if (meters >= 1000) return `${(meters / 1000).toFixed(2)} km`;
   return `${Math.round(meters)} m`;
 }
+
+export const KNOWN_GPS_STATUSES = new Set([
+  'captured_high_accuracy',
+  'captured_coarse_or_fused',
+  'permission_denied',
+  'signal_unavailable',
+  'timeout',
+  'not_supported',
+  'skipped_by_user',
+  'disabled_by_policy',
+]);
+
+export function formatGpsStatusLabel(
+  t: (key: string) => string,
+  status?: string | null
+): string {
+  if (!status) return '—';
+  if (KNOWN_GPS_STATUSES.has(status)) {
+    return t(`gps.statuses.${status}`);
+  }
+  return status;
+}

@@ -37,8 +37,8 @@ export const KioskIdentifikation: React.FC<Props> = ({ busy, fehler, onPin, onBa
   return (
     <div className="mx-auto w-full max-w-md space-y-6">
       <div className="text-center">
-        <h1 className="text-2xl font-bold tracking-tight text-gray-900">Anmeldung am Terminal</h1>
-        <p className="mt-1 text-sm text-gray-600">PIN eingeben oder Badge scannen.</p>
+        <h1 className="text-2xl font-bold tracking-tight text-ink">Anmeldung am Terminal</h1>
+        <p className="mt-1 text-sm text-ink-muted">PIN eingeben oder Badge scannen.</p>
       </div>
 
       <div className="flex justify-center gap-3" aria-label="PIN-Eingabe" role="group">
@@ -48,7 +48,7 @@ export const KioskIdentifikation: React.FC<Props> = ({ busy, fehler, onPin, onBa
             aria-hidden="true"
             className={cn(
               'h-14 w-10 rounded-md border-2',
-              pin.length > stelle ? 'border-blue-600 bg-blue-600' : 'border-gray-300 bg-white',
+              pin.length > stelle ? 'border-primary-600 bg-primary-600' : 'border-ink-border bg-surface',
             )}
           />
         ))}
@@ -71,7 +71,7 @@ export const KioskIdentifikation: React.FC<Props> = ({ busy, fehler, onPin, onBa
             type="button"
             disabled={busy}
             onClick={() => tippen(ziffer)}
-            className="min-h-[64px] rounded-lg border border-gray-200 bg-white text-2xl font-semibold text-gray-900 transition-colors hover:bg-gray-50 disabled:opacity-50"
+            className="min-h-[64px] rounded-lg border border-ink-border bg-surface text-2xl font-semibold text-ink transition-colors hover:bg-surface-sunken disabled:opacity-50"
           >
             {ziffer}
           </button>
@@ -80,7 +80,7 @@ export const KioskIdentifikation: React.FC<Props> = ({ busy, fehler, onPin, onBa
           type="button"
           onClick={() => setPin('')}
           disabled={busy || pin.length === 0}
-          className="min-h-[64px] rounded-lg border border-gray-200 bg-white text-sm font-medium text-gray-600 transition-colors hover:bg-gray-50 disabled:opacity-50"
+          className="min-h-[64px] rounded-lg border border-ink-border bg-surface text-sm font-medium text-ink-muted transition-colors hover:bg-surface-sunken disabled:opacity-50"
         >
           Löschen
         </button>
@@ -88,7 +88,7 @@ export const KioskIdentifikation: React.FC<Props> = ({ busy, fehler, onPin, onBa
           type="button"
           disabled={busy}
           onClick={() => tippen('0')}
-          className="min-h-[64px] rounded-lg border border-gray-200 bg-white text-2xl font-semibold text-gray-900 transition-colors hover:bg-gray-50 disabled:opacity-50"
+          className="min-h-[64px] rounded-lg border border-ink-border bg-surface text-2xl font-semibold text-ink transition-colors hover:bg-surface-sunken disabled:opacity-50"
         >
           0
         </button>
@@ -97,13 +97,13 @@ export const KioskIdentifikation: React.FC<Props> = ({ busy, fehler, onPin, onBa
           onClick={() => setPin((alt) => alt.slice(0, -1))}
           disabled={busy || pin.length === 0}
           aria-label="Letzte Ziffer löschen"
-          className="flex min-h-[64px] items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 transition-colors hover:bg-gray-50 disabled:opacity-50"
+          className="flex min-h-[64px] items-center justify-center rounded-lg border border-ink-border bg-surface text-ink-muted transition-colors hover:bg-surface-sunken disabled:opacity-50"
         >
           <Delete className="h-5 w-5" />
         </button>
       </div>
 
-      <div className="border-t border-gray-200 pt-4">
+      <div className="border-t border-ink-border pt-4">
         {badgeOffen ? (
           <form
             onSubmit={(event) => {
@@ -114,7 +114,7 @@ export const KioskIdentifikation: React.FC<Props> = ({ busy, fehler, onPin, onBa
             }}
             className="space-y-2"
           >
-            <label htmlFor="badge" className="block text-sm font-medium text-gray-700">
+            <label htmlFor="badge" className="block text-sm font-medium text-ink">
               Badge-Code scannen oder einfügen
             </label>
             <input
@@ -124,7 +124,7 @@ export const KioskIdentifikation: React.FC<Props> = ({ busy, fehler, onPin, onBa
               value={badge}
               onChange={(event) => setBadge(event.target.value)}
               placeholder="ZR1:…"
-              className="w-full rounded-md border border-gray-300 px-3 py-3 font-mono text-sm"
+              className="w-full rounded-md border border-ink-border px-3 py-3 font-mono text-sm"
             />
             <div className="flex gap-2">
               <Button type="submit" size="sm" disabled={!badge.trim()} isLoading={busy}>

@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - KorrekturAntrag (correction request) Model
+ZeitRalle Backend - KorrekturAntrag (correction request) Model
 
 GoBD-Workflow fuer Nachkorrekturen: Der Original-Stempel bleibt
 unveraenderlich. Der Mitarbeiter stellt einen Korrekturantrag, ein

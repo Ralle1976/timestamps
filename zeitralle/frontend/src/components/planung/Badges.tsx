@@ -13,7 +13,7 @@ const AMPEL_STIL: Record<Ampel, { text: string; icon: React.ComponentType<{ clas
   gruen: { text: 'text-green-700 bg-green-50 border-green-200', icon: CheckCircle2 },
   gelb: { text: 'text-amber-700 bg-amber-50 border-amber-200', icon: AlertTriangle },
   rot: { text: 'text-red-700 bg-red-50 border-red-200', icon: AlertTriangle },
-  grau: { text: 'text-gray-600 bg-gray-50 border-gray-200', icon: CircleSlash },
+  grau: { text: 'text-ink-muted bg-surface-sunken border-ink-border', icon: CircleSlash },
 };
 
 const AMPEL_LABEL: Record<Ampel, string> = {
@@ -39,11 +39,11 @@ export const AmpelBadge: React.FC<{ ampel: Ampel; label?: string }> = ({ ampel, 
 };
 
 const STATUS_STIL: Record<PlanStatus, string> = {
-  entwurf: 'border-gray-200 bg-gray-50 text-gray-600',
-  vorgemerkt: 'border-blue-200 bg-blue-50 text-blue-700',
+  entwurf: 'border-ink-border bg-surface-sunken text-ink-muted',
+  vorgemerkt: 'border-primary-200 bg-primary-50 text-primary-700',
   freigegeben: 'border-green-200 bg-green-50 text-green-700',
   bestaetigt: 'border-emerald-200 bg-emerald-50 text-emerald-700',
-  abgeschlossen: 'border-gray-300 bg-gray-100 text-gray-700',
+  abgeschlossen: 'border-ink-border bg-surface-sunken text-ink',
   entfallen: 'border-red-200 bg-red-50 text-red-700 line-through',
 };
 

@@ -1,4 +1,4 @@
-"""TimeStamps Backend - MFA (TOTP) Router (MS 7).
+"""ZeitRalle Backend - MFA (TOTP) Router (MS 7).
 
 Pflicht-2FA: Setup/Bestaetigung (auch im Forced-Setup-Flow mit dem
 kurzlebigen mfa-Token), Login-Verifikation, Recovery-Codes und Status.

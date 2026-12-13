@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Hinweisregeln (MS 13)
+ZeitRalle Backend - Hinweisregeln (MS 13)
 
 Pure evaluation of the five hint rules: no database, no I/O. The service
 loads the rows of a tenant once (HinweisRepo), this module decides whether

@@ -1,4 +1,4 @@
-# TimeStamps Zeiterfassung - backup jobs.
+# ZeitRalle Zeiterfassung - backup jobs.
 # Repo file; install WITHOUT the ".cron" extension (cron.d ignores dotted
 # filenames) as /etc/cron.d/zeiterfassung-backup - see
 # zeitralle/docs/deployment/BACKUP_RUNBOOK.md

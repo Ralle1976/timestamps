@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Schemas fuer Auftrags-Inbound (MS 5)
+ZeitRalle Backend - Schemas fuer Auftrags-Inbound (MS 5)
 """
 import re
 from datetime import date

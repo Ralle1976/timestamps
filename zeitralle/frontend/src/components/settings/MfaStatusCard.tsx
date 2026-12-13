@@ -35,7 +35,7 @@ export const MfaStatusCard: React.FC = () => {
     void laden();
   }, [laden]);
 
-  if (laedt) return <p className="text-sm text-gray-500">Lade 2FA-Status…</p>;
+  if (laedt) return <p className="text-sm text-ink-muted">Lade 2FA-Status…</p>;
   if (fehler) return <p role="alert" className="text-sm text-red-600">{fehler}</p>;
   if (!status) return null;
 
@@ -53,14 +53,14 @@ export const MfaStatusCard: React.FC = () => {
       </CardHeader>
       <CardContent className="space-y-3">
         {status.enabled ? (
-          <p className="text-sm text-gray-700">
+          <p className="text-sm text-ink">
             2FA ist für Ihr Konto <strong>aktiv</strong>. Bei der Anmeldung wird zusätzlich
             ein 6-stelliger Code aus Ihrer Authenticator-App abgefragt; einmalige
             Recovery-Codes dienen als Ersatzweg.
           </p>
         ) : (
           <>
-            <p className="text-sm text-gray-700">
+            <p className="text-sm text-ink">
               2FA ist für Ihr Konto <strong>nicht aktiv</strong>.
               {status.pflicht &&
                 ' Für Ihre Rolle ist 2FA Pflicht - bei der nächsten Anmeldung führt Sie das System durch das Setup.'}
@@ -80,7 +80,7 @@ export const MfaStatusCard: React.FC = () => {
             )}
           </>
         )}
-        <p className="text-xs text-gray-500">
+        <p className="text-xs text-ink-muted">
           2FA-Pflicht-Rollen im Mandant:{' '}
           {status.pflicht_rollen.length > 0 ? status.pflicht_rollen.join(', ') : 'keine'}
         </p>

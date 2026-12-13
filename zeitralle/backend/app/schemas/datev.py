@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - DATEV Schemas (MS 6)
+ZeitRalle Backend - DATEV Schemas (MS 6)
 """
 from typing import Optional
 from uuid import UUID

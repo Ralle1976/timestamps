@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Zertifikat Repository (MS 13)
+ZeitRalle Backend - Zertifikat Repository (MS 13)
 
 Data access for employee certificates (TUEV, UVV, first aid, training) with
 their expiry. Every query filters by tenant_id; the employee is joined in the

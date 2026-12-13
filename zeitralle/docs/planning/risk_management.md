@@ -4,20 +4,20 @@
 
 Basierend auf der vorherigen Agent-Analyse wurden 3 kritische Risiken identifiziert:
 
-1. **Supabase RLS Performance bei 500+ Users**
+1. **PostgreSQL RLS Performance bei 500+ Users**
 2. **Rundungslogik-Manipulation durch Client**
 3. **DSGVO-Compliance & Datenlöschung**
 
 ---
 
-## RISIKO 1: SUPABASE RLS PERFORMANCE
+## RISIKO 1: PostgreSQL RLS PERFORMANCE
 
 ### Beschreibung
 Row Level Security (RLS) Policies können bei hoher Last (500+ gleichzeitige User) zu Latenz-Problemen führen.
 
 ### Wahrscheinlichkeit
 **MEDIUM** (30-40%)
-- Supabase RLS ist performant bis ~200 User
+- PostgreSQL RLS ist performant bis ~200 User
 - Kritisch wird es bei komplexen Joins mit RLS
 - Besonders kritisch: `zeiteintrag` Tabelle mit Millionen Einträgen
 
@@ -50,7 +50,7 @@ LIMIT 20;
 - EMERGENCY: API-Response-Zeit >2s
 
 **Monitoring Tools**:
-- Supabase Dashboard → Database → Performance
+- PostgreSQL 16 Dashboard → Database → Performance
 - Sentry Performance Monitoring
 - Custom Prometheus Metrics
 
@@ -187,15 +187,15 @@ def get_db_shard(tenant_id: UUID):
 
 ### Fallback-Plan D: Migration zu dediziertem DB-Cluster
 
-**Trigger**: Supabase Free/Pro Tier Limits erreicht
+**Trigger**: PostgreSQL 16 Free/Pro Tier Limits erreicht
 
 **Maßnahmen**:
-1. Migration zu Supabase Enterprise (garantierte Performance)
+1. Migration zu PostgreSQL 16 Enterprise (garantierte Performance)
 2. ODER: Migration zu selbst-gehosteter Postgres + Hasura (GraphQL + RLS)
 3. ODER: Migration zu PlanetScale (Vitess-basiert, auto-sharding)
 
 **Kosten**:
-- Supabase Enterprise: ~250€/Monat
+- PostgreSQL 16 Enterprise: ~250€/Monat
 - Self-Hosted: ~100€/Monat (Server) + Maintenance
 - PlanetScale: ~30€/Monat (Hobby) bis ~250€/Monat (Scale)
 
@@ -566,7 +566,7 @@ zeitralle_rundung_errors_total{} == 0  # Rundungsfehler sind KRITISCH!
 ### Backup-Strategie
 
 ```bash
-# Tägliches Supabase Backup (automatisch via Supabase Pro)
+# Tägliches PostgreSQL 16 Backup (automatisch via PostgreSQL 16 Pro)
 # Zusätzlich: Manuelles Backup-Script
 
 #!/bin/bash
@@ -590,7 +590,7 @@ find $BACKUP_DIR -name "*.sql.gz" -mtime +90 -delete
 
 **Backup-Frequenz**:
 - Täglich: Full Backup (02:00 Uhr)
-- Stündlich: Incremental (via Supabase Point-in-Time Recovery)
+- Stündlich: Incremental (via PostgreSQL 16 Point-in-Time Recovery)
 - Retention: 90 Tage
 
 ### Disaster Recovery Plan
@@ -599,7 +599,7 @@ find $BACKUP_DIR -name "*.sql.gz" -mtime +90 -delete
 **RPO (Recovery Point Objective)**: 1 Stunde (max. Datenverlust)
 
 **Schritte bei Komplettausfall**:
-1. Neues Supabase Projekt erstellen (15 min)
+1. Neues PostgreSQL 16 Projekt erstellen (15 min)
 2. Letztes Backup einspielen (30 min)
 3. Backend auf Railway neu deployen (20 min)
 4. Frontend auf Vercel neu deployen (10 min)

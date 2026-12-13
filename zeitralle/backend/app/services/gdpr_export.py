@@ -3,8 +3,7 @@ TimeStamps Backend - GDPR Export Service
 Implementierung des Datenexport-Rechts gemäß Art. 15 DSGVO
 
 WICHTIG: Dieser Service exportiert ALLE Personendaten eines Users.
-Datensammlung läuft seit dem Strangler-Abschluss über SQLAlchemy async
-(app/repositories/gdpr_repo.py) — supabase-py ist kein Konsument mehr.
+Datensammlung läuft vollständig über SQLAlchemy async (app/repositories/gdpr_repo.py).
 """
 from datetime import datetime, time, timezone
 from decimal import Decimal

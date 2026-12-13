@@ -1,10 +1,9 @@
 """
 TimeStamps Backend - Auth Service (self-hosted login)
 
-DB access + token issuance for the /auth router. The Supabase project
-is dead; login now verifies bcrypt hashes stored on mitarbeiter and
-issues our own JWTs (sub=mitarbeiter.id, compatible with the identity
-resolution in core/identity.py). HTTP status mapping lives in the
+DB access + token issuance for the /auth router. Login verifies bcrypt
+hashes stored on mitarbeiter and issues self-hosted JWTs (sub=mitarbeiter.id,
+compatible with core/identity.py). HTTP status mapping lives in the
 router, this module stays transport-agnostic.
 """
 from typing import List, Optional

@@ -1,4 +1,4 @@
-"""TimeStamps Backend - Zeitmodell Schemas (MS 7).
+"""ZeitRalle Backend - Zeitmodell Schemas (MS 7).
 
 CRUD + Zuweisungen + Soll-Prognose fuer /api/v1/zeitmodelle. Konfiguration
 ist bewusst ein freies dict: die fachliche Validierung macht

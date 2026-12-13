@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Planungstafel Repository (MS 10)
+ZeitRalle Backend - Planungstafel Repository (MS 10)
 
 Kapselt DB-Zugriffe fuer die Planungstafel. Multi-Tenancy: jede Query
 erzwingt den tenant_id-Filter. Schreib-Operationen flushen nur —

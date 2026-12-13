@@ -25,7 +25,7 @@ def _proxied_app():
             routes=[Route("/ip", _address)],
             middleware=[Middleware(ForwardedClientIpMiddleware)],
         ),
-        client=("192.0.2.1", 4321),
+        client=("10.0.0.1", 4321),
     )
 
 
@@ -49,8 +49,8 @@ def test_client_is_rewritten():
     direct = client.get("/ip").json()
 
     assert forged == {"ip": "203.0.113.9"}
-    assert replaced == {"ip": "192.0.2.1"}
-    assert direct == {"ip": "192.0.2.1"}
+    assert replaced == {"ip": "10.0.0.1"}
+    assert direct == {"ip": "10.0.0.1"}
 
 
 def test_middleware_is_outermost():

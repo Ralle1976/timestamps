@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Mutterschutz (Maternity Protection) Models
+ZeitRalle Backend - Mutterschutz (Maternity Protection) Models
 MuSchG (Mutterschutzgesetz) compliance models for maternity protection
 """
 from datetime import datetime, date

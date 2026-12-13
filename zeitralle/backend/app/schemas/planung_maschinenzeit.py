@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Planung Schemas: Maschinenzeiten (MS 9)
+ZeitRalle Backend - Planung Schemas: Maschinenzeiten (MS 9)
 
 Actual machine hours on orders. A running entry has ende=null; the
 costing per order applies the rate valid at the entry start.

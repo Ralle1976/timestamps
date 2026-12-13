@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Schichtplan-API-Schemas (MS 8)
+ZeitRalle Backend - Schichtplan-API-Schemas (MS 8)
 
 Pydantic-Request/-Response-Modelle fuer den /schichtplan-Router.
 Eigene Datei statt app/models/schemas.py: die Stammdaten-Datei liegt an

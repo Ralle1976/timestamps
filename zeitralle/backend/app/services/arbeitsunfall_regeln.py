@@ -1,4 +1,4 @@
-"""TimeStamps Backend - Arbeitsunfall-Regeln (MS 15).
+"""ZeitRalle Backend - Arbeitsunfall-Regeln (MS 15).
 
 Serverseitige Rechts-Logik nach SGB VII §193:
 - Meldepflicht: Tod (immer, unverzueglich) oder Arbeitsunfaehigkeit ueber

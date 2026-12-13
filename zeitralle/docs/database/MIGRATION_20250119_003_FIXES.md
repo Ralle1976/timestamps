@@ -159,7 +159,7 @@ $$;
 ### Korrigierte Migration
 ```bash
 # Alle Tests sollten ERFOLGREICH sein:
-psql -f <APP_DIR>/zeitralle/supabase/tests/test_security_fixes.sql
+psql -f ./zeitralle/backend/tests/test_security_fixes.sql
 
 # Erwartete Ausgabe:
 # ✓ TEST 1 PASSED: Server timestamp enforced
@@ -192,17 +192,17 @@ psql -f <APP_DIR>/zeitralle/supabase/tests/test_security_fixes.sql
 ### Schritt 1: Staging Deployment
 ```bash
 # Verwende CORRECTED Version
-cd <APP_DIR>/zeitralle
+cd ./zeitralle
 
-# In Supabase SQL Editor kopieren:
-cat supabase/migrations/20250119_003_security_fixes_CORRECTED.sql
+# In PostgreSQL 16 SQL Editor kopieren:
+cat backend/migrations/base_sql/20250119_003_security_fixes_CORRECTED.sql
 ```
 
 ### Schritt 2: Testing
 ```bash
 # Run test suite
-cat supabase/tests/test_security_fixes.sql
-# In Supabase SQL Editor ausführen
+cat backend/tests/test_security_fixes.sql
+# In PostgreSQL 16 SQL Editor ausführen
 ```
 
 ### Schritt 3: Validation
@@ -221,7 +221,7 @@ WHERE tgrelid = 'zeiteintrag'::regclass
 ```bash
 # Wenn Staging erfolgreich:
 # - Original-Datei NICHT verwenden
-# - CORRECTED-Datei in Supabase ausführen
+# - CORRECTED-Datei in PostgreSQL 16 ausführen
 # - Rollback bereithalten
 ```
 
@@ -243,19 +243,19 @@ Die Rollback-Migration (`20250119_004_rollback_security_fixes.sql`) funktioniert
 ### ❌ NIEMALS VERWENDEN
 ```bash
 # FALSCH - Original mit Fehlern
-supabase/migrations/20250119_003_security_fixes.sql
+backend/migrations/base_sql/20250119_003_security_fixes.sql
 ```
 
 ### ✅ VERWENDEN
 ```bash
 # RICHTIG - Korrigierte Version
-supabase/migrations/20250119_003_security_fixes_CORRECTED.sql
+backend/migrations/base_sql/20250119_003_security_fixes_CORRECTED.sql
 ```
 
 ### ⚠️ ROLLBACK (Notfall)
 ```bash
 # Bei Problemen
-supabase/migrations/20250119_004_rollback_security_fixes.sql
+backend/migrations/base_sql/20250119_004_rollback_security_fixes.sql
 ```
 
 ---

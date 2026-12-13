@@ -1,7 +1,7 @@
 -- =============================================================================
--- TIMESTAMPS - ROW LEVEL SECURITY (RLS) POLICIES
+-- ZEITRALLE - ROW LEVEL SECURITY (RLS) POLICIES
 -- Migration: 20250116_002_rls_policies.sql
--- Zweck: Multi-Tenant Data Isolation via Supabase RLS
+-- Zweck: Multi-Tenant Data Isolation via PostgreSQL RLS policies
 -- =============================================================================
 
 -- Enable RLS on all tables

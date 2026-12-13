@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Projekt-Stundenzettel Workflow (MS 13)
+ZeitRalle Backend - Projekt-Stundenzettel Workflow (MS 13)
 
 The approval state machine: entwurf -> abgegeben -> freigegeben, back to
 entwurf with a reason, and the storno of the whole approved sheet with a

@@ -23,13 +23,13 @@ import { MainLayout } from '../layouts';
 import { CockpitKpiBlock, MeineZeitPanel } from '../components/cockpit';
 import { BereichsLeitfaden, Button, Card, CardContent, CardHeader, CardTitle, Spinner } from '../components/common';
 import { useAuth, useCockpitKpi } from '../hooks';
+import { useI18n } from '../i18n';
 import { displayName, ROLE_LABELS } from '../types';
 import { formatDateTime } from '../utils';
 
 interface CockpitCard {
   to: string;
-  label: string;
-  description: string;
+  key: 'auswertung' | 'schichtplan' | 'antraege' | 'teams' | 'einstellungen' | 'hilfe';
   icon: React.ComponentType<{ className?: string }>;
   show: (isAdmin: boolean, isKolonnenfuehrer: boolean) => boolean;
 }
@@ -37,43 +37,37 @@ interface CockpitCard {
 const cards: CockpitCard[] = [
   {
     to: '/auswertung',
-    label: 'Auswertung',
-    description: 'Zeiten, Überstunden und ArbZG-Warnungen prüfen',
+    key: 'auswertung',
     icon: BarChart3,
     show: () => true,
   },
   {
     to: '/schichtplan',
-    label: 'Schichtplan',
-    description: 'Schichtzyklen, Vorlagen, Konfliktprüfung und §3b-Zuschläge',
+    key: 'schichtplan',
     icon: CalendarRange,
     show: () => true,
   },
   {
     to: '/antraege',
-    label: 'Anträge',
-    description: 'Urlaubs- und Antragsliste bearbeiten und genehmigen',
+    key: 'antraege',
     icon: FileText,
     show: () => true,
   },
   {
     to: '/teams',
-    label: 'Kolonnen',
-    description: 'Kolonnen und Mitgliedschaften verwalten',
+    key: 'teams',
     icon: Users,
     show: (a, k) => a || k,
   },
   {
     to: '/einstellungen',
-    label: 'Einstellungen',
-    description: 'Mandant, Branche, Mail und Mindestlohn verwalten',
+    key: 'einstellungen',
     icon: Settings,
     show: (a) => a,
   },
   {
     to: '/hilfe',
-    label: 'Hilfe',
-    description: 'Anleitungen und FAQ für Verwaltung und Zeiterfassung',
+    key: 'hilfe',
     icon: HelpCircle,
     show: () => true,
   },
@@ -82,9 +76,16 @@ const cards: CockpitCard[] = [
 export const CockpitPage: React.FC = () => {
   const { user, isAdmin, isKolonnenführer, canToggleOwnStamping } = useAuth();
   const { kpi, laedt, fehler, veraltet, neuLaden } = useCockpitKpi();
+  const { t } = useI18n();
 
   const visibleCards = cards.filter((card) => card.show(isAdmin, isKolonnenführer));
   const showMeineZeit = canToggleOwnStamping && !isAdmin;
+  const userName = user ? displayName(user) : t('cockpit.managementFallback');
+  const roleLabel = user?.rolle
+    ? t(`roles.${user.rolle}`) !== `roles.${user.rolle}`
+      ? t(`roles.${user.rolle}`)
+      : ROLE_LABELS[user.rolle]
+    : '';
 
   return (
     <MainLayout>
@@ -94,18 +95,18 @@ export const CockpitPage: React.FC = () => {
             <div className="flex flex-wrap items-center gap-2.5">
               <LayoutDashboard className="h-7 w-7 text-primary-600" aria-hidden="true" />
               <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
-                Verwaltungs-Cockpit
+                {t('cockpit.title')}
               </h1>
               {user?.rolle && (
                 <span className="rounded border border-primary-200 bg-primary-50 px-2.5 py-0.5 text-xs font-medium text-primary-700">
-                  {ROLE_LABELS[user.rolle]}
+                  {roleLabel}
                 </span>
               )}
             </div>
             <p className="mt-1 text-sm text-ink-muted sm:text-base">
               {isAdmin
-                ? `Willkommen, ${user ? displayName(user) : 'Verwaltung'} — Betrieb steuern, Mitarbeiter & Aufträge verwalten und Auswertungen prüfen.`
-                : `Willkommen, ${user ? displayName(user) : 'Verwaltung'} — Betrieb steuern und Arbeitszeiten im Blick behalten.`}
+                ? t('cockpit.welcomeAdmin', { name: userName })
+                : t('cockpit.welcomeStaff', { name: userName })}
             </p>
           </div>
         </div>
@@ -123,11 +124,11 @@ export const CockpitPage: React.FC = () => {
             <Card>
               <CardHeader>
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <CardTitle className="mb-0">Betriebs-Kennzahlen</CardTitle>
+                  <CardTitle className="mb-0">{t('cockpit.kpiTitle')}</CardTitle>
                   <div className="flex items-center gap-3">
                     {kpi && (
                       <span className="text-xs tabular-nums text-ink-muted">
-                        Stand: {formatDateTime(kpi.stand)}
+                        {t('cockpit.stand', { time: formatDateTime(kpi.stand) })}
                       </span>
                     )}
                     <Button
@@ -137,10 +138,10 @@ export const CockpitPage: React.FC = () => {
                       onClick={() => {
                         void neuLaden();
                       }}
-                      aria-label="Kennzahlen aktualisieren"
+                      aria-label={t('cockpit.refreshAria')}
                     >
-                      <RefreshCw className="mr-1.5 h-4 w-4" aria-hidden="true" />
-                      Aktualisieren
+                      <RefreshCw className="me-1.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                      {t('common.refresh')}
                     </Button>
                   </div>
                 </div>
@@ -155,10 +156,10 @@ export const CockpitPage: React.FC = () => {
             </Card>
 
             {/* Sprungziele */}
-            <section aria-label="Schnellzugriff">
-              <h2 className="mb-3 text-base font-semibold text-ink">Arbeitsbereiche</h2>
+            <section aria-label={t('cockpit.quickAccessAria')}>
+              <h2 className="mb-3 text-base font-semibold text-ink">{t('cockpit.workspacesTitle')}</h2>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {visibleCards.map(({ icon: Icon, label, description, to }) => (
+                {visibleCards.map(({ icon: Icon, key, to }) => (
                   <Link
                     key={to}
                     to={to}
@@ -168,8 +169,8 @@ export const CockpitPage: React.FC = () => {
                       <Icon className="h-5 w-5" aria-hidden="true" />
                     </span>
                     <div className="min-w-0">
-                      <h3 className="font-semibold text-ink">{label}</h3>
-                      <p className="mt-0.5 text-sm text-ink-muted">{description}</p>
+                      <h3 className="font-semibold text-ink">{t(`cockpit.cards.${key}.label`)}</h3>
+                      <p className="mt-0.5 text-sm text-ink-muted">{t(`cockpit.cards.${key}.description`)}</p>
                     </div>
                   </Link>
                 ))}
@@ -178,21 +179,16 @@ export const CockpitPage: React.FC = () => {
 
             <BereichsLeitfaden
               kurzbeschreibung={
-                isAdmin
-                  ? 'Ihr Leitstand zeigt den Live-Status des Betriebs für Verwaltung, Auswertung und Monatsabschluss — ohne Stempel-Funktion im Admin-Konto.'
-                  : 'Ihr Leitstand zeigt den Live-Status des Betriebs und die wichtigsten Kennzahlen auf einen Blick.'
+                isAdmin ? t('cockpit.guide.summaryAdmin') : t('cockpit.guide.summaryStaff')
               }
               schritte={
                 isAdmin
                   ? [
-                      'Verwalten Sie Mitarbeiter, Aufträge, Schichtpläne und Buchhaltungs-Exporte (CSV/PDF/DATEV) zentral im Admin-Portal.',
-                      'Offene Anträge, Korrekturen oder Audit-Signale öffnen Sie per Klick direkt aus den Kennzahlen.',
-                      'Für eigene Arbeitszeiten wird ein eigenständiges Mitarbeiter-Konto genutzt (strikte Rollentrennung).',
+                      t('cockpit.guide.stepAdmin1'),
+                      t('cockpit.guide.stepAdmin2'),
+                      t('cockpit.guide.stepAdmin3'),
                     ]
-                  : [
-                      'Offene Anträge, Korrekturen oder Audit-Signale öffnen Sie per Klick direkt aus den Kennzahlen.',
-                      'Über die Arbeitsbereiche wechseln Sie direkt in Auswertung, Schichtplan oder Anträge.',
-                    ]
+                  : [t('cockpit.guide.stepStaff1'), t('cockpit.guide.stepStaff2')]
               }
             />
           </div>

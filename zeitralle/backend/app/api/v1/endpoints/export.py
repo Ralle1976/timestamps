@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Export Endpoints (Betriebsprüfung, GoBD)
+ZeitRalle Backend - Export Endpoints (Betriebsprüfung, GoBD)
 
 Async-Port auf die reale ExportService-API. Sicherheit:
 - alle Endpunkte admin-only (mandantenweite Personendaten)

@@ -10,7 +10,7 @@ import type { Ressource } from '../../types';
 import type { AuftragKurz } from '../../services/auftragService';
 
 const EINGABE =
-  'mt-1 min-h-[44px] w-full rounded-md border border-gray-300 px-3 text-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100';
+  'mt-1 min-h-[44px] w-full rounded-md border border-ink-border px-3 text-sm focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-100';
 
 export interface TerminFormularWerte {
   titel: string;
@@ -66,7 +66,7 @@ export const TerminFormular: React.FC<TerminFormularProps> = ({
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       <label className="sm:col-span-2">
-        <span className="text-xs font-medium text-gray-700">Titel</span>
+        <span className="text-xs font-medium text-ink">Titel</span>
         <input
           value={werte.titel}
           onChange={(event) => setzen('titel', event.target.value)}
@@ -76,7 +76,7 @@ export const TerminFormular: React.FC<TerminFormularProps> = ({
         />
       </label>
       <label>
-        <span className="text-xs font-medium text-gray-700">Beginn</span>
+        <span className="text-xs font-medium text-ink">Beginn</span>
         <input
           type="datetime-local"
           value={werte.start}
@@ -86,7 +86,7 @@ export const TerminFormular: React.FC<TerminFormularProps> = ({
         />
       </label>
       <label>
-        <span className="text-xs font-medium text-gray-700">Ende</span>
+        <span className="text-xs font-medium text-ink">Ende</span>
         <input
           type="datetime-local"
           value={werte.ende}
@@ -96,12 +96,12 @@ export const TerminFormular: React.FC<TerminFormularProps> = ({
         />
       </label>
       <label>
-        <span className="text-xs font-medium text-gray-700">Auftrag</span>
+        <span className="text-xs font-medium text-ink">Auftrag</span>
         <select
           value={werte.auftragId}
           onChange={(event) => setzen('auftragId', event.target.value)}
           disabled={gesperrt}
-          className={`${EINGABE} bg-white px-2`}
+          className={`${EINGABE} bg-surface px-2`}
         >
           <option value="">Ohne Auftrag</option>
           {auftraege.map((auftrag) => (
@@ -110,12 +110,12 @@ export const TerminFormular: React.FC<TerminFormularProps> = ({
         </select>
       </label>
       <label>
-        <span className="text-xs font-medium text-gray-700">Kolonne</span>
+        <span className="text-xs font-medium text-ink">Kolonne</span>
         <select
           value={werte.kolonneId}
           onChange={(event) => setzen('kolonneId', event.target.value)}
           disabled={gesperrt}
-          className={`${EINGABE} bg-white px-2`}
+          className={`${EINGABE} bg-surface px-2`}
         >
           <option value="">Ohne Kolonne</option>
           {kolonnen.map((kolonne) => (
@@ -124,32 +124,32 @@ export const TerminFormular: React.FC<TerminFormularProps> = ({
         </select>
       </label>
       <label className="sm:col-span-2">
-        <span className="text-xs font-medium text-gray-700">Notiz (für Mitarbeitende sichtbar)</span>
+        <span className="text-xs font-medium text-ink">Notiz (für Mitarbeitende sichtbar)</span>
         <textarea
           value={werte.notiz}
           onChange={(event) => setzen('notiz', event.target.value)}
           rows={2}
           maxLength={2000}
           disabled={gesperrt}
-          className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100"
+          className="mt-1 w-full rounded-md border border-ink-border px-3 py-2 text-sm focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-100"
         />
       </label>
 
       <fieldset className="sm:col-span-2">
-        <legend className="text-xs font-medium text-gray-700">Ausnahmen vom Standard-Skip</legend>
-        <p className="mt-0.5 text-[11px] text-gray-500">
+        <legend className="text-xs font-medium text-ink">Ausnahmen vom Standard-Skip</legend>
+        <p className="mt-0.5 text-[11px] text-ink-muted">
           Standardmäßig werden Sonntage, Feiertage und freie Tage laut Arbeitszeitmodell übersprungen.
           Mehrträgige Termine werden je erlaubtem Tag als Block angelegt.
         </p>
         <div className="mt-1 flex flex-wrap gap-3">
           {AUSNAHMEN.map(({ feld, text }) => (
-            <label key={feld} className="inline-flex items-center gap-1.5 text-sm text-gray-800">
+            <label key={feld} className="inline-flex items-center gap-1.5 text-sm text-ink">
               <input
                 type="checkbox"
                 checked={werte[feld]}
                 onChange={(event) => setzen(feld, event.target.checked)}
                 disabled={gesperrt}
-                className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                className="h-4 w-4 rounded border-ink-border text-primary-600 focus:ring-primary-500"
               />
               {text}
             </label>
@@ -163,22 +163,22 @@ export const TerminFormular: React.FC<TerminFormularProps> = ({
       </fieldset>
 
       <fieldset className="sm:col-span-2">
-        <legend className="text-xs font-medium text-gray-700">Ressourcen</legend>
-        <div className="mt-1 max-h-40 space-y-2 overflow-y-auto rounded-md border border-gray-200 p-2">
+        <legend className="text-xs font-medium text-ink">Ressourcen</legend>
+        <div className="mt-1 max-h-40 space-y-2 overflow-y-auto rounded-md border border-ink-border p-2">
           {(['mitarbeiter', 'maschine', 'extern'] as const).map((typ) => (
             <div key={typ}>
-              <p className="text-[11px] uppercase tracking-wide text-gray-400">
+              <p className="text-[11px] uppercase tracking-wide text-ink-muted">
                 {typ === 'mitarbeiter' ? 'Mitarbeiter' : typ === 'maschine' ? 'Maschinen' : 'Externe'}
               </p>
-              {nachTyp[typ].length === 0 && <p className="text-xs text-gray-400">keine</p>}
+              {nachTyp[typ].length === 0 && <p className="text-xs text-ink-muted">keine</p>}
               {nachTyp[typ].map((ressource) => (
-                <label key={ressource.id} className="flex items-center gap-2 py-0.5 text-sm text-gray-800">
+                <label key={ressource.id} className="flex items-center gap-2 py-0.5 text-sm text-ink">
                   <input
                     type="checkbox"
                     checked={werte.ausgewaehlt.includes(ressource.id)}
                     onChange={(event) => umschalten(ressource.id, event.target.checked)}
                     disabled={gesperrt}
-                    className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                    className="h-4 w-4 rounded border-ink-border text-primary-600 focus:ring-primary-500"
                   />
                   <span className="truncate">{ressource.name}</span>
                   {ressource.benoetigte_qualifikation && (

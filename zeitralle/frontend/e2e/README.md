@@ -1,7 +1,7 @@
 # E2E-Tests (Playwright)
 
 Playwright-Specs gegen den **deployten Stack** (Default:
-`https://zeit.example.com`). Es gibt absichtlich keinen
+`http://localhost:5174` bzw. konfigurierte `E2E_BASE_URL`). Es gibt absichtlich keinen
 `webServer` — die Tests setzen voraus, dass Frontend + Backend live sind.
 Ein neuer Frontend-Stand muss erst deployed werden (Tower-/Server-Deploy),
 sonst laufen die Specs gegen den alten Stand.
@@ -18,7 +18,7 @@ npx playwright install chromium
 
 | Variable | Default | Bedeutung |
 |---|---|---|
-| `E2E_BASE_URL` | `https://zeit.example.com` | Ziel-URL (z. B. lokaler Stack `http://localhost:5174`) |
+| `E2E_BASE_URL` | `http://localhost:5174` | Ziel-URL (z. B. lokaler Stack `http://localhost:5174` oder Staging/Live-URL) |
 | `E2E_ADMIN_EMAIL` | `admin@demo.local` | Testkonto für die Abläufe (Tenant `demo`) |
 | `E2E_ADMIN_PASSWORD` | — (kein Default) | **Pflicht** — Specs mit Login skippen ohne dieses Env. Nie committen. |
 | `E2E_SETTINGS_EMAIL` | — | zweites Wegwerf-Konto **mit Admin-Rolle** (Einstellungen-Seite) |

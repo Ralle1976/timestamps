@@ -97,29 +97,29 @@ export const KorrekturDialog: React.FC<KorrekturDialogProps> = ({
       aria-modal="true"
       aria-labelledby="korrektur-dialog-title"
     >
-      <div className="w-full max-w-lg rounded-lg border border-gray-200 bg-white p-5 shadow-md">
+      <div className="w-full max-w-lg rounded-lg border border-ink-border bg-surface p-5 shadow-md">
         <h2
           id="korrektur-dialog-title"
-          className="flex items-center gap-2 text-lg font-semibold text-gray-900"
+          className="flex items-center gap-2 text-lg font-semibold text-ink"
         >
-          <FileEdit className="h-5 w-5 text-blue-600" aria-hidden />
+          <FileEdit className="h-5 w-5 text-primary-600" aria-hidden />
           Korrektur beantragen
         </h2>
-        <p className="mt-1 text-sm text-gray-600">
+        <p className="mt-1 text-sm text-ink-muted">
           Der Original-Stempel bleibt unverändert. Ein Sachbearbeiter prüft den Antrag und
           gibt ihn frei oder lehnt ihn mit Begründung ab.
         </p>
 
         <div className="mt-4 space-y-3">
           <div>
-            <label htmlFor="korrektur-feld" className="block text-sm font-medium text-gray-700">
+            <label htmlFor="korrektur-feld" className="block text-sm font-medium text-ink">
               Was soll korrigiert werden?
             </label>
             <select
               id="korrektur-feld"
               value={feld}
               onChange={(e) => setFeld(e.target.value as KorrekturFeld)}
-              className="mt-1 min-h-[44px] w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+              className="mt-1 min-h-[44px] w-full rounded-lg border border-ink-border px-3 py-2 text-sm focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-200"
             >
               <option value="timestamp">Zeitpunkt (z. B. Pause 12:06 statt 12:10)</option>
               <option value="notiz">Notiz</option>
@@ -130,7 +130,7 @@ export const KorrekturDialog: React.FC<KorrekturDialogProps> = ({
             <div>
               <label
                 htmlFor="korrektur-zeitpunkt"
-                className="block text-sm font-medium text-gray-700"
+                className="block text-sm font-medium text-ink"
               >
                 Neuer Zeitpunkt
               </label>
@@ -139,14 +139,14 @@ export const KorrekturDialog: React.FC<KorrekturDialogProps> = ({
                 type="datetime-local"
                 value={zeitpunkt}
                 onChange={(e) => setZeitpunkt(e.target.value)}
-                className="mt-1 min-h-[44px] w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+                className="mt-1 min-h-[44px] w-full rounded-lg border border-ink-border px-3 py-2 text-sm focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-200"
               />
             </div>
           ) : (
             <div>
               <label
                 htmlFor="korrektur-notiz"
-                className="block text-sm font-medium text-gray-700"
+                className="block text-sm font-medium text-ink"
               >
                 Neue Notiz
               </label>
@@ -156,22 +156,22 @@ export const KorrekturDialog: React.FC<KorrekturDialogProps> = ({
                 onChange={(e) => setNotiz(e.target.value)}
                 rows={2}
                 maxLength={500}
-                className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+                className="mt-1 w-full rounded-lg border border-ink-border px-3 py-2 text-sm focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-200"
               />
             </div>
           )}
 
-          <div className="rounded-lg border border-gray-200 bg-gray-50 p-3 text-sm">
-            <div className="flex flex-wrap items-center gap-2 text-gray-700">
+          <div className="rounded-lg border border-ink-border bg-surface-sunken p-3 text-sm">
+            <div className="flex flex-wrap items-center gap-2 text-ink">
               <span className="font-medium">Alt:</span>
               <span>
                 {feld === 'timestamp'
                   ? formatDateTime(entry.timestamp, 'dd.MM.yyyy HH:mm')
                   : entry.notiz || '—'}
               </span>
-              <ArrowRight className="h-4 w-4 text-gray-400" aria-hidden />
+              <ArrowRight className="h-4 w-4 text-ink-muted" aria-hidden />
               <span className="font-medium">Neu:</span>
-              <span className="font-semibold text-blue-800">
+              <span className="font-semibold text-primary-700">
                 {feld === 'timestamp'
                   ? zeitpunkt
                     ? formatDateTime(new Date(zeitpunkt).toISOString(), 'dd.MM.yyyy HH:mm')
@@ -182,7 +182,7 @@ export const KorrekturDialog: React.FC<KorrekturDialogProps> = ({
           </div>
 
           <div>
-            <label htmlFor="korrektur-grund" className="block text-sm font-medium text-gray-700">
+            <label htmlFor="korrektur-grund" className="block text-sm font-medium text-ink">
               Begründung <span className="text-red-600">*</span>
             </label>
             <textarea
@@ -192,9 +192,9 @@ export const KorrekturDialog: React.FC<KorrekturDialogProps> = ({
               rows={3}
               maxLength={1000}
               placeholder="z. B. Pause begann tatsächlich um 12:06, Stempel wurde zu spät gedrückt"
-              className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+              className="mt-1 w-full rounded-lg border border-ink-border px-3 py-2 text-sm focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-200"
             />
-            <p className="mt-1 text-xs text-gray-500">
+            <p className="mt-1 text-xs text-ink-muted">
               Mindestens 5 Zeichen — die Begründung wird unveränderlich auditiert.
             </p>
           </div>

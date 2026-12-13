@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Qualifikationen, Saetze und Sperrzeiten einer Ressource
+ZeitRalle Backend - Qualifikationen, Saetze und Sperrzeiten einer Ressource
 
 Three one-to-many detail tables of the resource master data (MS 9):
 qualifications with an expiry date, time-valid hourly rates and blocked

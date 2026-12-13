@@ -49,7 +49,7 @@ Dieses Dokument definiert **wie Multi-Provider-CLI-Chat-Plugins in den TimeStamp
 
 ```bash
 /openai-cli {
-  "prompt": "Generiere Pydantic Models für diese Supabase-Tabelle:\n\n<SQL>\nCREATE TABLE zeiteintrag (\n  id UUID PRIMARY KEY,\n  user_id UUID REFERENCES mitarbeiter(id),\n  typ TEXT NOT NULL,\n  timestamp TIMESTAMPTZ DEFAULT NOW(),\n  gerundet_to TIMESTAMPTZ,\n  tenant_id UUID NOT NULL\n);\n</SQL>\n\nAnforderungen:\n1. Vollständige Request/Response Models\n2. Validators für 'typ' (Enum: komm, pause_start, pause_ende, ende)\n3. Tenant-ID validation (muss UUID sein)\n4. Timestamp-Validation (gerundet_to >= timestamp)\n\nOutput als Python-Code mit Type-Hints.",
+  "prompt": "Generiere Pydantic Models für diese PostgreSQL 16-Tabelle:\n\n<SQL>\nCREATE TABLE zeiteintrag (\n  id UUID PRIMARY KEY,\n  user_id UUID REFERENCES mitarbeiter(id),\n  typ TEXT NOT NULL,\n  timestamp TIMESTAMPTZ DEFAULT NOW(),\n  gerundet_to TIMESTAMPTZ,\n  tenant_id UUID NOT NULL\n);\n</SQL>\n\nAnforderungen:\n1. Vollständige Request/Response Models\n2. Validators für 'typ' (Enum: komm, pause_start, pause_ende, ende)\n3. Tenant-ID validation (muss UUID sein)\n4. Timestamp-Validation (gerundet_to >= timestamp)\n\nOutput als Python-Code mit Type-Hints.",
   "model": "o3-mini",
   "sandbox": "workspace-write",
   "approval_policy": "on-request"
@@ -163,7 +163,7 @@ sequenceDiagram
     Claude->>API: Erstelle Pydantic Models für Zeit
 
 erfassung
-    API->>Code: Lese supabase/migrations/*.sql (DB-Schema)
+    API->>Code: Lese backend/migrations/base_sql/*.sql (DB-Schema)
     API->>Codex: /openai-cli { "prompt": "Generiere Pydantic...", "model": "o3-mini" }
     Codex-->>API: Pydantic Models (Request/Response)
     API->>API: Review: Validators, Type-Hints korrekt?

@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Gemeinsame Analytics-Router-Helfer
+ZeitRalle Backend - Gemeinsame Analytics-Router-Helfer
 
 Fehler-Mapping des Services auf HTTP (LookupError -> 404, PermissionError
 -> 403) und das GoBD-Protokoll fuer Exporte. Bewusst ohne eigenen Router,

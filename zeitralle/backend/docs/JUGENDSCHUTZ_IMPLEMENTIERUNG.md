@@ -100,7 +100,7 @@ verstoss = JugendschutzVerstoss(
     verstoss_typ=VerstossTyp.MAX_TAGESARBEITSZEIT.value,
     schweregrad=Schweregrad.KRITISCH.value,
     beschreibung="Jugendlicher hat 9 Stunden gearbeitet (max 8 erlaubt)",
-    gemeldet_an="vorgesetzter@firma.de, aufsicht@example.de",
+    gemeldet_an="vorgesetzter@firma.de, aufsicht@example.com",
     blockierung_erfolgt=True  # Harte Blockierung
 )
 ```

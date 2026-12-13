@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Projekt-Stundenzettel Regeln (MS 13)
+ZeitRalle Backend - Projekt-Stundenzettel Regeln (MS 13)
 
 Pure logic of the weekly sheet: sums, input checks, the conflict with
 existing stamps and the audit image of the matrix. No database, no FastAPI -

@@ -128,7 +128,7 @@ async def main(aktion: str) -> int:
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="TimeStamps MS 13 Cron")
+    parser = argparse.ArgumentParser(description="ZeitRalle MS 13 Cron")
     parser.add_argument("aktion", choices=("pausen", "hinweise"))
     args = parser.parse_args()
     sys.exit(asyncio.run(main(args.aktion)))

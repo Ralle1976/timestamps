@@ -28,7 +28,7 @@ KONTEN = (
     ("e2e-admin@demo.local", "E2E Admin", "admin"),
 )
 E2E_EMAIL = KONTEN[0][0]
-DEMO_SLUG = "demo"
+DEMO_SLUG = os.environ.get("E2E_TENANT_SLUG", "demo")
 MIN_PASSWORD_LENGTH = 8
 
 
@@ -67,6 +67,7 @@ async def create(password: str) -> None:
                     vorname="E2E",
                     nachname=name.removeprefix("E2E ").strip(),
                     rolle=rolle,
+                    erfasst_eigene_zeit=(rolle != "admin"),
                     auth_user_id=None,
                 )
                 session.add(user)
@@ -74,6 +75,7 @@ async def create(password: str) -> None:
             else:
                 user.tenant_id = tenant.id
                 user.rolle = rolle
+                user.erfasst_eigene_zeit = rolle != "admin"
                 print(f"e2e account '{email}' already exists - password reset")
             user.password_hash = hash_password(password)
             user.is_active = True

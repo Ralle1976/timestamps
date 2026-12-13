@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Pausenautomatik Service (MS 13)
+ZeitRalle Backend - Pausenautomatik Service (MS 13)
 
 Opt-in documentation of the statutory break: settings on the tenant and the
 run over a period. The per-employee work (pairing, planning, writing) lives in

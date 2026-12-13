@@ -41,7 +41,7 @@ class ArchiveMonitor:
         smtp_port: int = 587,
         smtp_user: str = None,
         smtp_password: str = None,
-        from_email: str = "noreply@zeitralle.de"
+        from_email: str = "noreply@example.com"
     ):
         self.db_url = db_url
         self.smtp_server = smtp_server or os.getenv('SMTP_SERVER', 'localhost')
@@ -609,7 +609,7 @@ async def main():
     from pprint import pprint
 
     parser = argparse.ArgumentParser(
-        description='Zeitralle Archive Monitoring'
+        description='TimeStamps Archive Monitoring'
     )
     parser.add_argument(
         '--db-url',

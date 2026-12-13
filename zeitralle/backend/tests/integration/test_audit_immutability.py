@@ -1,5 +1,5 @@
 """
-TimeStamps - Integration Tests für Immutable Audit Log
+ZeitRalle - Integration Tests für Immutable Audit Log
 Testet die Unveränderlichkeit und Hash-Chain-Integrität
 """
 import pytest

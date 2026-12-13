@@ -21,7 +21,7 @@ mkdirSync(ziel, { recursive: true });
 
 const mitarbeiter = {
   id: '11111111-1111-1111-1111-111111111111',
-  email: 'anna@example.com',
+  email: 'anna@example.test',
   vorname: 'Anna',
   nachname: 'Albrecht',
   rolle: 'admin',

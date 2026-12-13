@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Pydantic Schemas
+ZeitRalle Backend - Pydantic Schemas
 Export all schemas for easy imports
 """
 from .auth import (

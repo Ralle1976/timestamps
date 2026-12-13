@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - MaschinenZeiteintrag (MS 9 Ressourcenplaner)
+ZeitRalle Backend - MaschinenZeiteintrag (MS 9 Ressourcenplaner)
 
 Actual hours of a machine on an order - the machine-side input for the
 MS 4 costing (Nachkalkulation). Corrections are a storno, never a delete.

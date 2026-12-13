@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Planung: Kapazitaetsrechnung mit DB-Anbindung (MS 9)
+ZeitRalle Backend - Planung: Kapazitaetsrechnung mit DB-Anbindung (MS 9)
 
 Loads resources, the tenant calendar, holidays, blocked days and the hours
 already planned in the window; the pure rule lives in planung_kapazitaet.

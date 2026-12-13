@@ -133,7 +133,7 @@ export const NachbearbeitungCard: React.FC = () => {
               required
               value={workDate}
               onChange={(e) => setWorkDate(e.target.value)}
-              className="min-h-[44px] rounded border border-ink-border bg-white px-3 text-sm tabular-nums text-ink"
+              className="min-h-[44px] rounded border border-ink-border bg-surface px-3 text-sm tabular-nums text-ink"
             />
           </label>
 
@@ -142,7 +142,7 @@ export const NachbearbeitungCard: React.FC = () => {
             <select
               value={editKind}
               onChange={(e) => setEditKind(e.target.value as NachbearbeitungEditKind)}
-              className="min-h-[44px] rounded border border-ink-border bg-white px-3 text-sm text-ink"
+              className="min-h-[44px] rounded border border-ink-border bg-surface px-3 text-sm text-ink"
             >
               {(Object.keys(EDIT_KIND_LABELS) as NachbearbeitungEditKind[]).map((k) => (
                 <option key={k} value={k}>
@@ -159,14 +159,14 @@ export const NachbearbeitungCard: React.FC = () => {
                 type="time"
                 value={oldStart}
                 onChange={(e) => setOldStart(e.target.value)}
-                className="min-h-[44px] flex-1 rounded border border-ink-border bg-white px-2 text-sm tabular-nums text-ink"
+                className="min-h-[44px] flex-1 rounded border border-ink-border bg-surface px-2 text-sm tabular-nums text-ink"
               />
               <span className="text-ink-muted">–</span>
               <input
                 type="time"
                 value={oldEnd}
                 onChange={(e) => setOldEnd(e.target.value)}
-                className="min-h-[44px] flex-1 rounded border border-ink-border bg-white px-2 text-sm tabular-nums text-ink"
+                className="min-h-[44px] flex-1 rounded border border-ink-border bg-surface px-2 text-sm tabular-nums text-ink"
               />
             </div>
           </label>
@@ -178,14 +178,14 @@ export const NachbearbeitungCard: React.FC = () => {
                 type="time"
                 value={newStart}
                 onChange={(e) => setNewStart(e.target.value)}
-                className="min-h-[44px] flex-1 rounded border border-ink-border bg-white px-2 text-sm tabular-nums text-ink"
+                className="min-h-[44px] flex-1 rounded border border-ink-border bg-surface px-2 text-sm tabular-nums text-ink"
               />
               <span className="text-ink-muted">–</span>
               <input
                 type="time"
                 value={newEnd}
                 onChange={(e) => setNewEnd(e.target.value)}
-                className="min-h-[44px] flex-1 rounded border border-ink-border bg-white px-2 text-sm tabular-nums text-ink"
+                className="min-h-[44px] flex-1 rounded border border-ink-border bg-surface px-2 text-sm tabular-nums text-ink"
               />
             </div>
           </label>
@@ -198,7 +198,7 @@ export const NachbearbeitungCard: React.FC = () => {
               max="240"
               value={newBreakMin}
               onChange={(e) => setNewBreakMin(e.target.value)}
-              className="min-h-[44px] rounded border border-ink-border bg-white px-3 text-sm tabular-nums text-ink"
+              className="min-h-[44px] rounded border border-ink-border bg-surface px-3 text-sm tabular-nums text-ink"
             />
           </label>
 
@@ -211,7 +211,7 @@ export const NachbearbeitungCard: React.FC = () => {
               placeholder={t('m4.reasonPlaceholder')}
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              className="w-full rounded border border-ink-border bg-white p-2.5 text-sm text-ink"
+              className="w-full rounded border border-ink-border bg-surface p-2.5 text-sm text-ink"
             />
           </label>
 

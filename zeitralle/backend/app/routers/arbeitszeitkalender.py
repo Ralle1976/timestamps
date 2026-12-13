@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Arbeitszeitkalender Router
+ZeitRalle Backend - Arbeitszeitkalender Router
 Admin-API für den Soll-Arbeitszeitkalender pro Tenant und die
 tenant-eigenen Feiertage
 

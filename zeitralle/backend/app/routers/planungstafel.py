@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Planungstafel Router (MS 10 Leitstand)
+ZeitRalle Backend - Planungstafel Router (MS 10 Leitstand)
 
 Endpunkte (Planer-Sicht, admin/kolonnenfuehrer):
 - GET  /planungstafel/board             Tafel + freie Filter

@@ -118,7 +118,7 @@ export const UnfallForm: React.FC<Props> = ({ unfall, mitarbeiter, onGespeichert
   };
 
   const input =
-    'w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500';
+    'w-full rounded-md border border-ink-border px-3 py-2 text-sm focus:border-primary-600 focus:outline-none focus:ring-1 focus:ring-primary-500';
 
   return (
     <form
@@ -132,12 +132,12 @@ export const UnfallForm: React.FC<Props> = ({ unfall, mitarbeiter, onGespeichert
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {bearbeiten ? (
           <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">Betroffene Person</label>
-            <p className="rounded-md bg-gray-50 px-3 py-2 text-sm text-gray-700">{personName}</p>
+            <label className="mb-1 block text-sm font-medium text-ink">Betroffene Person</label>
+            <p className="rounded-md bg-surface-sunken px-3 py-2 text-sm text-ink">{personName}</p>
           </div>
         ) : (
           <div>
-            <label htmlFor="unfall-person" className="mb-1 block text-sm font-medium text-gray-700">
+            <label htmlFor="unfall-person" className="mb-1 block text-sm font-medium text-ink">
               Betroffene Person *
             </label>
             <select
@@ -157,7 +157,7 @@ export const UnfallForm: React.FC<Props> = ({ unfall, mitarbeiter, onGespeichert
           </div>
         )}
         <div>
-          <label htmlFor="unfall-zeitpunkt" className="mb-1 block text-sm font-medium text-gray-700">
+          <label htmlFor="unfall-zeitpunkt" className="mb-1 block text-sm font-medium text-ink">
             Exakter Zeitpunkt *
           </label>
           <input
@@ -170,7 +170,7 @@ export const UnfallForm: React.FC<Props> = ({ unfall, mitarbeiter, onGespeichert
           />
         </div>
         <div>
-          <label htmlFor="unfall-ort" className="mb-1 block text-sm font-medium text-gray-700">
+          <label htmlFor="unfall-ort" className="mb-1 block text-sm font-medium text-ink">
             Ort *
           </label>
           <input
@@ -184,7 +184,7 @@ export const UnfallForm: React.FC<Props> = ({ unfall, mitarbeiter, onGespeichert
           />
         </div>
         <div>
-          <label htmlFor="unfall-verletzung" className="mb-1 block text-sm font-medium text-gray-700">
+          <label htmlFor="unfall-verletzung" className="mb-1 block text-sm font-medium text-ink">
             Verletzungsart *
           </label>
           <input
@@ -198,7 +198,7 @@ export const UnfallForm: React.FC<Props> = ({ unfall, mitarbeiter, onGespeichert
           />
         </div>
         <div>
-          <label htmlFor="unfall-koerperstelle" className="mb-1 block text-sm font-medium text-gray-700">
+          <label htmlFor="unfall-koerperstelle" className="mb-1 block text-sm font-medium text-ink">
             Körperstelle
           </label>
           <input
@@ -211,7 +211,7 @@ export const UnfallForm: React.FC<Props> = ({ unfall, mitarbeiter, onGespeichert
           />
         </div>
         <div>
-          <label htmlFor="unfall-ausfalltage" className="mb-1 block text-sm font-medium text-gray-700">
+          <label htmlFor="unfall-ausfalltage" className="mb-1 block text-sm font-medium text-ink">
             Arbeitsunfähige Tage (falls bekannt)
           </label>
           <input
@@ -226,7 +226,7 @@ export const UnfallForm: React.FC<Props> = ({ unfall, mitarbeiter, onGespeichert
           />
         </div>
         <div>
-          <label htmlFor="unfall-kenntnisnahme" className="mb-1 block text-sm font-medium text-gray-700">
+          <label htmlFor="unfall-kenntnisnahme" className="mb-1 block text-sm font-medium text-ink">
             Kenntnisnahme (Datum)
           </label>
           <input
@@ -236,7 +236,7 @@ export const UnfallForm: React.FC<Props> = ({ unfall, mitarbeiter, onGespeichert
             onChange={(e) => setKenntnisnahme(e.target.value)}
             className={input}
           />
-          <p className="mt-1 text-xs text-gray-500">Leer = heute. Startet die Meldefrist (3 Tage).</p>
+          <p className="mt-1 text-xs text-ink-muted">Leer = heute. Startet die Meldefrist (3 Tage).</p>
         </div>
         <div className="flex items-center sm:col-span-2">
           <input
@@ -244,16 +244,16 @@ export const UnfallForm: React.FC<Props> = ({ unfall, mitarbeiter, onGespeichert
             type="checkbox"
             checked={toedlich}
             onChange={(e) => setToedlich(e.target.checked)}
-            className="h-4 w-4 rounded border-gray-300 text-red-600 focus:ring-red-500"
+            className="h-4 w-4 rounded border-ink-border text-red-600 focus:ring-red-500"
           />
-          <label htmlFor="unfall-toedlich" className="ml-2 text-sm text-gray-700">
+          <label htmlFor="unfall-toedlich" className="ml-2 text-sm text-ink">
             Tödlicher Arbeitsunfall (immer sofort meldepflichtig)
           </label>
         </div>
       </div>
 
       <div>
-        <label htmlFor="unfall-hergang" className="mb-1 block text-sm font-medium text-gray-700">
+        <label htmlFor="unfall-hergang" className="mb-1 block text-sm font-medium text-ink">
           Unfallhergang * (min. 10 Zeichen)
         </label>
         <textarea
@@ -269,7 +269,7 @@ export const UnfallForm: React.FC<Props> = ({ unfall, mitarbeiter, onGespeichert
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="unfall-erste-hilfe" className="mb-1 block text-sm font-medium text-gray-700">
+          <label htmlFor="unfall-erste-hilfe" className="mb-1 block text-sm font-medium text-ink">
             Erste Hilfe (Maßnahmen)
           </label>
           <textarea
@@ -282,7 +282,7 @@ export const UnfallForm: React.FC<Props> = ({ unfall, mitarbeiter, onGespeichert
           />
         </div>
         <div>
-          <label htmlFor="unfall-erste-hilfe-durch" className="mb-1 block text-sm font-medium text-gray-700">
+          <label htmlFor="unfall-erste-hilfe-durch" className="mb-1 block text-sm font-medium text-ink">
             Erste Hilfe durch
           </label>
           <input
@@ -298,7 +298,7 @@ export const UnfallForm: React.FC<Props> = ({ unfall, mitarbeiter, onGespeichert
 
       <ZeugenEditor zeugen={zeugen} onChange={setZeugen} />
 
-      <div className="flex flex-wrap gap-2 border-t border-gray-200 pt-4">
+      <div className="flex flex-wrap gap-2 border-t border-ink-border pt-4">
         <Button type="submit" disabled={busy}>
           <Save className="mr-1 h-4 w-4" />
           {bearbeiten ? 'Änderungen speichern' : 'Unfall erfassen'}

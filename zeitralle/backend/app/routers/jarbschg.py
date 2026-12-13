@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - JArbSchG Router
+ZeitRalle Backend - JArbSchG Router
 API Endpoints für Jugendarbeitsschutzgesetz Compliance.
 
 Sicherheit: Alle Service-Aufrufe sind tenant-scoped (Cross-Tenant-IDOR

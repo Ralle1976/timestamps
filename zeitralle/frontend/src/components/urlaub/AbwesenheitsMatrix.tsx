@@ -165,28 +165,28 @@ export const AbwesenheitsMatrix: React.FC<Props> = ({
   return (
     <section
       aria-labelledby="abwesenheits-matrix-heading"
-      className="min-w-0 max-w-full overflow-hidden rounded-lg border border-[#D8D2C6] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.05)]"
+      className="min-w-0 max-w-full overflow-hidden rounded-lg border border-ink-border bg-surface shadow-[0_1px_2px_rgba(0,0,0,0.05)]"
     >
       {/* Kopfleiste */}
-      <div className="border-b border-[#D8D2C6] bg-[#EFEBE3]/60 px-4 py-3.5 sm:px-5">
+      <div className="border-b border-ink-border bg-surface-sunken/60 px-4 py-3.5 sm:px-5">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <Calendar className="h-5 w-5 shrink-0 text-[#C2410C]" aria-hidden="true" />
               <h2
                 id="abwesenheits-matrix-heading"
-                className={compactTitle ? 'text-lg font-semibold text-[#1C1B18]' : 'text-xl font-semibold text-[#1C1B18]'}
+                className={compactTitle ? 'text-lg font-semibold text-ink' : 'text-xl font-semibold text-ink'}
               >
                 Mitarbeiter-Zeitachsen-Matrix (Urlaub &amp; Fehlzeiten)
               </h2>
               {kollisionenGesamt > 0 && (
-                <span className="inline-flex items-center gap-1 rounded border border-[#B91C1C]/30 bg-[#FEF2F2] px-2 py-0.5 text-xs font-semibold text-[#B91C1C]">
+                <span className="inline-flex items-center gap-1 rounded border border-danger-600/30 bg-danger-50 px-2 py-0.5 text-xs font-semibold text-[#B91C1C]">
                   <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
                   {kollisionenGesamt} {kollisionenGesamt === 1 ? 'Kollision' : 'Kollisionen'} im Zeitraum
                 </span>
               )}
             </div>
-            <p className="mt-0.5 text-xs text-[#5E5A50]">
+            <p className="mt-0.5 text-xs text-ink-muted">
               Feste Mitarbeiterspalte links, Tage waagerecht scrollbar · Team-Kollisionen werden direkt markiert.
             </p>
           </div>
@@ -196,7 +196,7 @@ export const AbwesenheitsMatrix: React.FC<Props> = ({
             <div
               role="group"
               aria-label="Zeitraum wählen"
-              className="inline-flex overflow-hidden rounded-md border border-[#8A8375]/60 bg-white"
+              className="inline-flex overflow-hidden rounded-md border border-ink-strong/60 bg-surface"
             >
               {SPANNEN.map((item) => (
                 <button
@@ -207,7 +207,7 @@ export const AbwesenheitsMatrix: React.FC<Props> = ({
                   className={
                     spanne === item.key
                       ? 'min-h-[38px] bg-[#C2410C] px-2.5 py-1.5 text-xs font-semibold text-white transition-colors duration-150'
-                      : 'min-h-[38px] bg-white px-2.5 py-1.5 text-xs font-medium text-[#1C1B18] transition-colors duration-150 hover:bg-[#EFEBE3]'
+                      : 'min-h-[38px] bg-surface px-2.5 py-1.5 text-xs font-medium text-ink transition-colors duration-150 hover:bg-surface-sunken'
                   }
                 >
                   {item.label}
@@ -215,19 +215,19 @@ export const AbwesenheitsMatrix: React.FC<Props> = ({
               ))}
             </div>
 
-            <div className="inline-flex items-center gap-1 rounded-md border border-[#8A8375]/60 bg-white p-0.5">
+            <div className="inline-flex items-center gap-1 rounded-md border border-ink-strong/60 bg-surface p-0.5">
               <button
                 type="button"
                 aria-label="Vorheriger Zeitraum"
                 onClick={() => setAnchor((a) => stepAnchor(a, spanne, -1))}
-                className="flex min-h-[34px] min-w-[34px] items-center justify-center rounded text-[#1C1B18] transition-colors duration-150 hover:bg-[#EFEBE3]"
+                className="flex min-h-[34px] min-w-[34px] items-center justify-center rounded text-ink transition-colors duration-150 hover:bg-surface-sunken"
               >
                 <ChevronLeft className="h-4 w-4" aria-hidden="true" />
               </button>
               <button
                 type="button"
                 onClick={() => setAnchor(new Date())}
-                className="min-h-[34px] rounded px-2.5 text-xs font-semibold text-[#1C1B18] transition-colors duration-150 hover:bg-[#EFEBE3]"
+                className="min-h-[34px] rounded px-2.5 text-xs font-semibold text-ink transition-colors duration-150 hover:bg-surface-sunken"
               >
                 Heute
               </button>
@@ -235,7 +235,7 @@ export const AbwesenheitsMatrix: React.FC<Props> = ({
                 type="button"
                 aria-label="Nächster Zeitraum"
                 onClick={() => setAnchor((a) => stepAnchor(a, spanne, 1))}
-                className="flex min-h-[34px] min-w-[34px] items-center justify-center rounded text-[#1C1B18] transition-colors duration-150 hover:bg-[#EFEBE3]"
+                className="flex min-h-[34px] min-w-[34px] items-center justify-center rounded text-ink transition-colors duration-150 hover:bg-surface-sunken"
               >
                 <ChevronRight className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -245,18 +245,18 @@ export const AbwesenheitsMatrix: React.FC<Props> = ({
 
         {/* Zweite Zeile: Zeitraum-Label + Kolonnenfilter */}
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span className="font-semibold text-[#1C1B18] tabular-nums">
+          <span className="font-semibold text-ink tabular-nums">
             Zeitraum: {range.label}
           </span>
           {(daten?.kolonnen.length ?? 0) > 0 && (
-            <label className="inline-flex items-center gap-1.5 text-[#5E5A50]">
+            <label className="inline-flex items-center gap-1.5 text-ink-muted">
               <Filter className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Kolonne:</span>
               <select
                 aria-label="Kolonne filtern"
                 value={kolonneId}
                 onChange={(e) => setKolonneId(e.target.value)}
-                className="min-h-[34px] rounded border border-[#8A8375]/60 bg-white px-2 py-1 text-xs font-medium text-[#1C1B18]"
+                className="min-h-[34px] rounded border border-ink-strong/60 bg-surface px-2 py-1 text-xs font-medium text-ink"
               >
                 <option value="">Alle Kolonnen</option>
                 {(daten?.kolonnen ?? []).map((k) => (
@@ -271,7 +271,7 @@ export const AbwesenheitsMatrix: React.FC<Props> = ({
       </div>
 
       {/* Barrierefreie Legende aller 5 Fehlzeit-Typen + Lohn-Wertung */}
-      <div className="border-b border-[#D8D2C6] bg-[#F7F5F0]/70 px-4 py-2.5 sm:px-5">
+      <div className="border-b border-ink-border bg-surface-canvas/70 px-4 py-2.5 sm:px-5">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs">
           {FEHLZEIT_LEGENDE.map((item) => (
             <div key={item.gruppe} className="inline-flex items-center gap-1.5">
@@ -280,12 +280,12 @@ export const AbwesenheitsMatrix: React.FC<Props> = ({
               >
                 {item.kuerzel}
               </span>
-              <span className="font-medium text-[#1C1B18]">{item.label}</span>
-              <span className="hidden text-[#5E5A50] sm:inline">({item.lohnWertung})</span>
+              <span className="font-medium text-ink">{item.label}</span>
+              <span className="hidden text-ink-muted sm:inline">({item.lohnWertung})</span>
             </div>
           ))}
-          <div className="inline-flex items-center gap-1.5 text-[#5E5A50]">
-            <span className="inline-flex items-center justify-center rounded border border-dashed border-[#8A8375] bg-white px-1.5 py-0.5 text-[10px] font-semibold text-[#1C1B18]">
+          <div className="inline-flex items-center gap-1.5 text-ink-muted">
+            <span className="inline-flex items-center justify-center rounded border border-dashed border-ink-strong bg-surface px-1.5 py-0.5 text-[10px] font-semibold text-ink">
               Offen
             </span>
             <span>beantragt (noch nicht genehmigt)</span>
@@ -306,7 +306,7 @@ export const AbwesenheitsMatrix: React.FC<Props> = ({
             <Spinner size="md" />
           </div>
         ) : daten && daten.zeilen.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 py-10 text-center text-sm text-[#5E5A50]">
+          <div className="flex flex-col items-center gap-2 py-10 text-center text-sm text-ink-muted">
             <Users className="h-6 w-6 text-[#8A8375]" aria-hidden="true" />
             <p>Keine Mitarbeiter in diesem Filterbereich.</p>
           </div>
@@ -314,10 +314,10 @@ export const AbwesenheitsMatrix: React.FC<Props> = ({
           <div className="relative overflow-x-auto" data-testid="abwesenheits-matrix-scroll">
             <table className="w-full border-collapse text-left text-xs">
               <thead>
-                <tr className="bg-[#EFEBE3] text-[#1C1B18]">
+                <tr className="bg-surface-sunken text-ink">
                   <th
                     scope="col"
-                    className="sticky left-0 z-20 min-w-[164px] max-w-[210px] border-b border-r border-[#D8D2C6] bg-[#EFEBE3] px-3 py-2.5 text-xs font-semibold sm:min-w-[200px]"
+                    className="sticky left-0 z-20 min-w-[164px] max-w-[210px] border-b border-r border-ink-border bg-surface-sunken px-3 py-2.5 text-xs font-semibold sm:min-w-[200px]"
                   >
                     Mitarbeiter / Kolonne
                   </th>
@@ -348,10 +348,10 @@ export const AbwesenheitsMatrix: React.FC<Props> = ({
                         scope="col"
                         title={tooltipParts.join(' · ')}
                         className={[
-                          'min-w-[44px] border-b border-r border-[#D8D2C6]/80 px-1 py-2 text-center font-medium tabular-nums',
+                          'min-w-[44px] border-b border-r border-ink-border/80 px-1 py-2 text-center font-medium tabular-nums',
                           isHeute ? 'bg-[#FDF0E7] text-[#9A3412] ring-1 ring-inset ring-[#C2410C]/40' : '',
-                          !isHeute && isWeekend ? 'bg-[#E5E0D5]/70 text-[#5E5A50]' : '',
-                          hasKollision ? 'bg-[#FEF2F2] text-[#B91C1C]' : '',
+                          !isHeute && isWeekend ? 'bg-surface-sunken/70 text-ink-muted' : '',
+                          hasKollision ? 'bg-danger-50 text-[#B91C1C]' : '',
                         ].join(' ')}
                       >
                         <div className="text-[10px] font-medium leading-tight opacity-80">
@@ -370,12 +370,12 @@ export const AbwesenheitsMatrix: React.FC<Props> = ({
                           </div>
                         )}
                         {!hasKollision && feiertag && (
-                          <div className="mt-0.5 truncate text-[9px] font-semibold text-[#A16207]">
+                          <div className="mt-0.5 truncate text-[9px] font-semibold text-warning-600">
                             FT
                           </div>
                         )}
                         {!hasKollision && !feiertag && ferien && (
-                          <div className="mt-0.5 truncate text-[9px] font-semibold text-[#5E5A50]">
+                          <div className="mt-0.5 truncate text-[9px] font-semibold text-ink-muted">
                             BF
                           </div>
                         )}
@@ -384,24 +384,24 @@ export const AbwesenheitsMatrix: React.FC<Props> = ({
                   })}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#D8D2C6]">
+              <tbody className="divide-y divide-ink-border">
                 {daten.zeilen.map((zeile) => (
-                  <tr key={zeile.user_id} className="bg-white hover:bg-[#F7F5F0]/70">
+                  <tr key={zeile.user_id} className="bg-surface hover:bg-surface-canvas/70">
                     <th
                       scope="row"
-                      className="sticky left-0 z-10 border-r border-[#D8D2C6] bg-white px-3 py-2 align-middle font-normal"
+                      className="sticky left-0 z-10 border-r border-ink-border bg-surface px-3 py-2 align-middle font-normal"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="min-w-0">
-                          <div className="truncate font-semibold text-[#1C1B18]">{zeile.name}</div>
-                          <div className="truncate text-[11px] text-[#5E5A50]">
+                          <div className="truncate font-semibold text-ink">{zeile.name}</div>
+                          <div className="truncate text-[11px] text-ink-muted">
                             {zeile.kolonne_name ?? 'Verwaltung / ohne Kolonne'}
                           </div>
                         </div>
                         {zeile.urlaub_rest_tage !== null && (
                           <span
                             title="Verbleibende Urlaubstage im Jahr"
-                            className="shrink-0 rounded border border-[#D8D2C6] bg-[#F7F5F0] px-1.5 py-0.5 text-[10px] font-semibold text-[#1C1B18] tabular-nums"
+                            className="shrink-0 rounded border border-ink-border bg-surface-canvas px-1.5 py-0.5 text-[10px] font-semibold text-ink tabular-nums"
                           >
                             {zeile.urlaub_rest_tage.toFixed(1)} T
                           </span>
@@ -424,15 +424,15 @@ export const AbwesenheitsMatrix: React.FC<Props> = ({
                           <td
                             key={tag}
                             className={[
-                              'h-11 border-r border-[#D8D2C6]/60 px-1 py-1 text-center',
-                              isWeekend ? 'bg-[#EFEBE3]/70' : '',
-                              !isWeekend && ferien ? 'bg-[#EFEBE3]/40' : '',
+                              'h-11 border-r border-ink-border/60 px-1 py-1 text-center',
+                              isWeekend ? 'bg-surface-sunken/70' : '',
+                              !isWeekend && ferien ? 'bg-surface-sunken/40' : '',
                               isHeute ? 'bg-[#FDF0E7]/40' : '',
                             ].join(' ')}
                             title={ferien ? `Betriebsferien: ${ferien.bezeichnung}` : undefined}
                           >
                             {ferien && !isWeekend ? (
-                              <span className="text-[10px] font-medium text-[#5E5A50]">BF</span>
+                              <span className="text-[10px] font-medium text-ink-muted">BF</span>
                             ) : null}
                           </td>
                         );
@@ -456,16 +456,16 @@ export const AbwesenheitsMatrix: React.FC<Props> = ({
                           key={tag}
                           title={tooltip}
                           className={[
-                            'h-11 border-r border-[#D8D2C6]/60 px-1 py-1 text-center align-middle',
-                            isWeekend ? 'bg-[#EFEBE3]/70 opacity-60' : '',
-                            zelleKollidiert ? 'bg-[#FEF2F2] ring-2 ring-inset ring-[#B91C1C]' : '',
+                            'h-11 border-r border-ink-border/60 px-1 py-1 text-center align-middle',
+                            isWeekend ? 'bg-surface-sunken/70 opacity-60' : '',
+                            zelleKollidiert ? 'bg-danger-50 ring-2 ring-inset ring-[#B91C1C]' : '',
                           ].join(' ')}
                         >
                           <span
                             className={[
                               'inline-flex min-w-[30px] items-center justify-center rounded border px-1.5 py-1 text-[11px] font-bold leading-none',
                               isOffen
-                                ? 'border-dashed border-[#8A8375] bg-white text-[#1C1B18]'
+                                ? 'border-dashed border-ink-strong bg-surface text-ink'
                                 : style.badgeClass,
                             ].join(' ')}
                           >
@@ -483,7 +483,7 @@ export const AbwesenheitsMatrix: React.FC<Props> = ({
 
         {/* Direkte Kollisions-Zusammenfassung */}
         {daten && daten.kollisionen.length > 0 && (
-          <div className="border-t border-[#D8D2C6] bg-[#FEF2F2]/70 px-4 py-3 sm:px-5">
+          <div className="border-t border-ink-border bg-danger-50/70 px-4 py-3 sm:px-5">
             <div className="flex items-center gap-2 text-xs font-semibold text-[#B91C1C]">
               <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Erkannte Team- &amp; Vertreter-Kollisionen im sichtbaren Zeitraum</span>
@@ -492,18 +492,18 @@ export const AbwesenheitsMatrix: React.FC<Props> = ({
               {daten.kollisionen.slice(0, 8).map((k, idx) => (
                 <li
                   key={`${k.datum}-${k.kolonne_name}-${idx}`}
-                  className="flex items-center justify-between gap-2 rounded border border-[#B91C1C]/20 bg-white px-2.5 py-1.5 text-xs"
+                  className="flex items-center justify-between gap-2 rounded border border-danger-600/20 bg-surface px-2.5 py-1.5 text-xs"
                 >
-                  <span className="font-semibold text-[#1C1B18] tabular-nums">{k.datum}</span>
-                  <span className="truncate text-[#5E5A50]">
-                    <strong className="text-[#1C1B18]">{k.kolonne_name}:</strong>{' '}
+                  <span className="font-semibold text-ink tabular-nums">{k.datum}</span>
+                  <span className="truncate text-ink-muted">
+                    <strong className="text-ink">{k.kolonne_name}:</strong>{' '}
                     {k.mitarbeiter_namen.join(', ')}
                   </span>
                 </li>
               ))}
             </ul>
             {daten.kollisionen.length > 8 && (
-              <p className="mt-1.5 text-[11px] text-[#5E5A50]">
+              <p className="mt-1.5 text-[11px] text-ink-muted">
                 + {daten.kollisionen.length - 8} weitere Kollisionstage (siehe rote Spaltenköpfe oben).
               </p>
             )}
@@ -511,7 +511,7 @@ export const AbwesenheitsMatrix: React.FC<Props> = ({
         )}
 
         {daten && daten.kollisionen.length === 0 && (
-          <div className="flex items-center gap-2 border-t border-[#D8D2C6] bg-[#F7F5F0]/50 px-4 py-2.5 text-xs text-[#15803D] sm:px-5">
+          <div className="flex items-center gap-2 border-t border-ink-border bg-surface-canvas/50 px-4 py-2.5 text-xs text-success-600 sm:px-5">
             <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>Keine Team- oder Vertreter-Kollisionen im gewählten Zeitraum.</span>
           </div>

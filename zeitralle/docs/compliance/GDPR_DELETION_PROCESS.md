@@ -591,7 +591,7 @@ RETURNS TABLE (table_name TEXT, records_modified INTEGER);
 ## Kontakt & Support
 
 **Datenschutzbeauftragter**:
-- Email: datenschutz@zeitralle.de
+- Email: noreply@example.com
 - Telefon: +49 (0) 123 456789
 
 **Aufsichtsbehörde**:

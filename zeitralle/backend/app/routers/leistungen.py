@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Leistungen (Auftrags-Leistungskatalog) Router (MS 2)
+ZeitRalle Backend - Leistungen (Auftrags-Leistungskatalog) Router (MS 2)
 CRUD for Leistungen je Auftrag (Schicht B: Nachkalkulation/Faktura).
 
 Persistenz (D3): Repo-Pattern wie auftraege.py — AuditLog atomar in

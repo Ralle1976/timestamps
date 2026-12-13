@@ -138,6 +138,18 @@ class AuftragDokument(Base):
     is_storniert: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False, server_default=text("false")
     )
+    ordner: Mapped[str] = mapped_column(
+        Text, nullable=False, default="Allgemein", server_default=text("'Allgemein'")
+    )
+    storniert_am: Mapped[Optional[datetime]] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    storniert_von: Mapped[Optional[UUID]] = mapped_column(
+        PostgreSQL_UUID(as_uuid=True),
+        ForeignKey("mitarbeiter.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    storno_grund: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     created_at_utc: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
@@ -151,7 +163,18 @@ class AuftragDokument(Base):
             "sichtbarkeit IN ('intern', 'kundenrelevant')",
             name="check_auftrag_dok_sichtbarkeit",
         ),
+        CheckConstraint(
+            "char_length(btrim(ordner)) BETWEEN 1 AND 80",
+            name="check_auftrag_dok_ordner_len",
+        ),
         Index("ix_auftrag_dok_scope", "tenant_id", "auftrag_id", "created_at_utc"),
+        Index(
+            "ix_auftrag_dok_ordner",
+            "tenant_id",
+            "auftrag_id",
+            "ordner",
+            "is_storniert",
+        ),
     )
 
 

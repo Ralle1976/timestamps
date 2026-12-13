@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Soll-Arbeitszeit-Service
+ZeitRalle Backend - Soll-Arbeitszeit-Service
 Berechnet die Soll-Arbeitszeit eines Zeitraums aus dem Tenant-Kalender
 (Arbeitstage + Soll-Wochenstunden, abzüglich tenant-eigener Feiertage).
 

@@ -1,4 +1,4 @@
-"""TimeStamps Backend - Cockpit-Kennzahlen (MS 11), Berechnungsteil
+"""ZeitRalle Backend - Cockpit-Kennzahlen (MS 11), Berechnungsteil
 
 Je Kennzahl eine Funktion, tenant-scoped. Der Orchestrator
 (cockpit_service.py) faengt Fehler je Kennzahl ab, damit eine nicht

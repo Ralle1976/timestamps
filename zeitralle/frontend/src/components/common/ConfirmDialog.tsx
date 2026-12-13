@@ -69,15 +69,15 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
       aria-modal="true"
       aria-labelledby="confirm-dialog-title"
     >
-      <div className="mx-4 w-full max-w-md rounded-lg border border-gray-200 bg-white p-6 shadow-md">
-        <h2 id="confirm-dialog-title" className="text-lg font-semibold text-gray-900">
+      <div className="mx-4 w-full max-w-md rounded-lg border border-ink-border bg-surface p-6 shadow-md">
+        <h2 id="confirm-dialog-title" className="text-lg font-semibold text-ink">
           {title}
         </h2>
-        <p className="mt-2 text-sm text-gray-600">{message}</p>
+        <p className="mt-2 text-sm text-ink-muted">{message}</p>
 
         {reasonRequired && (
           <div className="mt-4">
-            <label htmlFor="confirm-reason" className="block text-sm font-medium text-gray-700">
+            <label htmlFor="confirm-reason" className="block text-sm font-medium text-ink">
               {reasonLabel} <span className="text-red-500">*</span>
             </label>
             <textarea
@@ -86,9 +86,9 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
               onChange={(e) => setReason(e.target.value)}
               placeholder={reasonPlaceholder}
               rows={2}
-              className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="mt-1 w-full rounded-md border border-ink-border px-3 py-2 text-sm focus:border-primary-600 focus:outline-none focus:ring-1 focus:ring-primary-500"
             />
-            <p className="mt-1 text-xs text-gray-500">
+            <p className="mt-1 text-xs text-ink-muted">
               Mindestens {minReasonLength} Zeichen (wird auditiert).
             </p>
           </div>

@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Kiosk Repository (MS 13)
+ZeitRalle Backend - Kiosk Repository (MS 13)
 
 Data access for kiosk accesses (PIN/badge), the tenant-wide login lock and the
 reads the kiosk terminal needs. Nothing in here decides anything; the rules

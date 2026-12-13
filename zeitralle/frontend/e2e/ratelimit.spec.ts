@@ -13,6 +13,7 @@ import { ADMIN_EMAIL, haveAdminPassword } from './testSetup';
 test.skip(!haveAdminPassword(), 'E2E_ADMIN_PASSWORD is not set');
 
 test.describe('Rate Limit', () => {
+  test.slow();
   test('zu viele Anmeldeversuche zeigen einen verstaendlichen Hinweis', async ({ page }) => {
     await page.goto('/login');
     const alert = page.getByRole('alert');
@@ -21,12 +22,14 @@ test.describe('Rate Limit', () => {
     for (let attempt = 1; attempt <= 8; attempt += 1) {
       await page.getByLabel('E-Mail').fill(ADMIN_EMAIL);
       await page.getByLabel('Passwort').fill('e2e-definitely-wrong-password');
-      await page.getByRole('button', { name: 'Anmelden' }).click();
+      await Promise.all([
+        page.waitForResponse((res) => res.url().includes('/auth/login')),
+        page.getByRole('button', { name: 'Anmelden', exact: true }).click(),
+      ]);
       await expect(alert).toBeVisible();
+      await expect(page.getByLabel('E-Mail')).toBeEnabled();
       text = (await alert.textContent()) ?? '';
       if (/Zu viele Anfragen/i.test(text)) break;
-      // let the form finish the failed request before the next submit
-      await page.waitForTimeout(300);
     }
 
     expect(text).toMatch(/Zu viele Anfragen/i);

@@ -47,7 +47,7 @@ def _token(sub, tenant_id) -> str:
         {
             "sub": str(sub),
             "tenant_id": str(tenant_id),
-            "email": "test.user@zeitralle.local",
+            "email": "test.user@testbetrieb.de",
             "role": "authenticated",  # Rolle kommt aus der DB, nicht aus dem Token
             "aud": "authenticated",
             "exp": int((now + timedelta(hours=1)).timestamp()),
@@ -179,7 +179,7 @@ def test_rate_limit_different_ips(client, auth_headers):
         response = client.post(
             endpoint,
             json=CLOCKIN_BODY,
-            headers={**auth_headers, "X-Forwarded-For": "198.51.100.1, 203.0.113.1"},
+            headers={**auth_headers, "X-Forwarded-For": "192.168.1.1, 203.0.113.1"},
         )
         # Should not hit rate limit
         assert response.status_code != 429
@@ -188,7 +188,7 @@ def test_rate_limit_different_ips(client, auth_headers):
     response = client.post(
         endpoint,
         json=CLOCKIN_BODY,
-        headers={**auth_headers, "X-Forwarded-For": "198.51.100.2, 203.0.113.2"},
+        headers={**auth_headers, "X-Forwarded-For": "192.168.1.2, 203.0.113.2"},
     )
 
     # Should succeed (different IP)
@@ -198,7 +198,7 @@ def test_rate_limit_different_ips(client, auth_headers):
     response = client.post(
         endpoint,
         json=CLOCKIN_BODY,
-        headers={**auth_headers, "X-Forwarded-For": "198.51.100.1, 203.0.113.1"},
+        headers={**auth_headers, "X-Forwarded-For": "192.168.1.1, 203.0.113.1"},
     )
     assert response.status_code == 429
 

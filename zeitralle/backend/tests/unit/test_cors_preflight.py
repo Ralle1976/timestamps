@@ -1,5 +1,5 @@
 """
-CORS-Preflight-Regression (TimeStamps v2 MS 1 Live-Verifikation).
+CORS-Preflight-Regression (ZeitRalle v2 MS 1 Live-Verifikation).
 
 Der OPTIONS-Preflight des Browsers geht ohne Authorization-Header raus und
 blieb vorher an tenant_context_middleware haengen (401 ohne CORS-Header).

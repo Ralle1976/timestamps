@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Export Router
+ZeitRalle Backend - Export Router
 Router für GoBD-konforme Betriebsprüfungs-Exports
 """
 from fastapi import APIRouter

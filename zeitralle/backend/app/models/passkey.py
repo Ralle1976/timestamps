@@ -1,4 +1,4 @@
-"""TimeStamps Backend - WebAuthn / Passkey Model (Smartphone Biometrie & 2FA-Alternative).
+"""ZeitRalle Backend - WebAuthn / Passkey Model (Smartphone Biometrie & 2FA-Alternative).
 
 Speichert ausschliesslich oeffentliche kryptografische Schluessel (kein Bild,
 keine Biometriedaten im Sinne von Art. 9 DSGVO). Face ID / Fingerabdruck /

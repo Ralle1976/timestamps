@@ -106,19 +106,19 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({ onChange, disabled =
         onPointerUp={stop}
         onPointerLeave={stop}
         className={
-          'w-full max-w-md touch-none rounded-lg border border-gray-300 bg-white' +
+          'w-full max-w-md touch-none rounded-lg border border-ink-border bg-surface' +
           (disabled ? ' cursor-not-allowed opacity-50' : ' cursor-crosshair')
         }
       />
       <div className="mt-2 flex items-center justify-between">
-        <p className="text-xs text-gray-500">
+        <p className="text-xs text-ink-muted">
           {hatTinte ? 'Signatur erfasst.' : 'Mit Finger oder Maus im Feld unterschreiben.'}
         </p>
         <button
           type="button"
           onClick={leeren}
           disabled={disabled || !hatTinte}
-          className="flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-gray-600 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-ink-muted hover:bg-surface-sunken disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Eraser className="h-3.5 w-3.5" />
           Löschen
