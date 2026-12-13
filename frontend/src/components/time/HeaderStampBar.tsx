@@ -96,6 +96,7 @@ const HeaderStampBarInner: React.FC = () => {
 
   return (
     <div
+      data-tour="header-stempeln"
       className="flex shrink-0 items-center gap-1.5"
       aria-label="Schnell-Stempeluhr"
       aria-live="polite"

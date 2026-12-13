@@ -239,7 +239,16 @@
     "localTime": "Ortszeit",
     "berlinRef": "Referenz (Europe/Berlin)",
     "utcBoundaryWarning": "Hinweis UTC-Tagesgrenze: Das lokale Datum ({{localDate}}) weicht vom UTC-Tag ({{utcDate}}) ab — Zuordnung erfolgt präzise über den UTC-Zeitstempel.",
-    "deviatingHint": "Auslandseinsatz aktiv: Abweichende Zeitzone wird am Stempel revisionssicher gespeichert."
+    "deviatingHint": "Auslandseinsatz aktiv: Abweichende Zeitzone wird am Stempel revisionssicher gespeichert.",
+    "autoDetected": "Erkannte Geräte-Zeitzone: {{tz}} ({{offset}})",
+    "selectedZone": "Gewählte Einsatz-Zeitzone: {{tz}} ({{offset}})",
+    "changeAbroadBtn": "Auslands-Einsatz ändern",
+    "hideSelectorBtn": "Auswahl schließen",
+    "resetToDeviceBtn": "Auf Geräte-Zeitzone zurücksetzen",
+    "abroadOverrideWarning": "Manueller Auslands-Einsatz aktiv ({{tz}} · Geräte-Zeitzone: {{deviceTz}}).",
+    "badgeTimes": "Ortszeit {{localTime}} · Berlin {{berlinTime}}",
+    "badgeLocalOnly": "Ortszeit {{localTime}}",
+    "badgeDomesticTooltip": "Stempel-Zeitzone: {{tz}}"
   },
   "aussendienst": {
     "overnight": "Übernachtung",
@@ -557,7 +566,11 @@
     "sandboxActive": "Private Sandbox aktiv",
     "resetSandbox": "Sandbox zurücksetzen",
     "tooltipTitle": "Demo-Modi im Vergleich",
-    "tooltipText": "In der geteilten Demo testen alle Besucher gemeinsam mit stündlichem Reset. Die 60-Min.-Sandbox erstellt eine isolierte Testumgebung nur für Ihre aktuelle Sitzung."
+    "tooltipText": "In der geteilten Demo testen alle Besucher gemeinsam mit stündlichem Reset. Die 60-Min.-Sandbox erstellt eine isolierte Testumgebung nur für Ihre aktuelle Sitzung.",
+    "creatingSandbox": "Eigene 60-Min.-Sandbox wird erstellt…",
+    "resettingSandbox": "Sandbox wird zurückgesetzt…",
+    "wikiHandbook": "Handbuch & Wiki",
+    "tourButton": "Demo-Tour"
   },
   "passkey": {
     "multiDeviceBadge": "Mehrere Geräte möglich",
@@ -607,5 +620,30 @@
         "desc": "Neutrales Schiefer-Graphit für maximale Sachlichkeit und Barrierefreiheit"
       }
     }
+  },
+  "demoTour": {
+    "badge": "Geführte Tour",
+    "stepOf": "Schritt {{current}} von {{total}}",
+    "next": "Weiter",
+    "back": "Zurück",
+    "skip": "Überspringen",
+    "done": "Fertig",
+    "targetHint": "Dieses Element befindet sich im Menü oder weiter unten auf der Seite.",
+    "loginRolesTitle": "1-Klick-Demo-Rollen",
+    "loginRolesBody": "Wechseln Sie direkt zwischen Admin, Kolonnenführer und Mitarbeiter, um Ansichten und Rechte ohne Passwort zu testen.",
+    "loginSandboxTitle": "Eigene 60-Min.-Sandbox",
+    "loginSandboxBody": "Eigene isolierte Test-Firma für 60 Min. — niemand sonst sieht Ihre Änderungen oder Teststempel.",
+    "loginWikiTitle": "Illustriertes Handbuch & Wiki",
+    "loginWikiBody": "Alle Abläufe, Rollen und Funktionen mit Screenshots zum schnellen Nachschlagen im Wiki.",
+    "appStampTitle": "Stempeluhr & GPS-Check",
+    "appStampBody": "Starten und beenden Sie Schichten und Pausen mit automatischem Geräte-Zeitzonenschutz und optionalem Baustellen-GPS.",
+    "appOrdersTitle": "Aufträge & Bauakte",
+    "appOrdersBody": "Verwalten Sie Baustellen-Aufträge, Standorte, Regieberichte und Dokumente der digitalen Bauakte.",
+    "appPlanerTitle": "Kolonnen & Einsatzplaner",
+    "appPlanerBody": "Planen Sie Teams und Schichten kalenderbasiert und prüfen Sie Abwesenheiten und Tagesstatistiken.",
+    "appAdminTitle": "Admin-Cockpit & Einstellungen",
+    "appAdminBody": "Prüfen Sie Korrektur-Freigaben, DATEV-Exporte, Branchen-Presets und Mandanten-Einstellungen.",
+    "appWikiTitle": "Handbuch & Wiki jederzeit griffbereit",
+    "appWikiBody": "Über das Demo-Banner öffnen Sie jederzeit das Wiki oder starten diese Spotlight-Tour erneut."
   }
 }

@@ -35,6 +35,19 @@ def _hhmm_local(dt: Optional[datetime]) -> Optional[str]:
     return lokal.strftime("%H:%M")
 
 
+def _hhmm_in_tz(dt: Optional[datetime], tz_name: Optional[str]) -> Optional[str]:
+    if dt is None:
+        return None
+    target_tz = BERLIN_TZ
+    if tz_name:
+        try:
+            target_tz = ZoneInfo(tz_name)
+        except Exception:
+            target_tz = BERLIN_TZ
+    lokal = dt.astimezone(target_tz) if dt.tzinfo else dt
+    return lokal.strftime("%H:%M")
+
+
 async def lade_zeitkarte_layers(
     db: AsyncSession,
     *,
@@ -132,15 +145,33 @@ async def lade_zeitkarte_layers(
             if p_end is not None
         )
         raw_net_sec = max(0, gross_sec - pause_sec)
-        komm_liste = [e.timestamp for e in entries if e.typ == "kommen"]
-        geh_liste = [e.timestamp for e in entries if e.typ == "gehen"]
+        komm_entries = [e for e in entries if e.typ == "kommen"]
+        geh_entries = [e for e in entries if e.typ == "gehen"]
+        first_kommen = min(komm_entries, key=lambda e: e.timestamp) if komm_entries else None
+        last_gehen = max(geh_entries, key=lambda e: e.timestamp) if geh_entries else None
+        event_timezones: List[str] = []
+        for entry in entries:
+            tz_val = getattr(entry, "event_timezone", None) or "Europe/Berlin"
+            if tz_val not in event_timezones:
+                event_timezones.append(tz_val)
         digest_src = "|".join(f"{e.id}:{e.typ}:{e.timestamp.isoformat()}" for e in entries)
         raw_metrics_by_day[tag] = {
-            "roh_kommen": _hhmm_local(min(komm_liste)) if komm_liste else None,
-            "roh_gehen": _hhmm_local(max(geh_liste)) if geh_liste else None,
+            "roh_kommen": _hhmm_local(first_kommen.timestamp) if first_kommen else None,
+            "roh_gehen": _hhmm_local(last_gehen.timestamp) if last_gehen else None,
             "roh_pause_minuten": int(round(pause_sec / 60)),
             "roh_stunden": float(_r2(Decimal(raw_net_sec) / Decimal(3600))),
             "roh_hash_prefix": hashlib.sha256(digest_src.encode("utf-8")).hexdigest()[:8],
+            "event_timezones": event_timezones,
+            "ortszeit_kommen": (
+                _hhmm_in_tz(first_kommen.timestamp, getattr(first_kommen, "event_timezone", None))
+                if first_kommen
+                else None
+            ),
+            "ortszeit_gehen": (
+                _hhmm_in_tz(last_gehen.timestamp, getattr(last_gehen, "event_timezone", None))
+                if last_gehen
+                else None
+            ),
         }
 
     # Ungeloeste Auto-Pausen-Konflikte (R8/R3 Verknuepfung zu D1)

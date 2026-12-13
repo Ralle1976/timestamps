@@ -239,7 +239,16 @@
     "localTime": "Local time",
     "berlinRef": "Reference (Europe/Berlin)",
     "utcBoundaryWarning": "UTC day-boundary notice: Local date ({{localDate}}) differs from UTC date ({{utcDate}}) — stored accurately with UTC timestamp.",
-    "deviatingHint": "Abroad assignment active: Local timezone is recorded immutably on the clock entry."
+    "deviatingHint": "Abroad assignment active: Local timezone is recorded immutably on the clock entry.",
+    "autoDetected": "Detected device timezone: {{tz}} ({{offset}})",
+    "selectedZone": "Active assignment timezone: {{tz}} ({{offset}})",
+    "changeAbroadBtn": "Change abroad timezone",
+    "hideSelectorBtn": "Close selector",
+    "resetToDeviceBtn": "Reset to device timezone",
+    "abroadOverrideWarning": "Manual abroad timezone active ({{tz}} · Device timezone: {{deviceTz}}).",
+    "badgeTimes": "Local {{localTime}} · Berlin {{berlinTime}}",
+    "badgeLocalOnly": "Local {{localTime}}",
+    "badgeDomesticTooltip": "Clock-in timezone: {{tz}}"
   },
   "aussendienst": {
     "overnight": "Overnight stay",
@@ -557,7 +566,11 @@
     "sandboxActive": "Private Sandbox active",
     "resetSandbox": "Reset Sandbox",
     "tooltipTitle": "Demo Modes Compared",
-    "tooltipText": "In the shared demo, all visitors test together with an hourly reset. The 60-min sandbox creates an isolated test environment for your current session only."
+    "tooltipText": "In the shared demo, all visitors test together with an hourly reset. The 60-min sandbox creates an isolated test environment for your current session only.",
+    "creatingSandbox": "Creating private 60-min sandbox…",
+    "resettingSandbox": "Resetting sandbox…",
+    "wikiHandbook": "Handbook & Wiki",
+    "tourButton": "Demo tour"
   },
   "passkey": {
     "multiDeviceBadge": "Multiple devices supported",
@@ -607,5 +620,30 @@
         "desc": "Neutral slate graphite for maximum clarity and accessibility"
       }
     }
+  },
+  "demoTour": {
+    "badge": "Guided tour",
+    "stepOf": "Step {{current}} of {{total}}",
+    "next": "Next",
+    "back": "Back",
+    "skip": "Skip",
+    "done": "Finish",
+    "targetHint": "This control is in the navigation menu or further down the page.",
+    "loginRolesTitle": "1-click demo roles",
+    "loginRolesBody": "Sign in directly as Admin, Foreman, or Employee to compare workflows and permissions.",
+    "loginSandboxTitle": "Private 60-min sandbox",
+    "loginSandboxBody": "Your own isolated test company for 60 minutes — nobody else sees your changes.",
+    "loginWikiTitle": "Illustrated Handbook & Wiki",
+    "loginWikiBody": "Step-by-step guides, role walkthroughs, and screenshots in the project wiki.",
+    "appStampTitle": "Time Clock & GPS Check",
+    "appStampBody": "Clock in, take breaks, and end shifts with protected auto-timezone and optional site GPS.",
+    "appOrdersTitle": "Orders & Site Files",
+    "appOrdersBody": "Manage construction orders, job sites, daywork reports, and site documentation.",
+    "appPlanerTitle": "Crews & Dispatch Planner",
+    "appPlanerBody": "Schedule teams and shifts across calendars while monitoring absences and daily hours.",
+    "appAdminTitle": "Admin Cockpit & Settings",
+    "appAdminBody": "Review approvals, corrections, payroll exports, industry presets, and tenant modules.",
+    "appWikiTitle": "Handbook & Wiki always available",
+    "appWikiBody": "Use the top demo banner anytime to open the Wiki or replay this spotlight tour."
   }
 }

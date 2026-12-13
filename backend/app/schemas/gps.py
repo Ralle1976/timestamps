@@ -254,6 +254,7 @@ class GpsWegpunktItem(BaseModel):
     segment_distance_from_prev_m: Optional[float] = None
     fused_warning: bool = False
     gps_redacted: bool = False
+    event_timezone: Optional[str] = None
 
 
 class GpsSchichtAuswertungResponse(BaseModel):

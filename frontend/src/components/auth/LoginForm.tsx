@@ -6,8 +6,25 @@
 
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { LogIn, Building2, AlertCircle, Shield, Users, HardHat, Fingerprint, FlaskConical, CheckCircle2 } from 'lucide-react';
+import {
+  LogIn,
+  Building2,
+  AlertCircle,
+  Shield,
+  Users,
+  HardHat,
+  Fingerprint,
+  FlaskConical,
+  CheckCircle2,
+  Loader2,
+  BookOpen,
+  Compass,
+  ExternalLink,
+} from 'lucide-react';
 import { useAuth } from '../../hooks';
+import { useI18n } from '../../i18n';
+import { DemoTourOverlay } from '../layout/DemoTourOverlay';
+import { DEMO_TOUR_EVENT, WIKI_HANDBOOK_URL } from '../layout/demoUtils';
 import { useAuthStore, MfaChallengeRequired } from '../../store';
 import { startrouteFor, type MfaLoginChallenge } from '../../types';
 import { Button, Card, CardHeader, CardTitle, CardContent } from '../common';
@@ -29,6 +46,11 @@ export interface LoginFormProps {
 export const LoginForm: React.FC<LoginFormProps> = ({ portal }) => {
   const navigate = useNavigate();
   const { login, adminLogin, loginWithPasskey, demoLogin, isLoading } = useAuth();
+  const { t } = useI18n();
+  const tr = (key: string, fallback: string) => {
+    const resolved = t(key);
+    return resolved && resolved !== key ? resolved : fallback;
+  };
   const isAdminPortal = (portal ?? (isAdminPortalHost() ? 'admin' : 'employee')) === 'admin';
   const supportsPasskey = isWebAuthnSupported();
   const [email, setEmail] = useState('');
@@ -289,7 +311,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ portal }) => {
                 ? '1-Klick Admin-Demo (Mustermann Bau GmbH)'
                 : '1-Klick Demo-Zugang (Mustermann Bau GmbH)'}
             </p>
-            <div className="mb-3 space-y-2">
+            <div className="mb-3 space-y-2" data-tour="demo-sandbox">
               <div className="rounded-md border border-ink-border bg-surface-canvas px-3 py-2 text-center text-[11px] text-ink-muted">
                 <span className="mb-1 inline-flex items-center rounded-full border border-ink-border bg-surface px-2 py-0.5 text-[10px] font-semibold text-ink">
                   Öffentliche Geteilte Demo vs. Eigene Isolierte 60-Min.-Sandbox
@@ -303,23 +325,28 @@ export const LoginForm: React.FC<LoginFormProps> = ({ portal }) => {
               <button
                 type="button"
                 disabled={sandboxBusy || isLoading}
+                aria-busy={sandboxBusy}
                 data-testid="start-demo-sandbox-btn"
                 onClick={() => void handleStartSandbox()}
                 className={
                   sandboxActive
                     ? 'flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md border border-success-600/40 bg-success-50 px-3 py-2 text-xs font-semibold text-ink transition-colors'
-                    : 'flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md border border-warning-600/40 bg-warning-50 px-3 py-2 text-xs font-semibold text-ink transition-colors hover:bg-surface-sunken disabled:opacity-50'
+                    : 'flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md border border-warning-600/40 bg-warning-50 px-3 py-2 text-xs font-semibold text-ink transition-colors hover:bg-surface-sunken disabled:opacity-70'
                 }
               >
-                {sandboxActive ? (
+                {sandboxBusy ? (
+                  <Loader2 className="h-4 w-4 animate-spin text-primary-600" aria-hidden="true" />
+                ) : sandboxActive ? (
                   <CheckCircle2 className="h-4 w-4 text-success-600" aria-hidden="true" />
                 ) : (
                   <FlaskConical className="h-4 w-4 text-warning-600" aria-hidden="true" />
                 )}
                 <span>
-                  {sandboxActive
-                    ? 'Eigene Demo-Sandbox ist aktiv (60 Min.)'
-                    : 'Eigene Demo-Sandbox starten'}
+                  {sandboxBusy
+                    ? tr('demo.creatingSandbox', 'Eigene 60-Min.-Sandbox wird erstellt…')
+                    : sandboxActive
+                      ? 'Eigene Demo-Sandbox ist aktiv (60 Min.)'
+                      : 'Eigene Demo-Sandbox starten'}
                 </span>
               </button>
               {sandboxHint && (
@@ -332,18 +359,20 @@ export const LoginForm: React.FC<LoginFormProps> = ({ portal }) => {
               </p>
             </div>
             {isAdminPortal ? (
-              <button
-                type="button"
-                disabled={isLoading}
-                onClick={() => void handleDemoLogin('admin')}
-                className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md border border-ink-strong bg-surface-canvas px-3 py-2 text-xs font-semibold text-ink transition-colors duration-150 hover:border-primary-600 hover:bg-primary-50 hover:text-primary-700 disabled:opacity-50"
-              >
-                <Shield className="h-4 w-4 text-primary-600" aria-hidden="true" />
-                <span>Als Demo-Admin anmelden</span>
-              </button>
+              <div data-tour="demo-roles">
+                <button
+                  type="button"
+                  disabled={isLoading}
+                  onClick={() => void handleDemoLogin('admin')}
+                  className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md border border-ink-strong bg-surface-canvas px-3 py-2 text-xs font-semibold text-ink transition-colors duration-150 hover:border-primary-600 hover:bg-primary-50 hover:text-primary-700 disabled:opacity-50"
+                >
+                  <Shield className="h-4 w-4 text-primary-600" aria-hidden="true" />
+                  <span>Als Demo-Admin anmelden</span>
+                </button>
+              </div>
             ) : (
               <>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2" data-tour="demo-roles">
                   <button
                     type="button"
                     disabled={isLoading}
@@ -371,6 +400,35 @@ export const LoginForm: React.FC<LoginFormProps> = ({ portal }) => {
                 </p>
               </>
             )}
+
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+              <a
+                href={WIKI_HANDBOOK_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-tour="demo-wiki"
+                data-testid="login-wiki-link"
+                className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-md border border-ink-strong bg-surface px-3 py-2 text-xs font-semibold text-ink transition-colors hover:bg-surface-sunken"
+              >
+                <BookOpen className="h-3.5 w-3.5 shrink-0 text-primary-600" aria-hidden="true" />
+                <span>{tr('demo.wikiHandbook', 'Handbuch & Wiki')}</span>
+                <ExternalLink className="h-3 w-3 shrink-0 text-ink-muted" aria-hidden="true" />
+              </a>
+              <button
+                type="button"
+                data-testid="login-demo-tour-btn"
+                onClick={() =>
+                  window.dispatchEvent(
+                    new CustomEvent(DEMO_TOUR_EVENT, { detail: { scope: 'login' } })
+                  )
+                }
+                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-md border border-ink-border bg-surface-sunken px-3 py-2 text-xs font-semibold text-ink transition-colors hover:border-primary-600 hover:bg-primary-50"
+              >
+                <Compass className="h-3.5 w-3.5 shrink-0 text-primary-600" aria-hidden="true" />
+                <span>{tr('demo.tourButton', 'Demo-Tour')}</span>
+              </button>
+            </div>
+            <DemoTourOverlay scope="login" active={demoMode} />
           </div>
         )}
 

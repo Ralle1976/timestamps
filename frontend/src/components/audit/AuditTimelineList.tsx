@@ -22,6 +22,7 @@ const KEY_LABELS: Record<string, string> = {
   zertifikate: 'Zertifikate',
   stundenzettel: 'Stundenzettel',
   auftragsbuchung: 'Auftragsbuchung',
+  event_timezone: 'Einsatz-Zeitzone',
   bau_handwerk: 'Bau & Handwerk',
   buero_agentur: 'Büro & Agentur',
   einzelbetrieb: 'Einzelbetrieb',

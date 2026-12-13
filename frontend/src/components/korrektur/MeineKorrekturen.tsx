@@ -21,6 +21,7 @@ import toast from 'react-hot-toast';
 import { AktionDialog } from './AktionDialog';
 import { KorrekturDiff, KorrekturStatusChip } from './KorrekturBausteine';
 import { formatKorrekturWert } from './korrekturFormat';
+import { TimezoneBadge } from '../time/TimezoneBadge';
 import type { KorrekturAntrag, KorrekturListe } from '../../types';
 
 interface MeineKorrekturenProps {
@@ -156,11 +157,18 @@ export const MeineKorrekturen: React.FC<MeineKorrekturenProps> = ({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <CardTitle>{antrag.diff[0]?.label ?? antrag.feld}</CardTitle>
-                  <p className="mt-0.5 text-xs tabular-nums text-ink-muted">
-                    Gestellt am {formatDateTime(antrag.created_at)}
-                    {antrag.entschieden_am &&
-                      ` · entschieden am ${formatDateTime(antrag.entschieden_am)}`}
-                  </p>
+                  <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs tabular-nums text-ink-muted">
+                    <span>
+                      Gestellt am {formatDateTime(antrag.created_at)}
+                      {antrag.entschieden_am &&
+                        ` · entschieden am ${formatDateTime(antrag.entschieden_am)}`}
+                    </span>
+                    <TimezoneBadge
+                      timezone={antrag.zeiteintrag?.event_timezone}
+                      timestamp={antrag.zeiteintrag?.timestamp}
+                      compact
+                    />
+                  </div>
                 </div>
                 <KorrekturStatusChip status={antrag.status} />
               </div>

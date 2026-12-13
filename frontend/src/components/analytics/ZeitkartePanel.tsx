@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { ErrorBanner, Spinner } from '../common';
 import { ComplianceBadge } from './ComplianceBadge';
+import { TimezoneBadge } from '../time/TimezoneBadge';
 import { fetchZeitkarte, getErrorMessage, saveZeitkartePdf } from '../../services';
 import { formatSaldo, formatStunden } from '../../utils/analytics';
 import { fehlzeitStyleFuer } from '../../utils/fehlzeiten';
@@ -612,20 +613,36 @@ export const ZeitkartePanel: React.FC<Props> = ({
                             <span className="font-medium text-ink">{tag.status_label}</span>
                           </span>
                         </td>
-                        <td className="whitespace-nowrap px-2.5 py-2.5 tabular-nums text-ink">
-                          {zeigeKommen || zeigeGehen
-                            ? `${zeigeKommen ?? '—'} – ${zeigeGehen ?? '—'}`
-                            : '—'}
-                          {!istRoh && tag.modifiziert && (
-                            <button
-                              type="button"
-                              onClick={() => setExpandedDiffDay(diffOpen ? null : tag.datum)}
-                              title="Unterschied zum Rohstempel anzeigen"
-                              className="ms-1.5 inline-flex items-center rounded border border-warning-600/40 bg-warning-50 px-1.5 py-0.5 text-[10px] font-bold text-warning-600 hover:opacity-85"
-                            >
-                              * Geändert
-                            </button>
-                          )}
+                        <td className="px-2.5 py-2.5 tabular-nums text-ink">
+                          <div className="flex flex-wrap items-center gap-1.5 whitespace-nowrap">
+                            <span>
+                              {zeigeKommen || zeigeGehen
+                                ? `${zeigeKommen ?? '—'} – ${zeigeGehen ?? '—'}`
+                                : '—'}
+                            </span>
+                            {!istRoh && tag.modifiziert && (
+                              <button
+                                type="button"
+                                onClick={() => setExpandedDiffDay(diffOpen ? null : tag.datum)}
+                                title="Unterschied zum Rohstempel anzeigen"
+                                className="inline-flex items-center rounded border border-warning-600/40 bg-warning-50 px-1.5 py-0.5 text-[10px] font-bold text-warning-600 hover:opacity-85"
+                              >
+                                * Geändert
+                              </button>
+                            )}
+                          </div>
+                          {(tag.event_timezones ?? [])
+                            .filter((tz) => tz && tz !== 'Europe/Berlin')
+                            .map((tz) => (
+                              <div key={tz} className="mt-1">
+                                <TimezoneBadge
+                                  timezone={tz}
+                                  localTimeStr={tag.ortszeit_kommen}
+                                  berlinTimeStr={tag.roh_kommen ?? tag.kommen}
+                                  compact
+                                />
+                              </div>
+                            ))}
                         </td>
                         <td className="whitespace-nowrap px-2.5 py-2.5 text-right tabular-nums text-ink-muted">
                           {zeigePause > 0 ? `${zeigePause} Min` : '—'}
@@ -767,6 +784,17 @@ export const ZeitkartePanel: React.FC<Props> = ({
                           <strong className="text-ink">{zeigeKommen ?? '—'}–{zeigeGehen ?? '—'}</strong>
                         </span>
                       )}
+                      {(tag.event_timezones ?? [])
+                        .filter((tz) => tz && tz !== 'Europe/Berlin')
+                        .map((tz) => (
+                          <TimezoneBadge
+                            key={tz}
+                            timezone={tz}
+                            localTimeStr={tag.ortszeit_kommen}
+                            berlinTimeStr={tag.roh_kommen ?? tag.kommen}
+                            compact
+                          />
+                        ))}
                       {zeigePause > 0 && <span>Pause: {zeigePause} Min</span>}
                       {tag.soll_stunden > 0 && <span>Soll: {formatStunden(tag.soll_stunden)}</span>}
                       {zeigeIst > 0 && (

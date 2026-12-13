@@ -12,7 +12,10 @@ from typing import Any, Dict, List
 from uuid import uuid4
 from zoneinfo import ZoneInfo
 
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.config import settings
 
 from app.models.auftrag import Auftrag
 from app.models.auftrag_standort import AuftragStandort
@@ -122,16 +125,24 @@ async def seed_gps_osm_daten(
     anna = employees[3] if len(employees) > 3 else lukas
     jan = employees[4] if len(employees) > 4 else lukas
 
+    now_berlin = datetime.now(BERLIN_TZ)
+    rest_cutoff = now_berlin - timedelta(hours=15)
     werktag = today - timedelta(days=1)
-    while werktag.weekday() >= 5:
+    while (
+        werktag.weekday() >= 5
+        or datetime.combine(werktag, time(16, 15), tzinfo=BERLIN_TZ) > rest_cutoff
+    ):
         werktag -= timedelta(days=1)
 
-    now_berlin = datetime.now(BERLIN_TZ)
-    today_start = datetime.combine(today, time(7, 2), tzinfo=BERLIN_TZ)
-    if today_start > now_berlin:
-        today_start = now_berlin - timedelta(hours=3)
-    today_switch1 = today_start + timedelta(hours=2, minutes=15)
-    today_switch2 = today_start + timedelta(hours=4, minutes=10)
+    target_today_start = datetime.combine(today, time(7, 30), tzinfo=BERLIN_TZ)
+    today_start = min(now_berlin - timedelta(minutes=90), target_today_start)
+
+    # Lukas: komplette GPS-Schicht am vorherigen Werktag (>= 15h vor Jetzt),
+    # damit heute beim ersten Demo-Klick immer sofort eingestempelt werden kann.
+    w_in = datetime.combine(werktag, time(7, 0), tzinfo=BERLIN_TZ)
+    w_switch1 = w_in + timedelta(hours=2, minutes=15)
+    w_switch2 = w_in + timedelta(hours=4, minutes=10)
+    w_out = datetime.combine(werktag, time(16, 15), tzinfo=BERLIN_TZ)
 
     consents: List[GPSConsent] = []
     entries: List[Zeiteintrag] = []
@@ -193,12 +204,12 @@ async def seed_gps_osm_daten(
             )
         return ze
 
-    # Lukas heute: offene Schicht mit 3 Wegpunkten (Kommen + 2 Auftragswechsel)
-    _add_entry(
+    # Lukas am vorherigen Werktag: komplette GPS-Schicht mit 3 Wegpunkten (Kommen + 2 Wechsel + Gehen)
+    w_in_entry = _add_entry(
         emp=lukas,
         auftrag=auftrag_kita,
         typ="kommen",
-        ts=today_start,
+        ts=w_in,
         lat="52.52912000",
         lng="13.40122000",
         acc="14.00",
@@ -216,12 +227,13 @@ async def seed_gps_osm_daten(
         user_id=lukas.id,
         auftrag_id=auftrag_kita.id,
         kolonne_id=lukas.kolonne_id,
-        start_zeit=today_start,
-        end_zeit=today_switch1,
+        start_zeit=w_in,
+        end_zeit=w_switch1,
         notiz="Materialannahme Hinterhof",
         intern_notiz="GPS-Demo: Anlieferung ueber Nebenstandort",
         is_storniert=False,
     )
+    _set_if_col(zb1, "zeiteintrag_id", w_in_entry.id)
     _set_if_col(zb1, "start_gps_lat", Decimal("52.52768000"))
     _set_if_col(zb1, "start_gps_lng", Decimal("13.39801000"))
     _set_if_col(zb1, "start_gps_accuracy_m", Decimal("18.50"))
@@ -248,12 +260,13 @@ async def seed_gps_osm_daten(
         user_id=lukas.id,
         auftrag_id=auftrag_haupt.id,
         kolonne_id=lukas.kolonne_id,
-        start_zeit=today_switch1,
-        end_zeit=today_switch2,
+        start_zeit=w_switch1,
+        end_zeit=w_switch2,
         notiz="Wechsel zu Sanierung Hauptstrasse (Fused-Beispiel)",
         intern_notiz="Android Fused Location mit grobem Streukreis — kein Fehlverdacht",
         is_storniert=False,
     )
+    _set_if_col(zb2, "zeiteintrag_id", w_in_entry.id)
     _set_if_col(zb2, "start_gps_lat", Decimal("52.52590000"))
     _set_if_col(zb2, "start_gps_lng", Decimal("13.39110000"))
     _set_if_col(zb2, "start_gps_accuracy_m", Decimal("410.00"))
@@ -274,25 +287,6 @@ async def seed_gps_osm_daten(
     _set_if_col(zb2, "end_matched_standort_id", st_haupt_west.id)
     buchungen.append(zb2)
 
-    # Lukas gestern: komplette Schicht (Kommen + Auftragswechsel + Gehen)
-    w_in = datetime.combine(werktag, time(7, 0), tzinfo=BERLIN_TZ)
-    w_out = datetime.combine(werktag, time(16, 15), tzinfo=BERLIN_TZ)
-    _add_entry(
-        emp=lukas,
-        auftrag=auftrag_kita,
-        typ="kommen",
-        ts=w_in,
-        lat="52.52908000",
-        lng="13.40111000",
-        acc="11.50",
-        status_val="captured_high_accuracy",
-        source_hint="gnss_candidate",
-        platform="android",
-        zone="green",
-        dist="5.20",
-        standort=st_kita_main,
-        notiz="Schichtbeginn Baustelle",
-    )
     _add_entry(
         emp=lukas,
         auftrag=auftrag_kita,
@@ -346,8 +340,21 @@ async def seed_gps_osm_daten(
         notiz="Baustart Suedabschnitt",
     )
 
+    bind = getattr(db, "bind", None)
+    if bind is None and hasattr(db, "get_bind"):
+        try:
+            bind = db.get_bind()
+        except Exception:
+            bind = None
+    is_sqlite = getattr(getattr(bind, "dialect", None), "name", "") == "sqlite"
+    can_bypass = settings.DEMO_MODE and settings.ENVIRONMENT != "production" and not is_sqlite
+
     db.add_all(entries)
+    if can_bypass:
+        await db.execute(text("SET LOCAL app.erlaube_historischen_stempel = 'on'"))
     await db.flush()
+    if can_bypass:
+        await db.execute(text("SET LOCAL app.erlaube_historischen_stempel = 'off'"))
     db.add_all(buchungen)
     db.add_all(consents)
     await db.flush()

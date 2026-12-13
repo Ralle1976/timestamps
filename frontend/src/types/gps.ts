@@ -142,6 +142,7 @@ export interface GpsWegpunktItem {
   segment_distance_from_prev_m?: number | null;
   fused_warning: boolean;
   gps_redacted: boolean;
+  event_timezone?: string | null;
 }
 
 export interface GpsSchichtAuswertung {

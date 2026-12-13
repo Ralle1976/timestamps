@@ -9,6 +9,7 @@ import { Clock, Copy, FileEdit, FileText, Pencil, Trash2 } from 'lucide-react';
 import { Button, ConfirmDialog } from '../common';
 import { ObjektHistorieLink } from '../audit';
 import { KorrekturDialog, KlonDialog } from '../korrektur';
+import { TimezoneBadge } from './TimezoneBadge';
 import { useAuth, useTimeEntry } from '../../hooks';
 import { formatTime, cn } from '../../utils';
 import { getErrorMessage } from '../../services';
@@ -100,7 +101,7 @@ export const TimeEntryRow: React.FC<TimeEntryRowProps> = ({ entry, showDate = fa
 
       {/* Content */}
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <span
             className={cn(
               'inline-block rounded-full px-2 py-1 text-xs font-medium',
@@ -119,6 +120,12 @@ export const TimeEntryRow: React.FC<TimeEntryRowProps> = ({ entry, showDate = fa
               {herkunftLabel}
             </span>
           )}
+          <TimezoneBadge
+            timezone={entry.event_timezone}
+            timestamp={entry.timestamp}
+            showDomestic={isAdmin || isKolonnenführer}
+            compact
+          />
         </div>
 
         {/* Note */}

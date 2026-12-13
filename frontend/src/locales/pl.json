@@ -239,7 +239,16 @@
     "localTime": "Czas lokalny",
     "berlinRef": "Odniesienie (Europe/Berlin)",
     "utcBoundaryWarning": "Uwaga na granicę dnia UTC: Data lokalna ({{localDate}}) różni się od dnia UTC ({{utcDate}}) — zapis następuje dokładnie przez znacznik UTC.",
-    "deviatingHint": "Praca za granicą: lokalna strefa czasowa jest zapisywana w rejestrze GoBD."
+    "deviatingHint": "Praca za granicą: lokalna strefa czasowa jest zapisywana w rejestrze GoBD.",
+    "autoDetected": "Wykryta strefa urządzenia: {{tz}} ({{offset}})",
+    "selectedZone": "Wybrana strefa wyjazdu: {{tz}} ({{offset}})",
+    "changeAbroadBtn": "Zmień strefę zagraniczną",
+    "hideSelectorBtn": "Zamknij wybór",
+    "resetToDeviceBtn": "Przywróć strefę urządzenia",
+    "abroadOverrideWarning": "Aktywna ręczna strefa zagraniczna ({{tz}} · Urządzenie: {{deviceTz}}).",
+    "badgeTimes": "Czas lokalny {{localTime}} · Berlin {{berlinTime}}",
+    "badgeLocalOnly": "Czas lokalny {{localTime}}",
+    "badgeDomesticTooltip": "Strefa rejestracji: {{tz}}"
   },
   "aussendienst": {
     "overnight": "Nocleg",
@@ -557,7 +566,11 @@
     "sandboxActive": "Prywatny Sandbox aktywny",
     "resetSandbox": "Resetuj Sandbox",
     "tooltipTitle": "Porównanie trybów Demo",
-    "tooltipText": "We wspólnym demo wszyscy użytkownicy testują razem z resetem co godzinę. Sandbox 60 min tworzy izolowane środowisko testowe tylko dla Twojej bieżącej sesji."
+    "tooltipText": "We wspólnym demo wszyscy użytkownicy testują razem z resetem co godzinę. Sandbox 60 min tworzy izolowane środowisko testowe tylko dla Twojej bieżącej sesji.",
+    "creatingSandbox": "Tworzenie prywatnej piaskownicy 60 min…",
+    "resettingSandbox": "Resetowanie piaskownicy…",
+    "wikiHandbook": "Podręcznik i Wiki",
+    "tourButton": "Przewodnik demo"
   },
   "passkey": {
     "multiDeviceBadge": "Obsługa wielu urządzeń",
@@ -607,5 +620,30 @@
         "desc": "Neutralny grafit łupkowy dla maksymalnej przejrzystości i dostępności"
       }
     }
+  },
+  "demoTour": {
+    "badge": "Przewodnik",
+    "stepOf": "Krok {{current}} z {{total}}",
+    "next": "Dalej",
+    "back": "Wstecz",
+    "skip": "Pomiń",
+    "done": "Zakończ",
+    "targetHint": "Ten element znajduje się w menu lub poniżej na stronie.",
+    "loginRolesTitle": "Role demo 1 kliknięciem",
+    "loginRolesBody": "Zaloguj się bezpośrednio jako Administrator, Brygadzista lub Pracownik, aby porównać widoki.",
+    "loginSandboxTitle": "Własna piaskownica 60 min",
+    "loginSandboxBody": "Twoja izolowana firma testowa na 60 minut — nikt inny nie widzi Twoich zmian.",
+    "loginWikiTitle": "Ilustrowany Podręcznik i Wiki",
+    "loginWikiBody": "Instrukcje krok po kroku i zrzuty ekranu w dokumentacji projektu.",
+    "appStampTitle": "Rejestr czasu i GPS",
+    "appStampBody": "Rozpoczynaj zmiany i przerwy z automatyczną ochroną strefy czasowej oraz GPS.",
+    "appOrdersTitle": "Zlecenia i Dokumentacja",
+    "appOrdersBody": "Zarządzaj zleceniami budowy, lokalizacjami i raportami prac.",
+    "appPlanerTitle": "Brygady i Planer",
+    "appPlanerBody": "Planuj zespoły, zmiany i kontroluj nieobecności.",
+    "appAdminTitle": "Kokpit Admina i Ustawienia",
+    "appAdminBody": "Obsługuj akceptacje, korekty, eksporty płacowe i ustawienia firmy.",
+    "appWikiTitle": "Podręcznik i Wiki pod ręką",
+    "appWikiBody": "W górnym banerze demo zawsze otworzysz Wiki lub ponownie uruchomisz ten przewodnik."
   }
 }

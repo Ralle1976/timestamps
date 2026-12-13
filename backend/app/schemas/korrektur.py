@@ -160,6 +160,7 @@ class KorrekturZeiteintragKurz(BaseModel):
     notiz: Optional[str]
     is_storniert: bool
     herkunft: Optional[str]
+    event_timezone: Optional[str] = None
 
 
 class ArbZGWert(BaseModel):

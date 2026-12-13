@@ -163,6 +163,7 @@ export interface ClockInResponse {
   gps_source_hint?: GpsSourceHint | string | null;
   gps_platform?: GpsPlatform | string | null;
   matched_standort_id?: string | null;
+  event_timezone?: string | null;
 }
 
 /**
@@ -196,6 +197,7 @@ export interface ZeitEntry {
   distance_to_target_m?: number | null;
   matched_standort_id?: string | null;
   gps_redacted?: boolean;
+  event_timezone?: string | null;
 }
 
 // GET /zeiterfassung/history liefert List[ZeitEintragResponse] (plain Array)

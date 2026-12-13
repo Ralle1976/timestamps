@@ -422,6 +422,7 @@ class GpsService:
                     ),
                     fused_warning=_is_fused_warn(status_val, src_hint, zone_val, acc),
                     gps_redacted=redacted,
+                    event_timezone=getattr(e, "event_timezone", None),
                 )
             )
 

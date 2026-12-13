@@ -29,6 +29,30 @@ export interface NavigationProps {
   inboxBadgeCount?: number;
 }
 
+function tourTagForPath(path: string): string | undefined {
+  switch (path) {
+    case '/dashboard':
+    case '/time-tracking':
+      return 'nav-stempeln';
+    case '/auftraege':
+    case '/regieberichte':
+      return 'nav-auftraege';
+    case '/planer':
+    case '/teams':
+    case '/schichtplan':
+    case '/kalender':
+      return 'nav-planer';
+    case '/cockpit':
+      return 'nav-cockpit';
+    case '/einstellungen':
+    case '/einstellungen/branchen':
+    case '/audit':
+      return 'nav-admin-settings';
+    default:
+      return undefined;
+  }
+}
+
 export const Navigation: React.FC<NavigationProps> = ({ inboxBadgeCount = 0 }) => {
   const { user, isAdmin, isKolonnenführer, isBackoffice, canStampTime } = useAuth();
   const { istAktiv } = useModuleFlags();
@@ -157,6 +181,7 @@ export const Navigation: React.FC<NavigationProps> = ({ inboxBadgeCount = 0 }) =
             <NavLink
               key={item.path}
               to={item.path}
+              data-tour={tourTagForPath(item.path)}
               className={({ isActive }) =>
                 cn(
                   'relative flex min-h-[56px] flex-1 flex-col items-center justify-center gap-0.5 border-t-2 px-1 text-[11px] font-medium transition-colors',
@@ -213,6 +238,7 @@ export const Navigation: React.FC<NavigationProps> = ({ inboxBadgeCount = 0 }) =
                 key={item.path}
                 to={item.path}
                 title={itemLabel(item)}
+                data-tour={tourTagForPath(item.path)}
                 className={({ isActive }) =>
                   cn(
                     'flex min-h-[48px] items-center gap-3 rounded-md px-3 py-2 text-xs font-medium transition-colors',
@@ -266,6 +292,7 @@ export const Navigation: React.FC<NavigationProps> = ({ inboxBadgeCount = 0 }) =
                     key={item.path}
                     to={item.path}
                     title={itemLabel(item)}
+                    data-tour={tourTagForPath(item.path)}
                     className={({ isActive }) =>
                       cn(
                         'flex min-h-[44px] items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors',
@@ -315,6 +342,7 @@ export const Navigation: React.FC<NavigationProps> = ({ inboxBadgeCount = 0 }) =
                             key={item.path}
                             to={item.path}
                             title={itemLabel(item)}
+                            data-tour={tourTagForPath(item.path)}
                               className={({ isActive }) =>
                                 cn(
                                   'flex min-h-[44px] items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium transition-colors',

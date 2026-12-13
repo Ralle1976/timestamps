@@ -23,6 +23,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { Button, Card, CardContent, CardHeader, CardTitle, ErrorBanner, Spinner } from '../common';
+import { TimezoneBadge } from '../time/TimezoneBadge';
 import { useAuth } from '../../hooks';
 import { useI18n } from '../../i18n';
 import { fetchSchichtAuswertung, fetchZeitkarte, getErrorMessage } from '../../services';
@@ -544,9 +545,17 @@ export const OsmRouteTimelineViewer: React.FC<OsmRouteTimelineViewerProps> = ({
                                 </span>
                                 <span>{t(`gps.events.${wp.ereignis_typ}`)}</span>
                               </span>
-                              <span className="text-[11px] tabular-nums text-ink-muted">
-                                {timeStr}
-                              </span>
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="text-[11px] tabular-nums text-ink-muted">
+                                  {timeStr}
+                                </span>
+                                <TimezoneBadge
+                                  timezone={wp.event_timezone}
+                                  timestamp={wp.timestamp}
+                                  showDomestic={wp.quelle === 'zeiteintrag'}
+                                  compact
+                                />
+                              </div>
                             </div>
 
                             {wp.auftrag_name && (

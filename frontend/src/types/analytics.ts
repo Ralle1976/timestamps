@@ -152,6 +152,9 @@ export interface ZeitkarteTag {
   notizen_kunde?: string[];
   bewertung_aenderungen?: string[];
   modifiziert?: boolean;
+  event_timezones?: string[];
+  ortszeit_kommen?: string | null;
+  ortszeit_gehen?: string | null;
 }
 
 export interface ZeitkarteZusammenfassung {

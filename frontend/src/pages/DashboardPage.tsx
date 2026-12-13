@@ -92,6 +92,7 @@ export const DashboardPage: React.FC = () => {
                 type="button"
                 role="tab"
                 aria-selected={modus === 'auftragsbezogen'}
+                data-tour="auftrag-modus"
                 data-testid="stempel-modus-auftragsbezogen"
                 onClick={() => setModus('auftragsbezogen')}
                 className={cn(

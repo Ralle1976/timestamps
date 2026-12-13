@@ -21,6 +21,7 @@ import { useI18n } from '../../i18n';
 import toast from 'react-hot-toast';
 import { AktionDialog } from './AktionDialog';
 import { ArbZGWirkungAnzeige, ArbZGPlatzhalter, KorrekturDiff, KorrekturStatusChip } from './KorrekturBausteine';
+import { TimezoneBadge } from '../time/TimezoneBadge';
 import type { KorrekturAntrag, KorrekturListe } from '../../types';
 
 type Aktion = 'freigeben' | 'ablehnen' | 'rueckfrage';
@@ -154,16 +155,24 @@ export const KorrekturInbox: React.FC<KorrekturInboxProps> = ({ onZaehlerChange 
                 <CardTitle>
                   {antrag.user_name ?? 'Mitarbeiter'} · {antrag.diff[0]?.label ?? antrag.feld}
                 </CardTitle>
-                <p className="mt-0.5 text-xs tabular-nums text-ink-muted">
-                  Antrag vom {formatDateTime(antrag.created_at)} ·{' '}
-                  {antrag.zeiteintrag?.typ
-                    ? typLabel(antrag.zeiteintrag.typ)
-                    : 'Eintrag'}{' '}
-                  vom{' '}
-                  {antrag.zeiteintrag?.timestamp
-                    ? formatDateTime(antrag.zeiteintrag.timestamp)
-                    : 'unbekannt'}
-                </p>
+                <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs tabular-nums text-ink-muted">
+                  <span>
+                    Antrag vom {formatDateTime(antrag.created_at)} ·{' '}
+                    {antrag.zeiteintrag?.typ
+                      ? typLabel(antrag.zeiteintrag.typ)
+                      : 'Eintrag'}{' '}
+                    vom{' '}
+                    {antrag.zeiteintrag?.timestamp
+                      ? formatDateTime(antrag.zeiteintrag.timestamp)
+                      : 'unbekannt'}
+                  </span>
+                  <TimezoneBadge
+                    timezone={antrag.zeiteintrag?.event_timezone}
+                    timestamp={antrag.zeiteintrag?.timestamp}
+                    showDomestic
+                    compact
+                  />
+                </div>
               </div>
               <KorrekturStatusChip status={antrag.status} />
             </div>

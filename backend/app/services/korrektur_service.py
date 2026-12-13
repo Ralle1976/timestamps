@@ -206,6 +206,7 @@ def _entry_kurz(entry: Optional[Zeiteintrag]) -> Optional[KorrekturZeiteintragKu
         notiz=entry.notiz,
         is_storniert=bool(entry.is_storniert),
         herkunft=getattr(entry, "herkunft", None),
+        event_timezone=getattr(entry, "event_timezone", None),
     )
 
 

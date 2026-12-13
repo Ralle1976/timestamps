@@ -286,6 +286,7 @@ describe('Wave 3C UI, API Contracts, Stage 3 Anti-Slop & 6-Language i18n/RTL', (
       'Europe/Warsaw',
       'Europe/Istanbul',
       'Asia/Dubai',
+      'Asia/Makassar',
       'America/New_York',
       'UTC',
     ]) {
@@ -295,12 +296,21 @@ describe('Wave 3C UI, API Contracts, Stage 3 Anti-Slop & 6-Language i18n/RTL', (
     const berlinHtml = renderToStaticMarkup(
       <TimezoneSelector value="Europe/Berlin" onChange={vi.fn()} />
     );
+    expect(berlinHtml).toContain('data-testid="timezone-readonly-chip"');
+    expect(berlinHtml).toContain('data-testid="timezone-edit-toggle-btn"');
+    expect(berlinHtml).not.toContain('data-testid="event-timezone-select"');
     expect(berlinHtml).not.toContain('abroad-timezone-notice');
+
+    const expandedHtml = renderToStaticMarkup(
+      <TimezoneSelector value="Europe/Berlin" onChange={vi.fn()} defaultEditing />
+    );
+    expect(expandedHtml).toContain('data-testid="event-timezone-select"');
 
     const dubaiHtml = renderToStaticMarkup(
       <TimezoneSelector value="Asia/Dubai" onChange={vi.fn()} />
     );
     expect(dubaiHtml).toContain('data-testid="abroad-timezone-notice"');
+    expect(dubaiHtml).toContain('data-testid="reset-device-timezone-btn"');
     expect(dubaiHtml).toContain('Asia/Dubai');
     expect(dubaiHtml).toContain('Europe/Berlin');
 

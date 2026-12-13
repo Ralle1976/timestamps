@@ -16,6 +16,7 @@ import {
 } from '../../utils/kalender';
 import { StatusBadge } from './StatusBadge';
 import { tagesUebersicht } from './tagesStatus';
+import { TimezoneBadge } from '../time/TimezoneBadge';
 import type { ZeitEntry } from '../../types';
 
 interface TagesAnsichtProps {
@@ -66,8 +67,15 @@ export const TagesAnsicht: React.FC<TagesAnsichtProps> = ({ entries, von, bis })
             ) : (
               <ul className="mt-2 space-y-1 text-sm text-ink">
                 {tagesEntries.map((entry) => (
-                  <li key={entry.id} className="flex items-center justify-between gap-2">
-                    <span>{typLabel(entry.typ)}</span>
+                  <li key={entry.id} className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span>{typLabel(entry.typ)}</span>
+                      <TimezoneBadge
+                        timezone={entry.event_timezone}
+                        timestamp={entry.timestamp}
+                        compact
+                      />
+                    </div>
                     <span className="tabular-nums">{formatTime(entry.timestamp)}</span>
                   </li>
                 ))}

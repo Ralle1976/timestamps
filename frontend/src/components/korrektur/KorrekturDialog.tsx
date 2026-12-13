@@ -12,6 +12,7 @@ import { Button } from '../common';
 import { formatDateTime } from '../../utils';
 import { createKorrektur, getErrorMessage } from '../../services';
 import toast from 'react-hot-toast';
+import { TimezoneBadge } from '../time/TimezoneBadge';
 import type { KorrekturFeld, ZeitEntry } from '../../types';
 
 interface KorrekturDialogProps {
@@ -109,6 +110,16 @@ export const KorrekturDialog: React.FC<KorrekturDialogProps> = ({
           Der Original-Stempel bleibt unverändert. Ein Sachbearbeiter prüft den Antrag und
           gibt ihn frei oder lehnt ihn mit Begründung ab.
         </p>
+        {entry.event_timezone && (
+          <div className="mt-2">
+            <TimezoneBadge
+              timezone={entry.event_timezone}
+              timestamp={entry.timestamp}
+              showDomestic
+              compact
+            />
+          </div>
+        )}
 
         <div className="mt-4 space-y-3">
           <div>

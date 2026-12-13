@@ -114,6 +114,7 @@ export const ClockInButton: React.FC<ClockInButtonProps> = ({
 
   return (
     <div
+      data-tour="stamp-panel"
       className={cn(
         'zr-schichtkante-akzent w-full max-w-xl rounded-lg border border-ink-border bg-surface p-5 sm:p-6',
         className

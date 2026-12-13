@@ -104,6 +104,7 @@ export interface KorrekturZeiteintragKurz {
   notiz?: string | null;
   is_storniert: boolean;
   herkunft?: string | null;
+  event_timezone?: string | null;
 }
 
 export interface KorrekturAntrag {

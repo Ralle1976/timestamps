@@ -373,6 +373,9 @@ async def lade_zeitkarte(
         row["notizen_kunde"] = layers["notes_kunde_by_day"].get(tag_d, [])
         row["bewertung_aenderungen"] = diffs
         row["modifiziert"] = bool(diffs)
+        row["event_timezones"] = raw_m.get("event_timezones", [])
+        row["ortszeit_kommen"] = raw_m.get("ortszeit_kommen")
+        row["ortszeit_gehen"] = raw_m.get("ortszeit_gehen")
 
     return {
         "zeitraum": {

@@ -17,6 +17,7 @@ import {
   type MitarbeiterOption,
 } from '../../services';
 import toast from 'react-hot-toast';
+import { TimezoneBadge } from '../time/TimezoneBadge';
 import type { KlonVorschau, ZeitEntry } from '../../types';
 
 interface KlonDialogProps {
@@ -117,6 +118,16 @@ export const KlonDialog: React.FC<KlonDialogProps> = ({
           Quelle: {entry.typ} vom {formatDateTime(entry.timestamp, 'dd.MM.yyyy HH:mm')}. Der Klon
           ist ein neuer Eintrag mit Herkunft „geklont“; das Original bleibt unverändert.
         </p>
+        {entry.event_timezone && (
+          <div className="mt-2">
+            <TimezoneBadge
+              timezone={entry.event_timezone}
+              timestamp={entry.timestamp}
+              showDomestic
+              compact
+            />
+          </div>
+        )}
 
         <div className="mt-4 space-y-3">
           <div>

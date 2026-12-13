@@ -263,7 +263,16 @@ async def _seed_demo_session(
         await db.flush()
 
         # Realistische Schichten & Arbeitstage fuer die letzten 10 Werktage
-        today = datetime.now(BERLIN_TZ).date()
+        now_berlin = datetime.now(BERLIN_TZ)
+        today = now_berlin.date()
+        rest_cutoff = now_berlin - timedelta(hours=15)
+        gps_werktag = today - timedelta(days=1)
+        while (
+            gps_werktag.weekday() >= 5
+            or datetime.combine(gps_werktag, time(16, 15), tzinfo=BERLIN_TZ) > rest_cutoff
+        ):
+            gps_werktag -= timedelta(days=1)
+
         workdays = _recent_workdays(10, today)
         stempel_eintraege: list[Zeiteintrag] = []
         recent_arbeitstage: list[Arbeitstag] = []
@@ -275,56 +284,66 @@ async def _seed_demo_session(
             auftrag = auftraege[0] if emp.kolonne_id == kolonne_nord.id else auftraege[2]
 
             for day_idx, tag in enumerate(workdays):
-                # Ein Mitarbeiter hat einen Tag etwas laengere Schicht (Pruef-Hinweis)
-                end_hour = 17 if (idx == 2 and day_idx == len(workdays) - 1) else 16
+                # Ein Mitarbeiter hat einen Tag etwas laengere Schicht (Pruef-Hinweis, nicht am letzten Werktag)
+                end_hour = 17 if (idx == 2 and day_idx == len(workdays) - 2) else 16
+                end_minute = 15 if (idx == 2 and tag == gps_werktag) else 0
                 start_dt = datetime.combine(tag, time(7, 0), tzinfo=BERLIN_TZ)
                 pause_start_dt = datetime.combine(tag, time(12, 0), tzinfo=BERLIN_TZ)
                 pause_end_dt = datetime.combine(tag, time(12, 30), tzinfo=BERLIN_TZ)
-                end_dt = datetime.combine(tag, time(end_hour, 0), tzinfo=BERLIN_TZ)
+                end_dt = datetime.combine(tag, time(end_hour, end_minute), tzinfo=BERLIN_TZ)
 
-                # Die "kommen"-Eintraege werden fuer die Korrekturantraege
-                # gebraucht: ein Antrag ohne Zeiteintrag ist nicht freigebbar.
-                kommen_eintrag = Zeiteintrag(
-                    tenant_id=tenant.id,
-                    user_id=emp.id,
-                    auftrag_id=auftrag.id,
-                    kolonne_id=emp.kolonne_id,
-                    typ="kommen",
-                    timestamp=start_dt,
-                    timestamp_gerundet=start_dt,
-                )
-                stempel_eintraege.append(kommen_eintrag)
+                # Markus (1) & Lukas (2): kein Gehen innerhalb der letzten 15h,
+                # damit sofortiges Einstempeln ("Arbeit starten") rund um die Uhr gelingt.
+                skip_stempel_fuer_ruhezeit = idx in (1, 2) and end_dt > rest_cutoff
+                # Auf gps_werktag legt gps_osm_daten.py Lukas' Kommen/Gehen mit GPS-Metadaten an.
+                is_lukas_gps_tag = idx == 2 and tag == gps_werktag
 
-                recent_zeiteintraege.extend([
-                    kommen_eintrag,
-                    Zeiteintrag(
-                        tenant_id=tenant.id,
-                        user_id=emp.id,
-                        auftrag_id=auftrag.id,
-                        kolonne_id=emp.kolonne_id,
-                        typ="pause_start",
-                        timestamp=pause_start_dt,
-                        timestamp_gerundet=pause_start_dt,
-                    ),
-                    Zeiteintrag(
-                        tenant_id=tenant.id,
-                        user_id=emp.id,
-                        auftrag_id=auftrag.id,
-                        kolonne_id=emp.kolonne_id,
-                        typ="pause_ende",
-                        timestamp=pause_end_dt,
-                        timestamp_gerundet=pause_end_dt,
-                    ),
-                    Zeiteintrag(
-                        tenant_id=tenant.id,
-                        user_id=emp.id,
-                        auftrag_id=auftrag.id,
-                        kolonne_id=emp.kolonne_id,
-                        typ="gehen",
-                        timestamp=end_dt,
-                        timestamp_gerundet=end_dt,
-                    ),
-                ])
+                if not skip_stempel_fuer_ruhezeit:
+                    if not is_lukas_gps_tag:
+                        kommen_eintrag = Zeiteintrag(
+                            tenant_id=tenant.id,
+                            user_id=emp.id,
+                            auftrag_id=auftrag.id,
+                            kolonne_id=emp.kolonne_id,
+                            typ="kommen",
+                            timestamp=start_dt,
+                            timestamp_gerundet=start_dt,
+                        )
+                        stempel_eintraege.append(kommen_eintrag)
+                        recent_zeiteintraege.append(kommen_eintrag)
+
+                    recent_zeiteintraege.extend([
+                        Zeiteintrag(
+                            tenant_id=tenant.id,
+                            user_id=emp.id,
+                            auftrag_id=auftrag.id,
+                            kolonne_id=emp.kolonne_id,
+                            typ="pause_start",
+                            timestamp=pause_start_dt,
+                            timestamp_gerundet=pause_start_dt,
+                        ),
+                        Zeiteintrag(
+                            tenant_id=tenant.id,
+                            user_id=emp.id,
+                            auftrag_id=auftrag.id,
+                            kolonne_id=emp.kolonne_id,
+                            typ="pause_ende",
+                            timestamp=pause_end_dt,
+                            timestamp_gerundet=pause_end_dt,
+                        ),
+                    ])
+                    if not is_lukas_gps_tag:
+                        recent_zeiteintraege.append(
+                            Zeiteintrag(
+                                tenant_id=tenant.id,
+                                user_id=emp.id,
+                                auftrag_id=auftrag.id,
+                                kolonne_id=emp.kolonne_id,
+                                typ="gehen",
+                                timestamp=end_dt,
+                                timestamp_gerundet=end_dt,
+                            )
+                        )
 
                 brutto_sek = int((end_dt - start_dt).total_seconds())
                 pausen_sek = 1800

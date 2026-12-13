@@ -143,6 +143,9 @@ class ZeitkarteTagOut(BaseSchema):
     notizen_kunde: List[str] = Field(default_factory=list)
     bewertung_aenderungen: List[str] = Field(default_factory=list)
     modifiziert: bool = False
+    event_timezones: List[str] = Field(default_factory=list)
+    ortszeit_kommen: Optional[str] = None
+    ortszeit_gehen: Optional[str] = None
 
 
 class ZeitkarteKontoOut(BaseSchema):

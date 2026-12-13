@@ -239,7 +239,16 @@
     "localTime": "Yerel saat",
     "berlinRef": "Referans (Europe/Berlin)",
     "utcBoundaryWarning": "UTC gün sınırı uyarısı: Yerel tarih ({{localDate}}) UTC gününden ({{utcDate}}) farklı — UTC zaman damgası ile kesin kaydedilir.",
-    "deviatingHint": "Yurt dışı görevi aktif: Yerel saat dilimi GoBD kaydına eklenir."
+    "deviatingHint": "Yurt dışı görevi aktif: Yerel saat dilimi GoBD kaydına eklenir.",
+    "autoDetected": "Algılanan cihaz saat dilimi: {{tz}} ({{offset}})",
+    "selectedZone": "Seçilen görev saat dilimi: {{tz}} ({{offset}})",
+    "changeAbroadBtn": "Yurt dışı saatini değiştir",
+    "hideSelectorBtn": "Seçimi kapat",
+    "resetToDeviceBtn": "Cihaz saat dilimine sıfırla",
+    "abroadOverrideWarning": "Manuel yurt dışı saat dilimi aktif ({{tz}} · Cihaz: {{deviceTz}}).",
+    "badgeTimes": "Yerel {{localTime}} · Berlin {{berlinTime}}",
+    "badgeLocalOnly": "Yerel {{localTime}}",
+    "badgeDomesticTooltip": "Kayıt saat dilimi: {{tz}}"
   },
   "aussendienst": {
     "overnight": "Konaklama",
@@ -557,7 +566,11 @@
     "sandboxActive": "Özel Sandbox aktif",
     "resetSandbox": "Sandbox'ı Sıfırla",
     "tooltipTitle": "Demo Modları Karşılaştırması",
-    "tooltipText": "Paylaşılan demoda tüm ziyaretçiler saatlik sıfırlamayla birlikte test eder. 60 dk. Sandbox yalnızca mevcut oturumunuz için izole bir test ortamı oluşturur."
+    "tooltipText": "Paylaşılan demoda tüm ziyaretçiler saatlik sıfırlamayla birlikte test eder. 60 dk. Sandbox yalnızca mevcut oturumunuz için izole bir test ortamı oluşturur.",
+    "creatingSandbox": "60 dakikalık özel sanal alan oluşturuluyor…",
+    "resettingSandbox": "Sanal alan sıfırlanıyor…",
+    "wikiHandbook": "El Kitabı ve Wiki",
+    "tourButton": "Demo turu"
   },
   "passkey": {
     "multiDeviceBadge": "Birden fazla cihaz desteklenir",
@@ -607,5 +620,30 @@
         "desc": "Maksimum netlik ve erişilebilirlik için nötr arduvaz grafit"
       }
     }
+  },
+  "demoTour": {
+    "badge": "Rehberli tur",
+    "stepOf": "Adım {{current}} / {{total}}",
+    "next": "İleri",
+    "back": "Geri",
+    "skip": "Atla",
+    "done": "Bitir",
+    "targetHint": "Bu öğe menüde veya sayfanın alt kısmında yer alır.",
+    "loginRolesTitle": "Tek tıkla demo rolleri",
+    "loginRolesBody": "Yetkileri ve ekranları karşılaştırmak için Yönetici, Ekip Lideri veya Çalışan olarak giriş yapın.",
+    "loginSandboxTitle": "Özel 60 dk sanal alan",
+    "loginSandboxBody": "60 dakika boyunca yalnızca size özel yalıtılmış test firması — başkaları değişikliklerinizi görmez.",
+    "loginWikiTitle": "Resimli El Kitabı ve Wiki",
+    "loginWikiBody": "Adım adım kılavuzlar ve ekran görüntüleri her an elinizin altında.",
+    "appStampTitle": "Zaman Saati ve GPS",
+    "appStampBody": "Otomatik cihaz saat dilimi koruması ve isteğe bağlı şantiye GPS ile mesai başlatın.",
+    "appOrdersTitle": "İş Emirleri ve Şantiye Dosyası",
+    "appOrdersBody": "Projeleri, şantiye konumlarını, puantajları ve saha belgelerini yönetin.",
+    "appPlanerTitle": "Ekipler ve Planlayıcı",
+    "appPlanerBody": "Ekipleri ve vardiyaları takvim üzerinden planlayın ve izinleri izleyin.",
+    "appAdminTitle": "Yönetici Paneli ve Ayarlar",
+    "appAdminBody": "Onayları, düzeltmeleri, bordro dışa aktarımlarını ve modül ayarlarını yönetin.",
+    "appWikiTitle": "El Kitabı ve Wiki her zaman hazır",
+    "appWikiBody": "Üst demo şeridinden dilediğiniz zaman Wiki sayfasını açabilir veya turu yeniden başlatabilirsiniz."
   }
 }

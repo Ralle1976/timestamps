@@ -31,7 +31,9 @@ from app.models.audit_change_history import RuleRiskAcknowledgementModel, TarifR
 from app.models.audit_log import AuditLog
 from app.models.auftrag import Auftrag
 from app.models.auftrag_leistung import AuftragLeistung
+from app.models.auftrag_standort import AuftragStandort
 from app.models.einsatz import Einsatz
+from app.models.gps_consent import GPSConsent
 from app.models.kolonne import Kolonne
 from app.models.kolonne_mitglied import KolonneMitglied
 from app.models.korrektur_antrag import KorrekturAntrag
@@ -132,11 +134,19 @@ def clear_sandbox_cookie(response: Response) -> None:
     response.delete_cookie(key=SANDBOX_COOKIE_NAME, path="/")
 
 
+def _dialect_name(db: AsyncSession) -> str:
+    bind = getattr(db, "bind", None)
+    if bind is None and hasattr(db, "get_bind"):
+        try:
+            bind = db.get_bind()
+        except Exception:
+            bind = None
+    return str(getattr(getattr(bind, "dialect", None), "name", "") or "")
+
+
 async def apply_demo_tenant_rls(db: AsyncSession, tenant_id: UUID) -> None:
     """Bindet PostgreSQL-Session-Variable app.current_tenant_id fuer Sandbox-Isolation."""
-    bind = getattr(db, "bind", None)
-    dialect_name = getattr(getattr(bind, "dialect", None), "name", "")
-    if dialect_name == "postgresql":
+    if _dialect_name(db) == "postgresql":
         await db.execute(
             select(func.set_config("app.current_tenant_id", str(tenant_id), True))
         )
@@ -172,13 +182,16 @@ async def delete_sandbox_tenant(db: AsyncSession, tenant_id: UUID) -> None:
             RuleRiskAcknowledgementModel.tenant_id == tenant_id
         )
     )
+    await db.execute(delete(GPSConsent).where(GPSConsent.tenant_id == tenant_id))
+    await db.execute(delete(Zeitbuchung).where(Zeitbuchung.tenant_id == tenant_id))
+    await db.execute(delete(Zeiteintrag).where(Zeiteintrag.tenant_id == tenant_id))
+    await db.execute(delete(AuftragStandort).where(AuftragStandort.tenant_id == tenant_id))
     await db.execute(delete(SchichtZuordnung).where(SchichtZuordnung.tenant_id == tenant_id))
     await db.execute(delete(SchichtGruppe).where(SchichtGruppe.tenant_id == tenant_id))
     await db.execute(delete(SchichtZyklus).where(SchichtZyklus.tenant_id == tenant_id))
     await db.execute(delete(SchichtDefinition).where(SchichtDefinition.tenant_id == tenant_id))
 
-    bind = getattr(db, "bind", None)
-    dialect_name = getattr(getattr(bind, "dialect", None), "name", "")
+    dialect_name = _dialect_name(db)
     if dialect_name == "postgresql":
         await db.execute(
             text("ALTER TABLE audit_change_history DISABLE TRIGGER audit_change_history_append_only_trg")
@@ -424,9 +437,12 @@ async def clone_sandbox_from_template(
         )
     )
 
-    # 4. Auftraege, Leistungen, Saetze, Zeitmodelle, Konten
+    # 4. Auftraege, Standorte, Leistungen, Saetze, Zeitmodelle, Konten
     auftraege_tpl = await _load_all(Auftrag)
     db.add_all(_clone_rows(auftraege_tpl, Auftrag, ("kolonne_id",)))
+    await db.flush()
+
+    db.add_all(_clone_rows(await _load_all(AuftragStandort), AuftragStandort, ("auftrag_id",)))
     await db.flush()
 
     db.add_all(_clone_rows(await _load_all(AuftragLeistung), AuftragLeistung, ("auftrag_id",)))
@@ -453,8 +469,7 @@ async def clone_sandbox_from_template(
 
     # 5. Stempel, Zeitbuchungen, Antraege, Korrekturen, Konflikte, Monatsabschluesse
     # Historische Stempelzeitpunkte aus der Vorlage beim Klonen unverfaelscht uebernehmen.
-    bind = getattr(db, "bind", None)
-    dialect_name = getattr(getattr(bind, "dialect", None), "name", "")
+    dialect_name = _dialect_name(db)
     if dialect_name == "postgresql":
         await db.execute(text("SET LOCAL app.erlaube_historischen_stempel = 'on'"))
     ze_tpl = await _load_all(Zeiteintrag)
@@ -472,6 +487,9 @@ async def clone_sandbox_from_template(
                         "user_id": id_map.get(z.user_id, z.user_id),
                         "auftrag_id": id_map.get(z.auftrag_id) if z.auftrag_id else None,
                         "kolonne_id": id_map.get(z.kolonne_id) if z.kolonne_id else None,
+                        "matched_standort_id": id_map.get(z.matched_standort_id)
+                        if getattr(z, "matched_standort_id", None)
+                        else None,
                         "erstellt_von_user_id": id_map.get(z.erstellt_von_user_id)
                         if z.erstellt_von_user_id
                         else None,
@@ -490,7 +508,22 @@ async def clone_sandbox_from_template(
         _clone_rows(
             await _load_all(Zeitbuchung),
             Zeitbuchung,
-            ("user_id", "auftrag_id", "auftrag_leistung_id", "kolonne_id"),
+            (
+                "user_id",
+                "auftrag_id",
+                "auftrag_leistung_id",
+                "kolonne_id",
+                "zeiteintrag_id",
+                "start_matched_standort_id",
+                "end_matched_standort_id",
+            ),
+        )
+    )
+    db.add_all(
+        _clone_rows(
+            await _load_all(GPSConsent),
+            GPSConsent,
+            ("user_id", "zeiteintrag_id"),
         )
     )
     db.add_all(_clone_rows(await _load_all(Antrag), Antrag, ("user_id", "approved_by", "genehmigt_von")))

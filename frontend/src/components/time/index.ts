@@ -11,4 +11,5 @@ export * from './WorkDurationDisplay';
 export * from './AuftragBuchungPanel';
 export * from './KolonneModusForm';
 export * from './TimezoneSelector';
+export * from './TimezoneBadge';
 export { AktivBuchungBanner } from './AktivBuchungBanner';

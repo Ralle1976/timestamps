@@ -1,11 +1,19 @@
 /**
  * DemoBanner Component (§ 10.4 Per-Session Demo-Sandbox)
  * Zeigt bei aktivem DEMO_MODE=true die isolierte Sandbox-Laufzeit (60 Min.),
- * den Datenschutz-Hinweis sowie 1-Klick-Start & -Reset der eigenen Sandbox.
+ * den Datenschutz-Hinweis, Wiki/Tour-Links sowie 1-Klick-Start & -Reset der eigenen Sandbox.
  */
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { FlaskConical, RotateCcw, ShieldCheck } from 'lucide-react';
+import {
+  BookOpen,
+  Compass,
+  ExternalLink,
+  FlaskConical,
+  Loader2,
+  RotateCcw,
+  ShieldCheck,
+} from 'lucide-react';
 import toast from 'react-hot-toast';
 import {
   fetchDemoStatus,
@@ -18,32 +26,27 @@ import { setTokens } from '../../services/tokenStorage';
 import { useAuthStore } from '../../store';
 import { InfoTooltip } from '../common';
 import { useI18n } from '../../i18n';
-
-let cachedDemoMode: boolean | null =
-  import.meta.env.VITE_DEMO_MODE === 'true' ? true : null;
-let inFlightDemoStatus: Promise<DemoStatus> | null = null;
-
-function fetchDemoStatusDeduped(): Promise<DemoStatus> {
-  if (!inFlightDemoStatus) {
-    inFlightDemoStatus = fetchDemoStatus().finally(() => {
-      inFlightDemoStatus = null;
-    });
-  }
-  return inFlightDemoStatus;
-}
+import {
+  DEMO_TOUR_EVENT,
+  WIKI_HANDBOOK_URL,
+  fetchDemoStatusDeduped,
+  getCachedDemoMode,
+  setCachedDemoMode,
+} from './demoUtils';
 
 export const DemoBanner: React.FC = () => {
   const { t } = useI18n();
   const user = useAuthStore((s) => s.user);
   const setUser = useAuthStore((s) => s.setUser);
   const [status, setStatus] = useState<DemoStatus | null>(
-    cachedDemoMode ? { demo_mode: true, reset_interval: '60 Min. (private Sandbox)' } : null
+    getCachedDemoMode() ? { demo_mode: true, reset_interval: '60 Min. (private Sandbox)' } : null
   );
-  const [busy, setBusy] = useState(false);
+  const [busyAction, setBusyAction] = useState<'start' | 'reset' | null>(null);
+  const busy = busyAction !== null;
 
   const ladeStatus = useCallback(async () => {
     const res = await fetchDemoStatus();
-    cachedDemoMode = res.demo_mode;
+    setCachedDemoMode(res.demo_mode);
     setStatus(res);
   }, []);
 
@@ -51,7 +54,7 @@ export const DemoBanner: React.FC = () => {
     let active = true;
     void fetchDemoStatusDeduped().then((res) => {
       if (!active) return;
-      cachedDemoMode = res.demo_mode;
+      setCachedDemoMode(res.demo_mode);
       setStatus(res);
     });
     const onChanged = () => {
@@ -73,7 +76,7 @@ export const DemoBanner: React.FC = () => {
       : 60;
 
   const handleStartSandbox = async () => {
-    setBusy(true);
+    setBusyAction('start');
     try {
       const res = await startDemoSandbox(user?.rolle ?? undefined);
       if (res.tokens) {
@@ -88,12 +91,12 @@ export const DemoBanner: React.FC = () => {
     } catch (err) {
       toast.error(getErrorMessage(err));
     } finally {
-      setBusy(false);
+      setBusyAction(null);
     }
   };
 
   const handleResetSandbox = async () => {
-    setBusy(true);
+    setBusyAction('reset');
     try {
       const res = await resetDemoSandbox(user?.rolle ?? undefined);
       if (res.tokens) {
@@ -108,7 +111,7 @@ export const DemoBanner: React.FC = () => {
     } catch (err) {
       toast.error(getErrorMessage(err));
     } finally {
-      setBusy(false);
+      setBusyAction(null);
     }
   };
 
@@ -122,6 +125,10 @@ export const DemoBanner: React.FC = () => {
   const sandboxActiveLabel = tr('demo.sandboxActive', 'Private Sandbox aktiv');
   const startSandboxLabel = tr('demo.startSandbox', '60-Min.-Sandbox starten');
   const resetSandboxLabel = tr('demo.resetSandbox', 'Sandbox zurücksetzen');
+  const creatingSandboxLabel = tr('demo.creatingSandbox', 'Eigene 60-Min.-Sandbox wird erstellt…');
+  const resettingSandboxLabel = tr('demo.resettingSandbox', 'Sandbox wird zurückgesetzt…');
+  const wikiLabel = tr('demo.wikiHandbook', 'Handbuch & Wiki');
+  const tourLabel = tr('demo.tourButton', 'Demo-Tour');
   const comparisonSummary = tr(
     'demo.comparisonSummary',
     'Öffentliche Geteilte Demo (für alle sichtbar, stündl. Reset) vs. Eigene Isolierte 60-Min.-Sandbox (private Testkopie nur für Ihre Sitzung).'
@@ -172,29 +179,67 @@ export const DemoBanner: React.FC = () => {
           </span>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex flex-wrap shrink-0 items-center gap-2">
+          <a
+            href={WIKI_HANDBOOK_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-tour="banner-wiki"
+            data-testid="banner-wiki-link"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-ink-border bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-surface-sunken"
+          >
+            <BookOpen className="h-3.5 w-3.5 shrink-0 text-primary-600" aria-hidden="true" />
+            <span>{wikiLabel}</span>
+            <ExternalLink className="h-3 w-3 shrink-0 text-ink-muted" aria-hidden="true" />
+          </a>
+
+          <button
+            type="button"
+            data-tour="banner-tour"
+            data-testid="banner-demo-tour-btn"
+            onClick={() =>
+              window.dispatchEvent(
+                new CustomEvent(DEMO_TOUR_EVENT, { detail: { scope: 'app' } })
+              )
+            }
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-ink-border bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-primary-600 hover:bg-primary-50"
+          >
+            <Compass className="h-3.5 w-3.5 shrink-0 text-primary-600" aria-hidden="true" />
+            <span>{tourLabel}</span>
+          </button>
+
           {sandboxActive ? (
             <button
               type="button"
               disabled={busy}
+              aria-busy={busyAction === 'reset'}
               data-testid="reset-demo-sandbox-btn"
               onClick={() => void handleResetSandbox()}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-ink-strong bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-surface-sunken disabled:opacity-50"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-ink-strong bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-surface-sunken disabled:opacity-70"
             >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              {resetSandboxLabel}
+              {busyAction === 'reset' ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-primary-600" aria-hidden="true" />
+              ) : (
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              <span>{busyAction === 'reset' ? resettingSandboxLabel : resetSandboxLabel}</span>
             </button>
           ) : (
             <div className="inline-flex items-center gap-1.5">
               <button
                 type="button"
                 disabled={busy}
+                aria-busy={busyAction === 'start'}
                 data-testid="banner-start-sandbox-btn"
                 onClick={() => void handleStartSandbox()}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md bg-primary-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-primary-700 disabled:opacity-50"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md bg-primary-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-primary-700 disabled:opacity-70"
               >
-                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                {startSandboxLabel}
+                {busyAction === 'start' ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                ) : (
+                  <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+                <span>{busyAction === 'start' ? creatingSandboxLabel : startSandboxLabel}</span>
               </button>
               <InfoTooltip
                 title={tr('demo.tooltipTitle', 'Demo-Modi im Vergleich')}
