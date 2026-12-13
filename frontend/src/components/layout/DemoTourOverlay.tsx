@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, Compass, X } from 'lucide-react';
 import { useI18n } from '../../i18n';
 import type { UserRole } from '../../types';
-import { DEMO_TOUR_EVENT } from './demoUtils';
+import { DEMO_TOUR_DISMISS_EVENT, DEMO_TOUR_EVENT } from './demoUtils';
 
 const SEEN_STORAGE_PREFIX = 'timestamps_demo_tour_seen_';
 
@@ -204,7 +204,19 @@ export const DemoTourOverlay: React.FC<DemoTourOverlayProps> = ({ scope, active,
       }
     };
     window.addEventListener(DEMO_TOUR_EVENT, handler);
-    return () => window.removeEventListener(DEMO_TOUR_EVENT, handler);
+    const dismissHandler = () => {
+      setIsOpen(false);
+    };
+    const keyHandler = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape') setIsOpen(false);
+    };
+    window.addEventListener(DEMO_TOUR_DISMISS_EVENT, dismissHandler);
+    window.addEventListener('keydown', keyHandler);
+    return () => {
+      window.removeEventListener(DEMO_TOUR_EVENT, handler);
+      window.removeEventListener(DEMO_TOUR_DISMISS_EVENT, dismissHandler);
+      window.removeEventListener('keydown', keyHandler);
+    };
   }, [active, scope]);
 
   const currentStep = steps[Math.min(stepIndex, Math.max(0, steps.length - 1))];
@@ -336,16 +348,9 @@ export const DemoTourOverlay: React.FC<DemoTourOverlayProps> = ({ scope, active,
       data-testid="demo-tour-overlay"
       data-tour-scope={scope}
       data-tour-step={currentStep.id}
-      className="fixed inset-0 z-[1390]"
+      className="pointer-events-none fixed inset-0 z-[1390]"
     >
-      {/* Click-outside backdrop to dismiss cleanly */}
-      <div
-        className="fixed inset-0"
-        onClick={finishTour}
-        aria-hidden="true"
-      />
-
-      {/* SVG Spotlight Mask */}
+      {/* SVG Spotlight Mask (non-blocking: target remains directly clickable) */}
       <svg
         className="pointer-events-none fixed inset-0 h-full w-full"
         width={vw}
@@ -373,7 +378,7 @@ export const DemoTourOverlay: React.FC<DemoTourOverlayProps> = ({ scope, active,
           y="0"
           width={vw}
           height={vh}
-          fill="rgba(15, 23, 42, 0.72)"
+          fill="rgba(15, 23, 42, 0.45)"
           mask={`url(#${maskId})`}
         />
       </svg>
@@ -396,7 +401,6 @@ export const DemoTourOverlay: React.FC<DemoTourOverlayProps> = ({ scope, active,
       {/* Step Dialog Card with Directional Pointer Arrow */}
       <div
         role="dialog"
-        aria-modal="true"
         aria-labelledby="demo-tour-title"
         data-testid="demo-tour-card"
         style={{
@@ -404,7 +408,7 @@ export const DemoTourOverlay: React.FC<DemoTourOverlayProps> = ({ scope, active,
           left: cardLeft,
           width: cardWidth,
         }}
-        className="fixed z-[1400] rounded-xl border border-ink-strong bg-surface p-4 text-ink shadow-lg transition-all duration-200"
+        className="pointer-events-auto fixed z-[1400] rounded-xl border border-ink-strong bg-surface p-4 text-ink shadow-lg transition-all duration-200"
       >
         {arrowSide === 'top' && (
           <div

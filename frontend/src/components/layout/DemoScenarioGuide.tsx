@@ -13,19 +13,21 @@ import {
   Circle,
   Compass,
   Play,
+  PlayCircle,
   RotateCcw,
   X,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { simulateForgottenClockout, getErrorMessage } from '../../services';
 import { useAuth } from '../../hooks';
-import { DEMO_SCENARIO_EVENT } from './demoUtils';
+import { DEMO_SCENARIO_EVENT, DEMO_TOUR_DISMISS_EVENT } from './demoUtils';
 
 interface ScenarioStep {
   title: string;
   detail: string;
   route?: string;
   actionLabel?: string;
+  targetSelector?: string;
 }
 
 interface ScenarioDef {
@@ -46,13 +48,16 @@ const SCENARIOS: ScenarioDef[] = [
       {
         title: 'Arbeit starten (Kommen)',
         detail: 'Tippen Sie auf „Arbeit starten (Kommen)“ oder unten rechts auf das ★-Sternchen.',
-        route: '/dashboard',
+        route: '/dashboard?modus=zeit',
         actionLabel: 'Zur Stempeluhr',
+        targetSelector: '[data-tour="stamp-panel"]',
       },
       {
         title: 'Pause & Dienstgang testen',
         detail: 'Buchen Sie „Pause starten“ / „Pause beenden“ oder nutzen Sie „Dienstgang“ für Behörden-/Materialfahrt.',
-        route: '/dashboard',
+        route: '/dashboard?modus=zeit',
+        actionLabel: 'Stempeluhr fokussieren',
+        targetSelector: '[data-tour="stamp-panel"]',
       },
       {
         title: 'Feierabend (Gehen) & Tagesnachweis prüfen',
@@ -106,11 +111,13 @@ const SCENARIOS: ScenarioDef[] = [
         title: 'Kolonne auf Auftrag umbuchen (Kolonne / Multikolonne)',
         detail: 'Unter Auftragsbuchung „Kolonne“ oder „Multikolonne“ wählen und Auftrag anklicken.',
         route: '/dashboard?modus=auftrag',
+        actionLabel: 'Auftrags-Stempeluhr öffnen',
       },
       {
         title: 'Einzelnen Mitarbeiter, ganze Kolonne & sich selbst abmelden',
         detail: 'Pro Zeile „Einzeln Feierabend“ testen, danach „Ganze Kolonne Feierabend“ und zuletzt im Header für sich selbst „Feierabend“ klicken.',
         route: '/teams',
+        actionLabel: 'Zu den Kolonnen',
       },
     ],
   },
@@ -123,7 +130,9 @@ const SCENARIOS: ScenarioDef[] = [
       {
         title: 'Vortag-Vergessen simulieren & Warnbanner sehen',
         detail: 'Klicken Sie unten auf „Vortag simulieren“ — auf der Stempel-Seite erscheint sofort das Nachhol-Banner.',
-        route: '/dashboard',
+        route: '/dashboard?modus=zeit',
+        actionLabel: 'Zur Stempeluhr',
+        targetSelector: '[data-tour="stamp-panel"]',
       },
       {
         title: 'Nachbearbeitung / Feierabend nachtragen',
@@ -178,6 +187,29 @@ export const DemoScenarioGuide: React.FC = () => {
     window.addEventListener(DEMO_SCENARIO_EVENT, handler);
     return () => window.removeEventListener(DEMO_SCENARIO_EVENT, handler);
   }, []);
+
+  const openScenarioTarget = (route: string, targetSelector?: string) => {
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent(DEMO_TOUR_DISMISS_EVENT));
+      if (window.innerWidth < 768) {
+        setOpen(false);
+      }
+    }
+    navigate(route);
+    if (typeof window !== 'undefined') {
+      window.setTimeout(() => {
+        const sel = targetSelector || (route.startsWith('/dashboard') ? '[data-tour="stamp-panel"]' : null);
+        if (!sel) return;
+        const el = document.querySelector<HTMLElement>(sel);
+        if (!el) return;
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.classList.add('ring-4', 'ring-primary-500/70', 'transition-shadow');
+        window.setTimeout(() => {
+          el.classList.remove('ring-4', 'ring-primary-500/70');
+        }, 1800);
+      }, 120);
+    }
+  };
 
   if (!open) return null;
 
@@ -238,6 +270,18 @@ export const DemoScenarioGuide: React.FC = () => {
 
       {!active ? (
         <div className="mt-3 space-y-2">
+          <button
+            type="button"
+            onClick={() => openScenarioTarget('/hilfe#video-guides-heading')}
+            data-testid="scenario-guide-videos-btn"
+            className="flex w-full items-center justify-between gap-2 rounded-lg border border-primary-600/40 bg-primary-50/70 px-3 py-2 text-start text-xs font-semibold text-primary-700 transition-colors hover:bg-primary-100"
+          >
+            <span className="inline-flex items-center gap-2">
+              <PlayCircle className="h-4 w-4 shrink-0 text-primary-600" />
+              <span>Walkthrough-Videos direkt ansehen (/hilfe)</span>
+            </span>
+            <ChevronRight className="h-4 w-4 shrink-0 text-primary-600" />
+          </button>
           {SCENARIOS.map((sc) => (
             <button
               key={sc.id}
@@ -286,7 +330,7 @@ export const DemoScenarioGuide: React.FC = () => {
                       {st.route && (
                         <button
                           type="button"
-                          onClick={() => navigate(st.route!)}
+                          onClick={() => openScenarioTarget(st.route!, st.targetSelector)}
                           className="inline-flex min-h-[32px] items-center gap-1 rounded bg-primary-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-primary-700"
                         >
                           <Play className="h-3 w-3" />

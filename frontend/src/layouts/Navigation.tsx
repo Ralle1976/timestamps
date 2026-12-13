@@ -9,7 +9,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { ChevronDown, ChevronLeft, ChevronRight, Info } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, HelpCircle, Info } from 'lucide-react';
 import { useAuth, useModuleFlags } from '../hooks';
 import { useI18n } from '../i18n';
 import { cn } from '../utils';
@@ -255,6 +255,25 @@ export const Navigation: React.FC<NavigationProps> = ({ inboxBadgeCount = 0 }) =
             );
           })}
         </div>
+        <div className="border-t border-ink-border p-2">
+          <NavLink
+            to="/hilfe"
+            title="Hilfe & Videos"
+            data-testid="tablet-nav-hilfe-link"
+            className={({ isActive }) =>
+              cn(
+                'flex min-h-[48px] items-center gap-3 rounded-md px-3 py-2 text-xs font-medium transition-colors',
+                railExpanded ? 'justify-start' : 'justify-center',
+                isActive
+                  ? 'bg-primary-50 text-primary-700'
+                  : 'text-ink-muted hover:bg-surface-sunken hover:text-ink'
+              )
+            }
+          >
+            <HelpCircle className="h-5 w-5 shrink-0 text-primary-600" aria-hidden="true" />
+            {railExpanded && <span className="truncate">Hilfe &amp; Videos</span>}
+          </NavLink>
+        </div>
       </aside>
 
       {/* 3. Desktop (>= 1280px): 6 Hauptbereiche (max 4 je Gruppe) oder 5-Punkt Mitarbeiter-Bar */}
@@ -371,6 +390,25 @@ export const Navigation: React.FC<NavigationProps> = ({ inboxBadgeCount = 0 }) =
               );
             })
           )}
+        </div>
+        <div className="border-t border-ink-border p-2.5">
+          <NavLink
+            to="/hilfe"
+            title="Hilfe & Videos"
+            data-testid="nav-hilfe-link"
+            className={({ isActive }) =>
+              cn(
+                'flex min-h-[44px] items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium transition-colors',
+                sidebarCollapsed && 'justify-center px-2',
+                isActive
+                  ? 'border-s-[3px] border-primary-600 bg-primary-50 text-primary-700'
+                  : 'text-ink hover:bg-surface-sunken'
+              )
+            }
+          >
+            <HelpCircle className="h-4 w-4 shrink-0 text-primary-600" aria-hidden="true" />
+            {!sidebarCollapsed && <span className="truncate">Hilfe &amp; Videos</span>}
+          </NavLink>
         </div>
       </aside>
     </>

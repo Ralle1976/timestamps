@@ -44,6 +44,7 @@ import {
   MitarbeiterPage,
 } from './pages';
 import { RegieberichtPage } from './pages/RegieberichtPage';
+import { DemoVideosPage } from './pages/DemoVideosPage';
 import { ms13Routes } from './routes/ms13Routes';
 import { useAuth } from './hooks';
 import { I18nProvider } from './i18n';
@@ -116,6 +117,7 @@ function App() {
         {/* Public Routes */}
         <Route path="/login" element={<LoginPage />} />
         <Route path="/admin/login" element={<AdminLoginPage />} />
+        <Route path="/demo-videos" element={<DemoVideosPage />} />
         <Route path="/passwort-vergessen" element={<PasswortForgotPage />} />
         <Route path="/passwort-reset" element={<PasswortResetPage />} />
 

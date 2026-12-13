@@ -111,6 +111,7 @@ describe('Demo UX, Timezone Guard & Clerk Timezone Transparency', () => {
     );
     expect(prodLoginHtml).not.toContain('login-wiki-link');
     expect(prodLoginHtml).not.toContain('login-demo-tour-btn');
+    expect(prodLoginHtml).not.toContain('login-video-help-link');
     expect(WIKI_HANDBOOK_URL).toBe('https://github.com/Ralle1976/timestamps/wiki');
   });
 });

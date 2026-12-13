@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { MainLayout } from '../layouts';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/common';
+import { VideoGuidesSection } from '../components/common/VideoGuidesSection';
 import {
   DOMAIN_TOOLTIPS,
   FAQ_ITEMS,
@@ -146,58 +147,7 @@ export const HilfePage: React.FC = () => {
         </section>
 
         {/* Video-Anleitungen (echte Walkthroughs aus dem Praxistest) */}
-        <section aria-labelledby="video-guides-heading" className="space-y-3" data-testid="hilfe-video-section">
-          <div className="flex items-center gap-2">
-            <PlayCircle className="h-5 w-5 text-primary-600" aria-hidden="true" />
-            <h2 id="video-guides-heading" className="text-lg font-semibold text-ink">
-              Video-Anleitungen (Schritt für Schritt)
-            </h2>
-          </div>
-          <p className="text-sm text-ink-muted">
-            Alle Arbeitsabläufe direkt aus dem Live-System aufgenommen — vom ersten Einstempeln bis zum kompletten Admin-Ablauf.
-          </p>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {[
-              {
-                src: '/videos/01-mitarbeiter-stempeln.webm',
-                title: '1. Mitarbeiter: Kommen, Pause, Schnellwahl-Stern (★) & Dienstgang',
-                desc: 'Einstieg am Smartphone & Desktop: Tagesschicht starten, Schnellwahl-Stern frei belegen, Pause und Dienstgang buchen.',
-              },
-              {
-                src: '/videos/02-auftrag-und-vortag.webm',
-                title: '2. Auftragsbezogen buchen, umbuchen & vergessenen Vortag nachholen',
-                desc: 'Projektwechsel mitten am Tag, automatisches Auftrag-Ende bei Feierabend und Korrektur eines vergessenen Ausstempelns.',
-              },
-              {
-                src: '/videos/03-kolonne-team-stempeln.webm',
-                title: '3. Kolonnenführer: Sammelstempeln, Multikolonne & Anträge prüfen',
-                desc: 'Ganze Kolonne gemeinsam einstempeln, einzelne Mitarbeiter abmelden, auf Kolonnen-Auftrag umbuchen und Urlaubs-/Zeitkorrekturen prüfen.',
-              },
-              {
-                src: '/videos/04-admin-komplettablauf.webm',
-                title: '4. Admin: Zeitmodell, Schichtplan, Mitarbeiter & Kolonne anlegen',
-                desc: 'Kompletter Verwaltungs-Durchlauf: Zeitmodell mit Mitarbeiterzuweisung, Schichtplan, Mitarbeiterverwaltung (/mitarbeiter) und neue Kolonne.',
-              },
-            ].map((vid) => (
-              <Card key={vid.src} className="overflow-hidden border border-ink-border bg-surface">
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-base">{vid.title}</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-2">
-                  <p className="text-xs text-ink-muted">{vid.desc}</p>
-                  <video
-                    controls
-                    preload="metadata"
-                    playsInline
-                    className="aspect-video w-full rounded-md border border-ink-border bg-black"
-                  >
-                    <source src={vid.src} type="video/webm" />
-                  </video>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </section>
+        <VideoGuidesSection />
 
         {/* Modul-Schnellstart */}
         <section aria-labelledby="module-heading" className="space-y-3">
