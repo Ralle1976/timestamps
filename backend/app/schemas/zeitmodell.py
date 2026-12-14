@@ -44,6 +44,13 @@ class ZuweisungCreate(BaseModel):
     grund: Optional[str] = Field(default=None, max_length=500)
 
 
+class ZuweisungUpdate(BaseModel):
+    gueltig_von: Optional[date] = None
+    gueltig_bis: Optional[date] = None
+    clear_gueltig_bis: bool = False
+    grund: Optional[str] = Field(default=None, max_length=500)
+
+
 class ZuweisungResponse(BaseModel):
     id: UUID
     mitarbeiter_id: UUID

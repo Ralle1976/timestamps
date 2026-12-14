@@ -3,7 +3,7 @@
  * Matches the PostgreSQL schema of the backend (SQLAlchemy models / migrations)
  */
 
-/** ZeitRalle v2 (MS 1): Stempel vs. Verwaltung ist entkoppelt — der
+/** TimeStamps v2 (MS 1): Stempel vs. Verwaltung ist entkoppelt — der
  * Stempel-Zugang hängt am Flag erfasst_eigene_zeit, nicht an der Rolle. */
 import type {
   AuftragStandort,
@@ -84,7 +84,13 @@ export interface Mitarbeiter {
   name: string;
   vorname?: string;
   nachname?: string;
+  namenskuerzel?: string;
   personalnummer?: string;
+  abteilung?: string;
+  stammabteilung?: string;
+  qualifikation_id?: string;
+  eintrittsdatum?: string;
+  austrittsdatum?: string;
   rolle: UserRole;
   kolonne_id?: string;
   erfassungsmodus?: ErfassungsModus;
@@ -195,6 +201,12 @@ export interface Arbeitszeitkonto {
 
 // ===== MS 2: Aufträge/Leistungen & Zeitbuchungen (Schicht B) =====
 
+export type Kategorie4Quadrant =
+  | 'produktiv_bezahlt'
+  | 'produktiv_unbezahlt'
+  | 'unproduktiv_bezahlt'
+  | 'unproduktiv_unbezahlt';
+
 export interface AuftragLeistung {
   id: string;
   auftrag_id: string;
@@ -204,6 +216,9 @@ export interface AuftragLeistung {
   beschreibung?: string;
   einheit: LeistungEinheit;
   stundensatz?: number;
+  ist_produktiv: boolean;
+  ist_bezahlt: boolean;
+  kategorie: Kategorie4Quadrant;
   ist_standard: boolean;
   is_active: boolean;
   created_at: string;
@@ -230,6 +245,7 @@ export interface Zeitbuchung {
   auftrag_name?: string;
   leistung_name?: string;
   ist_produktiv?: boolean;
+  ist_bezahlt?: boolean;
   unproduktiv_grund?: string | null;
   start_gps_lat?: number | null;
   start_gps_lng?: number | null;
@@ -265,6 +281,7 @@ export interface ZeitbuchungStartPayload extends GpsCaptureFields {
   kunden_leistungsbeschreibung?: string;
   sichtbarkeit?: NotizSichtbarkeit;
   ist_produktiv?: boolean;
+  ist_bezahlt?: boolean;
   unproduktiv_grund?: string | null;
 }
 
@@ -284,6 +301,7 @@ export interface ZeitbuchungUmstempelnPayload extends GpsCaptureFields {
   kunden_leistungsbeschreibung?: string;
   sichtbarkeit?: NotizSichtbarkeit;
   ist_produktiv?: boolean;
+  ist_bezahlt?: boolean;
   unproduktiv_grund?: string | null;
 }
 
@@ -319,5 +337,7 @@ export interface LeistungCreatePayload {
   beschreibung?: string;
   einheit: LeistungEinheit;
   stundensatz?: number;
+  ist_produktiv?: boolean;
+  ist_bezahlt?: boolean;
   ist_standard: boolean;
 }

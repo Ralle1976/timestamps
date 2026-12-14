@@ -39,3 +39,6 @@ export * from './bauakteService';
 export * from './arbeitsplanService';
 export * from './gpsService';
 export * from './mitarbeiterService';
+
+export * from './merkmaleService';
+export * from './kontoBewegungService';

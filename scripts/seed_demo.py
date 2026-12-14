@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Deterministisches Demo-Seed- & Reset-Skript fuer ZeitRalle (DEMO_MODE=true).
+Deterministisches Demo-Seed- & Reset-Skript fuer TimeStamps (DEMO_MODE=true).
 
 Erzeugt den fiktiven Mandanten "Mustermann Bau GmbH" (slug: mustermann-bau)
 mit 9 fiktiven Mitarbeitern, 2 Kolonnen, 3 Auftraegen, realistischen
@@ -13,9 +13,9 @@ Betriebsferien, Korrekturen, Vier-Augen-Freigaben, Exportlauf und
 Audit-Chain.
 
 Verwendung:
-    python zeitralle/scripts/seed_demo.py          # Idempotentes Seeding
-    python zeitralle/scripts/seed_demo.py --reset  # Demo-Mandant neu aufsetzen
-    python zeitralle/scripts/seed_demo.py --reset --branche buero_agentur
+    python scripts/seed_demo.py          # Idempotentes Seeding
+    python scripts/seed_demo.py --reset  # Demo-Mandant neu aufsetzen
+    python scripts/seed_demo.py --reset --branche buero_agentur
         # Demo-Mandant mit gewaehltem Branchen-Preset (ohne Angabe: Standard, Auswahl offen)
 """
 from __future__ import annotations
@@ -196,15 +196,15 @@ async def _seed_demo_session(
         # admin und pruefer_readonly stempeln nicht im Verwaltungs-/Prueferkonto (False).
         employees_spec = [
             # (vorname, nachname, email, rolle, kolonne_id, personalnr, stundenlohn, erfassungsmodus, erfasst_eigene_zeit)
-            ("Sabine", "Mustermann", "admin@demo.zeitralle.local", "admin", None, "1001", Decimal("28.50"), "kommen_gehen", False),
-            ("Markus", "Weber", "kolonnenfuehrer@demo.zeitralle.local", "kolonnenführer", kolonne_nord.id, "1002", Decimal("23.40"), "kolonne", True),
-            ("Lukas", "Becker", "mitarbeiter@demo.zeitralle.local", "mitarbeiter", kolonne_nord.id, "1003", Decimal("18.90"), "kommen_gehen", True),
-            ("Anna", "Schmidt", "anna.schmidt@demo.zeitralle.local", "mitarbeiter", kolonne_nord.id, "1004", Decimal("19.20"), "auftragsbezogen", True),
-            ("Jan", "Hoffmann", "jan.hoffmann@demo.zeitralle.local", "kolonnenführer", kolonne_sued.id, "1005", Decimal("22.80"), "multikolonne", True),
-            ("Tim", "Klein", "tim.klein@demo.zeitralle.local", "mitarbeiter", kolonne_sued.id, "1006", Decimal("16.50"), "auftragsbezogen", True),
-            ("Petra", "Schulz", "projektleiter@demo.zeitralle.local", "projektleiter", None, "1007", Decimal("31.00"), "auftragsbezogen", True),
-            ("Silke", "Bauer", "sachbearbeiter@demo.zeitralle.local", "sachbearbeiter_lohn", None, "1008", Decimal("26.30"), "kommen_gehen", True),
-            ("Nico", "Redlich", "pruefer@demo.zeitralle.local", "pruefer_readonly", None, "1009", None, "kommen_gehen", False),
+            ("Sabine", "Mustermann", "admin@demo.timestamps.local", "admin", None, "1001", Decimal("28.50"), "kommen_gehen", False),
+            ("Markus", "Weber", "kolonnenfuehrer@demo.timestamps.local", "kolonnenführer", kolonne_nord.id, "1002", Decimal("23.40"), "kolonne", True),
+            ("Lukas", "Becker", "mitarbeiter@demo.timestamps.local", "mitarbeiter", kolonne_nord.id, "1003", Decimal("18.90"), "kommen_gehen", True),
+            ("Anna", "Schmidt", "anna.schmidt@demo.timestamps.local", "mitarbeiter", kolonne_nord.id, "1004", Decimal("19.20"), "auftragsbezogen", True),
+            ("Jan", "Hoffmann", "jan.hoffmann@demo.timestamps.local", "kolonnenführer", kolonne_sued.id, "1005", Decimal("22.80"), "multikolonne", True),
+            ("Tim", "Klein", "tim.klein@demo.timestamps.local", "mitarbeiter", kolonne_sued.id, "1006", Decimal("16.50"), "auftragsbezogen", True),
+            ("Petra", "Schulz", "projektleiter@demo.timestamps.local", "projektleiter", None, "1007", Decimal("31.00"), "auftragsbezogen", True),
+            ("Silke", "Bauer", "sachbearbeiter@demo.timestamps.local", "sachbearbeiter_lohn", None, "1008", Decimal("26.30"), "kommen_gehen", True),
+            ("Nico", "Redlich", "pruefer@demo.timestamps.local", "pruefer_readonly", None, "1009", None, "kommen_gehen", False),
         ]
         employees: list[Mitarbeiter] = []
         for vorname, nachname, email, rolle, kol_id, pnr, lohn, emodus, flag in employees_spec:
@@ -341,7 +341,7 @@ async def _seed_demo_session(
             Auftrag(
                 tenant_id=tenant.id,
                 kolonne_id=kolonne_nord.id,
-                name="Rathaus-Vorfeld Pflasterung (Abgeschlossen)",
+                name="Rathaus-Vorfeld Pflasterung",
                 nummer="AUF-2026-00",
                 kunde="Stadt Musterstadt",
                 adresse="Rathausplatz 1, 12345 Musterstadt",
@@ -623,7 +623,7 @@ async def _seed_demo_session(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="ZeitRalle Demo-Daten-Seeder")
+    parser = argparse.ArgumentParser(description="TimeStamps Demo-Daten-Seeder")
     parser.add_argument("--reset", action="store_true", help="Demo-Mandant vor dem Seeding löschen")
     parser.add_argument(
         "--branche",

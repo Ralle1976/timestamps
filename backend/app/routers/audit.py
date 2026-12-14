@@ -14,7 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.limiter import limiter
 from app.core.rate_limits import RATE_LIMITS
 from app.db.database import get_db
-from app.core.auth import require_admin, require_admin_oder_pruefer, TokenPayload
+from app.core.auth import require_admin, require_audit_leser, TokenPayload
 
 
 router = APIRouter(prefix="/audit", tags=["Audit Log"])
@@ -82,7 +82,7 @@ class HealthCheckResult(BaseModel):
 async def verify_audit_integrity(
     request: Request,
     db: AsyncSession = Depends(get_db),
-    current_user: TokenPayload = Depends(require_admin_oder_pruefer)
+    current_user: TokenPayload = Depends(require_audit_leser)
 ):
     """
     Verify integrity of the audit log hash-chain
@@ -162,7 +162,7 @@ async def verify_audit_integrity(
 async def audit_log_health(
     request: Request,
     db: AsyncSession = Depends(get_db),
-    current_user: TokenPayload = Depends(require_admin_oder_pruefer)
+    current_user: TokenPayload = Depends(require_audit_leser)
 ):
     """
     Quick health check of audit log integrity
@@ -202,7 +202,7 @@ async def get_audit_chain(
     limit: int = Query(default=100, ge=1, le=1000),
     offset: int = Query(default=0, ge=0),
     db: AsyncSession = Depends(get_db),
-    current_user: TokenPayload = Depends(require_admin_oder_pruefer)
+    current_user: TokenPayload = Depends(require_audit_leser)
 ):
     """
     Get audit log entries with hash-chain information
@@ -267,7 +267,7 @@ async def get_audit_entry(
     request: Request,
     entry_id: uuid.UUID,
     db: AsyncSession = Depends(get_db),
-    current_user: TokenPayload = Depends(require_admin_oder_pruefer)
+    current_user: TokenPayload = Depends(require_audit_leser)
 ):
     """
     Get detailed information for a specific audit log entry

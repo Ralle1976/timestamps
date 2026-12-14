@@ -28,6 +28,11 @@ def _r2(val: Decimal) -> Decimal:
     return val.quantize(_TWO, rounding=ROUND_HALF_UP)
 
 
+def _fmt_de(val: float | Decimal, digits: int = 2, signed: bool = False) -> str:
+    fmt = f"{'+' if signed else ''}.{digits}f"
+    return format(float(val), fmt).replace(".", ",")
+
+
 def _hhmm_local(dt: Optional[datetime]) -> Optional[str]:
     if dt is None:
         return None
@@ -229,8 +234,8 @@ async def lade_zeitkarte_layers(
                 "key": "soll_ist",
                 "label": "Soll / Ist",
                 "enabled": True,
-                "wert": f"{float(_r2(sum_ist)):.2f} / {float(_r2(sum_soll)):.2f} h",
-                "untertitel": f"Saldo {float(_r2(sum_saldo)):+.2f} h",
+                "wert": f"{_fmt_de(_r2(sum_ist))} / {_fmt_de(_r2(sum_soll))} Std",
+                "untertitel": f"Saldo {_fmt_de(_r2(sum_saldo), signed=True)} Std",
                 "ampel": "gruen" if sum_saldo >= 0 else "gelb",
             }
         )
@@ -243,24 +248,30 @@ async def lade_zeitkarte_layers(
                 "key": "ueberstundenkonto",
                 "label": "Überstundenkonto",
                 "enabled": True,
-                "wert": f"{float(kumuliert):+.2f} h",
-                "untertitel": f"Periode {float(_r2(sum_saldo)):+.2f} h · Vortrag {float(_r2(vortrag_stunden)):+.2f} h",
+                "wert": f"{_fmt_de(kumuliert, signed=True)} Std",
+                "untertitel": f"Periode {_fmt_de(_r2(sum_saldo), signed=True)} Std · Vortrag {_fmt_de(_r2(vortrag_stunden), signed=True)} Std",
                 "ampel": "gruen" if kumuliert >= 0 else "gelb",
             }
         )
 
     if konto is not None:
-        rest_tage = Decimal(str(getattr(konto, "anspruch_tage", 0) or 0)) + Decimal(
-            str(getattr(konto, "uebertrag_tage", 0) or 0)
-        ) - Decimal(str(getattr(konto, "verbrauchte_tage", 0) or 0))
+        try:
+            from app.services.urlaubskonto_service import konto_stand
+
+            stand = await konto_stand(db, tenant_id, konto, stichtag=bis)
+            rest_tage = Decimal(str(stand.get("verbleibend_tage", 0)))
+        except Exception:
+            rest_tage = Decimal(str(getattr(konto, "jahresanspruch_tage", 0) or 0)) + Decimal(
+                str(getattr(konto, "uebertrag_tage", 0) or 0)
+            ) - Decimal(str(getattr(konto, "verbrauchte_tage", 0) or 0))
         if rest_tage != 0 or urlaub_tage > 0:
             konten.append(
                 {
                     "key": "resturlaub",
                     "label": f"Resturlaub {von.year}",
                     "enabled": True,
-                    "wert": f"{float(_r2(rest_tage)):.1f} Tage",
-                    "untertitel": f"Genommen in Periode: {urlaub_tage} T.",
+                    "wert": f"{_fmt_de(_r2(rest_tage), digits=1)} Tage",
+                    "untertitel": f"Genommen in Periode: {_fmt_de(urlaub_tage, digits=1)} Tage",
                     "ampel": "gruen",
                 }
             )
@@ -275,8 +286,8 @@ async def lade_zeitkarte_layers(
                 "key": "minijob_603",
                 "label": "Minijob-603€-Ampel",
                 "enabled": True,
-                "wert": f"{float(verdienst):.2f} / 603,00 €",
-                "untertitel": f"Auslastung {pct:.1f} % (Satz {float(lohn):.2f} €/h)",
+                "wert": f"{_fmt_de(verdienst)} / 603,00 €",
+                "untertitel": f"Auslastung {_fmt_de(pct, digits=1)} % (Satz {_fmt_de(lohn)} €/h)",
                 "ampel": ampel,
             }
         )
@@ -288,7 +299,7 @@ async def lade_zeitkarte_layers(
                 "key": "werkstudent_20h",
                 "label": "Werkstudent-20h-Wächter",
                 "enabled": True,
-                "wert": f"{float(_r2(sum_ist)):.2f} h",
+                "wert": f"{_fmt_de(_r2(sum_ist))} Std",
                 "untertitel": "20h/Woche-Vorlesungszeitgrenze",
                 "ampel": ampel,
             }

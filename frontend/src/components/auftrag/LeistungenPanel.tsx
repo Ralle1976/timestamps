@@ -19,10 +19,20 @@ interface FormState {
   code: string;
   einheit: LeistungCreatePayload['einheit'];
   stundensatz: string;
+  ist_produktiv: boolean;
+  ist_bezahlt: boolean;
   ist_standard: boolean;
 }
 
-const LEER: FormState = { name: '', code: '', einheit: 'h', stundensatz: '', ist_standard: false };
+const LEER: FormState = {
+  name: '',
+  code: '',
+  einheit: 'h',
+  stundensatz: '',
+  ist_produktiv: true,
+  ist_bezahlt: true,
+  ist_standard: false,
+};
 
 const EINHEITEN: { wert: FormState['einheit']; label: string }[] = [
   { wert: 'h', label: 'Stunden (h)' },
@@ -78,6 +88,8 @@ export const LeistungenPanel: React.FC<LeistungenPanelProps> = ({ auftrag, kannB
       code: l.code ?? '',
       einheit: l.einheit,
       stundensatz: l.stundensatz != null ? String(l.stundensatz) : '',
+      ist_produktiv: l.ist_produktiv ?? true,
+      ist_bezahlt: l.ist_bezahlt ?? true,
       ist_standard: l.ist_standard,
     });
     setEditId(l.id);
@@ -91,6 +103,8 @@ export const LeistungenPanel: React.FC<LeistungenPanelProps> = ({ auftrag, kannB
     const daten: LeistungCreatePayload = {
       name: form.name.trim(),
       einheit: form.einheit,
+      ist_produktiv: form.ist_produktiv,
+      ist_bezahlt: form.ist_bezahlt,
       ist_standard: form.ist_standard,
       code: form.code.trim() || undefined,
       stundensatz: form.stundensatz ? Number(form.stundensatz) : undefined,
@@ -141,11 +155,27 @@ export const LeistungenPanel: React.FC<LeistungenPanelProps> = ({ auftrag, kannB
           liste.map((l) => (
             <div key={l.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
               <div className="min-w-0">
-                <p className="truncate text-sm font-medium text-ink">
-                  {l.name}
-                  {l.ist_standard ? ' ★' : ''}
+                <p className="flex flex-wrap items-center gap-1.5 truncate text-sm font-medium text-ink">
+                  <span>
+                    {l.name}
+                    {l.ist_standard ? ' ★' : ''}
+                  </span>
+                  <span
+                    className={
+                      l.ist_produktiv !== false
+                        ? l.ist_bezahlt !== false
+                          ? 'rounded bg-emerald-100 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-900'
+                          : 'rounded bg-sky-100 px-1.5 py-0.5 text-[11px] font-semibold text-sky-900'
+                        : l.ist_bezahlt !== false
+                          ? 'rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-semibold text-amber-900'
+                          : 'rounded bg-red-100 px-1.5 py-0.5 text-[11px] font-semibold text-red-900'
+                    }
+                  >
+                    {l.ist_produktiv !== false ? 'Produktiv' : 'Unproduktiv'} ·{' '}
+                    {l.ist_bezahlt !== false ? 'Bezahlt' : 'Unbezahlt'}
+                  </span>
                   {!l.is_active && (
-                    <span className="ml-2 rounded bg-surface-sunken px-1.5 py-0.5 text-xs text-ink-muted">
+                    <span className="rounded bg-surface-sunken px-1.5 py-0.5 text-xs text-ink-muted">
                       deaktiviert
                     </span>
                   )}
@@ -205,6 +235,39 @@ export const LeistungenPanel: React.FC<LeistungenPanelProps> = ({ auftrag, kannB
             <input type="number" min="0" step="0.01" value={form.stundensatz}
               onChange={(e) => setForm({ ...form, stundensatz: e.target.value })}
               placeholder="Stundensatz € (optional)" className={FELD} />
+            <div className="col-span-2 grid grid-cols-1 gap-2 rounded border border-ink-border bg-surface p-2 sm:grid-cols-2">
+              <label className="flex items-center gap-2 text-xs font-medium text-ink">
+                <input
+                  type="checkbox"
+                  className="h-4 w-4 accent-primary-600"
+                  checked={form.ist_produktiv}
+                  onChange={(e) => setForm({ ...form, ist_produktiv: e.target.checked })}
+                />
+                Produktiv (Wertschöpfung)
+              </label>
+              <label className="flex items-center gap-2 text-xs font-medium text-ink">
+                <input
+                  type="checkbox"
+                  className="h-4 w-4 accent-primary-600"
+                  checked={form.ist_bezahlt}
+                  onChange={(e) => setForm({ ...form, ist_bezahlt: e.target.checked })}
+                />
+                Bezahlt (Vergütet)
+              </label>
+              <div className="sm:col-span-2 text-[11px] text-ink-muted">
+                Quadrant:{' '}
+                <strong>
+                  {form.ist_produktiv
+                    ? form.ist_bezahlt
+                      ? 'Produktiv & bezahlt (z. B. Montage / Hinfahrt)'
+                      : 'Produktiv & unbezahlt (z. B. Nacharbeit / Kulanz)'
+                    : form.ist_bezahlt
+                      ? 'Unproduktiv & bezahlt (z. B. Baustellenwartezeit)'
+                      : 'Unproduktiv & unbezahlt (z. B. unvergütete Rückfahrt)'}
+                </strong>{' '}
+                · Hinweis: Gesetzliche Pflichtpausen gehören in Schicht A („Pause“).
+              </div>
+            </div>
             <label className="flex items-center gap-2 text-sm text-ink">
               <input type="checkbox" className="h-4 w-4" checked={form.ist_standard}
                 onChange={(e) => setForm({ ...form, ist_standard: e.target.checked })} />

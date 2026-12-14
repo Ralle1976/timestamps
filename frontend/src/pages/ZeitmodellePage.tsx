@@ -9,11 +9,13 @@ import { MainLayout } from '../layouts';
 import { AuditChangeHistoryPanel } from '../components/audit';
 import { Button, Spinner } from '../components/common';
 import { RegelSimulatorD2Panel, ZeitmodellForm, ZuweisungenCard } from '../components/zeitmodelle';
+import { useAuth } from '../hooks';
 import { useI18n } from '../i18n';
 import { deleteZeitmodell, fetchPrognose, fetchZeitmodelle, getErrorMessage, getMitarbeiterOptionen, type MitarbeiterOption } from '../services';
 import type { Zeitmodell } from '../types';
 
 export const ZeitmodellePage: React.FC = () => {
+  const { isAdmin } = useAuth();
   const { t } = useI18n();
   const [activeTab, setActiveTab] = useState<'simulator' | 'modelle' | 'historie'>('simulator');
   const [modelle, setModelle] = useState<Zeitmodell[]>([]);
@@ -80,7 +82,7 @@ export const ZeitmodellePage: React.FC = () => {
             <h1 className="text-3xl font-bold text-ink">{t('d2.title')}</h1>
             <p className="mt-1 text-sm text-ink-muted">{t('d2.subtitle')}</p>
           </div>
-          {activeTab === 'modelle' && (
+          {activeTab === 'modelle' && isAdmin && (
             <Button onClick={() => { setEditModell(null); setFormOffen(true); }}>
               Neues Zeitmodell
             </Button>
@@ -177,12 +179,16 @@ export const ZeitmodellePage: React.FC = () => {
                   <Button size="sm" variant="secondary" onClick={() => setZuweisungenId(zuweisungenId === m.id ? null : m.id)}>
                     Zuweisungen
                   </Button>
-                  <Button size="sm" variant="secondary" onClick={() => { setEditModell(m); setFormOffen(true); }}>
-                    Bearbeiten
-                  </Button>
-                  <Button size="sm" variant="danger" onClick={() => void loeschen(m)}>
-                    Löschen
-                  </Button>
+                  {isAdmin && (
+                    <>
+                      <Button size="sm" variant="secondary" onClick={() => { setEditModell(m); setFormOffen(true); }}>
+                        Bearbeiten
+                      </Button>
+                      <Button size="sm" variant="danger" onClick={() => void loeschen(m)}>
+                        Löschen
+                      </Button>
+                    </>
+                  )}
                 </div>
               </div>
               {zuweisungenId === m.id && <div className="mt-4"><ZuweisungenCard modellId={m.id} /></div>}

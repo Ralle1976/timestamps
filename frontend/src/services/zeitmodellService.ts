@@ -66,3 +66,12 @@ export function fetchPrognose(
     })
     .then((res) => res.data);
 }
+
+export function updateZuweisung(
+  zuweisungId: string,
+  payload: import('../types/ms7').ZuweisungUpdatePayload
+): Promise<Zuweisung> {
+  return apiClient
+    .patch<Zuweisung>(`/zeitmodelle/zuweisungen/${zuweisungId}`, payload)
+    .then((res) => res.data);
+}

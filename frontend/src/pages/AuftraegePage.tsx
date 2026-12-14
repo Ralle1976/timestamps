@@ -5,10 +5,10 @@
  * aber ohne Löschen/Deaktivieren (Backend schützt zusätzlich).
  */
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { BarChart3, Briefcase, FolderKanban } from 'lucide-react';
+import { BarChart3, Briefcase, Filter, FolderKanban } from 'lucide-react';
 import { MainLayout } from '../layouts';
 import { BereichsHistorieButton } from '../components/audit';
 import {
@@ -17,10 +17,18 @@ import {
 } from '../components/common';
 import { LeistungsnachweisPanel } from '../components/analytics';
 import { AuftragFormModal, AuftragStandortePanel, LeistungenPanel } from '../components/auftrag';
+import { AuftragMerkmaleBox } from '../components/auftrag/AuftragMerkmaleBox';
 import { DOMAIN_TOOLTIPS } from '../data/helpContent';
 import { useAuth } from '../hooks';
 import { getErrorMessage } from '../services/api';
-import { deleteAuftrag, getAuftraege, setAuftragStatus } from '../services';
+import {
+  deleteAuftrag,
+  getAuftraege,
+  listMerkmalDefinitionen,
+  listMerkmalWerte,
+  setAuftragStatus,
+  type MerkmalDefinition,
+} from '../services';
 import type { Auftrag, ProjectStatus } from '../types';
 
 const STATUS_OPTIONEN: { wert: ProjectStatus; label: string }[] = [
@@ -41,12 +49,29 @@ export const AuftraegePage: React.FC = () => {
   const [busy, setBusy] = useState(false);
   const [ansicht, setAnsicht] = useState<'stammdaten' | 'leistungsnachweis'>('stammdaten');
   const [nachweisAuftragId, setNachweisAuftragId] = useState('');
+  const [auftragMerkmaleDefs, setAuftragMerkmaleDefs] = useState<MerkmalDefinition[]>([]);
+  const [auftragMerkmalWerte, setAuftragMerkmalWerte] = useState<
+    Record<string, Record<string, string | boolean | null>>
+  >({});
+  const [auftragMerkmalFilter, setAuftragMerkmalFilter] = useState<Record<string, string>>({});
 
   const lade = useCallback(async () => {
     try {
       setError(null);
-      const daten = await getAuftraege();
+      const [daten, defs, werte] = await Promise.all([
+        getAuftraege(),
+        listMerkmalDefinitionen({ ziel_typ: 'auftrag' }).catch(() => [] as MerkmalDefinition[]),
+        listMerkmalWerte('auftrag').catch(() => []),
+      ]);
       setListe(daten);
+      setAuftragMerkmaleDefs(defs.filter((d) => d.ist_filterrelevant && d.is_active));
+      const wMap: Record<string, Record<string, string | boolean | null>> = {};
+      for (const w of werte) {
+        if (!wMap[w.entitaet_id]) wMap[w.entitaet_id] = {};
+        wMap[w.entitaet_id][w.schluessel] =
+          w.datentyp === 'boolean' ? Boolean(w.wert_bool) : w.wert_text ?? '';
+      }
+      setAuftragMerkmalWerte(wMap);
       setGewaehlt((prev) =>
         prev
           ? daten.find((a) => a.id === prev.id) ?? null
@@ -58,6 +83,25 @@ export const AuftraegePage: React.FC = () => {
       setIsLoading(false);
     }
   }, []);
+
+  const gefilterteAuftraege = useMemo(() => {
+    return liste.filter((a) => {
+      for (const def of auftragMerkmaleDefs) {
+        const fv = auftragMerkmalFilter[def.schluessel];
+        if (!fv) continue;
+        const vals = auftragMerkmalWerte[a.id] ?? {};
+        const rawVal = vals[def.schluessel];
+        if (def.datentyp === 'boolean') {
+          if (Boolean(rawVal) !== (fv === 'true')) return false;
+        } else if (def.datentyp === 'select') {
+          if (String(rawVal ?? '') !== fv) return false;
+        } else {
+          if (!String(rawVal ?? '').toLowerCase().includes(fv.toLowerCase())) return false;
+        }
+      }
+      return true;
+    });
+  }, [liste, auftragMerkmaleDefs, auftragMerkmalFilter, auftragMerkmalWerte]);
 
   useEffect(() => {
     void lade();
@@ -174,17 +218,67 @@ export const AuftraegePage: React.FC = () => {
             <CardHeader>
               <div className="flex items-center gap-2">
                 <Briefcase className="h-5 w-5 text-primary-600" />
-                <CardTitle>Aufträge ({liste.length})</CardTitle>
+                <CardTitle>Aufträge ({gefilterteAuftraege.length})</CardTitle>
                 <InfoTooltip
                   title={DOMAIN_TOOLTIPS.auftragsbuchung.title}
                   text={DOMAIN_TOOLTIPS.auftragsbuchung.text}
                   align="left"
                 />
               </div>
+              {auftragMerkmaleDefs.length > 0 && (
+                <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                  <Filter className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
+                  {auftragMerkmaleDefs.map((d) =>
+                    d.datentyp === 'boolean' ? (
+                      <select
+                        key={d.id}
+                        aria-label={`Auftragsfilter ${d.bezeichnung}`}
+                        value={auftragMerkmalFilter[d.schluessel] ?? ''}
+                        onChange={(e) =>
+                          setAuftragMerkmalFilter((p) => ({ ...p, [d.schluessel]: e.target.value }))
+                        }
+                        className="min-h-[34px] rounded border border-ink-border bg-surface px-2 text-xs text-ink"
+                      >
+                        <option value="">{d.bezeichnung}: Alle</option>
+                        <option value="true">{d.bezeichnung}: Ja</option>
+                        <option value="false">{d.bezeichnung}: Nein</option>
+                      </select>
+                    ) : d.datentyp === 'select' ? (
+                      <select
+                        key={d.id}
+                        aria-label={`Auftragsfilter ${d.bezeichnung}`}
+                        value={auftragMerkmalFilter[d.schluessel] ?? ''}
+                        onChange={(e) =>
+                          setAuftragMerkmalFilter((p) => ({ ...p, [d.schluessel]: e.target.value }))
+                        }
+                        className="min-h-[34px] rounded border border-ink-border bg-surface px-2 text-xs text-ink"
+                      >
+                        <option value="">{d.bezeichnung}: Alle</option>
+                        {(d.optionen || []).map((opt) => (
+                          <option key={opt} value={opt}>
+                            {d.bezeichnung}: {opt}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <input
+                        key={d.id}
+                        type="text"
+                        placeholder={d.bezeichnung}
+                        value={auftragMerkmalFilter[d.schluessel] ?? ''}
+                        onChange={(e) =>
+                          setAuftragMerkmalFilter((p) => ({ ...p, [d.schluessel]: e.target.value }))
+                        }
+                        className="min-h-[34px] w-32 rounded border border-ink-border bg-surface px-2 text-xs text-ink"
+                      />
+                    )
+                  )}
+                </div>
+              )}
             </CardHeader>
             <CardContent>
               <div className="space-y-1">
-                {liste.map((a) => (
+                {gefilterteAuftraege.map((a) => (
                   <button
                     key={a.id}
                     type="button"
@@ -282,8 +376,9 @@ export const AuftraegePage: React.FC = () => {
                       )}
                     </div>
                   )}
-                  <h3 className="mb-1 text-sm font-semibold text-ink">Leistungen / Tätigkeiten</h3>
+                  <h3 className="mb-1 text-sm font-semibold text-ink">Leistungen / Tätigkeiten (4-Quadranten: Produktiv × Bezahlt)</h3>
                   <LeistungenPanel auftrag={gewaehlt} kannBearbeiten={isAdmin} />
+                  <AuftragMerkmaleBox auftragId={gewaehlt.id} canEdit={isAdmin} onUpdated={lade} />
                   {gewaehlt.typ !== 'intern' && (
                     <AuftragStandortePanel
                       auftragId={gewaehlt.id}

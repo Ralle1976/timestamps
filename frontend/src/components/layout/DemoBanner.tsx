@@ -8,6 +8,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   BookOpen,
+  ChevronDown,
   Compass,
   ExternalLink,
   FlaskConical,
@@ -50,6 +51,7 @@ export const DemoBanner: React.FC = () => {
     getCachedDemoMode() ? { demo_mode: true, reset_interval: '60 Min. (private Sandbox)' } : null
   );
   const [busyAction, setBusyAction] = useState<'start' | 'reset' | 'switch' | null>(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const busy = busyAction !== null;
 
   const ladeStatus = useCallback(async () => {
@@ -68,10 +70,10 @@ export const DemoBanner: React.FC = () => {
     const onChanged = () => {
       void ladeStatus();
     };
-    window.addEventListener('zeitralle:sandbox-changed', onChanged);
+    window.addEventListener('timestamps:sandbox-changed', onChanged);
     return () => {
       active = false;
-      window.removeEventListener('zeitralle:sandbox-changed', onChanged);
+      window.removeEventListener('timestamps:sandbox-changed', onChanged);
     };
   }, [ladeStatus]);
 
@@ -91,7 +93,7 @@ export const DemoBanner: React.FC = () => {
         setTokens(res.tokens.access_token, res.tokens.refresh_token);
         setUser(res.tokens.user);
       }
-      window.dispatchEvent(new CustomEvent('zeitralle:sandbox-changed'));
+      window.dispatchEvent(new CustomEvent('timestamps:sandbox-changed'));
       toast.success(`Eigene Demo-Sandbox gestartet (${Math.round(res.clone_duration_ms)} ms).`);
       if (res.tokens) {
         window.location.reload();
@@ -111,7 +113,7 @@ export const DemoBanner: React.FC = () => {
       const res = await demoLoginApi(rolle);
       setTokens(res.access_token, res.refresh_token);
       setUser(res.user);
-      window.dispatchEvent(new CustomEvent('zeitralle:sandbox-changed'));
+      window.dispatchEvent(new CustomEvent('timestamps:sandbox-changed'));
       toast.success(`Demo-Ansicht gewechselt: ${res.user.vorname} ${res.user.nachname} (${res.user.rolle}).`);
       navigate(startrouteFor(res.user), { replace: true });
     } catch (err) {
@@ -129,7 +131,7 @@ export const DemoBanner: React.FC = () => {
         setTokens(res.tokens.access_token, res.tokens.refresh_token);
         setUser(res.tokens.user);
       }
-      window.dispatchEvent(new CustomEvent('zeitralle:sandbox-changed'));
+      window.dispatchEvent(new CustomEvent('timestamps:sandbox-changed'));
       toast.success(`Demo-Sandbox zurückgesetzt (${Math.round(res.clone_duration_ms)} ms).`);
       if (res.tokens) {
         window.location.reload();
@@ -171,41 +173,57 @@ export const DemoBanner: React.FC = () => {
       }
     >
       <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="inline-flex items-center gap-1.5 font-semibold text-ink">
+        <div className="flex w-full min-w-0 items-center justify-between gap-2 sm:w-auto sm:justify-start">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-ink">
+              {sandboxActive ? (
+                <ShieldCheck className="h-4 w-4 shrink-0 text-success-600" aria-hidden="true" />
+              ) : (
+                <FlaskConical className="h-4 w-4 shrink-0 text-warning-600" aria-hidden="true" />
+              )}
+              {sandboxActive
+                ? `${sandboxActiveLabel} (${ttlMin} Min.)`
+                : `${sharedBadge} — Mustermann Bau GmbH`}
+            </span>
             {sandboxActive ? (
-              <ShieldCheck className="h-4 w-4 shrink-0 text-success-600" aria-hidden="true" />
+              <span
+                data-testid="demo-mode-pill"
+                className="hidden sm:inline-flex items-center gap-1 rounded-full border border-success-600/30 bg-surface px-2 py-0.5 text-[11px] font-semibold text-success-600 tabular-nums"
+              >
+                {sandboxBadge} · {ttlMin} Min.
+              </span>
             ) : (
-              <FlaskConical className="h-4 w-4 shrink-0 text-warning-600" aria-hidden="true" />
+              <span
+                data-testid="demo-mode-pill"
+                className="hidden sm:inline-flex items-center gap-1 rounded-full border border-warning-600/30 bg-surface px-2 py-0.5 text-[11px] font-semibold text-ink"
+              >
+                {sharedBadge} vs. {sandboxBadge}
+              </span>
             )}
-            {sandboxActive
-              ? `${sandboxActiveLabel} (${ttlMin} Min.)`
-              : `${sharedBadge} — Mustermann Bau GmbH`}
-          </span>
-          {sandboxActive ? (
-            <span
-              data-testid="demo-mode-pill"
-              className="inline-flex items-center gap-1 rounded-full border border-success-600/30 bg-surface px-2 py-0.5 text-[11px] font-semibold text-success-600 tabular-nums"
-            >
-              {sandboxBadge} · {ttlMin} Min.
+            <span className="hidden text-ink-muted lg:inline">
+              {sandboxActive
+                ? (status.privacy_notice ??
+                  'Ihre private Test-Sandbox zur Visualisierung — bitte keine echten personenbezogenen Daten eingeben; automatische Löschung nach 60 Min.')
+                : comparisonSummary}
             </span>
-          ) : (
-            <span
-              data-testid="demo-mode-pill"
-              className="inline-flex items-center gap-1 rounded-full border border-warning-600/30 bg-surface px-2 py-0.5 text-[11px] font-semibold text-ink"
-            >
-              {sharedBadge} vs. {sandboxBadge}
-            </span>
-          )}
-          <span className="hidden text-ink-muted sm:inline">
-            {sandboxActive
-              ? (status.privacy_notice ??
-                'Ihre private Test-Sandbox zur Visualisierung — bitte keine echten personenbezogenen Daten eingeben; automatische Löschung nach 60 Min.')
-              : comparisonSummary}
-          </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-expanded={mobileOpen}
+            className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-md border border-ink-border bg-surface px-2.5 py-1 text-[11px] font-semibold text-ink sm:hidden"
+          >
+            <span>Demo-Menü</span>
+            <ChevronDown
+              className={`h-3.5 w-3.5 transition-transform ${mobileOpen ? 'rotate-180' : ''}`}
+              aria-hidden="true"
+            />
+          </button>
         </div>
 
-        <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+        <div
+          className={`${mobileOpen ? 'flex' : 'hidden'} sm:flex min-w-0 flex-wrap items-center gap-1.5`}
+        >
           {user && (
             <div className="inline-flex flex-wrap items-center gap-1 rounded-md border border-ink-border bg-surface p-0.5" role="group" aria-label="Demo-Rolle wechseln">
               {([

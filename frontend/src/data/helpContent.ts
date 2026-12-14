@@ -77,7 +77,7 @@ export const ROLE_GUIDES: RoleGuide[] = [
     permissions: [
       'Alle Funktionen eines Mitarbeiters',
       'Kolonnen-Übersicht, Sammelstempeln und Auftragszuordnung unter „Kolonnen“ verwalten',
-      'Eigene Zeitkarten und Team-Stunden unter „Zeitkarten“ (/zeitkarten) einsehen',
+      'Eigene Zeitkarten und Team-Stunden unter „Zeitkarten“ einsehen',
       'Abwesenheitsanträge der Kolonne prüfen',
     ],
   },
@@ -443,6 +443,16 @@ export const FAQ_ITEMS: FaqItem[] = [
     question: 'Was bedeuten die verschiedenen Zeitmodell-Typen?',
     answer:
       'Woche: feste Soll-Wochenstunden auf gewählten Arbeitstagen. Monat/Jahr: fester Sollwert pro Monat bzw. Jahr. Saison: unterschiedliche Soll-Wochenstunden für Sommer- und Winterhalbjahr. Gleitzeit: Rahmen- und Kernzeitfenster mit Soll-Wochenstunden. Ein Mitarbeiter hat zu jedem Zeitpunkt genau ein gültiges Modell — überlappende Zuweisungen lehnt das System ab.',
+  },
+  {
+    question: 'Wie funktioniert die REST-API (Einweg vs. bidirektional)?',
+    answer:
+      'Unter „Integrationen → REST-API & API-Schlüssel“ erzeugen Admins mandantenbezogene X-API-Key-Schlüssel. Mit Scope „read“ rufen externe Systeme Zeiten, Leistungsnachweise und DATEV-Daten ab (Outbound/Pull). Mit Scope „read_write“ legen ERP-Systeme automatisiert Aufträge und Merkmale an (Inbound/Push) und holen anschließend die gestempelten Ist-Zeiten wieder ab (bidirektionaler Roundtrip).',
+  },
+  {
+    question: 'In welcher Reihenfolge richte ich einen neuen Mandanten ein?',
+    answer:
+      'Erst Zeitmodelle (/zeitmodelle), Qualifikationen & Stundensätze (/saetze) und ggf. individuelle Merkmale (/merkmale) anlegen — danach Mitarbeiter (/mitarbeiter) inklusive Start-Zeitmodell und Erfassungsmodus anlegen, Kolonnen (/teams) zuordnen und Aufträge samt 4-Quadranten-Leistungen (/auftraege) erfassen.',
   },
   ...FAQ_ITEMS_MS13_A,
   ...FAQ_ITEMS_MS13_B,

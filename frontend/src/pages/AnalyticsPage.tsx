@@ -83,9 +83,13 @@ type AuswertungTab = 'zeitkarte' | 'leistungsnachweis' | 'fehlzeiten' | 'uebersi
 
 export const AnalyticsPage: React.FC = () => {
   const { employeeId, period } = useParams<{ employeeId?: string; period?: string }>();
-  const { isAdmin, isKolonnenführer } = useAuth();
+  const { user, isAdmin, isKolonnenführer } = useAuth();
   const { t } = useI18n();
-  const canViewTeamAnalytics = isAdmin;
+  const canViewTeamAnalytics =
+    isAdmin ||
+    ['sachbearbeiter_lohn', 'pruefer_readonly', 'disponent', 'projektleiter'].includes(
+      user?.rolle ?? ''
+    );
   const [tab, setTab] = useState<AuswertungTab>('zeitkarte');
   const [zeitraum, setZeitraum] = useState<ZeitraumTyp>('monat');
   const [stichtag, setStichtag] = useState(() => {

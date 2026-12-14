@@ -129,10 +129,15 @@ export const StammdatenSektion: React.FC<Props> = ({
   async function anlegenGruppe() {
     setFehler('');
     setErfolg('');
+    const effectiveZyklus = zyklusFuerGruppe || zyklen[0]?.id || '';
+    if (!effectiveZyklus) {
+      setFehler('Bitte zuerst einen Schichtzyklus anlegen.');
+      return;
+    }
     try {
       await createGruppe({
         name: gruppenName,
-        zyklus_id: zyklusFuerGruppe,
+        zyklus_id: effectiveZyklus,
         gruppen_offset: gruppenOffset,
         kolonne_id: null,
       });
@@ -377,7 +382,7 @@ export const StammdatenSektion: React.FC<Props> = ({
                 <label className="text-sm">
                   <span className="mb-1 block font-medium text-ink">Zyklus</span>
                   <select
-                    value={zyklusFuerGruppe}
+                    value={zyklusFuerGruppe || zyklen[0]?.id || ''}
                     onChange={(e) => setZyklusFuerGruppe(e.target.value)}
                     className="min-h-[44px] w-full rounded-md border border-ink-strong bg-surface px-3 py-2 text-sm text-ink"
                   >

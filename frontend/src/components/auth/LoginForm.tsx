@@ -75,10 +75,10 @@ export const LoginForm: React.FC<LoginFormProps> = ({ portal }) => {
       });
     };
     loadStatus();
-    window.addEventListener('zeitralle:sandbox-changed', loadStatus);
+    window.addEventListener('timestamps:sandbox-changed', loadStatus);
     return () => {
       active = false;
-      window.removeEventListener('zeitralle:sandbox-changed', loadStatus);
+      window.removeEventListener('timestamps:sandbox-changed', loadStatus);
     };
   }, []);
 
@@ -113,7 +113,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ portal }) => {
       setSandboxHint(
         `Private Sandbox aktiv (${res.clone_duration_ms > 0 ? `${Math.round(res.clone_duration_ms)} ms` : '60 Min.'}) — jetzt Rolle wählen.`
       );
-      window.dispatchEvent(new CustomEvent('zeitralle:sandbox-changed'));
+      window.dispatchEvent(new CustomEvent('timestamps:sandbox-changed'));
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {

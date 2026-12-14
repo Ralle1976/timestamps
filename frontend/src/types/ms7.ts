@@ -67,6 +67,13 @@ export interface Zuweisung {
   grund: string | null;
 }
 
+export interface ZuweisungUpdatePayload {
+  gueltig_von?: string;
+  gueltig_bis?: string | null;
+  clear_gueltig_bis?: boolean;
+  grund?: string;
+}
+
 export interface PrognoseResponse {
   soll_stunden: number;
 }

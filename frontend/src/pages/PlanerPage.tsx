@@ -30,7 +30,7 @@ import { FEHLZEIT_LEGENDE } from '../utils/fehlzeiten';
 
 function isoHeute(): string {
   const d = new Date();
-  return new Date(d.getFullYear(), d.getMonth(), d.getDate()).toISOString().slice(0, 10);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
 function addTage(iso: string, n: number): string {
@@ -95,10 +95,12 @@ export const PlanerPage: React.FC = () => {
       if (tage && tage.length > 1) {
         const res = await Promise.allSettled(tage.map((d) => createEinsatz({ ...payload, datum: d })));
         const fehler = res.filter((r) => r.status === 'rejected').length;
-        if (fehler > 0) {
-          setError(`${fehler}/${tage.length} Tage konnten nicht geplant werden - Konflikt-Pruefung serverseitig (siehe Vorschau).`);
-        }
         await laden();
+        if (fehler > 0) {
+          const msg = `${fehler}/${tage.length} Tage konnten nicht geplant werden - Konflikt-Prüfung serverseitig (siehe Vorschau).`;
+          setError(msg);
+          throw new Error(msg);
+        }
       } else if (tage && tage.length === 1) {
         await createEinsatz({ ...payload, datum: tage[0] });
         await laden();
@@ -110,7 +112,9 @@ export const PlanerPage: React.FC = () => {
         await laden();
       }
     } catch (err) {
-      setError(getErrorMessage(err));
+      const msg = err instanceof Error ? err.message : getErrorMessage(err);
+      setError(msg);
+      throw err;
     }
   }
 

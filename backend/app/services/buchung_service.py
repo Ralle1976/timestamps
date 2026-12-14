@@ -1,5 +1,5 @@
 """
-ZeitRalle Backend - BuchungsService (MS 2, Schicht B)
+TimeStamps Backend - BuchungsService (MS 2, Schicht B)
 Geschaeftsregeln der Auftrags-/Leistungsbuchung:
 
 - Interner Sammelauftrag: Zeiten ohne auftrag_id laufen auf den internen
@@ -217,6 +217,9 @@ class BuchungService:
         notiz: Optional[str],
         intern_notiz: Optional[str] = None,
         kunden_leistungsbeschreibung: Optional[str] = None,
+        ist_produktiv: Optional[bool] = None,
+        ist_bezahlt: Optional[bool] = None,
+        unproduktiv_grund: Optional[str] = None,
         start_gps: Optional[dict] = None,
     ) -> List[Zeitbuchung]:
         """Startet Buchungen (je Ziel-Mitarbeiter eine Zeile).
@@ -273,10 +276,23 @@ class BuchungService:
         else:
             await self.pruefe_auftrag_buchbar(tenant_id, auftrag_id)
 
+        leistung: Optional[AuftragsLeistung] = None
         if auftrag_leistung_id is not None:
-            await self.pruefe_leistung(
+            leistung = await self.pruefe_leistung(
                 tenant_id, auftrag_leistung_id, auftrag_id
             )
+
+        resolved_produktiv = (
+            ist_produktiv
+            if ist_produktiv is not None
+            else (bool(getattr(leistung, "ist_produktiv", True)) if leistung is not None else True)
+        )
+        resolved_bezahlt = (
+            ist_bezahlt
+            if ist_bezahlt is not None
+            else (bool(getattr(leistung, "ist_bezahlt", True)) if leistung is not None else True)
+        )
+        resolved_unprod_grund = unproduktiv_grund if not resolved_produktiv else None
 
         start_zeit = start or datetime.now(timezone.utc)
 
@@ -312,6 +328,9 @@ class BuchungService:
                 notiz=notiz,
                 intern_notiz=intern_notiz,
                 kunden_leistungsbeschreibung=kunden_leistungsbeschreibung,
+                ist_produktiv=resolved_produktiv,
+                ist_bezahlt=resolved_bezahlt,
+                unproduktiv_grund=resolved_unprod_grund,
             )
             if start_gps:
                 zb_kwargs.update(start_gps)

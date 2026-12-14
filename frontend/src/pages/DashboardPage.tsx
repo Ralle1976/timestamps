@@ -6,7 +6,7 @@
  *   2. Auftragsbezogen (Projekt-/Baustellen-Buchung ueber AuftragBuchungPanel)
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Briefcase, Clock } from 'lucide-react';
 import { MainLayout } from '../layouts';
@@ -23,7 +23,6 @@ import { TeamSelector } from '../components/team';
 import { useAuth, useModuleFlags } from '../hooks';
 import { useSyncStatus } from '../hooks/useSyncStatus';
 import { displayName } from '../types';
-import { cn } from '../utils';
 
 type StempelModus = 'kommen_gehen' | 'auftragsbezogen';
 

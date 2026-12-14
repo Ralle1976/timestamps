@@ -11,7 +11,6 @@ import {
   ChevronDown,
   ChevronUp,
   HelpCircle,
-  PlayCircle,
   Search,
   ShieldCheck,
   Users,
@@ -20,6 +19,7 @@ import {
 import { MainLayout } from '../layouts';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/common';
 import { VideoGuidesSection } from '../components/common/VideoGuidesSection';
+import { ZweiStufenHilfeBlock } from '../components/common/ZweiStufenHilfeBlock';
 import {
   DOMAIN_TOOLTIPS,
   FAQ_ITEMS,
@@ -147,6 +147,7 @@ export const HilfePage: React.FC = () => {
         </section>
 
         {/* Video-Anleitungen (echte Walkthroughs aus dem Praxistest) */}
+        <ZweiStufenHilfeBlock />
         <VideoGuidesSection />
 
         {/* Modul-Schnellstart */}

@@ -18,15 +18,17 @@
 
 ---
 
-## Kernfunktionen (`v1.0.0`)
+## Kernfunktionen (`v1.1.0`)
 
-- **Zeiterfassung & Kiosk-Terminal:** Kommen/Gehen/Pausen mit serverseitigem Zeitstempel, konfigurierbarer Rundung, GoBD-Storno statt Löschung, Nachkorrektur-Workflow sowie stationärem Wandterminal (`/kiosk`) mit PIN oder QR-Badge.
+- **Zeiterfassung & Kiosk-Terminal:** Kommen/Gehen/Pausen mit serverseitigem Zeitstempel, konfigurierbarer Rundung, GoBD-Storno statt Löschung, Nachkorrektur-Workflow sowie stationärem Wandterminal (`/kiosk`, PIN/RFID-Badge mit sichtbarem Mandanten-Hinweis).
 - **Baustellen-Offline-PWA:** Lokale IndexedDB-Outbox (`timestamps-offline`) puffert Stempelungen, Notizen, Stornos und Auftragsbuchungen bei Funklöchern und synchronisiert streng chronologisch (FIFO).
-- **Aufträge, GPS-Geofencing, Kolonnen & Bauakte:** Multi-Pin-OSM-Standorte mit Grün/Gelb/Rot-Toleranzschwellen, Route-Timeline-Viewer, Auftrags- und Leistungsbuchung, GAEB-LV-Import, Regieberichte sowie Bauakte mit Mehrfach-Upload, Ordnerstruktur, GoBD-Storno-Transparenz und Audit-Verlauf.
-- **Schichtplanung, Urlaubs- & Feiertagsrechner:** Einsatz- und Kapazitätsplaner (`/planer`), Schichtzyklen (`/schichtplan`), Regel-Simulator, Urlaubskonten, Krankmeldung als Anzeige (§ 5 EFZG) sowie Feiertagskalender für alle 16 deutschen Bundesländer.
-- **Compliance & Exporte:** ArbZG §§ 3/4/5/6/9-11, JArbSchG, MiLoG-Mindestlohnprüfung, 3-stufiger Monatsabschluss mit Retro-Deltas, unveränderlicher Audit-Log mit SHA-256-Hash-Chain, DSGVO-Art.-15-Export, DATEV-Lohnartenexport sowie CSV-/PDF-Betriebsprüfungsexporte (DRV, Finanzamt, FKS/Zoll).
+- **Mitarbeiter-Stammdaten, Flexible Merkmale & Lebenszyklus-Historie:** Voraussetzungsprüfung vor Neuanlage (`/voraussetzungen`), private Kontakte (nur Admin/Lohn), dynamische Text-/Ja-Nein-/Auswahl-Merkmale für Mitarbeitende und Aufträge (`/merkmale`) inkl. Tabellenspalten & Filter sowie lückenlose Historie (`/mitarbeiter/{id}/historie`) inklusive Ausscheiden und Wiedereintritt.
+- **Granulare Berechtigungen, Konten-Ledger (+/-) & Zeitmodelle:** 12 einzeln schaltbare Rechte plus Abteilungs-/Kolonnen-Sichtbarkeit je Person, GoBD-festes Soll-/Haben-Konten-Ledger für Überstunden und Urlaub (`auszahlung`, `korrektur`, `uebertrag`, `verfall`, Storno), 5 Zeitmodell-Typen (Woche/Monat/Jahr/Saison/Gleitzeit) inkl. Arbeitstagen, Befristung bestehender Zuweisungen und 10-Phasen-Regelsimulator.
+- **Aufträge, 4-Quadranten-Leistungen, GPS-Geofencing, Kolonnen & Bauakte:** 4-Quadranten-Leistungen (`ist_produktiv × ist_bezahlt`), Multi-Pin-OSM-Standorte mit Grün/Gelb/Rot-Toleranzschwellen, Route-Timeline-Viewer, Auftrags-Leistungsnachweis, BMF-Auslandspauschalen (2026), GAEB-LV-Import, Regieberichte sowie Bauakte mit Mehrfach-Upload, Ordnerstruktur, GoBD-Storno-Transparenz und Audit-Verlauf.
+- **Schichtplanung, Einsatzplaner, Urlaubs- & Feiertagsrechner:** Einsatz- und Kapazitätsplaner (`/planer`) inkl. abkoppelbarem Zweitmonitor (`/planer/monitor`), Schichtzyklen (`/schichtplan`), Urlaubskonten mit Korrekturspalte, Krankmeldung als Anzeige (§ 5 EFZG) sowie Feiertagskalender für alle 16 deutschen Bundesländer.
+- **Compliance, Exporte & REST-API (`X-API-Key`):** ArbZG §§ 3/4/5/6/9-11, JArbSchG, MiLoG-Mindestlohnprüfung, 3-stufiger Monatsabschluss mit Retro-Deltas, unveränderlicher Audit-Log mit SHA-256-Hash-Chain und Zeitbereichs-Suche, DSGVO-Art.-15-Export, DATEV-Lohnartenexport (LODAS/LuG), GoBD-Z1/Z2/Z3-ZIP sowie langlebige `X-API-Key`-Zugänge (`read`, `read_write`, `admin`) für Einweg- und bidirektionalen ERP-Sync.
 - **Sicherheit & Rollenmodell (RBAC):** 7 Rollen (`mitarbeiter`, `kolonnenführer`, `disponent`, `projektleiter`, `sachbearbeiter_lohn`, `pruefer_readonly`, `admin`) mit strikter Admin-/Prüfer-Trennung, Abteilungs-/Team-RBAC, WebAuthn-Passkeys, optionaler TOTP-2FA-Pflicht, Vier-Augen-Prinzip und Redis-Rate-Limiting.
-- **Design & Branchen-Presets:** Konfigurierbare Theme-Presets im Light- & Dark-Mode plus Branchen-Profile (`bau_handwerk`, `buero_agentur`, `einzelbetrieb`, `industrie_schicht`, `gastro_pflege`).
+- **Schulung, Hilfe-Hub & Design:** 2-stufige modulare Hilfe (`/hilfe`), 12 einheitlich vertonte Praxis-Walkthroughs (`01–12` unter [`frontend/public/videos/`](frontend/public/videos) und im **[Video-Player](https://ralle1976.github.io/timestamps/)**), konfigurierbare Theme-Presets im Light- & Dark-Mode sowie Branchen-Profile (`bau_handwerk`, `buero_agentur`, `einzelbetrieb`, `industrie_schicht`, `gastro_pflege`).
 
 ---
 
@@ -76,6 +78,10 @@ Das vollständige, bebilderte Benutzer-, Rollen-, Admin- und API-Handbuch liegt 
 | Thema | Dokument |
 |---|---|
 | Vollständiges Handbuch & Durchläufe | [GitHub Wiki](https://github.com/Ralle1976/timestamps/wiki) |
+| 12 vertonte Walkthrough-Videos (01–12) | [GitHub Pages Video-Player](https://ralle1976.github.io/timestamps/) |
+| Schulungskurs & bidirektionale REST-API | [`docs/SCHULUNGSKURS_CURRICULUM_UND_API.md`](docs/SCHULUNGSKURS_CURRICULUM_UND_API.md) |
+| System-Checkliste & Abdeckungsmatrix | [`docs/SYSTEM_CHECKLIST_UND_ABDECKUNG.md`](docs/SYSTEM_CHECKLIST_UND_ABDECKUNG.md) |
+| DACH-/EU-Future-Liste (Backlog) | [`docs/DACH_EU_FUTURE_LISTE.md`](docs/DACH_EU_FUTURE_LISTE.md) |
 | 5-Minuten-Self-Hosting & Backup-Test | [`SELF_HOSTING.md`](SELF_HOSTING.md) |
 | VPS-, Nginx-, Migrations- & Backup-Runbook | [`docs/DEPLOYMENT_RUNBOOK.md`](docs/DEPLOYMENT_RUNBOOK.md) |
 | Aktive Rollen- & Berechtigungsmatrix | [`docs/ROLLEN_MATRIX.md`](docs/ROLLEN_MATRIX.md) |

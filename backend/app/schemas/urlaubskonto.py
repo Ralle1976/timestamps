@@ -6,10 +6,10 @@ Resturlaub mit Verfall) und die Team-Kollisionswarnung.
 """
 from datetime import datetime, date
 from decimal import Decimal
-from typing import List, Optional
+from typing import List, Literal, Optional
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from .common import BaseSchema, TimestampSchema, TenantSchema
 
@@ -84,6 +84,7 @@ class KontoStandDetails(BaseSchema):
     uebertrag_verfallen: bool
     verfallen_am: date
     verbraucht_tage: float
+    bewegungen_tage: float = 0.0
     verbleibend_tage: float
     gesamtkontingent_tage: float
 
@@ -169,3 +170,30 @@ class AbwesenheitsMatrixResponse(BaseSchema):
     feiertage: List[MatrixFeiertagOut] = Field(default_factory=list)
     kollisionen: List[MatrixKollisionOut] = Field(default_factory=list)
     zeilen: List[MatrixZeileOut] = Field(default_factory=list)
+
+
+class UrlaubskontoBewegungCreateRequest(BaseSchema):
+    """Urlaubskonto-Buchung (+/- Tage != 0) fuer Auszahlung, Korrektur, Uebertrag oder Verfall."""
+
+    user_id: UUID
+    vorgangsart: Literal["auszahlung", "korrektur", "uebertrag", "verfall"]
+    betrag: Decimal
+    gueltig_am: date
+    periode_jahr: Optional[int] = Field(None, ge=2000, le=2100)
+    periode_monat: Optional[int] = Field(None, ge=1, le=12)
+    grund: str = Field(..., min_length=3, max_length=500)
+
+    @field_validator("betrag")
+    @classmethod
+    def _betrag_nonzero(cls, v: Decimal) -> Decimal:
+        if v == 0:
+            raise ValueError("betrag darf nicht 0 sein")
+        return v
+
+    @field_validator("grund")
+    @classmethod
+    def _clean_grund(cls, v: str) -> str:
+        cleaned = v.strip()
+        if len(cleaned) < 3:
+            raise ValueError("grund muss mindestens 3 Zeichen haben")
+        return cleaned

@@ -23,6 +23,7 @@ from app.core.auth import (
     require_tenant_admin,
     TokenPayload,
 )
+from app.core.berechtigungen import resolve_berechtigungen
 from app.db.database import get_db
 from app.models.zeitmodell import Zeitmodell, MitarbeiterZeitmodell
 from app.schemas.zeitmodell import (
@@ -32,6 +33,7 @@ from app.schemas.zeitmodell import (
     ZeitmodellUpdate,
     ZuweisungCreate,
     ZuweisungResponse,
+    ZuweisungUpdate,
 )
 from app.services import auth_service, zeitmodell_service
 from app.services.audit_history_helper import actor_role_for, record_change_history
@@ -39,6 +41,32 @@ from app.services.audit_history_helper import actor_role_for, record_change_hist
 logger = structlog.get_logger()
 
 router = APIRouter(prefix="/zeitmodelle", tags=["Zeitmodelle"])
+
+
+async def _require_zeitmodelle_leser(
+    current_user: TokenPayload = Depends(get_current_user),
+) -> TokenPayload:
+    actor = current_user.mitarbeiter
+    if actor is None or not getattr(actor, "is_active", True):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Admin- oder Prüfer-Berechtigung erforderlich")
+    rolle = getattr(actor, "rolle", None)
+    if rolle in ("admin", "pruefer_readonly") or resolve_berechtigungen(actor).zeitmodelle_bearbeiten:
+        return current_user
+    return await require_admin_oder_pruefer(current_user=current_user)
+
+
+async def _require_zeitmodelle_bearbeiter(
+    current_user: TokenPayload = Depends(get_current_user),
+) -> TokenPayload:
+    actor = current_user.mitarbeiter
+    if actor is None or not getattr(actor, "is_active", True):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Admin privileges required")
+    rolle = getattr(actor, "rolle", None)
+    if rolle == "pruefer_readonly":
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Read-only role: writes are not permitted")
+    if rolle == "admin" or resolve_berechtigungen(actor).zeitmodelle_bearbeiten:
+        return current_user
+    return await require_tenant_admin(current_user=current_user)
 
 
 def _antwort(m: Zeitmodell) -> ZeitmodellResponse:
@@ -90,7 +118,7 @@ async def _modell_scoped(db, tenant_id, modell_id):
 async def zeitmodelle_lesen(
     include_inactive: bool = False,
     db: AsyncSession = Depends(get_db),
-    tenant: TokenPayload = Depends(require_admin_oder_pruefer),
+    tenant: TokenPayload = Depends(_require_zeitmodelle_leser),
 ):
     """Alle aktiven Zeitmodelle des Mandanten (optional inkl. deaktivierter)."""
     stmt = select(Zeitmodell).where(Zeitmodell.tenant_id == tenant.tenant_id)
@@ -105,7 +133,7 @@ async def zeitmodelle_lesen(
 async def zeitmodell_anlegen(
     data: ZeitmodellCreate,
     db: AsyncSession = Depends(get_db),
-    tenant: TokenPayload = Depends(require_tenant_admin),
+    tenant: TokenPayload = Depends(_require_zeitmodelle_bearbeiter),
 ):
     """Zeitmodell anlegen (Konfig validiert; 400 bei Validierungsfehler)."""
     fehler = zeitmodell_service.pruefe_konfiguration(data.typ, data.konfiguration)
@@ -140,7 +168,7 @@ async def zeitmodell_aktualisieren(
     modell_id: UUID,
     data: ZeitmodellUpdate,
     db: AsyncSession = Depends(get_db),
-    tenant: TokenPayload = Depends(require_tenant_admin),
+    tenant: TokenPayload = Depends(_require_zeitmodelle_bearbeiter),
 ):
     """Zeitmodell aktualisieren (Revalidierung der Konfiguration)."""
     modell = await _modell_scoped(db, tenant.tenant_id, modell_id)
@@ -177,7 +205,7 @@ async def zeitmodell_aktualisieren(
 async def zeitmodell_loeschen(
     modell_id: UUID,
     db: AsyncSession = Depends(get_db),
-    tenant: TokenPayload = Depends(require_tenant_admin),
+    tenant: TokenPayload = Depends(_require_zeitmodelle_bearbeiter),
 ):
     """Zeitmodell GoBD-konform deaktivieren (Soft-Delete statt hartem Loeschen)."""
     modell = await _modell_scoped(db, tenant.tenant_id, modell_id)
@@ -201,7 +229,7 @@ async def zeitmodell_loeschen(
 async def zuweisungen_lesen(
     modell_id: UUID,
     db: AsyncSession = Depends(get_db),
-    tenant: TokenPayload = Depends(require_admin_oder_pruefer),
+    tenant: TokenPayload = Depends(_require_zeitmodelle_leser),
 ):
     """Zuweisungen eines Zeitmodells."""
     await _modell_scoped(db, tenant.tenant_id, modell_id)
@@ -220,7 +248,7 @@ async def zuweisung_anlegen(
     modell_id: UUID,
     data: ZuweisungCreate,
     db: AsyncSession = Depends(get_db),
-    tenant: TokenPayload = Depends(require_tenant_admin),
+    tenant: TokenPayload = Depends(_require_zeitmodelle_bearbeiter),
 ):
     """Mitarbeiter einem Zeitmodell zeitlich zuweisen. gueltig_bis NULL =
     offen; Ueberschneidungen blockiert der DB-Trigger (23P01 -> 400)."""
@@ -250,6 +278,63 @@ async def zuweisung_anlegen(
         valid_from_date=data.gueltig_von,
         reason=data.grund,
         before_dict=None,
+        after_dict=_zuweisung_audit(zuweisung),
+    )
+    try:
+        await db.commit()
+    except IntegrityError as exc:
+        await db.rollback()
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST,
+            "Zeitraum ueberschneidet sich mit einer bestehenden Zuweisung",
+        ) from exc
+    return _zuweisung_antwort(zuweisung)
+
+
+@router.patch("/zuweisungen/{zuweisung_id}", response_model=ZuweisungResponse)
+async def zuweisung_aktualisieren(
+    zuweisung_id: UUID,
+    data: ZuweisungUpdate,
+    db: AsyncSession = Depends(get_db),
+    tenant: TokenPayload = Depends(_require_zeitmodelle_bearbeiter),
+):
+    """Zuweisung befristen oder Zeitraum anpassen (z. B. gueltig_bis setzen fuer Modellwechsel)."""
+    zuweisung = (
+        await db.execute(
+            select(MitarbeiterZeitmodell).where(
+                MitarbeiterZeitmodell.tenant_id == tenant.tenant_id,
+                MitarbeiterZeitmodell.id == zuweisung_id,
+            )
+        )
+    ).scalar_one_or_none()
+    if zuweisung is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Zeitmodell-Zuweisung nicht gefunden")
+
+    before_dict = _zuweisung_audit(zuweisung)
+    if data.gueltig_von is not None:
+        zuweisung.gueltig_von = data.gueltig_von
+    if data.clear_gueltig_bis:
+        zuweisung.gueltig_bis = None
+    elif "gueltig_bis" in data.model_fields_set:
+        zuweisung.gueltig_bis = data.gueltig_bis
+    if data.grund is not None:
+        zuweisung.grund = data.grund.strip() or None
+
+    if zuweisung.gueltig_bis is not None and zuweisung.gueltig_bis < zuweisung.gueltig_von:
+        await db.rollback()
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "gueltig_bis liegt vor gueltig_von")
+
+    await record_change_history(
+        db,
+        tenant_id=tenant.tenant_id,
+        entity_type="mitarbeiter_zeitmodell",
+        entity_id=zuweisung.id,
+        action="UPDATE",
+        actor_user_id=tenant.user_id,
+        actor_role=actor_role_for(tenant),
+        valid_from_date=zuweisung.gueltig_von,
+        reason=zuweisung.grund,
+        before_dict=before_dict,
         after_dict=_zuweisung_audit(zuweisung),
     )
     try:

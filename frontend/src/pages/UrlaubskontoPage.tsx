@@ -11,6 +11,7 @@ import { CalendarDays, Plus, Search, Wallet } from 'lucide-react';
 import { MainLayout } from '../layouts';
 import { Button, ErrorBanner } from '../components/common';
 import { AbwesenheitsMatrix } from '../components/urlaub/AbwesenheitsMatrix';
+import { UrlaubBewegungenSection } from '../components/urlaub/UrlaubBewegungenSection';
 import { useAuth } from '../hooks';
 import { getErrorMessage } from '../services';
 import { getMitarbeiterOptionen } from '../services/kalenderService';
@@ -27,12 +28,27 @@ const STAND_KARTEN: { key: keyof KontoMitStand['stand']; label: string; einheit:
   { key: 'jahresanspruch_tage', label: 'Jahresanspruch', einheit: 'Tage' },
   { key: 'anspruch_anteilig_tage', label: 'Anspruch anteilig', einheit: 'Tage' },
   { key: 'uebertrag_tage', label: 'Übertrag Vorjahr', einheit: 'Tage' },
+  { key: 'bewegungen_tage', label: 'Korrekturen (+/-)', einheit: 'Tage' },
   { key: 'verbraucht_tage', label: 'Verbraucht', einheit: 'Tage' },
   { key: 'verbleibend_tage', label: 'Verbleibend', einheit: 'Tage', accent: true },
 ];
 
+function fmtDeTage(val: number | string | undefined, signed = false): string {
+  const num = Number(val ?? 0);
+  const abs = Math.abs(num).toFixed(1).replace('.', ',');
+  if (signed) return `${num >= 0 ? '+' : '-'}${abs} Tage`;
+  return `${num < 0 ? '-' : ''}${abs} Tage`;
+}
+
+function fmtDateDE(iso?: string | null): string {
+  if (!iso) return '—';
+  const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? `${m[3]}.${m[2]}.${m[1]}` : iso;
+}
+
 export const UrlaubskontoPage: React.FC = () => {
-  const { isAdmin } = useAuth();
+  const { user, isAdmin } = useAuth();
+  const canManageKonten = isAdmin || user?.rolle === 'sachbearbeiter_lohn';
   const [jahr, setJahr] = useState(() => new Date().getFullYear());
   const [mein, setMein] = useState<KontoMitStand | null>(null);
   const [konten, setKonten] = useState<KontoMitStand[]>([]);
@@ -56,7 +72,7 @@ export const UrlaubskontoPage: React.FC = () => {
           .then(setMein)
           .catch(() => setMein(null)),
       ];
-      if (isAdmin) {
+      if (canManageKonten) {
         jobs.push(getKonten(jahr).then(setKonten));
         jobs.push(getMitarbeiterOptionen().then(setMitarbeiter).catch(() => setMitarbeiter([])));
       }
@@ -64,7 +80,7 @@ export const UrlaubskontoPage: React.FC = () => {
     } catch (e) {
       setError(getErrorMessage(e));
     }
-  }, [jahr, isAdmin]);
+  }, [jahr, canManageKonten]);
 
   useEffect(() => {
     void laden();
@@ -259,8 +275,8 @@ export const UrlaubskontoPage: React.FC = () => {
             ))}
         </section>
 
-        {/* Admin: Konten aller Mitarbeiter */}
-        {isAdmin && (
+        {/* Admin / Sachbearbeitung Lohn: Konten aller Mitarbeiter */}
+        {canManageKonten && (
           <section
             aria-labelledby="konten-heading"
             className="space-y-3 rounded-lg border border-ink-border bg-surface p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-5"
@@ -280,6 +296,7 @@ export const UrlaubskontoPage: React.FC = () => {
                     <th className="px-3 py-2.5 text-right">Anspruch</th>
                     <th className="px-3 py-2.5 text-right">Anteilig</th>
                     <th className="px-3 py-2.5 text-right">Übertrag</th>
+                    <th className="px-3 py-2.5 text-right">Korrekturen</th>
                     <th className="px-3 py-2.5 text-right">Verbraucht</th>
                     <th className="px-3 py-2.5 text-right">Verbleibend</th>
                     <th className="px-3.5 py-2.5 text-right">Verfall</th>
@@ -291,6 +308,7 @@ export const UrlaubskontoPage: React.FC = () => {
                       zeile.konto.mitarbeiter_name ||
                       nameLookup.get(zeile.konto.user_id) ||
                       zeile.konto.user_id.slice(0, 8);
+                    const bewTage = Number(zeile.stand.bewegungen_tage ?? 0);
                     return (
                       <tr key={zeile.konto.id} className="hover:bg-surface-canvas">
                         <td className="px-3.5 py-2.5">
@@ -302,22 +320,25 @@ export const UrlaubskontoPage: React.FC = () => {
                           )}
                         </td>
                         <td className="px-3 py-2.5 text-right tabular-nums">
-                          {Number(zeile.stand.jahresanspruch_tage).toFixed(1)}
+                          {fmtDeTage(zeile.stand.jahresanspruch_tage)}
                         </td>
                         <td className="px-3 py-2.5 text-right tabular-nums">
-                          {Number(zeile.stand.anspruch_anteilig_tage).toFixed(1)}
+                          {fmtDeTage(zeile.stand.anspruch_anteilig_tage)}
                         </td>
                         <td className="px-3 py-2.5 text-right tabular-nums">
-                          {Number(zeile.stand.uebertrag_tage).toFixed(1)}
+                          {fmtDeTage(zeile.stand.uebertrag_tage)}
                         </td>
                         <td className="px-3 py-2.5 text-right tabular-nums">
-                          {Number(zeile.stand.verbraucht_tage).toFixed(1)}
+                          {bewTage === 0 ? '0,0 Tage' : fmtDeTage(bewTage, true)}
+                        </td>
+                        <td className="px-3 py-2.5 text-right tabular-nums">
+                          {fmtDeTage(zeile.stand.verbraucht_tage)}
                         </td>
                         <td className="px-3 py-2.5 text-right font-semibold tabular-nums text-success-600">
-                          {Number(zeile.stand.verbleibend_tage).toFixed(1)}
+                          {fmtDeTage(zeile.stand.verbleibend_tage)}
                         </td>
                         <td className="px-3.5 py-2.5 text-right text-xs text-ink-muted tabular-nums">
-                          {zeile.stand.verfallen_am}
+                          {fmtDateDE(zeile.stand.verfallen_am)}
                         </td>
                       </tr>
                     );
@@ -381,6 +402,12 @@ export const UrlaubskontoPage: React.FC = () => {
               </Button>
               {nFehler && <p className="w-full text-sm text-[#B91C1C]">{nFehler}</p>}
             </form>
+
+            <UrlaubBewegungenSection
+              jahr={jahr}
+              mitarbeiter={mitarbeiter}
+              canBook={isAdmin || user?.rolle === 'sachbearbeiter_lohn'}
+            />
           </section>
         )}
       </div>

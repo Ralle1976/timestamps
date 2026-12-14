@@ -83,10 +83,14 @@ export const InboxPage: React.FC = () => {
       return;
     }
     setBusyId(item.id);
+    const localToUtc = (dStr: string, hhmm: string): string => {
+      const parsed = new Date(`${dStr}T${hhmm}:00`);
+      return Number.isNaN(parsed.getTime()) ? `${dStr}T${hhmm}:00Z` : parsed.toISOString();
+    };
     try {
       await resolveAutoPauseBreak(item.id, {
-        break_start_utc: `${item.work_date}T${breakStart}:00Z`,
-        break_end_utc: `${item.work_date}T${breakEnd}:00Z`,
+        break_start_utc: localToUtc(item.work_date, breakStart),
+        break_end_utc: localToUtc(item.work_date, breakEnd),
         reason: breakReason.trim(),
       });
       toast.success('Echte Pause verbucht — Lohn und Auftrag synchronisiert.');

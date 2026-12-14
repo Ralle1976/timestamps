@@ -59,6 +59,8 @@ class AuftragsLeistungRepo:
         beschreibung: Optional[str] = None,
         einheit: str = "h",
         stundensatz: Optional[float] = None,
+        ist_produktiv: bool = True,
+        ist_bezahlt: bool = True,
         ist_standard: bool = False,
     ) -> AuftragsLeistung:
         entry = AuftragsLeistung(
@@ -69,6 +71,8 @@ class AuftragsLeistungRepo:
             beschreibung=beschreibung,
             einheit=einheit,
             stundensatz=stundensatz,
+            ist_produktiv=ist_produktiv,
+            ist_bezahlt=ist_bezahlt,
             ist_standard=ist_standard,
             is_active=True,
         )
@@ -87,6 +91,8 @@ class AuftragsLeistungRepo:
         einheit: Optional[str] = None,
         stundensatz: Optional[float] = None,
         stundensatz_entfernen: bool = False,
+        ist_produktiv: Optional[bool] = None,
+        ist_bezahlt: Optional[bool] = None,
         ist_standard: Optional[bool] = None,
     ) -> Optional[AuftragsLeistung]:
         """Teil-Update: None = Feld unveraendert. stundensatz_entfernen=True
@@ -106,6 +112,10 @@ class AuftragsLeistungRepo:
             entry.stundensatz = None
         elif stundensatz is not None:
             entry.stundensatz = stundensatz
+        if ist_produktiv is not None:
+            entry.ist_produktiv = ist_produktiv
+        if ist_bezahlt is not None:
+            entry.ist_bezahlt = ist_bezahlt
         if ist_standard is not None:
             entry.ist_standard = ist_standard
         entry.updated_at = datetime.utcnow()

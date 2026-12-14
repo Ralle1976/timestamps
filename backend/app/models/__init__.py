@@ -113,6 +113,14 @@ from app.models.urlaubskonto import Urlaubskonto
 from app.models.monatsabschluss import Monatsabschluss
 # MS 15: Arbeitsunfall-Dokumentation (SGB VII §193)
 from app.models.arbeitsunfall import Arbeitsunfall, ARBEITSUNFALL_STATUS
+# Wave 5: Historie, KontoBewegung (+/-), Flexible Merkmale & API-Tokens
+from app.models.wave5 import (
+    ApiToken,
+    KontoBewegung,
+    MerkmalDefinition,
+    MerkmalWert,
+    MitarbeiterHistorie,
+)
 
 # Export all models
 __all__ = [
@@ -211,4 +219,9 @@ __all__ = [
     "Betriebsferien",
     "Urlaubskonto",
     "Monatsabschluss",
+    "MitarbeiterHistorie",
+    "KontoBewegung",
+    "MerkmalDefinition",
+    "MerkmalWert",
+    "ApiToken",
 ]

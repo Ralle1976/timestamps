@@ -122,7 +122,12 @@ export const KioskVerwaltungPage: React.FC = () => {
             <Card variant="bordered">
               <CardHeader>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-lg font-semibold text-ink">Mitarbeiter</h2>
+                  <div>
+                    <h2 className="text-lg font-semibold text-ink">Mitarbeiter</h2>
+                    <p className="text-xs text-ink-muted">
+                      Für das Wandterminal unter <code className="font-mono">/kiosk</code> wird einmalig die Mandanten-ID (UUID) hinterlegt.
+                    </p>
+                  </div>
                   {daten.login_sperre && daten.login_sperre.gesperrt_bis && (
                     <span className="rounded bg-amber-100 px-2 py-1 text-xs font-medium text-amber-800">
                       Anmeldung gesperrt bis {formatDateTime(daten.login_sperre.gesperrt_bis)}

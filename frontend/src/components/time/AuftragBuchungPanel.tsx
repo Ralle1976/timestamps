@@ -141,8 +141,8 @@ export const AuftragBuchungPanel: React.FC = () => {
     const onSynced = () => {
       void ladeBasis();
     };
-    window.addEventListener('zeitralle:auftrag-synced', onSynced);
-    return () => window.removeEventListener('zeitralle:auftrag-synced', onSynced);
+    window.addEventListener('timestamps:auftrag-synced', onSynced);
+    return () => window.removeEventListener('timestamps:auftrag-synced', onSynced);
   }, [ladeBasis]);
 
   // Leistungen des gewählten Auftrags nachladen ('' = intern → keine Tätigkeiten)
@@ -203,8 +203,14 @@ export const AuftragBuchungPanel: React.FC = () => {
     if (modus === 'kolonne' && selectedMitglieder.size > 0) {
       payload.mitglieder_ids = Array.from(selectedMitglieder);
     }
-    payload.ist_produktiv = istProduktiv;
-    if (!istProduktiv && unproduktivGrund.trim()) {
+    const gewLeistung = ziel.leistungId ? leistungen.find((l) => l.id === ziel.leistungId) : undefined;
+    if (gewLeistung) {
+      payload.ist_produktiv = gewLeistung.ist_produktiv;
+      payload.ist_bezahlt = gewLeistung.ist_bezahlt;
+    } else {
+      payload.ist_produktiv = istProduktiv;
+    }
+    if (!payload.ist_produktiv && unproduktivGrund.trim()) {
       payload.unproduktiv_grund = unproduktivGrund.trim();
     }
     return payload;
@@ -512,23 +518,41 @@ export const AuftragBuchungPanel: React.FC = () => {
           <div className="mt-4">
             <p className="mb-2 text-sm font-medium text-ink">Tätigkeit / Leistung (optional)</p>
             <div className="flex flex-wrap gap-2">
-              {leistungen.map((l) => (
+              {leistungen.map((l) => {
+                const quadBadge = l.ist_produktiv
+                  ? l.ist_bezahlt
+                    ? 'P·B'
+                    : 'P·Unb'
+                  : l.ist_bezahlt
+                    ? 'U·B'
+                    : 'U·Unb';
+                return (
                 <button
                   key={l.id}
                   type="button"
                   onClick={() => starteOderWechsle({ auftragId, leistungId: l.id })}
                   disabled={busy}
+                  title={`${l.ist_produktiv ? 'Produktiv' : 'Unproduktiv'} / ${l.ist_bezahlt ? 'Bezahlt' : 'Unbezahlt'}`}
                   className={
-                    'min-h-[44px] rounded-full border px-3 py-1.5 text-sm transition-colors duration-150 ' +
+                    'inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors duration-150 ' +
                     (leistungId === l.id
                       ? 'border-primary-600 bg-primary-600 text-white'
                       : 'border-ink-strong bg-surface text-ink hover:bg-primary-50')
                   }
                 >
-                  {l.name}
-                  {l.ist_standard ? ' ★' : ''}
+                  <span>{l.name}{l.ist_standard ? ' ★' : ''}</span>
+                  <span
+                    className={
+                      leistungId === l.id
+                        ? 'rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-semibold'
+                        : 'rounded bg-surface-sunken px-1.5 py-0.5 text-[10px] font-semibold text-ink-muted'
+                    }
+                  >
+                    {quadBadge}
+                  </span>
                 </button>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}

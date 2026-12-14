@@ -14,7 +14,12 @@ import structlog
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.auth import TokenPayload, get_current_tenant_id, require_admin
+from app.core.abteilung_rbac import (
+    load_allowed_kolonne_ids,
+    load_scoped_user_ids,
+    resolve_department_scope,
+)
+from app.core.auth import TokenPayload, get_current_tenant_id, get_current_user, require_admin
 from app.core.limiter import limiter
 from app.core.rate_limits import RATE_LIMITS
 from app.db.database import get_db
@@ -46,23 +51,60 @@ def _http(exc: ZertifikatFehler) -> HTTPException:
     return HTTPException(exc.status_code, detail={"message": exc.message})
 
 
+async def _require_zertifikate_leser(
+    current_user: TokenPayload = Depends(get_current_user),
+) -> TokenPayload:
+    actor = current_user.mitarbeiter
+    if (
+        not actor
+        or not getattr(actor, "is_active", True)
+        or getattr(actor, "rolle", None) not in ("admin", "kolonnenführer")
+    ):
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN,
+            detail="Admin- oder Kolonnenführer-Berechtigung erforderlich",
+        )
+    return current_user
+
+
 @router.get("", response_model=list[ZertifikatResponse])
 @limiter.limit(RATE_LIMITS["history"])
 async def liste(
     request: Request,
     mitarbeiter_id: Optional[uuid.UUID] = Query(default=None),
     ablaufend_in_tage: Optional[int] = Query(default=None, ge=0, le=3650),
-    current_user: TokenPayload = Depends(require_admin),
+    current_user: TokenPayload = Depends(_require_zertifikate_leser),
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):
-    """All certificates; optional by employee or expiring within N days."""
-    return await ZertifikatService(db).liste(
+    """All certificates; admin sees tenant-wide, kolonnenfuehrer sees crew-scoped read-only."""
+    rolle = getattr(current_user.mitarbeiter, "rolle", None)
+    allowed_users: Optional[set[uuid.UUID]] = None
+    if rolle == "kolonnenführer":
+        scope = await resolve_department_scope(db, current_user)
+        await load_allowed_kolonne_ids(
+            db, scope, getattr(current_user.mitarbeiter, "kolonne_id", None)
+        )
+        allowed_users = await load_scoped_user_ids(db, scope)
+        if allowed_users is None:
+            allowed_users = {current_user.user_id}
+        else:
+            allowed_users = set(allowed_users) | {current_user.user_id}
+        if mitarbeiter_id is not None and mitarbeiter_id not in allowed_users:
+            raise HTTPException(
+                status.HTTP_403_FORBIDDEN,
+                detail="Kein Zugriff auf Zertifikate ausserhalb der eigenen Kolonne",
+            )
+
+    rows = await ZertifikatService(db).liste(
         tenant_id=tenant_id,
         heute=_heute(),
         mitarbeiter_id=mitarbeiter_id,
         ablaufend_in_tage=ablaufend_in_tage,
     )
+    if allowed_users is not None:
+        return [r for r in rows if r.mitarbeiter_id in allowed_users]
+    return rows
 
 
 @router.post("", response_model=ZertifikatResponse, status_code=status.HTTP_201_CREATED)

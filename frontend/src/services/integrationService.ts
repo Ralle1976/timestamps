@@ -7,6 +7,9 @@
 import { apiClient } from './api';
 import { parseContentDisposition, triggerBlobDownload } from './analyticsService';
 import type {
+  ApiKeyCreateRequest,
+  ApiKeyCreateResponse,
+  ApiKeySummary,
   ExportBatchKurz,
   ExportProfilInfo,
   ImportErgebnis,
@@ -115,4 +118,20 @@ export async function ladeImportVorlage(): Promise<string> {
     parseContentDisposition(header) ?? 'TimeStamps_Auftraege_Vorlage.csv';
   triggerBlobDownload(response.data as Blob, filename);
   return filename;
+}
+
+// ===== REST-API Schluessel (Wave 5: X-API-Key Verwaltung) =====
+
+export async function getApiKeys(): Promise<ApiKeySummary[]> {
+  const { data } = await apiClient.get<ApiKeySummary[]>('/integrations/api-keys');
+  return data;
+}
+
+export async function createApiKey(payload: ApiKeyCreateRequest): Promise<ApiKeyCreateResponse> {
+  const { data } = await apiClient.post<ApiKeyCreateResponse>('/integrations/api-keys', payload);
+  return data;
+}
+
+export async function revokeApiKey(tokenId: string): Promise<void> {
+  await apiClient.delete(`/integrations/api-keys/${tokenId}`);
 }

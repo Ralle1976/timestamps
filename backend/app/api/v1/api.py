@@ -81,6 +81,8 @@ from app.routers import (
     bauakte,
     # Wave 4
     arbeitsplaene,
+    # Wave 5
+    merkmale,
     # GPS & OSM Add-on
     gps,
     # Tenant Branding / UI-Theme
@@ -401,6 +403,9 @@ api_router.include_router(bauakte.router)
 
 # Wave 4
 api_router.include_router(arbeitsplaene.router)
+
+# Wave 5
+api_router.include_router(merkmale.router)
 
 # Health check endpoint (included in API v1)
 @api_router.get("/ping", tags=["Health"])

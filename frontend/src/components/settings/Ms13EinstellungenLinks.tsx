@@ -20,6 +20,24 @@ const einstiege = [
     text: 'Fehlende Pflichtpause ab 6 Stunden automatisch ergänzen (ArbZG §4).',
     icon: TimerReset,
   },
+  {
+    path: '/merkmale',
+    titel: 'Merkmale (Eigene Felder)',
+    text: 'Individuelle Mitarbeiter- & Auftragsmerkmale definieren und für Tabellenfilter freischalten.',
+    icon: Building2,
+  },
+  {
+    path: '/kiosk/verwaltung',
+    titel: 'Kiosk-Terminals',
+    text: 'Baustellen- & Werkstatt-Terminals per Pairing-Code einrichten und überwachen.',
+    icon: TimerReset,
+  },
+  {
+    path: '/zertifikate',
+    titel: 'Zertifikate & Nachweise',
+    text: 'Führerscheine, Sicherheitsunterweisungen und Ablaufwarnungen pflegen.',
+    icon: Building2,
+  },
 ];
 
 export const Ms13EinstellungenLinks: React.FC = () => (

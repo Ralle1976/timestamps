@@ -129,3 +129,28 @@ export interface ImportErgebnis {
   aktualisiert: number;
   fehler: number;
 }
+
+export type ApiKeyScope = 'read' | 'read_write' | 'admin';
+
+export interface ApiKeyCreateRequest {
+  name: string;
+  scope?: ApiKeyScope;
+  gueltig_bis?: string | null;
+}
+
+export interface ApiKeySummary {
+  id: string;
+  tenant_id: string;
+  name: string;
+  prefix: string;
+  scope: ApiKeyScope;
+  erstellt_von?: string | null;
+  letzte_nutzung_am?: string | null;
+  gueltig_bis?: string | null;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface ApiKeyCreateResponse extends ApiKeySummary {
+  api_key: string;
+}

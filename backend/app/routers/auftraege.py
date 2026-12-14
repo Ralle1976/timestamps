@@ -16,14 +16,17 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from typing import List, Optional
 import uuid
 
+from sqlalchemy import select
 from app.models.auftrag import Auftrag
+from app.models.zeitbuchung import Zeitbuchung
 from app.models.schemas import (
     AuftragCreateRequest,
     AuftragResponse,
 )
 from app.schemas.gps import AuftragStandortResponse
 from app.core.auth import get_current_user, get_current_tenant_id, require_tenant_admin, TokenPayload
-from app.core.abteilung_rbac import load_allowed_kolonne_ids, resolve_department_scope
+from app.core.abteilung_rbac import load_allowed_kolonne_ids, load_user_kolonne_ids, resolve_department_scope
+from app.core.berechtigungen import has_override, resolve_berechtigungen
 from app.db.database import get_db
 from app.repositories.auftrag_repo import AuftragRepo, AUFTRAG_STATUSES
 from app.repositories.auftrag_standort_repo import AuftragStandortRepo
@@ -89,6 +92,20 @@ async def _validate_kolonne(repo: AuftragRepo, tenant_id: uuid.UUID, kolonne_id:
         )
 
 
+async def _require_auftraege_bearbeiter(
+    current_user: TokenPayload = Depends(get_current_user),
+) -> TokenPayload:
+    actor = getattr(current_user, "mitarbeiter", None)
+    if actor is None or not getattr(actor, "is_active", True):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Admin privileges required")
+    rolle = getattr(actor, "rolle", None)
+    if rolle == "pruefer_readonly":
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Read-only role: writes are not permitted")
+    if rolle == "admin" or resolve_berechtigungen(actor).auftraege_bearbeiten:
+        return current_user
+    return await require_tenant_admin(current_user=current_user)
+
+
 async def _resolve_allowed_kolonnen(
     db: AsyncSession,
     current_user: TokenPayload,
@@ -99,9 +116,69 @@ async def _resolve_allowed_kolonnen(
         or getattr(current_user, "mitarbeiter", None) is not None
     ):
         return None
+    actor = getattr(current_user, "mitarbeiter", None)
+    if actor is not None and has_override(actor, "auftraege_sichtbarkeit"):
+        sicht = resolve_berechtigungen(actor).auftraege_sichtbarkeit
+        if sicht == "alle":
+            return None
+        if sicht == "kolonne":
+            tenant_id = getattr(current_user, "tenant_id", None) or getattr(actor, "tenant_id", None)
+            primary_kol = getattr(actor, "kolonne_id", None)
+            kols = await load_user_kolonne_ids(
+                db,
+                tenant_id=tenant_id,
+                user_id=current_user.user_id,
+                primary_kolonne_id=primary_kol,
+            )
+            return set(kols)
     scope = await resolve_department_scope(db, current_user)
     primary_kol = getattr(getattr(current_user, "mitarbeiter", None), "kolonne_id", None)
     return await load_allowed_kolonne_ids(db, scope, primary_kol)
+
+
+async def _filter_auftraege_by_sichtbarkeit(
+    db: AsyncSession,
+    current_user: TokenPayload,
+    tenant_id: uuid.UUID,
+    auftraege: List[Auftrag],
+) -> List[Auftrag]:
+    actor = getattr(current_user, "mitarbeiter", None)
+    if actor is not None and has_override(actor, "auftraege_sichtbarkeit"):
+        sicht = resolve_berechtigungen(actor).auftraege_sichtbarkeit
+        if sicht == "alle":
+            return auftraege
+        if sicht == "eigene":
+            own_kols = await load_user_kolonne_ids(
+                db,
+                tenant_id=tenant_id,
+                user_id=current_user.user_id,
+                primary_kolonne_id=getattr(actor, "kolonne_id", None),
+            )
+            booked_rows = (
+                await db.execute(
+                    select(Zeitbuchung.auftrag_id).where(
+                        Zeitbuchung.tenant_id == tenant_id,
+                        Zeitbuchung.user_id == current_user.user_id,
+                        Zeitbuchung.is_storniert.is_(False),
+                    )
+                )
+            ).scalars().all()
+            booked_ids = {aid for aid in booked_rows if aid is not None}
+            return [
+                a
+                for a in auftraege
+                if a.typ == "intern"
+                or getattr(a, "created_by", None) == current_user.user_id
+                or (a.kolonne_id is not None and a.kolonne_id in own_kols)
+                or a.id in booked_ids
+            ]
+
+    allowed_kols = await _resolve_allowed_kolonnen(db, current_user)
+    if allowed_kols is not None:
+        return [
+            a for a in auftraege if a.kolonne_id is None or a.kolonne_id in allowed_kols
+        ]
+    return auftraege
 
 
 # =============================================================================
@@ -130,11 +207,7 @@ async def list_auftraege(
     auftraege = await repo.list(
         tenant_id=tenant_id, is_active=is_active, status_filter=status_filter
     )
-    allowed_kols = await _resolve_allowed_kolonnen(db, current_user)
-    if allowed_kols is not None:
-        auftraege = [
-            a for a in auftraege if a.kolonne_id is None or a.kolonne_id in allowed_kols
-        ]
+    auftraege = await _filter_auftraege_by_sichtbarkeit(db, current_user, tenant_id, auftraege)
     standorte_fn = getattr(repo, "list_standorte_map", None)
     standorte_map = (
         await standorte_fn(tenant_id=tenant_id, auftrag_ids=[a.id for a in auftraege])
@@ -154,7 +227,7 @@ async def list_auftraege(
 async def create_auftrag(
     request: Request,
     data: AuftragCreateRequest,
-    current_user: TokenPayload = Depends(require_tenant_admin),
+    current_user: TokenPayload = Depends(_require_auftraege_bearbeiter),
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):
@@ -262,13 +335,12 @@ async def get_auftrag(
     if auftrag is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Auftrag not found")
 
-    if auftrag.kolonne_id is not None:
-        allowed_kols = await _resolve_allowed_kolonnen(db, current_user)
-        if allowed_kols is not None and auftrag.kolonne_id not in allowed_kols:
-            raise HTTPException(
-                status.HTTP_403_FORBIDDEN,
-                "Zugriff außerhalb der eigenen Abteilung oder Kolonne nicht erlaubt",
-            )
+    filtered = await _filter_auftraege_by_sichtbarkeit(db, current_user, tenant_id, [auftrag])
+    if not filtered:
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN,
+            "Zugriff außerhalb der eigenen Abteilung oder Kolonne nicht erlaubt",
+        )
 
     standorte_fn = getattr(repo, "list_standorte_map", None)
     standorte_map = (
@@ -290,7 +362,7 @@ async def update_auftrag(
     request: Request,
     auftrag_id: uuid.UUID,
     data: AuftragCreateRequest,
-    current_user: TokenPayload = Depends(require_tenant_admin),
+    current_user: TokenPayload = Depends(_require_auftraege_bearbeiter),
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):
@@ -389,7 +461,7 @@ async def update_auftrag_status(
     request: Request,
     auftrag_id: uuid.UUID,
     new_status: str,
-    current_user: TokenPayload = Depends(require_tenant_admin),
+    current_user: TokenPayload = Depends(_require_auftraege_bearbeiter),
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):
@@ -469,7 +541,7 @@ async def update_auftrag_status(
 async def deactivate_auftrag(
     request: Request,
     auftrag_id: uuid.UUID,
-    current_user: TokenPayload = Depends(require_tenant_admin),
+    current_user: TokenPayload = Depends(_require_auftraege_bearbeiter),
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):

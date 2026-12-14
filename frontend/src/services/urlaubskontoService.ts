@@ -28,6 +28,7 @@ export interface KontoStand {
   jahresanspruch_tage: number;
   anspruch_anteilig_tage: number;
   uebertrag_tage: number;
+  bewegungen_tage?: number;
   uebertrag_verfallen: boolean;
   verfallen_am: string;
   verbraucht_tage: number;

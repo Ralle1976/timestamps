@@ -41,6 +41,7 @@ export default function EinsatzDialog({
   const [endZeit, setEndZeit] = useState(e?.end_zeit?.slice(0, 5) ?? '');
   const [notiz, setNotiz] = useState(e?.notiz ?? '');
   const [busy, setBusy] = useState(false);
+  const [dlgError, setDlgError] = useState<string | null>(null);
   const [regeln, setRegeln] = useState<SerieRegeln>(SERIE_DEFAULTS);
   const [rVon, setRVon] = useState(range?.von ?? zelle?.datum ?? '');
   const [rBis, setRBis] = useState(range?.bis ?? zelle?.datum ?? '');
@@ -197,11 +198,22 @@ export default function EinsatzDialog({
             ))}
           </ul>
         )}
+        {dlgError && (
+          <p role="alert" className="mt-2 rounded border border-red-300 bg-red-50 px-3 py-2 text-xs text-red-800">
+            {dlgError}
+          </p>
+        )}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
           <span className="flex-1">
             {e && (
               <button type="button" disabled={busy}
-                onClick={async () => { setBusy(true); try { await onStorno(e.id); onClose(); } finally { setBusy(false); } }}
+                onClick={async () => {
+                  setBusy(true);
+                  setDlgError(null);
+                  try { await onStorno(e.id); onClose(); }
+                  catch (err) { setDlgError(err instanceof Error ? err.message : 'Fehler beim Absagen'); }
+                  finally { setBusy(false); }
+                }}
                 className="min-h-[44px] rounded-md border border-danger-600/40 px-3 py-2 text-xs font-semibold text-danger-600 hover:bg-danger-50">
                 Einsatz absagen
               </button>
@@ -214,9 +226,12 @@ export default function EinsatzDialog({
           <button type="button" disabled={busy || !datum || (serienModus && tage.length === 0)}
             onClick={async () => {
               setBusy(true);
+              setDlgError(null);
               try {
                 await onSpeichern(e?.id ?? null, payload, serienModus ? tage : undefined);
                 onClose();
+              } catch (err) {
+                setDlgError(err instanceof Error ? err.message : 'Speichern wegen Konflikt abgelehnt');
               } finally { setBusy(false); }
             }}
             className="min-h-[44px] rounded-md bg-primary-600 px-4 py-2 text-xs font-semibold text-white hover:bg-primary-700 disabled:opacity-40">

@@ -11,6 +11,7 @@ import { Plus } from 'lucide-react';
 
 import { MainLayout } from '../layouts';
 import { Button, Card, CardContent, CardHeader, CardTitle, EmptyState, InlineAlert, Spinner } from '../components/common';
+import { useAuth } from '../hooks';
 import { RegieberichtDetail } from '../components/aussendienst/RegieberichtDetail';
 import {
   createRegiebericht,
@@ -22,6 +23,8 @@ import {
 import type { Auftrag, AussendienstStatus, Regiebericht } from '../types';
 
 export const RegieberichtPage: React.FC = () => {
+  const { user } = useAuth();
+  const isReadonly = user?.rolle === 'pruefer_readonly';
   const [status, setStatus] = useState<AussendienstStatus | null>(null);
   const [liste, setListe] = useState<Regiebericht[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -118,7 +121,7 @@ export const RegieberichtPage: React.FC = () => {
       <div className="mx-auto max-w-3xl space-y-6">
         <div className="flex items-center justify-between gap-2">
           <h1 className="text-2xl font-semibold text-ink sm:text-3xl">Regieberichte</h1>
-          {!erstellOffen && ausgewaehlt === null && (
+          {!isReadonly && !erstellOffen && ausgewaehlt === null && (
             <Button onClick={() => setErstellOffen(true)}>
               <Plus className="me-1 h-4 w-4" aria-hidden="true" />
               Neuer Bericht
@@ -194,8 +197,8 @@ export const RegieberichtPage: React.FC = () => {
               <EmptyState
                 title="Noch keine Regieberichte"
                 description="Erstellen Sie einen digitalen Kunden-Regiebericht inklusive Touch-Signatur und PDF."
-                actionLabel="Neuer Bericht"
-                onAction={() => setErstellOffen(true)}
+                actionLabel={isReadonly ? undefined : 'Neuer Bericht'}
+                onAction={isReadonly ? undefined : () => setErstellOffen(true)}
               />
             ) : (
               liste.map((bericht) => (

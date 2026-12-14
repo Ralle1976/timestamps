@@ -20,6 +20,7 @@ from app.models.buchung_schemas import (
     LeistungCreateRequest,
     LeistungResponse,
     LeistungUpdateRequest,
+    compute_kategorie,
 )
 from app.core.auth import get_current_user, get_current_tenant_id, require_admin, TokenPayload
 from app.db.database import get_db
@@ -36,6 +37,8 @@ router = APIRouter(tags=["Leistungen"])
 
 def _leistung_response(leistung: AuftragsLeistung) -> LeistungResponse:
     """Map an ORM AuftragsLeistung to its API response schema."""
+    ist_prod = bool(getattr(leistung, "ist_produktiv", True))
+    ist_bez = bool(getattr(leistung, "ist_bezahlt", True))
     return LeistungResponse(
         id=leistung.id,
         auftrag_id=leistung.auftrag_id,
@@ -49,6 +52,9 @@ def _leistung_response(leistung: AuftragsLeistung) -> LeistungResponse:
             if leistung.stundensatz is not None
             else None
         ),
+        ist_produktiv=ist_prod,
+        ist_bezahlt=ist_bez,
+        kategorie=compute_kategorie(ist_prod, ist_bez),
         ist_standard=leistung.ist_standard,
         is_active=leistung.is_active,
         created_at=leistung.created_at,
@@ -127,6 +133,8 @@ async def create_leistung(
             beschreibung=data.beschreibung,
             einheit=data.einheit,
             stundensatz=data.stundensatz,
+            ist_produktiv=data.ist_produktiv,
+            ist_bezahlt=data.ist_bezahlt,
             ist_standard=data.ist_standard,
         )
 
@@ -140,6 +148,8 @@ async def create_leistung(
                 "auftrag_id": str(auftrag_id),
                 "name": data.name,
                 "einheit": data.einheit,
+                "ist_produktiv": data.ist_produktiv,
+                "ist_bezahlt": data.ist_bezahlt,
                 "ist_standard": data.ist_standard,
             },
             ip_adresse=request.client.host if request.client else None,
@@ -201,6 +211,8 @@ async def update_leistung(
             einheit=data.einheit,
             stundensatz=data.stundensatz,
             stundensatz_entfernen=("stundensatz" in data.model_fields_set and data.stundensatz is None),
+            ist_produktiv=data.ist_produktiv,
+            ist_bezahlt=data.ist_bezahlt,
             ist_standard=data.ist_standard,
         )
 
@@ -214,6 +226,8 @@ async def update_leistung(
             neuer_wert={
                 "name": data.name,
                 "einheit": data.einheit,
+                "ist_produktiv": data.ist_produktiv,
+                "ist_bezahlt": data.ist_bezahlt,
                 "ist_standard": data.ist_standard,
             },
             ip_adresse=request.client.host if request.client else None,

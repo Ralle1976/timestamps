@@ -51,7 +51,7 @@ const SCHICHT_ZOOMS: { tage: number; label: string }[] = [
 type SchichtplanTab = 'plan' | 'zuordnung' | 'stammdaten' | 'zuschlaege';
 
 function iso(d: Date): string {
-  return d.toISOString().slice(0, 10);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
 export const SchichtplanPage: React.FC = () => {

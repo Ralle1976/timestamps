@@ -5,8 +5,11 @@ Secure HS256 JWT authentication and database-authoritative RBAC.
 from fastapi import Depends, HTTPException, status, Request
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from jose import jwt, JWTError
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from types import SimpleNamespace
 from typing import Optional
+import hashlib
 import uuid
 from datetime import datetime, timezone
 
@@ -15,10 +18,29 @@ from app.core.identity import resolve_mitarbeiter
 from app.db.database import get_db
 from app.models.mitarbeiter import Mitarbeiter
 from app.models.rollen import ist_backoffice_rolle
+from app.models.wave5 import ApiToken
 import structlog
 
 logger = structlog.get_logger()
-security = HTTPBearer()
+security = HTTPBearer(auto_error=False)
+
+
+def hash_api_key(raw_key: str) -> str:
+    """SHA-256 hex digest of a raw X-API-Key."""
+    return hashlib.sha256(raw_key.strip().encode("utf-8")).hexdigest()
+
+
+async def resolve_api_token(db: AsyncSession, raw_key: str) -> Optional[ApiToken]:
+    """Lookup an active ApiToken by SHA-256 hash."""
+    token_hash = hash_api_key(raw_key)
+    return (
+        await db.execute(
+            select(ApiToken).where(
+                ApiToken.token_hash == token_hash,
+                ApiToken.is_active.is_(True),
+            )
+        )
+    ).scalar_one_or_none()
 
 
 class AuthError(HTTPException):
@@ -55,6 +77,8 @@ class TokenPayload:
         # by get_current_user once the identity is resolved.
         self.user_id: uuid.UUID = self.auth_user_id
         self.mitarbeiter: Optional[Mitarbeiter] = None
+        self.api_token_id: Optional[uuid.UUID] = None
+        self.api_token_scope: Optional[str] = None
 
         # Optional tenant hint from claims; the DB value is always authoritative.
         tenant_id_str = payload.get("tenant_id")
@@ -178,60 +202,138 @@ PRUEFER_WRITE_ALLOWLIST = frozenset(
 # Dependency: Get current authenticated user
 async def get_current_user(
     request: Request,
-    credentials: HTTPAuthorizationCredentials = Depends(security),
+    credentials: Optional[HTTPAuthorizationCredentials] = Depends(security),
     db: AsyncSession = Depends(get_db),
 ) -> TokenPayload:
     """
-    FastAPI dependency to get the current authenticated user.
-
-    Resolves the JWT subject (mitarbeiter/auth_user_id) to a mitarbeiter
-    row via app.core.identity — the database is the authority, the
-    tenant_id claim is only an optional hint (mismatch => DB wins).
-
-    Sets payload.user_id = mitarbeiter.id (FK-safe for write paths),
-    payload.tenant_id = mitarbeiter.tenant_id and payload.mitarbeiter
-    (resolved row, e.g. for role checks). Unknown or deactivated
-    employees are rejected with 401 — no silent pass-through.
-
-    Usage:
-        @router.get("/me")
-        async def get_me(current_user: TokenPayload = Depends(get_current_user)):
-            return {"user_id": current_user.user_id}
+    FastAPI dependency to get the current authenticated user (JWT Bearer or X-API-Key).
     """
-    payload = AuthService.decode_token(credentials.credentials)
+    if credentials is not None:
+        scheme = getattr(credentials, "scheme", "Bearer") or "Bearer"
+        if scheme.lower() != "bearer" or not getattr(credentials, "credentials", None):
+            raise AuthError("Missing Authorization header or X-API-Key")
+        payload = AuthService.decode_token(credentials.credentials)
 
-    mitarbeiter = await resolve_mitarbeiter(
-        db, payload.auth_user_id, claim_tenant_id=payload.tenant_id
-    )
-    if mitarbeiter is None:
-        logger.warning(
-            "identity_unresolved",
-            auth_user_id=str(payload.auth_user_id),
-            path=request.url.path,
+        mitarbeiter = await resolve_mitarbeiter(
+            db, payload.auth_user_id, claim_tenant_id=payload.tenant_id
         )
-        raise AuthError("No employee profile found for the authenticated user")
-    if not mitarbeiter.is_active:
-        raise AuthError("Employee profile is deactivated")
+        if mitarbeiter is None:
+            logger.warning(
+                "identity_unresolved",
+                auth_user_id=str(payload.auth_user_id),
+                path=request.url.path,
+            )
+            raise AuthError("No employee profile found for the authenticated user")
+        if not mitarbeiter.is_active:
+            raise AuthError("Employee profile is deactivated")
 
-    if (
-        mitarbeiter.rolle == PRUEFER_READONLY_ROLE
-        and request.method in PRUEFER_WRITE_METHODS
-        and request.url.path not in PRUEFER_WRITE_ALLOWLIST
-    ):
-        logger.warning(
-            "pruefer_readonly_write_blocked",
-            user_id=str(mitarbeiter.id),
-            method=request.method,
-            path=request.url.path,
-        )
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Read-only role: writes are not permitted",
-        )
+        if (
+            mitarbeiter.rolle == PRUEFER_READONLY_ROLE
+            and request.method in PRUEFER_WRITE_METHODS
+            and request.url.path not in PRUEFER_WRITE_ALLOWLIST
+        ):
+            logger.warning(
+                "pruefer_readonly_write_blocked",
+                user_id=str(mitarbeiter.id),
+                method=request.method,
+                path=request.url.path,
+            )
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Read-only role: writes are not permitted",
+            )
 
-    payload.user_id = mitarbeiter.id
-    payload.tenant_id = mitarbeiter.tenant_id
-    payload.mitarbeiter = mitarbeiter
+        payload.user_id = mitarbeiter.id
+        payload.tenant_id = mitarbeiter.tenant_id
+        payload.mitarbeiter = mitarbeiter
+    else:
+        raw_api_key = request.headers.get("X-API-Key")
+        if not raw_api_key or not raw_api_key.strip():
+            raise AuthError("Missing Authorization header or X-API-Key")
+
+        api_token = await resolve_api_token(db, raw_api_key)
+        if api_token is None:
+            raise AuthError("Invalid API key")
+
+        now_utc = datetime.now(timezone.utc)
+        exp_at = api_token.gueltig_bis
+        if exp_at is not None:
+            if exp_at.tzinfo is None:
+                exp_at = exp_at.replace(tzinfo=timezone.utc)
+            if exp_at < now_utc:
+                raise AuthError("API key has expired")
+
+        if api_token.scope == "read" and request.method in PRUEFER_WRITE_METHODS:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="API key read scope: writes are not permitted",
+            )
+
+        actor_id = api_token.erstellt_von or api_token.id
+        creator_email = f"api-key+{api_token.prefix}@system.local"
+        if api_token.erstellt_von is not None:
+            creator = (
+                await db.execute(
+                    select(Mitarbeiter).where(
+                        Mitarbeiter.id == api_token.erstellt_von,
+                        Mitarbeiter.tenant_id == api_token.tenant_id,
+                    )
+                )
+            ).scalar_one_or_none()
+            if creator is not None:
+                if not creator.is_active:
+                    raise AuthError("API key creator account is deactivated")
+                actor_id = creator.id
+                creator_email = creator.email
+
+        if api_token.scope == "admin":
+            eff_role = "admin"
+            eff_perms = None
+        elif api_token.scope == "read_write":
+            eff_role = "disponent"
+            eff_perms = {
+                "auftraege_bearbeiten": True,
+                "auswertung_export": True,
+                "mitarbeiter_lesen": "alle",
+                "auftraege_sichtbarkeit": "alle",
+            }
+        else:
+            eff_role = PRUEFER_READONLY_ROLE
+            eff_perms = None
+
+        principal = SimpleNamespace(
+            id=actor_id,
+            tenant_id=api_token.tenant_id,
+            email=creator_email,
+            name=f"API Key ({api_token.name})",
+            vorname="API",
+            nachname=api_token.name,
+            rolle=eff_role,
+            abteilung=None,
+            kolonne_id=None,
+            kolonne_mitgliedschaften=[],
+            erfasst_eigene_zeit=False,
+            is_active=True,
+            berechtigungen_json=eff_perms,
+            preferred_locale="de",
+            token_version=0,
+        )
+        api_token.letzte_nutzung_am = now_utc
+
+        payload = TokenPayload(
+            {
+                "sub": str(actor_id),
+                "tenant_id": str(api_token.tenant_id),
+                "email": creator_email,
+                "role": "authenticated",
+                "exp": int(now_utc.timestamp()) + 3600,
+            }
+        )
+        payload.user_id = actor_id
+        payload.tenant_id = api_token.tenant_id
+        payload.mitarbeiter = principal  # type: ignore[assignment]
+        payload.api_token_id = api_token.id
+        payload.api_token_scope = api_token.scope
 
     if settings.DEMO_MODE:
         from app.services.demo_sandbox_service import (
@@ -436,6 +538,29 @@ async def require_admin_oder_pruefer(
             detail="Admin- oder Prüfer-Berechtigung erforderlich",
         )
     return current_user
+
+
+async def require_audit_leser(
+    current_user: TokenPayload = Depends(get_current_user),
+) -> TokenPayload:
+    """Lesezugriff auf Audit-Log & Objekt-Historie (Admin, Lohn, Pruefer oder audit_lesen)."""
+    from app.core.berechtigungen import resolve_berechtigungen
+
+    mitarbeiter = current_user.mitarbeiter
+    if not mitarbeiter or not mitarbeiter.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Audit-Leseberechtigung erforderlich",
+        )
+    if (
+        mitarbeiter.rolle in ("admin", "pruefer_readonly", "sachbearbeiter_lohn")
+        or resolve_berechtigungen(mitarbeiter).audit_lesen
+    ):
+        return current_user
+    raise HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN,
+        detail="Admin-, Lohn- oder Prüfer-Berechtigung erforderlich",
+    )
 
 
 async def require_lohn_schreiber(

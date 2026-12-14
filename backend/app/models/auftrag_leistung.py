@@ -103,6 +103,20 @@ class AuftragLeistung(Base):
         nullable=True,
         comment="Verrechnungssatz pro Stunde (optional)",
     )
+    ist_produktiv: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=True,
+        server_default=text("true"),
+        comment="True = produktive Wertschoepfung, False = Ruest-/Wartezeit/Pause",
+    )
+    ist_bezahlt: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=True,
+        server_default=text("true"),
+        comment="True = verguetet/abrechenbar, False = unbezahlt (z. B. Pause/Rueckfahrt)",
+    )
     ist_standard: Mapped[bool] = mapped_column(
         Boolean,
         nullable=False,

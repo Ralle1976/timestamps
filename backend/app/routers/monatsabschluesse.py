@@ -209,7 +209,7 @@ async def get_checkliste(
     user_id: uuid.UUID,
     jahr: int = Path(..., ge=2000, le=2100),
     monat: int = Path(..., ge=1, le=12),
-    current_user: TokenPayload = Depends(require_admin),
+    current_user: TokenPayload = Depends(require_lohn_schreiber),
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):
@@ -238,7 +238,7 @@ async def pruefung_monat(
     data: PruefungRequest,
     jahr: int = Path(..., ge=2000, le=2100),
     monat: int = Path(..., ge=1, le=12),
-    current_user: TokenPayload = Depends(require_admin),
+    current_user: TokenPayload = Depends(require_lohn_schreiber),
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):
@@ -305,7 +305,7 @@ async def festschreibung_monat(
     user_id: uuid.UUID,
     jahr: int = Path(..., ge=2000, le=2100),
     monat: int = Path(..., ge=1, le=12),
-    current_user: TokenPayload = Depends(require_admin),
+    current_user: TokenPayload = Depends(require_lohn_schreiber),
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):

@@ -97,10 +97,38 @@ export const ZeitmodellForm: React.FC<Props> = ({ modell, onGespeichert, onAbbre
         )}
         {(typ === 'woche' || typ === 'gleitzeit') && (
           <div>
-            <label className="text-xs font-medium text-ink" htmlFor="zm-ws">Soll-Wochenstunden</label>
-            <input id="zm-ws" type="number" step="0.5" className={inputCls}
+            <label className="text-xs font-medium text-ink" htmlFor="zm-ws">Soll-Wochenstunden *</label>
+            <input id="zm-ws" type="number" step="0.5" min="0.5" className={inputCls}
               value={(konfig.soll_wochenstunden as number) ?? ''}
               onChange={(e) => setFeld('soll_wochenstunden', e.target.value === '' ? undefined : Number(e.target.value))} />
+          </div>
+        )}
+        {(typ === 'woche' || typ === 'gleitzeit' || typ === 'jahr') && (
+          <div>
+            <span className="mb-1 block text-xs font-medium text-ink">Arbeitstage</span>
+            <div className="flex flex-wrap gap-2">
+              {(['mo', 'di', 'mi', 'do', 'fr', 'sa', 'so'] as const).map((tag) => {
+                const aktivTage = Array.isArray(konfig.arbeitstage)
+                  ? (konfig.arbeitstage as string[])
+                  : ['mo', 'di', 'mi', 'do', 'fr'];
+                const checked = aktivTage.includes(tag);
+                return (
+                  <label key={tag} className="inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded border border-ink-border px-2 text-xs uppercase text-ink">
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={(e) => {
+                        const next = e.target.checked
+                          ? [...aktivTage, tag]
+                          : aktivTage.filter((x) => x !== tag);
+                        setFeld('arbeitstage', next);
+                      }}
+                    />
+                    {tag}
+                  </label>
+                );
+              })}
+            </div>
           </div>
         )}
         {typ === 'monat' && (

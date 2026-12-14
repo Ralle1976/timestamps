@@ -11,12 +11,14 @@ TimeStamps Backend - Integrations-Router (Auftrags-Inbound & Bidirectional REST 
 """
 import csv
 import io
-from datetime import date, timedelta
+import secrets
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Any, Dict, List, Literal, Optional, Set
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, Response, UploadFile, status
+from pydantic import BaseModel, Field
 from sqlalchemy import and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -27,14 +29,24 @@ from app.core.abteilung_rbac import (
     normalize_abteilung,
     resolve_department_scope,
 )
-from app.core.auth import TokenPayload, get_current_tenant_id, require_admin, require_backoffice
+from app.core.auth import (
+    TokenPayload,
+    get_current_tenant_id,
+    get_current_user,
+    hash_api_key,
+    require_admin,
+    require_backoffice,
+)
+from app.core.berechtigungen import resolve_berechtigungen
 from app.core.limiter import limiter
 from app.core.rate_limits import RATE_LIMITS
 from app.db.database import get_db
 from app.models.antrag import Antrag
 from app.models.auftrag import Auftrag
+from app.models.buchung_schemas import compute_kategorie
 from app.models.kolonne_mitglied import KolonneMitglied
 from app.models.mitarbeiter import Mitarbeiter
+from app.models.wave5 import ApiToken
 from app.models.zeitbuchung import Zeitbuchung
 from app.models.zeiteintrag import Zeiteintrag
 from app.repositories.audit_repo import AuditRepo
@@ -53,12 +65,40 @@ from app.utils.zeitfenster import lokale_mitternacht
 router = APIRouter(prefix="/integrations", tags=["Integrationen"])
 
 
+async def _require_orders_sync_access(
+    current_user: TokenPayload = Depends(get_current_user),
+) -> TokenPayload:
+    actor = current_user.mitarbeiter
+    if not actor or not getattr(actor, "is_active", True):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Admin privileges required")
+    if getattr(actor, "rolle", None) == "admin":
+        return current_user
+    if getattr(current_user, "api_token_scope", None) in ("read_write", "admin"):
+        return current_user
+    raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Admin privileges required")
+
+
+async def _require_api_key_manager(
+    current_user: TokenPayload = Depends(get_current_user),
+) -> TokenPayload:
+    actor = current_user.mitarbeiter
+    if not actor or not getattr(actor, "is_active", True):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Admin privileges required")
+    if getattr(actor, "rolle", None) == "pruefer_readonly":
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Read-only role: writes are not permitted")
+    if getattr(current_user, "api_token_scope", None) in ("read", "read_write"):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="API-Key-Verwaltung erfordert Admin-Rechte")
+    if getattr(actor, "rolle", None) == "admin" or resolve_berechtigungen(actor).api_schluessel_verwalten:
+        return current_user
+    raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Admin privileges required")
+
+
 @router.post("/orders/sync", response_model=OrderSyncResponse)
 @limiter.limit(RATE_LIMITS["create"])
 async def orders_sync(
     request: Request,
     data: OrderSyncRequest,
-    current_user: TokenPayload = Depends(require_admin),
+    current_user: TokenPayload = Depends(_require_orders_sync_access),
     tenant_id=Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):
@@ -300,6 +340,8 @@ async def export_zeitbuchungen(
             if zb.end_zeit is not None
             else None
         )
+        ist_prod = bool(getattr(zb, "ist_produktiv", True))
+        ist_bez = bool(getattr(zb, "ist_bezahlt", True))
         zeitbuchungen.append({
             "id": str(zb.id), "mitarbeiter_id": str(emp.id), "personalnummer": emp.personalnummer,
             "mitarbeiter_name": emp.full_name, "abteilung": emp.abteilung,
@@ -307,7 +349,9 @@ async def export_zeitbuchungen(
             "auftrag_id": str(zb.auftrag_id), "auftrag_nummer": auftrag.nummer if auftrag else None,
             "auftrag_name": auftrag.name if auftrag else None, "start_zeit": zb.start_zeit.isoformat(),
             "end_zeit": zb.end_zeit.isoformat() if zb.end_zeit else None, "dauer_minuten": dauer_min,
-            "ist_produktiv": bool(getattr(zb, "ist_produktiv", True)),
+            "ist_produktiv": ist_prod,
+            "ist_bezahlt": ist_bez,
+            "kategorie": compute_kategorie(ist_prod, ist_bez),
             "unproduktiv_grund": getattr(zb, "unproduktiv_grund", None),
         })
 
@@ -463,3 +507,165 @@ async def export_mitarbeiter(
         "anzahl": len(items),
         "mitarbeiter": items,
     }
+
+
+# =============================================================================
+# WAVE 5: API-KEY-VERWALTUNG (/integrations/api-keys)
+# =============================================================================
+
+
+class ApiKeyCreateRequest(BaseModel):
+    name: str = Field(..., min_length=2, max_length=100)
+    scope: Literal["read", "read_write", "admin"] = "read"
+    gueltig_bis: Optional[datetime] = None
+
+
+class ApiKeySummaryResponse(BaseModel):
+    id: UUID
+    tenant_id: UUID
+    name: str
+    prefix: str
+    scope: Literal["read", "read_write", "admin"]
+    erstellt_von: Optional[UUID] = None
+    letzte_nutzung_am: Optional[datetime] = None
+    gueltig_bis: Optional[datetime] = None
+    is_active: bool
+    created_at: datetime
+
+
+class ApiKeyCreateResponse(ApiKeySummaryResponse):
+    api_key: str
+
+
+def _api_key_summary(tok: ApiToken) -> ApiKeySummaryResponse:
+    return ApiKeySummaryResponse(
+        id=tok.id,
+        tenant_id=tok.tenant_id,
+        name=tok.name,
+        prefix=tok.prefix,
+        scope=tok.scope,  # type: ignore[arg-type]
+        erstellt_von=tok.erstellt_von,
+        letzte_nutzung_am=tok.letzte_nutzung_am,
+        gueltig_bis=tok.gueltig_bis,
+        is_active=bool(tok.is_active),
+        created_at=tok.created_at or datetime.now(timezone.utc),
+    )
+
+
+@router.get("/api-keys", response_model=List[ApiKeySummaryResponse])
+@limiter.limit(RATE_LIMITS["history"])
+async def list_api_keys(
+    request: Request,
+    include_inactive: bool = Query(False),
+    current_user: TokenPayload = Depends(_require_api_key_manager),
+    tenant_id: UUID = Depends(get_current_tenant_id),
+    db: AsyncSession = Depends(get_db),
+):
+    """Listet alle API-Schluessel des Mandanten (ohne Klartext-Schluessel/Hash)."""
+    stmt = select(ApiToken).where(ApiToken.tenant_id == tenant_id)
+    if not include_inactive:
+        stmt = stmt.where(ApiToken.is_active.is_(True))
+    rows = (await db.execute(stmt.order_by(ApiToken.created_at.desc()))).scalars().all()
+    return [_api_key_summary(t) for t in rows]
+
+
+@router.post("/api-keys", response_model=ApiKeyCreateResponse, status_code=status.HTTP_201_CREATED)
+@limiter.limit(RATE_LIMITS["create"])
+async def create_api_key(
+    request: Request,
+    data: ApiKeyCreateRequest,
+    current_user: TokenPayload = Depends(_require_api_key_manager),
+    tenant_id: UUID = Depends(get_current_tenant_id),
+    db: AsyncSession = Depends(get_db),
+):
+    """Erstellt einen neuen SHA-256 gehashten REST-API-Schluessel (Klartext wird einmalig angezeigt)."""
+    raw_key = f"zr_{secrets.token_urlsafe(32)}"
+    prefix = raw_key[:12]
+    token_hash = hash_api_key(raw_key)
+
+    tok = ApiToken(
+        tenant_id=tenant_id,
+        name=data.name.strip(),
+        prefix=prefix,
+        token_hash=token_hash,
+        scope=data.scope,
+        erstellt_von=current_user.user_id,
+        gueltig_bis=data.gueltig_bis,
+        is_active=True,
+    )
+    db.add(tok)
+    await db.flush()
+
+    after = {"name": tok.name, "prefix": tok.prefix, "scope": tok.scope}
+    await AuditRepo(db).log(
+        tenant_id=tenant_id,
+        user_id=current_user.user_id,
+        aktion="create_api_key",
+        entitaet_typ="api_token",
+        entitaet_id=tok.id,
+        neuer_wert=after,
+        ip_adresse=request.client.host if request.client else None,
+        user_agent=request.headers.get("User-Agent"),
+    )
+    await record_change_history(
+        db,
+        tenant_id=tenant_id,
+        entity_type="api_token",
+        entity_id=tok.id,
+        action="CREATE",
+        actor_user_id=current_user.user_id,
+        actor_role=actor_role_for(current_user),
+        after_dict=after,
+    )
+    await db.commit()
+    summary = _api_key_summary(tok)
+    return ApiKeyCreateResponse(**summary.model_dump(), api_key=raw_key)
+
+
+@router.delete("/api-keys/{token_id}", status_code=status.HTTP_204_NO_CONTENT)
+@limiter.limit(RATE_LIMITS["delete"])
+async def revoke_api_key(
+    request: Request,
+    token_id: UUID,
+    current_user: TokenPayload = Depends(_require_api_key_manager),
+    tenant_id: UUID = Depends(get_current_tenant_id),
+    db: AsyncSession = Depends(get_db),
+):
+    """Widerruft einen API-Schluessel (Soft-Deaktivierung)."""
+    tok = (
+        await db.execute(
+            select(ApiToken).where(
+                ApiToken.tenant_id == tenant_id,
+                ApiToken.id == token_id,
+            )
+        )
+    ).scalar_one_or_none()
+    if tok is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "API-Schluessel nicht gefunden")
+
+    tok.is_active = False
+    await db.flush()
+    await AuditRepo(db).log(
+        tenant_id=tenant_id,
+        user_id=current_user.user_id,
+        aktion="revoke_api_key",
+        entitaet_typ="api_token",
+        entitaet_id=tok.id,
+        alt_wert={"is_active": True},
+        neuer_wert={"is_active": False},
+        ip_adresse=request.client.host if request.client else None,
+        user_agent=request.headers.get("User-Agent"),
+    )
+    await record_change_history(
+        db,
+        tenant_id=tenant_id,
+        entity_type="api_token",
+        entity_id=tok.id,
+        action="DEACTIVATE",
+        actor_user_id=current_user.user_id,
+        actor_role=actor_role_for(current_user),
+        before_dict={"is_active": True},
+        after_dict={"is_active": False},
+    )
+    await db.commit()
+    return None

@@ -120,8 +120,15 @@ export const KioskPage: React.FC = () => {
         typ,
         auftrag_id: auftragId || undefined,
       });
+      const TYP_LABELS: Record<string, string> = {
+        kommen: 'Kommen',
+        gehen: 'Gehen',
+        pause_start: 'Pause Start',
+        pause_ende: 'Pause Ende',
+        dienstgang: 'Dienstgang',
+      };
       setErfolg(
-        `${antwort.typ} um ${new Date(antwort.timestamp).toLocaleTimeString('de-DE', {
+        `${TYP_LABELS[antwort.typ] ?? antwort.typ} um ${new Date(antwort.timestamp).toLocaleTimeString('de-DE', {
           hour: '2-digit',
           minute: '2-digit',
         })} Uhr gespeichert`,

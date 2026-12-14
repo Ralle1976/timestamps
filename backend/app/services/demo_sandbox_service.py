@@ -55,6 +55,13 @@ from app.models.urlaubskonto import Urlaubskonto
 from app.models.vier_augen import VierAugenFreigabe
 from app.models.wave2a import AutoPauseKonflikt, NachbearbeitungAntrag
 from app.models.wave3a import AuftragAkteEintrag, AuftragDokument, MonatsRetroDelta
+from app.models.wave5 import (
+    ApiToken,
+    KontoBewegung,
+    MerkmalDefinition,
+    MerkmalWert,
+    MitarbeiterHistorie,
+)
 from app.models.zeitbuchung import Zeitbuchung
 from app.models.zeiteintrag import Zeiteintrag
 from app.models.zeitmodell import MitarbeiterZeitmodell, Zeitmodell
@@ -64,7 +71,7 @@ from app.services.bauakte_service import bauakte_root
 logger = structlog.get_logger()
 
 DEMO_TEMPLATE_SLUG = "mustermann-bau"
-SANDBOX_COOKIE_NAME = "zeitralle_demo_sandbox"
+SANDBOX_COOKIE_NAME = "timestamps_demo_sandbox"
 SANDBOX_TTL_SECONDS = 3600
 MAX_ACTIVE_SANDBOXES = 50
 SANDBOX_PRIVACY_NOTICE = (
@@ -196,6 +203,11 @@ async def delete_sandbox_tenant(db: AsyncSession, tenant_id: UUID) -> None:
     await db.execute(delete(SchichtGruppe).where(SchichtGruppe.tenant_id == tenant_id))
     await db.execute(delete(SchichtZyklus).where(SchichtZyklus.tenant_id == tenant_id))
     await db.execute(delete(SchichtDefinition).where(SchichtDefinition.tenant_id == tenant_id))
+    await db.execute(delete(ApiToken).where(ApiToken.tenant_id == tenant_id))
+    await db.execute(delete(MerkmalWert).where(MerkmalWert.tenant_id == tenant_id))
+    await db.execute(delete(MerkmalDefinition).where(MerkmalDefinition.tenant_id == tenant_id))
+    await db.execute(delete(KontoBewegung).where(KontoBewegung.tenant_id == tenant_id))
+    await db.execute(delete(MitarbeiterHistorie).where(MitarbeiterHistorie.tenant_id == tenant_id))
 
     dialect_name = _dialect_name(db)
     has_audit_hist = (
@@ -627,6 +639,33 @@ async def clone_sandbox_from_template(
     db.add_all(
         _clone_rows(await _load_all(Einsatz), Einsatz, ("mitarbeiter_id", "auftrag_id", "kolonne_id", "maschine_id"))
     )
+
+    # 5b. Wave 5: Merkmale, Mitarbeiter-Historie & Konto-Bewegungen (+/-)
+    m_defs_tpl = await _load_all(MerkmalDefinition)
+    db.add_all(_clone_rows(m_defs_tpl, MerkmalDefinition))
+    await db.flush()
+    db.add_all(
+        _clone_rows(
+            await _load_all(MerkmalWert),
+            MerkmalWert,
+            ("definition_id", "entitaet_id"),
+        )
+    )
+    db.add_all(
+        _clone_rows(
+            await _load_all(MitarbeiterHistorie),
+            MitarbeiterHistorie,
+            ("mitarbeiter_id", "actor_user_id"),
+        )
+    )
+    db.add_all(
+        _clone_rows(
+            await _load_all(KontoBewegung),
+            KontoBewegung,
+            ("user_id", "storniert_bewegung_id", "actor_user_id"),
+        )
+    )
+    await db.flush()
 
     # 6. Auftrags-Bauakte + Dateien
     db.add_all(

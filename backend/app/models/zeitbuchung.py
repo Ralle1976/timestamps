@@ -120,6 +120,13 @@ class Zeitbuchung(Base):
         server_default=text("true"),
         comment="Produktive Auftragszeit (true) vs. unproduktiv/Ruest/Wartezeit",
     )
+    ist_bezahlt: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=True,
+        server_default=text("true"),
+        comment="Bezahlt/fakturierbar (true) vs. unbezahlt (z. B. Pause/Rueckfahrt)",
+    )
     unproduktiv_grund: Mapped[Optional[str]] = mapped_column(
         Text,
         nullable=True,

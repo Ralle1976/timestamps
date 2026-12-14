@@ -28,6 +28,7 @@ from app.core.abteilung_rbac import (
     resolve_department_scope,
 )
 from app.core.auth import TokenPayload
+from app.core.berechtigungen import has_override, resolve_berechtigungen
 from app.models.arbeitstag import Arbeitstag
 from app.models.arbeitszeitkonto import Arbeitszeitkonto
 from app.models.kolonne import Kolonne
@@ -111,6 +112,44 @@ class AnalyticsService:
     async def _darf_mitarbeiter_sehen(
         self, *, tenant_id: UUID, current_user: TokenPayload, mitarbeiter: Mitarbeiter
     ) -> bool:
+        actor = current_user.mitarbeiter
+        perms = resolve_berechtigungen(actor)
+        if has_override(actor, "auswertung_sichtbarkeit"):
+            sicht = perms.auswertung_sichtbarkeit
+            if sicht == "keine":
+                return False
+            if sicht == "mandant":
+                return True
+            if sicht == "eigene":
+                return mitarbeiter.id == current_user.user_id
+            if sicht == "kolonne":
+                if mitarbeiter.id == current_user.user_id:
+                    return True
+                eigene = set(await self._eigene_kolonne_ids(tenant_id=tenant_id, user_id=current_user.user_id))
+                own_kols = await load_user_kolonne_ids(
+                    self.db,
+                    tenant_id=tenant_id,
+                    user_id=current_user.user_id,
+                    primary_kolonne_id=getattr(actor, "kolonne_id", None),
+                )
+                return mitarbeiter.kolonne_id in (eigene | set(own_kols))
+            if sicht == "abteilung":
+                scope = await resolve_department_scope(self.db, current_user)
+                target_kolonnen = await load_user_kolonne_ids(
+                    self.db,
+                    tenant_id=tenant_id,
+                    user_id=mitarbeiter.id,
+                    primary_kolonne_id=getattr(mitarbeiter, "kolonne_id", None),
+                )
+                return is_within_department_scope(
+                    scope,
+                    target_abteilung=getattr(mitarbeiter, "abteilung", None),
+                    target_kolonne_id=getattr(mitarbeiter, "kolonne_id", None),
+                    target_user_id=mitarbeiter.id,
+                    target_kolonne_ids=target_kolonnen,
+                    for_write=False,
+                )
+
         rolle = self._rolle(current_user)
         if rolle in ("admin", "pruefer_readonly") or mitarbeiter.id == current_user.user_id:
             return True
@@ -151,6 +190,24 @@ class AnalyticsService:
         )).scalar_one_or_none()
         if kolonne is None:
             raise LookupError("Kolonne nicht gefunden")
+        actor = current_user.mitarbeiter
+        if has_override(actor, "auswertung_sichtbarkeit"):
+            sicht = resolve_berechtigungen(actor).auswertung_sichtbarkeit
+            if sicht == "keine" or sicht == "eigene":
+                raise PermissionError("Kein Zugriff auf diese Kolonne")
+            if sicht == "mandant":
+                return
+            if sicht == "kolonne":
+                eigene = set(await self._eigene_kolonne_ids(tenant_id=tenant_id, user_id=current_user.user_id))
+                own_kols = await load_user_kolonne_ids(
+                    self.db,
+                    tenant_id=tenant_id,
+                    user_id=current_user.user_id,
+                    primary_kolonne_id=getattr(actor, "kolonne_id", None),
+                )
+                if kolonne_id not in (eigene | set(own_kols)):
+                    raise PermissionError("Kein Zugriff auf diese Kolonne")
+                return
         rolle = self._rolle(current_user)
         if rolle in ("admin", "pruefer_readonly"):
             return
@@ -198,6 +255,11 @@ class AnalyticsService:
         """Mitarbeiter im erlaubten Scope (strikt tenant-scoped)."""
         basis = select(Mitarbeiter).where(Mitarbeiter.tenant_id == tenant_id)
         rolle = self._rolle(current_user)
+        actor = current_user.mitarbeiter
+        if has_override(actor, "auswertung_sichtbarkeit"):
+            sicht = resolve_berechtigungen(actor).auswertung_sichtbarkeit
+            if sicht == "keine":
+                raise PermissionError("Keine Berechtigung fuer Auswertungen")
 
         if user_id is not None:
             ziel = (await self.db.execute(
@@ -216,6 +278,31 @@ class AnalyticsService:
                 tenant_id=tenant_id, current_user=current_user, kolonne_id=kolonne_id
             )
             basis = basis.where(Mitarbeiter.kolonne_id == kolonne_id)
+        elif has_override(actor, "auswertung_sichtbarkeit"):
+            sicht = resolve_berechtigungen(actor).auswertung_sichtbarkeit
+            if sicht == "mandant":
+                pass
+            elif sicht == "kolonne":
+                eigene = set(await self._eigene_kolonne_ids(tenant_id=tenant_id, user_id=current_user.user_id))
+                own_kols = await load_user_kolonne_ids(
+                    self.db,
+                    tenant_id=tenant_id,
+                    user_id=current_user.user_id,
+                    primary_kolonne_id=getattr(actor, "kolonne_id", None),
+                )
+                basis = basis.where(
+                    or_(
+                        Mitarbeiter.id == current_user.user_id,
+                        Mitarbeiter.kolonne_id.in_(list(eigene | set(own_kols))),
+                    )
+                )
+            elif sicht == "abteilung":
+                scope = await resolve_department_scope(self.db, current_user)
+                allowed_ids = await load_scoped_user_ids(self.db, scope)
+                if allowed_ids is not None:
+                    basis = basis.where(Mitarbeiter.id.in_(list(allowed_ids) or [current_user.user_id]))
+            else:
+                basis = basis.where(Mitarbeiter.id == current_user.user_id)
         elif rolle in ("admin", "pruefer_readonly") or (
             rolle == "sachbearbeiter_lohn"
             and is_central_hr_abteilung(getattr(current_user.mitarbeiter, "abteilung", None))

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""End-to-end smoke test for a DEPLOYED ZeitRalle backend.
+"""End-to-end smoke test for a DEPLOYED TimeStamps backend.
 
 Runs inside the backend container (it has the DB url, psql and network access
 to its own API on localhost):
@@ -33,7 +33,7 @@ import e2e_settings
 BASE = os.environ.get("E2E_BASE", "http://localhost:8000")
 API = BASE + "/api/v1"
 CREDS_FILE = os.environ.get("E2E_CREDS", "/app/data/initial-admin.txt")
-ALEMBIC_HEAD = "z3c4d5e6f7a8"
+ALEMBIC_HEAD = "z4d5e6f7a8b9"
 # response bodies end up in check details - a token never does
 TOKEN = re.compile(r"((?:access|refresh)_token': )[^,}]+")
 

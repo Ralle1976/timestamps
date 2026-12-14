@@ -10,9 +10,10 @@ import { Plug } from 'lucide-react';
 import { MainLayout } from '../layouts';
 import { LohnExportPanel } from '../components/lohn-export';
 import { OrdersImportPanel } from '../components/import';
+import { ApiKeysTabPanel } from '../components/integrations/ApiKeysTabPanel';
 import { cn } from '../utils';
 
-type Tab = 'export' | 'import';
+type Tab = 'export' | 'import' | 'apikeys';
 
 const TABS: Array<{ id: Tab; label: string; beschreibung: string }> = [
   {
@@ -24,6 +25,12 @@ const TABS: Array<{ id: Tab; label: string; beschreibung: string }> = [
     id: 'import',
     label: 'Auftrags-Import',
     beschreibung: 'CSV/Excel einlesen, prüfen, festschreiben',
+  },
+  {
+    id: 'apikeys',
+    label: 'REST-API & API-Schlüssel',
+    beschreibung:
+      'Langlebige X-API-Key-Schlüssel verwalten und Einweg- sowie bidirektionale ERP-Endpunkte nutzen.',
   },
 ];
 
@@ -72,7 +79,13 @@ export const IntegrationenPage: React.FC = () => {
         <p className="text-sm text-ink-muted">{aktiv.beschreibung}</p>
 
         <div role="tabpanel" aria-label={aktiv.label}>
-          {tab === 'export' ? <LohnExportPanel /> : <OrdersImportPanel />}
+          {tab === 'export' ? (
+            <LohnExportPanel />
+          ) : tab === 'import' ? (
+            <OrdersImportPanel />
+          ) : (
+            <ApiKeysTabPanel />
+          )}
         </div>
       </div>
     </MainLayout>

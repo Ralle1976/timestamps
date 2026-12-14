@@ -12,6 +12,7 @@ import {
   fetchZuweisungen,
   getErrorMessage,
   getMitarbeiterListe,
+  updateZuweisung,
   type MitarbeiterSummary,
 } from '../../services';
 import type { Zuweisung } from '../../types';
@@ -29,6 +30,9 @@ export const ZuweisungenCard: React.FC<Props> = ({ modellId }) => {
   const [gueltigBis, setGueltigBis] = useState('');
   const [grund, setGrund] = useState('');
   const [speichert, setSpeichert] = useState(false);
+  const [editId, setEditId] = useState<string | null>(null);
+  const [editBis, setEditBis] = useState('');
+  const [editGrund, setEditGrund] = useState('');
 
   const laden = useCallback(async () => {
     setLaedt(true);
@@ -89,11 +93,76 @@ export const ZuweisungenCard: React.FC<Props> = ({ modellId }) => {
           <ul className="divide-y divide-gray-100">
             {zuweisungen.map((z) => {
               const name = staff.find((s) => s.id === z.mitarbeiter_id)?.name;
+              const isEditing = editId === z.id;
               return (
-                <li key={z.id} className="py-2 text-sm text-ink">
-                  {name ?? `${z.mitarbeiter_id.slice(0, 8)}…`} · {z.gueltig_von} bis{' '}
-                  {z.gueltig_bis ?? 'offen'}
-                  {z.grund ? ` · ${z.grund}` : ''}
+                <li key={z.id} className="space-y-2 py-2 text-sm text-ink">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span>
+                      {name ?? `${z.mitarbeiter_id.slice(0, 8)}…`} · {z.gueltig_von} bis{' '}
+                      {z.gueltig_bis ?? 'offen'}
+                      {z.grund ? ` · ${z.grund}` : ''}
+                    </span>
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => {
+                        if (isEditing) {
+                          setEditId(null);
+                        } else {
+                          setEditId(z.id);
+                          setEditBis(z.gueltig_bis ?? '');
+                          setEditGrund(z.grund ?? '');
+                        }
+                      }}
+                    >
+                      {isEditing ? 'Abbrechen' : 'Befristen / Ende ändern'}
+                    </Button>
+                  </div>
+                  {isEditing && (
+                    <div className="flex flex-wrap items-end gap-2 rounded bg-surface-sunken p-2.5">
+                      <div>
+                        <label className="mb-1 block text-xs font-medium text-ink">Gültig bis (leer = offen)</label>
+                        <input
+                          type="date"
+                          className={inputCls}
+                          value={editBis}
+                          onChange={(e) => setEditBis(e.target.value)}
+                        />
+                      </div>
+                      <div className="flex-1 min-w-[160px]">
+                        <label className="mb-1 block text-xs font-medium text-ink">Grund</label>
+                        <input
+                          className={inputCls}
+                          value={editGrund}
+                          placeholder="z. B. Modellwechsel"
+                          onChange={(e) => setEditGrund(e.target.value)}
+                        />
+                      </div>
+                      <Button
+                        size="sm"
+                        disabled={speichert}
+                        onClick={async () => {
+                          setSpeichert(true);
+                          try {
+                            await updateZuweisung(z.id, {
+                              gueltig_bis: editBis || undefined,
+                              clear_gueltig_bis: !editBis,
+                              grund: editGrund.trim() || undefined,
+                            });
+                            toast.success('Zuweisung aktualisiert');
+                            setEditId(null);
+                            await laden();
+                          } catch (err) {
+                            toast.error(getErrorMessage(err));
+                          } finally {
+                            setSpeichert(false);
+                          }
+                        }}
+                      >
+                        Speichern
+                      </Button>
+                    </div>
+                  )}
                 </li>
               );
             })}

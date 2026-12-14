@@ -11,6 +11,20 @@ from pydantic import AliasChoices, BaseModel, ConfigDict, Field, field_validator
 
 from app.schemas.gps import GpsPlatform, GpsSourceHint, GpsStatus
 
+Kategorie4Quadrant = Literal[
+    "produktiv_bezahlt",
+    "produktiv_unbezahlt",
+    "unproduktiv_bezahlt",
+    "unproduktiv_unbezahlt",
+]
+
+
+def compute_kategorie(ist_produktiv: bool, ist_bezahlt: bool) -> Kategorie4Quadrant:
+    """Berechnet die 4-Quadranten-Kategorie aus Produktivitaet und Verguetung."""
+    p = "produktiv" if ist_produktiv else "unproduktiv"
+    b = "bezahlt" if ist_bezahlt else "unbezahlt"
+    return f"{p}_{b}"  # type: ignore[return-value]
+
 
 # =============================================================================
 # LEISTUNGEN (Katalog je Auftrag)
@@ -25,6 +39,8 @@ class LeistungCreateRequest(BaseModel):
     beschreibung: Optional[str] = Field(None, max_length=1000)
     einheit: str = Field("h", pattern="^(h|stk|m|m2|pauschal)$")
     stundensatz: Optional[float] = Field(None, ge=0)
+    ist_produktiv: bool = True
+    ist_bezahlt: bool = True
     ist_standard: bool = False
 
     @field_validator("name", "code", "beschreibung")
@@ -45,6 +61,8 @@ class LeistungUpdateRequest(BaseModel):
     beschreibung: Optional[str] = Field(None, max_length=1000)
     einheit: Optional[str] = Field(None, pattern="^(h|stk|m|m2|pauschal)$")
     stundensatz: Optional[float] = Field(None, ge=0)
+    ist_produktiv: Optional[bool] = None
+    ist_bezahlt: Optional[bool] = None
     ist_standard: Optional[bool] = None
 
     @field_validator("name", "code", "beschreibung")
@@ -66,6 +84,9 @@ class LeistungResponse(BaseModel):
     beschreibung: Optional[str]
     einheit: str
     stundensatz: Optional[float]
+    ist_produktiv: bool = True
+    ist_bezahlt: bool = True
+    kategorie: Kategorie4Quadrant = "produktiv_bezahlt"
     ist_standard: bool
     is_active: bool
     created_at: datetime
@@ -99,7 +120,8 @@ class ZeitbuchungStartRequest(BaseModel):
     intern_notiz: Optional[str] = Field(None, max_length=1000)
     kunden_leistungsbeschreibung: Optional[str] = Field(None, max_length=1000)
     sichtbarkeit: Literal["intern", "kundenrelevant"] = "intern"
-    ist_produktiv: bool = True
+    ist_produktiv: Optional[bool] = None
+    ist_bezahlt: Optional[bool] = None
     unproduktiv_grund: Optional[str] = Field(None, max_length=500)
     gps_lat: Optional[float] = Field(None, ge=-90, le=90)
     gps_lng: Optional[float] = Field(None, ge=-180, le=180)
@@ -235,6 +257,8 @@ class ZeitbuchungResponse(BaseModel):
     intern_notiz: Optional[str] = None
     kunden_leistungsbeschreibung: Optional[str] = None
     ist_produktiv: bool = True
+    ist_bezahlt: bool = True
+    kategorie: Kategorie4Quadrant = "produktiv_bezahlt"
     unproduktiv_grund: Optional[str] = None
     is_storniert: bool
     created_at: datetime

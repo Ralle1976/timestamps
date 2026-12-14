@@ -143,8 +143,15 @@ async def tenant_context_middleware(request: Request, call_next):
         request.state.user = None
         return await call_next(request)
 
-    # Extract Authorization header
+    # Extract Authorization header or X-API-Key
     auth_header = request.headers.get("Authorization")
+    api_key_header = request.headers.get("X-API-Key")
+    if not auth_header and api_key_header and api_key_header.strip():
+        request.state.tenant_id = None
+        request.state.user_id = None
+        request.state.user = None
+        return await call_next(request)
+
     auth_parts = auth_header.split() if auth_header else []
 
     if len(auth_parts) != 2 or auth_parts[0] != "Bearer" or not auth_parts[1]:
@@ -155,7 +162,7 @@ async def tenant_context_middleware(request: Request, call_next):
         )
         return JSONResponse(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            content={"detail": "Missing or invalid authorization header"},
+            content={"detail": "Missing Authorization header or X-API-Key"},
             headers={"WWW-Authenticate": "Bearer"},
         )
 

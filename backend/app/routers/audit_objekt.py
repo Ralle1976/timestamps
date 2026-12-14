@@ -23,7 +23,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.auth import (
     TokenPayload,
     get_current_user,
-    require_admin_oder_pruefer,
+    require_audit_leser,
     require_tenant_admin,
 )
 from app.core.limiter import limiter
@@ -170,7 +170,7 @@ async def objekt_historie(
     entitaet_id: uuid.UUID,
     limit: int = Query(default=100, ge=1, le=500),
     db: AsyncSession = Depends(get_db),
-    current_user: TokenPayload = Depends(require_admin_oder_pruefer),
+    current_user: TokenPayload = Depends(require_audit_leser),
 ):
     """Vollstaendige Aenderungshistorie eines Objekts (neueste zuerst).
 
@@ -371,7 +371,7 @@ async def audit_suche(
     q: Optional[str] = Query(None, max_length=120, description="Freitextsuche in Aktion, Name, Diff"),
     limit: int = Query(default=100, ge=1, le=300),
     db: AsyncSession = Depends(get_db),
-    current_user: TokenPayload = Depends(require_admin_oder_pruefer),
+    current_user: TokenPayload = Depends(require_audit_leser),
 ):
     """Zeitbereichs- und Ereignissuche ueber Audit-Log + Change-History (inkl. Zeitmodell-/Satz-Aenderungen)."""
     if entitaet_typ is not None and not _ENTITAET_TYP_PATTERN.match(entitaet_typ):

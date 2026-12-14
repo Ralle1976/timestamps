@@ -203,9 +203,14 @@ export const AuftragAktePage: React.FC = () => {
 
     const targetFolder =
       explicitOrdner ||
+      uploadOrdner ||
       (selectedOrdner !== 'ALLE'
         ? selectedOrdner
-        : uploadOrdner || (mode === 'pdf' ? 'Pläne & Statik' : mode === 'foto' ? 'Aufmaß & Fotos' : 'Allgemein'));
+        : mode === 'pdf'
+          ? 'Pläne & Statik'
+          : mode === 'foto'
+            ? 'Aufmaß & Fotos'
+            : 'Allgemein');
 
     const initialQueue: UploadQueueItem[] = files.map((f, idx) => ({
       id: `${Date.now()}-${idx}-${f.name}`,

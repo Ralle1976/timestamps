@@ -2,18 +2,18 @@
 TimeStamps Backend - Mitarbeiter (Employee) Model
 User management with role-based access control
 """
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
-from typing import Optional, List
+from typing import Any, Dict, List, Optional
 from uuid import UUID, uuid4
 
 from sqlalchemy import (
     text,
-    Boolean, Integer, Numeric, Text, DateTime, ForeignKey,
+    Boolean, Date, Integer, Numeric, Text, DateTime, ForeignKey,
     CheckConstraint, UniqueConstraint
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy.dialects.postgresql import UUID as PostgreSQL_UUID
+from sqlalchemy.dialects.postgresql import JSONB, UUID as PostgreSQL_UUID
 
 from app.db.database import Base
 
@@ -64,13 +64,18 @@ class Mitarbeiter(Base):
 
     # Contact Information
     email: Mapped[str] = mapped_column(Text, unique=True, nullable=False, index=True)
+    email_privat: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     telefon: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    telefon_privat: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
 
     # Personal Information
     name: Mapped[str] = mapped_column(Text, nullable=False)
     vorname: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     nachname: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    namenskuerzel: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     personalnummer: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    eintrittsdatum: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
+    austrittsdatum: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
 
     # Compliance identifiers (required by GoBD/SV/Lohnsteuer/Zoll exports)
     sv_nummer: Mapped[Optional[str]] = mapped_column(
@@ -118,6 +123,11 @@ class Mitarbeiter(Base):
         nullable=True,
         comment="Organizational group for the planning board filter (free text)"
     )
+    stammabteilung: Mapped[Optional[str]] = mapped_column(
+        Text,
+        nullable=True,
+        comment="Canonical home department (Stammabteilung)"
+    )
 
     # Role & Status
     rolle: Mapped[Optional[str]] = mapped_column(
@@ -142,6 +152,11 @@ class Mitarbeiter(Base):
         default="kommen_gehen",
         server_default=text("'kommen_gehen'"),
         comment="kommen_gehen | auftragsbezogen | kolonne | multikolonne (exklusiv je Mitarbeiter)",
+    )
+    berechtigungen_json: Mapped[Optional[Dict[str, Any]]] = mapped_column(
+        JSONB,
+        nullable=True,
+        comment="Granulare Berechtigungs-Ueberschreibungen pro Mitarbeiter (Wave 5)",
     )
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
 

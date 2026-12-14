@@ -1,5 +1,5 @@
 """
-ZeitRalle Backend - Analytics-Router (Wochen-/Monatsauswertung)
+TimeStamps Backend - Analytics-Router (Wochen-/Monatsauswertung)
 
 GET /analytics/uebersicht liefert Soll/Ist/Saldo, kumulativen Saldo,
 Zuschlagsstunden und ArbZG-Ampel je Mitarbeiter plus die Verlaufsserie.
@@ -18,6 +18,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response,
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth import TokenPayload, get_current_tenant_id, get_current_user
+from app.core.berechtigungen import has_override, resolve_berechtigungen
 from app.core.limiter import limiter
 from app.core.rate_limits import RATE_LIMITS
 from app.db.database import get_db
@@ -51,6 +52,17 @@ def get_analytics_service(db: AsyncSession = Depends(get_db)) -> AnalyticsServic
     return AnalyticsService(db)
 
 
+def _check_analytics_permission(current_user: TokenPayload, *, need_export: bool = False) -> None:
+    actor = getattr(current_user, "mitarbeiter", None)
+    if actor is None:
+        return
+    perms = resolve_berechtigungen(actor)
+    if has_override(actor, "auswertung_sichtbarkeit") and perms.auswertung_sichtbarkeit == "keine":
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Keine Auswertungs-Berechtigung")
+    if need_export and has_override(actor, "auswertung_export") and not perms.auswertung_export:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Keine Export-Berechtigung")
+
+
 @router.get("/uebersicht", response_model=AnalyticsUebersichtResponse)
 @limiter.limit(RATE_LIMITS["history"])
 async def get_uebersicht(
@@ -72,6 +84,7 @@ async def get_uebersicht(
     service: AnalyticsService = Depends(get_analytics_service),
 ):
     """KPI-Kennzahlen + Verlaufsserie fuer Woche oder Monat."""
+    _check_analytics_permission(current_user)
     bericht = await lade_bericht(
         service,
         tenant_id=tenant_id,
@@ -117,6 +130,7 @@ async def get_zeitkarte(
     db: AsyncSession = Depends(get_db),
 ):
     """Wochenzeitkarte oder Monatszeitkarte pro Mitarbeiter inkl. Lohn-Vorbereitungs-Summen."""
+    _check_analytics_permission(current_user)
     try:
         daten = await lade_zeitkarte(
             db,
@@ -149,6 +163,7 @@ async def get_zeitkarte_pdf(
     db: AsyncSession = Depends(get_db),
 ):
     """Druckfertiges A4-PDF der Zeitkarte (Rohstempel oder Bewertet) inkl. Unterschriftszeilen."""
+    _check_analytics_permission(current_user, need_export=True)
     try:
         daten = await lade_zeitkarte(
             db,
@@ -218,6 +233,7 @@ async def get_arbeitsnachweis(
     db: AsyncSession = Depends(get_db),
 ):
     """Arbeitsnachweis ueber freien Datumsbereich (1 oder alle Mitarbeiter) in JSON/CSV/XLSX/PDF."""
+    _check_analytics_permission(current_user, need_export=(format != "json"))
     try:
         daten = await lade_arbeitsnachweis(
             db,
@@ -268,6 +284,7 @@ async def get_leistungsnachweis(
     db: AsyncSession = Depends(get_db),
 ):
     """Auftragsbezogener Leistungsnachweis (Kompakt/Detail) inkl. Budget-Ist, Bautagesberichten & VMA."""
+    _check_analytics_permission(current_user, need_export=(format != "json"))
     try:
         daten = await lade_leistungsnachweis(
             db,
@@ -319,6 +336,7 @@ async def get_fehlzeitenstatistik(
     db: AsyncSession = Depends(get_db),
 ):
     """Fehlzeitenstatistik (Urlaub, Krank LFZ/ohne LFZ, ÜA, Quote, Bradford-Faktor, Zeitreihe)."""
+    _check_analytics_permission(current_user, need_export=(format != "json"))
     try:
         daten = await lade_fehlzeitenstatistik(
             db,

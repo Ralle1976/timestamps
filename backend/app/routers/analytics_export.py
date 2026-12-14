@@ -10,10 +10,11 @@ from datetime import date, datetime, timezone
 from typing import Literal, Optional
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.auth import TokenPayload, get_current_tenant_id, require_tenant_admin
+from app.core.auth import TokenPayload, get_current_tenant_id, get_current_user, require_tenant_admin
+from app.core.berechtigungen import has_override, resolve_berechtigungen
 from app.core.limiter import limiter
 from app.core.rate_limits import RATE_LIMITS
 from app.db.database import get_db
@@ -49,6 +50,25 @@ def _download(inhalt: bytes, media_type: str, dateiname: str) -> Response:
     )
 
 
+async def _require_auswertung_export(
+    current_user: TokenPayload = Depends(get_current_user),
+) -> TokenPayload:
+    actor = getattr(current_user, "mitarbeiter", None)
+    if actor is None or not getattr(actor, "is_active", True):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Admin privileges required")
+    rolle = getattr(actor, "rolle", None)
+    if rolle == "pruefer_readonly":
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Read-only role: writes are not permitted")
+    perms = resolve_berechtigungen(actor)
+    if has_override(actor, "auswertung_export"):
+        if perms.auswertung_export:
+            return current_user
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Export-Berechtigung verweigert")
+    if rolle == "admin":
+        return current_user
+    return await require_tenant_admin(current_user=current_user)
+
+
 @router.get("/csv")
 @limiter.limit(RATE_LIMITS["export"])
 async def export_csv(
@@ -57,7 +77,7 @@ async def export_csv(
     stichtag: Optional[date] = Query(None),
     user_id: Optional[UUID] = Query(None),
     kolonne_id: Optional[UUID] = Query(None),
-    current_user: TokenPayload = Depends(require_tenant_admin),
+    current_user: TokenPayload = Depends(_require_auswertung_export),
     tenant_id: UUID = Depends(get_current_tenant_id),
     service: AnalyticsService = Depends(get_analytics_service),
     db: AsyncSession = Depends(get_db),
@@ -91,7 +111,7 @@ async def export_datev(
     encoding: Literal["utf-8-sig", "cp1252"] = Query(
         "utf-8-sig", description="DATEV-Kodierung (CP1252 oder UTF-8 mit BOM)"
     ),
-    current_user: TokenPayload = Depends(require_tenant_admin),
+    current_user: TokenPayload = Depends(_require_auswertung_export),
     tenant_id: UUID = Depends(get_current_tenant_id),
     service: AnalyticsService = Depends(get_analytics_service),
     db: AsyncSession = Depends(get_db),
@@ -129,7 +149,7 @@ async def export_pdf(
     stichtag: Optional[date] = Query(None),
     user_id: Optional[UUID] = Query(None),
     kolonne_id: Optional[UUID] = Query(None),
-    current_user: TokenPayload = Depends(require_tenant_admin),
+    current_user: TokenPayload = Depends(_require_auswertung_export),
     tenant_id: UUID = Depends(get_current_tenant_id),
     service: AnalyticsService = Depends(get_analytics_service),
     db: AsyncSession = Depends(get_db),

@@ -373,8 +373,13 @@ class GDPRDeletionService:
                 name = 'Gelöschter Mitarbeiter ' || id::text,
                 vorname = 'Gelöscht',
                 nachname = 'Anonymisiert',
+                namenskuerzel = NULL,
                 personalnummer = NULL,
+                stammabteilung = NULL,
+                email_privat = NULL,
                 telefon = NULL,
+                telefon_privat = NULL,
+                berechtigungen_json = NULL,
                 is_active = false,
                 updated_at = :updated_at
             WHERE id = :user_id AND tenant_id = :tenant_id
@@ -389,6 +394,27 @@ class GDPRDeletionService:
             }
         )
         records_modified["mitarbeiter"] = result.rowcount
+
+        # 1b. DSGVO-relevante Merkmalwerte loeschen
+        merkmal_query = """
+            DELETE FROM merkmal_werte
+            WHERE tenant_id = :tenant_id
+              AND entitaet_typ = 'mitarbeiter'
+              AND entitaet_id = :user_id
+              AND definition_id IN (
+                  SELECT id FROM merkmal_definitionen
+                  WHERE tenant_id = :tenant_id
+                    AND dsgvo_relevant = true
+              )
+        """
+        mw_res = await self.db.execute(
+            text(merkmal_query),
+            {
+                "user_id": str(user_id),
+                "tenant_id": str(tenant_id),
+            }
+        )
+        records_modified["merkmal_werte"] = mw_res.rowcount
 
         # 2. Pseudonymisiere zeiteintrag Tabelle
         # WICHTIG: Zeitstempel bleiben erhalten!

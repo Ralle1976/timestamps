@@ -108,7 +108,7 @@ function monatsgrenzenIso(jahr: number, monat: number): { von: string; bis: stri
 }
 
 export const MonatsabschlussPage: React.FC = () => {
-  const { user, isAdmin } = useAuth();
+  const { user } = useAuth();
   const canViewCockpit = ['admin', 'sachbearbeiter_lohn', 'pruefer_readonly'].includes(
     user?.rolle ?? ''
   );
@@ -500,7 +500,7 @@ export const MonatsabschlussPage: React.FC = () => {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex flex-wrap items-center gap-2">
-                  {isAdmin && (
+                  {canWriteLohn && (
                     <>
                       <Button
                         variant="secondary"
@@ -632,7 +632,7 @@ export const MonatsabschlussPage: React.FC = () => {
                     <tbody className="divide-y">
                       {cockpit.zeilen.map((z) => {
                         const pBadge = PERIODE_BADGE[z.periode_status];
-                        const lockBlocked = z.r8_blocker_count > 0 || z.stufe !== 'vorgesetzt' || !isAdmin;
+                        const lockBlocked = z.r8_blocker_count > 0 || z.stufe !== 'vorgesetzt' || !canWriteLohn;
                         return (
                           <tr key={z.user_id} className="align-middle">
                             <td className="py-2.5 pe-3">
@@ -697,7 +697,7 @@ export const MonatsabschlussPage: React.FC = () => {
                             </td>
                             <td className="py-2.5 text-right">
                               <div className="inline-flex flex-wrap justify-end gap-1.5">
-                                {isAdmin && (
+                                {canWriteLohn && (
                                   <Button
                                     variant="ghost"
                                     size="sm"
@@ -707,7 +707,7 @@ export const MonatsabschlussPage: React.FC = () => {
                                     Checkliste
                                   </Button>
                                 )}
-                                {isAdmin && z.stufe === 'mitarbeiter' && (
+                                {canWriteLohn && z.stufe === 'mitarbeiter' && (
                                   <Button
                                     variant="secondary"
                                     size="sm"

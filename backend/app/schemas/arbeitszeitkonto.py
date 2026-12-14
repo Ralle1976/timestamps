@@ -6,10 +6,10 @@ Pydantic-Schemas für die arbeitszeitkonto-Router-Endpunkte
 """
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Literal, Optional
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from .common import BaseSchema
 
@@ -80,3 +80,88 @@ class RecalcResponse(BaseModel):
     # nie blockierend); leer, wenn der Check nicht ausführbar war.
     warnungen: List[str] = Field(default_factory=list)
     hinweise: List[str] = Field(default_factory=list)
+
+
+class KontoBewegungResponse(BaseSchema):
+    """GoBD-Ledger-Buchung auf Ueberstunden- oder Urlaubskonto."""
+
+    id: UUID
+    tenant_id: UUID
+    user_id: UUID
+    konto_typ: Literal["ueberstunden", "urlaub"]
+    vorgangsart: Literal["auszahlung", "korrektur", "uebertrag", "verfall", "storno"]
+    betrag: Decimal
+    periode_jahr: int
+    periode_monat: Optional[int] = None
+    gueltig_am: date
+    grund: str
+    storniert_bewegung_id: Optional[UUID] = None
+    lohn_export_batch_id: Optional[UUID] = None
+    actor_user_id: Optional[UUID] = None
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class ArbeitszeitkontoBewegungCreateRequest(BaseSchema):
+    """Ueberstunden-Auszahlung oder -Korrektur (+/- Stunden != 0)."""
+
+    user_id: UUID
+    vorgangsart: Literal["auszahlung", "korrektur"]
+    betrag: Decimal
+    gueltig_am: date
+    periode_jahr: Optional[int] = Field(None, ge=2000, le=2100)
+    periode_monat: Optional[int] = Field(None, ge=1, le=12)
+    grund: str = Field(..., min_length=3, max_length=500)
+
+    @field_validator("betrag")
+    @classmethod
+    def _betrag_nonzero(cls, v: Decimal) -> Decimal:
+        if v == 0:
+            raise ValueError("betrag darf nicht 0 sein")
+        return v
+
+    @field_validator("grund")
+    @classmethod
+    def _clean_grund(cls, v: str) -> str:
+        cleaned = v.strip()
+        if len(cleaned) < 3:
+            raise ValueError("grund muss mindestens 3 Zeichen haben")
+        return cleaned
+
+
+class KontoBewegungStornoRequest(BaseSchema):
+    """Pflichtbegruendung fuer Gegenbuchung (GoBD-Storno)."""
+
+    grund: str = Field(..., min_length=3, max_length=500)
+
+    @field_validator("grund")
+    @classmethod
+    def _clean_grund(cls, v: str) -> str:
+        cleaned = v.strip()
+        if len(cleaned) < 3:
+            raise ValueError("grund muss mindestens 3 Zeichen haben")
+        return cleaned
+
+
+class ArbeitszeitkontoMonatSummary(BaseSchema):
+    monat: date
+    soll_stunden: Decimal
+    ist_stunden: Decimal
+    saldo_stunden: Decimal
+    urlaub_stunden: Decimal
+    krank_stunden: Decimal
+
+
+class ArbeitszeitkontoUebersichtResponse(BaseSchema):
+    """Kumulativer Ueberstunden-Stand inkl. Ledger-Bewegungen."""
+
+    user_id: UUID
+    jahr: Optional[int] = None
+    soll_stunden_gesamt: Decimal
+    ist_stunden_gesamt: Decimal
+    erarbeitet_saldo_stunden: Decimal
+    bewegungen_summe_stunden: Decimal
+    aktueller_saldo_stunden: Decimal
+    monate: List[ArbeitszeitkontoMonatSummary] = Field(default_factory=list)
+    bewegungen: List[KontoBewegungResponse] = Field(default_factory=list)

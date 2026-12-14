@@ -42,6 +42,7 @@ import {
   ArbeitsunfaellePage,
   AuftragAktePage,
   MitarbeiterPage,
+  MerkmalePage,
 } from './pages';
 import { RegieberichtPage } from './pages/RegieberichtPage';
 import { DemoVideosPage } from './pages/DemoVideosPage';
@@ -300,7 +301,17 @@ function App() {
         <Route
           path="/regieberichte"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute
+              allowedRoles={[
+                'admin',
+                'disponent',
+                'projektleiter',
+                'kolonnenführer',
+                'mitarbeiter',
+                'sachbearbeiter_lohn',
+                'pruefer_readonly',
+              ]}
+            >
               <RegieberichtPage />
             </ProtectedRoute>
           }
@@ -359,14 +370,7 @@ function App() {
             </ProtectedRoute>
           }
         />
-        <Route
-          path="/planer/monitor"
-          element={
-            <ProtectedRoute>
-              <MonitorPage />
-            </ProtectedRoute>
-          }
-        />
+        <Route path="/planer/monitor" element={<MonitorPage />} />
         <Route
           path="/passwort"
           element={
@@ -391,6 +395,14 @@ function App() {
           element={
             <ProtectedRoute requiredRole="admin">
               <EinstellungenPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/merkmale"
+          element={
+            <ProtectedRoute allowedRoles={['admin', 'pruefer_readonly']}>
+              <MerkmalePage />
             </ProtectedRoute>
           }
         />

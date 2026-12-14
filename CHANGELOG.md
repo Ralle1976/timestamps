@@ -2,6 +2,16 @@
 
 Alle wesentlichen Änderungen an **TimeStamps** werden in dieser Datei dokumentiert.
 
+## [1.1.0] — 2026-12-14
+
+### Wave 5: Stammdaten, Flexible Merkmale, Konten-Ledger, API-Keys & Schulungs-Hub
+- **PostgreSQL-Migration `z4d5e6f7a8b9` (`upgrade` & `downgrade`):** Neue Tabellen und Felder für `merkmal_definitionen`, `merkmal_werte`, `mitarbeiter_historie`, `konto_bewegungen`, `api_tokens` (`X-API-Key` SHA-256) sowie `ist_produktiv`/`ist_bezahlt` (4-Quadranten-Leistungen).
+- **Mitarbeiter-Lebenszyklus, Private Kontakte & Merkmale:** Voraussetzungsprüfung (`/mitarbeiter/voraussetzungen`), geschützte Privatkontakte ausschließlich für Admin/Lohnbüro, freie Kunden-Merkmale (`text`, `boolean`, `select`) inkl. Tabellen-Spaltenfilter sowie lückenlose Historie inkl. Ausscheiden/Wiedereintritt.
+- **Granulare Berechtigungen & Konten-Ledger (+/-):** 12 Einzelrechte je Mitarbeiter + Abteilungs-/Kolonnen-Sichtbarkeit (`Berechtigungen` Drawer mit Pro/Contra Datenschutz-Hinweis) sowie GoBD-feste Soll-/Haben-Kontenführung für Überstunden und Urlaub inkl. Korrekturspalte auf `/urlaubskonto` und Gegenbuchungs-Storno.
+- **REST-API (`X-API-Key`) & Einmal-Anzeige (`/integrationen`):** Hash-gesicherte API-Schlüssel mit Scope (`read`, `read_write`, `admin`) für Einweg-Abruf und bidirektionale ERP-Auftrags-/Zeitintegration.
+- **4-Quadranten-Leistungen, Zeitmodelle & Demo-/Hilfe-Schulung:** Saubere Unterscheidung produktiv/unproduktiv × bezahlt/unbezahlt, Gleitzeit-/Jahresarbeitszeit- und Befristungs-Fixes, 2-stufige modularer Hilfe auf `/hilfe` sowie 7 neue einheitlich vertonte `.webm`-Walkthroughs (`06–12`, gesamt `01–12`).
+- **Berechnung & Lokalisierung:** Korrektur der Resturlaubs-Auswertung in `zeitkarte_layers.py` (`konto_stand()`), einheitliche deutsche Zahlen-/Datumsformatierung (`TT.MM.JJJJ`, Komma-Dezimalzahlen) sowie mobile Banner-/Karten-Verbesserungen.
+
 ## [1.0.0] — 2026-12-13
 
 ### Architektur & Hygiene (Self-Hosted & Zero-Leak)

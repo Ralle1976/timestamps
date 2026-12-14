@@ -28,6 +28,7 @@ from app.models.buchung_schemas import (
     ZeitbuchungUmstempelnRequest,
     ZeitbuchungNotizUpdate,
     ZeitbuchungResponse,
+    compute_kategorie,
 )
 from app.models.mitarbeiter import Mitarbeiter
 from app.models.zeitbuchung import Zeitbuchung
@@ -100,6 +101,8 @@ def _buchung_response(
     *,
     gps_redacted: bool = False,
 ) -> ZeitbuchungResponse:
+    ist_prod = bool(getattr(buchung, "ist_produktiv", True))
+    ist_bez = bool(getattr(buchung, "ist_bezahlt", True))
     return ZeitbuchungResponse(
         id=buchung.id,
         tenant_id=buchung.tenant_id,
@@ -113,7 +116,9 @@ def _buchung_response(
         notiz=buchung.notiz,
         intern_notiz=getattr(buchung, "intern_notiz", None) or buchung.notiz,
         kunden_leistungsbeschreibung=getattr(buchung, "kunden_leistungsbeschreibung", None),
-        ist_produktiv=bool(getattr(buchung, "ist_produktiv", True)),
+        ist_produktiv=ist_prod,
+        ist_bezahlt=ist_bez,
+        kategorie=compute_kategorie(ist_prod, ist_bez),
         unproduktiv_grund=getattr(buchung, "unproduktiv_grund", None),
         is_storniert=buchung.is_storniert,
         created_at=buchung.created_at,
@@ -268,6 +273,12 @@ async def start_zeitbuchung(
             kwargs["intern_notiz"] = resolved_intern
         if resolved_kunde is not None:
             kwargs["kunden_leistungsbeschreibung"] = resolved_kunde
+        if data.ist_produktiv is not None:
+            kwargs["ist_produktiv"] = data.ist_produktiv
+        if data.ist_bezahlt is not None:
+            kwargs["ist_bezahlt"] = data.ist_bezahlt
+        if data.unproduktiv_grund is not None:
+            kwargs["unproduktiv_grund"] = data.unproduktiv_grund
         gps_cap = None
         if has_gps_input(data):
             gps_cap = await GpsService(db).process_stamp_gps(
@@ -276,8 +287,19 @@ async def start_zeitbuchung(
             kwargs["start_gps"] = _start_gps_dict(gps_cap)
         erzeugt = await service.start_buchung(**kwargs)
         for zb in erzeugt:
-            zb.ist_produktiv = data.ist_produktiv
-            zb.unproduktiv_grund = data.unproduktiv_grund if not data.ist_produktiv else None
+            if data.ist_produktiv is not None:
+                zb.ist_produktiv = data.ist_produktiv
+            elif getattr(zb, "ist_produktiv", None) is None:
+                zb.ist_produktiv = True
+            if data.ist_bezahlt is not None:
+                zb.ist_bezahlt = data.ist_bezahlt
+            elif getattr(zb, "ist_bezahlt", None) is None:
+                zb.ist_bezahlt = True
+            if not bool(getattr(zb, "ist_produktiv", True)):
+                if data.unproduktiv_grund is not None:
+                    zb.unproduktiv_grund = data.unproduktiv_grund
+            else:
+                zb.unproduktiv_grund = None
         if gps_cap and gps_cap.coords_stored and data.gps_zweck:
             await GPSConsentRepo(db).record_consent(
                 tenant_id=tenant_id,
@@ -469,6 +491,12 @@ async def umstempeln_zeitbuchung(
             kwargs["intern_notiz"] = resolved_intern
         if resolved_kunde is not None:
             kwargs["kunden_leistungsbeschreibung"] = resolved_kunde
+        if data.ist_produktiv is not None:
+            kwargs["ist_produktiv"] = data.ist_produktiv
+        if data.ist_bezahlt is not None:
+            kwargs["ist_bezahlt"] = data.ist_bezahlt
+        if data.unproduktiv_grund is not None:
+            kwargs["unproduktiv_grund"] = data.unproduktiv_grund
         start_gps_cap = None
         if has_gps_input(data):
             start_gps_cap = await GpsService(db).process_stamp_gps(
@@ -478,8 +506,19 @@ async def umstempeln_zeitbuchung(
 
         erzeugt = await service.start_buchung(**kwargs)
         for zb in erzeugt:
-            zb.ist_produktiv = data.ist_produktiv
-            zb.unproduktiv_grund = data.unproduktiv_grund if not data.ist_produktiv else None
+            if data.ist_produktiv is not None:
+                zb.ist_produktiv = data.ist_produktiv
+            elif getattr(zb, "ist_produktiv", None) is None:
+                zb.ist_produktiv = True
+            if data.ist_bezahlt is not None:
+                zb.ist_bezahlt = data.ist_bezahlt
+            elif getattr(zb, "ist_bezahlt", None) is None:
+                zb.ist_bezahlt = True
+            if not bool(getattr(zb, "ist_produktiv", True)):
+                if data.unproduktiv_grund is not None:
+                    zb.unproduktiv_grund = data.unproduktiv_grund
+            else:
+                zb.unproduktiv_grund = None
 
         if start_gps_cap and start_gps_cap.coords_stored and data.gps_zweck:
             await GPSConsentRepo(db).record_consent(

@@ -111,8 +111,9 @@ def pruefe_konfiguration(typ: str, konfig: dict) -> list[str]:
         kern_tage = konfig.get("kernzeit_tage")
         if kern_tage and not set(kern_tage) <= set(konfig.get("arbeitstage") or []):
             fehler.append("kernzeit_tage muessen Arbeitstage sein")
-        if konfig.get("soll_wochenstunden") is None:
-            fehler.append("soll_wochenstunden fehlt (Gleitzeitmodell)")
+        soll = konfig.get("soll_wochenstunden")
+        if soll is None or _d(soll) <= 0 or _d(soll) > 60:
+            fehler.append("soll_wochenstunden: 0 < x <= 60 erwartet (Gleitzeitmodell)")
     return fehler
 
 
@@ -181,11 +182,14 @@ def tages_soll(typ: str, konfig: dict, datum: date) -> Decimal:
         return (soll / netto).quantize(CENT, rounding=ROUND_HALF_UP)
 
     if typ == "jahr":
+        jahr_arbeitstage = arbeitstage or ["mo", "di", "mi", "do", "fr"]
+        if _wochen_index(datum) not in jahr_arbeitstage:
+            return Decimal("0.00")
         soll = _d(konfig["soll_jahresstunden"])
         netto = 0
         cursor = date(datum.year, 1, 1)
         while cursor.year == datum.year:
-            if _wochen_index(cursor) in arbeitstage and cursor not in feiertage:
+            if _wochen_index(cursor) in jahr_arbeitstage and cursor not in feiertage:
                 netto += 1
             cursor += timedelta(days=1)
         if netto <= 0:
