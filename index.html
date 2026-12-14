@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="de">
 <head>
   <meta charset="utf-8">
@@ -263,6 +263,12 @@
     footer { margin-top: 2rem; text-align: center; font-size: 0.82rem; color: var(--muted); }
     footer a { color: var(--accent-ink); text-decoration: none; }
     footer a:hover { text-decoration: underline; }
+    .hero-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.75rem; margin: 1rem 0 1.1rem; }
+    .hero-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 0.85rem 0.95rem; }
+    .hero-box h3 { margin: 0 0 0.3rem; font-size: 0.9rem; color: var(--ink); }
+    .hero-box p { margin: 0; font-size: 0.82rem; color: var(--muted); line-height: 1.45; }
+    .code-strip { background: #14161a; color: #f1f5f9; border-radius: 8px; padding: 0.7rem 0.9rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; overflow-x: auto; margin: 0.65rem 0 0.9rem; border: 1px solid var(--border); }
+    .en-summary { font-size: 0.84rem; color: var(--muted); margin: 0.4rem 0 0.9rem; padding-top: 0.65rem; border-top: 1px dashed var(--border); }
   </style>
 </head>
 <body>
@@ -274,13 +280,33 @@
           <h1>TimeStamps — Vertonte Video-Anleitungen (13 Praxis-Szenarien)</h1>
         </div>
         <nav class="nav-actions" aria-label="Navigation">
-          <a class="btn btn-primary" href="https://github.com/Ralle1976/timestamps/wiki">Handbuch &amp; Wiki</a>
-          <a class="btn" href="https://github.com/Ralle1976/timestamps">GitHub-Repository</a>
+          <a class="btn btn-primary" href="https://zeiterfassung.ralle1976.cloud/" target="_blank" rel="noopener">Live-Demo ohne Login testen</a>
+          <a class="btn" href="https://github.com/Ralle1976/timestamps">GitHub (v1.2.0)</a>
+          <a class="btn" href="https://github.com/Ralle1976/timestamps/wiki">Handbuch &amp; Wiki</a>
+          <a class="btn" href="https://github.com/Ralle1976/timestamps/releases/tag/v1.2.0">Release Notes</a>
         </nav>
       </div>
       <p class="subtitle">
         Rechtssichere Self-Hosted Zeiterfassung nach EuGH C-55/18, BAG 1 ABR 22/21, ArbZG, § 17 MiLoG, DSGVO und GoBD.
         Alle 13 Praxis-Durchläufe spielen direkt im Browser (inkl. Apple Safari &amp; Smartphone) per Klick ohne Seitenlast vorab.
+      </p>
+      <div class="hero-grid" aria-label="Kernfunktionen und Rechtssicherheit">
+        <div class="hero-box">
+          <h3>Rechtssicher (EuGH, BAG &amp; GoBD)</h3>
+          <p>Objektive Arbeitszeiterfassung nach EuGH C-55/18 &amp; BAG 1 ABR 22/21 (§ 3 ArbSchG), ArbZG-Wächter, § 17 MiLoG, SHA-256-Auditkette &amp; DATEV LODAS/LuG.</p>
+        </div>
+        <div class="hero-box">
+          <h3>Datenschutz &amp; 4 UI-Varianten</h3>
+          <p>100 % Self-Hosted auf eigenem Server (PostgreSQL 16 + Redis 7), 4 umschaltbare Layouts, 5 Farbwelten &amp; freiwilliges Mitarbeiterfoto ohne Biometrie.</p>
+        </div>
+        <div class="hero-box">
+          <h3>Bau, Handwerk, Kolonnen &amp; PWA</h3>
+          <p>Exklusive Stempelmodi (Kommen/Gehen, Auftrag, Kolonne, Multikolonne), Kiosk-Terminal, GPS-Zonen, Bauakte, Schichtplan &amp; Offline-Sync.</p>
+        </div>
+      </div>
+      <div class="code-strip" aria-label="Docker Quickstart">git clone https://github.com/Ralle1976/timestamps.git &amp;&amp; cd timestamps &amp;&amp; ./scripts/init-env.sh &amp;&amp; docker compose -f docker-compose.selfhost.yml up -d --build</div>
+      <p class="en-summary" lang="en">
+        <strong>English Summary:</strong> <em>TimeStamps (v1.2.0)</em> is a self-hosted workforce time tracking, shift planning, vacation ledger &amp; job dispatch suite (FastAPI, PostgreSQL 16, Redis 7, React 18 PWA) built for EU/DACH labor compliance (ECJ C-55/18, ArbZG, GoBD immutable SHA-256 audit log, GDPR) with 13 narrated browser walkthroughs below.
       </p>
       <nav class="toc" aria-label="Videos direkt anspringen">
         <a href="#video-01">1. Mitarbeiter (Kommen/Gehen)</a>
