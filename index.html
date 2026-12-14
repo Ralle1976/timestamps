@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TimeStamps — Vertonte Video-Anleitungen</title>
+  <title>TimeStamps — Vertonte Video-Anleitungen (A–Z)</title>
   <style>
     :root {
       color-scheme: light dark;
@@ -43,7 +43,7 @@
       line-height: 1.5;
     }
     .container {
-      max-width: 1120px;
+      max-width: 1180px;
       margin: 0 auto;
       padding: 1.5rem 1rem 3rem;
     }
@@ -124,14 +124,14 @@
     .toc {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.5rem;
+      gap: 0.45rem;
     }
     .toc a {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
       color: var(--accent);
       text-decoration: none;
-      padding: 0.3rem 0.65rem;
+      padding: 0.28rem 0.6rem;
       border-radius: 6px;
       background: var(--surface-alt);
       border: 1px solid var(--border);
@@ -164,14 +164,24 @@
       flex-direction: column;
       gap: 0.35rem;
     }
+    .cat-tag {
+      display: inline-block;
+      width: fit-content;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+    }
     .card h2 {
       margin: 0;
-      font-size: 1.05rem;
+      font-size: 1.03rem;
       line-height: 1.35;
     }
     .card p {
       margin: 0;
-      font-size: 0.88rem;
+      font-size: 0.87rem;
       color: var(--muted);
     }
     video {
@@ -217,8 +227,8 @@
     <header>
       <div class="header-top">
         <div class="brand">
-          <span class="badge">&#128266; Mit deutscher Sprachführung — Ton einschalten</span>
-          <h1>TimeStamps — Vertonte Video-Anleitungen</h1>
+          <span class="badge">&#128266; Einheitliche deutsche Studio-Vertonung (48 kHz Opus)</span>
+          <h1>TimeStamps — Vertonte Video-Anleitungen (12 Praxis-Szenarien)</h1>
         </div>
         <nav class="nav-actions" aria-label="Navigation">
           <a class="btn btn-primary" href="https://github.com/Ralle1976/timestamps/wiki">Zurück zum Wiki</a>
@@ -226,20 +236,28 @@
         </nav>
       </div>
       <p class="subtitle">
-        Alle fünf Schritt-für-Schritt-Durchläufe direkt aus dem Live-Demo-System aufgenommen und vertont — vom ersten Einstempeln bis zum kompletten Admin-Ablauf.
+        Alle zwölf Schritt-für-Schritt-Durchläufe direkt aus dem Live-Demo-System aufgenommen und vertont — vom ersten Einstempeln bis zu Merkmalen, Berechtigungen, Konten-Ledger, Zeitmodell-Simulator, GoBD-Audit und bidirektionaler REST-API.
       </p>
       <nav class="toc" aria-label="Videos direkt anspringen">
-        <a href="#video-01">1. Mitarbeiter stempeln</a>
-        <a href="#video-02">2. Auftrag &amp; Vortag</a>
-        <a href="#video-03">3. Kolonne &amp; Team</a>
-        <a href="#video-04">4. Admin Komplettablauf</a>
-        <a href="#video-05">5. Multikolonne &amp; Leistungsnachweis</a>
+        <a href="#video-01">01. Mitarbeiter stempeln</a>
+        <a href="#video-02">02. Auftrag &amp; Vortag</a>
+        <a href="#video-03">03. Kolonne &amp; Team</a>
+        <a href="#video-04">04. Admin Schnellstart</a>
+        <a href="#video-05">05. Multikolonne &amp; Auswertung</a>
+        <a href="#video-06">06. Mitarbeiter, Merkmale &amp; Historie</a>
+        <a href="#video-07">07. Berechtigungen &amp; Konten (+/-)</a>
+        <a href="#video-08">08. Zeitmodelle &amp; Simulator</a>
+        <a href="#video-09">09. SOLL-Planer, Monitor &amp; Regie</a>
+        <a href="#video-10">10. 4-Quadranten, Monatsabschluss &amp; DATEV</a>
+        <a href="#video-11">11. Kiosk, SGB VII &amp; GoBD-Audit</a>
+        <a href="#video-12">12. REST-API (X-API-Key) &amp; ERP</a>
       </nav>
     </header>
 
     <div class="grid">
       <section class="card" id="video-01" aria-labelledby="title-01">
         <div class="card-head">
+          <span class="cat-tag">1. Ersteinweisung &amp; Feld</span>
           <h2 id="title-01">1. Mitarbeiter (Kommen/Gehen): Stempeln, Pause &amp; Schnellwahl-Stern (&#9733;)</h2>
           <p>Einstieg am Smartphone &amp; Desktop: Tagesschicht starten, Schnellwahl-Stern frei belegen, Pause und Dienstgang buchen. Mit deutscher Sprachführung.</p>
         </div>
@@ -255,6 +273,7 @@
 
       <section class="card" id="video-02" aria-labelledby="title-02">
         <div class="card-head">
+          <span class="cat-tag">1. Ersteinweisung &amp; Feld</span>
           <h2 id="title-02">2. Monteur (Auftragsbezogen): Aufträge, VMA &amp; vergessener Vortag</h2>
           <p>Projektwechsel mitten am Tag, automatisches Auftrag-Ende bei Feierabend und Korrektur eines vergessenen Ausstempelns. Mit deutscher Sprachführung.</p>
         </div>
@@ -270,6 +289,7 @@
 
       <section class="card" id="video-03" aria-labelledby="title-03">
         <div class="card-head">
+          <span class="cat-tag">1. Ersteinweisung &amp; Feld</span>
           <h2 id="title-03">3. Kolonnenführer (Kolonne): Eigene Mannschaft stempeln &amp; buchen</h2>
           <p>Ganze Kolonne gemeinsam einstempeln, einzelne Mitarbeiter abmelden, auf Kolonnen-Auftrag umbuchen und Urlaubs-/Zeitkorrekturen prüfen. Mit deutscher Sprachführung.</p>
         </div>
@@ -285,8 +305,9 @@
 
       <section class="card" id="video-04" aria-labelledby="title-04">
         <div class="card-head">
-          <h2 id="title-04">4. Admin: Erfassungsmodus, Zeitmodelle, Auswertung &amp; GoBD-Suche</h2>
-          <p>Kompletter Verwaltungs-Durchlauf: Zeitmodell mit Mitarbeiterzuweisung, Schichtplan, Mitarbeiterverwaltung (/mitarbeiter) und neue Kolonne. Mit deutscher Sprachführung.</p>
+          <span class="cat-tag">1. Ersteinweisung &amp; Feld</span>
+          <h2 id="title-04">4. Admin-Schnellstart: Vom Stammdaten-Setup bis zur Auswertung</h2>
+          <p>Kompletter Verwaltungs-Durchlauf: Zeitmodell mit Mitarbeiterzuweisung, Schichtplan, Mitarbeiterverwaltung (/mitarbeiter) und neue Kolonne.</p>
         </div>
         <video controls playsinline preload="metadata">
           <source src="videos/04-admin-komplettablauf.webm" type="video/webm">
@@ -297,10 +318,12 @@
           <a href="videos/04-admin-komplettablauf.webm">Direktlink (.webm)</a>
         </div>
       </section>
+
       <section class="card" id="video-05" aria-labelledby="title-05">
         <div class="card-head">
+          <span class="cat-tag">1. Ersteinweisung &amp; Feld</span>
           <h2 id="title-05">5. Bauleiter (Multikolonne): Mehrere Kolonnen &amp; Auftrags-Leistungsnachweis</h2>
-          <p>Kolonnen- und Multikolonnen-Buchung über Baustellen hinweg sowie direkter Auftrags-Leistungsnachweis (Budget vs. Produktiv/Unproduktiv, BMF-VMA &amp; Hotel). Studio-Sprachführung.</p>
+          <p>Kolonnen- und Multikolonnen-Buchung über Baustellen hinweg sowie direkter Auftrags-Leistungsnachweis (Budget vs. Produktiv/Unproduktiv, BMF-VMA &amp; Hotel).</p>
         </div>
         <video controls playsinline preload="metadata">
           <source src="videos/05-multikolonne-auswertung.webm" type="video/webm">
@@ -309,6 +332,118 @@
         <div class="card-footer">
           <a href="#video-05">Anker #video-05</a>
           <a href="videos/05-multikolonne-auswertung.webm">Direktlink (.webm)</a>
+        </div>
+      </section>
+
+      <section class="card" id="video-06" aria-labelledby="title-06">
+        <div class="card-head">
+          <span class="cat-tag">2. Personal, Rechte &amp; Modelle</span>
+          <h2 id="title-06">6. Mitarbeiter, eigene Merkmale &amp; Lebenszyklus-Historie</h2>
+          <p>Voraussetzungs-Checkliste vor Mitarbeiteranlage, PNr./Kürzel/Qualifikation, flexible Merkmale (/merkmale) als Spaltenfilter und Lebenszyklus-Historie.</p>
+        </div>
+        <video controls playsinline preload="metadata">
+          <source src="videos/06-mitarbeiter-merkmale-historie.webm" type="video/webm">
+          Ihr Browser unterstützt kein HTML5-WebM-Video. <a href="videos/06-mitarbeiter-merkmale-historie.webm">Video direkt öffnen</a>.
+        </video>
+        <div class="card-footer">
+          <a href="#video-06">Anker #video-06</a>
+          <a href="videos/06-mitarbeiter-merkmale-historie.webm">Direktlink (.webm)</a>
+        </div>
+      </section>
+
+      <section class="card" id="video-07" aria-labelledby="title-07">
+        <div class="card-head">
+          <span class="cat-tag">2. Personal, Rechte &amp; Modelle</span>
+          <h2 id="title-07">7. Granulare Berechtigungen, Datenschutz &amp; Kontobewegungen (+/-)</h2>
+          <p>Abteilungs-Abschottung (Datenschutz Pro/Contra), 12 Einzelrechte je Mitarbeiter sowie Auszahlungen und Korrekturen (+/- Stunden &amp; Tage) mit GoBD-Storno.</p>
+        </div>
+        <video controls playsinline preload="metadata">
+          <source src="videos/07-berechtigungen-und-konten.webm" type="video/webm">
+          Ihr Browser unterstützt kein HTML5-WebM-Video. <a href="videos/07-berechtigungen-und-konten.webm">Video direkt öffnen</a>.
+        </video>
+        <div class="card-footer">
+          <a href="#video-07">Anker #video-07</a>
+          <a href="videos/07-berechtigungen-und-konten.webm">Direktlink (.webm)</a>
+        </div>
+      </section>
+
+      <section class="card" id="video-08" aria-labelledby="title-08">
+        <div class="card-head">
+          <span class="cat-tag">2. Personal, Rechte &amp; Modelle</span>
+          <h2 id="title-08">8. Zeitmodelle (Woche/Jahr/Saison/Gleitzeit) &amp; 10-Phasen-Simulator</h2>
+          <p>Alle 5 Zeitmodell-Typen mit konkreten Arbeitstagen anlegen, Zuweisungen nachträglich befristen und Pausen-/Rundungsregeln live simulieren.</p>
+        </div>
+        <video controls playsinline preload="metadata">
+          <source src="videos/08-zeitmodelle-und-simulator.webm" type="video/webm">
+          Ihr Browser unterstützt kein HTML5-WebM-Video. <a href="videos/08-zeitmodelle-und-simulator.webm">Video direkt öffnen</a>.
+        </video>
+        <div class="card-footer">
+          <a href="#video-08">Anker #video-08</a>
+          <a href="videos/08-zeitmodelle-und-simulator.webm">Direktlink (.webm)</a>
+        </div>
+      </section>
+
+      <section class="card" id="video-09" aria-labelledby="title-09">
+        <div class="card-head">
+          <span class="cat-tag">3. Planung, Aufträge &amp; Lohn</span>
+          <h2 id="title-09">9. SOLL-Planer, DSGVO-Zweitmonitor, Schichtplan &amp; Regieberichte</h2>
+          <p>Serienplanung mit Live-Konfliktvorschau, geschützter Baustellen-Zweitmonitor, 4-Gruppen-Schichtplan (ArbZG &sect;5/&sect;6) und digitale Signatur vor Ort.</p>
+        </div>
+        <video controls playsinline preload="metadata">
+          <source src="videos/09-planer-schichtplan-regiebericht.webm" type="video/webm">
+          Ihr Browser unterstützt kein HTML5-WebM-Video. <a href="videos/09-planer-schichtplan-regiebericht.webm">Video direkt öffnen</a>.
+        </video>
+        <div class="card-footer">
+          <a href="#video-09">Anker #video-09</a>
+          <a href="videos/09-planer-schichtplan-regiebericht.webm">Direktlink (.webm)</a>
+        </div>
+      </section>
+
+      <section class="card" id="video-10" aria-labelledby="title-10">
+        <div class="card-head">
+          <span class="cat-tag">3. Planung, Aufträge &amp; Lohn</span>
+          <h2 id="title-10">10. 4-Quadranten-Leistungen, Auswertung, Monatsabschluss &amp; DATEV</h2>
+          <p>Produktiv/Unproduktiv &times; Bezahlt/Unbezahlt sauber unterscheiden, Diagramme &amp; Filter nutzen, Blocker klären und DATEV LODAS / LuG festschreiben.</p>
+        </div>
+        <video controls playsinline preload="metadata">
+          <source src="videos/10-auswertung-monatsabschluss-datev.webm" type="video/webm">
+          Ihr Browser unterstützt kein HTML5-WebM-Video. <a href="videos/10-auswertung-monatsabschluss-datev.webm">Video direkt öffnen</a>.
+        </video>
+        <div class="card-footer">
+          <a href="#video-10">Anker #video-10</a>
+          <a href="videos/10-auswertung-monatsabschluss-datev.webm">Direktlink (.webm)</a>
+        </div>
+      </section>
+
+      <section class="card" id="video-11" aria-labelledby="title-11">
+        <div class="card-head">
+          <span class="cat-tag">4. Audit, Kiosk &amp; API</span>
+          <h2 id="title-11">11. Kiosk-Wandterminal, Arbeitsschutz (SGB VII) &amp; GoBD-Auditkette</h2>
+          <p>Stationäres Terminal per PIN/Badge mit Mandantenkennung, strukturierte Unfallmeldung und Verifikation der kryptographischen SHA-256 Auditkette.</p>
+        </div>
+        <video controls playsinline preload="metadata">
+          <source src="videos/11-kiosk-und-gobd-audit.webm" type="video/webm">
+          Ihr Browser unterstützt kein HTML5-WebM-Video. <a href="videos/11-kiosk-und-gobd-audit.webm">Video direkt öffnen</a>.
+        </video>
+        <div class="card-footer">
+          <a href="#video-11">Anker #video-11</a>
+          <a href="videos/11-kiosk-und-gobd-audit.webm">Direktlink (.webm)</a>
+        </div>
+      </section>
+
+      <section class="card" id="video-12" aria-labelledby="title-12">
+        <div class="card-head">
+          <span class="cat-tag">4. Audit, Kiosk &amp; API</span>
+          <h2 id="title-12">12. REST-API: X-API-Key, Einweg-Abruf &amp; Bidirektionaler ERP-Sync</h2>
+          <p>API-Schlüssel (read / read_write / admin) erzeugen, Aufträge per POST einliefern und gestempelte Auswertungen/DATEV bidirektional zurücklesen.</p>
+        </div>
+        <video controls playsinline preload="metadata">
+          <source src="videos/12-rest-api-und-erp-schnittstelle.webm" type="video/webm">
+          Ihr Browser unterstützt kein HTML5-WebM-Video. <a href="videos/12-rest-api-und-erp-schnittstelle.webm">Video direkt öffnen</a>.
+        </video>
+        <div class="card-footer">
+          <a href="#video-12">Anker #video-12</a>
+          <a href="videos/12-rest-api-und-erp-schnittstelle.webm">Direktlink (.webm)</a>
         </div>
       </section>
     </div>
