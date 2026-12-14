@@ -10,6 +10,7 @@ import { MainLayout } from '../layouts';
 import { AuditChangeHistoryPanel, BereichsHistorieButton } from '../components/audit';
 import { BereichsLeitfaden, Button, Spinner } from '../components/common';
 import {
+  ArbzgDriftSettingsCard,
   AussendienstCard,
   DesignBrandingCard,
   GpsSettingsCard,
@@ -104,6 +105,7 @@ export const EinstellungenPage: React.FC = () => {
             <MfaPolicyCard />
             <AussendienstCard />
             <GpsSettingsCard />
+            <ArbzgDriftSettingsCard />
             <AuditChangeHistoryPanel title="Einstellungen & Stammdaten Historie" />
           </>
         )}

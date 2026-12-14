@@ -376,22 +376,47 @@ def test_admin_put_branding_succeeds_and_writes_audit_log(branding_harness):
         "theme_preset": "bau_orange",
         "brand_accent_hex": None,
         "brand_name_override": None,
+        "ui_variant": "werkbank_klar",
     }
     assert audit_kwargs["neuer_wert"] == {
         "theme_preset": "buero_smaragd",
         "brand_accent_hex": "#0F766E",
         "brand_name_override": "Müller Bau GmbH",
+        "ui_variant": "werkbank_klar",
     }
     assert audit_kwargs["ip_adresse"] == "testclient"
     assert audit_kwargs["user_agent"]
 
 
+def test_admin_put_branding_accepts_ui_variants_and_rejects_unknown(branding_harness):
+    bad = branding_harness.admin_client.put(
+        "/api/v1/settings/branding",
+        json={"theme_preset": "bau_orange", "ui_variant": "ungueltig_stil"},
+    )
+    assert bad.status_code == 422
+
+    ok = branding_harness.admin_client.put(
+        "/api/v1/settings/branding",
+        json={"theme_preset": "industrie_blau", "ui_variant": "saas_modern"},
+    )
+    assert ok.status_code == 200
+    body = ok.json()
+    assert body["ui_variant"] == "saas_modern"
+    assert {v["key"] for v in body["variants"]} == {
+        "werkbank_klar",
+        "saas_modern",
+        "leitstand_kompakt",
+        "kontrast_barrierefrei",
+    }
+
+
 def test_tenant_settings_model_columns_and_constraints():
     columns = set(TenantSettings.__table__.columns.keys())
-    assert {"theme_preset", "brand_accent_hex", "brand_name_override"} <= columns
+    assert {"theme_preset", "brand_accent_hex", "brand_name_override", "ui_variant"} <= columns
     constraints = {c.name for c in TenantSettings.__table__.constraints if getattr(c, "name", None)}
     assert {
         "check_theme_preset_values",
         "check_brand_accent_hex_format",
         "check_brand_name_override_len",
+        "check_ui_variant_values",
     } <= constraints

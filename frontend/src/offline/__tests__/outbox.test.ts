@@ -70,3 +70,56 @@ describe('outbox', () => {
     expect(await holeOps()).toHaveLength(0);
   });
 });
+
+describe('Quota-Schutz (Wave 6)', () => {
+  /** IndexedDB.open, das mit QuotaExceededError fehlschlaegt. */
+  function quotaIdb(): IDBFactory {
+    const req: Partial<IDBOpenDBRequest> = {
+      error: new DOMException('Geraetespeicher voll', 'QuotaExceededError'),
+    };
+    return {
+      open: () => {
+        const request = req as IDBOpenDBRequest;
+        setTimeout(() => {
+          request.onerror?.(new Event('error'));
+        }, 0);
+        return request as IDBOpenDBRequest;
+      },
+    } as unknown as IDBFactory;
+  }
+
+  it('haelt Ops bei QuotaExceededError im Arbeitsspeicher (nichts geht verloren)', async () => {
+    const a = await enqueueOp('clockin', { typ: 'kommen' });
+    await warte(2);
+    globalThis.indexedDB = quotaIdb();
+    const b = await enqueueOp('clockin', { typ: 'gehen' });
+    expect(b.id).not.toBe(a.id);
+
+    // holeOps liest IDB (leer wegen Quota) + Fallback gemischt-FIFO
+    const ops = await holeOps();
+    expect(ops.map((op) => op.id)).toEqual([b.id]);
+
+    await markiereKonflikt(b.id, 'Gerät inzwischen storniert');
+    const konflikt = (await holeOps()).find((op) => op.id === b.id);
+    expect(konflikt?.status).toBe('conflict');
+    expect(await zaehleKonflikte()).toBe(1);
+
+    await entferneOp(b.id);
+    expect(await holeOps()).toHaveLength(0);
+  });
+
+  it('spiegelt Fallback-Ops zurueck, sobald der Speicher wieder schreibbar ist', async () => {
+    globalThis.indexedDB = quotaIdb();
+    const a = await enqueueOp('clockin', { typ: 'kommen' });
+    await warte(2);
+    const b = await enqueueOp('clockin', { typ: 'gehen' });
+    expect(await holeOps()).toHaveLength(2);
+
+    // Speicher frei: frische IDB, der naechste enqueue spiegelt a+b nach.
+    globalThis.indexedDB = new FakeIDBFactory() as unknown as IDBFactory;
+    const c = await enqueueOp('delete', { id: 'e1', grund: 'Storno' });
+    const ops = await holeOps();
+    expect(ops.map((op) => op.id)).toEqual([a.id, b.id, c.id]);
+    expect(ops.every((op) => op.status === 'pending')).toBe(true);
+  });
+});

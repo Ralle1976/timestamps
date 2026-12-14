@@ -7,7 +7,7 @@
  */
 import React from 'react';
 import { CheckCircle2, Coffee, LogOut, PlayCircle, Square } from 'lucide-react';
-import { Button } from '../common';
+import { Button, EmployeeAvatar } from '../common';
 import { cn, formatDateTime, formatTime } from '../../utils';
 import type { KioskAuftrag, KioskNaechsterSchritt, KioskStatus } from '../../types';
 
@@ -34,6 +34,7 @@ const SCHRITT_KLASSE: Record<KioskNaechsterSchritt, string> = {
 
 interface Props {
   status: KioskStatus;
+  kioskToken?: string | null;
   auftraege: KioskAuftrag[];
   auftragId: string;
   busy: boolean;
@@ -46,6 +47,7 @@ interface Props {
 
 export const KioskTerminal: React.FC<Props> = ({
   status,
+  kioskToken,
   auftraege,
   auftragId,
   busy,
@@ -57,16 +59,25 @@ export const KioskTerminal: React.FC<Props> = ({
 }) => (
   <div className="mx-auto w-full max-w-xl space-y-5">
     <div className="flex items-start justify-between gap-4">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-ink">
-          {status.mitarbeiter.vorname} {status.mitarbeiter.nachname}
-        </h1>
-        <p className="mt-1 text-sm text-ink-muted">
-          {status.offene_schicht
-            ? `Schicht seit ${formatDateTime(status.offene_schicht.kommen_am)}`
-            : 'Keine offene Schicht'}
-          {status.laufende_pause && ` · Pause seit ${formatTime(status.laufende_pause.seit)}`}
-        </p>
+      <div className="flex items-center gap-3.5">
+        <EmployeeAvatar
+          mitarbeiterId={status.mitarbeiter.id}
+          name={`${status.mitarbeiter.vorname} ${status.mitarbeiter.nachname}`}
+          hatFoto={Boolean(status.mitarbeiter.hat_foto)}
+          kioskToken={kioskToken}
+          size="lg"
+        />
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-ink">
+            {status.mitarbeiter.vorname} {status.mitarbeiter.nachname}
+          </h1>
+          <p className="mt-1 text-sm text-ink-muted">
+            {status.offene_schicht
+              ? `Schicht seit ${formatDateTime(status.offene_schicht.kommen_am)}`
+              : 'Keine offene Schicht'}
+            {status.laufende_pause && ` · Pause seit ${formatTime(status.laufende_pause.seit)}`}
+          </p>
+        </div>
       </div>
       <Button variant="ghost" size="sm" onClick={onAbmelden}>
         <LogOut className="mr-2 h-4 w-4" />

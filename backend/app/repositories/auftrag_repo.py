@@ -111,6 +111,7 @@ class AuftragRepo:
         ende_datum: Optional[date] = None,
         budget_stunden: Optional[Decimal] = None,
         kolonne_id: Optional[UUID] = None,
+        arbzg_zeitzone: Optional[str] = None,
         extern_quelle: Optional[str] = None,
         extern_id: Optional[str] = None,
     ) -> Auftrag:
@@ -125,6 +126,7 @@ class AuftragRepo:
             ende_datum=ende_datum,
             budget_stunden=budget_stunden,
             kolonne_id=kolonne_id,
+            arbzg_zeitzone=arbzg_zeitzone,
             extern_quelle=extern_quelle,
             extern_id=extern_id,
             status="aktiv",
@@ -149,9 +151,12 @@ class AuftragRepo:
         budget_stunden: Optional[Decimal] = None,
         kolonne_id: Optional[UUID] = None,
         kolonne_setzen: bool = False,
+        arbzg_zeitzone: Optional[str] = None,
+        arbzg_zeitzone_setzen: bool = False,
     ) -> Optional[Auftrag]:
         """Teil-Update: None = Feld unverändert lassen. kolonne_id wird
-        nur geändert, wenn kolonne_setzen=True (auch auf None erlaubt)."""
+        nur geändert, wenn kolonne_setzen=True (auch auf None erlaubt).
+        arbzg_zeitzone analog (Wave 6: Auftrag-Override setzen/zurücksetzen)."""
         entry = await self.get(tenant_id=tenant_id, auftrag_id=auftrag_id)
         if entry is None:
             return None
@@ -173,6 +178,8 @@ class AuftragRepo:
             entry.budget_stunden = budget_stunden
         if kolonne_setzen:
             entry.kolonne_id = kolonne_id
+        if arbzg_zeitzone_setzen:
+            entry.arbzg_zeitzone = arbzg_zeitzone
         entry.updated_at = datetime.utcnow()
         await self.session.flush()
         return entry

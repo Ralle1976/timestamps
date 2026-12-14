@@ -205,6 +205,19 @@ class Mitarbeiter(Base):
         server_default="11",
         nullable=False,
     )
+    # Wave 7: Optionales Profilfoto (DSGVO Art. 6 Abs. 1 lit. a - keine Biometrie)
+    foto_storage_key: Mapped[Optional[str]] = mapped_column(
+        Text,
+        nullable=True,
+        default=None,
+        comment="Relative WebP-Bilddatei unter mitarbeiter_fotos/ (freiwillig)",
+    )
+    foto_einwilligung_am: Mapped[Optional[datetime]] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+        default=None,
+        comment="Zeitstempel der freiwilligen Einwilligung zur Profilfoto-Anzeige",
+    )
 
     # Timestamps
     created_at: Mapped[datetime] = mapped_column(

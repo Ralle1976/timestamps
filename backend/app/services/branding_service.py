@@ -19,11 +19,14 @@ from app.schemas.settings import (
     BrandingPresetInfo,
     BrandingSettingsPutRequest,
     BrandingSettingsResponse,
+    BrandingVariantInfo,
     ThemePreset,
+    UiVariant,
 )
 
 ENTITAET = "tenant_settings"
 DEFAULT_THEME_PRESET = ThemePreset.BAU_ORANGE
+DEFAULT_UI_VARIANT = UiVariant.WERKBANK_KLAR
 DEFAULT_BRAND_NAME = "TimeStamps"
 MIN_CONTRAST_AA = 4.5
 _HEX_PATTERN = re.compile(r"^#[0-9A-Fa-f]{6}$")
@@ -157,22 +160,63 @@ def _presets_list() -> List[BrandingPresetInfo]:
     return list(THEME_PRESETS.values())
 
 
+UI_VARIANTS: Dict[str, BrandingVariantInfo] = {
+    UiVariant.WERKBANK_KLAR.value: BrandingVariantInfo(
+        key=UiVariant.WERKBANK_KLAR,
+        label="Werkbank Klar (Standard)",
+        description="Klare Kanten (8px), ausgewogene Touch-Flächen und ruhige Papier-Oberfläche.",
+        radius_px=8,
+        density="standard",
+    ),
+    UiVariant.SAAS_MODERN.value: BrandingVariantInfo(
+        key=UiVariant.SAAS_MODERN,
+        label="Modernes SaaS-Studio",
+        description="Abgerundete Karten (14px), sanfte Tiefe und luftige Abstände für Büro & Agentur.",
+        radius_px=14,
+        density="luftig",
+    ),
+    UiVariant.LEITSTAND_KOMPAKT.value: BrandingVariantInfo(
+        key=UiVariant.LEITSTAND_KOMPAKT,
+        label="Leitstand Kompakt",
+        description="Schmale Zeilen, kantige 4px-Boxen und maximale Übersicht für Disposition & Lohn.",
+        radius_px=4,
+        density="kompakt",
+    ),
+    UiVariant.KONTRAST_BARRIEREFREI.value: BrandingVariantInfo(
+        key=UiVariant.KONTRAST_BARRIEREFREI,
+        label="Kontrast Plus (Baustelle)",
+        description="Verstärkte 2px-Rahmen, markante Fokus-Ringe und hohe Lesbarkeit im Sonnenlicht.",
+        radius_px=6,
+        density="barrierefrei",
+    ),
+}
+
+
+def _variants_list() -> List[BrandingVariantInfo]:
+    return list(UI_VARIANTS.values())
+
+
 def _branding_snapshot(row: Optional[TenantSettings]) -> dict:
     if row is None:
         return {
             "theme_preset": DEFAULT_THEME_PRESET.value,
             "brand_accent_hex": None,
             "brand_name_override": None,
+            "ui_variant": DEFAULT_UI_VARIANT.value,
         }
     preset_raw = getattr(row, "theme_preset", None) or DEFAULT_THEME_PRESET.value
     if preset_raw not in THEME_PRESETS:
         preset_raw = DEFAULT_THEME_PRESET.value
+    variant_raw = getattr(row, "ui_variant", None) or DEFAULT_UI_VARIANT.value
+    if variant_raw not in UI_VARIANTS:
+        variant_raw = DEFAULT_UI_VARIANT.value
     accent_raw = getattr(row, "brand_accent_hex", None)
     name_raw = getattr(row, "brand_name_override", None)
     return {
         "theme_preset": preset_raw,
         "brand_accent_hex": accent_raw or None,
         "brand_name_override": name_raw or None,
+        "ui_variant": variant_raw,
     }
 
 
@@ -181,6 +225,7 @@ def _build_response(
     preset_key: str,
     brand_accent_hex: Optional[str],
     brand_name_override: Optional[str],
+    ui_variant_key: str = DEFAULT_UI_VARIANT.value,
 ) -> BrandingSettingsResponse:
     preset = THEME_PRESETS[preset_key]
     effective_accent = brand_accent_hex or preset.accent_light
@@ -189,10 +234,12 @@ def _build_response(
         theme_preset=ThemePreset(preset_key),
         brand_accent_hex=brand_accent_hex,
         brand_name_override=brand_name_override,
+        ui_variant=UiVariant(ui_variant_key if ui_variant_key in UI_VARIANTS else DEFAULT_UI_VARIANT.value),
         effective_accent_hex=effective_accent,
         effective_brand_name=effective_name,
         contrast_on_white=round(contrast_ratio(effective_accent, "#FFFFFF"), 2),
         presets=_presets_list(),
+        variants=_variants_list(),
     )
 
 
@@ -204,6 +251,7 @@ async def lese_branding(db: AsyncSession, tenant_id: UUID) -> BrandingSettingsRe
         preset_key=snap["theme_preset"],
         brand_accent_hex=snap["brand_accent_hex"],
         brand_name_override=snap["brand_name_override"],
+        ui_variant_key=snap["ui_variant"],
     )
 
 
@@ -225,6 +273,11 @@ async def setze_branding(
     if preset_key not in THEME_PRESETS:
         raise BrandingSettingsInvalid(f"Unbekanntes Theme-Preset: {preset_key}")
 
+    variant_raw = getattr(data, "ui_variant", DEFAULT_UI_VARIANT) or DEFAULT_UI_VARIANT
+    variant_key = variant_raw.value if isinstance(variant_raw, UiVariant) else str(variant_raw)
+    if variant_key not in UI_VARIANTS:
+        raise BrandingSettingsInvalid(f"Unbekannte UI-Variante: {variant_key}")
+
     accent_hex = normalize_hex(data.brand_accent_hex)
     if accent_hex is not None:
         ratio = contrast_ratio(accent_hex, "#FFFFFF")
@@ -242,6 +295,7 @@ async def setze_branding(
     row.theme_preset = preset_key
     row.brand_accent_hex = accent_hex
     row.brand_name_override = brand_name
+    row.ui_variant = variant_key
     await db.flush()
 
     neuer_wert = _branding_snapshot(row)
@@ -260,4 +314,5 @@ async def setze_branding(
         preset_key=preset_key,
         brand_accent_hex=accent_hex,
         brand_name_override=brand_name,
+        ui_variant_key=variant_key,
     )

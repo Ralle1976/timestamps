@@ -41,6 +41,8 @@ export interface MitarbeiterSummary {
   erfassungsmodus?: ErfassungsModus;
   berechtigungen_json?: Partial<BerechtigungsProfil> | null;
   effektive_berechtigungen?: BerechtigungsProfil | null;
+  hat_foto?: boolean;
+  foto_einwilligung_am?: string | null;
   is_active: boolean;
   created_at?: string | null;
 }
@@ -165,5 +167,37 @@ export async function updateMitarbeiterBerechtigungen(
     `/mitarbeiter/${mitarbeiterId}/berechtigungen`,
     { berechtigungen_json: berechtigungenJson }
   );
+  return response.data;
+}
+
+export async function uploadMitarbeiterFoto(
+  mitarbeiterId: string,
+  file: File,
+  einwilligungBestaetigt = true
+): Promise<MitarbeiterSummary> {
+  const form = new FormData();
+  form.append('file', file);
+  form.append('einwilligung_bestaetigt', einwilligungBestaetigt ? 'true' : 'false');
+  const response = await apiClient.post<MitarbeiterSummary>(
+    `/mitarbeiter/${mitarbeiterId}/foto`,
+    form,
+    { headers: { 'Content-Type': 'multipart/form-data' } }
+  );
+  return response.data;
+}
+
+export async function deleteMitarbeiterFoto(
+  mitarbeiterId: string
+): Promise<MitarbeiterSummary> {
+  const response = await apiClient.delete<MitarbeiterSummary>(
+    `/mitarbeiter/${mitarbeiterId}/foto`
+  );
+  return response.data;
+}
+
+export async function fetchMitarbeiterFotoBlob(mitarbeiterId: string): Promise<Blob> {
+  const response = await apiClient.get<Blob>(`/mitarbeiter/${mitarbeiterId}/foto`, {
+    responseType: 'blob',
+  });
   return response.data;
 }

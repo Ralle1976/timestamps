@@ -7,6 +7,7 @@ from enum import Enum
 from typing import List, Optional
 
 from pydantic import BaseModel, EmailStr, Field, SecretStr, field_validator, model_validator
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from app.core.config import settings
 
@@ -133,6 +134,15 @@ class ThemePreset(str, Enum):
     ALPIN_GRAPHIT = "alpin_graphit"
 
 
+class UiVariant(str, Enum):
+    """Strukturelle optische UI-Varianten (Form, Dichte, Kontrast & Oberflaeche)."""
+
+    WERKBANK_KLAR = "werkbank_klar"
+    SAAS_MODERN = "saas_modern"
+    LEITSTAND_KOMPAKT = "leitstand_kompakt"
+    KONTRAST_BARRIEREFREI = "kontrast_barrierefrei"
+
+
 class BrandingPresetInfo(BaseModel):
     """Metadaten und Farbwerte eines vordefinierten Themes."""
 
@@ -145,22 +155,84 @@ class BrandingPresetInfo(BaseModel):
     contrast_on_white: float = 0.0
 
 
+class BrandingVariantInfo(BaseModel):
+    """Metadaten einer optischen UI-Stilvariante."""
+
+    key: UiVariant
+    label: str
+    description: str
+    radius_px: int
+    density: str
+
+
 class BrandingSettingsPutRequest(BaseModel):
-    """Mandanten-Branding aktualisieren. theme_preset ist Pflichtfeld."""
+    """Mandanten-Branding aktualisieren. theme_preset ist Pflichtfeld; ui_variant optional (Default werkbank_klar)."""
 
     theme_preset: ThemePreset
     brand_accent_hex: Optional[str] = None
     brand_name_override: Optional[str] = Field(default=None, max_length=64)
+    ui_variant: UiVariant = UiVariant.WERKBANK_KLAR
 
 
 class BrandingSettingsResponse(BaseModel):
-    """Gespeichertes und effektives Branding inklusive verfuegbarer Presets."""
+    """Gespeichertes und effektives Branding inklusive verfuegbarer Presets & optischer Varianten."""
 
     theme_preset: ThemePreset
     brand_accent_hex: Optional[str] = None
     brand_name_override: Optional[str] = None
+    ui_variant: UiVariant = UiVariant.WERKBANK_KLAR
     effective_accent_hex: str
     effective_brand_name: str
     contrast_on_white: float
     presets: List[BrandingPresetInfo]
+    variants: List[BrandingVariantInfo] = Field(default_factory=list)
+
+
+class ArbzgZeitzonePutRequest(BaseModel):
+    """ArbZG-Auswertungszeitzone des Mandanten; Pflichtfeld, IANA-validiert.
+    Zuruecksetzen auf den Default: 'Europe/Berlin' senden."""
+
+    arbzg_zeitzone: str = Field(min_length=1, max_length=64)
+
+    @field_validator("arbzg_zeitzone")
+    @classmethod
+    def _gueltige_iana_zeitzone(cls, v: str) -> str:
+        cleaned = v.strip()
+        if not cleaned:
+            raise ValueError("arbzg_zeitzone darf nicht leer sein")
+        try:
+            ZoneInfo(cleaned)
+        except (ZoneInfoNotFoundError, ValueError, KeyError) as exc:
+            raise ValueError(f"Ungueltige IANA-Zeitzone: {cleaned}") from exc
+        return cleaned
+
+
+class ArbzgZeitzoneResponse(BaseModel):
+    arbzg_zeitzone: str
+
+
+class ClockDriftPolicyPutRequest(BaseModel):
+    """Clock-Drift-Schwellen in Sekunden (Geraeteuhr vs. Serverzeit);
+    None = Stufe deaktiviert. DB-Constraints spiegeln die Grenzen:
+    warn >= 10, block >= 30, warn < block."""
+
+    clock_drift_warn_sec: Optional[int] = Field(default=None, ge=10)
+    clock_drift_block_sec: Optional[int] = Field(default=None, ge=30)
+
+    @model_validator(mode="after")
+    def _warn_kleiner_block(self):
+        if (
+            self.clock_drift_warn_sec is not None
+            and self.clock_drift_block_sec is not None
+            and self.clock_drift_warn_sec >= self.clock_drift_block_sec
+        ):
+            raise ValueError(
+                "clock_drift_warn_sec muss kleiner als clock_drift_block_sec sein"
+            )
+        return self
+
+
+class ClockDriftPolicyResponse(BaseModel):
+    clock_drift_warn_sec: Optional[int] = None
+    clock_drift_block_sec: Optional[int] = None
 

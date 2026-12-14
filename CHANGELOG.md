@@ -2,6 +2,15 @@
 
 Alle wesentlichen Änderungen an **TimeStamps** werden in dieser Datei dokumentiert.
 
+## [1.2.0] — 2026-12-14
+
+### Wave 6 & Wave 7: Rechtssicherheit, Mitarbeiterfoto (DSGVO), 4 Optische UI-Varianten & Safari/SEO-Videos
+- **PostgreSQL-Migrationen `a6b7c8d9e0f1` & `b7c8d9e0f1a2` (`upgrade` & `downgrade`):** Konfigurierbare ArbZG-Auswertungszeitzone (`arbzg_zeitzone`), Clock-Drift-Policy (`clock_drift_warn_sec`, `clock_drift_block_sec`), freiwilliges Mitarbeiter-Profilfoto (`mitarbeiter.foto_storage_key`, `foto_einwilligung_am`) sowie 4 optische UI-Stilvarianten (`tenant_settings.ui_variant`).
+- **Optionales Mitarbeiter-Profilfoto (DSGVO Art. 6 Abs. 1 lit. a):** Geschützter Bild-Upload bei Anlage & im Detail-Drawer mit Magic-Byte-/SVG-Abwehr (`415`), automatischer EXIF-Bereinigung, 320×320 WebP-Skalierung, Auth-Blob-Auslieferung (`EmployeeAvatar`), Kiosk-Anzeige *nach* PIN-/Badge-Login sowie Art.-17-Löschsync.
+- **4 Optische Stilvarianten × 5 Farbwelten × Hell/Dunkel:** `Werkbank Klar`, `Modernes SaaS-Studio`, `Leitstand Kompakt` und `Kontrast Plus (Baustelle)` unter `/einstellungen` sowie als Live-Testleiste auf der Demo-Startseite inklusive DACH-Rechtsmatrix (EuGH C-55/18, BAG 1 ABR 22/21, ArbZG, § 17 MiLoG, GoBD, DSGVO).
+- **Offline-Outbox & Zeitzonen-Resilienz:** Browser-IndexedDB-Quota-Guard (`QuotaRecoveryBanner`) mit automatischer Recovery sowie Server-Drift-Absicherung bei manipulierter Geräteuhr.
+- **Schulungs-Video 13 & GitHub-Pages-Kompatibilität:** Studio-vertonter Walkthrough `13` sowie Dual-Format-Videoplayer (`H.264/AAC MP4` + `WebM`, `preload="none"`, `posters/*.jpg`, `sitemap.xml`, `robots.txt`, JSON-LD).
+
 ## [1.1.0] — 2026-12-14
 
 ### Wave 5: Stammdaten, Flexible Merkmale, Konten-Ledger, API-Keys & Schulungs-Hub

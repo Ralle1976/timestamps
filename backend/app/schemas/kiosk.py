@@ -25,6 +25,7 @@ class KioskMitarbeiter(BaseModel):
     id: UUID
     vorname: str
     nachname: str
+    hat_foto: bool = False
 
 
 class KioskSessionResponse(BaseModel):

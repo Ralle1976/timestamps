@@ -57,5 +57,6 @@ PUBLIC_PATHS = frozenset(
         API + "/kiosk/status",
         API + "/kiosk/auftraege",
         API + "/kiosk/stempeln",
+        API + "/kiosk/mitarbeiter/foto",
     }
 )

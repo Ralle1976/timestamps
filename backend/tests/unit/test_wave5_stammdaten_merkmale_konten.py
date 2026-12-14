@@ -54,6 +54,7 @@ from app.models.wave5 import (
 from app.models.zeitbuchung import Zeitbuchung
 from app.routers import arbeitszeitkonto as azk_router
 from app.routers import auftraege as auftraege_router
+from app.routers import auftraege_helfer as auftraege_helfer
 from app.routers import audit as audit_router
 from app.routers import audit_objekt as audit_objekt_router
 from app.routers import integrations as integrations_router
@@ -591,7 +592,7 @@ async def test_auftraege_sichtbarkeit_eigene_and_alle(monkeypatch):
         list_standorte_map=AsyncMock(return_value={}),
     )
     monkeypatch.setattr(auftraege_router, "AuftragRepo", lambda _db: repo)
-    monkeypatch.setattr(auftraege_router, "load_user_kolonne_ids", AsyncMock(return_value=frozenset({kol_id})))
+    monkeypatch.setattr(auftraege_helfer, "load_user_kolonne_ids", AsyncMock(return_value=frozenset({kol_id})))
 
     emp_eigene = _emp("disponent", kolonne_id=kol_id, berechtigungen_json={"auftraege_sichtbarkeit": "eigene"})
     db = _FakeDb([_res(scalars=[])])  # booked Zeitbuchung.auftrag_id = []
@@ -620,8 +621,8 @@ async def test_auftraege_sichtbarkeit_eigene_and_alle(monkeypatch):
 @pytest.mark.asyncio
 async def test_mitarbeiter_private_contacts_and_lifecycle_historie():
     # Private contacts visible ONLY to admin / sachbearbeiter_lohn
-    target = _emp("mitarbeiter", email_privat="priv@example.de", telefon_privat="0171-999")
-    assert mitarbeiter_router._to_response(target, actor_role="admin").email_privat == "priv@example.de"
+    target = _emp("mitarbeiter", email_privat="priv@home.test", telefon_privat="0171-999")
+    assert mitarbeiter_router._to_response(target, actor_role="admin").email_privat == "priv@home.test"
     assert mitarbeiter_router._to_response(target, actor_role="sachbearbeiter_lohn").telefon_privat == "0171-999"
     assert mitarbeiter_router._to_response(target, actor_role="disponent").email_privat is None
     assert mitarbeiter_router._to_response(target, actor_role="kolonnenführer").telefon_privat is None

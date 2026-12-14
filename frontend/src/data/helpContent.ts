@@ -454,6 +454,21 @@ export const FAQ_ITEMS: FaqItem[] = [
     answer:
       'Erst Zeitmodelle (/zeitmodelle), Qualifikationen & Stundensätze (/saetze) und ggf. individuelle Merkmale (/merkmale) anlegen — danach Mitarbeiter (/mitarbeiter) inklusive Start-Zeitmodell und Erfassungsmodus anlegen, Kolonnen (/teams) zuordnen und Aufträge samt 4-Quadranten-Leistungen (/auftraege) erfassen.',
   },
+  {
+    question: 'Sind Mitarbeiter-Profilfotos Pflicht und DSGVO-konform?',
+    answer:
+      'Nein — Profilfotos bei Mitarbeiteranlage oder im Mitarbeiter-Drawer (/mitarbeiter) sind rein freiwillig (Einwilligung nach Art. 6 Abs. 1 lit. a DSGVO, § 26 Abs. 2 BDSG) und ohne biometrische Gesichtserkennung (kein Art. 9 DSGVO). Beim Upload entfernt der Server EXIF-/GPS-Metadaten automatisch. Bei Widerruf oder Art.-17-Löschung wird das Bild spurlos gelöscht; im System erscheinen dann wieder die Initialen.',
+  },
+  {
+    question: 'Wie passe ich die optischen Design-Varianten für meinen Betrieb an?',
+    answer:
+      'Unter Einstellungen → Design & Kunden-Branding (/einstellungen) kombinieren Admins 4 strukturelle Oberflächen-Varianten (Werkbank Klar, Modernes SaaS-Studio, Leitstand Kompakt, Kontrast Plus für Baustelle/Barrierefreiheit) mit 5 Branchen-Farbwelten, Wunsch-Akzentfarbe (mit Live-WCAG-AA-Kontrastprüfung >= 4,5:1), Firmennamen und Hell/Dunkel-Modus — inklusive Live-Vorschau.',
+  },
+  {
+    question: 'Welche Urteile und Gesetze erfüllt TimeStamps (EuGH / BAG / ArbZG / MiLoG / GoBD)?',
+    answer:
+      'TimeStamps deckt das EuGH-Urteil C-55/18 (objektives, verlässliches, zugängliches System) und den BAG-Beschluss 1 ABR 22/21 (§ 3 Abs. 2 Nr. 1 ArbSchG) lückenlos ab: unveränderliche Server-Zeitstempel, konfigurierbare ArbZG-Auswertungszeitzone & Clock-Drift-Policy, automatische/echtzeitgenaue Ruhepausen, § 17 MiLoG-Mindestlohnprüfung, SHA-256-Auditkette, GoBD Z1/Z2/Z3-Prüferexport und DATEV LODAS/LuG.',
+  },
   ...FAQ_ITEMS_MS13_A,
   ...FAQ_ITEMS_MS13_B,
   ...FAQ_ITEMS_MS13_C,

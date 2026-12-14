@@ -46,6 +46,9 @@ class NoRowsSession:
         return SimpleNamespace(
             scalars=lambda: SimpleNamespace(all=lambda: [], first=lambda: None),
             scalar_one_or_none=lambda: None,
+            # Wave 6: lade_clock_drift_policy liest per Result.first() das
+            # (hier leere) Tuple-Result der Drift-Schwellen.
+            first=lambda: None,
             all=lambda: [],
         )
 

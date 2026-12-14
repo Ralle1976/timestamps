@@ -15,6 +15,7 @@ import {
   WorkDurationDisplay,
 } from '../components/time';
 import { SyncStatusIndicator } from '../components/sync/SyncStatusIndicator';
+import { QuotaRecoveryBanner } from '../components/sync/QuotaRecoveryBanner';
 import { useAuth } from '../hooks';
 import { useSyncStatus } from '../hooks/useSyncStatus';
 
@@ -49,6 +50,8 @@ export const TimeTrackingPage: React.FC = () => {
             }}
           />
         </div>
+
+        <QuotaRecoveryBanner />
 
         <WorkDurationDisplay />
 

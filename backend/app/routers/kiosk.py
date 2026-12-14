@@ -30,6 +30,7 @@ from app.schemas.kiosk import (
 )
 from app.services.kiosk_service import KioskFehler, KioskService, mitarbeiter_kurz
 from app.services.kiosk_terminal_service import KioskTerminalService
+from app.services.mitarbeiter_foto_service import load_mitarbeiter_foto
 
 logger = structlog.get_logger()
 
@@ -120,6 +121,26 @@ async def stempeln(
         )
         raise
     return ergebnis
+
+
+@router.get("/mitarbeiter/foto", tags=[PUBLIC_TAG])
+@limiter.limit(RATE_LIMITS["kiosk_stempeln"])
+async def kiosk_eigenes_foto(
+    request: Request,
+    mitarbeiter: Mitarbeiter = Depends(get_kiosk_session),
+):
+    """Liefert ausschließlich das optionale Profilfoto des am Terminal angemeldeten Mitarbeiters."""
+    raw = load_mitarbeiter_foto(getattr(mitarbeiter, "foto_storage_key", None))
+    if not raw:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Kein Profilfoto hinterlegt")
+    return Response(
+        content=raw,
+        media_type="image/webp",
+        headers={
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
 
 
 @router.delete("/session", status_code=status.HTTP_204_NO_CONTENT, tags=[PUBLIC_TAG])

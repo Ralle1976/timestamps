@@ -29,6 +29,7 @@ from app.main import app
 from app.repositories.auftrag_repo import AuftragRepo
 from app.repositories.kolonne_repo import KolonneRepo
 from app.routers import auftraege as auftraege_router
+from app.routers import auftraege_helfer as auftraege_helfer
 from app.routers import kolonnen as kolonnen_router
 from app.routers import monatsabschluesse as monatsabschluesse_router
 from app.routers import urlaubskonten as urlaubskonten_router
@@ -393,8 +394,8 @@ async def test_kolonnen_auftraege_monatsabschluesse_cross_dept_blocked(monkeypat
         created_at=datetime.now(timezone.utc), kolonne_id=KOL_HOCHBAU_ID, typ="kunde",
     )
     monkeypatch.setattr(AuftragRepo, "get", lambda self, **kw: _async_val(auf_hoch))
-    monkeypatch.setattr(auftraege_router, "load_allowed_kolonne_ids", lambda db, scope, pk: _async_val({KOL_TIEFBAU_ID}))
-    monkeypatch.setattr(auftraege_router, "resolve_department_scope", lambda db, cu: _async_val(SimpleNamespace(is_tenant_wide=False)))
+    monkeypatch.setattr(auftraege_helfer, "load_allowed_kolonne_ids", lambda db, scope, pk: _async_val({KOL_TIEFBAU_ID}))
+    monkeypatch.setattr(auftraege_helfer, "resolve_department_scope", lambda db, cu: _async_val(SimpleNamespace(is_tenant_wide=False)))
 
     with pytest.raises(Exception) as auf_exc:
         await auftraege_router.get_auftrag(

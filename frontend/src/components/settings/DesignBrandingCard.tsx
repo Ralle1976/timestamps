@@ -30,9 +30,11 @@ import {
   normalizeHex,
   THEME_PRESET_LIST,
   THEME_PRESETS,
+  UI_VARIANT_LIST,
+  DEFAULT_UI_VARIANT,
   useTenantTheme,
 } from '../../theme';
-import type { BrandingSettingsRequest, ThemePresetKey } from '../../types';
+import type { BrandingSettingsRequest, ThemePresetKey, UiVariantKey } from '../../types';
 
 const WCAG_AA_MIN = 4.5;
 
@@ -115,6 +117,16 @@ export const DesignBrandingCard: React.FC = () => {
       theme_preset: presetKey,
       brand_accent_hex: null,
       brand_name_override: activeBranding.brand_name_override,
+      ui_variant: activeBranding.ui_variant ?? DEFAULT_UI_VARIANT,
+    });
+  };
+
+  const handleSelectVariant = (variantKey: UiVariantKey) => {
+    emitPreview({
+      theme_preset: activeBranding.theme_preset,
+      brand_accent_hex: normalizedTypedHex ?? activeBranding.brand_accent_hex,
+      brand_name_override: activeBranding.brand_name_override,
+      ui_variant: variantKey,
     });
   };
 
@@ -125,6 +137,7 @@ export const DesignBrandingCard: React.FC = () => {
       theme_preset: activeBranding.theme_preset,
       brand_accent_hex: normalized,
       brand_name_override: activeBranding.brand_name_override,
+      ui_variant: activeBranding.ui_variant ?? DEFAULT_UI_VARIANT,
     });
   };
 
@@ -136,6 +149,7 @@ export const DesignBrandingCard: React.FC = () => {
         theme_preset: activeBranding.theme_preset,
         brand_accent_hex: null,
         brand_name_override: activeBranding.brand_name_override,
+        ui_variant: activeBranding.ui_variant ?? DEFAULT_UI_VARIANT,
       });
       return;
     }
@@ -145,6 +159,7 @@ export const DesignBrandingCard: React.FC = () => {
         theme_preset: activeBranding.theme_preset,
         brand_accent_hex: normalized,
         brand_name_override: activeBranding.brand_name_override,
+        ui_variant: activeBranding.ui_variant ?? DEFAULT_UI_VARIANT,
       });
     }
   };
@@ -155,6 +170,7 @@ export const DesignBrandingCard: React.FC = () => {
       theme_preset: activeBranding.theme_preset,
       brand_accent_hex: null,
       brand_name_override: activeBranding.brand_name_override,
+      ui_variant: activeBranding.ui_variant ?? DEFAULT_UI_VARIANT,
     });
   };
 
@@ -165,6 +181,7 @@ export const DesignBrandingCard: React.FC = () => {
       theme_preset: activeBranding.theme_preset,
       brand_accent_hex: activeBranding.brand_accent_hex,
       brand_name_override: sliced.trim() ? sliced.trim() : null,
+      ui_variant: activeBranding.ui_variant ?? DEFAULT_UI_VARIANT,
     });
   };
 
@@ -181,6 +198,7 @@ export const DesignBrandingCard: React.FC = () => {
         theme_preset: activeBranding.theme_preset,
         brand_accent_hex: normalizedTypedHex ?? activeBranding.brand_accent_hex ?? null,
         brand_name_override: brandNameInput.trim() || null,
+        ui_variant: activeBranding.ui_variant ?? DEFAULT_UI_VARIANT,
       });
       setBrandNameInput(saved.brand_name_override ?? '');
       toast.success(tr('theme.savedToast', 'Design & Branding mandantenweit gespeichert.'));
@@ -311,6 +329,54 @@ export const DesignBrandingCard: React.FC = () => {
                     )}
                   </div>
                   <p className="text-xs leading-relaxed text-ink-muted">{presetDesc}</p>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* 4 Optische UI-Stil-Varianten (Form, Dichte, Kontrast) */}
+        <div className="space-y-2.5" data-testid="ui-variant-selector">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <p className="text-sm font-semibold text-ink">
+              Optische Oberflächen-Variante (Form, Dichte &amp; Kontrast)
+            </p>
+            <span className="text-xs text-ink-muted">
+              Frei mit jedem Farbschema &amp; Hell/Dunkel kombinierbar
+            </span>
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {UI_VARIANT_LIST.map((variantMeta) => {
+              const activeVar = (activeBranding.ui_variant ?? DEFAULT_UI_VARIANT) === variantMeta.key;
+              return (
+                <button
+                  key={variantMeta.key}
+                  type="button"
+                  data-testid={`ui-variant-${variantMeta.key}`}
+                  aria-pressed={activeVar}
+                  onClick={() => handleSelectVariant(variantMeta.key)}
+                  className={`flex min-h-[84px] w-full flex-col justify-between gap-2 rounded-lg p-3.5 text-left transition-colors duration-150 ${
+                    activeVar
+                      ? 'border-2 border-primary-600 bg-primary-50'
+                      : 'border border-ink-border bg-surface hover:border-ink-strong'
+                  }`}
+                >
+                  <div className="flex w-full items-center justify-between gap-2">
+                    <span className="text-sm font-semibold text-ink">{variantMeta.label}</span>
+                    <span className="inline-flex items-center gap-1 rounded border border-ink-border bg-surface-sunken px-2 py-0.5 text-[11px] font-medium text-ink">
+                      {activeVar && <Check className="h-3 w-3 text-primary-700" aria-hidden="true" />}
+                      {variantMeta.badge}
+                    </span>
+                  </div>
+                  <p className="text-xs leading-relaxed text-ink-muted">{variantMeta.description}</p>
+                  <div className="flex items-center gap-2 text-[11px] font-medium text-ink-muted">
+                    <span className="rounded bg-surface-canvas px-1.5 py-0.5 border border-ink-border">
+                      Ecken: {variantMeta.radiusLabel}
+                    </span>
+                    <span className="rounded bg-surface-canvas px-1.5 py-0.5 border border-ink-border">
+                      Dichte: {variantMeta.densityLabel}
+                    </span>
+                  </div>
                 </button>
               );
             })}

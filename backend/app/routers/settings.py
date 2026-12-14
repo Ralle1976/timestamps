@@ -27,8 +27,12 @@ from app.models.rollen import MitarbeiterRolle
 from app.models.tenant import TenantSettings
 from app.repositories.audit_repo import AuditRepo
 from app.schemas.settings import (
+    ArbzgZeitzonePutRequest,
+    ArbzgZeitzoneResponse,
     BrandingSettingsPutRequest,
     BrandingSettingsResponse,
+    ClockDriftPolicyPutRequest,
+    ClockDriftPolicyResponse,
     MailSettingsPutRequest,
     MailSettingsResponse,
     MailTestResponse,

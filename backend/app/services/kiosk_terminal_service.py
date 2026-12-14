@@ -18,6 +18,7 @@ import structlog
 from app.models.mitarbeiter import Mitarbeiter
 from app.schemas.kiosk import KIOSK_SCHRITTE
 from app.services.arbzg_service import ArbZGService, ArbZGViolation
+from app.services.arbzg_kontext import lade_arbzg_zeitzone
 from app.services.kiosk_service import KioskFehler, KioskService, jetzt_utc, mitarbeiter_kurz
 from app.services.pausen_automatik_service import PausenAutomatikService
 from app.services.tenant_rundung import lade_mandanten_rundung
@@ -112,6 +113,10 @@ class KioskTerminalService(KioskService):
                 raise KioskFehler(422, "Der Auftrag gehört nicht zu Ihrem Mandanten.")
 
         warnungen: List[str] = []
+        # Wave 6: ArbZG-Tagesgrenzen in der konfigurierten Zeitzone ziehen
+        # (Auftrag-Override > Mandant > Europe/Berlin); Drift-Policy gilt
+        # nur im App-clockin, nicht am Kiosk-Terminal.
+        stempel_tz = await lade_arbzg_zeitzone(self.session, tenant_id, auftrag_id=auftrag_id)
         try:
             warnungen = await ArbZGService(self.session).validate_clock_in(
                 tenant_id=tenant_id,
@@ -120,6 +125,7 @@ class KioskTerminalService(KioskService):
                 typ=typ,
                 ip_adresse=ip_adresse,
                 user_agent=user_agent,
+                zeitzone=stempel_tz,
             )
         except ArbZGViolation as exc:
             await self.session.rollback()

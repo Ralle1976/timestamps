@@ -9,21 +9,24 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   AlertTriangle,
+  Camera,
   History,
   Lock,
   PlusCircle,
   RotateCcw,
   Shield,
   Tag,
+  Trash2,
   UserCheck,
   UserX,
   Wallet,
   X,
 } from 'lucide-react';
-import { Button, InlineAlert, Spinner } from '../common';
+import { Button, EmployeeAvatar, InlineAlert, Spinner } from '../common';
 import {
   createArbeitszeitkontoBewegung,
   createUrlaubBewegung,
+  deleteMitarbeiterFoto,
   getArbeitszeitkontoUebersicht,
   getErrorMessage,
   getMitarbeiterHistorie,
@@ -34,6 +37,7 @@ import {
   stornoUrlaubBewegung,
   updateMitarbeiter,
   updateMitarbeiterBerechtigungen,
+  uploadMitarbeiterFoto,
   upsertMerkmalWerte,
 } from '../../services';
 import type {
@@ -254,6 +258,8 @@ export const MitarbeiterDetailDrawer: React.FC<Props> = ({
   const [emailPrivat, setEmailPrivat] = useState(employee.email_privat ?? '');
   const [telefonPrivat, setTelefonPrivat] = useState(employee.telefon_privat ?? '');
   const [savingStamm, setSavingStamm] = useState(false);
+  const [fotoBusy, setFotoBusy] = useState(false);
+  const [fotoConsent, setFotoConsent] = useState(true);
 
   const [merkmalDefs, setMerkmalDefs] = useState<MerkmalDefinition[]>([]);
   const [merkmalValues, setMerkmalValues] = useState<Record<string, string | boolean | null>>({});
@@ -383,6 +389,41 @@ export const MitarbeiterDetailDrawer: React.FC<Props> = ({
       setFehler(getErrorMessage(err));
     } finally {
       setSavingStamm(false);
+    }
+  };
+
+  const handleFotoUpload = async (file: File | null | undefined) => {
+    if (!file) return;
+    if (!fotoConsent) {
+      setFehler('Bitte bestätigen Sie zunächst die freiwillige DSGVO-Einwilligung für das Profilfoto.');
+      return;
+    }
+    setFotoBusy(true);
+    setFehler(null);
+    setHinweis(null);
+    try {
+      const updated = await uploadMitarbeiterFoto(employee.id, file, true);
+      onUpdated(updated);
+      setHinweis('Optionales Profilfoto gespeichert (EXIF-Metadaten entfernt).');
+    } catch (err) {
+      setFehler(getErrorMessage(err));
+    } finally {
+      setFotoBusy(false);
+    }
+  };
+
+  const handleFotoDelete = async () => {
+    setFotoBusy(true);
+    setFehler(null);
+    setHinweis(null);
+    try {
+      const updated = await deleteMitarbeiterFoto(employee.id);
+      onUpdated(updated);
+      setHinweis('Profilfoto spurlos entfernt.');
+    } catch (err) {
+      setFehler(getErrorMessage(err));
+    } finally {
+      setFotoBusy(false);
     }
   };
 
@@ -556,11 +597,20 @@ export const MitarbeiterDetailDrawer: React.FC<Props> = ({
         {/* Kopf */}
         <div className="sticky top-0 z-10 border-b border-ink-border bg-surface px-6 py-4">
           <div className="flex items-start justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 id="drawer-ma-title" className="text-xl font-bold text-ink">
-                  {employee.name}
-                </h2>
+            <div className="flex items-center gap-3.5">
+              <EmployeeAvatar
+                mitarbeiterId={employee.id}
+                name={employee.name}
+                namenskuerzel={employee.namenskuerzel}
+                hatFoto={Boolean(employee.hat_foto)}
+                fotoVersion={employee.foto_einwilligung_am ?? String(Boolean(employee.hat_foto))}
+                size="md"
+              />
+              <div>
+                <div className="flex items-center gap-2">
+                  <h2 id="drawer-ma-title" className="text-xl font-bold text-ink">
+                    {employee.name}
+                  </h2>
                 {employee.namenskuerzel && (
                   <span className="rounded bg-surface-sunken px-2 py-0.5 font-mono text-xs font-semibold text-ink">
                     {employee.namenskuerzel}
@@ -579,6 +629,7 @@ export const MitarbeiterDetailDrawer: React.FC<Props> = ({
                 {employee.email} · Personal-Nr.: {employee.personalnummer || '—'} · Abteilung:{' '}
                 {employee.abteilung || '—'}
               </p>
+              </div>
             </div>
             <button
               type="button"
@@ -626,6 +677,83 @@ export const MitarbeiterDetailDrawer: React.FC<Props> = ({
           {/* TAB 1: STAMMDATEN & MERKMALE */}
           {tab === 'stammdaten' && (
             <div className="space-y-6">
+              {/* Optionales Profilfoto (DSGVO Art. 6 Abs. 1 lit. a - keine Biometrie) */}
+              <div className="flex flex-col gap-3 rounded-lg border border-ink-border bg-surface-canvas p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-center gap-3.5">
+                  <EmployeeAvatar
+                    mitarbeiterId={employee.id}
+                    name={employee.name}
+                    namenskuerzel={employee.namenskuerzel}
+                    hatFoto={Boolean(employee.hat_foto)}
+                    fotoVersion={employee.foto_einwilligung_am ?? String(Boolean(employee.hat_foto))}
+                    size="lg"
+                  />
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-sm font-semibold text-ink">
+                        Profilfoto (optional)
+                      </h3>
+                      <span className="rounded bg-surface-sunken px-1.5 py-0.5 text-[11px] font-medium text-ink-muted">
+                        Freiwillig · Keine Biometrie
+                      </span>
+                    </div>
+                    <p className="text-xs text-ink-muted">
+                      Dient ausschließlich der Orientierung in Liste, Planer und nach Terminal-Login
+                      (Art. 6 Abs. 1 lit. a DSGVO). JPEG/PNG/WebP bis 5 MB; EXIF-/GPS-Daten werden entfernt.
+                    </p>
+                    {canEdit && (
+                      <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-ink">
+                        <input
+                          type="checkbox"
+                          checked={fotoConsent}
+                          onChange={(e) => setFotoConsent(e.target.checked)}
+                          className="h-3.5 w-3.5 accent-primary-600"
+                        />
+                        <span>Freiwillige Einwilligung liegt vor (jederzeit widerrufbar)</span>
+                      </label>
+                    )}
+                  </div>
+                </div>
+                {canEdit && (
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    <label
+                      className={cn(
+                        'inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-md border border-ink-strong bg-surface px-3 py-1.5 text-xs font-semibold text-ink hover:bg-surface-sunken',
+                        (fotoBusy || !fotoConsent) && 'pointer-events-none opacity-60'
+                      )}
+                    >
+                      <Camera className="h-3.5 w-3.5 text-primary-600" aria-hidden="true" />
+                      <span>{employee.hat_foto ? 'Foto ersetzen' : 'Foto hochladen'}</span>
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        data-testid="drawer-foto-upload"
+                        disabled={fotoBusy || !fotoConsent}
+                        onChange={(e) => {
+                          const f = e.target.files?.[0] ?? null;
+                          e.target.value = '';
+                          void handleFotoUpload(f);
+                        }}
+                        className="sr-only"
+                      />
+                    </label>
+                    {employee.hat_foto && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="secondary"
+                        disabled={fotoBusy}
+                        data-testid="drawer-foto-delete"
+                        onClick={() => void handleFotoDelete()}
+                      >
+                        <Trash2 className="mr-1 h-3.5 w-3.5 text-danger-600" aria-hidden="true" />
+                        Entfernen
+                      </Button>
+                    )}
+                  </div>
+                )}
+              </div>
+
               <form onSubmit={handleSaveStammdaten} className="space-y-4 rounded-lg border border-ink-border p-4">
                 <h3 className="font-semibold text-ink">Stammdaten &amp; Erreichbarkeit</h3>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

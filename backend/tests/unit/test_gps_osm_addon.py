@@ -15,6 +15,7 @@ from starlette.requests import Request
 import app.routers.gps as gps_router_mod
 import app.routers.zeitbuchungen as zb_router_mod
 import app.routers.zeiterfassung_secure as ze_router_mod
+import app.services.clockin_service as clockin_service
 import app.services.geocoding_service as geocode_mod
 import app.services.gps_service as gps_service_mod
 from app.core.abteilung_rbac import DepartmentScope
@@ -823,32 +824,38 @@ async def test_clock_in_records_gps_capture_and_consent(monkeypatch):
         gps_platform="ios",
         matched_standort_id=None,
     )
-    monkeypatch.setattr(ze_router_mod, "_lade_mandanten_rundung", AsyncMock(return_value="keine"))
-    monkeypatch.setattr(ze_router_mod, "_assert_tenant_reference", AsyncMock())
+    monkeypatch.setattr(clockin_service, "lade_mandanten_rundung", AsyncMock(return_value="keine"))
+    monkeypatch.setattr(clockin_service, "lade_arbzg_zeitzone", AsyncMock(return_value="Europe/Berlin"))
     monkeypatch.setattr(
-        ze_router_mod,
+        clockin_service,
+        "lade_clock_drift_policy",
+        AsyncMock(return_value=SimpleNamespace(warn_sec=120, block_sec=600)),
+    )
+    monkeypatch.setattr(clockin_service, "_assert_tenant_reference", AsyncMock())
+    monkeypatch.setattr(
+        clockin_service,
         "ZeiteintragRepo",
         MagicMock(return_value=SimpleNamespace(create=AsyncMock(return_value=created_entry))),
     )
     monkeypatch.setattr(
-        ze_router_mod,
+        clockin_service,
         "ArbZGService",
         MagicMock(return_value=SimpleNamespace(validate_clock_in=AsyncMock(return_value=[]))),
     )
     monkeypatch.setattr(
-        ze_router_mod,
+        clockin_service,
         "AuditRepo",
         MagicMock(return_value=SimpleNamespace(log=AsyncMock())),
     )
     consent_repo = SimpleNamespace(record_consent=AsyncMock())
-    monkeypatch.setattr(ze_router_mod, "GPSConsentRepo", MagicMock(return_value=consent_repo))
+    monkeypatch.setattr(clockin_service, "GPSConsentRepo", MagicMock(return_value=consent_repo))
     monkeypatch.setattr(
-        ze_router_mod,
+        clockin_service,
         "rundung_service",
         SimpleNamespace(runde_zeit=lambda timestamp, rundung, richtung="mathematisch": NOW),
     )
     monkeypatch.setattr(
-        ze_router_mod,
+        clockin_service,
         "GpsService",
         MagicMock(
             return_value=SimpleNamespace(

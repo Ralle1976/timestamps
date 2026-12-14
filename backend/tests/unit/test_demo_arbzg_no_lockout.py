@@ -30,6 +30,7 @@ from app.models.tenant import Tenant  # noqa: E402
 from app.models.zeitbuchung import Zeitbuchung  # noqa: E402
 from app.models.zeiteintrag import Zeiteintrag  # noqa: E402
 from app.routers import zeiterfassung_secure as ze_router_mod  # noqa: E402
+import app.services.clockin_service as clockin_service  # noqa: E402
 from app.services.arbzg_service import ArbZGService  # noqa: E402
 from app.services.demo_sandbox_service import clone_sandbox_from_template  # noqa: E402
 
@@ -322,19 +323,23 @@ async def test_seed_demo_to_sandbox_clone_to_clock_in_no_arbzg_422(
             event_timezone="Europe/Berlin",
             client_clock_drift_sec=0,
         )
-        monkeypatch.setattr(ze_router_mod, "_lade_mandanten_rundung", AsyncMock(return_value="keine"))
-        monkeypatch.setattr(ze_router_mod, "_assert_tenant_reference", AsyncMock())
+        monkeypatch.setattr(clockin_service, "lade_mandanten_rundung", AsyncMock(return_value="keine"))
+        monkeypatch.setattr(clockin_service, "_assert_tenant_reference", AsyncMock())
+        monkeypatch.setattr(clockin_service, "lade_arbzg_zeitzone", AsyncMock(return_value="Europe/Berlin"))
         monkeypatch.setattr(
-            ze_router_mod,
+            clockin_service, "lade_clock_drift_policy", AsyncMock(return_value=SimpleNamespace(warn_sec=120, block_sec=600))
+        )
+        monkeypatch.setattr(
+            clockin_service,
             "ZeiteintragRepo",
             MagicMock(return_value=SimpleNamespace(create=AsyncMock(return_value=created_ze))),
         )
-        monkeypatch.setattr(ze_router_mod, "ArbZGService", lambda _db: arbzg)
+        monkeypatch.setattr(clockin_service, "ArbZGService", lambda _db: arbzg)
         monkeypatch.setattr(
-            ze_router_mod, "AuditRepo", MagicMock(return_value=SimpleNamespace(log=AsyncMock()))
+            clockin_service, "AuditRepo", MagicMock(return_value=SimpleNamespace(log=AsyncMock()))
         )
         monkeypatch.setattr(
-            ze_router_mod,
+            clockin_service,
             "rundung_service",
             SimpleNamespace(runde_zeit=lambda timestamp, rundung, richtung="mathematisch": timestamp),
         )

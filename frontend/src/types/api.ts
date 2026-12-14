@@ -186,6 +186,8 @@ export interface ClockInResponse {
   occurred_at_utc?: string;
   server_received_at_utc?: string;
   client_clock_drift_sec?: number;
+  /** Additiv (Wave 6): Warnung bei abweichender Geräteuhr; Block liefert 422. */
+  clock_drift_warnung?: string | null;
   gps_status?: GpsStatus | string | null;
   gps_zone_status?: GpsZoneStatus | string | null;
   distance_to_target_m?: number | null;
@@ -195,6 +197,7 @@ export interface ClockInResponse {
   matched_standort_id?: string | null;
   event_timezone?: string | null;
 }
+
 
 /**
  * ZeitEintragResponse (schemas.py). user_id/is_manual/created_at sind
@@ -442,6 +445,21 @@ export type ThemePresetKey =
   | 'obsidian_gold'
   | 'alpin_graphit';
 
+export type UiVariantKey =
+  | 'werkbank_klar'
+  | 'saas_modern'
+  | 'leitstand_kompakt'
+  | 'kontrast_barrierefrei';
+
+export interface UiVariantMeta {
+  key: UiVariantKey;
+  label: string;
+  description: string;
+  badge: string;
+  radiusLabel: string;
+  densityLabel: string;
+}
+
 export interface BrandingPaletteTokens {
   canvas: string;
   surface: string;
@@ -467,6 +485,7 @@ export interface BrandingSettings {
   theme_preset: ThemePresetKey;
   brand_accent_hex: string | null;
   brand_name_override: string | null;
+  ui_variant?: UiVariantKey;
   updated_at?: string | null;
 }
 
@@ -474,6 +493,7 @@ export interface BrandingSettingsRequest {
   theme_preset: ThemePresetKey;
   brand_accent_hex: string | null;
   brand_name_override: string | null;
+  ui_variant?: UiVariantKey;
 }
 
 // ===== Error Response =====

@@ -54,6 +54,15 @@ export function kioskSessionBeenden(token: string): Promise<void> {
   return terminalClient.delete(`${BASIS}/session`, mitToken(token)).then(() => undefined);
 }
 
+export function fetchKioskFotoBlob(token: string): Promise<Blob> {
+  return terminalClient
+    .get<Blob>(`${BASIS}/mitarbeiter/foto`, {
+      ...mitToken(token),
+      responseType: 'blob',
+    })
+    .then((res) => res.data);
+}
+
 // --- Verwaltung (angemeldeter Admin, normaler apiClient) ----------------
 import { apiClient } from './api';
 

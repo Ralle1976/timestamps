@@ -125,6 +125,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         theme_preset: normalizedDraft.theme_preset,
         brand_accent_hex: normalizedDraft.brand_accent_hex,
         brand_name_override: normalizedDraft.brand_name_override,
+        ui_variant: normalizedDraft.ui_variant,
       };
       setIsSaving(true);
       try {

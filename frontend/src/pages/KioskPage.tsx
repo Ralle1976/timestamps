@@ -253,6 +253,7 @@ export const KioskPage: React.FC = () => {
           {token && status ? (
             <KioskTerminal
               status={status}
+              kioskToken={token}
               auftraege={auftraege}
               auftragId={auftragId}
               busy={busy}

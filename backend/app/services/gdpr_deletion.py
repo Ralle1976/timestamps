@@ -12,6 +12,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import text
 import logging
 
+from app.services.mitarbeiter_foto_service import delete_mitarbeiter_foto_file
+
 logger = logging.getLogger(__name__)
 
 
@@ -366,6 +368,9 @@ class GDPRDeletionService:
         """
         records_modified = {}
 
+        # 0. Eventuelles Profilfoto auf Platte spurlos entfernen
+        delete_mitarbeiter_foto_file(f"{tenant_id}/{user_id}.webp")
+
         # 1. Pseudonymisiere mitarbeiter Tabelle
         mitarbeiter_query = """
             UPDATE mitarbeiter
@@ -380,6 +385,8 @@ class GDPRDeletionService:
                 telefon = NULL,
                 telefon_privat = NULL,
                 berechtigungen_json = NULL,
+                foto_storage_key = NULL,
+                foto_einwilligung_am = NULL,
                 is_active = false,
                 updated_at = :updated_at
             WHERE id = :user_id AND tenant_id = :tenant_id

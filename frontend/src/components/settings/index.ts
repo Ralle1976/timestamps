@@ -12,3 +12,4 @@ export * from './AussendienstCard';
 export * from './Ms13EinstellungenLinks';
 export * from './GpsSettingsCard';
 export * from './DesignBrandingCard';
+export * from './ArbzgDriftSettingsCard';

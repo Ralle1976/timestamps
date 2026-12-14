@@ -47,7 +47,7 @@ import { DEMO_STEP_VIDEOS } from '../../data/videoGuides';
 import { ApiKeysTabPanel } from '../integrations/ApiKeysTabPanel';
 import { HilfePage } from '../../pages/HilfePage';
 
-describe('Wave 5 UI: Zwei-Stufen-Hilfe, 12 Videos & API-Schluessel', () => {
+describe('Wave 5 UI: Zwei-Stufen-Hilfe, 13 Videos & API-Schluessel', () => {
   it('rendert Stufe 1 Einrichtungs-Reihenfolge und Stufe 2 A-Z Fachkurs inkl. Pro/Contra Datenschutz', () => {
     const html = renderToStaticMarkup(
       <MemoryRouter>
@@ -64,8 +64,8 @@ describe('Wave 5 UI: Zwei-Stufen-Hilfe, 12 Videos & API-Schluessel', () => {
     expect(html).toContain('Bidirektionaler ERP-Abgleich');
   });
 
-  it('bietet alle 12 kategorisierten Studio-Videos (01-12) in VideoGuidesSection und auf /hilfe', () => {
-    expect(DEMO_STEP_VIDEOS).toHaveLength(12);
+  it('bietet alle 13 kategorisierten Studio-Videos (01-13) in VideoGuidesSection und auf /hilfe', () => {
+    expect(DEMO_STEP_VIDEOS).toHaveLength(13);
     const html = renderToStaticMarkup(
       <MemoryRouter>
         <I18nProvider initialLocale="de">

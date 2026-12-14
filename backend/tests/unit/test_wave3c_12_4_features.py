@@ -233,10 +233,10 @@ def test_clockin_event_timezone_validation_and_response():
         occurred_at_utc=now, server_received_at_utc=now, event_timezone="America/New_York", client_clock_drift_sec=0,
     )
     with (
-        patch("app.routers.zeiterfassung_secure._lade_mandanten_rundung", new=AsyncMock(return_value="keine")),
-        patch("app.routers.zeiterfassung_secure.ArbZGService.validate_clock_in", new=AsyncMock(return_value=[])),
-        patch("app.routers.zeiterfassung_secure.ZeiteintragRepo.create", new=AsyncMock(return_value=fake_entry)),
-        patch("app.routers.zeiterfassung_secure.AuditRepo.log", new=AsyncMock()),
+        patch("app.services.clockin_service.lade_mandanten_rundung", new=AsyncMock(return_value="keine")),
+        patch("app.services.clockin_service.ArbZGService.validate_clock_in", new=AsyncMock(return_value=[])),
+        patch("app.services.clockin_service.ZeiteintragRepo.create", new=AsyncMock(return_value=fake_entry)),
+        patch("app.services.clockin_service.AuditRepo.log", new=AsyncMock()),
         _client([zeiterfassung_secure.router], emp, _QueueDb()) as client,
     ):
         r_ok = client.post("/api/v1/zeiterfassung/clockin", json={"typ": "kommen", "event_timezone": "America/New_York"})

@@ -38,6 +38,7 @@ from app.routers import (
     milog,
     password_reset,
     settings,
+    settings_arbzg,
     analytics,
     analytics_export,
     saetze,
@@ -296,6 +297,11 @@ api_router.include_router(
 
 api_router.include_router(
     settings.router,
+    tags=["Einstellungen"]
+)
+
+api_router.include_router(
+    settings_arbzg.router,
     tags=["Einstellungen"]
 )
 

@@ -52,6 +52,8 @@ def make_result(rows):
     return SimpleNamespace(
         scalars=lambda: SimpleNamespace(all=lambda: rows, first=lambda: rows[0] if rows else None),
         scalar_one_or_none=lambda: rows[0] if rows else None,
+        # Wave 6: lade_clock_drift_policy liest das Tuple-Result per first().
+        first=lambda: rows[0] if rows else None,
         all=lambda: rows,
     )
 

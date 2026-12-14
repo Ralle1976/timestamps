@@ -14,6 +14,8 @@ import type {
   MindestlohnRequest,
   BrandingSettings,
   BrandingSettingsRequest,
+  ArbzgZeitzoneSettings,
+  ClockDriftSettings,
 } from '../types';
 
 export function fetchMailSettings(): Promise<MailSettings> {
@@ -52,4 +54,22 @@ export function fetchAdminBranding(): Promise<BrandingSettings> {
 
 export function saveAdminBranding(settings: BrandingSettingsRequest): Promise<BrandingSettings> {
   return apiClient.put<BrandingSettings>('/settings/branding', settings).then((res) => res.data);
+}
+
+// ===== Wave 6: ArbZG-Zeitzone + Clock-Drift-Policy (nur Admin) =====
+
+export function fetchArbzgZeitzone(): Promise<ArbzgZeitzoneSettings> {
+  return apiClient.get<ArbzgZeitzoneSettings>('/settings/arbzg').then((res) => res.data);
+}
+
+export function saveArbzgZeitzone(settings: ArbzgZeitzoneSettings): Promise<ArbzgZeitzoneSettings> {
+  return apiClient.put<ArbzgZeitzoneSettings>('/settings/arbzg', settings).then((res) => res.data);
+}
+
+export function fetchClockDrift(): Promise<ClockDriftSettings> {
+  return apiClient.get<ClockDriftSettings>('/settings/clock-drift').then((res) => res.data);
+}
+
+export function saveClockDrift(settings: ClockDriftSettings): Promise<ClockDriftSettings> {
+  return apiClient.put<ClockDriftSettings>('/settings/clock-drift', settings).then((res) => res.data);
 }

@@ -8,11 +8,22 @@ sensiblen Steuer-/SV-Nummern in Listenansichten.
 """
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from typing import Any, Dict, List, Optional
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi import (
+    APIRouter,
+    Depends,
+    File,
+    Form,
+    HTTPException,
+    Query,
+    Request,
+    Response,
+    UploadFile,
+    status,
+)
 from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -45,6 +56,11 @@ from app.models.wave5 import MitarbeiterHistorie
 from app.models.zeitmodell import MitarbeiterZeitmodell, Zeitmodell
 from app.repositories.audit_repo import AuditRepo
 from app.services.audit_history_helper import actor_role_for, record_change_history
+from app.services.mitarbeiter_foto_service import (
+    delete_mitarbeiter_foto_file,
+    load_mitarbeiter_foto,
+    save_mitarbeiter_foto,
+)
 
 router = APIRouter(prefix="/mitarbeiter", tags=["Mitarbeiter"])
 
@@ -118,6 +134,8 @@ class MitarbeiterSummaryResponse(BaseModel):
     erfassungsmodus: str = "kommen_gehen"
     berechtigungen_json: Optional[Dict[str, Any]] = None
     effektive_berechtigungen: Optional[Dict[str, Any]] = None
+    hat_foto: bool = False
+    foto_einwilligung_am: Optional[datetime] = None
     is_active: bool
     created_at: Optional[datetime] = None
 
@@ -295,6 +313,8 @@ def _to_response(
         erfassungsmodus=getattr(m, "erfassungsmodus", "kommen_gehen") or "kommen_gehen",
         berechtigungen_json=getattr(m, "berechtigungen_json", None),
         effektive_berechtigungen=perms,
+        hat_foto=bool(getattr(m, "foto_storage_key", None)),
+        foto_einwilligung_am=getattr(m, "foto_einwilligung_am", None),
         is_active=bool(m.is_active),
         created_at=m.created_at,
     )
@@ -973,6 +993,202 @@ async def update_mitarbeiter_berechtigungen(
         reason="Granulare Berechtigungen geaendert",
         before_dict=alt,
         after_dict=neu,
+    )
+    await db.commit()
+    actor_role = getattr(current_user.mitarbeiter, "rolle", None)
+    return _to_response(emp, actor_role=actor_role)
+
+
+async def _load_readable_mitarbeiter_or_403(
+    db: AsyncSession,
+    *,
+    current_user: TokenPayload,
+    tenant_id: uuid.UUID,
+    mitarbeiter_id: uuid.UUID,
+) -> Mitarbeiter:
+    actor = current_user.mitarbeiter
+    actor_role = getattr(actor, "rolle", None) if actor else None
+    perms = resolve_berechtigungen(actor)
+
+    if mitarbeiter_id != current_user.user_id:
+        if (
+            actor_role not in ("admin", "sachbearbeiter_lohn", "pruefer_readonly")
+            and perms.mitarbeiter_lesen == "keine"
+        ):
+            raise HTTPException(
+                status.HTTP_403_FORBIDDEN,
+                detail="Kein Zugriff auf Mitarbeiter-Profilfoto",
+            )
+        scope = await resolve_department_scope(db, current_user)
+        if not scope.is_tenant_wide and perms.mitarbeiter_lesen != "alle":
+            allowed_ids = await load_scoped_user_ids(db, scope)
+            if allowed_ids is not None and mitarbeiter_id not in allowed_ids:
+                raise HTTPException(
+                    status.HTTP_403_FORBIDDEN,
+                    detail="Zugriff ausserhalb des eigenen Bereichs",
+                )
+
+    emp = (
+        await db.execute(
+            select(Mitarbeiter).where(
+                Mitarbeiter.tenant_id == tenant_id,
+                Mitarbeiter.id == mitarbeiter_id,
+            )
+        )
+    ).scalar_one_or_none()
+    if emp is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Mitarbeiter nicht gefunden")
+    return emp
+
+
+@router.post("/{mitarbeiter_id}/foto", response_model=MitarbeiterSummaryResponse)
+@limiter.limit(RATE_LIMITS["update"])
+async def upload_mitarbeiter_foto(
+    request: Request,
+    mitarbeiter_id: uuid.UUID,
+    file: UploadFile = File(...),
+    einwilligung_bestaetigt: bool = Form(True),
+    current_user: TokenPayload = Depends(_require_mitarbeiter_bearbeiter),
+    tenant_id: uuid.UUID = Depends(get_current_tenant_id),
+    db: AsyncSession = Depends(get_db),
+):
+    """Lädt ein optionales Profilfoto hoch (JPEG/PNG/WebP, EXIF-frei, DSGVO Art. 6 Abs. 1 lit. a)."""
+    if not einwilligung_bestaetigt:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Freiwillige Einwilligung (Art. 6 Abs. 1 lit. a DSGVO) ist für das Profilfoto erforderlich.",
+        )
+
+    emp = (
+        await db.execute(
+            select(Mitarbeiter).where(
+                Mitarbeiter.tenant_id == tenant_id,
+                Mitarbeiter.id == mitarbeiter_id,
+            )
+        )
+    ).scalar_one_or_none()
+    if emp is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Mitarbeiter nicht gefunden")
+
+    raw_bytes = await file.read()
+    storage_key = save_mitarbeiter_foto(
+        tenant_id=tenant_id,
+        mitarbeiter_id=mitarbeiter_id,
+        raw_bytes=raw_bytes,
+    )
+    jetzt = datetime.now(timezone.utc)
+    hatte_foto = bool(getattr(emp, "foto_storage_key", None))
+    emp.foto_storage_key = storage_key
+    emp.foto_einwilligung_am = jetzt
+    await db.flush()
+
+    await AuditRepo(db).log(
+        tenant_id=tenant_id,
+        user_id=current_user.user_id,
+        aktion="upload_mitarbeiter_foto",
+        entitaet_typ="mitarbeiter",
+        entitaet_id=emp.id,
+        alt_wert={"hat_foto": hatte_foto},
+        neuer_wert={"hat_foto": True, "einwilligung_bestaetigt": True},
+        ip_adresse=request.client.host if request.client else None,
+        user_agent=request.headers.get("User-Agent"),
+    )
+    await record_change_history(
+        db,
+        tenant_id=tenant_id,
+        entity_type="mitarbeiter",
+        entity_id=emp.id,
+        action="UPDATE",
+        actor_user_id=current_user.user_id,
+        actor_role=actor_role_for(current_user),
+        reason="Optionales Mitarbeiterfoto hinterlegt (DSGVO-Einwilligung)",
+        before_dict={"hat_foto": hatte_foto},
+        after_dict={"hat_foto": True},
+    )
+    await db.commit()
+    actor_role = getattr(current_user.mitarbeiter, "rolle", None)
+    return _to_response(emp, actor_role=actor_role)
+
+
+@router.get("/{mitarbeiter_id}/foto")
+@limiter.limit(RATE_LIMITS["history"])
+async def get_mitarbeiter_foto(
+    request: Request,
+    mitarbeiter_id: uuid.UUID,
+    current_user: TokenPayload = Depends(get_current_user),
+    tenant_id: uuid.UUID = Depends(get_current_tenant_id),
+    db: AsyncSession = Depends(get_db),
+):
+    """Liefert das EXIF-freie WebP-Profilfoto innerhalb des Mandanten-/Bereichs-Scopes."""
+    emp = await _load_readable_mitarbeiter_or_403(
+        db,
+        current_user=current_user,
+        tenant_id=tenant_id,
+        mitarbeiter_id=mitarbeiter_id,
+    )
+    raw = load_mitarbeiter_foto(getattr(emp, "foto_storage_key", None))
+    if not raw:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Kein Profilfoto hinterlegt")
+    return Response(
+        content=raw,
+        media_type="image/webp",
+        headers={
+            "Cache-Control": "private, max-age=300",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
+
+
+@router.delete("/{mitarbeiter_id}/foto", response_model=MitarbeiterSummaryResponse)
+@limiter.limit(RATE_LIMITS["update"])
+async def delete_mitarbeiter_foto(
+    request: Request,
+    mitarbeiter_id: uuid.UUID,
+    current_user: TokenPayload = Depends(_require_mitarbeiter_bearbeiter),
+    tenant_id: uuid.UUID = Depends(get_current_tenant_id),
+    db: AsyncSession = Depends(get_db),
+):
+    """Entfernt das Mitarbeiterfoto spurlos (z. B. bei Widerruf der Einwilligung)."""
+    emp = (
+        await db.execute(
+            select(Mitarbeiter).where(
+                Mitarbeiter.tenant_id == tenant_id,
+                Mitarbeiter.id == mitarbeiter_id,
+            )
+        )
+    ).scalar_one_or_none()
+    if emp is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Mitarbeiter nicht gefunden")
+
+    old_key = getattr(emp, "foto_storage_key", None)
+    hatte_foto = bool(old_key)
+    delete_mitarbeiter_foto_file(old_key)
+    emp.foto_storage_key = None
+    emp.foto_einwilligung_am = None
+    await db.flush()
+
+    await AuditRepo(db).log(
+        tenant_id=tenant_id,
+        user_id=current_user.user_id,
+        aktion="delete_mitarbeiter_foto",
+        entitaet_typ="mitarbeiter",
+        entitaet_id=emp.id,
+        alt_wert={"hat_foto": hatte_foto},
+        neuer_wert={"hat_foto": False},
+        ip_adresse=request.client.host if request.client else None,
+        user_agent=request.headers.get("User-Agent"),
+    )
+    await record_change_history(
+        db,
+        tenant_id=tenant_id,
+        entity_type="mitarbeiter",
+        entity_id=emp.id,
+        action="UPDATE",
+        actor_user_id=current_user.user_id,
+        actor_role=actor_role_for(current_user),
+        reason="Mitarbeiterfoto entfernt (Widerruf/Loeschung)",
+        before_dict={"hat_foto": hatte_foto},
+        after_dict={"hat_foto": False},
     )
     await db.commit()
     actor_role = getattr(current_user.mitarbeiter, "rolle", None)

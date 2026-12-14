@@ -91,6 +91,15 @@ class Auftrag(Base):
     )
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
 
+    # Wave 6 ArbZG: Zeitzone des Einsatzorts (IANA). NULL = Mandanten-Setting
+    # (tenant_settings.arbzg_zeitzone); damit bekommt ein Auslandsauftrag
+    # DST-sichere eigene Tagesgrenzen, ohne den Rest des Mandanten zu veraendern.
+    arbzg_zeitzone: Mapped[Optional[str]] = mapped_column(
+        Text,
+        nullable=True,
+        comment="IANA-Zeitzone der ArbZG-Tagesgrenzen fuer diesen Auftrag; NULL = Mandanten-Setting",
+    )
+
     # Budget
     budget_stunden: Mapped[Optional[Decimal]] = mapped_column(
         Numeric(10, 2),

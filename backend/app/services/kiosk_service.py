@@ -52,6 +52,7 @@ def mitarbeiter_kurz(mitarbeiter: Mitarbeiter) -> Dict[str, Any]:
         "id": mitarbeiter.id,
         "vorname": mitarbeiter.vorname or "",
         "nachname": mitarbeiter.nachname or mitarbeiter.name or "",
+        "hat_foto": bool(getattr(mitarbeiter, "foto_storage_key", None)),
     }
 
 

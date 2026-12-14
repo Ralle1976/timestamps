@@ -18,7 +18,7 @@ export interface StepVideoGuide {
 }
 
 export const VIDEO_KATEGORIEN: { id: VideoKategorie; label: string }[] = [
-  { id: 'alle', label: 'Alle Videos (12)' },
+  { id: 'alle', label: 'Alle Videos (13)' },
   { id: 'einstieg', label: '1. Ersteinweisung & Feld' },
   { id: 'stammdaten', label: '2. Personal, Rechte & Modelle' },
   { id: 'planung_lohn', label: '3. Planung, Aufträge & Lohn' },
@@ -169,5 +169,17 @@ export const DEMO_STEP_VIDEOS: StepVideoGuide[] = [
     targetRoute: '/integrationen',
     summary:
       'API-Schlüssel (read / read_write / admin) erzeugen, Aufträge per POST einliefern und gestempelte Auswertungen/DATEV bidirektional zurücklesen.',
+  },
+  {
+    id: '13',
+    title: '13 · 4 Optische Varianten, Mitarbeiterfoto & Rechtssicherheit (EuGH/BAG/DSGVO)',
+    role: 'Admin / Datenschutz & Branding',
+    category: 'stammdaten',
+    categoryLabel: 'Personal, Rechte & Modelle',
+    duration: 'ca. 45 Sek.',
+    file: '/videos/13-design-varianten-mitarbeiterfoto-rechtssicherheit.webm',
+    targetRoute: '/einstellungen',
+    summary:
+      'Zwischen 4 Oberflächen-Varianten (Werkbank Klar, SaaS-Studio, Leitstand Kompakt, Kontrast Plus) und 5 Farbwelten wählen, optionale Mitarbeiterfotos DSGVO-konform ohne Biometrie pflegen und Rechtsstandards abdecken.',
   },
 ];

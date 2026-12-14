@@ -90,6 +90,7 @@ def terminal_service(*, repo=None, eintraege=None, monkeypatch=None):
             terminal_module, "lade_mandanten_rundung",
             AsyncMock(return_value=RundungsTyp.KEINE),
         )
+        monkeypatch.setattr(terminal_module, "lade_arbzg_zeitzone", AsyncMock(return_value="Europe/Berlin"))
     return service
 
 

@@ -10,6 +10,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertCircle,
+  Camera,
   CheckCircle2,
   Filter,
   HelpCircle,
@@ -25,7 +26,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { MainLayout } from '../layouts';
-import { Button, Card, CardContent, CardHeader, CardTitle, Spinner } from '../components/common';
+import { Button, Card, CardContent, CardHeader, CardTitle, EmployeeAvatar, Spinner } from '../components/common';
 import {
   MitarbeiterDetailDrawer,
   type DrawerTab,
@@ -42,6 +43,7 @@ import {
   listMerkmalDefinitionen,
   listMerkmalWerte,
   updateMitarbeiter,
+  uploadMitarbeiterFoto,
   type MerkmalDefinition,
   type MitarbeiterSummary,
   type VoraussetzungenResponse,
@@ -144,7 +146,27 @@ export const MitarbeiterPage: React.FC = () => {
   const [rolle, setRolle] = useState<UserRole>('mitarbeiter');
   const [erfassungsmodus, setErfassungsmodus] = useState<ErfassungsModus>('kommen_gehen');
   const [kolonneId, setKolonneId] = useState('');
+  const [pendingFotoFile, setPendingFotoFile] = useState<File | null>(null);
+  const [pendingFotoPreview, setPendingFotoPreview] = useState<string | null>(null);
+  const [pendingFotoConsent, setPendingFotoConsent] = useState(true);
   const [creating, setCreating] = useState(false);
+
+  useEffect(() => {
+    if (!pendingFotoFile) {
+      setPendingFotoPreview(null);
+      return;
+    }
+    const url =
+      typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function'
+        ? URL.createObjectURL(pendingFotoFile)
+        : null;
+    setPendingFotoPreview(url);
+    return () => {
+      if (url && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+        URL.revokeObjectURL(url);
+      }
+    };
+  }, [pendingFotoFile]);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -239,8 +261,10 @@ export const MitarbeiterPage: React.FC = () => {
     e.preventDefault();
     if (creating) return;
     setCreating(true);
+    const fotoToUpload = pendingFotoFile;
+    const fotoConsentVal = pendingFotoConsent;
     try {
-      await createMitarbeiter({
+      const created = await createMitarbeiter({
         vorname: vorname.trim(),
         nachname: nachname.trim(),
         namenskuerzel: namenskuerzel.trim() || null,
@@ -265,8 +289,19 @@ export const MitarbeiterPage: React.FC = () => {
         erfasst_eigene_zeit: !BACKOFFICE_SET.has(rolle),
         erfassungsmodus,
       });
-      toast.success('Mitarbeiter angelegt');
+      if (fotoToUpload) {
+        try {
+          await uploadMitarbeiterFoto(created.id, fotoToUpload, fotoConsentVal);
+          toast.success('Mitarbeiter inkl. Profilfoto angelegt');
+        } catch (fotoErr) {
+          toast.error(`Mitarbeiter angelegt, Foto-Upload fehlgeschlagen: ${getErrorMessage(fotoErr)}`);
+        }
+      } else {
+        toast.success('Mitarbeiter angelegt');
+      }
       setShowCreate(false);
+      setPendingFotoFile(null);
+      setPendingFotoConsent(true);
       setVorname('');
       setNachname('');
       setNamenskuerzel('');
@@ -724,8 +759,70 @@ export const MitarbeiterPage: React.FC = () => {
                     </div>
                   </>
                 )}
-                <div className="flex items-end sm:col-span-2 lg:col-span-1">
-                  <Button type="submit" isLoading={creating} disabled={creating} className="w-full">
+                <div className="sm:col-span-2 lg:col-span-3 rounded-lg border border-ink-border bg-surface-canvas p-3">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      {pendingFotoPreview ? (
+                        <img
+                          src={pendingFotoPreview}
+                          alt="Profilfoto-Vorschau"
+                          className="h-12 w-12 rounded-full border border-ink-border object-cover"
+                        />
+                      ) : (
+                        <span className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-ink-border bg-surface text-ink-muted">
+                          <Camera className="h-5 w-5" aria-hidden="true" />
+                        </span>
+                      )}
+                      <div>
+                        <p className="text-xs font-semibold text-ink">
+                          Profilfoto (optional · freiwillig gemäß Art. 6 Abs. 1 lit. a DSGVO)
+                        </p>
+                        <p className="text-[11px] text-ink-muted">
+                          Keine Biometrie. JPEG/PNG/WebP bis 5 MB, EXIF/GPS werden serverseitig entfernt.
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-md border border-ink-strong bg-surface px-3 py-1.5 text-xs font-semibold text-ink hover:bg-surface-sunken">
+                        <Camera className="h-3.5 w-3.5 text-primary-600" aria-hidden="true" />
+                        <span>{pendingFotoFile ? 'Foto wechseln' : 'Foto wählen'}</span>
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          data-testid="create-ma-foto-input"
+                          onChange={(e) => {
+                            const f = e.target.files?.[0] ?? null;
+                            e.target.value = '';
+                            setPendingFotoFile(f);
+                          }}
+                          className="sr-only"
+                        />
+                      </label>
+                      {pendingFotoFile && (
+                        <button
+                          type="button"
+                          onClick={() => setPendingFotoFile(null)}
+                          className="min-h-[40px] rounded-md border border-ink-border px-2.5 text-xs text-ink-muted hover:bg-surface"
+                        >
+                          Verwerfen
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  {pendingFotoFile && (
+                    <label className="mt-2 inline-flex cursor-pointer items-center gap-2 text-xs text-ink">
+                      <input
+                        type="checkbox"
+                        checked={pendingFotoConsent}
+                        onChange={(e) => setPendingFotoConsent(e.target.checked)}
+                        className="h-3.5 w-3.5 accent-primary-600"
+                      />
+                      <span>Freiwillige Einwilligung des Mitarbeitenden zur Profilanzeige bestätigt</span>
+                    </label>
+                  )}
+                </div>
+                <div className="flex items-end sm:col-span-2 lg:col-span-3">
+                  <Button type="submit" isLoading={creating} disabled={creating || (Boolean(pendingFotoFile) && !pendingFotoConsent)} className="w-full sm:w-auto">
                     Mitarbeiter speichern
                   </Button>
                 </div>
@@ -921,8 +1018,20 @@ export const MitarbeiterPage: React.FC = () => {
                       className={!emp.is_active ? 'bg-surface-sunken/50 opacity-65' : 'hover:bg-surface-sunken/60'}
                     >
                       <td className="px-3 py-2.5">
-                        <div className="font-semibold text-ink">{emp.name}</div>
-                        <div className="text-xs text-ink-muted">{emp.email}</div>
+                        <div className="flex items-center gap-2.5">
+                          <EmployeeAvatar
+                            mitarbeiterId={emp.id}
+                            name={emp.name}
+                            namenskuerzel={emp.namenskuerzel}
+                            hatFoto={Boolean(emp.hat_foto)}
+                            fotoVersion={emp.foto_einwilligung_am ?? String(Boolean(emp.hat_foto))}
+                            size="sm"
+                          />
+                          <div>
+                            <div className="font-semibold text-ink">{emp.name}</div>
+                            <div className="text-xs text-ink-muted">{emp.email}</div>
+                          </div>
+                        </div>
                       </td>
                       {extraSpalten.includes('namenskuerzel') && (
                         <td className="px-3 py-2.5 font-mono text-xs text-ink">
@@ -989,7 +1098,16 @@ export const MitarbeiterPage: React.FC = () => {
               return (
                 <Card key={emp.id} variant="bordered" className={!emp.is_active ? 'opacity-65' : ''}>
                   <CardContent className="flex flex-col gap-3 py-4 lg:flex-row lg:items-center lg:justify-between">
-                    <div className="min-w-0 space-y-1">
+                    <div className="flex min-w-0 items-start gap-3">
+                      <EmployeeAvatar
+                        mitarbeiterId={emp.id}
+                        name={emp.name}
+                        namenskuerzel={emp.namenskuerzel}
+                        hatFoto={Boolean(emp.hat_foto)}
+                        fotoVersion={emp.foto_einwilligung_am ?? String(Boolean(emp.hat_foto))}
+                        size="md"
+                      />
+                      <div className="min-w-0 space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-base font-semibold text-ink">{emp.name}</span>
                         {emp.namenskuerzel && (
@@ -1047,6 +1165,7 @@ export const MitarbeiterPage: React.FC = () => {
                           ? ` (Stamm: ${emp.stammabteilung})`
                           : ''}
                       </p>
+                      </div>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">

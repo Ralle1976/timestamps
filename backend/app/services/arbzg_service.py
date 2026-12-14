@@ -22,8 +22,9 @@ Bezug:
 - ArbZG §5   Ruhezeit: mind. 11h zwischen zwei Schichten (nur bei
              Arbeitsaufnahme relevant, nicht beim Ausstempeln/Pausieren)
 
-Tagesgrenzen werden in Ortszeit (Europe/Berlin) gezogen, nicht in UTC —
-sonst werden Nachtschichten und frühe Schichten falsch zerschnitten.
+Tagesgrenzen werden in der konfigurierten Ortszeit gezogen (Mandant/Auftrag,
+Default Europe/Berlin), nicht in UTC — sonst werden Nachtschichten und
+frühe Schichten falsch zerschnitten.
 """
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional
@@ -35,12 +36,13 @@ from app.repositories.zeiteintrag_repo import ZeiteintragRepo
 from app.repositories.audit_repo import AuditRepo
 from app.utils.schichtpaarung import (  # noqa: F401 — LOKALE_ZEITZONE bleibt exportiert
     LOKALE_ZEITZONE,
-    lokales_datum,
+    lokales_datum_in_tz,
     merge_intervalle,
     netto_je_schicht,
     paare_pausen,
     paare_schichten,
     pausen_in_fenster,
+    resolve_zeitzone,
 )
 
 # ArbZG-Schwellwerte (in Sekunden / Stunden)
@@ -84,6 +86,7 @@ class ArbZGService:
         typ: str = "kommen",
         ip_adresse: Optional[str] = None,
         user_agent: Optional[str] = None,
+        zeitzone: Optional[str] = None,
     ) -> List[str]:
         """
         Prüft ArbZG-Regeln VOR dem clock_in.
@@ -92,6 +95,9 @@ class ArbZGService:
             typ: Event-Typ (kommen/gehen/pause_start/pause_ende/dienstgang).
                 §5 (Ruhezeit) blockiert NUR bei Arbeitsaufnahme — Ausstempeln
                 und Pausen dürfen nie an der Ruhezeit scheitern.
+            zeitzone: IANA-Name der Auswertungszeitzone (Mandant/Auftrag).
+                None/leer/ungültig = Europe/Berlin — ein kaputter Settings-Wert
+                darf das Stempeln nie blockieren.
 
         Returns:
             Liste von Warnungen (dokumentationspflichtig, aber nicht blockierend)
@@ -100,6 +106,7 @@ class ArbZGService:
             ArbZGViolation: wenn eine harte Regel verletzt wird (422)
         """
         warnings: List[str] = []
+        tz = resolve_zeitzone(zeitzone, fallback_on_invalid=True)
 
         # === BLOCK: ArbZG §5 — 11h-Ruhezeit (nur bei Arbeitsaufnahme) ===
         if typ in ARBEITSAUFNAHME_TYPEN:
@@ -110,10 +117,11 @@ class ArbZGService:
                 ruhezeit = (clock_time - letzte_schicht_ende).total_seconds()
                 if ruhezeit < MIN_RUHEZEIT:
                     # the concrete local time instead of a minute count: the
-                    # employee reads this message on the stamp button
+                    # employee reads this message on the stamp button — in
+                    # der Auswertungszeitzone des Mandanten/Auftrags (Wave 6)
                     frei_ab = (
                         letzte_schicht_ende + timedelta(seconds=MIN_RUHEZEIT)
-                    ).astimezone(LOKALE_ZEITZONE)
+                    ).astimezone(tz)
                     raise ArbZGViolation(
                         f"ArbZG §5: 11-Stunden-Ruhezeit nicht eingehalten. "
                         f"Arbeit darf erst wieder am {frei_ab:%d.%m.%Y} um {frei_ab:%H:%M} Uhr "
@@ -123,7 +131,7 @@ class ArbZGService:
 
         # === WARNUNG: ArbZG §3 — Tagesarbeitszeit 8h/10h ===
         tages_arbeitszeit = await self._berechne_tagesarbeitszeit(
-            tenant_id=tenant_id, user_id=user_id, referenz_zeit=clock_time
+            tenant_id=tenant_id, user_id=user_id, referenz_zeit=clock_time, tz=tz
         )
         if tages_arbeitszeit > MAX_TAGESARBEITSZEIT_AUSNAHME:
             warnings.append(
@@ -148,7 +156,7 @@ class ArbZGService:
 
         if min_pause > 0:
             pause_sekunden = await self._berechne_pausenzeit_heute(
-                tenant_id=tenant_id, user_id=user_id, referenz_zeit=clock_time
+                tenant_id=tenant_id, user_id=user_id, referenz_zeit=clock_time, tz=tz
             )
             if pause_sekunden < min_pause:
                 fehlende_min = (min_pause - pause_sekunden) // 60
@@ -171,6 +179,7 @@ class ArbZGService:
                     "warnings": warnings,
                     "tages_arbeitszeit_sek": tages_arbeitszeit,
                     "kontext": "clock_in_pre_check",
+                    "zeitzone": tz.key,
                 },
                 ip_adresse=ip_adresse,
                 user_agent=user_agent,
@@ -181,9 +190,9 @@ class ArbZGService:
     # === Helper ===
 
     @staticmethod
-    def _lokaler_tagesbeginn(zeit: datetime) -> datetime:
+    def _lokaler_tagesbeginn(zeit: datetime, tz=LOKALE_ZEITZONE) -> datetime:
         """Mitternacht des lokalen Kalendertags, als UTC-Zeitstempel."""
-        lokal = zeit.astimezone(LOKALE_ZEITZONE)
+        lokal = zeit.astimezone(tz)
         return lokal.replace(hour=0, minute=0, second=0, microsecond=0).astimezone(
             timezone.utc
         )
@@ -215,6 +224,7 @@ class ArbZGService:
         tenant_id: UUID,
         user_id: UUID,
         referenz_zeit: datetime,
+        tz=LOKALE_ZEITZONE,
     ) -> float:
         """
         Berechnet bisherige NETTO-Arbeitszeit des lokalen Kalendertages
@@ -228,7 +238,7 @@ class ArbZGService:
         §3 (8h/10h) und §4 (Pausenpflicht) nie gewarnt haben.
         """
         netto, _ = await self._tageswerte(
-            tenant_id=tenant_id, user_id=user_id, referenz_zeit=referenz_zeit
+            tenant_id=tenant_id, user_id=user_id, referenz_zeit=referenz_zeit, tz=tz
         )
         return netto
 
@@ -238,6 +248,7 @@ class ArbZGService:
         tenant_id: UUID,
         user_id: UUID,
         referenz_zeit: datetime,
+        tz=LOKALE_ZEITZONE,
     ) -> float:
         """Pausenzeit der heutigen Schichten, auf das Schichtfenster geclippt.
 
@@ -245,7 +256,7 @@ class ArbZGService:
         Pause teilweise ausserhalb der Schicht zaehlt nur anteilig.
         """
         _, pausen = await self._tageswerte(
-            tenant_id=tenant_id, user_id=user_id, referenz_zeit=referenz_zeit
+            tenant_id=tenant_id, user_id=user_id, referenz_zeit=referenz_zeit, tz=tz
         )
         return pausen
 
@@ -255,10 +266,11 @@ class ArbZGService:
         tenant_id: UUID,
         user_id: UUID,
         referenz_zeit: datetime,
+        tz=LOKALE_ZEITZONE,
     ) -> tuple[float, float]:
         """(netto_arbeitszeit_sek, pausen_sek) der Schichten des lokalen Tages."""
-        tag = lokales_datum(referenz_zeit)
-        tag_start = self._lokaler_tagesbeginn(referenz_zeit)
+        tag = lokales_datum_in_tz(referenz_zeit, tz)
+        tag_start = self._lokaler_tagesbeginn(referenz_zeit, tz)
 
         # Vorlauf um einen Tag: das 'kommen' einer Nachtschicht liegt am
         # Vortag, das 'gehen' am heutigen Tag.
@@ -278,7 +290,7 @@ class ArbZGService:
         for start, ende, netto_sek in netto_je_schicht(
             schichten, pausen, offenes_ende=referenz_zeit
         ):
-            if lokales_datum(start) != tag:
+            if lokales_datum_in_tz(start, tz) != tag:
                 continue
             arbeitszeit += netto_sek
             fenster = merge_intervalle(pausen_in_fenster(pausen, start, ende))

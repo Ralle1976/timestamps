@@ -1,5 +1,5 @@
 /**
- * VideoGuidesSection (Wave 5: 12 kategorisierte Studio-Videos 01-12)
+ * VideoGuidesSection (Wave 7: 13 kategorisierte Studio-Videos 01-13)
  * Eingebunden auf /hilfe und /demo-videos (mit lazy preload="none").
  */
 import React, { useState } from 'react';
@@ -28,7 +28,7 @@ export const VideoGuidesSection: React.FC = () => {
           <Film className="h-5 w-5 text-primary-600" aria-hidden="true" />
           <div>
             <h2 className="text-xl font-bold text-ink">
-              Vertonte Video-Anleitungen (12 Praxis-Szenarien · A–Z)
+              Vertonte Video-Anleitungen (13 Praxis-Szenarien · A–Z)
             </h2>
             <p className="text-xs text-ink-muted sm:text-sm">
               Einheitliche Studio-Vertonung über alle Rollen und Module — nach Lernphase und Aufgabenbereich filterbar.

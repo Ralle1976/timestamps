@@ -11,3 +11,4 @@ export * from './EmptyState';
 export * from './ErrorBanner';
 export * from './InfoTooltip';
 export * from './BereichsLeitfaden';
+export * from './EmployeeAvatar';

@@ -26,6 +26,7 @@ export interface KioskMitarbeiter {
   id: string;
   vorname: string;
   nachname: string;
+  hat_foto?: boolean;
 }
 
 export interface KioskSessionResponse {

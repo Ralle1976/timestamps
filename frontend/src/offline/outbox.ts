@@ -5,6 +5,13 @@
  * Sync-Engine (syncEngine.ts) spielt sie FIFO nach, sobald wieder online.
  * Konflikt-Operationen (409/422 beim Nachspielen) bleiben sichtbar, bis
  * der Nutzer sie verwirft — Daten werden nie still verworfen.
+ *
+ * Quota-Schutz (Wave 6): meldet IndexedDB einen vollen Gerätespeicher
+ * (QuotaExceededError / NS_ERROR_DOM_QUOTA_REACHED / code 22), landen Ops
+ * in einer In-Memory-Fallback-Queue statt still verloren zu gehen. Die UI
+ * hört auf 'timestamps:outbox-quota' (detail.behoben) und zeigt das
+ * Recovery-Banner an; sobald der Speicher wieder schreibbar ist, spiegelt
+ * der nächste enqueue die Fallback-Ops zurück nach IndexedDB.
  */
 
 export type OutboxTyp =
@@ -36,6 +43,35 @@ export interface OutboxOp {
 const DB_NAME = 'timestamps-offline';
 const DB_VERSION = 1;
 const STORE = 'outbox';
+
+const fallbackQueue: OutboxOp[] = [];
+
+function istQuotaFehler(error: unknown): boolean {
+  const e = error as { name?: string; code?: number } | null;
+  return (
+    !!e &&
+    (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED' || e.code === 22)
+  );
+}
+
+function benachrichtigeQuota(behoben: boolean): void {
+  if (typeof window !== 'undefined' && typeof CustomEvent !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('timestamps:outbox-quota', { detail: { behoben } }));
+  }
+}
+
+/** Fallback-Ops FIFO nachträglich in IndexedDB sichern (put = idempotent). */
+async function spiegeleFallback(): Promise<void> {
+  for (const op of [...fallbackQueue]) {
+    await mitStore('readwrite', (store) => store.put(op));
+    const idx = fallbackQueue.indexOf(op);
+    if (idx >= 0) fallbackQueue.splice(idx, 1);
+  }
+  if (!fallbackQueue.length) {
+    benachrichtigeQuota(true);
+    notifyOutboxChanged();
+  }
+}
 
 function neueId(): string {
   return typeof crypto !== 'undefined' && 'randomUUID' in crypto
@@ -76,15 +112,34 @@ export async function enqueueOp(typ: OutboxTyp, payload: Record<string, unknown>
     createdAt: new Date().toISOString(),
     status: 'pending',
   };
-  await mitStore('readwrite', (store) => store.add(op));
+  try {
+    await mitStore('readwrite', (store) => store.add(op));
+  } catch (error) {
+    if (!istQuotaFehler(error)) throw error;
+    // Gerätespeicher voll: Op wandert in den Arbeitsspeicher, nichts geht verloren.
+    fallbackQueue.push(op);
+    benachrichtigeQuota(false);
+    return op;
+  }
+  try {
+    // Ist der Speicher wieder schreibbar, holen wir versäumte Ops nach.
+    await spiegeleFallback();
+  } catch {
+    // Weiterhin voll: Ops bleiben im Fallback, Banner bleibt sichtbar.
+  }
   notifyOutboxChanged();
   return op;
 }
 
 /** Alle Ops, älteste zuerst (Reihenfolge für den Drain). */
 export async function holeOps(): Promise<OutboxOp[]> {
-  const ops = await mitStore<OutboxOp[]>('readonly', (store) => store.getAll());
-  return ops.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  let ops: OutboxOp[] = [];
+  try {
+    ops = await mitStore<OutboxOp[]>('readonly', (store) => store.getAll());
+  } catch (error) {
+    if (!istQuotaFehler(error)) throw error;
+  }
+  return [...ops, ...fallbackQueue].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }
 
 export async function zaehlePending(): Promise<number> {
@@ -99,6 +154,12 @@ export async function zaehleKonflikte(): Promise<number> {
 
 /** 409/422 beim Nachspielen: Op als Konflikt markieren, nicht löschen. */
 export async function markiereKonflikt(id: string, meldung: string): Promise<void> {
+  const fb = fallbackQueue.find((op) => op.id === id);
+  if (fb) {
+    fallbackQueue[fallbackQueue.indexOf(fb)] = { ...fb, status: 'conflict', meldung };
+    notifyOutboxChanged();
+    return;
+  }
   const op = await mitStore<OutboxOp | undefined>('readonly', (store) => store.get(id));
   if (!op) return;
   await mitStore('readwrite', (store) => store.put({ ...op, status: 'conflict', meldung }));
@@ -107,7 +168,12 @@ export async function markiereKonflikt(id: string, meldung: string): Promise<voi
 
 /** Nach erfolgreichen Nachspielen aus der Queue nehmen. */
 export async function entferneOp(id: string): Promise<void> {
-  await mitStore('readwrite', (store) => store.delete(id));
+  const fbIdx = fallbackQueue.findIndex((op) => op.id === id);
+  if (fbIdx >= 0) {
+    fallbackQueue.splice(fbIdx, 1);
+  } else {
+    await mitStore('readwrite', (store) => store.delete(id));
+  }
   notifyOutboxChanged();
 }
 

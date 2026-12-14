@@ -28,7 +28,7 @@
 - **Schichtplanung, Einsatzplaner, Urlaubs- & Feiertagsrechner:** Einsatz- und Kapazitätsplaner (`/planer`) inkl. abkoppelbarem Zweitmonitor (`/planer/monitor`), Schichtzyklen (`/schichtplan`), Urlaubskonten mit Korrekturspalte, Krankmeldung als Anzeige (§ 5 EFZG) sowie Feiertagskalender für alle 16 deutschen Bundesländer.
 - **Compliance, Exporte & REST-API (`X-API-Key`):** ArbZG §§ 3/4/5/6/9-11, JArbSchG, MiLoG-Mindestlohnprüfung, 3-stufiger Monatsabschluss mit Retro-Deltas, unveränderlicher Audit-Log mit SHA-256-Hash-Chain und Zeitbereichs-Suche, DSGVO-Art.-15-Export, DATEV-Lohnartenexport (LODAS/LuG), GoBD-Z1/Z2/Z3-ZIP sowie langlebige `X-API-Key`-Zugänge (`read`, `read_write`, `admin`) für Einweg- und bidirektionalen ERP-Sync.
 - **Sicherheit & Rollenmodell (RBAC):** 7 Rollen (`mitarbeiter`, `kolonnenführer`, `disponent`, `projektleiter`, `sachbearbeiter_lohn`, `pruefer_readonly`, `admin`) mit strikter Admin-/Prüfer-Trennung, Abteilungs-/Team-RBAC, WebAuthn-Passkeys, optionaler TOTP-2FA-Pflicht, Vier-Augen-Prinzip und Redis-Rate-Limiting.
-- **Schulung, Hilfe-Hub & Design:** 2-stufige modulare Hilfe (`/hilfe`), 12 einheitlich vertonte Praxis-Walkthroughs (`01–12` unter [`frontend/public/videos/`](frontend/public/videos) und im **[Video-Player](https://ralle1976.github.io/timestamps/)**), konfigurierbare Theme-Presets im Light- & Dark-Mode sowie Branchen-Profile (`bau_handwerk`, `buero_agentur`, `einzelbetrieb`, `industrie_schicht`, `gastro_pflege`).
+- **Schulung, Hilfe-Hub & Design:** 2-stufige modulare Hilfe (`/hilfe`), 13 einheitlich vertonte Praxis-Walkthroughs (`01–13` unter [`frontend/public/videos/`](frontend/public/videos) und im **[Video-Player](https://ralle1976.github.io/timestamps/)** mit MP4/WebM & Safari-Support), 4 optische UI-Stilvarianten (`werkbank_klar`, `saas_modern`, `leitstand_kompakt`, `kontrast_barrierefrei`) × 5 Theme-Presets im Light- & Dark-Mode sowie Branchen-Profile (`bau_handwerk`, `buero_agentur`, `einzelbetrieb`, `industrie_schicht`, `gastro_pflege`).
 
 ---
 
@@ -78,7 +78,9 @@ Das vollständige, bebilderte Benutzer-, Rollen-, Admin- und API-Handbuch liegt 
 | Thema | Dokument |
 |---|---|
 | Vollständiges Handbuch & Durchläufe | [GitHub Wiki](https://github.com/Ralle1976/timestamps/wiki) |
-| 12 vertonte Walkthrough-Videos (01–12) | [GitHub Pages Video-Player](https://ralle1976.github.io/timestamps/) |
+| 13 vertonte Walkthrough-Videos (01–13) | [GitHub Pages Video-Player](https://ralle1976.github.io/timestamps/) |
+| DACH-Compliance-Benchmark & Urteile | [`docs/BENCHMARK_CREWMEISTER_DACH.md`](docs/BENCHMARK_CREWMEISTER_DACH.md) |
+| Mobile-Architektur (Flutter/Capacitor vs. PWA) | [`docs/ARCHITECTURE_MOBILE_WRAPPER_FLUTTER_VS_PWA.md`](docs/ARCHITECTURE_MOBILE_WRAPPER_FLUTTER_VS_PWA.md) |
 | Schulungskurs & bidirektionale REST-API | [`docs/SCHULUNGSKURS_CURRICULUM_UND_API.md`](docs/SCHULUNGSKURS_CURRICULUM_UND_API.md) |
 | System-Checkliste & Abdeckungsmatrix | [`docs/SYSTEM_CHECKLIST_UND_ABDECKUNG.md`](docs/SYSTEM_CHECKLIST_UND_ABDECKUNG.md) |
 | DACH-/EU-Future-Liste (Backlog) | [`docs/DACH_EU_FUTURE_LISTE.md`](docs/DACH_EU_FUTURE_LISTE.md) |

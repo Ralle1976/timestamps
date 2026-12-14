@@ -6,18 +6,68 @@
  * Light (daylight) and Dark (night-shift) modes.
  */
 
-import type { BrandingPresetMeta, BrandingSettings, ThemePresetKey } from '../types';
+import type {
+  BrandingPresetMeta,
+  BrandingSettings,
+  ThemePresetKey,
+  UiVariantKey,
+  UiVariantMeta,
+} from '../types';
 
 export type ColorMode = 'light' | 'dark';
 
 export const DEFAULT_THEME_PRESET: ThemePresetKey = 'bau_orange';
+export const DEFAULT_UI_VARIANT: UiVariantKey = 'werkbank_klar';
 export const DEFAULT_BRAND_NAME = 'TimeStamps';
 
 export const DEFAULT_BRANDING: BrandingSettings = {
   theme_preset: DEFAULT_THEME_PRESET,
   brand_accent_hex: null,
   brand_name_override: null,
+  ui_variant: DEFAULT_UI_VARIANT,
 };
+
+export const UI_VARIANTS: Record<UiVariantKey, UiVariantMeta> = {
+  werkbank_klar: {
+    key: 'werkbank_klar',
+    label: 'Werkbank Klar',
+    description: 'Präzise 8px-Kanten, ruhige Papier-Flächen und ausgewogene Touch-Polsterung.',
+    badge: 'Standard',
+    radiusLabel: '8px Klassisch',
+    densityLabel: 'Ausgewogen',
+  },
+  saas_modern: {
+    key: 'saas_modern',
+    label: 'Modernes SaaS-Studio',
+    description: 'Weiche 14px-Radien, sanfte Schatten und luftige Karten für Büro & Agentur.',
+    badge: 'Modern',
+    radiusLabel: '14px Weich',
+    densityLabel: 'Luftig',
+  },
+  leitstand_kompakt: {
+    key: 'leitstand_kompakt',
+    label: 'Leitstand Kompakt',
+    description: 'Schmale Zeilen und kantige 4px-Boxen für Disponenten, Bauleiter & Lohnbüro.',
+    badge: 'Profi-Dichte',
+    radiusLabel: '4px Kantig',
+    densityLabel: 'Kompakt',
+  },
+  kontrast_barrierefrei: {
+    key: 'kontrast_barrierefrei',
+    label: 'Kontrast Plus (Baustelle)',
+    description: 'Verstärkte 2px-Rahmen und deutliche Fokus-Ringe für Sonnenlicht & Barrierefreiheit.',
+    badge: 'Outdoor / A11y',
+    radiusLabel: '6px Markant',
+    densityLabel: 'Kontraststark',
+  },
+};
+
+export const UI_VARIANT_LIST: UiVariantMeta[] = [
+  UI_VARIANTS.werkbank_klar,
+  UI_VARIANTS.saas_modern,
+  UI_VARIANTS.leitstand_kompakt,
+  UI_VARIANTS.kontrast_barrierefrei,
+];
 
 export const THEME_PRESETS: Record<ThemePresetKey, BrandingPresetMeta> = {
   bau_orange: {
@@ -180,6 +230,10 @@ const FULL_HEX_RE = /^#?([0-9a-fA-F]{6})$/;
 
 export function isThemePresetKey(value: unknown): value is ThemePresetKey {
   return typeof value === 'string' && Object.prototype.hasOwnProperty.call(THEME_PRESETS, value);
+}
+
+export function isUiVariantKey(value: unknown): value is UiVariantKey {
+  return typeof value === 'string' && Object.prototype.hasOwnProperty.call(UI_VARIANTS, value);
 }
 
 export function normalizeHex(input: string | null | undefined): string | null {
@@ -367,6 +421,9 @@ export function sanitizeBranding(
   const preset = isThemePresetKey(input?.theme_preset)
     ? input.theme_preset
     : DEFAULT_THEME_PRESET;
+  const uiVariant = isUiVariantKey(input?.ui_variant)
+    ? input.ui_variant
+    : DEFAULT_UI_VARIANT;
   const accentHex = normalizeHex(input?.brand_accent_hex ?? null);
   const rawName = typeof input?.brand_name_override === 'string'
     ? input.brand_name_override.trim().slice(0, 64)
@@ -376,6 +433,7 @@ export function sanitizeBranding(
     theme_preset: preset,
     brand_accent_hex: accentHex,
     brand_name_override: rawName || null,
+    ui_variant: uiVariant,
     ...(input?.updated_at !== undefined ? { updated_at: input.updated_at } : {}),
   };
 }
@@ -386,7 +444,8 @@ export function isSameBranding(a: BrandingSettings, b: BrandingSettings): boolea
   return (
     normA.theme_preset === normB.theme_preset &&
     normA.brand_accent_hex === normB.brand_accent_hex &&
-    normA.brand_name_override === normB.brand_name_override
+    normA.brand_name_override === normB.brand_name_override &&
+    normA.ui_variant === normB.ui_variant
   );
 }
 
@@ -410,7 +469,7 @@ const SIGNAL_TOKENS = {
 } as const;
 
 export function applyTenantThemeToDom(
-  branding: Pick<BrandingSettings, 'theme_preset' | 'brand_accent_hex' | 'brand_name_override'>,
+  branding: Pick<BrandingSettings, 'theme_preset' | 'brand_accent_hex' | 'brand_name_override' | 'ui_variant'>,
   colorMode: ColorMode
 ): void {
   if (typeof document === 'undefined' || !document.documentElement) {
@@ -421,6 +480,9 @@ export function applyTenantThemeToDom(
   const presetKey = isThemePresetKey(branding.theme_preset)
     ? branding.theme_preset
     : DEFAULT_THEME_PRESET;
+  const variantKey = isUiVariantKey(branding.ui_variant)
+    ? branding.ui_variant
+    : DEFAULT_UI_VARIANT;
   const preset = THEME_PRESETS[presetKey];
   const isDark = colorMode === 'dark';
   const palette = isDark ? preset.dark : preset.light;
@@ -437,6 +499,7 @@ export function applyTenantThemeToDom(
   const signals = isDark ? SIGNAL_TOKENS.dark : SIGNAL_TOKENS.light;
 
   root.setAttribute('data-theme', colorMode);
+  root.setAttribute('data-ui-variant', variantKey);
   if (root.style) {
     root.style.colorScheme = colorMode;
 

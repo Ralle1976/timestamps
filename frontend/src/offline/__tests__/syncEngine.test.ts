@@ -164,3 +164,51 @@ describe('syncEngine drainOutbox', () => {
     );
   });
 });
+
+describe('DST-Grenzen Offline-Replay (Wave 6)', () => {
+  it('replayed Spring-forward (29.03.2026) mit byte-identischem occurred_at_utc', async () => {
+    clockIn.mockResolvedValue(undefined);
+    // 01:30 UTC ist im Berliner lokalen Uebergangsfenster (02:00 -> 03:00).
+    const spring = '2026-03-29T01:30:00.000Z';
+    const nach = '2026-03-29T09:15:00.000Z';
+    await enqueueOp('clockin', { typ: 'kommen', occurred_at_utc: spring, event_timezone: 'Europe/Berlin' });
+    await warte(2);
+    await enqueueOp('clockin', { typ: 'gehen', occurred_at_utc: nach, event_timezone: 'Europe/Berlin' });
+
+    const ergebnis = await drainOutbox();
+
+    expect(ergebnis).toEqual({ gesendet: 2, konflikte: 0, offen: 0 });
+    expect(clockIn).toHaveBeenNthCalledWith(1, expect.objectContaining({
+      typ: 'kommen',
+      occurred_at_utc: spring,
+      event_timezone: 'Europe/Berlin',
+    }));
+    expect(clockIn).toHaveBeenNthCalledWith(2, expect.objectContaining({
+      typ: 'gehen',
+      occurred_at_utc: nach,
+      event_timezone: 'Europe/Berlin',
+    }));
+  });
+
+  it('replayed Fall-back (25.10.2026) FIFO und inhaltlich unveraendert', async () => {
+    clockIn.mockResolvedValue(undefined);
+    // 00:30 UTC = 02:30 CEST, 01:30 UTC = 02:30 CET (ambiger Stunde).
+    const vorUmstellung = '2026-10-25T00:30:00.000Z';
+    const nachUmstellung = '2026-10-25T01:30:00.000Z';
+    await enqueueOp('clockin', { typ: 'kommen', occurred_at_utc: vorUmstellung, event_timezone: 'Europe/Berlin' });
+    await warte(2);
+    await enqueueOp('clockin', { typ: 'gehen', occurred_at_utc: nachUmstellung, event_timezone: 'Europe/Berlin' });
+
+    const ergebnis = await drainOutbox();
+
+    expect(ergebnis).toEqual({ gesendet: 2, konflikte: 0, offen: 0 });
+    expect(clockIn).toHaveBeenNthCalledWith(1, expect.objectContaining({
+      occurred_at_utc: vorUmstellung,
+      event_timezone: 'Europe/Berlin',
+    }));
+    expect(clockIn).toHaveBeenNthCalledWith(2, expect.objectContaining({
+      occurred_at_utc: nachUmstellung,
+      event_timezone: 'Europe/Berlin',
+    }));
+  });
+});

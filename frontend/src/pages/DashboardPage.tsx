@@ -13,6 +13,7 @@ import { MainLayout } from '../layouts';
 import { BereichsHistorieButton } from '../components/audit';
 import { BereichsLeitfaden } from '../components/common';
 import { SyncStatusIndicator } from '../components/sync/SyncStatusIndicator';
+import { QuotaRecoveryBanner } from '../components/sync/QuotaRecoveryBanner';
 import {
   AuftragBuchungPanel,
   ClockInButton,
@@ -83,6 +84,8 @@ export const DashboardPage: React.FC = () => {
             />
           </div>
         </div>
+
+        <QuotaRecoveryBanner />
 
         {/* Zugewiesener Erfassungsmodus (strikte Trennung: entweder Kommen/Gehen ODER Auftragsbuchung) */}
         <div

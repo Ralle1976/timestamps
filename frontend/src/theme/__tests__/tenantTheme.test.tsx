@@ -300,6 +300,7 @@ describe('Branding Services, Storage Cache & Dynamic Tailwind/CSS Config', () =>
       theme_preset: 'alpin_graphit',
       brand_accent_hex: '#334155',
       brand_name_override: 'Alpin Bau',
+      ui_variant: 'werkbank_klar',
     });
     expect(resolveBrandName('  ')).toBe('TimeStamps');
     expect(resolveBrandName('Musterbau GmbH')).toBe('Musterbau GmbH');
