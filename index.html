@@ -3,35 +3,196 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TimeStamps — Vertonte Video-Anleitungen (A–Z)</title>
+  <title>TimeStamps — Digitale Zeiterfassung (EuGH/BAG/GoBD) · 13 Video-Anleitungen</title>
+  <meta name="description" content="Self-Hosted digitale Zeiterfassung nach EuGH C-55/18, BAG, ArbZG, MiLoG, DSGVO und GoBD. 13 vertonte Schritt-für-Schritt-Videos: Stempeluhr, Kolonnen, Schichtplan, Kiosk, DATEV & REST-API.">
+  <meta name="keywords" content="Zeiterfassung, Arbeitszeiterfassung, Open Source, Self-Hosted, GoBD, DSGVO, EuGH C-55/18, BAG Urteil, MiLoG, DATEV, Bau, Handwerk, Kolonnen, Offline PWA, TimeStamps">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://ralle1976.github.io/timestamps/">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:url" content="https://ralle1976.github.io/timestamps/">
+  <meta property="og:title" content="TimeStamps — Digitale Arbeitszeiterfassung (EuGH/BAG/DSGVO/GoBD)">
+  <meta property="og:description" content="13 vertonte Praxis-Videos zur Self-Hosted Zeiterfassung: App/PWA, Kiosk-Terminal, Kolonnen, SOLL-Planer, DATEV & bidirektionale REST-API.">
+  <meta property="og:image" content="https://ralle1976.github.io/timestamps/posters/01.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="TimeStamps — Digitale Arbeitszeiterfassung (A–Z Videos)">
+  <meta name="twitter:description" content="Rechtssichere Self-Hosted Zeiterfassung im Praxistest: 13 vertonte Anleitungen (MP4 & WebM).">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "TimeStamps",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Linux, Windows, Android, iOS, Docker, Web",
+      "inLanguage": "de-DE",
+      "url": "https://ralle1976.github.io/timestamps/",
+      "sameAs": "https://github.com/Ralle1976/timestamps",
+      "description": "Self-Hosted digitale Arbeitszeiterfassung (EuGH C-55/18, BAG 1 ABR 22/21, ArbZG, MiLoG, DSGVO & GoBD) mit Offline-PWA, Kolonnen, SOLL-Planer, Kiosk-Terminal und DATEV-Export."
+    },
+    {
+      "@type": "VideoObject",
+      "name": "1. Mitarbeiter (Kommen/Gehen): Stempeln, Pause & Schnellwahl-Stern (★)",
+      "description": "Anwesenheit starten, Pflichtpause stempeln, schnell per Sternchen (★) wechseln und Feierabend sauber abschließen. Mit deutscher Sprachführung.",
+      "thumbnailUrl": "https://ralle1976.github.io/timestamps/posters/01.jpg",
+      "contentUrl": "https://ralle1976.github.io/timestamps/videos/01-mitarbeiter-stempeln.mp4",
+      "uploadDate": "2026-12-14T12:00:00+01:00",
+      "duration": "PT45S",
+      "inLanguage": "de-DE"
+    },
+    {
+      "@type": "VideoObject",
+      "name": "2. Monteur (Auftragsbezogen): Aufträge, VMA & vergessener Vortag",
+      "description": "Zeiten direkt einem Kundenauftrag mit Tätigkeit (Leistung) zuordnen und vergessene Endstempelungen vom Vortag nachbuchen. Mit deutscher Sprachführung.",
+      "thumbnailUrl": "https://ralle1976.github.io/timestamps/posters/02.jpg",
+      "contentUrl": "https://ralle1976.github.io/timestamps/videos/02-auftrag-und-vortag.mp4",
+      "uploadDate": "2026-12-14T12:00:00+01:00",
+      "duration": "PT50S",
+      "inLanguage": "de-DE"
+    },
+    {
+      "@type": "VideoObject",
+      "name": "3. Kolonnenführer (Kolonne): Eigene Mannschaft stempeln & buchen",
+      "description": "Mitglieder einer Kolonne gemeinsam einstempeln, kollektive Pausen verbuchen und individuelle Anwesenheiten verwalten. Mit deutscher Sprachführung.",
+      "thumbnailUrl": "https://ralle1976.github.io/timestamps/posters/03.jpg",
+      "contentUrl": "https://ralle1976.github.io/timestamps/videos/03-kolonne-team-stempeln.mp4",
+      "uploadDate": "2026-12-14T12:00:00+01:00",
+      "duration": "PT55S",
+      "inLanguage": "de-DE"
+    },
+    {
+      "@type": "VideoObject",
+      "name": "4. Admin-Schnellstart: Vom Stammdaten-Setup bis zur Auswertung",
+      "description": "Verwaltungs-Cockpit, korrekte Einrichtungs-Reihenfolge (Zeitmodelle → Mitarbeiter → Aufträge) und erster Monatsüberblick.",
+      "thumbnailUrl": "https://ralle1976.github.io/timestamps/posters/04.jpg",
+      "contentUrl": "https://ralle1976.github.io/timestamps/videos/04-admin-komplettablauf.mp4",
+      "uploadDate": "2026-12-14T12:00:00+01:00",
+      "duration": "PT60S",
+      "inLanguage": "de-DE"
+    },
+    {
+      "@type": "VideoObject",
+      "name": "5. Multikolonne, Bauakte, Leistungsnachweis & Fehlzeiten",
+      "description": "Kolonnenübergreifend buchen, Baustellenfotos & Pläne in der Bauakte dokumentieren sowie Leistungs- und Fehlzeitenberichte auswerten.",
+      "thumbnailUrl": "https://ralle1976.github.io/timestamps/posters/05.jpg",
+      "contentUrl": "https://ralle1976.github.io/timestamps/videos/05-multikolonne-auswertung.mp4",
+      "uploadDate": "2026-12-14T12:00:00+01:00",
+      "duration": "PT60S",
+      "inLanguage": "de-DE"
+    },
+    {
+      "@type": "VideoObject",
+      "name": "6. Mitarbeiter, eigene Merkmale & Lebenszyklus-Historie",
+      "description": "Voraussetzungs-Checkliste vor Mitarbeiteranlage, Stammdaten (PNr., Kürzel, Qualifikation), flexible Merkmale als Spaltenfilter und Historie inkl. Ausscheiden.",
+      "thumbnailUrl": "https://ralle1976.github.io/timestamps/posters/06.jpg",
+      "contentUrl": "https://ralle1976.github.io/timestamps/videos/06-mitarbeiter-merkmale-historie.mp4",
+      "uploadDate": "2026-12-14T12:00:00+01:00",
+      "duration": "PT55S",
+      "inLanguage": "de-DE"
+    },
+    {
+      "@type": "VideoObject",
+      "name": "7. Granulare Berechtigungen, Datenschutz & Kontobewegungen (+/-)",
+      "description": "Abteilungs-Abschottung (Datenschutz Pro/Contra), 12 Einzelrechte je Mitarbeiter sowie Auszahlungen und Korrekturen (+/- Stunden & Tage) mit GoBD-Storno.",
+      "thumbnailUrl": "https://ralle1976.github.io/timestamps/posters/07.jpg",
+      "contentUrl": "https://ralle1976.github.io/timestamps/videos/07-berechtigungen-und-konten.mp4",
+      "uploadDate": "2026-12-14T12:00:00+01:00",
+      "duration": "PT60S",
+      "inLanguage": "de-DE"
+    },
+    {
+      "@type": "VideoObject",
+      "name": "8. Zeitmodelle (Woche/Jahr/Saison/Gleitzeit) & 10-Phasen-Simulator",
+      "description": "Alle 5 Zeitmodell-Typen mit Arbeitstagen anlegen, Zuweisungen nachträglich befristen und Pausen-/Rundungsregeln live simulieren.",
+      "thumbnailUrl": "https://ralle1976.github.io/timestamps/posters/08.jpg",
+      "contentUrl": "https://ralle1976.github.io/timestamps/videos/08-zeitmodelle-und-simulator.mp4",
+      "uploadDate": "2026-12-14T12:00:00+01:00",
+      "duration": "PT55S",
+      "inLanguage": "de-DE"
+    },
+    {
+      "@type": "VideoObject",
+      "name": "9. SOLL-Planer, DSGVO-Zweitmonitor, Schichtplan & Regieberichte",
+      "description": "Serienplanung mit Live-Konfliktvorschau, DSGVO-maskierter Zweitmonitor, 4-Gruppen-Schichtplan (ArbZG §5/§6) und Signatur im Regiebericht.",
+      "thumbnailUrl": "https://ralle1976.github.io/timestamps/posters/09.jpg",
+      "contentUrl": "https://ralle1976.github.io/timestamps/videos/09-planer-schichtplan-regiebericht.mp4",
+      "uploadDate": "2026-12-14T12:00:00+01:00",
+      "duration": "PT60S",
+      "inLanguage": "de-DE"
+    },
+    {
+      "@type": "VideoObject",
+      "name": "10. 4-Quadranten-Leistungen, Auswertung, Monatsabschluss & DATEV",
+      "description": "Produktiv/Unproduktiv × Bezahlt/Unbezahlt sauber unterscheiden, Diagramme & Filter nutzen, Blocker klären und DATEV LODAS / LuG festschreiben.",
+      "thumbnailUrl": "https://ralle1976.github.io/timestamps/posters/10.jpg",
+      "contentUrl": "https://ralle1976.github.io/timestamps/videos/10-auswertung-monatsabschluss-datev.mp4",
+      "uploadDate": "2026-12-14T12:00:00+01:00",
+      "duration": "PT60S",
+      "inLanguage": "de-DE"
+    },
+    {
+      "@type": "VideoObject",
+      "name": "11. Kiosk-Wandterminal, Arbeitsschutz (SGB VII) & GoBD-Auditkette",
+      "description": "Stationäres Terminal per PIN/Badge einrichten, Unfallmeldungen (SGB VII) dokumentieren und SHA-256 Auditkette plus Objekt-Historie verifizieren.",
+      "thumbnailUrl": "https://ralle1976.github.io/timestamps/posters/11.jpg",
+      "contentUrl": "https://ralle1976.github.io/timestamps/videos/11-kiosk-und-gobd-audit.mp4",
+      "uploadDate": "2026-12-14T12:00:00+01:00",
+      "duration": "PT50S",
+      "inLanguage": "de-DE"
+    },
+    {
+      "@type": "VideoObject",
+      "name": "12. REST-API: X-API-Key, Einweg-Abruf & Bidirektionaler ERP-Sync",
+      "description": "API-Schlüssel (read / read_write / admin) erzeugen, Aufträge per POST einliefern und gestempelte Auswertungen/DATEV bidirektional zurücklesen.",
+      "thumbnailUrl": "https://ralle1976.github.io/timestamps/posters/12.jpg",
+      "contentUrl": "https://ralle1976.github.io/timestamps/videos/12-rest-api-und-erp-schnittstelle.mp4",
+      "uploadDate": "2026-12-14T12:00:00+01:00",
+      "duration": "PT55S",
+      "inLanguage": "de-DE"
+    },
+    {
+      "@type": "VideoObject",
+      "name": "13. 4 Optische Varianten, Mitarbeiterfoto & Rechtssicherheit (EuGH/BAG/DSGVO)",
+      "description": "Zwischen 4 Oberflächen-Varianten und 5 Farbwelten wählen, freiwillige Mitarbeiterfotos DSGVO-konform ohne Biometrie pflegen und Rechtsstandards einhalten.",
+      "thumbnailUrl": "https://ralle1976.github.io/timestamps/posters/13.jpg",
+      "contentUrl": "https://ralle1976.github.io/timestamps/videos/13-design-varianten-mitarbeiterfoto-rechtssicherheit.mp4",
+      "uploadDate": "2026-12-14T12:00:00+01:00",
+      "duration": "PT62S",
+      "inLanguage": "de-DE"
+    }
+  ]
+}
+  </script>
   <style>
     :root {
       color-scheme: light dark;
-      --bg: #f8fafc;
+      --bg: #f7f5f0;
       --surface: #ffffff;
-      --surface-alt: #f1f5f9;
-      --border: #cbd5e1;
-      --ink: #0f172a;
-      --muted: #475569;
-      --accent: #0f766e;
-      --accent-hover: #115e59;
-      --accent-soft: #ccfbf1;
-      --accent-ink: #134e4a;
-      --target-ring: rgba(15, 118, 110, 0.35);
+      --surface-alt: #efebe3;
+      --border: #d8d2c6;
+      --ink: #1c1b18;
+      --muted: #5e5a50;
+      --accent: #c2410c;
+      --accent-hover: #9a3412;
+      --accent-soft: #fdf0e7;
+      --accent-ink: #9a3412;
+      --target-ring: rgba(194, 65, 12, 0.3);
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #0b1120;
-        --surface: #111827;
-        --surface-alt: #1e293b;
-        --border: #334155;
-        --ink: #f1f5f9;
-        --muted: #94a3b8;
-        --accent: #14b8a6;
-        --accent-hover: #2dd4bf;
-        --accent-soft: rgba(20, 184, 166, 0.16);
-        --accent-ink: #99f6e4;
-        --target-ring: rgba(45, 212, 191, 0.4);
+        --bg: #14161a;
+        --surface: #1b1e23;
+        --surface-alt: #101216;
+        --border: #2e333a;
+        --ink: #ecebe6;
+        --muted: #a8a69e;
+        --accent: #fb923c;
+        --accent-hover: #f97316;
+        --accent-soft: #2a1b12;
+        --accent-ink: #fdba74;
+        --target-ring: rgba(251, 146, 60, 0.35);
       }
     }
     * { box-sizing: border-box; }
@@ -42,11 +203,7 @@
       color: var(--ink);
       line-height: 1.5;
     }
-    .container {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 1.5rem 1rem 3rem;
-    }
+    .container { max-width: 1180px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
     header {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -55,171 +212,57 @@
       margin-bottom: 1.5rem;
     }
     .header-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      margin-bottom: 0.75rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 0.75rem; margin-bottom: 0.75rem;
     }
-    .brand {
-      display: flex;
-      flex-direction: column;
-      gap: 0.25rem;
-    }
-    h1 {
-      margin: 0;
-      font-size: 1.5rem;
-      line-height: 1.25;
-    }
+    .brand { display: flex; flex-direction: column; gap: 0.3rem; }
+    h1 { margin: 0; font-size: 1.5rem; line-height: 1.25; }
     .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      width: fit-content;
-      padding: 0.25rem 0.65rem;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      background: var(--accent-soft);
-      color: var(--accent-ink);
-      border: 1px solid var(--accent);
+      display: inline-flex; align-items: center; gap: 0.4rem; width: fit-content;
+      padding: 0.25rem 0.65rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
+      background: var(--accent-soft); color: var(--accent-ink); border: 1px solid var(--accent);
     }
-    .nav-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-    }
+    .nav-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
     .btn {
-      display: inline-flex;
-      align-items: center;
-      min-height: 40px;
-      padding: 0.45rem 0.9rem;
-      border-radius: 8px;
-      font-size: 0.875rem;
-      font-weight: 600;
-      text-decoration: none;
-      border: 1px solid var(--border);
-      background: var(--surface-alt);
-      color: var(--ink);
-      transition: background-color 0.15s ease, border-color 0.15s ease;
+      display: inline-flex; align-items: center; min-height: 40px; padding: 0.45rem 0.9rem;
+      border-radius: 8px; font-size: 0.875rem; font-weight: 600; text-decoration: none;
+      border: 1px solid var(--border); background: var(--surface-alt); color: var(--ink);
     }
-    .btn:hover {
-      border-color: var(--accent);
-    }
-    .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-    }
-    .btn-primary:hover {
-      background: var(--accent-hover);
-      border-color: var(--accent-hover);
-    }
-    .subtitle {
-      margin: 0 0 0.9rem;
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-    .toc {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.45rem;
-    }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .subtitle { margin: 0 0 0.9rem; color: var(--muted); font-size: 0.95rem; }
+    .toc { display: flex; flex-wrap: wrap; gap: 0.45rem; }
     .toc a {
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--accent);
-      text-decoration: none;
-      padding: 0.28rem 0.6rem;
-      border-radius: 6px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
+      font-size: 0.8rem; font-weight: 600; color: var(--accent-ink); text-decoration: none;
+      padding: 0.28rem 0.6rem; border-radius: 6px; background: var(--surface-alt); border: 1px solid var(--border);
     }
-    .toc a:hover {
-      border-color: var(--accent);
-      text-decoration: underline;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 1.25rem;
-    }
+    .toc a:hover { border-color: var(--accent); text-decoration: underline; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem; }
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 1.15rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-      scroll-margin-top: 1rem;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 1.15rem; display: flex; flex-direction: column; gap: 0.75rem; scroll-margin-top: 1rem;
     }
-    .card:target {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 4px var(--target-ring);
-    }
-    .card-head {
-      display: flex;
-      flex-direction: column;
-      gap: 0.35rem;
-    }
+    .card:target { border-color: var(--accent); box-shadow: 0 0 0 4px var(--target-ring); }
+    .card-head { display: flex; flex-direction: column; gap: 0.35rem; }
     .cat-tag {
-      display: inline-block;
-      width: fit-content;
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 0.15rem 0.5rem;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent-ink);
+      display: inline-block; width: fit-content; font-size: 0.72rem; font-weight: 700;
+      padding: 0.15rem 0.5rem; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink);
     }
-    .card h2 {
-      margin: 0;
-      font-size: 1.03rem;
-      line-height: 1.35;
-    }
-    .card p {
-      margin: 0;
-      font-size: 0.87rem;
-      color: var(--muted);
-    }
+    .card h2 { margin: 0; font-size: 1.03rem; line-height: 1.35; }
+    .card p { margin: 0; font-size: 0.87rem; color: var(--muted); }
     video {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #000000;
-      border-radius: 10px;
-      border: 1px solid var(--border);
+      width: 100%; aspect-ratio: 16 / 9; background: #000000; border-radius: 10px;
+      border: 1px solid var(--border); display: block;
     }
     .card-footer {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-      font-size: 0.82rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 0.5rem; font-size: 0.82rem;
     }
-    .card-footer a {
-      color: var(--accent);
-      font-weight: 600;
-      text-decoration: none;
-    }
-    .card-footer a:hover {
-      text-decoration: underline;
-    }
-    footer {
-      margin-top: 2rem;
-      text-align: center;
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-    footer a {
-      color: var(--accent);
-      text-decoration: none;
-    }
-    footer a:hover {
-      text-decoration: underline;
-    }
+    .card-footer a { color: var(--accent-ink); font-weight: 600; text-decoration: none; }
+    .card-footer a:hover { text-decoration: underline; }
+    footer { margin-top: 2rem; text-align: center; font-size: 0.82rem; color: var(--muted); }
+    footer a { color: var(--accent-ink); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
@@ -227,30 +270,32 @@
     <header>
       <div class="header-top">
         <div class="brand">
-          <span class="badge">&#128266; Einheitliche deutsche Studio-Vertonung (48 kHz Opus)</span>
-          <h1>TimeStamps — Vertonte Video-Anleitungen (12 Praxis-Szenarien)</h1>
+          <span class="badge">&#128266; MP4 (H.264/AAC) &amp; WebM (Opus) &middot; Für Desktop, iOS &amp; Android</span>
+          <h1>TimeStamps — Vertonte Video-Anleitungen (13 Praxis-Szenarien)</h1>
         </div>
         <nav class="nav-actions" aria-label="Navigation">
-          <a class="btn btn-primary" href="https://github.com/Ralle1976/timestamps/wiki">Zurück zum Wiki</a>
+          <a class="btn btn-primary" href="https://github.com/Ralle1976/timestamps/wiki">Handbuch &amp; Wiki</a>
           <a class="btn" href="https://github.com/Ralle1976/timestamps">GitHub-Repository</a>
         </nav>
       </div>
       <p class="subtitle">
-        Alle zwölf Schritt-für-Schritt-Durchläufe direkt aus dem Live-Demo-System aufgenommen und vertont — vom ersten Einstempeln bis zu Merkmalen, Berechtigungen, Konten-Ledger, Zeitmodell-Simulator, GoBD-Audit und bidirektionaler REST-API.
+        Rechtssichere Self-Hosted Zeiterfassung nach EuGH C-55/18, BAG 1 ABR 22/21, ArbZG, § 17 MiLoG, DSGVO und GoBD.
+        Alle 13 Praxis-Durchläufe spielen direkt im Browser (inkl. Apple Safari &amp; Smartphone) per Klick ohne Seitenlast vorab.
       </p>
       <nav class="toc" aria-label="Videos direkt anspringen">
-        <a href="#video-01">01. Mitarbeiter stempeln</a>
-        <a href="#video-02">02. Auftrag &amp; Vortag</a>
-        <a href="#video-03">03. Kolonne &amp; Team</a>
-        <a href="#video-04">04. Admin Schnellstart</a>
-        <a href="#video-05">05. Multikolonne &amp; Auswertung</a>
-        <a href="#video-06">06. Mitarbeiter, Merkmale &amp; Historie</a>
-        <a href="#video-07">07. Berechtigungen &amp; Konten (+/-)</a>
-        <a href="#video-08">08. Zeitmodelle &amp; Simulator</a>
-        <a href="#video-09">09. SOLL-Planer, Monitor &amp; Regie</a>
-        <a href="#video-10">10. 4-Quadranten, Monatsabschluss &amp; DATEV</a>
-        <a href="#video-11">11. Kiosk, SGB VII &amp; GoBD-Audit</a>
-        <a href="#video-12">12. REST-API (X-API-Key) &amp; ERP</a>
+        <a href="#video-01">1. Mitarbeiter (Kommen/Gehen)</a>
+        <a href="#video-02">2. Monteur (Auftragsbezogen)</a>
+        <a href="#video-03">3. Kolonnenführer (Kolonne)</a>
+        <a href="#video-04">4. Admin-Schnellstart</a>
+        <a href="#video-05">5. Multikolonne, Bauakte, Leistungsnachweis &amp; Fehlzeiten</a>
+        <a href="#video-06">6. Mitarbeiter, eigene Merkmale &amp; Lebenszyklus-Historie</a>
+        <a href="#video-07">7. Granulare Berechtigungen, Datenschutz &amp; Kontobewegungen (+/-)</a>
+        <a href="#video-08">8. Zeitmodelle (Woche/Jahr/Saison/Gleitzeit) &amp; 10-Phasen-Simulator</a>
+        <a href="#video-09">9. SOLL-Planer, DSGVO-Zweitmonitor, Schichtplan &amp; Regieberichte</a>
+        <a href="#video-10">10. 4-Quadranten-Leistungen, Auswertung, Monatsabschluss &amp; DATEV</a>
+        <a href="#video-11">11. Kiosk-Wandterminal, Arbeitsschutz (SGB VII) &amp; GoBD-Auditkette</a>
+        <a href="#video-12">12. REST-API</a>
+        <a href="#video-13">13. 4 Optische Varianten, Mitarbeiterfoto &amp; Rechtssicherheit (EuGH/BAG/DSGVO)</a>
       </nav>
     </header>
 
@@ -258,192 +303,261 @@
       <section class="card" id="video-01" aria-labelledby="title-01">
         <div class="card-head">
           <span class="cat-tag">1. Ersteinweisung &amp; Feld</span>
-          <h2 id="title-01">1. Mitarbeiter (Kommen/Gehen): Stempeln, Pause &amp; Schnellwahl-Stern (&#9733;)</h2>
-          <p>Einstieg am Smartphone &amp; Desktop: Tagesschicht starten, Schnellwahl-Stern frei belegen, Pause und Dienstgang buchen. Mit deutscher Sprachführung.</p>
+          <h2 id="title-01">1. Mitarbeiter (Kommen/Gehen): Stempeln, Pause &amp; Schnellwahl-Stern (★)</h2>
+          <p>Anwesenheit starten, Pflichtpause stempeln, schnell per Sternchen (★) wechseln und Feierabend sauber abschließen. Mit deutscher Sprachführung.</p>
         </div>
-        <video controls playsinline preload="metadata">
+        <video controls playsinline preload="none" poster="posters/01.jpg">
+          <source src="videos/01-mitarbeiter-stempeln.mp4" type="video/mp4">
           <source src="videos/01-mitarbeiter-stempeln.webm" type="video/webm">
-          Ihr Browser unterstützt kein HTML5-WebM-Video. <a href="videos/01-mitarbeiter-stempeln.webm">Video direkt öffnen</a>.
+          Ihr Browser unterstützt kein HTML5-Video.
+          <a href="videos/01-mitarbeiter-stempeln.mp4">MP4 direkt öffnen</a>.
         </video>
         <div class="card-footer">
           <a href="#video-01">Anker #video-01</a>
-          <a href="videos/01-mitarbeiter-stempeln.webm">Direktlink (.webm)</a>
+          <span>
+            <a href="videos/01-mitarbeiter-stempeln.mp4">MP4 öffnen</a> &middot;
+            <a href="videos/01-mitarbeiter-stempeln.webm">WebM öffnen</a>
+          </span>
         </div>
       </section>
-
       <section class="card" id="video-02" aria-labelledby="title-02">
         <div class="card-head">
           <span class="cat-tag">1. Ersteinweisung &amp; Feld</span>
           <h2 id="title-02">2. Monteur (Auftragsbezogen): Aufträge, VMA &amp; vergessener Vortag</h2>
-          <p>Projektwechsel mitten am Tag, automatisches Auftrag-Ende bei Feierabend und Korrektur eines vergessenen Ausstempelns. Mit deutscher Sprachführung.</p>
+          <p>Zeiten direkt einem Kundenauftrag mit Tätigkeit (Leistung) zuordnen und vergessene Endstempelungen vom Vortag nachbuchen. Mit deutscher Sprachführung.</p>
         </div>
-        <video controls playsinline preload="metadata">
+        <video controls playsinline preload="none" poster="posters/02.jpg">
+          <source src="videos/02-auftrag-und-vortag.mp4" type="video/mp4">
           <source src="videos/02-auftrag-und-vortag.webm" type="video/webm">
-          Ihr Browser unterstützt kein HTML5-WebM-Video. <a href="videos/02-auftrag-und-vortag.webm">Video direkt öffnen</a>.
+          Ihr Browser unterstützt kein HTML5-Video.
+          <a href="videos/02-auftrag-und-vortag.mp4">MP4 direkt öffnen</a>.
         </video>
         <div class="card-footer">
           <a href="#video-02">Anker #video-02</a>
-          <a href="videos/02-auftrag-und-vortag.webm">Direktlink (.webm)</a>
+          <span>
+            <a href="videos/02-auftrag-und-vortag.mp4">MP4 öffnen</a> &middot;
+            <a href="videos/02-auftrag-und-vortag.webm">WebM öffnen</a>
+          </span>
         </div>
       </section>
-
       <section class="card" id="video-03" aria-labelledby="title-03">
         <div class="card-head">
           <span class="cat-tag">1. Ersteinweisung &amp; Feld</span>
           <h2 id="title-03">3. Kolonnenführer (Kolonne): Eigene Mannschaft stempeln &amp; buchen</h2>
-          <p>Ganze Kolonne gemeinsam einstempeln, einzelne Mitarbeiter abmelden, auf Kolonnen-Auftrag umbuchen und Urlaubs-/Zeitkorrekturen prüfen. Mit deutscher Sprachführung.</p>
+          <p>Mitglieder einer Kolonne gemeinsam einstempeln, kollektive Pausen verbuchen und individuelle Anwesenheiten verwalten. Mit deutscher Sprachführung.</p>
         </div>
-        <video controls playsinline preload="metadata">
+        <video controls playsinline preload="none" poster="posters/03.jpg">
+          <source src="videos/03-kolonne-team-stempeln.mp4" type="video/mp4">
           <source src="videos/03-kolonne-team-stempeln.webm" type="video/webm">
-          Ihr Browser unterstützt kein HTML5-WebM-Video. <a href="videos/03-kolonne-team-stempeln.webm">Video direkt öffnen</a>.
+          Ihr Browser unterstützt kein HTML5-Video.
+          <a href="videos/03-kolonne-team-stempeln.mp4">MP4 direkt öffnen</a>.
         </video>
         <div class="card-footer">
           <a href="#video-03">Anker #video-03</a>
-          <a href="videos/03-kolonne-team-stempeln.webm">Direktlink (.webm)</a>
+          <span>
+            <a href="videos/03-kolonne-team-stempeln.mp4">MP4 öffnen</a> &middot;
+            <a href="videos/03-kolonne-team-stempeln.webm">WebM öffnen</a>
+          </span>
         </div>
       </section>
-
       <section class="card" id="video-04" aria-labelledby="title-04">
         <div class="card-head">
           <span class="cat-tag">1. Ersteinweisung &amp; Feld</span>
           <h2 id="title-04">4. Admin-Schnellstart: Vom Stammdaten-Setup bis zur Auswertung</h2>
-          <p>Kompletter Verwaltungs-Durchlauf: Zeitmodell mit Mitarbeiterzuweisung, Schichtplan, Mitarbeiterverwaltung (/mitarbeiter) und neue Kolonne.</p>
+          <p>Verwaltungs-Cockpit, korrekte Einrichtungs-Reihenfolge (Zeitmodelle → Mitarbeiter → Aufträge) und erster Monatsüberblick.</p>
         </div>
-        <video controls playsinline preload="metadata">
+        <video controls playsinline preload="none" poster="posters/04.jpg">
+          <source src="videos/04-admin-komplettablauf.mp4" type="video/mp4">
           <source src="videos/04-admin-komplettablauf.webm" type="video/webm">
-          Ihr Browser unterstützt kein HTML5-WebM-Video. <a href="videos/04-admin-komplettablauf.webm">Video direkt öffnen</a>.
+          Ihr Browser unterstützt kein HTML5-Video.
+          <a href="videos/04-admin-komplettablauf.mp4">MP4 direkt öffnen</a>.
         </video>
         <div class="card-footer">
           <a href="#video-04">Anker #video-04</a>
-          <a href="videos/04-admin-komplettablauf.webm">Direktlink (.webm)</a>
+          <span>
+            <a href="videos/04-admin-komplettablauf.mp4">MP4 öffnen</a> &middot;
+            <a href="videos/04-admin-komplettablauf.webm">WebM öffnen</a>
+          </span>
         </div>
       </section>
-
       <section class="card" id="video-05" aria-labelledby="title-05">
         <div class="card-head">
           <span class="cat-tag">1. Ersteinweisung &amp; Feld</span>
-          <h2 id="title-05">5. Bauleiter (Multikolonne): Mehrere Kolonnen &amp; Auftrags-Leistungsnachweis</h2>
-          <p>Kolonnen- und Multikolonnen-Buchung über Baustellen hinweg sowie direkter Auftrags-Leistungsnachweis (Budget vs. Produktiv/Unproduktiv, BMF-VMA &amp; Hotel).</p>
+          <h2 id="title-05">5. Multikolonne, Bauakte, Leistungsnachweis &amp; Fehlzeiten</h2>
+          <p>Kolonnenübergreifend buchen, Baustellenfotos &amp; Pläne in der Bauakte dokumentieren sowie Leistungs- und Fehlzeitenberichte auswerten.</p>
         </div>
-        <video controls playsinline preload="metadata">
+        <video controls playsinline preload="none" poster="posters/05.jpg">
+          <source src="videos/05-multikolonne-auswertung.mp4" type="video/mp4">
           <source src="videos/05-multikolonne-auswertung.webm" type="video/webm">
-          Ihr Browser unterstützt kein HTML5-WebM-Video. <a href="videos/05-multikolonne-auswertung.webm">Video direkt öffnen</a>.
+          Ihr Browser unterstützt kein HTML5-Video.
+          <a href="videos/05-multikolonne-auswertung.mp4">MP4 direkt öffnen</a>.
         </video>
         <div class="card-footer">
           <a href="#video-05">Anker #video-05</a>
-          <a href="videos/05-multikolonne-auswertung.webm">Direktlink (.webm)</a>
+          <span>
+            <a href="videos/05-multikolonne-auswertung.mp4">MP4 öffnen</a> &middot;
+            <a href="videos/05-multikolonne-auswertung.webm">WebM öffnen</a>
+          </span>
         </div>
       </section>
-
       <section class="card" id="video-06" aria-labelledby="title-06">
         <div class="card-head">
           <span class="cat-tag">2. Personal, Rechte &amp; Modelle</span>
           <h2 id="title-06">6. Mitarbeiter, eigene Merkmale &amp; Lebenszyklus-Historie</h2>
-          <p>Voraussetzungs-Checkliste vor Mitarbeiteranlage, PNr./Kürzel/Qualifikation, flexible Merkmale (/merkmale) als Spaltenfilter und Lebenszyklus-Historie.</p>
+          <p>Voraussetzungs-Checkliste vor Mitarbeiteranlage, Stammdaten (PNr., Kürzel, Qualifikation), flexible Merkmale als Spaltenfilter und Historie inkl. Ausscheiden.</p>
         </div>
-        <video controls playsinline preload="metadata">
+        <video controls playsinline preload="none" poster="posters/06.jpg">
+          <source src="videos/06-mitarbeiter-merkmale-historie.mp4" type="video/mp4">
           <source src="videos/06-mitarbeiter-merkmale-historie.webm" type="video/webm">
-          Ihr Browser unterstützt kein HTML5-WebM-Video. <a href="videos/06-mitarbeiter-merkmale-historie.webm">Video direkt öffnen</a>.
+          Ihr Browser unterstützt kein HTML5-Video.
+          <a href="videos/06-mitarbeiter-merkmale-historie.mp4">MP4 direkt öffnen</a>.
         </video>
         <div class="card-footer">
           <a href="#video-06">Anker #video-06</a>
-          <a href="videos/06-mitarbeiter-merkmale-historie.webm">Direktlink (.webm)</a>
+          <span>
+            <a href="videos/06-mitarbeiter-merkmale-historie.mp4">MP4 öffnen</a> &middot;
+            <a href="videos/06-mitarbeiter-merkmale-historie.webm">WebM öffnen</a>
+          </span>
         </div>
       </section>
-
       <section class="card" id="video-07" aria-labelledby="title-07">
         <div class="card-head">
           <span class="cat-tag">2. Personal, Rechte &amp; Modelle</span>
           <h2 id="title-07">7. Granulare Berechtigungen, Datenschutz &amp; Kontobewegungen (+/-)</h2>
           <p>Abteilungs-Abschottung (Datenschutz Pro/Contra), 12 Einzelrechte je Mitarbeiter sowie Auszahlungen und Korrekturen (+/- Stunden &amp; Tage) mit GoBD-Storno.</p>
         </div>
-        <video controls playsinline preload="metadata">
+        <video controls playsinline preload="none" poster="posters/07.jpg">
+          <source src="videos/07-berechtigungen-und-konten.mp4" type="video/mp4">
           <source src="videos/07-berechtigungen-und-konten.webm" type="video/webm">
-          Ihr Browser unterstützt kein HTML5-WebM-Video. <a href="videos/07-berechtigungen-und-konten.webm">Video direkt öffnen</a>.
+          Ihr Browser unterstützt kein HTML5-Video.
+          <a href="videos/07-berechtigungen-und-konten.mp4">MP4 direkt öffnen</a>.
         </video>
         <div class="card-footer">
           <a href="#video-07">Anker #video-07</a>
-          <a href="videos/07-berechtigungen-und-konten.webm">Direktlink (.webm)</a>
+          <span>
+            <a href="videos/07-berechtigungen-und-konten.mp4">MP4 öffnen</a> &middot;
+            <a href="videos/07-berechtigungen-und-konten.webm">WebM öffnen</a>
+          </span>
         </div>
       </section>
-
       <section class="card" id="video-08" aria-labelledby="title-08">
         <div class="card-head">
           <span class="cat-tag">2. Personal, Rechte &amp; Modelle</span>
           <h2 id="title-08">8. Zeitmodelle (Woche/Jahr/Saison/Gleitzeit) &amp; 10-Phasen-Simulator</h2>
-          <p>Alle 5 Zeitmodell-Typen mit konkreten Arbeitstagen anlegen, Zuweisungen nachträglich befristen und Pausen-/Rundungsregeln live simulieren.</p>
+          <p>Alle 5 Zeitmodell-Typen mit Arbeitstagen anlegen, Zuweisungen nachträglich befristen und Pausen-/Rundungsregeln live simulieren.</p>
         </div>
-        <video controls playsinline preload="metadata">
+        <video controls playsinline preload="none" poster="posters/08.jpg">
+          <source src="videos/08-zeitmodelle-und-simulator.mp4" type="video/mp4">
           <source src="videos/08-zeitmodelle-und-simulator.webm" type="video/webm">
-          Ihr Browser unterstützt kein HTML5-WebM-Video. <a href="videos/08-zeitmodelle-und-simulator.webm">Video direkt öffnen</a>.
+          Ihr Browser unterstützt kein HTML5-Video.
+          <a href="videos/08-zeitmodelle-und-simulator.mp4">MP4 direkt öffnen</a>.
         </video>
         <div class="card-footer">
           <a href="#video-08">Anker #video-08</a>
-          <a href="videos/08-zeitmodelle-und-simulator.webm">Direktlink (.webm)</a>
+          <span>
+            <a href="videos/08-zeitmodelle-und-simulator.mp4">MP4 öffnen</a> &middot;
+            <a href="videos/08-zeitmodelle-und-simulator.webm">WebM öffnen</a>
+          </span>
         </div>
       </section>
-
       <section class="card" id="video-09" aria-labelledby="title-09">
         <div class="card-head">
           <span class="cat-tag">3. Planung, Aufträge &amp; Lohn</span>
           <h2 id="title-09">9. SOLL-Planer, DSGVO-Zweitmonitor, Schichtplan &amp; Regieberichte</h2>
-          <p>Serienplanung mit Live-Konfliktvorschau, geschützter Baustellen-Zweitmonitor, 4-Gruppen-Schichtplan (ArbZG &sect;5/&sect;6) und digitale Signatur vor Ort.</p>
+          <p>Serienplanung mit Live-Konfliktvorschau, DSGVO-maskierter Zweitmonitor, 4-Gruppen-Schichtplan (ArbZG §5/§6) und Signatur im Regiebericht.</p>
         </div>
-        <video controls playsinline preload="metadata">
+        <video controls playsinline preload="none" poster="posters/09.jpg">
+          <source src="videos/09-planer-schichtplan-regiebericht.mp4" type="video/mp4">
           <source src="videos/09-planer-schichtplan-regiebericht.webm" type="video/webm">
-          Ihr Browser unterstützt kein HTML5-WebM-Video. <a href="videos/09-planer-schichtplan-regiebericht.webm">Video direkt öffnen</a>.
+          Ihr Browser unterstützt kein HTML5-Video.
+          <a href="videos/09-planer-schichtplan-regiebericht.mp4">MP4 direkt öffnen</a>.
         </video>
         <div class="card-footer">
           <a href="#video-09">Anker #video-09</a>
-          <a href="videos/09-planer-schichtplan-regiebericht.webm">Direktlink (.webm)</a>
+          <span>
+            <a href="videos/09-planer-schichtplan-regiebericht.mp4">MP4 öffnen</a> &middot;
+            <a href="videos/09-planer-schichtplan-regiebericht.webm">WebM öffnen</a>
+          </span>
         </div>
       </section>
-
       <section class="card" id="video-10" aria-labelledby="title-10">
         <div class="card-head">
           <span class="cat-tag">3. Planung, Aufträge &amp; Lohn</span>
           <h2 id="title-10">10. 4-Quadranten-Leistungen, Auswertung, Monatsabschluss &amp; DATEV</h2>
-          <p>Produktiv/Unproduktiv &times; Bezahlt/Unbezahlt sauber unterscheiden, Diagramme &amp; Filter nutzen, Blocker klären und DATEV LODAS / LuG festschreiben.</p>
+          <p>Produktiv/Unproduktiv × Bezahlt/Unbezahlt sauber unterscheiden, Diagramme &amp; Filter nutzen, Blocker klären und DATEV LODAS / LuG festschreiben.</p>
         </div>
-        <video controls playsinline preload="metadata">
+        <video controls playsinline preload="none" poster="posters/10.jpg">
+          <source src="videos/10-auswertung-monatsabschluss-datev.mp4" type="video/mp4">
           <source src="videos/10-auswertung-monatsabschluss-datev.webm" type="video/webm">
-          Ihr Browser unterstützt kein HTML5-WebM-Video. <a href="videos/10-auswertung-monatsabschluss-datev.webm">Video direkt öffnen</a>.
+          Ihr Browser unterstützt kein HTML5-Video.
+          <a href="videos/10-auswertung-monatsabschluss-datev.mp4">MP4 direkt öffnen</a>.
         </video>
         <div class="card-footer">
           <a href="#video-10">Anker #video-10</a>
-          <a href="videos/10-auswertung-monatsabschluss-datev.webm">Direktlink (.webm)</a>
+          <span>
+            <a href="videos/10-auswertung-monatsabschluss-datev.mp4">MP4 öffnen</a> &middot;
+            <a href="videos/10-auswertung-monatsabschluss-datev.webm">WebM öffnen</a>
+          </span>
         </div>
       </section>
-
       <section class="card" id="video-11" aria-labelledby="title-11">
         <div class="card-head">
           <span class="cat-tag">4. Audit, Kiosk &amp; API</span>
           <h2 id="title-11">11. Kiosk-Wandterminal, Arbeitsschutz (SGB VII) &amp; GoBD-Auditkette</h2>
-          <p>Stationäres Terminal per PIN/Badge mit Mandantenkennung, strukturierte Unfallmeldung und Verifikation der kryptographischen SHA-256 Auditkette.</p>
+          <p>Stationäres Terminal per PIN/Badge einrichten, Unfallmeldungen (SGB VII) dokumentieren und SHA-256 Auditkette plus Objekt-Historie verifizieren.</p>
         </div>
-        <video controls playsinline preload="metadata">
+        <video controls playsinline preload="none" poster="posters/11.jpg">
+          <source src="videos/11-kiosk-und-gobd-audit.mp4" type="video/mp4">
           <source src="videos/11-kiosk-und-gobd-audit.webm" type="video/webm">
-          Ihr Browser unterstützt kein HTML5-WebM-Video. <a href="videos/11-kiosk-und-gobd-audit.webm">Video direkt öffnen</a>.
+          Ihr Browser unterstützt kein HTML5-Video.
+          <a href="videos/11-kiosk-und-gobd-audit.mp4">MP4 direkt öffnen</a>.
         </video>
         <div class="card-footer">
           <a href="#video-11">Anker #video-11</a>
-          <a href="videos/11-kiosk-und-gobd-audit.webm">Direktlink (.webm)</a>
+          <span>
+            <a href="videos/11-kiosk-und-gobd-audit.mp4">MP4 öffnen</a> &middot;
+            <a href="videos/11-kiosk-und-gobd-audit.webm">WebM öffnen</a>
+          </span>
         </div>
       </section>
-
       <section class="card" id="video-12" aria-labelledby="title-12">
         <div class="card-head">
           <span class="cat-tag">4. Audit, Kiosk &amp; API</span>
           <h2 id="title-12">12. REST-API: X-API-Key, Einweg-Abruf &amp; Bidirektionaler ERP-Sync</h2>
           <p>API-Schlüssel (read / read_write / admin) erzeugen, Aufträge per POST einliefern und gestempelte Auswertungen/DATEV bidirektional zurücklesen.</p>
         </div>
-        <video controls playsinline preload="metadata">
+        <video controls playsinline preload="none" poster="posters/12.jpg">
+          <source src="videos/12-rest-api-und-erp-schnittstelle.mp4" type="video/mp4">
           <source src="videos/12-rest-api-und-erp-schnittstelle.webm" type="video/webm">
-          Ihr Browser unterstützt kein HTML5-WebM-Video. <a href="videos/12-rest-api-und-erp-schnittstelle.webm">Video direkt öffnen</a>.
+          Ihr Browser unterstützt kein HTML5-Video.
+          <a href="videos/12-rest-api-und-erp-schnittstelle.mp4">MP4 direkt öffnen</a>.
         </video>
         <div class="card-footer">
           <a href="#video-12">Anker #video-12</a>
-          <a href="videos/12-rest-api-und-erp-schnittstelle.webm">Direktlink (.webm)</a>
+          <span>
+            <a href="videos/12-rest-api-und-erp-schnittstelle.mp4">MP4 öffnen</a> &middot;
+            <a href="videos/12-rest-api-und-erp-schnittstelle.webm">WebM öffnen</a>
+          </span>
+        </div>
+      </section>
+      <section class="card" id="video-13" aria-labelledby="title-13">
+        <div class="card-head">
+          <span class="cat-tag">2. Personal, Rechte &amp; Modelle</span>
+          <h2 id="title-13">13. 4 Optische Varianten, Mitarbeiterfoto &amp; Rechtssicherheit (EuGH/BAG/DSGVO)</h2>
+          <p>Zwischen 4 Oberflächen-Varianten und 5 Farbwelten wählen, freiwillige Mitarbeiterfotos DSGVO-konform ohne Biometrie pflegen und Rechtsstandards einhalten.</p>
+        </div>
+        <video controls playsinline preload="none" poster="posters/13.jpg">
+          <source src="videos/13-design-varianten-mitarbeiterfoto-rechtssicherheit.mp4" type="video/mp4">
+          <source src="videos/13-design-varianten-mitarbeiterfoto-rechtssicherheit.webm" type="video/webm">
+          Ihr Browser unterstützt kein HTML5-Video.
+          <a href="videos/13-design-varianten-mitarbeiterfoto-rechtssicherheit.mp4">MP4 direkt öffnen</a>.
+        </video>
+        <div class="card-footer">
+          <a href="#video-13">Anker #video-13</a>
+          <span>
+            <a href="videos/13-design-varianten-mitarbeiterfoto-rechtssicherheit.mp4">MP4 öffnen</a> &middot;
+            <a href="videos/13-design-varianten-mitarbeiterfoto-rechtssicherheit.webm">WebM öffnen</a>
+          </span>
         </div>
       </section>
     </div>
@@ -452,7 +566,8 @@
       <p>
         TimeStamps Open Source (ELv2) &middot;
         <a href="https://github.com/Ralle1976/timestamps/wiki">Handbuch &amp; Wiki</a> &middot;
-        <a href="https://github.com/Ralle1976/timestamps">Quellcode auf GitHub</a>
+        <a href="https://github.com/Ralle1976/timestamps">Quellcode auf GitHub</a> &middot;
+        <a href="sitemap.xml">Sitemap</a>
       </p>
     </footer>
   </main>

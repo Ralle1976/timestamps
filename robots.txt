@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ralle1976.github.io/timestamps/sitemap.xml
