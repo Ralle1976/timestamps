@@ -3,14 +3,16 @@
  * Main application component with routing
  */
 
-import React from 'react';
+import React, { Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { ProtectedRoute } from './components/auth';
 import {
   LoginPage,
+  LandingPage,
   AdminLoginPage,
   CockpitPage,
+  RechtskompassPage,
   InboxPage,
   PasswortForgotPage,
   PasswortResetPage,
@@ -46,12 +48,17 @@ import {
 } from './pages';
 import { RegieberichtPage } from './pages/RegieberichtPage';
 import { DemoVideosPage } from './pages/DemoVideosPage';
+
+const VrAdminCockpitPage = React.lazy(() =>
+  import('./pages/VrAdminCockpitPage').then((m) => ({ default: m.VrAdminCockpitPage }))
+);
 import { ms13Routes } from './routes/ms13Routes';
 import { useAuth } from './hooks';
 import { I18nProvider } from './i18n';
 import { ThemeProvider } from './theme';
 import { startrouteFor } from './types';
-import { getLoginPath } from './utils/adminPortal';
+import { getLoginPath, isAdminPortalHost } from './utils/adminPortal';
+import { useDemoModeState } from './components/layout/demoUtils';
 
 const I18nBridge: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user } = useAuth();
@@ -64,12 +71,13 @@ const I18nBridge: React.FC<{ children: React.ReactNode }> = ({ children }) => {
  */
 const StartrouteRedirect: React.FC = () => {
   const { isAuthenticated, isLoading, user, checkAuth } = useAuth();
+  const { demoMode, resolved: demoResolved } = useDemoModeState();
 
   React.useEffect(() => {
     checkAuth();
   }, [checkAuth]);
 
-  if (isLoading) {
+  if (isLoading || (!isAuthenticated && !demoResolved)) {
     return (
       <div className="flex h-screen items-center justify-center">
         <div className="h-12 w-12 animate-spin rounded-full border-4 border-primary-200 border-t-primary-600" />
@@ -78,6 +86,9 @@ const StartrouteRedirect: React.FC = () => {
   }
 
   if (!isAuthenticated) {
+    if (demoMode && !isAdminPortalHost()) {
+      return <LandingPage />;
+    }
     return <Navigate to={getLoginPath(false)} replace />;
   }
 
@@ -116,9 +127,11 @@ function App() {
 
       <Routes>
         {/* Public Routes */}
+        <Route path="/landing" element={<LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/admin/login" element={<AdminLoginPage />} />
         <Route path="/demo-videos" element={<DemoVideosPage />} />
+        <Route path="/rechtskompass" element={<RechtskompassPage />} />
         <Route path="/passwort-vergessen" element={<PasswortForgotPage />} />
         <Route path="/passwort-reset" element={<PasswortResetPage />} />
 
@@ -128,6 +141,22 @@ function App() {
           element={
             <ProtectedRoute allowedRoles={['admin', 'disponent', 'projektleiter', 'sachbearbeiter_lohn', 'pruefer_readonly']}>
               <CockpitPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/cockpit/vr"
+          element={
+            <ProtectedRoute allowedRoles={['admin', 'disponent', 'projektleiter', 'sachbearbeiter_lohn', 'pruefer_readonly']}>
+              <Suspense
+                fallback={
+                  <div className="flex min-h-screen items-center justify-center bg-[#161513] text-sm text-[#ECEBE6]">
+                    VR/AR-Schaltzentrale wird geladen…
+                  </div>
+                }
+              >
+                <VrAdminCockpitPage />
+              </Suspense>
             </ProtectedRoute>
           }
         />

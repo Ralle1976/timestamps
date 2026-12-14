@@ -53,7 +53,7 @@ class SchichtDefinition(Base):
         index=True,
     )
 
-    # Kürzel im Zyklus-Muster und Plan-Grid (F, S, N, WE, ...)
+    # Kurzcode im Zyklus-Muster und Plan-Grid (F, S, N, WE, ...)
     code: Mapped[str] = mapped_column(Text, nullable=False)
     name: Mapped[str] = mapped_column(Text, nullable=False)
     schichtart: Mapped[str] = mapped_column(

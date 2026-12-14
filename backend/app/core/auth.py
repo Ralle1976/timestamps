@@ -141,10 +141,10 @@ class AuthService:
                 audience="authenticated",
             )
 
-            # Tokens that carry an issuer must match our configured issuer;
-            # legacy tokens without iss remain acceptable for compatibility.
+            # Tokens that carry an issuer must match our issuer (or legacy
+            # "timestamps"); legacy tokens without iss remain acceptable.
             iss = payload.get("iss")
-            if iss is not None and iss != settings.JWT_ISSUER:
+            if iss is not None and iss not in {settings.JWT_ISSUER, "timestamps"}:
                 raise AuthError("Token issuer is not trusted")
 
             # Only access tokens authenticate a request. Refresh and
@@ -349,12 +349,12 @@ async def get_current_user(
                 status.HTTP_401_UNAUTHORIZED,
                 detail="Demo-Sandbox abgelaufen — bitte Demo neu starten.",
             )
-        if verified is not None and verified[0] != mitarbeiter.tenant_id:
+        if verified is not None and verified[0] != payload.tenant_id:
             raise HTTPException(
                 status.HTTP_401_UNAUTHORIZED,
                 detail="Token passt nicht zur aktiven Demo-Sandbox.",
             )
-        await apply_demo_tenant_rls(db, mitarbeiter.tenant_id)
+        await apply_demo_tenant_rls(db, payload.tenant_id)
 
     # Keep request.state consistent with the resolved identity
     # (tenant_context_middleware only set claim-based values before).

@@ -66,6 +66,18 @@ export function resetDemoSandbox(rolle?: string): Promise<DemoSandboxResponse> {
     .then((res) => res.data);
 }
 
+export interface DemoSandboxDeleteResponse {
+  deleted: boolean;
+  sandbox_id: string | null;
+  message: string;
+}
+
+export function deleteDemoSandbox(): Promise<DemoSandboxDeleteResponse> {
+  return authClient
+    .delete<DemoSandboxDeleteResponse>('/auth/demo-sandbox')
+    .then((res) => res.data);
+}
+
 export function demoLogin(rolle: DemoRolle): Promise<LoginResponse> {
   return authClient
     .post<LoginResponse>('/auth/demo-login', { rolle })

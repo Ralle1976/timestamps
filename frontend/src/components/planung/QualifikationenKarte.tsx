@@ -1,6 +1,6 @@
 /**
  * Ressourcen-Stammdaten: Qualifikationskatalog (MS 9)
- * Kürzel, Bezeichnung, Aktivstatus — Codes sind je Mandant eindeutig.
+ * Kurzcode, Bezeichnung, Aktivstatus — Codes sind je Mandant eindeutig.
  */
 
 import React, { useState } from 'react';

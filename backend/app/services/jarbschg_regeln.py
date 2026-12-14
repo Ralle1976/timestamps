@@ -7,7 +7,7 @@ Wichtig: JArbSchG-Werte gelten NUR fuer Jugendliche, nicht mit ArbZG
 (Erwachsene) verwechseln — z.B. Pausen 30/60 min statt 30/45 min.
 """
 from datetime import date, datetime, time, timedelta
-from typing import Optional
+from typing import Collection, Optional
 
 from app.models.jugendschutz import Altersgruppe
 from app.models.zeiteintrag import Zeiteintrag
@@ -85,13 +85,20 @@ def check_night_work(start_time: time, end_time: time) -> bool:
     return False
 
 
-def check_sunday_holiday(check_date: date) -> bool:
-    """Sonntag oder gesetzlicher Feiertag (§17).
+def is_holiday(
+    check_date: date, feiertage: Optional[Collection[date]] = None
+) -> bool:
+    """Prueft, ob das Datum ein hinterlegter gesetzlicher Feiertag (§17) ist."""
+    if not feiertage:
+        return False
+    return check_date in feiertage
 
-    TODO: Tenant-Feiertage aus Arbeitszeitkalender einbeziehen
-    (Bundesland-abhaengig); aktuell nur Sonntag.
-    """
-    return check_date.weekday() == 6
+
+def check_sunday_holiday(
+    check_date: date, feiertage: Optional[Collection[date]] = None
+) -> bool:
+    """Sonntag oder gesetzlicher Feiertag (§17 JArbSchG)."""
+    return check_date.weekday() == 6 or is_holiday(check_date, feiertage)
 
 
 def zeitdauer_stunden(start: time, ende: time) -> float:

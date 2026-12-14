@@ -3,10 +3,10 @@ TimeStamps Backend - Audit Log API
 Immutable Audit-Log mit Hash-Chain (Blockchain-Prinzip)
 """
 import uuid
-from typing import List, Optional
+from typing import List, Literal, Optional
 from datetime import datetime
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from pydantic import BaseModel
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -15,6 +15,11 @@ from app.core.limiter import limiter
 from app.core.rate_limits import RATE_LIMITS
 from app.db.database import get_db
 from app.core.auth import require_admin, require_audit_leser, TokenPayload
+from app.services.gobd_verfahrensdoku_service import (
+    erstelle_verfahrensdokumentation,
+    rendere_markdown,
+)
+from app.utils.download_headers import content_disposition
 
 
 router = APIRouter(prefix="/audit", tags=["Audit Log"])
@@ -380,3 +385,32 @@ async def trigger_manual_integrity_check(
             "total_entries": health['total_entries'],
             "integrity_percentage": float(health['integrity_percentage'])
         }
+
+
+@router.get("/verfahrensdokumentation")
+@limiter.limit(RATE_LIMITS["audit"])
+async def get_verfahrensdokumentation(
+    request: Request,
+    format: Literal["json", "markdown"] = Query(
+        "json", description="Ausgabeformat: json oder markdown (.md Download)"
+    ),
+    db: AsyncSession = Depends(get_db),
+    current_user: TokenPayload = Depends(require_audit_leser),
+):
+    """Generiert aus den Live-Mandantendaten eine transparente GoBD-/BetrVG-Verfahrensdokumentation."""
+    doku = await erstelle_verfahrensdokumentation(db, current_user.tenant_id)
+    if format == "markdown":
+        slug = str(doku["mandant"]["slug"] or "mandant")
+        md_text = rendere_markdown(doku)
+        return Response(
+            content=md_text.encode("utf-8"),
+            media_type="text/markdown; charset=utf-8",
+            headers={
+                "Content-Disposition": content_disposition(
+                    f"GoBD_Verfahrensdokumentation_{slug}.md"
+                ),
+                "X-Content-Type-Options": "nosniff",
+                "Cache-Control": "no-store, private",
+            },
+        )
+    return doku

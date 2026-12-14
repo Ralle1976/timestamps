@@ -2,6 +2,16 @@
 
 Alle wesentlichen Änderungen an **TimeStamps** werden in dieser Datei dokumentiert.
 
+## [1.3.0] — 2026-12-14
+
+### Wave 8A & 8B: Rechtskompass, Ressourcenplaner Pro, VR/AR-Cockpit, API-Sandbox & Bau-Services
+- **Backend-Compliance & DSGVO (0 DB-Migrationen):** JArbSchG-Sonn-/Feiertagsprüfung mit Bundesland-Feiertagen (`feiertagskalender.py`), VMA 3-Monats-Frist inkl. 28-Tage-Unterbrechungsreset (`GET /api/v1/aussendienst/dreimonatsfrist`), MiLoG 2026/2027 Aktualitätsprüfung (`GET /api/v1/milog/aktualitaet`), Live-GoBD-/BetrVG-Verfahrensdokumentation (`GET /api/v1/audit/verfahrensdokumentation?format=json|markdown`) sowie DSGVO-Sofortlöschung (`DELETE /api/v1/auth/demo-sandbox`).
+- **Ehrlicher EU/DACH-Rechtskompass (`/rechtskompass`, `/hilfe`, `docs/compliance/LEGAL_BASIS_AND_LIMITATIONS.md`):** Klare Trennung zwischen im Code validierten Regeln und offenen rechtlichen Fragen (inkl. `§ 16 Abs. 2 ArbZG-RefE`, `BAG 5 AZR 51/24` vom 12.02.2025 zu automatischem Pausenabzug, `BetrVG § 87 Abs. 1 Nr. 6`) mit expliziter Open-Source-Mitarbeitseinladung.
+- **Ressourcenplaner Pro (`/planer`) & 100 % eigene Sculta-Assets:** Eigene SVG-Ressourcenicons (`WorkerIcon`, `CrewIcon`, `VehicleIcon`, `MachineIcon`, `OrderSiteIcon`, `VrHeadsetIcon`), Auftragsplaner-Matrix, grafischer Auslastungsmonitor inkl. Soll/Tag-Regler und `Grob (Quartal)`-Zoomstufe.
+- **VR / AR Admin-Schaltzentrale (`/cockpit/vr`):** Lazy-geladene WebXR-/Three.js-Kommandozentrale mit Live-KPIs, Ressourcenradar, klickbaren 3D-Portalen, VR-/AR-Passthrough-Steuerung und 5 eigenen Sculta-`.glb`-Modellen.
+- **Strukturierte Produkt-Landingpage (`/landing`), getrennter Original-Login (`/login`) & Standalone REST-API-Sandbox (`api-showcase/`):** Saubere Trennung zwischen authentischem Login, Demo-Schnellstart mit eingeklappter Admin-Vorschau, eigenständigem API-Sandbox-Container (Push/Idempotenz/Pull/PII-Schutz/DSGVO-Löschung) und Videos `14–15`.
+- **Wave 8B Bau-Rechenkerne (ohne DB-DDL):** Strukturierter Bautagebuch-Domain-Service (`bautagebuch_service.py`) inkl. VOB/B-Behinderungshinweis sowie SOKA-BAU-/Winterbau-Rechenkern (`soka_bau_service.py`) gemäß §§ 101, 102, 354 SGB III mit expliziter Ausweisung des lokalen, nicht SOKA-zertifizierten Status.
+
 ## [1.2.0] — 2026-12-14
 
 ### Wave 6 & Wave 7: Rechtssicherheit, Mitarbeiterfoto (DSGVO), 4 Optische UI-Varianten & Safari/SEO-Videos

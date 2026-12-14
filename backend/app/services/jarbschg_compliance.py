@@ -12,12 +12,14 @@ from uuid import UUID
 from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.models.arbeitszeitkalender import Feiertag
 from app.models.jugendschutz import (
     JugendschutzProfil, JugendschutzRestriktion, JugendschutzVerstoss,
     VerstossTyp, Schweregrad,
 )
 from app.models.zeiteintrag import Zeiteintrag
 from app.services import jarbschg_regeln as regeln
+from app.services.feiertagskalender import bundesweite_feiertage_de
 from app.services.ist_abgleich_tag import berechne_tag
 from app.utils.rundung import RundungsTyp
 from app.utils.schichtpaarung import (
@@ -60,6 +62,24 @@ class JArbSchGCompliance:
             )
         )
         return result.scalar_one_or_none()
+
+    async def lade_feiertage(self, tenant_id: UUID, jahr: int) -> set[date]:
+        """Mandanten-Feiertage (Voll-Feiertage); Fallback bundeseinheitliche DE-Feiertage."""
+        rows = (
+            await self.db.execute(
+                select(Feiertag.datum).where(
+                    and_(
+                        Feiertag.tenant_id == tenant_id,
+                        Feiertag.halber_tag.is_(False),
+                        Feiertag.datum >= date(jahr, 1, 1),
+                        Feiertag.datum <= date(jahr, 12, 31),
+                    )
+                )
+            )
+        ).scalars().all()
+        if rows:
+            return set(rows)
+        return bundesweite_feiertage_de(jahr)
 
     async def _zeiteintraege(
         self, employee_id: UUID, von: date, bis: date, *, tenant_id: UUID
@@ -371,11 +391,20 @@ class JArbSchGCompliance:
                         await self.generate_warning(employee_id, VerstossTyp.PAUSE_NICHT_EINGEHALTEN, tenant_id=tenant_id, datum=check_date)
                     )
 
-        # Sonntagsarbeit ist nur ein Verstoss, wenn an dem Tag tatsaechlich
-        # gearbeitet wurde - sonst erzeugt jeder Sonntag einen Eintrag.
-        if regeln.check_sunday_holiday(check_date) and tageswerte["netto_sek"] > 0:
-            violations.append(
-                await self.generate_warning(employee_id, VerstossTyp.SONNTAGSARBEIT, tenant_id=tenant_id, datum=check_date)
-            )
+        # Sonn- und Feiertagsarbeit (§17) nur werten, wenn gearbeitet wurde
+        if tageswerte["netto_sek"] > 0:
+            feiertage = await self.lade_feiertage(tenant_id, check_date.year)
+            if regeln.is_holiday(check_date, feiertage):
+                violations.append(
+                    await self.generate_warning(
+                        employee_id, VerstossTyp.FEIERTAGSARBEIT, tenant_id=tenant_id, datum=check_date
+                    )
+                )
+            elif check_date.weekday() == 6:
+                violations.append(
+                    await self.generate_warning(
+                        employee_id, VerstossTyp.SONNTAGSARBEIT, tenant_id=tenant_id, datum=check_date
+                    )
+                )
 
         return violations

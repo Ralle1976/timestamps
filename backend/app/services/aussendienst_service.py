@@ -6,12 +6,13 @@ Aussendienst-Felder 1:1 zur Auftragsbuchung (Schicht B): Fahrtzeit
 VMA-Betrag wird beim Schreiben serverseitig FIXIERT, damit Gesetzes-
 Aenderungen bestaetigte Buchungen nicht rueckwirkend veraendern.
 """
+from datetime import date, datetime
 from types import SimpleNamespace
-from typing import Any, Optional
+from typing import Any, Dict, Optional
 from uuid import UUID
 
 from fastapi import HTTPException
-from sqlalchemy import select
+from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.abteilung_rbac import (
@@ -29,7 +30,8 @@ from app.schemas.aussendienst import (
     AussendienstBuchungResponse,
     VorschlagResponse,
 )
-from app.services.vma import VMA_BETRAEGE, vma_fuer_dauer
+from app.services.vma import VMA_BETRAEGE, berechne_dreimonatsfrist, vma_fuer_dauer
+from app.services.ist_abgleich_tag import lokales_datum
 
 
 class AussendienstError(Exception):
@@ -296,3 +298,35 @@ class AussendienstService:
             self.db.add(zeile)
         await self.db.flush()
         return _feld_response(zeile)
+
+    async def dreimonatsfrist_pruefen(
+        self,
+        *,
+        tenant_id: UUID,
+        user_id: UUID,
+        auftrag_id: UUID,
+        stichtag: Optional[date] = None,
+    ) -> Dict[str, Any]:
+        """Prueft die 3-Monats-Frist (§ 9 Abs. 4a Satz 6 EStG) auf einem Auftrag."""
+        bezug = stichtag or date.today()
+        rows = (
+            await self.db.execute(
+                select(Zeitbuchung.start_zeit).where(
+                    and_(
+                        Zeitbuchung.tenant_id == tenant_id,
+                        Zeitbuchung.user_id == user_id,
+                        Zeitbuchung.auftrag_id == auftrag_id,
+                        Zeitbuchung.is_storniert.is_(False),
+                    )
+                )
+            )
+        ).scalars().all()
+        einsatz_tage = [
+            lokales_datum(ts)
+            for ts in rows
+            if isinstance(ts, datetime)
+        ]
+        ergebnis = berechne_dreimonatsfrist(einsatz_tage, bezug)
+        ergebnis["auftrag_id"] = auftrag_id
+        ergebnis["user_id"] = user_id
+        return ergebnis

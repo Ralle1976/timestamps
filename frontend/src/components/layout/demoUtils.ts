@@ -23,7 +23,7 @@ export function getCachedDemoMode(): boolean | null {
   return cachedDemoMode;
 }
 
-export function setCachedDemoMode(val: boolean): void {
+export function setCachedDemoMode(val: boolean | null): void {
   cachedDemoMode = val;
 }
 
@@ -46,18 +46,30 @@ export function needsDemoRoleSwitch(
   return false;
 }
 
-export function useIsDemoMode(): boolean {
-  const [demoMode, setDemoMode] = useState<boolean>(cachedDemoMode === true);
+export function useDemoModeState(): { demoMode: boolean; resolved: boolean } {
+  const [state, setState] = useState<{ demoMode: boolean; resolved: boolean }>(() => ({
+    demoMode: cachedDemoMode === true,
+    resolved: cachedDemoMode !== null,
+  }));
   useEffect(() => {
     let active = true;
-    void fetchDemoStatusDeduped().then((res) => {
-      if (!active) return;
-      cachedDemoMode = res.demo_mode;
-      setDemoMode(Boolean(res.demo_mode));
-    });
+    void fetchDemoStatusDeduped()
+      .then((res) => {
+        if (!active) return;
+        cachedDemoMode = Boolean(res.demo_mode);
+        setState({ demoMode: cachedDemoMode, resolved: true });
+      })
+      .catch(() => {
+        if (!active) return;
+        setState((prev) => ({ demoMode: prev.demoMode, resolved: true }));
+      });
     return () => {
       active = false;
     };
   }, []);
-  return demoMode;
+  return state;
+}
+
+export function useIsDemoMode(): boolean {
+  return useDemoModeState().demoMode;
 }

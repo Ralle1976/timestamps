@@ -1,5 +1,5 @@
 """
-TimeStamps Backend - Archive Router
+Timestamps Backend - Archive Router
 API endpoints for accessing archived data (HGB §257 - 10 Jahre Aufbewahrung)
 
 WICHTIG:

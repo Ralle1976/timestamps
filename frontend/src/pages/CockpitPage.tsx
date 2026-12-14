@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { MainLayout } from '../layouts';
 import { CockpitKpiBlock, MeineZeitPanel } from '../components/cockpit';
+import { VrHeadsetIcon } from '../components/planungstafel/ResourceIcons';
 import { BereichsLeitfaden, Button, Card, CardContent, CardHeader, CardTitle, Spinner } from '../components/common';
 import { useAuth, useCockpitKpi } from '../hooks';
 import { useI18n } from '../i18n';
@@ -132,6 +133,16 @@ export const CockpitPage: React.FC = () => {
                 : t('cockpit.welcomeStaff', { name: userName })}
             </p>
           </div>
+          {isAdmin && (
+            <Link
+              to="/cockpit/vr"
+              data-testid="open-vr-schaltzentrale-btn"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-primary-600/40 bg-primary-50/70 px-3.5 py-2 text-xs font-semibold text-primary-700 transition-colors hover:bg-primary-100"
+            >
+              <VrHeadsetIcon className="h-4 w-4 shrink-0" />
+              <span>VR / AR Schaltzentrale (WebXR) öffnen</span>
+            </Link>
+          )}
         </div>
 
         {/* Strikte Trennung: Admin sieht reine Verwaltungsansicht ohne Stempelpanel */}

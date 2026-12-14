@@ -6,6 +6,7 @@
 import React, { useState } from 'react';
 import { AlertTriangle, Plus, Users } from 'lucide-react';
 import { Button } from '../common';
+import { ResourceTypeIcon } from '../planungstafel/ResourceIcons';
 import type { PlanQualifikation, Ressource, RessourceTyp, Arbeitstag } from '../../types';
 import { createRessource, getErrorMessage, syncMitarbeiter } from '../../services';
 import { getActiveTeams } from '../../services/teamService';
@@ -211,8 +212,18 @@ export const RessourcenTabelle: React.FC<RessourcenTabelleProps> = ({
                   }`}
                 >
                   <td className="py-2 pr-2">
-                    <p className="font-medium text-ink">{ressource.name}</p>
-                    {ressource.kennzeichen && <p className="text-[11px] text-ink-muted">{ressource.kennzeichen}</p>}
+                    <div className="flex items-center gap-2">
+                      <ResourceTypeIcon
+                        typ={ressource.typ}
+                        name={ressource.name}
+                        kennzeichen={ressource.kennzeichen}
+                        className="h-4 w-4 shrink-0 text-primary-600"
+                      />
+                      <div>
+                        <p className="font-medium text-ink">{ressource.name}</p>
+                        {ressource.kennzeichen && <p className="text-[11px] text-ink-muted">{ressource.kennzeichen}</p>}
+                      </div>
+                    </div>
                   </td>
                   <td className="py-2 pr-2 text-ink-muted">{RESSOURCE_TYP_LABEL[ressource.typ]}</td>
                   <td className="py-2 pr-2 text-ink-muted">

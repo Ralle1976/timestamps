@@ -15,8 +15,8 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-_REPO_ROOT = Path(__file__).resolve().parents[3]
-_SCRIPTS = _REPO_ROOT / "scripts"
+_TIMESTAMPS_ROOT = Path(__file__).resolve().parents[3]
+_SCRIPTS = _TIMESTAMPS_ROOT / "scripts"
 if str(_SCRIPTS) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS))
 

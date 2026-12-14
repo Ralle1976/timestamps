@@ -46,6 +46,7 @@ const PRIMARY_ZOOMS: { key: Zoom; label: string }[] = [
   { key: 'zweiwochen', label: '2 Wochen' },
   { key: 'vierwochen', label: '4 Wochen' },
   { key: 'monat', label: 'Monat' },
+  { key: 'quartal', label: 'Grob (Quartal)' },
 ];
 
 const MODUS_LABEL: Record<Farbmodus, string> = {

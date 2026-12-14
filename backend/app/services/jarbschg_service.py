@@ -33,6 +33,7 @@ from app.schemas.jarbschg import (
     ValidateWorkTimeResponse,
 )
 from app.services import jarbschg_regeln as regeln
+from app.services.feiertagskalender import bundesweite_feiertage_de
 from app.services.jarbschg_compliance import JArbSchGCompliance
 from app.services.jarbschg_regeln import (
     STANDARD_MAX_TAGESARBEITSZEIT,
@@ -308,15 +309,27 @@ class JArbSchGService:
         if geplante_pause < required_break_minutes:
             violations.append(VerstossTyp.PAUSE_NICHT_EINGEHALTEN.value)
 
-        # §17 Sonntagsarbeit
-        if regeln.check_sunday_holiday(datum):
+        # §17 Sonn- und Feiertagsarbeit
+        loader = getattr(self.compliance, "lade_feiertage", None)
+        feiertage = (
+            await loader(tenant_id, datum.year)
+            if callable(loader)
+            else bundesweite_feiertage_de(datum.year)
+        )
+        ist_feiertag = regeln.is_holiday(datum, feiertage)
+        ist_sonntag = datum.weekday() == 6
+        if ist_feiertag or ist_sonntag:
+            verstoss_typ = (
+                VerstossTyp.FEIERTAGSARBEIT if ist_feiertag else VerstossTyp.SONNTAGSARBEIT
+            )
+            label = "Feiertagsarbeit" if ist_feiertag else "Sonntagsarbeit"
             if restriktion and not restriktion.sonntagsarbeitsverbot:
                 warnings.append(
-                    "Sonntagsarbeit festgestellt – kein Sonntagsarbeitsverbot hinterlegt, "
+                    f"{label} festgestellt – kein Sonn-/Feiertagsverbot hinterlegt, "
                     "bitte dokumentieren."
                 )
             else:
-                violations.append(VerstossTyp.SONNTAGSARBEIT.value)
+                violations.append(verstoss_typ.value)
 
         # §5 Vollzeitschulpflicht
         if profil.vollzeitschulpflicht:

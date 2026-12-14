@@ -95,3 +95,65 @@ export async function sucheAuditEintraege(params: {
   const response = await apiClient.get<AuditSucheAntwort>('/audit/suche', { params });
   return response.data;
 }
+
+export interface VerfahrensdokumentationDto {
+  dokument_typ: string;
+  generiert_am_utc: string;
+  keine_rechtsberatung: string;
+  mandant: {
+    id: string;
+    name: string;
+    slug: string;
+    branche_preset: string;
+    aktive_mitarbeiter_nach_rolle: Record<string, number>;
+  };
+  revisionssicherheit_gobd: {
+    prinzip: string;
+    hash_kette: string;
+    export_formate: string[];
+    audit_integritaet_live: {
+      status: string;
+      total_entries: number;
+      valid_entries: number;
+      invalid_entries: number;
+      integrity_percentage: number | null;
+    };
+    korrektur_frist_tage: number;
+  };
+  arbeitszeit_und_compliance: {
+    arbzg_auswertungszeitzone: string;
+    beginntag_prinzip: string;
+    rundungsregel: string;
+    pausen_automatik: {
+      aktiv: boolean;
+      dauer_minuten: number;
+      platzierung: string;
+      rechtsprechung_hinweis: string;
+    };
+  };
+  offene_klaerungspunkte: string[];
+  open_source_mitarbeit: {
+    projekt_url: string;
+    hinweis: string;
+  };
+}
+
+export async function getVerfahrensdokumentation(): Promise<VerfahrensdokumentationDto> {
+  const response = await apiClient.get<VerfahrensdokumentationDto>('/audit/verfahrensdokumentation', {
+    params: { format: 'json' },
+  });
+  return response.data;
+}
+
+export async function downloadVerfahrensdokumentationMd(): Promise<{ blob: Blob; filename: string }> {
+  const response = await apiClient.get<Blob>('/audit/verfahrensdokumentation', {
+    params: { format: 'markdown' },
+    responseType: 'blob',
+  });
+  const cd = String(response.headers['content-disposition'] ?? '');
+  const match = cd.match(/filename="?([^"]+)"?/i);
+  return {
+    blob: response.data,
+    filename: match?.[1] ?? 'GoBD_Verfahrensdokumentation.md',
+  };
+}

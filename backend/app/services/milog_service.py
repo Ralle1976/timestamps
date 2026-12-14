@@ -19,7 +19,7 @@ Reine Lese-Prüfung ohne Enforcement — Warnung/Hinweis statt Blockade
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from decimal import Decimal
-from typing import List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 from uuid import UUID
 
 from sqlalchemy import and_, func, select
@@ -39,8 +39,63 @@ from app.services.ist_abgleich_tag import lokales_datum
 # §17 Abs. 1 MiLoG: Aufzeichnung spätestens am 7. Tage nach dem Arbeitstag
 AUFZEICHNUNGS_FRIST_TAGE = 7
 
+# Offizielle gesetzliche Mindestlohn-Staffel DE (5. MiLoV / BMAS)
+MINDESTLOHN_MAX_GEPRUEFTES_JAHR = 2027
+MINDESTLOHN_QUELLE_URL = (
+    "https://www.bmas.de/DE/Arbeit/Arbeitsrecht/Mindestlohn/mindestlohn.html"
+)
+MINDESTLOHN_STAFFEL_DE: Tuple[Tuple[date, Decimal], ...] = (
+    (date(2026, 1, 1), Decimal("13.90")),
+    (date(2027, 1, 1), Decimal("14.60")),
+)
+
 # Query-Fenster um lokale Tagesgrenzen (Europe/Berlin) wie im Export
 _TAG_PUFFER = timedelta(days=1)
+
+
+def gesetzlicher_mindestlohn_de(stichtag: date) -> Decimal:
+    """Ermittelt den gesetzlichen DE-Referenzsatz fuer das Bezugsdatum (2026/2027)."""
+    satz = MINDESTLOHN_STAFFEL_DE[0][1]
+    for ab_datum, wert in MINDESTLOHN_STAFFEL_DE:
+        if stichtag >= ab_datum:
+            satz = wert
+    return satz
+
+
+def pruefe_mindestlohn_aktualitaet(
+    konfiguriert_eur: Decimal, bezugsdatum: Optional[date] = None
+) -> Dict[str, Any]:
+    """Prueft Mandantenschwelle gegen bekannte DE-Staffel (2026: 13,90 EUR; 2027: 14,60 EUR)."""
+    stichtag = bezugsdatum or datetime.now(LOKALE_ZEITZONE).date()
+    gesetzlich_eur = gesetzlicher_mindestlohn_de(stichtag)
+    unterschreitet_referenz = konfiguriert_eur < gesetzlich_eur
+    jahr_ungeprueft = stichtag.year > MINDESTLOHN_MAX_GEPRUEFTES_JAHR
+
+    warnung: Optional[str] = None
+    if unterschreitet_referenz:
+        warnung = (
+            f"Hinweis MiLoG-Aktualitaet: Konfigurierte Pruefschwelle {konfiguriert_eur:.2f} EUR/h "
+            f"liegt unter dem bekannten DE-Mindestlohn ab {stichtag.isoformat()} "
+            f"({gesetzlich_eur:.2f} EUR/h, 5. MiLoV). Branchen- oder Ausnahmefaelle (z. B. JArbSchG) "
+            "gesondert pruefen."
+        )
+    elif jahr_ungeprueft:
+        warnung = (
+            f"Hinweis MiLoG-Aktualitaet: Bezugsjahr {stichtag.year} liegt nach dem hinterlegten "
+            f"Tabellenstand {MINDESTLOHN_MAX_GEPRUEFTES_JAHR} (14,60 EUR/h). Bitte neue "
+            "Mindestlohnanpassungsverordnung auf bmas.de pruefen."
+        )
+
+    return {
+        "bezugsdatum": stichtag.isoformat(),
+        "konfiguriert_eur": f"{konfiguriert_eur:.2f}",
+        "gesetzliche_referenz_de_eur": f"{gesetzlich_eur:.2f}",
+        "max_geprueftes_jahr": MINDESTLOHN_MAX_GEPRUEFTES_JAHR,
+        "unterschreitet_referenz": unterschreitet_referenz,
+        "jahr_ungeprueft": jahr_ungeprueft,
+        "warnung": warnung,
+        "quelle_url": MINDESTLOHN_QUELLE_URL,
+    }
 
 
 @dataclass
@@ -188,6 +243,10 @@ class MiLoGService:
                 f"binnen {AUFZEICHNUNGS_FRIST_TAGE} Tagen aufzeichnen - "
                 f"{len(ueberfaellige_tage)} Tag(e) ueberfaellig"
             )
+
+        aktualitaet = pruefe_mindestlohn_aktualitaet(mindestlohn, bis)
+        if aktualitaet["warnung"]:
+            hinweise.append(str(aktualitaet["warnung"]))
 
         return MiLoGStatus(
             user_id=user_id,

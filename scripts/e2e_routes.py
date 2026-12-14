@@ -22,6 +22,7 @@ HONEST_501 = {
 }
 # routes the sweep leaves out on purpose (effect of their own / optional body)
 SWEEP_SKIPS = {
+    "DELETE /auth/demo-sandbox",
     "DELETE /settings/mail",
     "PATCH /abwesenheiten/katalog/{code} (optional body)",
     "PATCH /auftraege/{auftrag_id}/standorte/{standort_id} (optional body)",

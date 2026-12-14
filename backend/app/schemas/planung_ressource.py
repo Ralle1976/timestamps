@@ -39,7 +39,7 @@ class Wochentag(str, Enum):
 
 
 class QualifikationIn(BaseSchema):
-    code: str = Field(..., min_length=1, max_length=50, description="Kürzel, eindeutig je Mandant")
+    code: str = Field(..., min_length=1, max_length=50, description="Kurzcode, eindeutig je Mandant")
     bezeichnung: str = Field(..., min_length=1, max_length=200)
     beschreibung: Optional[str] = Field(None, max_length=2000)
     ist_aktiv: bool = True

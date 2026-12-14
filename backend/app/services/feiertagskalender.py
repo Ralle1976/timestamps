@@ -176,6 +176,15 @@ def feiertage_bundesweit(jahr: int) -> list[FeiertagInfo]:
     return [result[d] for d in sorted(result)]
 
 
+def bundesweite_feiertage_de(jahr: int) -> set[date]:
+    """Nur die 9 bundeseinheitlichen gesetzlichen Voll-Feiertage (ohne 24.12./31.12.)."""
+    return {
+        f.datum
+        for f in feiertage_bundesweit(jahr)
+        if not f.halber_tag
+    }
+
+
 def feiertage_fuer_jahr(
     region: str,
     jahr: int,

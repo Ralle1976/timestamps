@@ -1,0 +1,20 @@
+# Eigenstaendiger Container fuer die TimeStamps REST-API-Sandbox.
+# Kann separat gestartet oder ueber docker-compose.demo.yml mitgefahren werden.
+# Alle API-Aufrufe laufen ausschliesslich ueber HTTP gegen das konfigurierte Backend.
+
+services:
+  api-showcase:
+    build:
+      context: ./api-showcase
+      dockerfile: Dockerfile
+    container_name: zeiterfassung-api-showcase
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5176:8080"
+    environment:
+      - TIMESTAMPS_API_BASE_URL=${TIMESTAMPS_API_BASE_URL:-http://demo-backend:8000/api/v1}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

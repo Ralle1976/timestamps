@@ -90,7 +90,7 @@ class AdminUserFactory(UserFactory):
     """Factory für Admin-User"""
 
     rolle = "admin"
-    email = Faker("email", domain="admin.timestamps.local")
+    email = Faker("email", domain="admin.timestamps.de")
 
 
 class KolonnenleiterFactory(UserFactory):

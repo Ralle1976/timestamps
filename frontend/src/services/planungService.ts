@@ -1,6 +1,6 @@
 /**
  * Planung-API (MS 9) unter /planung — Vertragsdokument:
- * TimeStamps Ressourcenplaner-Vertrag.
+ * timestamps/docs/features/ms9-ressourcenplaner.md, Abschnitt 5.
  * Termine, Konflikte, Kapazität, Sichtbarkeit der Mitarbeitende, Horizont
  * und Serien. Stammdaten: planungRessourcenService.ts, Maschinenzeiten:
  * planungMaschinenzeitService.ts.

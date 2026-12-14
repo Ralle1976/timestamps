@@ -39,3 +39,13 @@ npm run build
 - **Backend:** Python 3.12, klare Typannotationen, SQLAlchemy 2.0 async, strikte `tenant_id`-Isolation bei jeder Query, GoBD-Prinzip (Storno + Audit-Log statt physischem `DELETE`).
 - **Frontend:** TypeScript strict, Tailwind CSS, keine ungetesteten UI-Änderungen.
 - **Sicherheit:** Gefundene Sicherheitslücken niemals als öffentliches Issue melden — siehe [`SECURITY.md`](SECURITY.md).
+
+## Fachliche & rechtliche Mitwirkung (EU / DACH-Rechtskompass)
+
+TimeStamps versteht sich als ehrliches Open-Source-Projekt ohne juristische Scheinversprechen. Besonders willkommen sind belegbare Pull Requests und Hinweise zu:
+
+- Arbeitszeit- & Pausenrecht (z. B. Umsetzung `§ 16 Abs. 2 ArbZG-RefE`, Einordnung zu **BAG 5 AZR 51/24** vom 12.02.2025 bei automatischen Pausenabzügen, **BetrVG § 87 Abs. 1 Nr. 6** Mitbestimmung),
+- Baulohn-, SOKA-BAU-, VMA- und Branchen-Tarifregeln sowie aktuellen gesetzlichen Schwellwerten (z. B. MiLoG, JArbSchG-Landesfeiertage),
+- Barrierefreiheit (WCAG) und GoBD-Verfahrensdokumentation (`docs/compliance/LEGAL_BASIS_AND_LIMITATIONS.md`).
+
+Bitte legen Sie jeder rechtlichen oder fachlichen Änderung verifizierbare Primärquellen (Gesetzestext, Urteils-Aktenzeichen, offizielle Behörden-Doku) sowie Unit-Tests bei.

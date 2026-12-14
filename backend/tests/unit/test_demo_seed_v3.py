@@ -30,10 +30,10 @@ from app.models.wave3a import AuftragAkteEintrag, AuftragDokument, MonatsRetroDe
 from app.models.zeiteintrag import Zeiteintrag
 from app.models.zeitmodell import MitarbeiterZeitmodell, Zeitmodell
 
-_REPO_ROOT = Path(__file__).resolve().parents[3]
-_SCRIPTS = _REPO_ROOT / "scripts"
+_TIMESTAMPS_ROOT = Path(__file__).resolve().parents[3]
+_SCRIPTS = _TIMESTAMPS_ROOT / "scripts"
 _SEED = _SCRIPTS / "seed_demo.py"
-_COMPOSE = _REPO_ROOT / "docker-compose.demo.yml"
+_COMPOSE = _TIMESTAMPS_ROOT / "docker-compose.demo.yml"
 _DEMO_SEED = _SCRIPTS / "demo_seed"
 
 if str(_SCRIPTS) not in sys.path:

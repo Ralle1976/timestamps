@@ -2,7 +2,7 @@
  * MS 13 API types: Hinweis-/Mahnwesen and Zertifikate.
  *
  * Mirror of the backend routers /hinweise and /zertifikate. Binding
- * contract: TimeStamps MS-13 API-Vertrag. Dates as ISO
+ * contract: timestamps/docs/features/ms13-design.md, section 5. Dates as ISO
  * YYYY-MM-DD, timestamps ISO 8601.
  */
 

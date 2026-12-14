@@ -1,7 +1,7 @@
 /**
  * Planung-API: Maschinenzeiten (MS 9) — Ist-Stunden einer Maschine auf
  * einem Auftrag, Korrektur nur per Storno, Nachkalkulation je Auftrag.
- * Vertragsdokument: TimeStamps Ressourcenplaner-Vertrag.
+ * Vertragsdokument: timestamps/docs/features/ms9-ressourcenplaner.md, Abschnitt 5.
  * Ein zweiter laufender Eintrag derselben Maschine antwortet mit 409.
  */
 

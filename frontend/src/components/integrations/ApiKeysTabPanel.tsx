@@ -5,7 +5,7 @@
  * - Dokumentation: Inbound (Push), Outbound (Pull), Bidirektional + curl-Beispiele
  */
 import React, { useCallback, useEffect, useState } from 'react';
-import { Copy, KeyRound, Plus, ShieldAlert, Terminal, Trash2 } from 'lucide-react';
+import { Copy, ExternalLink, KeyRound, Plus, ShieldAlert, Terminal, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Button, Card, CardContent, CardHeader, CardTitle, InlineAlert, Spinner } from '../common';
 import { createApiKey, getApiKeys, getErrorMessage, revokeApiKey } from '../../services';
@@ -336,6 +336,28 @@ export const ApiKeysTabPanel: React.FC = () => {
                 {samplePush}
               </pre>
             </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-primary-600/30 bg-primary-50/60 p-3.5">
+            <div className="space-y-0.5">
+              <div className="font-semibold text-ink">
+                Interaktive REST-API Sandbox (eigenständiger Docker-Container)
+              </div>
+              <p className="text-xs text-ink-muted">
+                Teste Auftrags-Push, Idempotenz-Check und JSON/CSV-Pull direkt gegen eine
+                isolierte 60-Minuten-Demo-DB inklusive 1-Klick-DSGVO-Sofortlöschung.
+              </p>
+            </div>
+            <a
+              href="/api-sandbox/"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid="open-api-sandbox-btn"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-primary-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-primary-700"
+            >
+              <span>Interaktive REST-API Sandbox öffnen</span>
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
           </div>
         </CardContent>
       </Card>

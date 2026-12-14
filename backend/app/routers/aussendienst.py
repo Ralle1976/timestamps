@@ -23,11 +23,13 @@ from app.schemas.aussendienst import (
     AussendienstBuchungPutRequest,
     AussendienstBuchungResponse,
     AussendienstStatusResponse,
+    DreimonatsfristResponse,
     VorschlagResponse,
 )
 from app.services.aussendienst_service import (
     AussendienstError,
     AussendienstService,
+    assert_owner_or_department_access,
     pruefe_zeitbuchung_zugriff,
     sicherstelle_aktiv,
 )
@@ -91,6 +93,35 @@ async def vma_pauschalen_tabelle(
             for p in AUSLANDS_PAUSCHALEN_BMF
         ],
     }
+
+
+@router.get("/dreimonatsfrist", response_model=DreimonatsfristResponse)
+@limiter.limit(RATE_LIMITS["history"])
+async def vma_dreimonatsfrist(
+    request: Request,
+    auftrag_id: uuid.UUID = Query(..., description="Einsatzstelle / Auftrag"),
+    user_id: Optional[uuid.UUID] = Query(None, description="Mitarbeiter-ID; Default eigener Benutzer"),
+    stichtag: Optional[date] = Query(None, description="Stichtag fuer Fristpruefung; Default heute"),
+    current_user: TokenPayload = Depends(get_current_user),
+    tenant_id: uuid.UUID = Depends(get_current_tenant_id),
+    db: AsyncSession = Depends(get_db),
+):
+    """Prueft die 3-Monats-Frist fuer steuerfreie VMA (§ 9 Abs. 4a Satz 6 EStG)."""
+    ziel_user = user_id or current_user.user_id
+    try:
+        await sicherstelle_aktiv(db, tenant_id)
+        if hasattr(current_user, "mitarbeiter"):
+            await assert_owner_or_department_access(
+                db, current_user, tenant_id, ziel_user, for_write=False
+            )
+        return await AussendienstService(db).dreimonatsfrist_pruefen(
+            tenant_id=tenant_id,
+            user_id=ziel_user,
+            auftrag_id=auftrag_id,
+            stichtag=stichtag,
+        )
+    except AussendienstError as exc:
+        await _raise_error(db, exc)
 
 
 @router.get("/buchungen/{zeitbuchung_id}/vorschlag", response_model=VorschlagResponse)

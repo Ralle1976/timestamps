@@ -13,10 +13,11 @@ Ausland (BMF-Schreiben vom 05.12.2025, gueltig ab 01.01.2026):
   werden bei Erfassung fixiert; vor Abrechnung/Auswertung warnt
   ``pruefe_bmf_aktualitaet()``, falls das Bezugsjahr ueber dem Tabellenstand liegt.
 """
+import calendar
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal, ROUND_HALF_UP
-from typing import Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 BMF_STAND_JAHR = 2026
 BMF_SCHREIBEN_DATUM = "2025-12-05"
@@ -152,4 +153,108 @@ def pruefe_bmf_aktualitaet(bezugsdatum: Optional[date] = None) -> Dict[str, obje
         "veraltet": veraltet,
         "warnung": warnung,
         "mahlzeiten_kuerzung": {"fruehstueck_prozent": 20, "mittag_prozent": 40, "abend_prozent": 40},
+    }
+
+
+# § 9 Abs. 4a Satz 6 EStG + BMF 25.11.2020 Rz. 55: Neubeginn bei >= 4 Wochen (28 Tage) Unterbrechung
+DREIMONATSFRIST_UNTERBRECHUNG_TAGE = 28
+DREIMONATSFRIST_WARN_VORLAUF_TAGE = 14
+
+
+def _add_months(d: date, months: int) -> date:
+    month_idx = d.month - 1 + months
+    year = d.year + month_idx // 12
+    month = month_idx % 12 + 1
+    last_day = calendar.monthrange(year, month)[1]
+    return date(year, month, min(d.day, last_day))
+
+
+def berechne_dreimonatsfrist(
+    einsatz_tage: Sequence[date], stichtag: date
+) -> Dict[str, Any]:
+    """Berechnet die steuerliche 3-Monats-Frist (§ 9 Abs. 4a Satz 6 EStG) auf einer Einsatzstelle."""
+    relevant = sorted({tag for tag in einsatz_tage if tag <= stichtag})
+    if not relevant:
+        return {
+            "aktiv": False,
+            "stichtag": stichtag.isoformat(),
+            "beginn_datum": None,
+            "frist_ende": None,
+            "tage_seit_beginn": 0,
+            "einsatz_tage_anzahl": 0,
+            "verbleibende_tage": None,
+            "ueberschritten": False,
+            "warnstufe": "ok",
+            "rechtsgrundlage": "§ 9 Abs. 4a Satz 6 EStG / BMF 25.11.2020 Rz. 55",
+            "hinweis": "Keine bisherigen Einsatztage auf dieser Einsatzstelle vor dem Stichtag.",
+        }
+
+    # Blockbildung: Abstand >= 28 Kalendertage zwischen Einsaetzen setzt Frist zurueck
+    beginn = relevant[0]
+    letzter = relevant[0]
+    block_tage = [relevant[0]]
+    for tag in relevant[1:]:
+        if (tag - letzter).days >= DREIMONATSFRIST_UNTERBRECHUNG_TAGE:
+            beginn = tag
+            block_tage = [tag]
+        else:
+            block_tage.append(tag)
+        letzter = tag
+
+    # Wenn zwischen letztem Einsatz und Stichtag bereits >= 28 Tage lagen, ist die alte Serie beendet
+    if (stichtag - letzter).days >= DREIMONATSFRIST_UNTERBRECHUNG_TAGE:
+        return {
+            "aktiv": False,
+            "stichtag": stichtag.isoformat(),
+            "beginn_datum": None,
+            "frist_ende": None,
+            "tage_seit_beginn": 0,
+            "einsatz_tage_anzahl": 0,
+            "verbleibende_tage": None,
+            "ueberschritten": False,
+            "warnstufe": "ok",
+            "rechtsgrundlage": "§ 9 Abs. 4a Satz 6 EStG / BMF 25.11.2020 Rz. 55",
+            "hinweis": (
+                f"Vorherige Einsatzserie am {letzter.isoformat()} beendet (>= 28 Tage Unterbrechung); "
+                "bei erneutem Einsatz beginnt die 3-Monats-Frist neu."
+            ),
+        }
+
+    frist_ende = _add_months(beginn, 3)
+    tage_seit_beginn = (stichtag - beginn).days + 1
+    verbleibende_tage = (frist_ende - stichtag).days
+    ueberschritten = stichtag >= frist_ende
+
+    if ueberschritten:
+        warnstufe = "ueberschritten"
+        hinweis = (
+            f"3-Monats-Frist seit {frist_ende.isoformat()} überschritten (Einsatzbeginn "
+            f"{beginn.isoformat()}): Verpflegungsmehraufwand für diese Einsatzstelle ab diesem "
+            "Zeitpunkt grundsätzlich steuerpflichtig (§ 9 Abs. 4a Satz 6 EStG)."
+        )
+    elif verbleibende_tage <= DREIMONATSFRIST_WARN_VORLAUF_TAGE:
+        warnstufe = "bald"
+        hinweis = (
+            f"3-Monats-Frist endet in {verbleibende_tage} Tag(en) am {frist_ende.isoformat()} "
+            f"(Beginn {beginn.isoformat()}). Unterbrechung von >= 28 Tagen setzt die Frist neu."
+        )
+    else:
+        warnstufe = "ok"
+        hinweis = (
+            f"Steuerfreiheit innerhalb der 3-Monats-Frist bis {frist_ende.isoformat()} "
+            f"(noch {verbleibende_tage} Tage, Beginn {beginn.isoformat()})."
+        )
+
+    return {
+        "aktiv": True,
+        "stichtag": stichtag.isoformat(),
+        "beginn_datum": beginn.isoformat(),
+        "frist_ende": frist_ende.isoformat(),
+        "tage_seit_beginn": tage_seit_beginn,
+        "einsatz_tage_anzahl": len(block_tage),
+        "verbleibende_tage": verbleibende_tage,
+        "ueberschritten": ueberschritten,
+        "warnstufe": warnstufe,
+        "rechtsgrundlage": "§ 9 Abs. 4a Satz 6 EStG / BMF 25.11.2020 Rz. 55",
+        "hinweis": hinweis,
     }

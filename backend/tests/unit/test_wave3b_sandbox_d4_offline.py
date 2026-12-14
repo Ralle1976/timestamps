@@ -155,13 +155,13 @@ async def test_planungstafel_d4_ruhezeit_and_r4_soll_stunden(monkeypatch):
 
 
 def test_self_hosting_kit_files_are_present_and_zero_leak():
-    repo_root = Path(__file__).resolve().parents[3]
+    timestamps_dir = Path(__file__).resolve().parents[3]
     expected_files = [
-        repo_root / "SELF_HOSTING.md",
-        repo_root / "docker-compose.selfhost.yml",
-        repo_root / "Caddyfile.selfhost",
-        repo_root / "scripts" / "init-env.sh",
-        repo_root / "scripts" / "test-backup-restore.sh",
+        timestamps_dir / "SELF_HOSTING.md",
+        timestamps_dir / "docker-compose.selfhost.yml",
+        timestamps_dir / "Caddyfile.selfhost",
+        timestamps_dir / "scripts" / "init-env.sh",
+        timestamps_dir / "scripts" / "test-backup-restore.sh",
     ]
     forbidden_substrings = [
         "ralle" + "1976",

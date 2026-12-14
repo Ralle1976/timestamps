@@ -8,7 +8,7 @@
 // ===== Qualifikationen =====
 
 export interface PlanQualifikationIn {
-  /** Kürzel, eindeutig je Mandant (max. 50 Zeichen). */
+  /** Kurzcode, eindeutig je Mandant (max. 50 Zeichen). */
   code: string;
   bezeichnung: string;
   beschreibung?: string | null;

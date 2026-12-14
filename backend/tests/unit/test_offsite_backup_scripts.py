@@ -12,9 +12,9 @@ from pathlib import Path
 
 import pytest
 
-_REPO_ROOT = Path(__file__).resolve().parents[3]
-_BACKUP = _REPO_ROOT / "scripts" / "offsite_backup.sh"
-_RESTORE = _REPO_ROOT / "scripts" / "offsite_restore_test.sh"
+_TIMESTAMPS_ROOT = Path(__file__).resolve().parents[3]
+_BACKUP = _TIMESTAMPS_ROOT / "scripts" / "offsite_backup.sh"
+_RESTORE = _TIMESTAMPS_ROOT / "scripts" / "offsite_restore_test.sh"
 
 
 @pytest.mark.skipif(shutil.which("sh") is None, reason="sh not available")

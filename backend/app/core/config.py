@@ -28,8 +28,8 @@ class Settings(BaseSettings):
     JWT_ALGORITHM: str = "HS256"
     JWT_ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     JWT_REFRESH_TOKEN_EXPIRE_DAYS: int = 7
-    # Issuer claim for self-issued tokens; verification accepts configured
-    # issuer and tokens without iss (legacy), rejecting foreign issuers.
+    # Issuer claim for self-issued tokens; verification accepts legacy
+    # issuers ("timestamps") and tokens without iss (legacy), rejecting foreign issuers.
     JWT_ISSUER: str = "timestamps"
     # Dedicated admin login separation: admins authenticate via /admin/login
     # + /api/v1/auth/admin/login rather than the employee /login portal.

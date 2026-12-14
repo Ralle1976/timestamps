@@ -23,7 +23,11 @@ from app.core.limiter import limiter
 from app.core.rate_limits import RATE_LIMITS
 from app.db.database import get_db
 from app.schemas.milog import MiLoGStatusResponse
-from app.services.milog_service import MiLoGService
+from app.services.milog_service import (
+    MiLoGService,
+    lade_mindestlohn,
+    pruefe_mindestlohn_aktualitaet,
+)
 
 router = APIRouter(prefix="/milog", tags=["MiLoG"])
 
@@ -83,3 +87,17 @@ async def get_milog_status(
         aufzeichnung_vollstaendig=status_dto.aufzeichnung_vollstaendig,
         hinweise=status_dto.hinweise,
     )
+
+
+@router.get("/aktualitaet")
+@limiter.limit(RATE_LIMITS["history"])
+async def get_milog_aktualitaet(
+    request: Request,
+    bezugsdatum: Optional[date] = Query(None, description="Stichtag fuer Staffelpruefung (2026/2027)"),
+    current_user: TokenPayload = Depends(get_current_user),
+    tenant_id: uuid.UUID = Depends(get_current_tenant_id),
+    db: AsyncSession = Depends(get_db),
+):
+    """Prueft die Mandanten-Pruefschwelle gegen die bekannte DE-Mindestlohn-Staffel (2026: 13,90 / 2027: 14,60)."""
+    schwelle = await lade_mindestlohn(db, tenant_id)
+    return pruefe_mindestlohn_aktualitaet(schwelle, bezugsdatum)

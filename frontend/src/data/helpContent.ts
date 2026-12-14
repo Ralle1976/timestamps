@@ -35,8 +35,24 @@ export const DOMAIN_TOOLTIPS = {
     text: 'Die Anwesenheit erfasst Kommen, Pause, Dienstgang und Gehen. Parallel bucht die Auftragszeit dieselben Stunden auf konkrete Kundenaufträge und Leistungen für Nachkalkulation und Faktura. Ohne Auftragswahl läuft die Buchung auf den internen Gemeinkosten-Sammelauftrag.',
   },
   mindestlohn: {
-    title: 'MiLoG — Mindestlohn-Prüfung',
-    text: 'Der hinterlegte Stundenlohn dient als mandantenweiter Schwellenwert für die Plausibilitätsprüfung in Auswertungen. Leer lassen, um die Server-Voreinstellung zu nutzen.',
+    title: 'MiLoG — Mindestlohn-Prüfung (2026: 13,90 € / 2027: 14,60 €)',
+    text: 'Der hinterlegte Stundenlohn dient als mandantenweiter Schwellenwert für die Plausibilitätsprüfung (5. MiLoV: ab 01.01.2026 13,90 EUR/h, ab 01.01.2027 14,60 EUR/h). Abweichende Tarif- oder Branchenmindestlöhne bitte manuell prüfen.',
+  },
+  pausenAutomatikBag: {
+    title: 'Automatischer Pausenabzug & BAG 5 AZR 51/24',
+    text: 'Ein automatischer Pausenabzug in der Software beweist vor Gericht nicht, dass die Pause tatsächlich gewährt wurde (BAG Urt. v. 12.02.2025 – 5 AZR 51/24). Deshalb ist die Automatik Opt-in und legt jeden Auto-Abzug zur Prüfung/Korrektur in die Konflikt-Inbox.',
+  },
+  vmaDreimonatsfrist: {
+    title: 'VMA — Steuerliche 3-Monats-Frist (§ 9 Abs. 4a EStG)',
+    text: 'Auf derselben Einsatzstelle sind Verpflegungspauschalen grundsätzlich auf 3 Monate begrenzt. Eine Unterbrechung von mindestens 28 Kalendertagen startet die Frist neu.',
+  },
+  gobdVerfahrensdoku: {
+    title: 'GoBD-Verfahrensdokumentation & BetrVG § 87',
+    text: 'Unter „Audit & Integrität“ exportiert TimeStamps die aktuellen Mandanten-Parameter (Rundung, Zeitzone, Pausenpolicy, Hash-Chain) als Markdown-Vorlage für Betriebsprüfer und Betriebsrat.',
+  },
+  apiSandbox: {
+    title: 'Interaktive Docker API-Sandbox',
+    text: 'Eigenständiger Demo-Container unter /api-sandbox/: erzeugt eine isolierte 60-Min.-Sandbox samt X-API-Key, testet Mock-Aufträge (Push/Pull, Idempotenz) und löscht Testdaten auf Klick DSGVO-konform.',
   },
   exportSperre: {
     title: 'Export-Sperre',

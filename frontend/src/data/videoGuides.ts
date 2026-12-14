@@ -21,7 +21,7 @@ export interface StepVideoGuide {
 }
 
 export const VIDEO_KATEGORIEN: { id: VideoKategorie; label: string }[] = [
-  { id: 'alle', label: 'Alle Videos (13)' },
+  { id: 'alle', label: 'Alle Videos (15)' },
   { id: 'einstieg', label: '1. Ersteinweisung & Feld' },
   { id: 'stammdaten', label: '2. Personal, Rechte & Modelle' },
   { id: 'planung_lohn', label: '3. Planung, Aufträge & Lohn' },
@@ -197,5 +197,31 @@ export const DEMO_STEP_VIDEOS: StepVideoGuide[] = [
     targetRoute: '/einstellungen',
     summary:
       'Zwischen 4 Oberflächen-Varianten (Werkbank Klar, SaaS-Studio, Leitstand Kompakt, Kontrast Plus) und 5 Farbwelten wählen, optionale Mitarbeiterfotos DSGVO-konform ohne Biometrie pflegen und Rechtsstandards abdecken.',
+  },
+  {
+    id: '14',
+    title: '14 · Ressourcenplaner Pro, Auslastungsmonitor & VR/AR Admin-Zentrale',
+    role: 'Disposition / Bauleitung / Admin',
+    demoRolle: 'admin',
+    category: 'planung_lohn',
+    categoryLabel: 'Planung, Aufträge & Lohn',
+    duration: 'ca. 55 Sek.',
+    file: '/videos/14-ressourcenplaner-auslastung-vr-cockpit.webm',
+    targetRoute: '/planer',
+    summary:
+      'Eigene Sculta-3D-Symbole für Mitarbeiter, Fahrzeuge & Maschinen, Auftragsplaner nach Baustelle, Quartal-Grobplanung, Auslastungsregler und WebXR VR/AR-Schaltzentrale.',
+  },
+  {
+    id: '15',
+    title: '15 · Landingpage, EU/DACH-Rechtskompass, GoBD-Doku & API-Sandbox',
+    role: 'Entscheider / Prüfer / Entwickler',
+    demoRolle: 'admin',
+    category: 'api_audit',
+    categoryLabel: 'Audit, Kiosk & API',
+    duration: 'ca. 55 Sek.',
+    file: '/videos/15-api-sandbox-rechtskompass-gobd.webm',
+    targetRoute: '/audit',
+    summary:
+      'Getrennter Original-Login & Demo-Schnellstart, ehrlicher EU/DACH-Rechtskompass inkl. BAG 5 AZR 51/24, GoBD-Verfahrensdokumentation und eigenständiger REST-API-Sandbox-Container.',
   },
 ];

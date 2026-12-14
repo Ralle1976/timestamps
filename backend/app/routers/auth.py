@@ -57,6 +57,7 @@ from app.services.demo_sandbox_service import (
     DemoSandboxCapacityError,
     DemoTemplateMissingError,
     attach_sandbox_cookie,
+    clear_sandbox_cookie,
     clone_sandbox_from_template,
     delete_sandbox_tenant,
     resolve_active_sandbox,
@@ -320,6 +321,36 @@ async def reset_demo_sandbox(
         privacy_notice=SANDBOX_PRIVACY_NOTICE,
         tokens=tokens,
     )
+
+
+@router.delete("/demo-sandbox", tags=[PUBLIC_TAG])
+@limiter.limit(RATE_LIMITS["demo_sandbox"])
+async def delete_demo_sandbox(
+    request: Request,
+    response: Response,
+    db: AsyncSession = Depends(get_db),
+):
+    """Sofortige DSGVO-Loeschung der eigenen Demo-Sandbox inkl. Uploads und Cookie."""
+    if not settings.DEMO_MODE or settings.ENVIRONMENT == "production":
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Not found")
+
+    verified = verify_sandbox_cookie(request.cookies.get(SANDBOX_COOKIE_NAME))
+    deleted_id: Optional[str] = None
+    if verified is not None:
+        tid = verified[0]
+        await delete_sandbox_tenant(db, tid)
+        await db.commit()
+        deleted_id = str(tid)
+    clear_sandbox_cookie(response)
+    return {
+        "deleted": deleted_id is not None,
+        "sandbox_id": deleted_id,
+        "message": (
+            "Private Demo-Sandbox und zugehoerige Testdaten wurden vollstaendig geloescht."
+            if deleted_id is not None
+            else "Keine aktive Sandbox-Sitzung gefunden; lokaler Cookie wurde bereinigt."
+        ),
+    }
 
 
 @router.post("/demo-login", response_model=TokenPairResponse, tags=[PUBLIC_TAG])

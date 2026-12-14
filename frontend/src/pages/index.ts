@@ -3,8 +3,10 @@
  */
 
 export * from './LoginPage';
+export * from './LandingPage';
 export * from './AdminLoginPage';
 export * from './CockpitPage';
+export * from './RechtskompassPage';
 export * from './InboxPage';
 export * from './PasswortForgotPage';
 export * from './PasswortResetPage';

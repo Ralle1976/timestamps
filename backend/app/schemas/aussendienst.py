@@ -45,6 +45,24 @@ class VorschlagResponse(BaseModel):
     vma_eur: str
 
 
+class DreimonatsfristResponse(BaseModel):
+    """Status der steuerlichen 3-Monats-Frist (§ 9 Abs. 4a Satz 6 EStG)."""
+
+    auftrag_id: UUID
+    user_id: UUID
+    aktiv: bool
+    stichtag: str
+    beginn_datum: Optional[str] = None
+    frist_ende: Optional[str] = None
+    tage_seit_beginn: int
+    einsatz_tage_anzahl: int
+    verbleibende_tage: Optional[int] = None
+    ueberschritten: bool
+    warnstufe: str
+    rechtsgrundlage: str
+    hinweis: str
+
+
 class AussendienstBuchungPutRequest(BaseModel):
     """Upsert der Aussendienst-Felder zur Auftragsbuchung (Schicht B).
 

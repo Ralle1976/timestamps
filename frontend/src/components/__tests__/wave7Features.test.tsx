@@ -152,11 +152,13 @@ describe('Wave 7 UI: 4 Optische Varianten, Mitarbeiterfoto & DACH-Rechtssicherhe
   });
 
   it('ordent jedem Video-Guide eine gueltige demoRolle zu und erkennt Demo-Direktsprung ohne Login', () => {
-    expect(DEMO_STEP_VIDEOS).toHaveLength(13);
+    expect(DEMO_STEP_VIDEOS).toHaveLength(15);
     expect(DEMO_STEP_VIDEOS.find((v) => v.id === '01')?.demoRolle).toBe('mitarbeiter');
     expect(DEMO_STEP_VIDEOS.find((v) => v.id === '02')?.demoRolle).toBe('mitarbeiter_auftrag');
     expect(DEMO_STEP_VIDEOS.find((v) => v.id === '03')?.demoRolle).toBe('kolonnenfuehrer');
     expect(DEMO_STEP_VIDEOS.find((v) => v.id === '13')?.demoRolle).toBe('admin');
+    expect(DEMO_STEP_VIDEOS.find((v) => v.id === '14')?.demoRolle).toBe('admin');
+    expect(DEMO_STEP_VIDEOS.find((v) => v.id === '15')?.demoRolle).toBe('admin');
 
     expect(needsDemoRoleSwitch(null, false, 'admin')).toBe(true);
     expect(needsDemoRoleSwitch({ rolle: 'mitarbeiter', erfassungsmodus: 'kommen_gehen' }, true, 'admin')).toBe(true);
@@ -178,6 +180,7 @@ describe('Wave 7 UI: 4 Optische Varianten, Mitarbeiterfoto & DACH-Rechtssicherhe
     }
     expect(videoHtml).toContain('data-testid="video-open-01"');
     expect(videoHtml).toContain('data-testid="video-open-13"');
+    expect(videoHtml).toContain('data-testid="video-open-15"');
     expect(videoHtml).toContain('type="button"');
   });
 });

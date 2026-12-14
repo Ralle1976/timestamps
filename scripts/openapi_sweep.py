@@ -29,6 +29,7 @@ SKIP = {
     ("post", "/auth/logout"),
     ("post", "/planungstafel/monitor/token"),
     ("delete", "/settings/mail"),
+    ("delete", "/auth/demo-sandbox"),
 }
 # an empty call is valid here and changes nothing
 EMPTY_IS_VALID = {("post", "/audit/manual-check")}

@@ -15,6 +15,12 @@ import type { Farbmodus, Thema, Zeilenhoehe, Zoom } from './boardStyles';
 import { feiertageFuer, istSonntag, type Bundesland } from './feiertage';
 import { useDragSelect, type DragInfo } from './useDragSelect';
 import { fehlzeitStyleFuer } from '../../utils/fehlzeiten';
+import {
+  MachineIcon,
+  VehicleIcon,
+  WorkerIcon,
+} from './ResourceIcons';
+import { isVehicleResource } from './resourceIconUtils';
 
 export interface DatumSlotZelle {
   zeile: ZeileOut;
@@ -199,21 +205,38 @@ export default function BoardGrid({
                 className={`sticky left-0 z-10 min-w-[13rem] border-b border-r px-2 py-1 align-middle ${t.zeileKopf}`}
                 scope="row"
               >
-                <span className="font-semibold">{zeile.name}</span>
-                <span className="block text-[10px] opacity-70">
-                  {zeile.kolonne_name ?? zeile.abteilung ?? '—'}
-                </span>
-                {(zeile.soll_stunden !== undefined || zeile.plan_stunden !== undefined) && (
-                  <span
-                    className={`mt-0.5 block text-[10px] font-medium tabular-nums ${
-                      (zeile.plan_stunden ?? 0) > (zeile.soll_stunden ?? 0) && (zeile.soll_stunden ?? 0) > 0
-                        ? 'text-[#C2410C]'
-                        : 'text-ink-muted'
-                    }`}
-                  >
-                    Plan {(zeile.plan_stunden ?? 0).toFixed(1)} / Soll {(zeile.soll_stunden ?? 0).toFixed(1)} h
-                  </span>
-                )}
+                <div className="flex items-start gap-2">
+                  <WorkerIcon className="mt-0.5 h-4 w-4 shrink-0 text-primary-600" />
+                  <div className="min-w-0 flex-1">
+                    <span className="block truncate font-semibold">{zeile.name}</span>
+                    <span className="block truncate text-[10px] opacity-70">
+                      {zeile.kolonne_name ?? zeile.abteilung ?? '—'}
+                    </span>
+                    {(zeile.soll_stunden !== undefined || zeile.plan_stunden !== undefined) && (() => {
+                      const plan = zeile.plan_stunden ?? 0;
+                      const soll = zeile.soll_stunden ?? 0;
+                      const pct = soll > 0 ? Math.round((plan / soll) * 100) : 0;
+                      const overload = soll > 0 && plan > soll;
+                      return (
+                        <div className="mt-1 space-y-0.5">
+                          <span
+                            className={`block text-[10px] font-medium tabular-nums ${
+                              overload ? 'text-[#C2410C]' : 'text-ink-muted'
+                            }`}
+                          >
+                            Plan {plan.toFixed(1)} / Soll {soll.toFixed(1)} h ({pct}%)
+                          </span>
+                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-ink-border/40">
+                            <div
+                              className={`h-full ${overload ? 'bg-rose-600' : pct >= 75 ? 'bg-emerald-600' : 'bg-sky-600'}`}
+                              style={{ width: `${Math.min(100, Math.max(4, pct))}%` }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })()}
+                  </div>
+                </div>
               </th>
               {cols.map((col, i) => {
                 const { abw, konflikte, e, zell, mehr } = zelleFuer(zeile, col);
@@ -266,6 +289,13 @@ export default function BoardGrid({
                       <span className={`inline-flex w-full items-center justify-center gap-1 rounded px-1.5 py-1 text-xs font-medium text-white ${zell.bg}`}>
                         <span aria-hidden="true">{zell.symbol}</span>
                         <span className="truncate">{zell.text}{mehr}</span>
+                        {e.maschine_name && (
+                          isVehicleResource(e.maschine_name) ? (
+                            <VehicleIcon className="h-3 w-3 shrink-0 opacity-90" />
+                          ) : (
+                            <MachineIcon className="h-3 w-3 shrink-0 opacity-90" />
+                          )
+                        )}
                       </span>
                     ) : (
                       <span className="inline-flex items-center justify-center text-[#8A8375]/60" aria-label="Einsatz hinzufügen">

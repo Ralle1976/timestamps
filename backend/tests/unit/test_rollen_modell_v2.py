@@ -13,13 +13,13 @@ from app.models.rollen import (
     MitarbeiterRolle,
 )
 
-_REPO_ROOT = Path(__file__).resolve().parents[3]
+_TIMESTAMPS_ROOT = Path(__file__).resolve().parents[3]
 _MIGRATION = (
-    _REPO_ROOT / "backend" / "migrations" / "versions"
+    _TIMESTAMPS_ROOT / "backend" / "migrations" / "versions"
     / "f9a8b7c6d5e4_timestamps_v2_rollen_modell.py"
 )
-_SMOKE = _REPO_ROOT / "scripts" / "e2e_smoke.py"
-_SEED = _REPO_ROOT / "scripts" / "seed_demo.py"
+_SMOKE = _TIMESTAMPS_ROOT / "scripts" / "e2e_smoke.py"
+_SEED = _TIMESTAMPS_ROOT / "scripts" / "seed_demo.py"
 
 REVISION = "f9a8b7c6d5e4"
 PREV_HEAD = "e1f2a3b4c5d6"

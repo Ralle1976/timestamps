@@ -18,17 +18,18 @@
 
 ---
 
-## Kernfunktionen (`v1.1.0`)
+## Kernfunktionen (`v1.3.0`)
 
 - **Zeiterfassung & Kiosk-Terminal:** Kommen/Gehen/Pausen mit serverseitigem Zeitstempel, konfigurierbarer Rundung, GoBD-Storno statt Löschung, Nachkorrektur-Workflow sowie stationärem Wandterminal (`/kiosk`, PIN/RFID-Badge mit sichtbarem Mandanten-Hinweis).
 - **Baustellen-Offline-PWA:** Lokale IndexedDB-Outbox (`timestamps-offline`) puffert Stempelungen, Notizen, Stornos und Auftragsbuchungen bei Funklöchern und synchronisiert streng chronologisch (FIFO).
 - **Mitarbeiter-Stammdaten, Flexible Merkmale & Lebenszyklus-Historie:** Voraussetzungsprüfung vor Neuanlage (`/voraussetzungen`), private Kontakte (nur Admin/Lohn), dynamische Text-/Ja-Nein-/Auswahl-Merkmale für Mitarbeitende und Aufträge (`/merkmale`) inkl. Tabellenspalten & Filter sowie lückenlose Historie (`/mitarbeiter/{id}/historie`) inklusive Ausscheiden und Wiedereintritt.
 - **Granulare Berechtigungen, Konten-Ledger (+/-) & Zeitmodelle:** 12 einzeln schaltbare Rechte plus Abteilungs-/Kolonnen-Sichtbarkeit je Person, GoBD-festes Soll-/Haben-Konten-Ledger für Überstunden und Urlaub (`auszahlung`, `korrektur`, `uebertrag`, `verfall`, Storno), 5 Zeitmodell-Typen (Woche/Monat/Jahr/Saison/Gleitzeit) inkl. Arbeitstagen, Befristung bestehender Zuweisungen und 10-Phasen-Regelsimulator.
 - **Aufträge, 4-Quadranten-Leistungen, GPS-Geofencing, Kolonnen & Bauakte:** 4-Quadranten-Leistungen (`ist_produktiv × ist_bezahlt`), Multi-Pin-OSM-Standorte mit Grün/Gelb/Rot-Toleranzschwellen, Route-Timeline-Viewer, Auftrags-Leistungsnachweis, BMF-Auslandspauschalen (2026), GAEB-LV-Import, Regieberichte sowie Bauakte mit Mehrfach-Upload, Ordnerstruktur, GoBD-Storno-Transparenz und Audit-Verlauf.
-- **Schichtplanung, Einsatzplaner, Urlaubs- & Feiertagsrechner:** Einsatz- und Kapazitätsplaner (`/planer`) inkl. abkoppelbarem Zweitmonitor (`/planer/monitor`), Schichtzyklen (`/schichtplan`), Urlaubskonten mit Korrekturspalte, Krankmeldung als Anzeige (§ 5 EFZG) sowie Feiertagskalender für alle 16 deutschen Bundesländer.
-- **Compliance, Exporte & REST-API (`X-API-Key`):** ArbZG §§ 3/4/5/6/9-11, JArbSchG, MiLoG-Mindestlohnprüfung, 3-stufiger Monatsabschluss mit Retro-Deltas, unveränderlicher Audit-Log mit SHA-256-Hash-Chain und Zeitbereichs-Suche, DSGVO-Art.-15-Export, DATEV-Lohnartenexport (LODAS/LuG), GoBD-Z1/Z2/Z3-ZIP sowie langlebige `X-API-Key`-Zugänge (`read`, `read_write`, `admin`) für Einweg- und bidirektionalen ERP-Sync.
-- **Sicherheit & Rollenmodell (RBAC):** 7 Rollen (`mitarbeiter`, `kolonnenführer`, `disponent`, `projektleiter`, `sachbearbeiter_lohn`, `pruefer_readonly`, `admin`) mit strikter Admin-/Prüfer-Trennung, Abteilungs-/Team-RBAC, WebAuthn-Passkeys, optionaler TOTP-2FA-Pflicht, Vier-Augen-Prinzip und Redis-Rate-Limiting.
-- **Schulung, Hilfe-Hub & Design:** 2-stufige modulare Hilfe (`/hilfe`), 13 einheitlich vertonte Praxis-Walkthroughs (`01–13` unter [`frontend/public/videos/`](frontend/public/videos) und im **[Video-Player](https://ralle1976.github.io/timestamps/)** mit MP4/WebM & Safari-Support), 4 optische UI-Stilvarianten (`werkbank_klar`, `saas_modern`, `leitstand_kompakt`, `kontrast_barrierefrei`) × 5 Theme-Presets im Light- & Dark-Mode sowie Branchen-Profile (`bau_handwerk`, `buero_agentur`, `einzelbetrieb`, `industrie_schicht`, `gastro_pflege`).
+- **Schichtplanung, Ressourcenplaner Pro, Urlaubs- & Feiertagsrechner:** Einsatz- und Kapazitätsplaner (`/planer`) mit **Auftragsplaner**, **Auslastungsmonitor** (inkl. Soll/Tag-Regler), **Quartals-Grobplanung**, **100 % eigens erstellten Sculta-Ressourcen-Icons**, abkoppelbarem Zweitmonitor (`/planer/monitor`), Schichtzyklen (`/schichtplan`), Urlaubskonten sowie Feiertagskalender für alle 16 deutschen Bundesländer.
+- **VR / AR Admin-Schaltzentrale (`/cockpit/vr`):** WebXR-fähige Backoffice-Steuerzentrale mit Live-KPIs, Ressourcenradar, klickbaren 3D-Schnellportalen und eigens generierten Sculta-GLB-Modellen (`immersive-vr`, `immersive-ar` Passthrough und Desktop-3D-Orbit).
+- **Compliance, Rechtskompass, Exporte & REST-API (`X-API-Key`):** ArbZG §§ 3/4/5/6/9-11, JArbSchG inkl. Feiertage, VMA 3-Monats-Frist (28-Tage-Reset), MiLoG-Aktualitätsprüfung (`13,90 EUR` / `14,60 EUR`), öffentlicher EU/DACH-Rechtskompass (`/rechtskompass`) mit transparenter Abgrenzung offener Rechtsfragen (u. a. `BAG 5 AZR 51/24`), GoBD-Verfahrensdokumentation (`GET /audit/verfahrensdokumentation`), DATEV-Export (LODAS/LuG), SOKA-BAU-/Winterbau- & Bautagebuch-Services sowie eigenständiger Docker-**API-Sandbox-Container** (`api-showcase/`, `docker-compose.api-showcase.yml`).
+- **Sicherheit & Rollenmodell (RBAC):** 7 Rollen (`mitarbeiter`, `kolonnenführer`, `disponent`, `projektleiter`, `sachbearbeiter_lohn`, `pruefer_readonly`, `admin`) mit strikter Admin-/Prüfer-Trennung, sauber getrenntem Original-Login vs. Demo-Schnellstart (`/landing`, `/login`), Abteilungs-/Team-RBAC, WebAuthn-Passkeys, TOTP-2FA, Vier-Augen-Prinzip und Redis-Rate-Limiting.
+- **Schulung, Hilfe-Hub & Design:** 2-stufige modulare Hilfe (`/hilfe`), 15 einheitlich vertonte Praxis-Walkthroughs (`01–15` unter [`frontend/public/videos/`](frontend/public/videos) und im **[Video-Player](https://ralle1976.github.io/timestamps/)** mit MP4/WebM & Safari-Support), 4 optische UI-Stilvarianten (`werkbank_klar`, `saas_modern`, `leitstand_kompakt`, `kontrast_barrierefrei`) × 5 Theme-Presets im Light- & Dark-Mode sowie Branchen-Profile (`bau_handwerk`, `buero_agentur`, `einzelbetrieb`, `industrie_schicht`, `gastro_pflege`).
 
 ---
 
@@ -78,7 +79,9 @@ Das vollständige, bebilderte Benutzer-, Rollen-, Admin- und API-Handbuch liegt 
 | Thema | Dokument |
 |---|---|
 | Vollständiges Handbuch & Durchläufe | [GitHub Wiki](https://github.com/Ralle1976/timestamps/wiki) |
-| 13 vertonte Walkthrough-Videos (01–13) | [GitHub Pages Video-Player](https://ralle1976.github.io/timestamps/) |
+| 15 vertonte Walkthrough-Videos (01–15) | [GitHub Pages Video-Player](https://ralle1976.github.io/timestamps/) |
+| EU/DACH-Rechtsgrundlagen & offene Grenzen | [`docs/compliance/LEGAL_BASIS_AND_LIMITATIONS.md`](docs/compliance/LEGAL_BASIS_AND_LIMITATIONS.md) |
+| Bautagebuch & SOKA-BAU/Winterbau Spec | [`docs/features/BAUTAGEBUCH_UND_SOKABAU.md`](docs/features/BAUTAGEBUCH_UND_SOKABAU.md) |
 | DACH-Compliance-Benchmark & Urteile | [`docs/BENCHMARK_CREWMEISTER_DACH.md`](docs/BENCHMARK_CREWMEISTER_DACH.md) |
 | Mobile-Architektur (Flutter/Capacitor vs. PWA) | [`docs/ARCHITECTURE_MOBILE_WRAPPER_FLUTTER_VS_PWA.md`](docs/ARCHITECTURE_MOBILE_WRAPPER_FLUTTER_VS_PWA.md) |
 | Schulungskurs & bidirektionale REST-API | [`docs/SCHULUNGSKURS_CURRICULUM_UND_API.md`](docs/SCHULUNGSKURS_CURRICULUM_UND_API.md) |

@@ -20,12 +20,12 @@ from app.models.rollen import (
     ist_backoffice_rolle,
 )
 
-_REPO_ROOT = Path(__file__).resolve().parents[3]
+_TIMESTAMPS_ROOT = Path(__file__).resolve().parents[3]
 _MIGRATION = (
-    _REPO_ROOT / "backend" / "migrations" / "versions"
+    _TIMESTAMPS_ROOT / "backend" / "migrations" / "versions"
     / "p1a2b3c4d5e6_unified_self_stamping.py"
 )
-_SEED = _REPO_ROOT / "scripts" / "seed_demo.py"
+_SEED = _TIMESTAMPS_ROOT / "scripts" / "seed_demo.py"
 
 BACKOFFICE = ("admin", "disponent", "projektleiter", "sachbearbeiter_lohn", "pruefer_readonly")
 SCHREIB_BACKOFFICE = ("disponent", "projektleiter", "sachbearbeiter_lohn")

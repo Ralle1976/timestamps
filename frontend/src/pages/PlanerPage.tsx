@@ -9,11 +9,20 @@ import { Link, useNavigate } from 'react-router-dom';
 import { AlertTriangle, Boxes, CalendarClock, CalendarRange, Layers, Monitor, Printer } from 'lucide-react';
 import { MainLayout } from '../layouts';
 import { BereichsHistorieButton } from '../components/audit';
-import { ErrorBanner } from '../components/common';
+import { ErrorBanner, InfoTooltip } from '../components/common';
 import { ArbeitsplanZuweisungPanel } from '../components/planung';
 import {
-  BoardGrid, FilterBar, EinsatzDialog, MonitorVerwaltung,
-  ZOOM_TAGE, type Farbmodus, type Thema, type Zeilenhoehe, type Zoom,
+  AuftragsPlanerGrid,
+  AuslastungsMonitorPanel,
+  BoardGrid,
+  FilterBar,
+  EinsatzDialog,
+  MonitorVerwaltung,
+  ZOOM_TAGE,
+  type Farbmodus,
+  type Thema,
+  type Zeilenhoehe,
+  type Zoom,
 } from '../components/planungstafel';
 import { useI18n } from '../i18n';
 import type { DatumSlotZelle } from '../components/planungstafel/BoardGrid';
@@ -47,7 +56,9 @@ const DEFAULTS = {
 export const PlanerPage: React.FC = () => {
   const navigate = useNavigate();
   const { t } = useI18n();
-  const [ansichtModus, setAnsichtModus] = useState<'board' | 'arbeitsplaene'>('board');
+  const [ansichtModus, setAnsichtModus] = useState<
+    'board' | 'auftraege' | 'auslastung' | 'arbeitsplaene'
+  >('board');
   const [startDatum, setStartDatum] = useState(isoHeute);
   const [zoom, setZoom] = useState<Zoom>(DEFAULTS.zoom);
   const [zeilenhoehe, setZeilenhoehe] = useState<Zeilenhoehe>(DEFAULTS.zeilenhoehe);
@@ -247,6 +258,34 @@ export const PlanerPage: React.FC = () => {
               <button
                 type="button"
                 role="tab"
+                aria-selected={ansichtModus === 'auftraege'}
+                data-testid="planer-mode-auftraege"
+                onClick={() => setAnsichtModus('auftraege')}
+                className={
+                  ansichtModus === 'auftraege'
+                    ? 'min-h-[44px] bg-primary-600 px-3 py-1.5 text-xs font-semibold text-white'
+                    : 'min-h-[44px] bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:bg-surface-sunken'
+                }
+              >
+                Auftragsplaner
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={ansichtModus === 'auslastung'}
+                data-testid="planer-mode-auslastung"
+                onClick={() => setAnsichtModus('auslastung')}
+                className={
+                  ansichtModus === 'auslastung'
+                    ? 'min-h-[44px] bg-primary-600 px-3 py-1.5 text-xs font-semibold text-white'
+                    : 'min-h-[44px] bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:bg-surface-sunken'
+                }
+              >
+                Auslastungsmonitor
+              </button>
+              <button
+                type="button"
+                role="tab"
                 aria-selected={ansichtModus === 'arbeitsplaene'}
                 data-testid="planer-mode-arbeitsplaene"
                 onClick={() => setAnsichtModus('arbeitsplaene')}
@@ -259,6 +298,11 @@ export const PlanerPage: React.FC = () => {
                 {t('arbeitsplaene.tabPlans')}
               </button>
             </div>
+            <InfoTooltip
+              title="Planer-Ansichten (Woche, Monat, Grobplanung)"
+              text="Wechseln Sie nahtlos zwischen Ressourcenplaner (mit Sculta-Ressourcen-Icons), Auftragsplaner (nach Baustelle/Auftrag gruppiert), Auslastungsmonitor (Soll/Ist-Feinjustierung für Mitarbeiter, Fahrzeuge & Maschinen) und Vorlagen/Arbeitsplänen. Alle Zeiträume lassen sich von Stunde/Woche bis Quartal (Grobplanung) umschalten."
+              align="right"
+            />
             <Link
               to="/urlaubskonto"
               className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-ink-strong bg-surface-canvas px-3 py-1.5 text-xs font-semibold text-ink hover:bg-surface-sunken"
@@ -417,7 +461,7 @@ export const PlanerPage: React.FC = () => {
           />
         )}
 
-        {board && (
+        {board && ansichtModus === 'board' && (
           <BoardGrid
             board={board}
             startDatum={startDatum}
@@ -429,6 +473,24 @@ export const PlanerPage: React.FC = () => {
             onZellClick={(z) => { setDialogZelle(z); setDialogRange(null); }}
             onDragLive={setDragInfo}
             onDragCommit={dragCommit}
+          />
+        )}
+
+        {board && ansichtModus === 'auftraege' && (
+          <AuftragsPlanerGrid
+            board={board}
+            startDatum={startDatum}
+            zoom={zoom}
+            thema={thema}
+            onZellClick={(z) => { setDialogZelle(z); setDialogRange(null); }}
+          />
+        )}
+
+        {board && ansichtModus === 'auslastung' && (
+          <AuslastungsMonitorPanel
+            board={board}
+            startDatum={startDatum}
+            zoom={zoom}
           />
         )}
 

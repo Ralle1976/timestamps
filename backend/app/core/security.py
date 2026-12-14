@@ -252,10 +252,10 @@ def verify_token(token: str, expected_type: str = "access") -> Optional[Dict[str
             )
             return None
 
-        # Tokens that carry an issuer must match our configured issuer;
-        # tokens without iss stay acceptable for compatibility.
+        # Tokens that carry an issuer must come from us (including legacy
+        # "timestamps"); tokens without iss stay acceptable for compatibility.
         iss = payload.get("iss")
-        if iss is not None and iss != settings.JWT_ISSUER:
+        if iss is not None and iss not in {settings.JWT_ISSUER, "timestamps"}:
             logger.warning("token_issuer_mismatch", issuer=iss)
             return None
 

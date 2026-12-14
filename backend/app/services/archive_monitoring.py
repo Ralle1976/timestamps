@@ -1,5 +1,5 @@
 """
-TimeStamps - Archive Monitoring & Alerts Service
+Timestamps - Archive Monitoring & Alerts Service
 
 Funktionalität:
 - Überwachung des Archivierungsstatus
