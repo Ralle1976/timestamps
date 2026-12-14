@@ -70,4 +70,14 @@
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
+  <url>
+    <loc>https://ralle1976.github.io/timestamps/videos/14-ressourcenplaner-auslastung-vr-cockpit.mp4</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://ralle1976.github.io/timestamps/videos/15-api-sandbox-rechtskompass-gobd.mp4</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
 </urlset>
