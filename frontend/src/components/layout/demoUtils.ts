@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { fetchDemoStatus, type DemoStatus } from '../../services/authService';
+import { fetchDemoStatus, type DemoRolle, type DemoStatus } from '../../services/authService';
 
 export const WIKI_HANDBOOK_URL = 'https://github.com/Ralle1976/timestamps/wiki';
 export const DEMO_TOUR_EVENT = 'timestamps:start-demo-tour';
@@ -25,6 +25,25 @@ export function getCachedDemoMode(): boolean | null {
 
 export function setCachedDemoMode(val: boolean): void {
   cachedDemoMode = val;
+}
+
+export function needsDemoRoleSwitch(
+  user: { rolle?: string; erfassungsmodus?: string } | null | undefined,
+  canStampTime: boolean,
+  targetRolle: DemoRolle
+): boolean {
+  if (!user) return true;
+  if (targetRolle === 'admin') return user.rolle !== 'admin';
+  if (targetRolle === 'kolonnenfuehrer' || targetRolle === 'kolonnenfuehrer_multi') {
+    return user.rolle !== 'kolonnenführer' && user.rolle !== 'admin';
+  }
+  if (targetRolle === 'mitarbeiter') {
+    return !canStampTime || user.rolle !== 'mitarbeiter' || user.erfassungsmodus === 'auftragsbezogen';
+  }
+  if (targetRolle === 'mitarbeiter_auftrag') {
+    return !canStampTime || user.rolle !== 'mitarbeiter' || user.erfassungsmodus !== 'auftragsbezogen';
+  }
+  return false;
 }
 
 export function useIsDemoMode(): boolean {

@@ -3,18 +3,52 @@
  * Eingebunden auf /hilfe und /demo-videos (mit lazy preload="none").
  */
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Film, PlayCircle } from 'lucide-react';
+import toast from 'react-hot-toast';
 import {
   DEMO_STEP_VIDEOS,
   VIDEO_KATEGORIEN,
+  type StepVideoGuide,
   type VideoKategorie,
 } from '../../data/videoGuides';
+import { useAuth } from '../../hooks';
+import { getErrorMessage } from '../../services';
+import { needsDemoRoleSwitch, useIsDemoMode } from '../layout/demoUtils';
 import { cn } from '../../utils';
 
 export const VideoGuidesSection: React.FC = () => {
   const [kategorie, setKategorie] = useState<VideoKategorie>('alle');
   const [unavailable, setUnavailable] = useState<Record<string, boolean>>({});
+  const [openingId, setOpeningId] = useState<string | null>(null);
+  const navigate = useNavigate();
+  const demoMode = useIsDemoMode();
+  const { user, isAuthenticated, canStampTime, demoLogin } = useAuth();
+
+  const handleOpenDemoFeature = async (v: StepVideoGuide) => {
+    if (openingId) return;
+    if (!demoMode) {
+      navigate(v.targetRoute);
+      return;
+    }
+    const authUser = isAuthenticated ? user : null;
+    if (!needsDemoRoleSwitch(authUser, canStampTime, v.demoRolle)) {
+      navigate(v.targetRoute);
+      return;
+    }
+    setOpeningId(v.id);
+    try {
+      await demoLogin(v.demoRolle);
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('timestamps:sandbox-changed'));
+      }
+      navigate(v.targetRoute);
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+    } finally {
+      setOpeningId(null);
+    }
+  };
 
   const visibleVideos =
     kategorie === 'alle'
@@ -94,9 +128,25 @@ export const VideoGuidesSection: React.FC = () => {
               )}
               <div className="flex items-center justify-between text-xs">
                 <span className="font-mono text-[11px] text-ink-muted">{v.file}</span>
-                <Link to={v.targetRoute} className="font-semibold text-primary-700 hover:underline">
-                  Funktion öffnen →
-                </Link>
+                {demoMode ? (
+                  <button
+                    type="button"
+                    data-testid={`video-open-${v.id}`}
+                    disabled={openingId !== null}
+                    onClick={() => void handleOpenDemoFeature(v)}
+                    className="font-semibold text-primary-700 hover:underline disabled:opacity-60"
+                  >
+                    {openingId === v.id ? 'Demo-Rolle wird geöffnet…' : 'Funktion öffnen →'}
+                  </button>
+                ) : (
+                  <Link
+                    to={v.targetRoute}
+                    data-testid={`video-open-${v.id}`}
+                    className="font-semibold text-primary-700 hover:underline"
+                  >
+                    Funktion öffnen →
+                  </Link>
+                )}
               </div>
             </div>
           </article>

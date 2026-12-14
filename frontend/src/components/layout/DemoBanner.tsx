@@ -265,7 +265,7 @@ export const DemoBanner: React.FC = () => {
           <button
             type="button"
             data-testid="banner-video-help-btn"
-            onClick={() => navigate('/hilfe')}
+            onClick={() => navigate(user ? '/hilfe' : '/demo-videos')}
             className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-primary-600/40 bg-primary-50/70 px-2.5 py-1.5 text-xs font-semibold text-primary-700 transition-colors hover:bg-primary-100"
           >
             <PlayCircle className="h-3.5 w-3.5 shrink-0 text-primary-600" aria-hidden="true" />

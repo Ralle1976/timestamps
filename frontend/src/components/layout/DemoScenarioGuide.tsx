@@ -18,9 +18,14 @@ import {
   X,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { simulateForgottenClockout, getErrorMessage } from '../../services';
+import { simulateForgottenClockout, getErrorMessage, type DemoRolle } from '../../services';
 import { useAuth } from '../../hooks';
-import { DEMO_SCENARIO_EVENT, DEMO_TOUR_DISMISS_EVENT } from './demoUtils';
+import {
+  DEMO_SCENARIO_EVENT,
+  DEMO_TOUR_DISMISS_EVENT,
+  needsDemoRoleSwitch,
+  useIsDemoMode,
+} from './demoUtils';
 
 interface ScenarioStep {
   title: string;
@@ -34,6 +39,7 @@ interface ScenarioDef {
   id: string;
   title: string;
   roleHint: string;
+  demoRolle: DemoRolle;
   summary: string;
   steps: ScenarioStep[];
 }
@@ -43,6 +49,7 @@ const SCENARIOS: ScenarioDef[] = [
     id: 'mitarbeiter',
     title: '1. Mitarbeiter-Tag (Kommen → Pause → Dienstgang → Feierabend)',
     roleHint: 'Empfohlen: Mitarbeiter (Lukas Becker)',
+    demoRolle: 'mitarbeiter',
     summary: 'Der klassische Arbeitstag am Smartphone oder Desktop inklusive Schnellwahl-Sternchen (★).',
     steps: [
       {
@@ -71,6 +78,7 @@ const SCENARIOS: ScenarioDef[] = [
     id: 'auftrag',
     title: '2. Auftragsbezogen arbeiten & 1-Klick-Umstempeln',
     roleHint: 'Empfohlen: Mitarbeiter oder Kolonnenführer',
+    demoRolle: 'mitarbeiter_auftrag',
     summary: 'Direkt auf eine Baustelle stempeln, nahtlos zwischen Aufträgen wechseln und Fahrtkosten/VMA erfassen.',
     steps: [
       {
@@ -95,6 +103,7 @@ const SCENARIOS: ScenarioDef[] = [
     id: 'kolonne',
     title: '3. Kolonne führen (Team einstempeln, umbuchen, Feierabend)',
     roleHint: 'Rolle: Kolonnenführer (Markus Weber)',
+    demoRolle: 'kolonnenfuehrer',
     summary: 'Als Kolonnenführer die Mannschaft gemeinsam einstempeln, auf einen Auftrag buchen und gezielt einzeln oder komplett in Feierabend schicken.',
     steps: [
       {
@@ -125,6 +134,7 @@ const SCENARIOS: ScenarioDef[] = [
     id: 'vortag',
     title: '4. Vergessenes Ausstempeln vom Vortag nachholen',
     roleHint: 'Rolle: Mitarbeiter oder Kolonnenführer',
+    demoRolle: 'mitarbeiter',
     summary: 'Simuliert ein offenes „Kommen“ von gestern ohne „Gehen“ — die App erkennt es automatisch und führt Sie zum Nachholen.',
     steps: [
       {
@@ -146,6 +156,7 @@ const SCENARIOS: ScenarioDef[] = [
     id: 'admin',
     title: '5. Admin von A–Z (Zeitmodell → Schichtplan → Mitarbeiter → Kolonne)',
     roleHint: 'Rolle: Admin (Sabine Mustermann)',
+    demoRolle: 'admin',
     summary: 'Das komplette Backoffice-Setup ohne versteckte IDs oder Datenbankeingriffe.',
     steps: [
       {
@@ -171,7 +182,8 @@ const SCENARIOS: ScenarioDef[] = [
 ];
 
 export const DemoScenarioGuide: React.FC = () => {
-  const { canStampTime, isAdmin } = useAuth();
+  const { user, isAuthenticated, canStampTime, isAdmin, demoLogin } = useAuth();
+  const demoMode = useIsDemoMode();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -188,11 +200,33 @@ export const DemoScenarioGuide: React.FC = () => {
     return () => window.removeEventListener(DEMO_SCENARIO_EVENT, handler);
   }, []);
 
-  const openScenarioTarget = (route: string, targetSelector?: string) => {
+  const openScenarioTarget = async (
+    route: string,
+    targetSelector?: string,
+    targetRolle?: DemoRolle
+  ) => {
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent(DEMO_TOUR_DISMISS_EVENT));
       if (window.innerWidth < 768) {
         setOpen(false);
+      }
+    }
+    if (demoMode && !isAuthenticated && route.startsWith('/hilfe')) {
+      navigate('/demo-videos');
+      return;
+    }
+    if (demoMode && targetRolle) {
+      const authUser = isAuthenticated ? user : null;
+      if (needsDemoRoleSwitch(authUser, canStampTime, targetRolle)) {
+        try {
+          await demoLogin(targetRolle);
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('timestamps:sandbox-changed'));
+          }
+        } catch (err) {
+          toast.error(getErrorMessage(err));
+          return;
+        }
       }
     }
     navigate(route);
@@ -272,7 +306,7 @@ export const DemoScenarioGuide: React.FC = () => {
         <div className="mt-3 space-y-2">
           <button
             type="button"
-            onClick={() => openScenarioTarget('/hilfe#video-guides-heading')}
+            onClick={() => void openScenarioTarget('/hilfe#video-guides-heading')}
             data-testid="scenario-guide-videos-btn"
             className="flex w-full items-center justify-between gap-2 rounded-lg border border-primary-600/40 bg-primary-50/70 px-3 py-2 text-start text-xs font-semibold text-primary-700 transition-colors hover:bg-primary-100"
           >
@@ -330,7 +364,9 @@ export const DemoScenarioGuide: React.FC = () => {
                       {st.route && (
                         <button
                           type="button"
-                          onClick={() => openScenarioTarget(st.route!, st.targetSelector)}
+                          onClick={() =>
+                            void openScenarioTarget(st.route!, st.targetSelector, active.demoRolle)
+                          }
                           className="inline-flex min-h-[32px] items-center gap-1 rounded bg-primary-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-primary-700"
                         >
                           <Play className="h-3 w-3" />

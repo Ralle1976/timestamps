@@ -35,6 +35,9 @@ import { DemoLandingGuide } from '../layout/DemoLandingGuide';
 import { setCachedDemoMode } from '../layout/demoUtils';
 import { EmployeeAvatar } from '../common/EmployeeAvatar';
 import { KioskTerminal } from '../kiosk/KioskTerminal';
+import { VideoGuidesSection } from '../common/VideoGuidesSection';
+import { needsDemoRoleSwitch } from '../layout/demoUtils';
+import { DEMO_STEP_VIDEOS } from '../../data/videoGuides';
 import {
   applyTenantThemeToDom,
   sanitizeBranding,
@@ -146,5 +149,35 @@ describe('Wave 7 UI: 4 Optische Varianten, Mitarbeiterfoto & DACH-Rechtssicherhe
     );
     expect(kioskHtml).toContain('Lukas Becker');
     expect(kioskHtml).toContain('Initialen Lukas Becker');
+  });
+
+  it('ordent jedem Video-Guide eine gueltige demoRolle zu und erkennt Demo-Direktsprung ohne Login', () => {
+    expect(DEMO_STEP_VIDEOS).toHaveLength(13);
+    expect(DEMO_STEP_VIDEOS.find((v) => v.id === '01')?.demoRolle).toBe('mitarbeiter');
+    expect(DEMO_STEP_VIDEOS.find((v) => v.id === '02')?.demoRolle).toBe('mitarbeiter_auftrag');
+    expect(DEMO_STEP_VIDEOS.find((v) => v.id === '03')?.demoRolle).toBe('kolonnenfuehrer');
+    expect(DEMO_STEP_VIDEOS.find((v) => v.id === '13')?.demoRolle).toBe('admin');
+
+    expect(needsDemoRoleSwitch(null, false, 'admin')).toBe(true);
+    expect(needsDemoRoleSwitch({ rolle: 'mitarbeiter', erfassungsmodus: 'kommen_gehen' }, true, 'admin')).toBe(true);
+    expect(needsDemoRoleSwitch({ rolle: 'admin' }, false, 'mitarbeiter')).toBe(true);
+    expect(needsDemoRoleSwitch({ rolle: 'admin' }, false, 'admin')).toBe(false);
+    expect(needsDemoRoleSwitch({ rolle: 'mitarbeiter', erfassungsmodus: 'auftragsbezogen' }, true, 'mitarbeiter_auftrag')).toBe(false);
+    expect(needsDemoRoleSwitch({ rolle: 'mitarbeiter', erfassungsmodus: 'kommen_gehen' }, true, 'mitarbeiter_auftrag')).toBe(true);
+
+    setCachedDemoMode(true);
+    let videoHtml = '';
+    try {
+      videoHtml = renderToStaticMarkup(
+        <MemoryRouter>
+          <VideoGuidesSection />
+        </MemoryRouter>
+      );
+    } finally {
+      setCachedDemoMode(false);
+    }
+    expect(videoHtml).toContain('data-testid="video-open-01"');
+    expect(videoHtml).toContain('data-testid="video-open-13"');
+    expect(videoHtml).toContain('type="button"');
   });
 });

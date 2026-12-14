@@ -1,3 +1,5 @@
+import type { DemoRolle } from '../services/authService';
+
 export type VideoKategorie =
   | 'alle'
   | 'einstieg'
@@ -9,6 +11,7 @@ export interface StepVideoGuide {
   id: string;
   title: string;
   role: string;
+  demoRolle: DemoRolle;
   category: Exclude<VideoKategorie, 'alle'>;
   categoryLabel: string;
   duration: string;
@@ -30,6 +33,7 @@ export const DEMO_STEP_VIDEOS: StepVideoGuide[] = [
     id: '01',
     title: '01 · Mitarbeiter: Stempeln, Pause & Stern-Schnellwahl',
     role: 'Mitarbeiter (Kommen/Gehen)',
+    demoRolle: 'mitarbeiter',
     category: 'einstieg',
     categoryLabel: 'Ersteinweisung & Feld',
     duration: 'ca. 45 Sek.',
@@ -42,6 +46,7 @@ export const DEMO_STEP_VIDEOS: StepVideoGuide[] = [
     id: '02',
     title: '02 · Auftragsbezogen stempeln & Vortag-Warnung schließen',
     role: 'Mitarbeiter (Auftragsbezogen)',
+    demoRolle: 'mitarbeiter_auftrag',
     category: 'einstieg',
     categoryLabel: 'Ersteinweisung & Feld',
     duration: 'ca. 50 Sek.',
@@ -54,6 +59,7 @@ export const DEMO_STEP_VIDEOS: StepVideoGuide[] = [
     id: '03',
     title: '03 · Kolonnenführer: Team-Sammelstempeln & Pause',
     role: 'Kolonnenführer',
+    demoRolle: 'kolonnenfuehrer',
     category: 'einstieg',
     categoryLabel: 'Ersteinweisung & Feld',
     duration: 'ca. 55 Sek.',
@@ -66,6 +72,7 @@ export const DEMO_STEP_VIDEOS: StepVideoGuide[] = [
     id: '04',
     title: '04 · Admin-Schnellstart: Vom Stammdaten-Setup bis zur Auswertung',
     role: 'Admin (Gesamtüberblick)',
+    demoRolle: 'admin',
     category: 'einstieg',
     categoryLabel: 'Ersteinweisung & Feld',
     duration: 'ca. 60 Sek.',
@@ -78,6 +85,7 @@ export const DEMO_STEP_VIDEOS: StepVideoGuide[] = [
     id: '05',
     title: '05 · Multikolonne, Bauakte, Leistungsnachweis & Fehlzeiten',
     role: 'Admin / Projektleitung',
+    demoRolle: 'admin',
     category: 'einstieg',
     categoryLabel: 'Ersteinweisung & Feld',
     duration: 'ca. 60 Sek.',
@@ -90,6 +98,7 @@ export const DEMO_STEP_VIDEOS: StepVideoGuide[] = [
     id: '06',
     title: '06 · Mitarbeiter, eigene Merkmale & Lebenszyklus-Historie',
     role: 'Admin / Personal',
+    demoRolle: 'admin',
     category: 'stammdaten',
     categoryLabel: 'Personal, Rechte & Modelle',
     duration: 'ca. 55 Sek.',
@@ -102,6 +111,7 @@ export const DEMO_STEP_VIDEOS: StepVideoGuide[] = [
     id: '07',
     title: '07 · Granulare Berechtigungen, Datenschutz & Kontobewegungen (+/-)',
     role: 'Admin / Sachbearbeitung Lohn',
+    demoRolle: 'admin',
     category: 'stammdaten',
     categoryLabel: 'Personal, Rechte & Modelle',
     duration: 'ca. 60 Sek.',
@@ -114,6 +124,7 @@ export const DEMO_STEP_VIDEOS: StepVideoGuide[] = [
     id: '08',
     title: '08 · Zeitmodelle (Woche/Jahr/Saison/Gleitzeit) & Regel-Simulator',
     role: 'Admin / Arbeitszeitrecht',
+    demoRolle: 'admin',
     category: 'stammdaten',
     categoryLabel: 'Personal, Rechte & Modelle',
     duration: 'ca. 55 Sek.',
@@ -126,6 +137,7 @@ export const DEMO_STEP_VIDEOS: StepVideoGuide[] = [
     id: '09',
     title: '09 · SOLL-Planer, Zweitmonitor, Schichtplan & digitale Regieberichte',
     role: 'Disponent / Bauleitung',
+    demoRolle: 'admin',
     category: 'planung_lohn',
     categoryLabel: 'Planung, Aufträge & Lohn',
     duration: 'ca. 60 Sek.',
@@ -138,6 +150,7 @@ export const DEMO_STEP_VIDEOS: StepVideoGuide[] = [
     id: '10',
     title: '10 · 4-Quadranten-Leistungen, Auswertung, Monatsabschluss & DATEV',
     role: 'Sachbearbeitung Lohn / Admin',
+    demoRolle: 'admin',
     category: 'planung_lohn',
     categoryLabel: 'Planung, Aufträge & Lohn',
     duration: 'ca. 60 Sek.',
@@ -150,6 +163,7 @@ export const DEMO_STEP_VIDEOS: StepVideoGuide[] = [
     id: '11',
     title: '11 · Kiosk-Wandterminal, Arbeitsschutz & GoBD-Auditkette',
     role: 'Admin / Prüfer (read-only)',
+    demoRolle: 'admin',
     category: 'api_audit',
     categoryLabel: 'Audit, Kiosk & API',
     duration: 'ca. 50 Sek.',
@@ -162,6 +176,7 @@ export const DEMO_STEP_VIDEOS: StepVideoGuide[] = [
     id: '12',
     title: '12 · REST-API: X-API-Key, Einweg-Abruf & Bidirektionaler ERP-Sync',
     role: 'Admin / IT-Schnittstelle',
+    demoRolle: 'admin',
     category: 'api_audit',
     categoryLabel: 'Audit, Kiosk & API',
     duration: 'ca. 55 Sek.',
@@ -174,6 +189,7 @@ export const DEMO_STEP_VIDEOS: StepVideoGuide[] = [
     id: '13',
     title: '13 · 4 Optische Varianten, Mitarbeiterfoto & Rechtssicherheit (EuGH/BAG/DSGVO)',
     role: 'Admin / Datenschutz & Branding',
+    demoRolle: 'admin',
     category: 'stammdaten',
     categoryLabel: 'Personal, Rechte & Modelle',
     duration: 'ca. 45 Sek.',
