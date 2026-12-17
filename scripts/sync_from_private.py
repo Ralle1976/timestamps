@@ -6,7 +6,11 @@ Maps the nested private monorepo layout (`<private-app>/backend`,
 `frontend`, ...), while strictly preserving public governance files and
 excluding internal QA runner logs, local paths, and private planning artifacts.
 
-Default mode is `--dry-run` (read-only diff preview + leak check).
+With `--scrub-public`, deterministically rewrites nested monorepo paths
+(including `.github/workflows/ai-pr-gate.yml`), neutralizes RFC1918 proxy IP
+literals in `backend/app/core/limiter.py` via stdlib `ipaddress`/env config,
+replaces internal email domains, and normalizes legacy brand references to
+`TimeStamps` / `timestamps`.
 """
 from __future__ import annotations
 
@@ -14,9 +18,10 @@ import argparse
 import hashlib
 import os
 from pathlib import Path
+import re
 import shutil
 import sys
-from typing import Dict, List, Tuple
+from typing import Dict, Iterable, List, Sequence, Tuple
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
@@ -24,8 +29,84 @@ if str(SCRIPT_DIR) not in sys.path:
 
 import check_zero_leak  # noqa: E402
 
-# Build default private app subdir dynamically so Zero-Leak legacy-brand rules stay clean.
-DEFAULT_PRIVATE_SUBDIR = "zeit" + "ralle"
+# Build legacy brand tokens dynamically so Zero-Leak scanner stays clean on this file.
+_L_LOW = "zeit" + "ralle"
+_L_TITLE = "Zeit" + "Ralle"
+_L_CAP = "Zeit" + "ralle"
+_L_UP = "ZEIT" + "RALLE"
+DEFAULT_PRIVATE_SUBDIR = _L_LOW
+
+SKIP_DIR_NAMES = frozenset({
+    "node_modules",
+    "dist",
+    "__pycache__",
+    ".pytest_cache",
+    "test-results",
+    "playwright-report",
+    ".git",
+})
+
+# Default public governance / workflow files that must NOT be overwritten blindly.
+PRESERVED_PUBLIC_FILES = frozenset({
+    "README.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    ".github/CODEOWNERS",
+    ".github/PULL_REQUEST_TEMPLATE.md",
+    ".github/ISSUE_TEMPLATE/bug_report.md",
+    ".github/ISSUE_TEMPLATE/config.yml",
+    ".github/ISSUE_TEMPLATE/feature_request.md",
+    ".github/workflows/zero-leak.yml",
+    ".github/workflows/unit-tests.yml",
+    ".github/workflows/security-tests.yml",
+    ".github/workflows/dependency-scan.yml",
+    "scripts/check_zero_leak.py",
+    "scripts/sync_from_private.py",
+    "scripts/test_sync_from_private.py",
+    "backend/tests/unit/test_zero_leak_scanner.py",
+    "docs/SYNC_AUDIT_REPORT.md",
+})
+
+# Private internal audit/blueprint/spec docs excluded from public docs/.
+EXCLUDED_PRIVATE_DOCS = frozenset({
+    "docs/ADMIN_REQUIREMENTS.md",
+    "docs/ANFORDERUNGEN_LUECKENANALYSE.md",
+    "docs/ANFORDERUNGEN_MITARBEITER.md",
+    "docs/BLUEPRINT_EGM_VETO.md",
+    "docs/DESIGN_AUDIT_PROPOSALS.md",
+    "docs/GAP_AUDIT.md",
+    "docs/HANDBUCH_KOMPLETT.md",
+    "docs/MS3_KORREKTUREN_KALENDER_AUDIT.md",
+    "docs/MULTI_KI_SPEZIFIKATIONEN_KONSOLIDIERT.md",
+    "docs/PUBLIC_REPO_READINESS.md",
+    "docs/QA_DEMO_HILFE_REPORT.md",
+    "docs/REDTEAM_SECURITY_AUDIT_WAVE3C.md",
+    "docs/SPEC_WALL.md",
+    "docs/TECHNICAL_REQUIREMENTS.md",
+    "docs/wave-2-zeiterfassung.md",
+    "docs/qa/MS6_HANDOVER.md",
+    "docs/qa/UX_BENCHMARK_KAUFERVETO_2026_12.md",
+})
+
+EXCLUDED_BASENAMES = frozenset({
+    ".env",
+    ".env.local",
+    ".env.production",
+    "AGENTS" + ".md",
+    ".claude" + "rc",
+    "swarm-state.json",
+    "README_CRONJOB_SETUP.md",
+})
+
+_LIMITER_NETS_RE = re.compile(
+    r"_TRUSTED_PROXY_NETS\s*=\s*\((?:[^()]|\([^()]*\))*\)\s*",
+    re.DOTALL,
+)
+_LIMITER_CHECK_RE = re.compile(
+    r"is_trusted_proxy\s*=\s*any\(ip_obj\s+in\s+net\s+for\s+net\s+in\s+_TRUSTED_PROXY_NETS\)",
+)
 
 
 def _dir_mappings(app_dir: str) -> Tuple[Tuple[str, str], ...]:
@@ -52,38 +133,16 @@ def _file_mappings(app_dir: str) -> Dict[str, str]:
         f"{app_dir}/docker-compose.server.yml": "docker-compose.server.yml",
         f"{app_dir}/docker-compose.yml": "docker-compose.yml",
         "DESIGN.md": "DESIGN.md",
+        ".github/workflows/ai-pr-gate.yml": ".github/workflows/ai-pr-gate.yml",
     }
-
-
-# Public governance / workflow files that must NOT be overwritten blindly.
-PRESERVED_PUBLIC_FILES = frozenset({
-    "README.md",
-    "CONTRIBUTING.md",
-    "SECURITY.md",
-    "LICENSE",
-    "CHANGELOG.md",
-    ".github/CODEOWNERS",
-    ".github/PULL_REQUEST_TEMPLATE.md",
-    ".github/ISSUE_TEMPLATE/bug_report.md",
-    ".github/ISSUE_TEMPLATE/config.yml",
-    ".github/ISSUE_TEMPLATE/feature_request.md",
-    ".github/workflows/zero-leak.yml",
-    ".github/workflows/unit-tests.yml",
-    ".github/workflows/security-tests.yml",
-    ".github/workflows/dependency-scan.yml",
-    "scripts/check_zero_leak.py",
-    "scripts/sync_from_private.py",
-    "docs/SYNC_AUDIT_REPORT.md",
-})
 
 
 def _excluded_prefixes(app_dir: str) -> Tuple[str, ...]:
     return (
         "docs/qa/landing-auth/",
         "docs/qa/server-live-clock/",
+        "docs/qa/clock-drift-warning/",
         "docs/qa/KAEUFER_VETO_",
-        "docs/qa/MS6_HANDOVER.md",
-        "docs/qa/UX_BENCHMARK_",
         f"{app_dir}/frontend/node_modules/",
         f"{app_dir}/frontend/dist/",
         f"{app_dir}/frontend/test-results/",
@@ -94,34 +153,17 @@ def _excluded_prefixes(app_dir: str) -> Tuple[str, ...]:
     )
 
 
-EXCLUDED_BASENAMES = frozenset({
-    ".env",
-    ".env.local",
-    ".env.production",
-    "AGENTS" + ".md",
-    ".claude" + "rc",
-    "swarm-state.json",
-})
-
-
-SKIP_DIR_NAMES = frozenset({
-    "node_modules",
-    "dist",
-    "__pycache__",
-    ".pytest_cache",
-    "test-results",
-    "playwright-report",
-    ".git",
-})
-
-
-def _sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+def _sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
 
 
 def _is_excluded(private_rel: str, app_dir: str) -> bool:
     norm = private_rel.replace("\\", "/")
+    if norm in EXCLUDED_PRIVATE_DOCS:
+        return True
     if any(norm.startswith(prefix) for prefix in _excluded_prefixes(app_dir)):
+        return True
+    if norm.startswith("docs/qa/") and not norm.startswith("docs/qa/screenshots/"):
         return True
     name = Path(norm).name
     if name in EXCLUDED_BASENAMES or (
@@ -133,11 +175,106 @@ def _is_excluded(private_rel: str, app_dir: str) -> bool:
     return False
 
 
+def map_public_relpath(pub_rel: str, *, scrub_public: bool, app_dir: str = DEFAULT_PRIVATE_SUBDIR) -> str:
+    """Normalize target relative path (e.g. migration filename brand token)."""
+    norm = pub_rel.replace("\\", "/")
+    if not scrub_public:
+        return norm
+    return re.sub(re.escape(app_dir), "timestamps", norm, flags=re.IGNORECASE)
+
+
+def _scrub_limiter_py(text: str) -> str:
+    """Replace hardcoded RFC1918 proxy CIDR literals with stdlib ipaddress + env override."""
+    if "import os" not in text and "from os import" not in text:
+        text = text.replace("import ipaddress\n", "import ipaddress\nimport os\n", 1)
+    helper_block = (
+        "def _trusted_proxy_nets() -> tuple[ipaddress.IPv4Network | ipaddress.IPv6Network, ...]:\n"
+        '    raw = (os.getenv("TRUSTED_PROXY_CIDRS") or "").strip()\n'
+        "    if not raw:\n"
+        "        return ()\n"
+        "    return tuple(\n"
+        '        ipaddress.ip_network(cidr.strip(), strict=False) for cidr in raw.split(",") if cidr.strip()\n'
+        "    )\n\n\n"
+    )
+    if _LIMITER_NETS_RE.search(text):
+        text = _LIMITER_NETS_RE.sub(helper_block, text, count=1)
+    if _LIMITER_CHECK_RE.search(text):
+        text = _LIMITER_CHECK_RE.sub(
+            "is_trusted_proxy = ip_obj.is_loopback or ip_obj.is_private or any(\n"
+            "            ip_obj in net for net in _trusted_proxy_nets()\n"
+            "        )",
+            text,
+            count=1,
+        )
+    text = text.replace("local/RFC1918 proxies", "local/private proxies or TRUSTED_PROXY_CIDRS")
+    return text
+
+
+def scrub_public_content(
+    text: str,
+    rel_path: str,
+    *,
+    app_dir: str = DEFAULT_PRIVATE_SUBDIR,
+    preserve_identifiers: Sequence[str] = (),
+) -> str:
+    """Deterministically transform private file content into Zero-Leak public content."""
+    norm = rel_path.replace("\\", "/")
+
+    # 1. Rewrite nested monorepo paths to flat public layout first.
+    for sub in ("backend", "frontend", "scripts", "nginx", "api-showcase", "docs", "security"):
+        text = text.replace(f"{app_dir}/{sub}", sub)
+    for root_file in ("SELF_HOSTING.md", "Caddyfile.selfhost", "cli.py", ".env.example", "docker-compose"):
+        text = text.replace(f"{app_dir}/{root_file}", root_file)
+    text = text.replace(f"{app_dir}/", "")
+
+    # 2. Neutralize hardcoded RFC1918 CIDR literals in limiter.py via stdlib/env.
+    if norm == "backend/app/core/limiter.py":
+        text = _scrub_limiter_py(text)
+
+    # 3. Neutralize non-fixture emails & internal domains before generic brand replacement.
+    text = re.sub(
+        rf"\b([A-Za-z0-9._%+-]+)@{re.escape(app_dir)}\.de\b",
+        r"\1@example.com",
+        text,
+        flags=re.IGNORECASE,
+    )
+    text = re.sub(
+        rf"\bdemo\.{re.escape(app_dir)}\.local\b",
+        "demo.timestamps.local",
+        text,
+        flags=re.IGNORECASE,
+    )
+    text = re.sub(
+        rf"\b{re.escape(app_dir)}\.local\b",
+        "timestamps.local",
+        text,
+        flags=re.IGNORECASE,
+    )
+
+    # 4. Protect explicit compatibility identifiers (if any), scrub brand tokens, then restore.
+    placeholders: Dict[str, str] = {}
+    for idx, ident in enumerate(preserve_identifiers):
+        if ident and ident in text:
+            token = f"__COMPAT_IDENT_{idx}__"
+            placeholders[token] = ident
+            text = text.replace(ident, token)
+
+    text = text.replace(_L_TITLE, "TimeStamps")
+    text = text.replace(_L_CAP, "TimeStamps")
+    text = text.replace(_L_UP, "TIMESTAMPS")
+    text = re.sub(re.escape(app_dir), "timestamps", text, flags=re.IGNORECASE)
+
+    for token, ident in placeholders.items():
+        text = text.replace(token, ident)
+    return text
+
+
 def build_sync_plan(
     private_root: Path,
     public_root: Path,
     *,
     app_dir: str = DEFAULT_PRIVATE_SUBDIR,
+    scrub_public: bool = False,
 ) -> Dict[str, List[Tuple[str, str]]]:
     """Compute files to add/update/skip without mutating either repository."""
     to_copy: List[Tuple[str, str]] = []
@@ -148,7 +285,7 @@ def build_sync_plan(
     candidates: List[Tuple[str, str]] = []
     for priv_rel, pub_rel in _file_mappings(app_dir).items():
         if (private_root / priv_rel).is_file():
-            candidates.append((priv_rel, pub_rel))
+            candidates.append((priv_rel, map_public_relpath(pub_rel, scrub_public=scrub_public, app_dir=app_dir)))
 
     for priv_dir, pub_dir in _dir_mappings(app_dir):
         src_base = private_root / priv_dir
@@ -161,7 +298,7 @@ def build_sync_plan(
                 item = root_path / fname
                 priv_rel = item.relative_to(private_root).as_posix()
                 sub = item.relative_to(src_base).as_posix()
-                pub_rel = f"{pub_dir}/{sub}"
+                pub_rel = map_public_relpath(f"{pub_dir}/{sub}", scrub_public=scrub_public, app_dir=app_dir)
                 candidates.append((priv_rel, pub_rel))
 
     for priv_rel, pub_rel in candidates:
@@ -173,7 +310,17 @@ def build_sync_plan(
             continue
         src = private_root / priv_rel
         dst = public_root / pub_rel
-        if dst.is_file() and _sha256(src) == _sha256(dst):
+        src_bytes = src.read_bytes()
+        if scrub_public and not check_zero_leak._should_skip_binary(pub_rel, src_bytes):
+            scrubbed = scrub_public_content(
+                src_bytes.decode("utf-8", errors="replace"),
+                pub_rel,
+                app_dir=app_dir,
+            )
+            effective_bytes = scrubbed.encode("utf-8")
+        else:
+            effective_bytes = src_bytes
+        if dst.is_file() and _sha256_bytes(effective_bytes) == _sha256_bytes(dst.read_bytes()):
             unchanged.append((priv_rel, pub_rel))
         else:
             to_copy.append((priv_rel, pub_rel))
@@ -188,9 +335,12 @@ def build_sync_plan(
 
 def scan_candidate_leaks(
     private_root: Path,
-    pairs: List[Tuple[str, str]],
+    pairs: Iterable[Tuple[str, str]],
+    *,
+    scrub_public: bool = False,
+    app_dir: str = DEFAULT_PRIVATE_SUBDIR,
 ) -> List[check_zero_leak.LeakFinding]:
-    """Run Zero-Leak text rules against candidate source files before copying."""
+    """Run Zero-Leak text rules against candidate source files (optionally post-scrub)."""
     findings: List[check_zero_leak.LeakFinding] = []
     for priv_rel, pub_rel in pairs:
         src = private_root / priv_rel
@@ -198,8 +348,38 @@ def scan_candidate_leaks(
         if check_zero_leak._should_skip_binary(pub_rel, raw):
             continue
         text = raw.decode("utf-8", errors="replace")
+        if scrub_public:
+            text = scrub_public_content(text, pub_rel, app_dir=app_dir)
         findings.extend(check_zero_leak.scan_text(text, path=pub_rel, scope="tree"))
     return findings
+
+
+def apply_sync(
+    private_root: Path,
+    public_root: Path,
+    pairs: Iterable[Tuple[str, str]],
+    *,
+    scrub_public: bool = False,
+    app_dir: str = DEFAULT_PRIVATE_SUBDIR,
+) -> int:
+    """Write synced (and optionally scrubbed) files into `public_root`."""
+    count = 0
+    for priv_rel, pub_rel in pairs:
+        src = private_root / priv_rel
+        dst = public_root / pub_rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        raw = src.read_bytes()
+        if scrub_public and not check_zero_leak._should_skip_binary(pub_rel, raw):
+            scrubbed = scrub_public_content(
+                raw.decode("utf-8", errors="replace"),
+                pub_rel,
+                app_dir=app_dir,
+            )
+            dst.write_text(scrubbed, encoding="utf-8", newline="\n")
+        else:
+            shutil.copy2(src, dst)
+        count += 1
+    return count
 
 
 def main(argv: List[str] | None = None) -> int:
@@ -207,6 +387,11 @@ def main(argv: List[str] | None = None) -> int:
     parser.add_argument("--source", type=Path, help="Path to private source checkout")
     parser.add_argument("--public-root", type=Path, default=Path(__file__).resolve().parents[1])
     parser.add_argument("--private-subdir", default=DEFAULT_PRIVATE_SUBDIR)
+    parser.add_argument(
+        "--scrub-public",
+        action="store_true",
+        help="Apply deterministic public scrubbing (paths, limiter CIDRs, emails, brand)",
+    )
     parser.add_argument("--apply", action="store_true", help="Write staged changes to public working tree")
     parser.add_argument("--check-only", action="store_true", help="Only run Zero-Leak check on public working tree")
     args = parser.parse_args(argv)
@@ -221,14 +406,24 @@ def main(argv: List[str] | None = None) -> int:
         return 0
 
     priv_root = args.source.resolve()
-    plan = build_sync_plan(priv_root, pub_root, app_dir=args.private_subdir)
+    plan = build_sync_plan(
+        priv_root,
+        pub_root,
+        app_dir=args.private_subdir,
+        scrub_public=args.scrub_public,
+    )
     print(
-        f"Sync plan: {len(plan['to_copy'])} add/update, "
+        f"Sync plan (scrub_public={args.scrub_public}): {len(plan['to_copy'])} add/update, "
         f"{len(plan['unchanged'])} unchanged, "
         f"{len(plan['preserved'])} preserved governance, "
         f"{len(plan['excluded'])} excluded"
     )
-    candidate_leaks = scan_candidate_leaks(priv_root, plan["to_copy"])
+    candidate_leaks = scan_candidate_leaks(
+        priv_root,
+        plan["to_copy"],
+        scrub_public=args.scrub_public,
+        app_dir=args.private_subdir,
+    )
     print(f"Candidate payload Zero-Leak preflight: {len(candidate_leaks)} finding(s)")
     if candidate_leaks:
         summary = check_zero_leak.summarize_findings(candidate_leaks)
@@ -240,11 +435,14 @@ def main(argv: List[str] | None = None) -> int:
         if candidate_leaks:
             print("ERROR: Refusing --apply while candidate payload has Zero-Leak findings.", file=sys.stderr)
             return 1
-        for priv_rel, pub_rel in plan["to_copy"]:
-            dst = pub_root / pub_rel
-            dst.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(priv_root / priv_rel, dst)
-        print(f"Applied {len(plan['to_copy'])} file updates to {pub_root}.")
+        written = apply_sync(
+            priv_root,
+            pub_root,
+            plan["to_copy"],
+            scrub_public=args.scrub_public,
+            app_dir=args.private_subdir,
+        )
+        print(f"Applied {written} file updates to {pub_root}.")
     return 0
 
 

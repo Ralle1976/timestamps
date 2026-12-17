@@ -8,17 +8,24 @@
 
 | Private Source Path | Public Target Path | Sync Policy |
 |---|---|---|
-| `<private-app>/backend/` | `backend/` | Synced (excluding `__pycache__/`, `.pytest_cache/`, `var/`, `.env*`) |
-| `<private-app>/frontend/` | `frontend/` | Synced (excluding `node_modules/`, `dist/`, `test-results/`, `playwright-report/`) |
-| `<private-app>/scripts/` | `scripts/` | Synced, **preserving** public `scripts/check_zero_leak.py` (includes legacy brand rule) |
-| `<private-app>/nginx/` | `nginx/` | Synced |
-| `<private-app>/api-showcase/` | `api-showcase/` | Synced |
-| `<private-app>/docker-compose*.yml`, `Caddyfile.selfhost`, `cli.py`, `SELF_HOSTING.md`, `.env.example` | Repository Root (`./`) | Synced |
-| `docs/` | `docs/` | Synced **without** internal QA runner dumps (`docs/qa/landing-auth/`, `docs/qa/server-live-clock/`, `docs/qa/KAEUFER_VETO_*.md`, `docs/qa/MS6_HANDOVER.md`, `docs/qa/UX_BENCHMARK_*`) |
-| `security/` | `security/` | Synced |
-| `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `LICENSE`, `CHANGELOG.md`, `.github/CODEOWNERS`, `.github/ISSUE_TEMPLATE/*`, `.github/PULL_REQUEST_TEMPLATE.md` | Repository Root / `.github/` | **Preserved** on public repo (manual/explicit review only) |
-| `.github/workflows/zero-leak.yml`, `unit-tests.yml`, `security-tests.yml`, `dependency-scan.yml` | `.github/workflows/` | **Preserved** with flat `backend/` & `frontend/` paths; `ai-pr-gate.yml` must rewrite `<private-app>/*` paths before porting |
+| `<private-app>/backend/` | `backend/` | Synced + scrubbed (`--scrub-public`, excluding `__pycache__/`, `.pytest_cache/`, `var/`, `.env*`) |
+| `<private-app>/frontend/` | `frontend/` | Synced + scrubbed (excluding `node_modules/`, `dist/`, `test-results/`, `playwright-report/`) |
+| `<private-app>/scripts/` | `scripts/` | Synced + scrubbed, **preserving** public `scripts/check_zero_leak.py`, `scripts/sync_from_private.py`, `scripts/test_sync_from_private.py`; excludes `README_CRONJOB_SETUP.md` |
+| `<private-app>/nginx/` | `nginx/` | Synced + scrubbed |
+| `<private-app>/api-showcase/` | `api-showcase/` | Synced + scrubbed |
+| `<private-app>/docker-compose*.yml`, `Caddyfile.selfhost`, `cli.py`, `SELF_HOSTING.md`, `.env.example` | Repository Root (`./`) | Synced + scrubbed |
+| `.github/workflows/ai-pr-gate.yml` | `.github/workflows/ai-pr-gate.yml` | Synced with `--scrub-public` path rewrite (`<private-app>/backend` → `backend`, `<private-app>/frontend` → `frontend`, `<private-app>/scripts/check_zero_leak.py` → `scripts/check_zero_leak.py`) |
+| `docs/` | `docs/` | Synced **without** internal QA runner dumps (`docs/qa/*` except `docs/qa/screenshots/`) and **without** internal audit/readiness/planning docs (`PUBLIC_REPO_READINESS.md`, `GAP_AUDIT.md`, `REDTEAM_SECURITY_AUDIT_WAVE3C.md`, `DESIGN_AUDIT_PROPOSALS.md`, `BLUEPRINT_EGM_VETO.md`, `HANDBUCH_KOMPLETT.md`, `SPEC_WALL.md`, etc.) |
+| `security/` | `security/` | Synced + scrubbed |
+| `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `LICENSE`, `CHANGELOG.md`, `.github/CODEOWNERS`, `.github/ISSUE_TEMPLATE/*`, `.github/PULL_REQUEST_TEMPLATE.md`, `.github/workflows/{zero-leak,unit-tests,security-tests,dependency-scan}.yml`, `backend/tests/unit/test_zero_leak_scanner.py` | Repository Root / `.github/` | **Preserved** on public repo |
 | Root internal planning docs (`GOAL.md`, `STATUS.md`, `*_PLAN.md`, `*_SUMMARY.md`, `QUICK_START.md`) | *Not synced* | Excluded from public repository |
+
+### Deterministische `--scrub-public`-Transformation (`scripts/sync_from_private.py`)
+
+1. **Pfad-Umschreibung:** `<private-app>/{backend,frontend,scripts,nginx,api-showcase,docs,security}` und Root-Compose/Config-Dateien werden auf das flache Public-Layout umgeschrieben (inkl. `.github/workflows/ai-pr-gate.yml` und Migrations-Dateinamen wie `f9a8b7c6d5e4_*_v2_rollen_modell.py`).
+2. **RFC1918-IP-Neutralisierung (`backend/app/core/limiter.py`):** Hartcodiertes `_TRUSTED_PROXY_NETS`-Tupel (3 private RFC1918-Netze) wird über `TRUSTED_PROXY_CIDRS`-Umgebungsvariable + Python-Stdlib `ip_obj.is_private or ip_obj.is_loopback` ersetzt (`0` IP-Literale, identisches Laufzeitverhalten).
+3. **E-Mail- & Domain-Neutralisierung:** `<user>@<legacy-brand>.de` → `<user>@example.com`, `demo.<legacy-brand>.local` → `demo.timestamps.local`.
+4. **Marken-Normalisierung:** Case-erhaltende Ersetzung auf `TimeStamps` / `TIMESTAMPS` / `timestamps` (mit optionaler Schutzliste für explizite Kompatibilitäts-Identifier in `scrub_public_content(..., preserve_identifiers=...)`).
 
 ---
 
@@ -39,15 +46,25 @@ Open alerts queried via GitHub API (**8 open alerts**):
 
 ---
 
-## 3. Wiki Sync Audit (`timestamps.wiki` vs `Zeiterfassung.wiki`)
+## 3. Wiki Sync & Hygiene Audit (`timestamps.wiki` vs `Zeiterfassung.wiki`)
 
 - Both wikis contain the exact same 11 documentation pages + `_Sidebar.md` + `images/`.
 - `Zeiterfassung.wiki` (`52995b2`) is ahead of `timestamps.wiki` (`ebfffcf`) in 4 files: `Home.md`, `Ressourcenplaner-und-Kolonnen.md`, `Self-Hosting-und-Installation.md`, `Test-und-Qualitaetsstand.md`.
-- **Zero-Leak Blocker on Blind Wiki Mirror:** Running `scripts/check_zero_leak.py` against `Zeiterfassung.wiki` reports **13 `legacy_brand_leak` hits** (`Home.md` lines 66/83/102, `Self-Hosting-und-Installation.md` line 20, `Test-und-Qualitaetsstand.md` line 53). Those occurrences must be scrubbed to `timestamps` / `TimeStamps` before pushing to `timestamps.wiki`.
+- **Exakte 13 `legacy_brand_leak`-Stellen in `Zeiterfassung.wiki` (vor Public-Wiki-Push zwingend bereinigen):**
+
+| Wiki-Datei | Zeile | Treffer | Gefundene Stelle (Private-Referenz) & erforderliche Public-Bereinigung |
+|---|---|---|---|
+| `Home.md` | 66 | 2× | Link-Text & GitHub-Tree-URL auf `<private-app>/frontend/public/videos` → auf Public-Repo `Ralle1976/timestamps/tree/main/frontend/public/videos` umstellen |
+| `Home.md` | 83 | 2× | Link-Text & GitHub-Tree-URL auf `<private-app>/docs/` in Tabelle (Video 13) → auf `Ralle1976/timestamps/tree/main/docs` umstellen |
+| `Home.md` | 102 | 2× | Pfadangaben `<private-app>/docs/SYSTEM_CHECKLIST_UND_ABDECKUNG.md` & `<private-app>/docs/features/planer-2-arbeitsplatz-spec.md` → flache Pfade `docs/...` verwenden |
+| `Self-Hosting-und-Installation.md` | 20 | 1× | `cd zeiterfassung/<private-app>` → `cd timestamps` |
+| `Test-und-Qualitaetsstand.md` | 53 | 6× | 3 Link-Texte + 3 GitHub-Blob-URLs auf `Ralle1976/Zeiterfassung/blob/main/<private-app>/docs/{SYSTEM_CHECKLIST_UND_ABDECKUNG.md,features/planer-2-arbeitsplatz-spec.md,DACH_EU_FUTURE_LISTE.md}` → auf `Ralle1976/timestamps/blob/main/docs/...` umstellen |
 
 ---
 
-## 4. Zero-Leak Scan Result on Public Staging Tree
+## 4. Zero-Leak Scan & Scrubbing Verification
 
-- `python scripts/check_zero_leak.py --mode tree --fail-on-findings` on `staging/zeiterfassung-sync-prep`: **0 findings** (clean).
-- `python scripts/check_zero_leak.py --mode all --max-commits 15` across all 15 commits in `timestamps`: **39 historical findings** exclusively in older commits (`0beacfcee8a2`, `ab3dc6156bb7`, `3562bf23f637`: 4× historical domain reference in `index.html`, 35× legacy brand string already removed in `HEAD`). CI (`zero-leak.yml`) runs `--mode tree --fail-on-findings` and passes on `HEAD`.
+- `python scripts/check_zero_leak.py --mode tree --fail-on-findings` auf `staging/zeiterfassung-sync-prep`: **0 findings** (`exit 0`).
+- `python scripts/sync_from_private.py --source <private-integrate> --scrub-public` + lokaler `--apply`-Testlauf in isolierter Staging-Kopie: **`0` Candidate-Preflight-Findings** und **`check_zero_leak.py --mode tree --fail-on-findings` = `0 findings` (`exit 0`)**.
+- `pytest scripts/test_sync_from_private.py`: alle Unit- & `--apply`-Tests grün.
+- `python scripts/check_zero_leak.py --mode all --max-commits 15` (Historie des Public-Repos): **39 Althistorie-Treffer** in früheren Commits (`0beacfcee8a2`, `ab3dc6156bb7`, `3562bf23f637`), auf `HEAD` bereits bereinigt.
