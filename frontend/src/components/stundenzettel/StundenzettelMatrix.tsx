@@ -244,7 +244,7 @@ export const StundenzettelMatrix: React.FC<Props> = ({
                   {de(wert)}
                 </td>
               ))}
-              <td className="py-2 pl-3 text-right tabular-nums text-primary-700">{de(gesamt)}</td>
+              <td className="py-2 pl-3 text-right tabular-nums text-primary-ink">{de(gesamt)}</td>
               {editierbar && <td />}
             </tr>
           </tfoot>
@@ -319,7 +319,7 @@ export const StundenzettelMatrix: React.FC<Props> = ({
 
         <div className="flex items-center justify-between rounded-lg border border-ink-border bg-surface-sunken px-3 py-2.5 text-sm font-semibold">
           <span className="text-ink">Wochensumme</span>
-          <span className="tabular-nums text-primary-700">{de(gesamt)} h</span>
+          <span className="tabular-nums text-primary-ink">{de(gesamt)} h</span>
         </div>
       </div>
 

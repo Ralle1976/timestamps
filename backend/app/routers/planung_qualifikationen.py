@@ -12,7 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.auth import get_current_tenant_id, require_admin, TokenPayload
+from app.core.auth import get_current_tenant_id, require_planer, TokenPayload
 from app.core.limiter import limiter
 from app.core.rate_limits import RATE_LIMITS
 from app.db.database import get_db
@@ -45,7 +45,7 @@ def _plan_qual_audit(q) -> dict | None:
 @limiter.limit(RATE_LIMITS["history"])
 async def qualifikationen_liste(
     request: Request,
-    current_user: TokenPayload = Depends(require_admin),
+    current_user: TokenPayload = Depends(require_planer),
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):
@@ -57,7 +57,7 @@ async def qualifikationen_liste(
 async def qualifikation_anlegen(
     request: Request,
     data: QualifikationIn,
-    current_user: TokenPayload = Depends(require_admin),
+    current_user: TokenPayload = Depends(require_planer),
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):
@@ -94,7 +94,7 @@ async def qualifikation_aendern(
     request: Request,
     qualifikation_id: uuid.UUID,
     data: QualifikationPatch,
-    current_user: TokenPayload = Depends(require_admin),
+    current_user: TokenPayload = Depends(require_planer),
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):

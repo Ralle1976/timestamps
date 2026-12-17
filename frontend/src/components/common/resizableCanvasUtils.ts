@@ -20,6 +20,12 @@ export const CanvasLayoutContext = createContext<CanvasLayoutState>({
   customHeightPx: null,
 });
 
+export interface ZoomFrameFullscreenContextValue {
+  notifyMaximized: (id: string, active: boolean) => void;
+}
+
+export const ZoomFrameFullscreenContext = createContext<ZoomFrameFullscreenContextValue | null>(null);
+
 export function useCanvasLayout(): CanvasLayoutState {
   return useContext(CanvasLayoutContext);
 }

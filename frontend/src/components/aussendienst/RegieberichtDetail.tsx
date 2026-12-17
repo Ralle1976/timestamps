@@ -183,7 +183,7 @@ export const RegieberichtDetail: React.FC<Props> = ({ berichtId, onZurueck }) =>
                   </span>
                 )}
                 {bericht.uebernachtung && (
-                  <span className="rounded border border-primary-600/30 bg-primary-50 px-2 py-0.5 font-medium text-primary-700">
+                  <span className="rounded border border-primary-600/30 bg-primary-50 px-2 py-0.5 font-medium text-primary-ink">
                     Übernachtung
                   </span>
                 )}

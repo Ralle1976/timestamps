@@ -103,7 +103,7 @@ export const KorrekturDialog: React.FC<KorrekturDialogProps> = ({
           id="korrektur-dialog-title"
           className="flex items-center gap-2 text-lg font-semibold text-ink"
         >
-          <FileEdit className="h-5 w-5 text-primary-600" aria-hidden />
+          <FileEdit className="h-5 w-5 text-primary-ink" aria-hidden />
           Korrektur beantragen
         </h2>
         <p className="mt-1 text-sm text-ink-muted">
@@ -182,7 +182,7 @@ export const KorrekturDialog: React.FC<KorrekturDialogProps> = ({
               </span>
               <ArrowRight className="h-4 w-4 text-ink-muted" aria-hidden />
               <span className="font-medium">Neu:</span>
-              <span className="font-semibold text-primary-700">
+              <span className="font-semibold text-primary-ink">
                 {feld === 'timestamp'
                   ? zeitpunkt
                     ? formatDateTime(new Date(zeitpunkt).toISOString(), 'dd.MM.yyyy HH:mm')

@@ -41,6 +41,7 @@ import {
   GROUP_META,
   NAV_GROUP_ORDER,
   buildMobileBottomTabs,
+  buildTabletRailItems,
   canAccessNavItem,
   navItems,
   type NavFilterContext,
@@ -95,7 +96,7 @@ describe('Navigation (Wave 2A Device-Adaptive & Role Parity)', () => {
 
     expect(markup).not.toContain('href="/time-tracking"');
     expect(markup).not.toContain('href="/dashboard"');
-    expect(markup).not.toContain('href="/stundenzettel"');
+    expect(markup).toContain('href="/stundenzettel"');
     expect(markup).toContain('href="/inbox"');
     expect(markup).toContain('href="/zeitmodelle"');
     expect(markup).toContain('data-testid="mobile-backoffice-banner"');
@@ -320,5 +321,54 @@ describe('Navigation (Wave 2A Device-Adaptive & Role Parity)', () => {
     };
     const kolonneAccessible = navItems.filter((item) => canAccessNavItem(item, kolonneSheetCtx));
     expect(buildMobileBottomTabs(kolonneAccessible, kolonneSheetCtx).map((i) => i.path)).toContain('/stundenzettel');
+  });
+
+  it('schneidet /monatsabschluss, /urlaubskonto, /auswertung, /mitarbeiter, /passwort und /zeitkarten weder in Sidebar noch Tablet-Rail ab (#69)', () => {
+    Object.assign(authHook, {
+      user: { rolle: 'sachbearbeiter_lohn' },
+      isAdmin: false,
+      isKolonnenführer: false,
+      isBackoffice: true,
+      canStampTime: true,
+    });
+    flagsHook.istAktiv = () => true;
+    const lohnHtml = html('/cockpit');
+
+    expect(lohnHtml).toContain('href="/time-tracking"');
+    expect(lohnHtml).toContain('href="/dashboard"');
+    expect(lohnHtml).toContain('href="/stundenzettel"');
+    expect(lohnHtml).toContain('href="/auswertung"');
+    expect(lohnHtml).toContain('href="/monatsabschluss"');
+    expect(lohnHtml).toContain('href="/urlaubskonto"');
+    expect(lohnHtml).toContain('href="/passwort"');
+
+    const adminCtx: NavFilterContext = {
+      role: 'admin',
+      isAdmin: true,
+      isKolonnenführer: false,
+      isBackoffice: true,
+      canStampTime: false,
+      istAktiv: () => true,
+    };
+    const adminTabletPaths = buildTabletRailItems(
+      navItems.filter((i) => canAccessNavItem(i, adminCtx)),
+    ).map((i) => i.path);
+    expect(adminTabletPaths).toContain('/auswertung');
+    expect(adminTabletPaths).toContain('/monatsabschluss');
+    expect(adminTabletPaths).toContain('/urlaubskonto');
+    expect(adminTabletPaths).toContain('/mitarbeiter');
+    expect(adminTabletPaths).toContain('/passwort');
+    expect(adminTabletPaths).toContain('/stundenzettel');
+
+    Object.assign(authHook, {
+      user: { rolle: 'mitarbeiter' },
+      isAdmin: false,
+      isKolonnenführer: false,
+      isBackoffice: false,
+      canStampTime: true,
+    });
+    const maHtml = html('/dashboard');
+    expect(maHtml).toContain('href="/zeitkarten"');
+    expect(maHtml).toContain('href="/urlaubskonto"');
   });
 });

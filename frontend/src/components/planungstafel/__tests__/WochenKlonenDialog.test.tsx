@@ -3,7 +3,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import type { Slot } from '../../../services/planungstafelService';
 import type { WocheKopierenResponse } from '../../../services/planungstafelAssistentService';
 import { KopierListen } from '../workbench/WochenKlonenDialog';
-import { antwortPasst, kannUebernehmen, kopierErgebnisText, kopierFeld, kopierStart } from '../workbench/wochenKopieren';
+import {
+  antwortPasst, istGueltigeKopierAntwort, kannUebernehmen, kopierErgebnisText, kopierFeld, kopierStart,
+} from '../workbench/wochenKopieren';
 
 function eintrag(id: string, slot: Slot, grund?: string): WocheKopierenResponse['uebernommen'][number] & {
   grund?: string;
@@ -83,5 +85,16 @@ describe('Woche kopieren (Slice 2) — Ergebnislisten', () => {
     const html = renderToStaticMarkup(<KopierListen ergebnis={leer} />);
     expect(html).toContain('Die Quellwoche enthält keine Einsätze.');
     expect(html).not.toContain('data-testid="planer-woche-kopieren-uebernommen"');
+  });
+
+  it('wehrt formwidrige Antworten ohne Listen ab statt abzustuerzen (#79)', () => {
+    const kaputt = {} as unknown as WocheKopierenResponse;
+    expect(istGueltigeKopierAntwort(kaputt)).toBe(false);
+    expect(istGueltigeKopierAntwort(null)).toBe(false);
+    expect(istGueltigeKopierAntwort(ANTWORT)).toBe(true);
+    expect(kannUebernehmen({ ...kopierStart('2026-12-14'), ergebnis: kaputt })).toBe(false);
+    expect(kopierErgebnisText(kaputt)).toContain('0 Einsätze in die Woche vom Zielwoche kopiert, 0 übersprungen.');
+    const html = renderToStaticMarkup(<KopierListen ergebnis={kaputt} />);
+    expect(html).toContain('Die Quellwoche enthält keine Einsätze.');
   });
 });

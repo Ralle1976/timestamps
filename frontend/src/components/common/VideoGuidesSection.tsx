@@ -56,7 +56,7 @@ export const VideoGuidesSection: React.FC = () => {
     <section className="space-y-4" data-testid="hilfe-video-section">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <Film className="h-5 w-5 text-primary-600" aria-hidden="true" />
+          <Film className="h-5 w-5 text-primary-ink" aria-hidden="true" />
           <div>
             <h2 className="text-xl font-bold text-ink">
               Vertonte Video-Anleitungen ({DEMO_STEP_VIDEOS.length} Praxis-Szenarien · A–Z)
@@ -75,7 +75,7 @@ export const VideoGuidesSection: React.FC = () => {
               className={cn(
                 'min-h-[40px] rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors',
                 kategorie === cat.id
-                  ? 'border-primary-600 bg-primary-600 text-white'
+                  ? 'border-primary-600 bg-primary-600 text-primary-contrast'
                   : 'border-ink-border bg-surface text-ink hover:bg-surface-sunken'
               )}
             >
@@ -94,7 +94,7 @@ export const VideoGuidesSection: React.FC = () => {
           >
             <div className="space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="inline-flex items-center gap-1 rounded bg-primary-50 px-2 py-0.5 font-semibold text-primary-800">
+                <span className="inline-flex items-center gap-1 rounded bg-primary-50 px-2 py-0.5 font-semibold text-primary-ink">
                   <PlayCircle className="h-3.5 w-3.5" aria-hidden="true" />
                   {v.role}
                 </span>
@@ -109,7 +109,7 @@ export const VideoGuidesSection: React.FC = () => {
             <div className="mt-3 space-y-2">
               {unavailable[v.id] ? (
                 <div className="flex h-44 flex-col items-center justify-center rounded-md border border-dashed border-ink-border bg-surface-sunken p-4 text-center text-xs text-ink-muted">
-                  <Film className="mb-1.5 h-6 w-6 text-primary-600" aria-hidden="true" />
+                  <Film className="mb-1.5 h-6 w-6 text-primary-ink" aria-hidden="true" />
                   Studio-Video wird gerade auf diesem Server bereitgestellt ({v.file}).
                 </div>
               ) : playingId === v.id ? (
@@ -129,7 +129,7 @@ export const VideoGuidesSection: React.FC = () => {
                   aria-label={`Video abspielen: ${v.title}`}
                   className="flex aspect-video w-full flex-col items-center justify-center gap-1.5 rounded-md border border-ink-border bg-surface-sunken transition-colors hover:border-primary-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--zr-focus)]"
                 >
-                  <PlayCircle className="h-9 w-9 text-primary-600" aria-hidden="true" />
+                  <PlayCircle className="h-9 w-9 text-primary-ink" aria-hidden="true" />
                   <span className="text-xs font-semibold text-ink">Video abspielen</span>
                   <span className="font-mono text-[11px] text-ink-muted">{v.duration}</span>
                 </button>
@@ -142,7 +142,7 @@ export const VideoGuidesSection: React.FC = () => {
                     data-testid={`video-open-${v.id}`}
                     disabled={openingId !== null}
                     onClick={() => void handleOpenDemoFeature(v)}
-                    className="font-semibold text-primary-700 hover:underline disabled:opacity-60"
+                    className="font-semibold text-primary-ink hover:underline disabled:opacity-60"
                   >
                     {openingId === v.id ? 'Demo-Rolle wird geöffnet…' : 'Funktion öffnen →'}
                   </button>
@@ -150,7 +150,7 @@ export const VideoGuidesSection: React.FC = () => {
                   <Link
                     to={v.targetRoute}
                     data-testid={`video-open-${v.id}`}
-                    className="font-semibold text-primary-700 hover:underline"
+                    className="font-semibold text-primary-ink hover:underline"
                   >
                     Funktion öffnen →
                   </Link>

@@ -221,6 +221,21 @@ async def get_current_user(
         if not mitarbeiter.is_active:
             raise AuthError("Employee profile is deactivated")
 
+        resolved_role = (
+            str(mitarbeiter.rolle)
+            if getattr(mitarbeiter, "rolle", None)
+            else str(payload.role)
+        )
+        payload.user_id = mitarbeiter.id
+        payload.tenant_id = mitarbeiter.tenant_id
+        payload.mitarbeiter = mitarbeiter
+        # Persist scalar identifiers on request.state immediately so logging /
+        # exception handlers never touch ORM relations after get_db() rollback/close.
+        request.state.user = payload
+        request.state.user_id = payload.user_id
+        request.state.tenant_id = payload.tenant_id
+        request.state.role = resolved_role
+
         if (
             mitarbeiter.rolle == PRUEFER_READONLY_ROLE
             and request.method in PRUEFER_WRITE_METHODS
@@ -236,10 +251,6 @@ async def get_current_user(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Read-only role: writes are not permitted",
             )
-
-        payload.user_id = mitarbeiter.id
-        payload.tenant_id = mitarbeiter.tenant_id
-        payload.mitarbeiter = mitarbeiter
     else:
         raw_api_key = request.headers.get("X-API-Key")
         if not raw_api_key or not raw_api_key.strip():
@@ -258,6 +269,9 @@ async def get_current_user(
                 raise AuthError("API key has expired")
 
         if api_token.scope == "read" and request.method in PRUEFER_WRITE_METHODS:
+            request.state.user_id = api_token.erstellt_von or api_token.id
+            request.state.tenant_id = api_token.tenant_id
+            request.state.role = PRUEFER_READONLY_ROLE
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="API key read scope: writes are not permitted",
@@ -352,15 +366,16 @@ async def get_current_user(
 
     # Keep request.state consistent with the resolved identity
     # (tenant_context_middleware only set claim-based values before).
-    request.state.user = payload
-    request.state.user_id = payload.user_id
-    request.state.tenant_id = payload.tenant_id
-
     resolved_role = (
         str(payload.mitarbeiter.rolle)
         if getattr(payload, "mitarbeiter", None) and getattr(payload.mitarbeiter, "rolle", None)
         else str(payload.role)
     )
+    request.state.user = payload
+    request.state.user_id = payload.user_id
+    request.state.tenant_id = payload.tenant_id
+    request.state.role = resolved_role
+
     structlog.contextvars.bind_contextvars(
         tenant_id=str(payload.tenant_id) if payload.tenant_id else None,
         user_id=str(payload.user_id) if payload.user_id else None,

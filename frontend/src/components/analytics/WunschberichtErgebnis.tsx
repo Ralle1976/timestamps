@@ -40,18 +40,8 @@ export function WunschberichtErgebnis({ ergebnis, exporting, fehler, onExport }:
       }
       className="mt-2"
     >
-      <section aria-labelledby="wb-ergebnis-titel" className="space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0">
-          <h4 id="wb-ergebnis-titel" className="text-base font-semibold text-ink">
-            {ueberschrift}
-          </h4>
-          {ergebnis.gruppiert_nach.length > 0 && (
-            <p className="mt-0.5 text-sm text-ink-muted">
-              {`Gruppiert nach ${ergebnis.gruppiert_nach.join(', ')}`}
-            </p>
-          )}
-        </div>
+      <section aria-label={ueberschrift} className="space-y-4">
+      <div className="flex flex-wrap items-start justify-end gap-4">
         <div className="space-y-2">
           <div className="flex flex-wrap gap-2" role="group" aria-label="Ergebnis exportieren">
             {EXPORTE.map(({ format, label, icon: Icon }) => (

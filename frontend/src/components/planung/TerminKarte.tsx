@@ -62,7 +62,7 @@ export const TerminKarte: React.FC<TerminKarteProps> = ({
       role="separator"
       aria-label="Dauer ändern"
       onPointerDown={onResizePointerDown}
-      className="absolute inset-x-0 bottom-0 flex h-3 cursor-ns-resize items-center justify-center text-ink-muted hover:text-primary-600"
+      className="absolute inset-x-0 bottom-0 flex h-3 cursor-ns-resize items-center justify-center text-ink-muted hover:text-primary-ink"
     >
       <GripHorizontal className="h-3 w-3" aria-hidden="true" />
     </div>

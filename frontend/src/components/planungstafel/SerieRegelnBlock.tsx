@@ -56,7 +56,7 @@ export default function SerieRegelnBlock({
         </label>
         {vorschauZeile && (
           <button type="button" onClick={onErsatz}
-            className="min-h-[44px] rounded border border-ink-strong bg-surface px-3 py-1.5 text-xs font-semibold text-primary-700 hover:bg-primary-50">
+            className="min-h-[44px] rounded border border-ink-strong bg-surface px-3 py-1.5 text-xs font-semibold text-primary-ink hover:bg-primary-50">
             1-Klick-Ersatzvorschlag
           </button>
         )}
@@ -64,7 +64,7 @@ export default function SerieRegelnBlock({
       {vorschau.length > 0 && (
         <ul className="mt-2 max-h-28 overflow-auto" aria-label="Konflikt-Vorschau">
           {vorschau.map((k, i) => (
-            <li key={i} className={k.hart ? 'text-red-700' : 'text-amber-700'}>
+            <li key={i} className={k.hart ? 'text-danger-600' : 'text-warning-600'}>
               {k.hart ? '⛔' : '⚠'} {k.regel}: {k.text}
             </li>
           ))}

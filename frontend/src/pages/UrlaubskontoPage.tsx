@@ -14,7 +14,8 @@ import { ScenarioPickerLauncher } from '../components/hilfe';
 import { AbwesenheitsMatrix } from '../components/urlaub/AbwesenheitsMatrix';
 import { UrlaubBewegungenSection } from '../components/urlaub/UrlaubBewegungenSection';
 import { useAuth } from '../hooks';
-import { getErrorMessage } from '../services';
+import { getErrorMessage, getErrorStatus } from '../services';
+import { fetchMeinKontoOrError } from './urlaubskontoUtils';
 import { getMitarbeiterOptionen } from '../services/kalenderService';
 import {
   getMeinKonto,
@@ -34,8 +35,14 @@ const STAND_KARTEN: { key: keyof KontoMitStand['stand']; label: string; einheit:
   { key: 'verbleibend_tage', label: 'Verbleibend', einheit: 'Tage', accent: true },
 ];
 
-function fmtDeTage(val: number | string | undefined, signed = false): string {
-  const num = Number(val ?? 0);
+function parseSafeNum(val: unknown): number {
+  if (val === null || val === undefined || val === '' || typeof val === 'boolean') return 0;
+  const num = Number(val);
+  return Number.isFinite(num) ? num : 0;
+}
+
+function fmtDeTage(val: unknown, signed = false): string {
+  const num = parseSafeNum(val);
   const abs = Math.abs(num).toFixed(1).replace('.', ',');
   if (signed) return `${num >= 0 ? '+' : '-'}${abs} Tage`;
   return `${num < 0 ? '-' : ''}${abs} Tage`;
@@ -52,7 +59,10 @@ export const UrlaubskontoPage: React.FC = () => {
   const canManageKonten = isAdmin || user?.rolle === 'sachbearbeiter_lohn';
   const [jahr, setJahr] = useState(() => new Date().getFullYear());
   const [mein, setMein] = useState<KontoMitStand | null>(null);
+  const [meinLoading, setMeinLoading] = useState(true);
+  const [meinFehler, setMeinFehler] = useState('');
   const [konten, setKonten] = useState<KontoMitStand[]>([]);
+  const [kontenFehler, setKontenFehler] = useState('');
   const [mitarbeiter, setMitarbeiter] = useState<{ id: string; name: string }[]>([]);
   const [kollisionen, setKollisionen] = useState<Kollision[] | null>(null);
   const [kVon, setKVon] = useState('');
@@ -67,20 +77,40 @@ export const UrlaubskontoPage: React.FC = () => {
 
   const laden = useCallback(async () => {
     setError('');
-    try {
-      const jobs: Promise<void>[] = [
-        getMeinKonto(jahr)
-          .then(setMein)
-          .catch(() => setMein(null)),
-      ];
-      if (canManageKonten) {
-        jobs.push(getKonten(jahr).then(setKonten));
-        jobs.push(getMitarbeiterOptionen().then(setMitarbeiter).catch(() => setMitarbeiter([])));
-      }
-      await Promise.all(jobs);
-    } catch (e) {
-      setError(getErrorMessage(e));
+    setMeinFehler('');
+    setKontenFehler('');
+    setMeinLoading(true);
+    const jobs: Promise<void>[] = [
+      fetchMeinKontoOrError(jahr, getMeinKonto)
+        .then(({ konto, fehler }) => {
+          setMein(konto);
+          setMeinFehler(fehler);
+        })
+        .finally(() => {
+          setMeinLoading(false);
+        }),
+    ];
+    if (canManageKonten) {
+      jobs.push(
+        getKonten(jahr)
+          .then(setKonten)
+          .catch((err) => {
+            setKonten([]);
+            setKontenFehler(getErrorMessage(err));
+          }),
+      );
+      jobs.push(
+        getMitarbeiterOptionen()
+          .then(setMitarbeiter)
+          .catch((err) => {
+            setMitarbeiter([]);
+            if (getErrorStatus(err) !== 403 && getErrorStatus(err) !== 404) {
+              setKontenFehler((prev) => prev || getErrorMessage(err));
+            }
+          }),
+      );
     }
+    await Promise.all(jobs);
   }, [jahr, canManageKonten]);
 
   useEffect(() => {
@@ -138,7 +168,7 @@ export const UrlaubskontoPage: React.FC = () => {
         <div className="flex flex-col gap-3 rounded-lg border border-ink-border border-l-[3px] border-l-primary-600 bg-surface px-4 py-4 shadow-[0_1px_2px_rgba(0,0,0,0.05)] sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <div>
             <div className="flex items-center gap-2">
-              <Wallet className="h-5 w-5 text-[#C2410C]" aria-hidden="true" />
+              <Wallet className="h-5 w-5 text-primary-ink" aria-hidden="true" />
               <h1 className="text-2xl font-semibold tracking-tight text-ink">
                 Urlaubskonto &amp; Abwesenheitsplaner
               </h1>
@@ -150,7 +180,7 @@ export const UrlaubskontoPage: React.FC = () => {
           <div className="flex flex-wrap items-center gap-2">
             <Link
               to="/antraege"
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-[#C2410C] px-3.5 py-2 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#9A3412]"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-primary-600 px-3.5 py-2 text-sm font-semibold text-primary-contrast transition-colors duration-150 hover:bg-primary-700"
             >
               <CalendarDays className="h-4 w-4" aria-hidden="true" />
               Antrag / Krankmeldung
@@ -197,24 +227,26 @@ export const UrlaubskontoPage: React.FC = () => {
                   className={[
                     'rounded-lg border bg-surface px-4 py-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]',
                     accent
-                      ? 'border-[#C2410C]/40 border-l-[3px] border-l-primary-600 bg-[#FDF0E7]/40'
+                      ? 'border-primary-600/40 border-l-[3px] border-l-primary-600 bg-primary-50/40'
                       : 'border-ink-border',
                   ].join(' ')}
                 >
                   <p className="text-xs font-medium text-ink-muted">{label}</p>
                   <p className="mt-1 flex items-baseline gap-1.5 text-2xl font-semibold tabular-nums text-ink">
-                    <span>{Number(mein.stand[key]).toFixed(1)}</span>
+                    <span>{parseSafeNum(mein.stand[key]).toFixed(1)}</span>
                     <span className="text-xs font-normal text-ink-muted">{einheit}</span>
                   </p>
                 </div>
               ))}
             </div>
           </section>
-        ) : (
+        ) : meinFehler ? (
+          <ErrorBanner message={`Urlaubskonto konnte nicht geladen werden: ${meinFehler}`} />
+        ) : !meinLoading ? (
           <div className="rounded-lg border border-ink-border bg-surface px-4 py-3 text-sm text-ink-muted">
             Für {jahr} ist für Ihr Konto noch kein individuelles Urlaubskonto angelegt.
           </div>
-        )}
+        ) : null}
 
         {/* Zentrale horizontale Mitarbeiter-Zeitachsen-Matrix */}
         <AbwesenheitsMatrix initialSpanne="2w" />
@@ -267,7 +299,7 @@ export const UrlaubskontoPage: React.FC = () => {
                       {k.typ}: {k.von_datum} – {k.bis_datum}
                     </span>
                     {k.ist_vertreter && (
-                      <span className="rounded border border-danger-600/40 bg-danger-50 px-2 py-0.5 text-xs font-semibold text-[#B91C1C]">
+                      <span className="rounded border border-danger-600/40 bg-danger-50 px-2 py-0.5 text-xs font-semibold text-danger-600">
                         Ihr Vertreter
                       </span>
                     )}
@@ -290,6 +322,10 @@ export const UrlaubskontoPage: React.FC = () => {
               <span className="text-xs text-ink-muted tabular-nums">{konten.length} Konten</span>
             </div>
 
+            {kontenFehler && (
+              <ErrorBanner message={`Urlaubskonten konnten nicht geladen werden: ${kontenFehler}`} />
+            )}
+
             <div className="overflow-x-auto rounded-md border border-ink-border">
               <table className="min-w-full border-collapse text-sm">
                 <thead>
@@ -310,7 +346,7 @@ export const UrlaubskontoPage: React.FC = () => {
                       zeile.konto.mitarbeiter_name ||
                       nameLookup.get(zeile.konto.user_id) ||
                       zeile.konto.user_id.slice(0, 8);
-                    const bewTage = Number(zeile.stand.bewegungen_tage ?? 0);
+                    const bewTage = parseSafeNum(zeile.stand.bewegungen_tage);
                     return (
                       <tr key={zeile.konto.id} className="hover:bg-surface-canvas">
                         <td className="px-3.5 py-2.5">
@@ -345,9 +381,9 @@ export const UrlaubskontoPage: React.FC = () => {
                       </tr>
                     );
                   })}
-                  {konten.length === 0 && (
+                  {konten.length === 0 && !kontenFehler && (
                     <tr>
-                      <td colSpan={7} className="px-4 py-4 text-center text-ink-muted">
+                      <td colSpan={8} className="px-4 py-4 text-center text-ink-muted">
                         Noch keine Urlaubskonten für {jahr} angelegt.
                       </td>
                     </tr>
@@ -402,7 +438,7 @@ export const UrlaubskontoPage: React.FC = () => {
               <Button type="submit">
                 <Plus className="h-4 w-4" aria-hidden="true" /> Konto anlegen
               </Button>
-              {nFehler && <p className="w-full text-sm text-[#B91C1C]">{nFehler}</p>}
+              {nFehler && <p className="w-full text-sm text-danger-600">{nFehler}</p>}
             </form>
 
             <UrlaubBewegungenSection

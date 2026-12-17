@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { BereichsHistorieButton } from '../../audit';
 import { InfoTooltip, Input } from '../../common';
+import { useAuth } from '../../../hooks';
 import AnsichtTabs, { type AnsichtModus } from '../AnsichtTabs';
 import { HORIZONTE, horizontNav, horizontTitel, isoHeute, type Horizont } from './kalenderRaster';
 import { radioTasten } from './radioTasten';
@@ -39,6 +40,7 @@ export default function Werkzeugleiste({
   ansicht, onAnsicht, horizont, onHorizont, start, ende, onAnker, konflikte,
   onFehlzeiten, mitFehlzeiten = true, monitorOffen, onMonitor, children,
 }: Props) {
+  const { isAdmin } = useAuth();
   const tasten = radioTasten(HORIZONTE.map((h) => h.id), horizont, onHorizont);
   const navigate = useNavigate();
   const n = konflikte.hart + konflikte.weich;
@@ -48,7 +50,7 @@ export default function Werkzeugleiste({
       <div className="zr-schichtkante-akzent flex flex-col gap-3 rounded-lg border border-ink-border bg-surface px-4 py-3 shadow-sm lg:flex-row lg:items-center lg:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <CalendarClock className="h-5 w-5 text-primary-600" aria-hidden="true" />
+            <CalendarClock className="h-5 w-5 text-primary-ink" aria-hidden="true" />
             <h1 className="text-xl font-semibold tracking-tight text-ink">Ressourcenplaner</h1>
             {n > 0 && (
               <span
@@ -70,7 +72,7 @@ export default function Werkzeugleiste({
                 onClick={onFehlzeiten}
                 title="Urlaub & Fehlzeiten"
                 aria-label="Urlaub & Fehlzeiten"
-                className={`${ICON_KNOPF} text-primary-600`}
+                className={`${ICON_KNOPF} text-primary-ink`}
                 data-testid="planer-fehlzeiten-oeffnen"
               >
                 <CalendarRange className="h-4 w-4" aria-hidden="true" />
@@ -103,16 +105,18 @@ export default function Werkzeugleiste({
             >
               <Printer className="h-4 w-4" aria-hidden="true" />
             </button>
-            <button
-              type="button"
-              onClick={onMonitor}
-              aria-pressed={monitorOffen}
-              title={monitorTitel}
-              aria-label={monitorTitel}
-              className={ICON_KNOPF}
-            >
-              <Monitor className="h-4 w-4" aria-hidden="true" />
-            </button>
+            {isAdmin && (
+              <button
+                type="button"
+                onClick={onMonitor}
+                aria-pressed={monitorOffen}
+                title={monitorTitel}
+                aria-label={monitorTitel}
+                className={ICON_KNOPF}
+              >
+                <Monitor className="h-4 w-4" aria-hidden="true" />
+              </button>
+            )}
             <BereichsHistorieButton bereich="planung" label="Änderungshistorie" />
           </div>
         </div>
@@ -135,7 +139,7 @@ export default function Werkzeugleiste({
               data-testid={`planer-horizont-${id}`}
               data-radio={id}
               tabIndex={tasten.tabIndex(id)}
-              className={`min-h-[44px] px-3 text-xs font-semibold ${horizont === id ? 'bg-primary-600 text-white' : 'text-ink hover:bg-surface-sunken'}`}
+              className={`min-h-[44px] px-3 text-xs font-semibold ${horizont === id ? 'bg-primary-600 text-primary-contrast' : 'text-ink hover:bg-surface-sunken'}`}
             >
               {label}
             </button>
@@ -176,7 +180,7 @@ export default function Werkzeugleiste({
           onChange={(e) => { if (e.target.value) onAnker(e.target.value); }}
           aria-label="Datum wählen — die Tafel beginnt am Horizont-Anfang dieses Tags"
           data-testid="planer-datum"
-          className="w-[136px]"
+          className="min-w-[9.5rem] w-auto"
         />
         <InfoTooltip
           text="Woche, 2 Wochen, Monat oder Quartal — dieselbe Tafel, derselbe Planungsstand. Kalenderwochen, Wochenenden und Feiertage sind markiert; die Balken zeigen geplante gegen Soll-Stunden."

@@ -20,7 +20,7 @@ export const DemoLandingInfraSection: React.FC = () => (
       className="rounded-xl border border-ink-border bg-surface p-5 shadow-sm sm:p-6"
     >
       <div className="flex flex-wrap items-center gap-2 border-b border-ink-border pb-3">
-        <Scale className="h-5 w-5 text-primary-600" aria-hidden="true" />
+        <Scale className="h-5 w-5 text-primary-ink" aria-hidden="true" />
         <h3 className="text-base font-bold text-ink sm:text-lg">
           Rechtssicherheit im DACH-Vergleich: Urteile &amp; Normen sauber umgesetzt
         </h3>
@@ -71,7 +71,7 @@ export const DemoLandingInfraSection: React.FC = () => (
         </CardHeader>
         <CardContent className="space-y-2.5 text-xs leading-relaxed text-ink-muted">
           <div className="flex items-start gap-2">
-            <RefreshCw className="mt-0.5 h-4 w-4 shrink-0 text-primary-600" aria-hidden="true" />
+            <RefreshCw className="mt-0.5 h-4 w-4 shrink-0 text-primary-ink" aria-hidden="true" />
             <p>
               <strong className="text-ink">Offline auf der Baustelle:</strong> Ohne Netz auf der
               Baustelle landen Stempelungen im lokalen Gerätespeicher und werden bei Verbindung
@@ -79,7 +79,7 @@ export const DemoLandingInfraSection: React.FC = () => (
             </p>
           </div>
           <div className="flex items-start gap-2">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary-600" aria-hidden="true" />
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary-ink" aria-hidden="true" />
             <p>
               <strong className="text-ink">Gesetzlicher &amp; GoBD-Schutz:</strong> ArbZG-Pausen,
               Höchstarbeitszeiten, Zeitzonen-Schutz bei Auslandseinsätzen sowie unveränderliche
@@ -134,7 +134,7 @@ export const DemoLandingInfraSection: React.FC = () => (
     <div className="rounded-xl border border-ink-border bg-surface p-5 shadow-sm sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-ink-border pb-4">
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-600">
+          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-ink">
             <Container className="h-4 w-4" aria-hidden="true" />
             <span>Einfache Einrichtung ohne Bastelaufwand</span>
           </div>
@@ -177,7 +177,7 @@ export const DemoLandingInfraSection: React.FC = () => (
                 key={item.name}
                 className="flex items-start gap-2.5 rounded-lg border border-ink-border bg-surface-canvas p-3"
               >
-                <Icon className="mt-0.5 h-4 w-4 shrink-0 text-primary-600" aria-hidden="true" />
+                <Icon className="mt-0.5 h-4 w-4 shrink-0 text-primary-ink" aria-hidden="true" />
                 <div>
                   <div className="text-xs font-bold text-ink">{item.name}</div>
                   <div className="mt-0.5 text-[11px] leading-snug text-ink-muted">{item.detail}</div>

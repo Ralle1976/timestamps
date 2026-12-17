@@ -69,7 +69,7 @@ export const PasswortResetPage: React.FC = () => {
       <Card variant="elevated" className="zr-schichtkante-akzent w-full max-w-md">
         <CardHeader>
           <div className="flex items-center justify-center gap-2">
-            <KeyRound className="h-6 w-6 text-primary-600" aria-hidden="true" />
+            <KeyRound className="h-6 w-6 text-primary-ink" aria-hidden="true" />
             <CardTitle>Neues Passwort festlegen</CardTitle>
           </div>
         </CardHeader>
@@ -85,7 +85,7 @@ export const PasswortResetPage: React.FC = () => {
               </div>
               <Link
                 to="/passwort-vergessen"
-                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-md bg-primary-600 px-6 py-3 text-base font-semibold text-white transition-colors hover:bg-primary-700"
+                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-md bg-primary-600 px-6 py-3 text-base font-semibold text-primary-contrast transition-colors hover:bg-primary-700"
               >
                 <MailQuestion className="h-5 w-5" aria-hidden="true" />
                 Neuen Link anfordern
@@ -93,7 +93,7 @@ export const PasswortResetPage: React.FC = () => {
               <div>
                 <Link
                   to="/login"
-                  className="inline-flex min-h-[44px] items-center text-sm font-medium text-primary-700 hover:underline"
+                  className="inline-flex min-h-[44px] items-center text-sm font-medium text-primary-ink hover:underline"
                 >
                   Zurück zum Login
                 </Link>
@@ -157,7 +157,7 @@ export const PasswortResetPage: React.FC = () => {
               <div className="text-center">
                 <Link
                   to="/login"
-                  className="inline-flex min-h-[44px] items-center text-sm font-medium text-primary-700 hover:underline"
+                  className="inline-flex min-h-[44px] items-center text-sm font-medium text-primary-ink hover:underline"
                 >
                   Zurück zum Login
                 </Link>

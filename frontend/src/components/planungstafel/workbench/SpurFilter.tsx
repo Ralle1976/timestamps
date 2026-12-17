@@ -38,7 +38,7 @@ export default function SpurFilter({
             onClick={() => onFilter(id)}
             className={
               filter === id
-                ? 'inline-flex min-h-[44px] items-center gap-1.5 bg-primary-600 px-2.5 py-1.5 text-xs font-semibold text-white'
+                ? 'inline-flex min-h-[44px] items-center gap-1.5 bg-primary-600 px-2.5 py-1.5 text-xs font-semibold text-primary-contrast'
                 : 'inline-flex min-h-[44px] items-center gap-1.5 bg-surface px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-surface-sunken'
             }
           >

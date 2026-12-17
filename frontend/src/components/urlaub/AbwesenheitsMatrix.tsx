@@ -119,7 +119,7 @@ export const AbwesenheitsMatrix: React.FC<Props> = ({
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <Calendar className="h-5 w-5 shrink-0 text-[#C2410C]" aria-hidden="true" />
+              <Calendar className="h-5 w-5 shrink-0 text-primary-ink" aria-hidden="true" />
               <h2
                 id="abwesenheits-matrix-heading"
                 className={compactTitle ? 'text-lg font-semibold text-ink' : 'text-xl font-semibold text-ink'}
@@ -127,7 +127,7 @@ export const AbwesenheitsMatrix: React.FC<Props> = ({
                 Mitarbeiter-Zeitachsen-Matrix (Urlaub &amp; Fehlzeiten)
               </h2>
               {kollisionenGesamt > 0 && (
-                <span className="inline-flex items-center gap-1 rounded border border-danger-600/30 bg-danger-50 px-2 py-0.5 text-xs font-semibold text-[#B91C1C]">
+                <span className="inline-flex items-center gap-1 rounded border border-danger-600/30 bg-danger-50 px-2 py-0.5 text-xs font-semibold text-danger-600">
                   <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
                   {kollisionenGesamt} {kollisionenGesamt === 1 ? 'Kollision' : 'Kollisionen'} im Zeitraum
                 </span>
@@ -153,7 +153,7 @@ export const AbwesenheitsMatrix: React.FC<Props> = ({
                   aria-pressed={spanne === item.key}
                   className={
                     spanne === item.key
-                      ? 'min-h-[38px] bg-[#C2410C] px-2.5 py-1.5 text-xs font-semibold text-white transition-colors duration-150'
+                      ? 'min-h-[38px] bg-primary-600 px-2.5 py-1.5 text-xs font-semibold text-primary-contrast transition-colors duration-150'
                       : 'min-h-[38px] bg-surface px-2.5 py-1.5 text-xs font-medium text-ink transition-colors duration-150 hover:bg-surface-sunken'
                   }
                 >
@@ -296,9 +296,9 @@ export const AbwesenheitsMatrix: React.FC<Props> = ({
                         title={tooltipParts.join(' · ')}
                         className={[
                           'min-w-[44px] border-b border-r border-ink-border/80 px-1 py-2 text-center font-medium tabular-nums',
-                          isHeute ? 'bg-primary-50 text-primary-700 ring-1 ring-inset ring-primary-600/40' : '',
+                          isHeute ? 'bg-primary-50 text-primary-ink ring-1 ring-inset ring-primary-600/40' : '',
                           !isHeute && isWeekend ? 'bg-surface-sunken/70 text-ink-muted' : '',
-                          hasKollision ? 'bg-danger-50 text-[#B91C1C]' : '',
+                          hasKollision ? 'bg-danger-50 text-danger-600' : '',
                         ].join(' ')}
                       >
                         <div className="text-[10px] font-medium leading-tight">
@@ -309,7 +309,7 @@ export const AbwesenheitsMatrix: React.FC<Props> = ({
                         </div>
                         {hasKollision && (
                           <div
-                            className="mt-0.5 inline-flex items-center justify-center gap-0.5 rounded bg-[#B91C1C] px-1 py-0.5 text-[9px] font-bold leading-none text-white"
+                            className="mt-0.5 inline-flex items-center justify-center gap-0.5 rounded bg-danger-600 px-1 py-0.5 text-[9px] font-bold leading-none text-[var(--zr-danger-contrast)]"
                             aria-label={`Kollision am ${tag}`}
                           >
                             <AlertTriangle className="h-2.5 w-2.5" aria-hidden="true" />
@@ -374,7 +374,7 @@ export const AbwesenheitsMatrix: React.FC<Props> = ({
                               'h-11 border-r border-ink-border/60 px-1 py-1 text-center',
                               isWeekend ? 'bg-surface-sunken/70' : '',
                               !isWeekend && ferien ? 'bg-surface-sunken/40' : '',
-                              isHeute ? 'bg-[#FDF0E7]/40' : '',
+                              isHeute ? 'bg-primary-50/40' : '',
                             ].join(' ')}
                             title={ferien ? `Betriebsferien: ${ferien.bezeichnung}` : undefined}
                           >
@@ -405,7 +405,7 @@ export const AbwesenheitsMatrix: React.FC<Props> = ({
                           className={[
                             'h-11 border-r border-ink-border/60 px-1 py-1 text-center align-middle',
                             isWeekend ? 'bg-surface-sunken/70 opacity-60' : '',
-                            zelleKollidiert ? 'bg-danger-50 ring-2 ring-inset ring-[#B91C1C]' : '',
+                            zelleKollidiert ? 'bg-danger-50 ring-2 ring-inset ring-danger-600' : '',
                           ].join(' ')}
                         >
                           <span
@@ -431,7 +431,7 @@ export const AbwesenheitsMatrix: React.FC<Props> = ({
         {/* Direkte Kollisions-Zusammenfassung */}
         {daten && daten.kollisionen.length > 0 && (
           <div className="border-t border-ink-border bg-danger-50/70 px-4 py-3 sm:px-5">
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#B91C1C]">
+            <div className="flex items-center gap-2 text-xs font-semibold text-danger-600">
               <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Erkannte Team- &amp; Vertreter-Kollisionen im sichtbaren Zeitraum</span>
             </div>

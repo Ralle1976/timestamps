@@ -36,7 +36,7 @@ vi.mock('../../../hooks', () => ({
 
 import { ProtectedRoute } from '../ProtectedRoute';
 
-const html = (props: { requiredRole?: 'admin' | 'kolonnenführer' | 'mitarbeiter'; allowedRoles?: ('admin' | 'kolonnenführer' | 'mitarbeiter' | 'disponent' | 'projektleiter' | 'sachbearbeiter_lohn' | 'pruefer_readonly')[]; moduleFlag?: 'kiosk'; requiresStamp?: boolean }) =>
+const html = (props: { requiredRole?: 'admin' | 'kolonnenführer' | 'mitarbeiter'; allowedRoles?: ('admin' | 'kolonnenführer' | 'mitarbeiter' | 'disponent' | 'projektleiter' | 'sachbearbeiter_lohn' | 'pruefer_readonly')[]; moduleFlag?: 'kiosk'; requiresStamp?: boolean; requiresStampOrAdmin?: boolean }) =>
   renderToStaticMarkup(
     <MemoryRouter>
       <ProtectedRoute {...props}>
@@ -124,5 +124,25 @@ describe('ProtectedRoute', () => {
     const markup = html({ requiresStamp: true });
     expect(markup).toContain('href="/zeitkarten"');
     expect(markup).not.toContain('href="/dashboard"');
+  });
+
+  it('bietet sachbearbeiter_lohn und pruefer_readonly auf 403 keinen /planer-Link sondern /auswertung (#69)', () => {
+    for (const rolle of ['sachbearbeiter_lohn', 'pruefer_readonly'] as const) {
+      authHook.user = { rolle };
+      authHook.canStampTime = false;
+      const markup = html({ requiresStamp: true });
+      expect(markup).toContain('href="/cockpit"');
+      expect(markup).toContain('href="/auswertung"');
+      expect(markup).not.toContain('href="/planer"');
+    }
+  });
+
+  it('erlaubt Admin mit requiresStampOrAdmin den Zugriff auf /stundenzettel ohne Stempelrecht (#69/#67)', () => {
+    authHook.user = { rolle: 'admin' };
+    authHook.canStampTime = false;
+    expect(html({ requiresStampOrAdmin: true })).toContain('Seiteninhalt');
+
+    authHook.user = { rolle: 'mitarbeiter' };
+    expect(html({ requiresStampOrAdmin: true })).toContain('Zugriff verweigert');
   });
 });

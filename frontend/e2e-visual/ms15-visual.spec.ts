@@ -10,6 +10,7 @@ import { ADMIN_USER, api } from './ms15-fixtures';
 const AUSGABE = path.join(process.cwd(), 'visual-proof');
 
 test.beforeEach(async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-09T09:30:00Z') });
   await page.addInitScript((user) => {
     localStorage.setItem('timestamps_access_token', 'visual-proof-token');
     localStorage.setItem(

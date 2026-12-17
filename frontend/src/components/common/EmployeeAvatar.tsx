@@ -108,7 +108,7 @@ export const EmployeeAvatar: React.FC<EmployeeAvatarProps> = ({
     <span
       aria-label={`Initialen ${name}`}
       className={cn(
-        'inline-flex shrink-0 items-center justify-center rounded-full border border-ink-border bg-primary-50 font-semibold text-primary-800 select-none',
+        'inline-flex shrink-0 items-center justify-center rounded-full border border-ink-border bg-primary-50 font-semibold text-primary-ink select-none',
         SIZE_CLASSES[size],
         className
       )}

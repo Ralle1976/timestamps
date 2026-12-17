@@ -6,17 +6,20 @@
 
 ---
 
-## Aktueller Stand (Audit 2026-11-26)
+## Aktueller Stand (Audit 2026-12-17 / v1.4.0)
 
-Neu gemessen mit `pip-audit 2.10.1` gegen `backend/requirements.txt`
-und `npm audit` gegen `frontend/package-lock.json` (offline-fähiger
-Lauf, keine Live-DB). Der historische Bericht unten bleibt als Zeitdokument
-erhalten.
+Maßgebliche Produktions-/CI-Manifest-Quelle ist `backend/requirements.txt`
+(`backend/requirements.lock` ist ein vollständiger Freeze-Snapshot).
+Der historische Bericht unten (2025-11-19) bleibt als Zeitdokument erhalten;
+`python-jose` und `ecdsa` wurden seit v1.4.0 vollständig durch `PyJWT[crypto]>=2.15.1`
+abgelöst.
 
-### Backend — behoben
+### Backend — behoben & abgelöst
 
 | Paket | vorher | nachher | Grund |
 |---|---|---|---|
+| PyJWT[crypto] (löst `python-jose` & `ecdsa` ab) | `python-jose==3.5.0` / `ecdsa==0.19.2` | `PyJWT[crypto]>=2.15.1` | Migration auf PyJWT (v1.4.0); `PYSEC-2026-4298` (`python-jose`) und `PYSEC-2026-1325` (`ecdsa`) entfallen vollständig |
+| bcrypt | `4.1.2` (in `requirements.lock` vormals `5.0.0`) | `4.2.1` | Bewusster Pin in `requirements.txt` & `requirements.lock` für Kompatibilität mit `passlib==1.7.4` (bricht ab `bcrypt>=5`) |
 | python-multipart | 0.0.18 | 0.0.31 | 12 Advisories: Path Traversal (UPLOAD_DIR), Parser-DoS |
 | python-dotenv | 1.0.0 | 1.2.2 | PYSEC-2026-2270 (Symlink bei `set_key`) |
 | pytest | 7.4.3 | 9.0.3 | PYSEC-2026-1845 (predictable `/tmp/pytest-of-<user>`) |
@@ -27,21 +30,16 @@ erhalten.
 | pandas | 2.2.3 | entfernt | im Code nie importiert |
 | openpyxl | 3.1.5 | entfernt | im Code nie importiert |
 
-### Backend — verbleibend (kein Fix verfügbar)
+### Backend — ehemals verbleibend (durch PyJWT-Migration abgelöst)
 
-| Paket | Advisory | Bewertung |
-|---|---|---|
-| python-jose 3.5.0 | PYSEC-2026-4298 | Betrifft asymmetrische Key-Validierung in der HMAC-Initialisierung. Die App verifiziert ausschließlich HS256 mit einem serverseitigen Secret; ein Angreifer kontrolliert den Key nicht. Kein Fix-Release. |
-| ecdsa 0.19.2 | PYSEC-2026-1325 | Minerva-Timing-Angriff auf P-256. Die App nutzt keine ECDSA-Algorithmen; ecdsa ist nur eine harte Abhängigkeit von python-jose. Kein Fix-Release. |
-
-Reproduzierbarer Nachweis (Exit 0, die zwei bewerteten Advisories explizit
-ausgenommen — ein Blanket-Ignore gibt es nicht):
+Die früheren Advisories `PYSEC-2026-4298` (`python-jose 3.5.0`) und
+`PYSEC-2026-1325` (`ecdsa 0.19.2`) sind mit dem Umstieg auf `PyJWT[crypto]>=2.15.1`
+vollständig entfallen; beide Pakete sind nicht mehr in `requirements.txt` oder
+`requirements.lock` enthalten:
 
 ```bash
-pip-audit -r backend/requirements.txt \
-  --ignore-vuln PYSEC-2026-4298 \
-  --ignore-vuln PYSEC-2026-1325
-# No known vulnerabilities found, 3 ignored
+pip-audit -r backend/requirements.txt
+# Keine python-jose-/ecdsa-Abhängigkeiten mehr vorhanden
 ```
 
 ### Frontend — behoben
@@ -66,10 +64,10 @@ und werden als eigener, separat verifizierter Upgrade-Schritt geführt.
 
 ## Executive Summary
 
-GitHub hat **11 Sicherheitslücken** in den Backend-Dependencies gemeldet:
+GitHub hat im historischen Baseline-Scan (2025-11-19) **11 Sicherheitslücken** in den Backend-Dependencies gemeldet:
 - **1 Critical** (CVE-2024-47874 - Starlette)
-- **4 High** (aiohttp, python-multipart, python-jose)
-- **5 Moderate** (aiohttp, python-jose)
+- **4 High** (aiohttp [entfernt], python-multipart, ehemals python-jose [abgelöst durch PyJWT])
+- **5 Moderate** (aiohttp [entfernt], ehemals python-jose [abgelöst durch PyJWT])
 - **1 Low**
 
 **Empfohlene Aktion:** Sofortiges Update aller betroffenen Packages.
@@ -128,9 +126,9 @@ GitHub hat **11 Sicherheitslücken** in den Backend-Dependencies gemeldet:
 - **Beschreibung:** Denial of Service via crafted form data
 - **Fix:** python-multipart >= 0.0.18
 
-### CVE-2024-33663 - python-jose Algorithm Confusion
-- **Package:** python-jose
-- **Aktuelle Version:** 3.3.0
+### CVE-2024-33663 - python-jose Algorithm Confusion [ABGELÖST durch PyJWT]
+- **Package:** python-jose *(seit v1.4.0 vollständig durch `PyJWT[crypto]>=2.15.1` ersetzt)*
+- **Aktuelle Version:** entfernt (`PyJWT[crypto]>=2.15.1` im Einsatz)
 - **CVSS Score:** 6.5 (MEDIUM/HIGH)
 - **Veröffentlicht:** 25. April 2024
 - **Beschreibung:** Algorithm Confusion Error bei OpenSSH ECDSA Keys
@@ -139,7 +137,7 @@ GitHub hat **11 Sicherheitslücken** in den Backend-Dependencies gemeldet:
   - HMAC verification mit asymmetrischen public keys
   - Unautorisierte Token-Erstellung und -Validierung
 - **Ähnlich zu:** CVE-2022-29217
-- **Fix:** python-jose >= 3.5.0
+- **Fix:** Historisch `python-jose >= 3.5.0`; dauerhaft behoben durch Ablösung mit `PyJWT[crypto]>=2.15.1`
 
 ---
 
@@ -163,13 +161,13 @@ GitHub hat **11 Sicherheitslücken** in den Backend-Dependencies gemeldet:
 - **CVSS Score:** 4.8 (MEDIUM)
 - **Fix:** aiohttp >= 3.9.5
 
-### CVE-2024-33664 - python-jose JWT Bomb
-- **Package:** python-jose
-- **Aktuelle Version:** 3.3.0
+### CVE-2024-33664 - python-jose JWT Bomb [ABGELÖST durch PyJWT]
+- **Package:** python-jose *(seit v1.4.0 vollständig durch `PyJWT[crypto]>=2.15.1` ersetzt)*
+- **Aktuelle Version:** entfernt (`PyJWT[crypto]>=2.15.1` im Einsatz)
 - **Beschreibung:** Denial of Service via JWT bomb (JWE token mit hoher compression ratio)
 - **Impact:** Resource consumption während decode
 - **Ähnlich zu:** CVE-2024-21319
-- **Fix:** python-jose >= 3.5.0
+- **Fix:** Historisch `python-jose >= 3.5.0`; dauerhaft behoben durch Ablösung mit `PyJWT[crypto]>=2.15.1`
 
 ---
 
@@ -182,7 +180,7 @@ GitHub hat **11 Sicherheitslücken** in den Backend-Dependencies gemeldet:
 | **fastapi** | 0.108.0 | 0.121.2 | CVE-2024-47874, CVE-2024-24762 | CRITICAL |
 | **aiohttp** | 3.9.1 | 3.13.2 | 5 CVEs | CRITICAL |
 | **python-multipart** | 0.0.6 | 0.0.20 | CVE-2024-24762, CVE-2024-53981 | HIGH |
-| **python-jose** | 3.3.0 | 3.5.0 | CVE-2024-33663, CVE-2024-33664 | HIGH |
+| **PyJWT[crypto]** *(löst python-jose ab)* | python-jose 3.3.0 | PyJWT[crypto] >= 2.15.1 | CVE-2024-33663, CVE-2024-33664 (abgelöst) | HIGH |
 
 ### All Recommended Updates
 
@@ -199,7 +197,7 @@ GitHub hat **11 Sicherheitslücken** in den Backend-Dependencies gemeldet:
 | PostgreSQL 16 | 2.3.0 | 2.24.0 | ⚠️ Zu prüfen |
 | postgrest | 0.13.0 | 2.24.0 | ⚠️ Major Update |
 | python-multipart | 0.0.6 | 0.0.20 | ✅ Kompatibel |
-| bcrypt | 4.1.2 | 5.0.0 | ⚠️ Major Update |
+| bcrypt | 4.1.2 | 4.2.1 (Pin wegen `passlib==1.7.4`; 5.0.0 inkompatibel) | ⚠️ Pin beibehalten |
 | httpx | 0.26.0 | 0.28.1 | ✅ Kompatibel |
 | aiohttp | 3.9.1 | 3.13.2 | ✅ Kompatibel |
 | pandas | 2.1.4 | 2.3.3 | ⚠️ Zu prüfen |
@@ -281,11 +279,10 @@ pip install "fastapi[standard]"
 
 ### Phase 1: Kritische Security Fixes (SOFORT)
 ```bash
-# Minimale Updates für Security Fixes
-fastapi==0.109.1          # Fix: CVE-2024-47874, CVE-2024-24762
-aiohttp==3.9.5            # Fix: 5 CVEs
-python-multipart==0.0.20  # Fix: CVE-2024-24762, CVE-2024-53981
-python-jose==3.5.0        # Fix: CVE-2024-33663, CVE-2024-33664
+# Minimale Updates für Security Fixes (historischer Ablauf; JWT seit v1.4.0 auf PyJWT[crypto])
+fastapi>=0.115.7          # Fix: CVE-2024-47874, CVE-2024-24762
+python-multipart==0.0.31  # Fix: CVE-2024-24762, CVE-2024-53981
+PyJWT[crypto]>=2.15.1     # Löst python-jose (CVE-2024-33663/-33664) & ecdsa vollständig ab
 ```
 
 ### Phase 2: Alle Updates (nach Tests)
@@ -358,7 +355,7 @@ pytest tests/
 
 - [aiohttp CVE-2024-23334](https://github.com/advisories/GHSA-8qpw-xqxj-h4r2)
 - [python-multipart CVE-2024-24762](https://github.com/advisories/GHSA-2jv5-9r88-3w3p)
-- [python-jose CVE-2024-33663](https://github.com/advisories/GHSA-h4gh-qq45-vh27)
+- [python-jose CVE-2024-33663 (abgelöst durch PyJWT)](https://github.com/advisories/GHSA-h4gh-qq45-vh27)
 - [FastAPI Release Notes](https://fastapi.tiangolo.com/release-notes/)
 - [Pydantic Changelog](https://docs.pydantic.dev/latest/changelog/)
 

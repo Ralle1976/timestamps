@@ -77,7 +77,7 @@ export const PasswortPage: React.FC = () => {
         <Card>
           <CardHeader>
             <div className="flex items-center gap-2">
-              <KeyRound className="h-5 w-5 text-primary-600" />
+              <KeyRound className="h-5 w-5 text-primary-ink" />
               <CardTitle>Neues Passwort festlegen</CardTitle>
             </div>
           </CardHeader>

@@ -246,7 +246,7 @@ export const ClockInButton: React.FC<ClockInButtonProps> = ({
             disabled={isClockingIn || ruhezeitAktiv}
             title={ruhezeitTitle}
             data-testid="stamp-btn-kommen"
-            className="inline-flex min-h-[56px] w-full items-center justify-center gap-2.5 rounded-lg bg-primary-600 px-6 py-3.5 text-base font-semibold text-white transition-colors duration-150 hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:min-w-[260px]"
+            className="inline-flex min-h-[56px] w-full items-center justify-center gap-2.5 rounded-lg bg-primary-600 px-6 py-3.5 text-base font-semibold text-primary-contrast transition-colors duration-150 hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:min-w-[260px]"
           >
             <LogIn className="h-5 w-5 shrink-0" aria-hidden="true" />
             <span>
@@ -284,7 +284,7 @@ export const ClockInButton: React.FC<ClockInButtonProps> = ({
               onClick={() => void handleClockAction('gehen')}
               disabled={isClockingIn}
               data-testid="stamp-btn-gehen"
-              className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-lg bg-danger-600 px-4 py-3 text-base font-semibold text-white transition-colors duration-150 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-lg bg-danger-600 px-4 py-3 text-base font-semibold text-[var(--zr-danger-contrast)] transition-colors duration-150 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <LogOut className="h-5 w-5 shrink-0" aria-hidden="true" />
               <span>Feierabend (Gehen)</span>
@@ -300,7 +300,7 @@ export const ClockInButton: React.FC<ClockInButtonProps> = ({
               disabled={isClockingIn || ruhezeitAktiv}
               title={ruhezeitTitle}
               data-testid="stamp-btn-pause-ende"
-              className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-lg bg-primary-600 px-5 py-3 text-base font-semibold text-white transition-colors duration-150 hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-lg bg-primary-600 px-5 py-3 text-base font-semibold text-primary-contrast transition-colors duration-150 hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Play className="h-5 w-5 shrink-0" aria-hidden="true" />
               <span>
@@ -387,7 +387,7 @@ export const ClockInButton: React.FC<ClockInButtonProps> = ({
               <button
                 type="button"
                 onClick={() => setConsentPreference(consentChoice !== true)}
-                className="min-h-[44px] rounded px-3 py-2 font-medium text-primary-700 hover:bg-surface"
+                className="min-h-[44px] rounded px-3 py-2 font-medium text-primary-ink hover:bg-surface"
               >
                 {consentChoice === true ? t('gps.capture.turnOff') : t('gps.capture.turnOn')}
               </button>

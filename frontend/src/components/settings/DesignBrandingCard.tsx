@@ -309,7 +309,7 @@ export const DesignBrandingCard: React.FC = () => {
                       <span className="text-sm font-semibold text-ink">{presetName}</span>
                     </div>
                     {isSelected && (
-                      <span className="inline-flex items-center gap-1 rounded border border-primary-600/30 bg-surface px-1.5 py-0.5 text-[11px] font-semibold text-primary-700">
+                      <span className="inline-flex items-center gap-1 rounded border border-primary-600/30 bg-surface px-1.5 py-0.5 text-[11px] font-semibold text-primary-ink">
                         <Check className="h-3 w-3" aria-hidden="true" />
                         Aktiv
                       </span>
@@ -341,6 +341,13 @@ export const DesignBrandingCard: React.FC = () => {
                 'Hex-Farbwert (z. B. #C2410C) — überschreibt die Primärfarbe der gewählten Vorlage.'
               )}
             </p>
+            {(colorMode === 'dark' || graphite) && (
+              <p className="mt-1 text-xs text-ink-muted" data-testid="theme-custom-accent-dark-note">
+                Dark-Mode-Hinweis: Hex-Wert und Farbwähler definieren den Light-Basis-Ton; die
+                dunkle Nachtschicht-Variante ({darkAccentPreview}) wird automatisch
+                kontrastgeprüft abgeleitet.
+              </p>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">

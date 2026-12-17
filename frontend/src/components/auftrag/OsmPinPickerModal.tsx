@@ -281,7 +281,7 @@ export const OsmPinPickerModal: React.FC<OsmPinPickerModalProps> = ({
       >
         <div className="flex items-center justify-between border-b border-ink-border px-4 py-3">
           <div className="flex items-center gap-2">
-            <MapPin className="h-5 w-5 text-primary-600" aria-hidden="true" />
+            <MapPin className="h-5 w-5 text-primary-ink" aria-hidden="true" />
             <h2 id="osm-picker-title" className="text-base font-semibold">
               {t('gps.picker.title')}
             </h2>
@@ -345,7 +345,7 @@ export const OsmPinPickerModal: React.FC<OsmPinPickerModalProps> = ({
                   }}
                   className="flex min-h-[36px] w-full items-center gap-2 rounded px-2 py-1 text-start text-ink hover:bg-surface"
                 >
-                  <Crosshair className="h-3.5 w-3.5 shrink-0 text-primary-600" aria-hidden="true" />
+                  <Crosshair className="h-3.5 w-3.5 shrink-0 text-primary-ink" aria-hidden="true" />
                   <span className="truncate">{hit.display_name}</span>
                 </button>
               ))}

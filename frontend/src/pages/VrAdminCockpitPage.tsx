@@ -422,13 +422,13 @@ export const VrAdminCockpitPage: React.FC = () => {
           <div>
             <Link
               to="/cockpit"
-              className="inline-flex items-center gap-1 text-xs font-medium text-primary-700 hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-medium text-primary-ink hover:underline"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               Zurück zum Verwaltungs-Cockpit
             </Link>
             <h1 className="mt-1 flex items-center gap-2 text-2xl font-bold tracking-tight text-ink">
-              <VrHeadsetIcon className="h-6 w-6 text-primary-600" />
+              <VrHeadsetIcon className="h-6 w-6 text-primary-ink" />
               <span>VR / AR Admin-Schaltzentrale (WebXR)</span>
             </h1>
             <p className="mt-0.5 text-sm text-ink-muted">

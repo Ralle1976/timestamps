@@ -38,7 +38,7 @@ export const ZeitraumUmschalter: React.FC<ZeitraumUmschalterProps> = ({
         className={cn(
           'min-h-[44px] rounded-md px-4 text-sm font-medium transition-colors disabled:opacity-50',
           wert === option.wert
-            ? 'bg-primary-600 text-white'
+            ? 'bg-primary-600 text-primary-contrast'
             : 'text-ink hover:bg-surface-sunken'
         )}
       >

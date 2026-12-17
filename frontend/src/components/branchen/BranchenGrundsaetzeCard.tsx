@@ -20,7 +20,7 @@ export const BranchenGrundsaetzeCard: React.FC = () => {
           className="flex min-h-[44px] w-full items-center justify-between gap-3 text-left"
         >
           <span className="flex items-center gap-2 text-sm font-semibold text-ink">
-            <Info className="h-4 w-4 shrink-0 text-primary-600" aria-hidden="true" />
+            <Info className="h-4 w-4 shrink-0 text-primary-ink" aria-hidden="true" />
             Nach welchen Grundsätzen funktioniert die Branchenauswahl?
           </span>
           {offen ? (

@@ -7,6 +7,7 @@ Resolverkette (Auftrag > Mandant > Default), DST-Grenztage (Fall-back
 (Block = atomares Audit + 422, Warn = Audit in derselben TX + additives
 Response-Feld) und die Admin-Endpoints /settings/arbzg + /settings/clock-drift.
 """
+from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
@@ -365,6 +366,14 @@ def admin_client(monkeypatch):
         )
     )["access_token"]
     session = AsyncMock()
+    session.added = []
+    session.add = lambda obj: session.added.append(obj)
+
+    @asynccontextmanager
+    async def _begin_nested():
+        yield
+
+    session.begin_nested = _begin_nested
     limiter.reset()
     app.dependency_overrides[require_tenant_admin] = lambda: admin
     app.dependency_overrides[get_current_tenant_id] = lambda: TENANT
@@ -386,20 +395,22 @@ def _audit_mock(monkeypatch):
 
 
 def test_arbzg_zeitzone_lesen(admin_client):
+    row = TenantSettings(tenant_id=TENANT, arbzg_zeitzone="Europe/London")
     admin_client.session.execute = AsyncMock(
-        return_value=SimpleNamespace(scalar_one_or_none=lambda: "Europe/London")
+        return_value=SimpleNamespace(scalar_one_or_none=lambda: row)
     )
     r = admin_client.client.get("/api/v1/settings/arbzg")
     assert r.status_code == 200
     assert r.json()["arbzg_zeitzone"] == "Europe/London"
 
 
-def test_arbzg_zeitzone_lesen_fehlt_500(admin_client):
+def test_arbzg_zeitzone_lesen_fehlt_autocreate_default(admin_client):
     admin_client.session.execute = AsyncMock(
         return_value=SimpleNamespace(scalar_one_or_none=lambda: None)
     )
     r = admin_client.client.get("/api/v1/settings/arbzg")
-    assert r.status_code == 500
+    assert r.status_code == 200
+    assert r.json()["arbzg_zeitzone"] == "Europe/Berlin"
 
 
 def test_arbzg_zeitzone_speichern_audit_und_commit(admin_client, monkeypatch):
@@ -427,18 +438,22 @@ def test_arbzg_zeitzone_put_ungueltig_422(admin_client):
 
 
 def test_clock_drift_lesen(admin_client):
+    row = TenantSettings(tenant_id=TENANT, clock_drift_warn_sec=300, clock_drift_block_sec=900)
     admin_client.session.execute = AsyncMock(
-        return_value=SimpleNamespace(first=lambda: (300, 900))
+        return_value=SimpleNamespace(scalar_one_or_none=lambda: row)
     )
     r = admin_client.client.get("/api/v1/settings/clock-drift")
     assert r.status_code == 200
     assert r.json() == {"clock_drift_warn_sec": 300, "clock_drift_block_sec": 900}
 
 
-def test_clock_drift_lesen_fehlt_500(admin_client):
-    admin_client.session.execute = AsyncMock(return_value=SimpleNamespace(first=lambda: None))
+def test_clock_drift_lesen_fehlt_autocreate_default(admin_client):
+    admin_client.session.execute = AsyncMock(
+        return_value=SimpleNamespace(scalar_one_or_none=lambda: None)
+    )
     r = admin_client.client.get("/api/v1/settings/clock-drift")
-    assert r.status_code == 500
+    assert r.status_code == 200
+    assert r.json() == {"clock_drift_warn_sec": 120, "clock_drift_block_sec": 600}
 
 
 def test_clock_drift_speichern_audit_und_commit(admin_client, monkeypatch):

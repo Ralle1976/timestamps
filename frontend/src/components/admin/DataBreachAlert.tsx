@@ -25,7 +25,7 @@ interface DataBreachAlertProps {
 const RISK_STYLES: Record<RiskLevel, string> = {
   LOW: 'border-success-600/30 bg-success-50 text-success-600',
   MEDIUM: 'border-warning-600/30 bg-warning-50 text-warning-600',
-  HIGH: 'border-primary-600/30 bg-primary-50 text-primary-700',
+  HIGH: 'border-primary-600/30 bg-primary-50 text-primary-ink',
   CRITICAL: 'border-danger-600/40 bg-danger-50 text-danger-600',
 };
 

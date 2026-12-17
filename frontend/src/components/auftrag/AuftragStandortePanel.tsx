@@ -276,7 +276,7 @@ export const AuftragStandortePanel: React.FC<AuftragStandortePanelProps> = ({
       {kannBearbeiten && (
         <Link
           to="/einstellungen"
-          className="font-medium text-primary-600 underline-offset-2 hover:underline"
+          className="font-medium text-primary-ink underline-offset-2 hover:underline"
         >
           {t('gps.standorte.globalDefaultsLink')}
         </Link>
@@ -288,7 +288,7 @@ export const AuftragStandortePanel: React.FC<AuftragStandortePanelProps> = ({
     <div className="mt-5 border-t border-ink-border pt-4" data-testid="auftrag-standorte-panel">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <MapPin className="h-4 w-4 text-primary-600" aria-hidden="true" />
+          <MapPin className="h-4 w-4 text-primary-ink" aria-hidden="true" />
           <h3 className="text-sm font-semibold text-ink">{t('gps.standorte.title')}</h3>
         </div>
         {kannBearbeiten && (
@@ -327,7 +327,7 @@ export const AuftragStandortePanel: React.FC<AuftragStandortePanelProps> = ({
             {fullscreenMap && (
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ink-border pb-2">
                 <div className="flex items-center gap-2">
-                  <MapPin className="h-4 w-4 text-primary-600" aria-hidden="true" />
+                  <MapPin className="h-4 w-4 text-primary-ink" aria-hidden="true" />
                   <h4 className="text-sm font-semibold text-ink">{t('gps.standorte.title')}</h4>
                 </div>
                 <button
@@ -383,7 +383,7 @@ export const AuftragStandortePanel: React.FC<AuftragStandortePanelProps> = ({
                     <div className="flex flex-wrap items-center gap-1.5 font-semibold text-ink">
                       <span>{s.name}</span>
                       {s.is_primary && (
-                        <span className="inline-flex items-center gap-1 rounded border border-primary-600/30 bg-primary-50 px-1.5 py-0.5 text-[10px] font-semibold text-primary-600">
+                        <span className="inline-flex items-center gap-1 rounded border border-primary-600/30 bg-primary-50 px-1.5 py-0.5 text-[10px] font-semibold text-primary-ink">
                           <Star className="h-3 w-3" aria-hidden="true" />
                           {t('gps.standorte.primaryBadge')}
                         </span>

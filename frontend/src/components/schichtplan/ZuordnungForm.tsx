@@ -99,7 +99,7 @@ export const ZuordnungForm: React.FC<ZuordnungFormProps> = ({
           {mitarbeiterOhneKolonne.length > 0 && (
             <span className="mt-1 block text-xs text-ink-muted">
               {mitarbeiterOhneKolonne.length} Mitarbeiter ohne Kolonne fehlen hier —{' '}
-              <Link to="/teams" className="font-semibold text-primary-700 underline">
+              <Link to="/teams" className="font-semibold text-primary-ink underline">
                 unter /teams einer Kolonne zuordnen
               </Link>
               .
@@ -171,7 +171,7 @@ export const ZuordnungForm: React.FC<ZuordnungFormProps> = ({
         <button
           type="submit"
           disabled={busy}
-          className="rounded-lg bg-primary-600 px-4 py-2 text-sm font-medium text-white hover:bg-primary-700 disabled:opacity-50"
+          className="rounded-lg bg-primary-600 px-4 py-2 text-sm font-medium text-primary-contrast hover:bg-primary-700 disabled:opacity-50"
         >
           {busy ? 'Speichert…' : 'Zuordnen'}
         </button>

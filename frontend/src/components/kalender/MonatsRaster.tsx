@@ -21,6 +21,8 @@ interface MonatsRasterProps {
   entriesByDay: Record<string, ZeitEntry[]>;
   von: string;
   bis: string;
+  storageKey?: string;
+  isPrimary?: boolean;
 }
 
 function nettoStunden(entries: ZeitEntry[]): number {
@@ -34,21 +36,61 @@ export const MonatsRaster: React.FC<MonatsRasterProps> = ({
   entriesByDay,
   von,
   bis,
+  storageKey = 'kalender-monatsraster',
+  isPrimary = true,
 }) => {
   const heuteIso = toIsoDate(new Date());
 
   return (
     <ResizableMaximizeCanvas
-      storageKey="kalender-monatsraster"
+      storageKey={storageKey}
       title="Monatsraster"
       subtitle={`${von} bis ${bis}`}
-      isPrimary
+      isPrimary={isPrimary}
     >
       <div className="space-y-8">
-      {monate.map((monat) => (
+      {monate.map((monat) => {
+        const monatsTage = monat.wochen.flat().filter((tag): tag is Date => tag !== null);
+        return (
         <section key={`${monat.jahr}-${monat.monat}`} aria-label={monat.label}>
           <h3 className="mb-2 text-sm font-semibold text-ink">{monat.label}</h3>
-          <div className="overflow-x-auto">
+
+          {/* Mobile Fallback (< 720 px): Kompakte Tagesliste ohne Horizontal-Overflow */}
+          <div className="space-y-1.5 min-[720px]:hidden" data-testid={`monatsraster-mobil-${monat.jahr}-${monat.monat}`}>
+            {monatsTage.map((tag) => {
+              const iso = toIsoDate(tag);
+              const ausserhalb = iso < von || iso > bis;
+              const entries = entriesByDay[iso] ?? [];
+              const stunden = nettoStunden(entries);
+              const istHeute = iso === heuteIso;
+              const wochentag = WOCHENTAGE[tag.getDay() === 0 ? 6 : tag.getDay() - 1];
+              return (
+                <div
+                  key={iso}
+                  className={cn(
+                    'flex items-center justify-between gap-2 rounded-md border px-2.5 py-2 text-xs',
+                    istHeute ? 'border-primary-400 bg-primary-50/60' : 'border-ink-border bg-surface',
+                    ausserhalb && 'opacity-45',
+                  )}
+                >
+                  <span className={cn('font-semibold', istHeute ? 'text-primary-ink' : 'text-ink')}>
+                    {wochentag} {tag.getDate()}.{String(tag.getMonth() + 1).padStart(2, '0')}.
+                  </span>
+                  {entries.length > 0 ? (
+                    <span className="tabular-nums text-ink">
+                      {stunden.toFixed(2).replace('.', ',')} h · {entries.length} Stempel
+                    </span>
+                  ) : (
+                    <span className="text-ink-muted">
+                      {ausserhalb ? 'außerhalb' : 'keine Stempel'}
+                    </span>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="hidden overflow-x-auto min-[720px]:block">
             <div className="min-w-[560px]">
               <div className="grid grid-cols-7 gap-px border-b border-ink-border pb-1">
                 {WOCHENTAGE.map((tag) => (
@@ -93,7 +135,7 @@ export const MonatsRaster: React.FC<MonatsRasterProps> = ({
                         <span
                           className={cn(
                             'text-xs font-semibold',
-                            istHeute ? 'text-primary-700' : 'text-ink'
+                            istHeute ? 'text-primary-ink' : 'text-ink'
                           )}
                         >
                           {tag.getDate()}.
@@ -137,7 +179,8 @@ export const MonatsRaster: React.FC<MonatsRasterProps> = ({
             </div>
           </div>
         </section>
-      ))}
+        );
+      })}
       </div>
     </ResizableMaximizeCanvas>
   );

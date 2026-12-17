@@ -52,6 +52,7 @@ export function usePlanerDaten(von: string, bis: string, filterSchluessel: strin
         getHinweise(von, bis).then((r) => r.hinweise ?? KEINE_HINWEISE, () => KEINE_HINWEISE),
       ]);
       if (n === folge.current) {
+        setError('');
         setBoard(b);
         setTafelHinweise(h);
       }

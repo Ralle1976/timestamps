@@ -190,7 +190,7 @@ export const PlanungPage: React.FC = () => {
                   onClick={() => setAnsicht(wert)}
                   className={cn(
                     'min-h-[44px] px-3 py-1.5 text-xs font-medium transition-colors duration-150',
-                    ansicht === wert ? 'bg-primary-600 text-white' : 'bg-surface text-ink hover:bg-surface-sunken'
+                    ansicht === wert ? 'bg-primary-600 text-primary-contrast' : 'bg-surface text-ink hover:bg-surface-sunken'
                   )}
                 >
                   {wert === 'grob' ? 'Grobplanung' : 'Feinplanung'}

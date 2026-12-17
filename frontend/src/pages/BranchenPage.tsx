@@ -289,12 +289,12 @@ export const BranchenPage: React.FC = () => {
                           <span className="text-sm font-semibold text-ink">{preset.name}</span>
                           <div className="flex items-center gap-1.5">
                             {aktiv && (
-                              <span className="rounded bg-primary-600 px-2 py-0.5 text-xs font-medium text-white">
+                              <span className="rounded bg-primary-600 px-2 py-0.5 text-xs font-medium text-primary-contrast">
                                 aktiv
                               </span>
                             )}
                             {inVorschau && (
-                              <span className="rounded bg-warning-600 px-2 py-0.5 text-xs font-medium text-white">
+                              <span className="rounded bg-warning-600 px-2 py-0.5 text-xs font-medium text-[var(--zr-warning-contrast)]">
                                 Vorschau
                               </span>
                             )}
@@ -387,7 +387,7 @@ export const BranchenPage: React.FC = () => {
               <Card variant="bordered">
                 <CardHeader>
                   <div className="flex items-center gap-2">
-                    <Scale className="h-4 w-4 text-primary-600" aria-hidden="true" />
+                    <Scale className="h-4 w-4 text-primary-ink" aria-hidden="true" />
                     <h2 className="text-lg font-semibold text-ink">
                       Wirksame Regeln ({einstellungen.preset_name})
                     </h2>
@@ -414,7 +414,7 @@ export const BranchenPage: React.FC = () => {
                               'inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[11px] font-medium',
                               regel.klasse === 'L'
                                 ? 'border-success-600/30 bg-success-50 text-success-600'
-                                : 'border-primary-200 bg-primary-50 text-primary-800'
+                                : 'border-primary-200 bg-primary-50 text-primary-ink'
                             )}
                           >
                             {regel.klasse === 'L' && (

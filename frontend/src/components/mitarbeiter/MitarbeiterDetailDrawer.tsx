@@ -658,7 +658,7 @@ export const MitarbeiterDetailDrawer: React.FC<Props> = ({
                   className={cn(
                     'inline-flex min-h-[40px] items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors',
                     tab === t.id
-                      ? 'bg-primary-600 text-white'
+                      ? 'bg-primary-600 text-primary-contrast'
                       : 'border border-ink-border bg-surface-sunken text-ink hover:bg-surface'
                   )}
                 >
@@ -722,7 +722,7 @@ export const MitarbeiterDetailDrawer: React.FC<Props> = ({
                         (fotoBusy || !fotoConsent) && 'pointer-events-none opacity-60'
                       )}
                     >
-                      <Camera className="h-3.5 w-3.5 text-primary-600" aria-hidden="true" />
+                      <Camera className="h-3.5 w-3.5 text-primary-ink" aria-hidden="true" />
                       <span>{employee.hat_foto ? 'Foto ersetzen' : 'Foto hochladen'}</span>
                       <input
                         type="file"
@@ -1084,7 +1084,7 @@ export const MitarbeiterDetailDrawer: React.FC<Props> = ({
                     className={cn(
                       'min-h-[40px] rounded-md px-3 py-1.5 text-sm font-medium',
                       kontoTyp === 'ueberstunden'
-                        ? 'bg-primary-600 text-white'
+                        ? 'bg-primary-600 text-primary-contrast'
                         : 'border border-ink-border bg-surface text-ink'
                     )}
                   >
@@ -1096,7 +1096,7 @@ export const MitarbeiterDetailDrawer: React.FC<Props> = ({
                     className={cn(
                       'min-h-[40px] rounded-md px-3 py-1.5 text-sm font-medium',
                       kontoTyp === 'urlaub'
-                        ? 'bg-primary-600 text-white'
+                        ? 'bg-primary-600 text-primary-contrast'
                         : 'border border-ink-border bg-surface text-ink'
                     )}
                   >
@@ -1142,7 +1142,7 @@ export const MitarbeiterDetailDrawer: React.FC<Props> = ({
                       </div>
                       <div className="rounded-lg border border-primary-600/40 bg-surface-sunken p-3">
                         <div className="text-xs text-ink-muted">Aktueller Saldo</div>
-                        <div className="mt-1 font-mono text-lg font-bold text-primary-600">
+                        <div className="mt-1 font-mono text-lg font-bold text-primary-ink">
                           {fmtDeNum(azkUebersicht.aktueller_saldo_stunden)} Std
                         </div>
                       </div>
@@ -1153,7 +1153,7 @@ export const MitarbeiterDetailDrawer: React.FC<Props> = ({
                     <form onSubmit={handleBookBewegung} className="space-y-3 rounded-lg border border-ink-border p-4">
                       <div className="flex items-center justify-between gap-2">
                         <h4 className="flex items-center gap-1.5 font-semibold text-ink">
-                          <PlusCircle className="h-4 w-4 text-primary-600" aria-hidden="true" />
+                          <PlusCircle className="h-4 w-4 text-primary-ink" aria-hidden="true" />
                           Bewegung buchen (+ Gutschrift / - Auszahlung bzw. Abzug)
                         </h4>
                         <span className="text-xs text-ink-muted">GoBD-fest</span>

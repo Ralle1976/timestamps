@@ -335,6 +335,43 @@ def test_cors_headers_present(client):
     assert "access-control-allow-origin" in [h.lower() for h in response.headers.keys()]
 
 
+def test_cors_headers_on_authenticated_error_responses(client, valid_token, admin_token):
+    """Regression #56: 403/404/409/422 auf authentifizierten Routen muessen
+    trotz db.rollback()/close() ihren Status und CORS-Header behalten."""
+    origin = "http://localhost:5173"
+    user_headers = {"Authorization": f"Bearer {valid_token}", "Origin": origin}
+    admin_headers = {"Authorization": f"Bearer {admin_token}", "Origin": origin}
+
+    r403 = client.get("/api/v1/settings/mail", headers=user_headers)
+    assert r403.status_code == 403, r403.text
+    assert r403.headers.get("access-control-allow-origin") == origin
+
+    r404 = client.get(
+        "/api/v1/auftraege/00000000-0000-0000-0000-000000000000",
+        headers=admin_headers,
+    )
+    assert r404.status_code == 404, r404.text
+    assert r404.headers.get("access-control-allow-origin") == origin
+
+    r_create = client.post(
+        "/api/v1/kolonnen",
+        json={"name": "CorsConflictTest"},
+        headers=admin_headers,
+    )
+    assert r_create.status_code == 201, r_create.text
+    r409 = client.post(
+        "/api/v1/kolonnen",
+        json={"name": "CorsConflictTest"},
+        headers=admin_headers,
+    )
+    assert r409.status_code == 409, r409.text
+    assert r409.headers.get("access-control-allow-origin") == origin
+
+    r422 = client.post("/api/v1/zeiterfassung/clockin", json={}, headers=user_headers)
+    assert r422.status_code == 422, r422.text
+    assert r422.headers.get("access-control-allow-origin") == origin
+
+
 # =============================================================================
 # TEST: Rate Limiting
 # =============================================================================

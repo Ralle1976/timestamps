@@ -29,7 +29,7 @@ export const LandingPillars: React.FC<LandingPillarsProps> = ({ openingKey, onOp
       <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
         <article className="flex flex-col justify-between rounded-xl border border-ink-border bg-surface p-4 md:col-span-7">
           <div>
-            <Users className="h-5 w-5 text-primary-600" aria-hidden="true" />
+            <Users className="h-5 w-5 text-primary-ink" aria-hidden="true" />
             <h3 className="mt-2 text-sm font-bold text-ink">Erfassung &amp; Kolonnen</h3>
             <p className="mt-1 text-xs leading-relaxed text-ink-muted">
               Mitarbeiter, Monteure, Kolonnen &amp; Terminal-Kiosk. Funktioniert auch im
@@ -43,7 +43,7 @@ export const LandingPillars: React.FC<LandingPillarsProps> = ({ openingKey, onOp
             onClick={() =>
               void onOpen('pillar-erfassung', 'mitarbeiter', '/dashboard?modus=kommen_gehen')
             }
-            className="mt-3 inline-flex min-h-[36px] items-center gap-1 self-start text-xs font-semibold text-primary-700 hover:underline disabled:opacity-60"
+            className="mt-3 inline-flex min-h-[36px] items-center gap-1 self-start text-xs font-semibold text-primary-ink hover:underline disabled:opacity-60"
           >
             <span>
               {openingKey === 'pillar-erfassung'
@@ -56,7 +56,7 @@ export const LandingPillars: React.FC<LandingPillarsProps> = ({ openingKey, onOp
 
         <article className="flex flex-col justify-between rounded-xl border border-ink-border bg-surface p-4 md:col-span-5">
           <div>
-            <Layers className="h-5 w-5 text-primary-600" aria-hidden="true" />
+            <Layers className="h-5 w-5 text-primary-ink" aria-hidden="true" />
             <h3 className="mt-2 text-sm font-bold text-ink">Einsatz- &amp; Ressourcenplaner</h3>
             <p className="mt-1 text-xs leading-relaxed text-ink-muted">
               Plantafel für Mitarbeiter, Kolonnen, Fahrzeuge und Maschinen mit Wochen- bis
@@ -68,7 +68,7 @@ export const LandingPillars: React.FC<LandingPillarsProps> = ({ openingKey, onOp
             data-testid="landing-pillar-planer"
             disabled={openingKey !== null}
             onClick={() => void onOpen('pillar-planer', 'admin', '/planer')}
-            className="mt-3 inline-flex min-h-[36px] items-center gap-1 self-start text-xs font-semibold text-primary-700 hover:underline disabled:opacity-60"
+            className="mt-3 inline-flex min-h-[36px] items-center gap-1 self-start text-xs font-semibold text-primary-ink hover:underline disabled:opacity-60"
           >
             <span>
               {openingKey === 'pillar-planer'
@@ -81,7 +81,7 @@ export const LandingPillars: React.FC<LandingPillarsProps> = ({ openingKey, onOp
 
         <article className="flex flex-col justify-between rounded-xl border border-ink-border bg-surface p-4 md:col-span-5">
           <div>
-            <Boxes className="h-5 w-5 text-primary-600" aria-hidden="true" />
+            <Boxes className="h-5 w-5 text-primary-ink" aria-hidden="true" />
             <h3 className="mt-2 text-sm font-bold text-ink">3D-Leitstand &amp; Live-KPIs</h3>
             <p className="mt-1 text-xs leading-relaxed text-ink-muted">
               Räumliche Tagesübersicht (/cockpit/vr) mit Live-Kennzahlen und 3D-Statusansicht —
@@ -93,7 +93,7 @@ export const LandingPillars: React.FC<LandingPillarsProps> = ({ openingKey, onOp
             data-testid="landing-pillar-vr"
             disabled={openingKey !== null}
             onClick={() => void onOpen('pillar-vr', 'admin', '/cockpit/vr')}
-            className="mt-3 inline-flex min-h-[36px] items-center gap-1 self-start text-xs font-semibold text-primary-700 hover:underline disabled:opacity-60"
+            className="mt-3 inline-flex min-h-[36px] items-center gap-1 self-start text-xs font-semibold text-primary-ink hover:underline disabled:opacity-60"
           >
             <span>
               {openingKey === 'pillar-vr'
@@ -106,7 +106,7 @@ export const LandingPillars: React.FC<LandingPillarsProps> = ({ openingKey, onOp
 
         <article className="flex flex-col justify-between rounded-xl border border-ink-border bg-surface p-4 md:col-span-7">
           <div>
-            <ShieldCheck className="h-5 w-5 text-primary-600" aria-hidden="true" />
+            <ShieldCheck className="h-5 w-5 text-primary-ink" aria-hidden="true" />
             <h3 className="mt-2 text-sm font-bold text-ink">GoBD-Abschluss &amp; DATEV</h3>
             <p className="mt-1 text-xs leading-relaxed text-ink-muted">
               3-Stufen-Monatsabschluss, lückenlose Änderungshistorie, Reisekosten-Rechner und
@@ -119,7 +119,7 @@ export const LandingPillars: React.FC<LandingPillarsProps> = ({ openingKey, onOp
               data-testid="landing-pillar-audit"
               disabled={openingKey !== null}
               onClick={() => void onOpen('pillar-audit', 'admin', '/audit')}
-              className="inline-flex min-h-[36px] items-center gap-1 text-primary-700 hover:underline disabled:opacity-60"
+              className="inline-flex min-h-[36px] items-center gap-1 text-primary-ink hover:underline disabled:opacity-60"
             >
               <span>
                 {openingKey === 'pillar-audit'

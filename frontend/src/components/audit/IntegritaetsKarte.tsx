@@ -83,7 +83,7 @@ export const IntegritaetsKarte: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle>
             <span className="inline-flex items-center gap-2">
-              <ShieldCheck className="h-5 w-5 text-primary-600" aria-hidden />
+              <ShieldCheck className="h-5 w-5 text-primary-ink" aria-hidden />
               Integrität der Audit-Hash-Chain
             </span>
           </CardTitle>

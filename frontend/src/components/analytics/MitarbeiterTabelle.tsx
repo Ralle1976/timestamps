@@ -16,8 +16,8 @@ interface MitarbeiterTabelleProps {
 }
 
 function saldoKlasse(wert: number): string {
-  if (wert > 0) return 'text-green-700';
-  if (wert < 0) return 'text-red-700';
+  if (wert > 0) return 'text-success-600';
+  if (wert < 0) return 'text-danger-600';
   return 'text-ink';
 }
 
@@ -74,7 +74,7 @@ export const MitarbeiterTabelle: React.FC<MitarbeiterTabelleProps> = ({ kennzahl
                   </div>
                   {k.schutz_warnungen.length > 0 && (
                     <div
-                      className="text-xs font-medium text-amber-700"
+                      className="text-xs font-medium text-warning-600"
                       title={k.schutz_warnungen.join(' ')}
                     >
                       Schutz: JArbSchG/MuSchG
@@ -107,7 +107,7 @@ export const MitarbeiterTabelle: React.FC<MitarbeiterTabelleProps> = ({ kennzahl
                 <td
                   className={cn(
                     'whitespace-nowrap px-3 py-2.5 text-right tabular-nums',
-                    verstoesse(k) > 0 ? 'font-semibold text-red-700' : 'text-ink-muted'
+                    verstoesse(k) > 0 ? 'font-semibold text-danger-600' : 'text-ink-muted'
                   )}
                 >
                   {k.tages_verstoesse}/{k.pausen_verstoesse}/{k.ruhezeit_verstoesse}
@@ -136,7 +136,7 @@ export const MitarbeiterTabelle: React.FC<MitarbeiterTabelleProps> = ({ kennzahl
                   {k.tage > 0 ? ` · ${k.tage} Tage` : ''}
                 </p>
                 {k.schutz_warnungen.length > 0 && (
-                  <p className="text-xs font-medium text-amber-700">
+                  <p className="text-xs font-medium text-warning-600">
                     Schutz: JArbSchG/MuSchG ({k.schutz_warnungen.length})
                   </p>
                 )}

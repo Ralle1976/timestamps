@@ -27,7 +27,7 @@ const STATUS_CONFIG: Record<
   gegenvorschlag: {
     label: 'Gegenvorschlag',
     labelKey: 'antraege.counter.badge',
-    className: 'border-primary-600/40 bg-primary-50 text-primary-700',
+    className: 'border-primary-600/40 bg-primary-50 text-primary-ink',
     icon: MessageSquare,
   },
   genehmigt: {

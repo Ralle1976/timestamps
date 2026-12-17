@@ -421,7 +421,7 @@ export const AuftragAktePage: React.FC = () => {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <FolderKanban className="h-5 w-5 text-primary-600" aria-hidden="true" />
+                    <FolderKanban className="h-5 w-5 text-primary-ink" aria-hidden="true" />
                     <h1 className="text-xl font-bold text-ink sm:text-2xl">
                       Bauakte: {daten.auftrag.name}
                     </h1>
@@ -491,7 +491,7 @@ export const AuftragAktePage: React.FC = () => {
                     onClick={() => setTab(item.id)}
                     className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors ${
                       tab === item.id
-                        ? 'border-primary-600 bg-primary-600 text-white'
+                        ? 'border-primary-600 bg-primary-600 text-primary-contrast'
                         : 'border-ink-border bg-surface text-ink hover:bg-surface-sunken'
                     }`}
                   >
@@ -525,7 +525,7 @@ export const AuftragAktePage: React.FC = () => {
                     onClick={() => setSichtbarkeit('kundenrelevant')}
                     className={
                       sichtbarkeit === 'kundenrelevant'
-                        ? 'bg-primary-600 px-3 py-1 font-semibold text-white'
+                        ? 'bg-primary-600 px-3 py-1 font-semibold text-primary-contrast'
                         : 'bg-surface px-3 py-1 text-ink'
                     }
                   >
@@ -622,7 +622,7 @@ export const AuftragAktePage: React.FC = () => {
               <div className="space-y-3 rounded-lg border border-ink-border bg-surface p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <Folder className="h-4 w-4 text-primary-600" aria-hidden="true" />
+                    <Folder className="h-4 w-4 text-primary-ink" aria-hidden="true" />
                     <h2 className="text-sm font-semibold text-ink">
                       Ordner &amp; Gewerke (Großbaustellen-Struktur)
                     </h2>
@@ -664,7 +664,7 @@ export const AuftragAktePage: React.FC = () => {
                     onClick={() => setSelectedOrdner('ALLE')}
                     className={`inline-flex min-h-[32px] items-center gap-1.5 rounded border px-2.5 py-1 text-xs font-medium ${
                       selectedOrdner === 'ALLE'
-                        ? 'border-primary-600 bg-primary-600 text-white'
+                        ? 'border-primary-600 bg-primary-600 text-primary-contrast'
                         : 'border-ink-border bg-surface-sunken text-ink hover:bg-surface'
                     }`}
                   >
@@ -683,7 +683,7 @@ export const AuftragAktePage: React.FC = () => {
                         }}
                         className={`inline-flex min-h-[32px] items-center gap-1.5 rounded border px-2.5 py-1 text-xs font-medium ${
                           selectedOrdner === name
-                            ? 'border-primary-600 bg-primary-600 text-white'
+                            ? 'border-primary-600 bg-primary-600 text-primary-contrast'
                             : 'border-ink-border bg-surface-sunken text-ink hover:bg-surface'
                         }`}
                       >
@@ -743,7 +743,7 @@ export const AuftragAktePage: React.FC = () => {
                         ))}
                       </select>
                     </label>
-                    <label className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-md bg-primary-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary-700">
+                    <label className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-md bg-primary-600 px-3 py-1.5 text-xs font-semibold text-primary-contrast hover:bg-primary-700">
                       <Upload className="h-3.5 w-3.5" aria-hidden="true" />
                       Mehrere Dateien wählen
                       <input
@@ -799,7 +799,7 @@ export const AuftragAktePage: React.FC = () => {
                             </span>
                           )}
                           {q.status === 'uploading' && (
-                            <span className="text-primary-600">Lädt…</span>
+                            <span className="text-primary-ink">Lädt…</span>
                           )}
                           {q.status === 'pending' && (
                             <span className="text-ink-muted">Wartend</span>
@@ -824,7 +824,7 @@ export const AuftragAktePage: React.FC = () => {
                 <Card>
                   <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
                     <CardTitle>Baustellenfotos, Markierungen &amp; DSGVO-Schwärzung</CardTitle>
-                    <label className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-md bg-primary-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary-700">
+                    <label className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-md bg-primary-600 px-3 py-1.5 text-xs font-semibold text-primary-contrast hover:bg-primary-700">
                       <Upload className="h-3.5 w-3.5" aria-hidden="true" />
                       Fotos hochladen (Mehrfach)
                       <input
@@ -893,7 +893,7 @@ export const AuftragAktePage: React.FC = () => {
                                   </span>
                                   <div className="flex flex-wrap gap-1">
                                     <span className="inline-flex items-center gap-1 rounded border border-ink-border bg-surface px-1.5 py-0.5 text-[11px] font-medium text-ink">
-                                      <Folder className="h-3 w-3 text-primary-600" aria-hidden="true" />
+                                      <Folder className="h-3 w-3 text-primary-ink" aria-hidden="true" />
                                       {d.ordner || 'Allgemein'}
                                     </span>
                                     <span className="inline-flex items-center gap-1 rounded bg-success-50 px-1.5 py-0.5 text-[11px] font-semibold text-success-600">
@@ -1052,7 +1052,7 @@ export const AuftragAktePage: React.FC = () => {
                                 <span
                                   className={`rounded px-1.5 py-0.5 text-[11px] font-semibold ${
                                     e.sichtbarkeit === 'kundenrelevant'
-                                      ? 'bg-primary-50 text-primary-700'
+                                      ? 'bg-primary-50 text-primary-ink'
                                       : 'bg-surface-sunken text-ink-muted'
                                   }`}
                                 >
@@ -1108,7 +1108,7 @@ export const AuftragAktePage: React.FC = () => {
                 <Card data-testid="bauakte-audit-panel">
                   <CardHeader>
                     <div className="flex items-center gap-2">
-                      <History className="h-4 w-4 text-primary-600" aria-hidden="true" />
+                      <History className="h-4 w-4 text-primary-ink" aria-hidden="true" />
                       <CardTitle>Unveränderlicher GoBD-Audit- &amp; Storno-Verlauf</CardTitle>
                     </div>
                   </CardHeader>
@@ -1196,7 +1196,7 @@ export const AuftragAktePage: React.FC = () => {
                               {d.datei_name}
                             </p>
                             <span className="inline-flex items-center gap-1 rounded border border-ink-border bg-surface px-1.5 py-0.5 text-[11px] font-medium text-ink">
-                              <Folder className="h-3 w-3 text-primary-600" aria-hidden="true" />
+                              <Folder className="h-3 w-3 text-primary-ink" aria-hidden="true" />
                               {d.ordner || 'Allgemein'}
                             </span>
                             {d.is_storniert && (
@@ -1294,7 +1294,7 @@ export const AuftragAktePage: React.FC = () => {
                   <CardTitle>Kunden-Regieberichte zu diesem Auftrag</CardTitle>
                   <Link
                     to="/regieberichte"
-                    className="text-xs font-semibold text-primary-600 hover:underline"
+                    className="text-xs font-semibold text-primary-ink hover:underline"
                   >
                     Alle Regieberichte öffnen →
                   </Link>
@@ -1321,7 +1321,7 @@ export const AuftragAktePage: React.FC = () => {
                           </span>
                         </div>
                         {rb.kunden_notiz && (
-                          <p className="mt-1 text-xs text-primary-600">
+                          <p className="mt-1 text-xs text-primary-ink">
                             Kundennotiz: {rb.kunden_notiz}
                           </p>
                         )}

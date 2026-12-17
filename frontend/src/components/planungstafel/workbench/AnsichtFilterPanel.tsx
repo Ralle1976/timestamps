@@ -49,12 +49,12 @@ export function FilterKnopf({ filter, offen, onToggle }: { filter: BoardFilter; 
       aria-expanded={offen}
       onClick={onToggle}
       data-testid="planer-filter"
-      className={`${KNOPF} ${offen ? 'border-primary-600' : ''} ${aktiv > 0 ? 'font-semibold text-primary-600' : ''}`}
+      className={`${KNOPF} ${offen ? 'border-primary-600' : ''} ${aktiv > 0 ? 'font-semibold text-primary-ink' : ''}`}
     >
       <Filter className="h-3.5 w-3.5" aria-hidden="true" />
       Filter &amp; Ansicht
       {aktiv > 0 && (
-        <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary-600 px-1 text-[11px] text-white">
+        <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary-600 px-1 text-[11px] text-primary-contrast">
           {aktiv}
         </span>
       )}

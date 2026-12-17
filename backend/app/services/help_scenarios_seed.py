@@ -1,5 +1,5 @@
 """
-Idempotenter Seed fuer die 12 eingebauten deutschen Hilfe-Szenarien (Pillar 4).
+Idempotenter Seed fuer die 13 eingebauten deutschen Hilfe-Szenarien (Pillar 4).
 
 Wird sowohl von der Alembic-Migration `c0d1e2f3a4b5` als auch bei Bedarf
 idempotent zur Laufzeit (`ensure_builtin_help_scenarios`) genutzt, damit

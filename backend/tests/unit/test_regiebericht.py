@@ -310,3 +310,48 @@ async def test_anlegen_blockt_fremde_zeitbuchung():
         )
     assert exc.value.status_code == 404
     db.add.assert_not_called()
+
+
+async def test_anlegen_und_aktualisieren_serialisieren_decimal_positionen():
+    """#91: Decimal-Felder (menge/einzelpreis) muessen JSONB-tauglich (ohne Decimal-Objekte) abgelegt werden."""
+    import json
+    from decimal import Decimal
+    from app.schemas.aussendienst import RegiePosition
+    from app.services.regiebericht_pdf import regiebericht_pdf
+    from datetime import datetime, timezone
+
+    auftrag = SimpleNamespace(id=uuid4(), name="Testauftrag", tenant_id=TENANT)
+    db = AsyncMock()
+    db.execute = AsyncMock(side_effect=[exec_one(auftrag), count_result(0)])
+    db.flush = AsyncMock()
+    service = RegieberichtService(db)
+    pos = [RegiePosition(beschreibung="Kupferrohr", menge=Decimal("2.50"), einheit="m", einzelpreis=Decimal("18.40"))]
+
+    erstellt = await service.anlegen(
+        tenant_id=TENANT,
+        user_id=USER,
+        data=RegieberichtCreateRequest(auftrag_id=auftrag.id, titel="Sanitär", positionen=pos),
+    )
+    dumped = json.dumps(erstellt.positionen)
+    assert '"2.50"' in dumped and '"18.40"' in dumped
+
+    pos2 = [RegiePosition(beschreibung="Ventil", menge=Decimal("1.25"), einheit="Stk", einzelpreis=Decimal("12.00"))]
+    db2 = AsyncMock()
+    db2.execute = AsyncMock(return_value=exec_one(erstellt))
+    db2.flush = AsyncMock()
+    aktualisiert = await RegieberichtService(db2).aktualisieren(
+        tenant_id=TENANT,
+        bericht_id=erstellt.id,
+        data=RegieberichtUpdateRequest(positionen=pos2),
+    )
+    assert '"1.25"' in json.dumps(aktualisiert.positionen)
+
+    pdf = regiebericht_pdf(
+        bericht=aktualisiert,
+        mandant="Sanitär GmbH",
+        auftrag_name="Testauftrag",
+        erstellt_am=datetime(2026, 12, 17, 10, 0, tzinfo=timezone.utc),
+    )
+    assert pdf.startswith(b"%PDF")
+    assert b"1,25" in pdf and b"12,00" in pdf
+

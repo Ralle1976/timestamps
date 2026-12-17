@@ -36,7 +36,7 @@ export const PrintPage: React.FC = () => {
       <style>{`@page { size: ${papier} landscape; margin: 12mm; }
         @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }`}</style>
       <div className="mb-4 flex items-center gap-3 print:hidden">
-        <Link to="/planer" className="flex items-center gap-1 text-sm text-primary-700 hover:underline">
+        <Link to="/planer" className="flex items-center gap-1 text-sm text-primary-ink hover:underline">
           <ArrowLeft className="h-4 w-4" /> Zur Tafel
         </Link>
         <span className="flex-1" />

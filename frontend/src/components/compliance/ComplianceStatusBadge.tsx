@@ -10,23 +10,23 @@ interface ComplianceStatusBadgeProps {
 
 const statusConfig = {
   GREEN: {
-    bg: 'bg-green-100',
-    text: 'text-green-800',
-    border: 'border-green-200',
+    bg: 'bg-success-50',
+    text: 'text-success-600',
+    border: 'border-success-600/35',
     icon: '\u2713', // Checkmark
     label: 'Konform',
   },
   YELLOW: {
-    bg: 'bg-yellow-100',
-    text: 'text-yellow-800',
-    border: 'border-yellow-200',
+    bg: 'bg-warning-50',
+    text: 'text-warning-600',
+    border: 'border-warning-600/35',
     icon: '\u26A0', // Warning
     label: 'Warnung',
   },
   RED: {
-    bg: 'bg-red-100',
-    text: 'text-red-800',
-    border: 'border-red-200',
+    bg: 'bg-danger-50',
+    text: 'text-danger-600',
+    border: 'border-danger-600/35',
     icon: '\u2717', // X
     label: 'Kritisch',
   },

@@ -1,7 +1,7 @@
 # Dependency Update Guide
 
-**Letzte Aktualisierung:** 2025-11-19
-**Status:** 🚨 KRITISCH - 11 Vulnerabilities behoben
+**Letzte Aktualisierung:** 2026-12-17
+**Status:** ✅ Kritische CVEs behoben (`PyJWT[crypto]>=2.15.1` löst `python-jose`/`ecdsa` ab)
 
 ---
 
@@ -17,10 +17,10 @@ cp requirements.txt requirements.txt.backup
 
 # Kritische Security Fixes installieren
 cat > requirements_critical.txt << 'EOF'
-fastapi==0.109.1
-aiohttp==3.9.5
-python-multipart==0.0.20
-python-jose==3.5.0
+fastapi>=0.115.7
+starlette>=0.49.1
+python-multipart==0.0.31
+PyJWT[crypto]>=2.15.1
 EOF
 
 # Installieren
@@ -54,13 +54,13 @@ cp requirements_updated.txt requirements.txt
 | **fastapi** | 0.108.0 | 0.121.2 | CVE-2024-47874, CVE-2024-24762 | CRITICAL |
 | **aiohttp** | 3.9.1 | 3.13.2 | 5 CVEs | CRITICAL |
 | **python-multipart** | 0.0.6 | 0.0.20 | CVE-2024-24762, CVE-2024-53981 | HIGH |
-| **python-jose** | 3.3.0 | 3.5.0 | CVE-2024-33663, CVE-2024-33664 | HIGH |
+| **PyJWT[crypto]** *(löst python-jose & ecdsa ab)* | python-jose 3.3.0 | >=2.15.1 | CVE-2024-33663, CVE-2024-33664 (abgelöst) | HIGH |
 
-### Major Updates (Vorsicht)
+### Major Updates & bewusste Pins (Vorsicht)
 
-| Package | Alt | Neu | Bemerkung |
-|---------|-----|-----|-----------|
-| bcrypt | 4.1.2 | 5.0.0 | Test password verification! |
+| Package | Alt | Aktuell | Bemerkung |
+|---------|-----|---------|-----------|
+| bcrypt | 4.1.2 | 4.2.1 (Pin) | `passlib==1.7.4` verträgt `bcrypt>=5.0` nicht — in `requirements.txt` & `requirements.lock` auf `4.2.1` gepinnt |
 | pytest | 7.4.3 | 9.0.1 | Test syntax changes möglich |
 | redis | 5.0.1 | 7.0.1 | API changes möglich |
 | black | 23.12.1 | 25.11.0 | Formatting rules changed |

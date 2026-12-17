@@ -56,7 +56,7 @@ export const UiVariantSelector: React.FC<UiVariantSelectorProps> = ({
               <div className="flex w-full flex-wrap items-center justify-between gap-x-2 gap-y-1">
                 <span className="text-sm font-semibold text-ink">{variantMeta.label}</span>
                 <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded border border-ink-border bg-surface-sunken px-2 py-0.5 text-[11px] font-medium text-ink">
-                  {activeVar && <Check className="h-3 w-3 text-primary-700" aria-hidden="true" />}
+                  {activeVar && <Check className="h-3 w-3 text-primary-ink" aria-hidden="true" />}
                   {variantMeta.badge}
                 </span>
               </div>

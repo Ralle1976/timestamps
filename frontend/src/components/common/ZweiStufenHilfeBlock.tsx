@@ -53,7 +53,7 @@ export const ZweiStufenHilfeBlock: React.FC = () => {
               className={cn(
                 'min-h-[40px] px-3 py-1.5 text-xs font-semibold transition-colors',
                 stufe === b.id
-                  ? 'bg-primary-600 text-white'
+                  ? 'bg-primary-600 text-primary-contrast'
                   : 'text-ink hover:bg-surface'
               )}
             >
@@ -70,7 +70,7 @@ export const ZweiStufenHilfeBlock: React.FC = () => {
           className="space-y-3 rounded-lg border border-primary-600/30 bg-primary-50/40 p-4"
         >
           <div className="flex items-center gap-2">
-            <Compass className="h-5 w-5 text-primary-700" aria-hidden="true" />
+            <Compass className="h-5 w-5 text-primary-ink" aria-hidden="true" />
             <h3 className="text-base font-bold text-ink">
               Stufe 1 · Ersteinweisung: Oberfläche &amp; richtige Einrichtungs-Reihenfolge
             </h3>
@@ -117,13 +117,13 @@ export const ZweiStufenHilfeBlock: React.FC = () => {
                 className="flex flex-col justify-between rounded-lg border border-ink-border bg-surface p-3 transition-colors hover:border-primary-600"
               >
                 <div>
-                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-primary-600 text-xs font-bold text-white">
+                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-primary-600 text-xs font-bold text-primary-contrast">
                     {step.nr}
                   </span>
                   <div className="mt-2 font-semibold text-sm text-ink">{step.titel}</div>
                   <p className="mt-1 text-xs text-ink-muted">{step.text}</p>
                 </div>
-                <span className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-primary-700">
+                <span className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-primary-ink">
                   Öffnen <ArrowRight className="h-3 w-3" aria-hidden="true" />
                 </span>
               </Link>
@@ -134,7 +134,7 @@ export const ZweiStufenHilfeBlock: React.FC = () => {
             <em>einen</em> aktiven Erfassungsmodus — entweder{' '}
             <strong>Kommen / Gehen</strong>, <strong>Auftragsbezogen</strong> oder{' '}
             <strong>Kolonne / Multikolonne</strong> (mit fester Mitgliederliste unter{' '}
-            <Link to="/teams" className="font-semibold text-primary-700 underline">
+            <Link to="/teams" className="font-semibold text-primary-ink underline">
               Kolonnen
             </Link>
             ). Die Schnellwahl per Sternchen (★) führt direkt in diese aktiven Aktionen.
@@ -149,7 +149,7 @@ export const ZweiStufenHilfeBlock: React.FC = () => {
           className="space-y-3 rounded-lg border border-ink-border bg-surface-canvas p-4"
         >
           <div className="flex items-center gap-2">
-            <BookOpen className="h-5 w-5 text-primary-700" aria-hidden="true" />
+            <BookOpen className="h-5 w-5 text-primary-ink" aria-hidden="true" />
             <h3 className="text-base font-bold text-ink">
               Stufe 2 · Vollumfänglicher A–Z Fachkurs: Datenschutz, Merkmale, Konten (+/-) &amp; REST-API
             </h3>
@@ -157,7 +157,7 @@ export const ZweiStufenHilfeBlock: React.FC = () => {
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             <div className="rounded-lg border border-ink-border bg-surface p-3.5 text-xs leading-relaxed text-ink">
               <div className="mb-1.5 flex items-center gap-1.5 text-sm font-semibold">
-                <Shield className="h-4 w-4 text-primary-600" aria-hidden="true" />
+                <Shield className="h-4 w-4 text-primary-ink" aria-hidden="true" />
                 Granulares Berechtigungskonzept &amp; Datenschutz (Pro/Contra)
               </div>
               <p>
@@ -175,7 +175,7 @@ export const ZweiStufenHilfeBlock: React.FC = () => {
 
             <div className="rounded-lg border border-ink-border bg-surface p-3.5 text-xs leading-relaxed text-ink">
               <div className="mb-1.5 flex items-center gap-1.5 text-sm font-semibold">
-                <Tag className="h-4 w-4 text-primary-600" aria-hidden="true" />
+                <Tag className="h-4 w-4 text-primary-ink" aria-hidden="true" />
                 Flexible Merkmale (Text / Ja-Nein / Auswahl) &amp; Filter
               </div>
               <p>
@@ -188,7 +188,7 @@ export const ZweiStufenHilfeBlock: React.FC = () => {
 
             <div className="rounded-lg border border-ink-border bg-surface p-3.5 text-xs leading-relaxed text-ink">
               <div className="mb-1.5 flex items-center gap-1.5 text-sm font-semibold">
-                <Wallet className="h-4 w-4 text-primary-600" aria-hidden="true" />
+                <Wallet className="h-4 w-4 text-primary-ink" aria-hidden="true" />
                 Lebenszyklus-Historie, Konten (+/-) &amp; 4-Quadranten-Leistungen
               </div>
               <p>
@@ -200,7 +200,7 @@ export const ZweiStufenHilfeBlock: React.FC = () => {
 
             <div className="rounded-lg border border-ink-border bg-surface p-3.5 text-xs leading-relaxed text-ink">
               <div className="mb-1.5 flex items-center gap-1.5 text-sm font-semibold">
-                <KeyRound className="h-4 w-4 text-primary-600" aria-hidden="true" />
+                <KeyRound className="h-4 w-4 text-primary-ink" aria-hidden="true" />
                 REST-API: Einweg (Pull/Push) &amp; Bidirektionaler ERP-Abgleich
               </div>
               <p>
@@ -217,7 +217,7 @@ export const ZweiStufenHilfeBlock: React.FC = () => {
 
             <div className="rounded-lg border border-ink-border bg-surface p-3.5 text-xs leading-relaxed text-ink">
               <div className="mb-1.5 flex items-center gap-1.5 text-sm font-semibold">
-                <Palette className="h-4 w-4 text-primary-600" aria-hidden="true" />
+                <Palette className="h-4 w-4 text-primary-ink" aria-hidden="true" />
                 5 Optische Design-Varianten &amp; optionales Mitarbeiterfoto
               </div>
               <p>
@@ -232,7 +232,7 @@ export const ZweiStufenHilfeBlock: React.FC = () => {
 
             <div className="rounded-lg border border-ink-border bg-surface p-3.5 text-xs leading-relaxed text-ink">
               <div className="mb-1.5 flex items-center gap-1.5 text-sm font-semibold">
-                <Scale className="h-4 w-4 text-primary-600" aria-hidden="true" />
+                <Scale className="h-4 w-4 text-primary-ink" aria-hidden="true" />
                 Rechtssicherheit (EuGH C-55/18 · BAG 1 ABR 22/21 · MiLoG · GoBD)
               </div>
               <p>

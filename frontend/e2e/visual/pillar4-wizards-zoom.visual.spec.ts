@@ -279,7 +279,7 @@ test('Pillar 4 Wizard: Spotlight, animierter SVG-Pfeil und Cross-Route-Navigatio
   await expect(page.getByTestId('help-wizard-arrow-svg')).toBeVisible();
   await expect(page.locator('#wizard-arrow')).toHaveCount(1);
   const pathD = await page.getByTestId('help-wizard-arrow-path').getAttribute('d');
-  expect(pathD).toMatch(/^M \d+ \d+ Q/);
+  expect(pathD).toMatch(/^M \d+(?:\.\d+)? \d+(?:\.\d+)? Q/);
 
   if (testInfo.project.name === 'mobil') {
     await expect(page.getByTestId('help-wizard-mobile-hint')).toBeVisible();

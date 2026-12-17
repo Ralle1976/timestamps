@@ -95,7 +95,7 @@ export function useIsDemoMode(): boolean {
 }
 
 const NON_RETURN_PATHS = new Set(['/', '/landing', '/login', '/admin/login']);
-const BACKOFFICE_PREFIXES = ['/cockpit', '/planer', '/planung', '/auswertung', '/audit', '/mitarbeiter', '/zeitmodelle', '/schichtplan', '/ressourcen', '/saetze', '/einstellungen', '/inbox', '/korrekturen', '/monatsabschluss', '/merkmale'];
+const BACKOFFICE_PREFIXES = ['/cockpit', '/planer', '/planung', '/auswertung', '/audit', '/mitarbeiter', '/zeitmodelle', '/ressourcen', '/saetze', '/einstellungen', '/inbox', '/monatsabschluss', '/merkmale'];
 // Routen mit requiresStamp (App.tsx, ms13Routes.tsx): ohne Stempel-Zugang gesperrt
 const STEMPEL_PREFIXES = ['/dashboard', '/time-tracking', '/stundenzettel', '/m/stempeln', '/m/zeit'];
 
@@ -115,7 +115,11 @@ export function resolvePostLoginRoute(
   if (unterpfadVon(BACKOFFICE_PREFIXES) && user?.rolle === 'mitarbeiter') {
     return fallback;
   }
-  if (unterpfadVon(STEMPEL_PREFIXES) && !darfStempeln(user?.rolle, user?.erfasst_eigene_zeit)) {
+  if (
+    unterpfadVon(STEMPEL_PREFIXES) &&
+    !(pathname === '/stundenzettel' && user?.rolle === 'admin') &&
+    !darfStempeln(user?.rolle, user?.erfasst_eigene_zeit)
+  ) {
     return fallback;
   }
   return `${pathname}${search}`;

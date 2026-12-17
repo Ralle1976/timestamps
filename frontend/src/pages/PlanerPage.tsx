@@ -7,6 +7,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { MainLayout } from '../layouts';
 import { ErrorBanner, LogikCheckBanner } from '../components/common';
+import { useAuth } from '../hooks';
 import { hatAktivenBoardFilter } from '../utils/logikAudit';
 import { ScenarioPickerLauncher } from '../components/hilfe';
 import { ArbeitsplanZuweisungPanel } from '../components/planung';
@@ -82,6 +83,7 @@ function leseStand(): Partial<Stand> {
 }
 
 export const PlanerPage: React.FC = () => {
+  const { isAdmin } = useAuth();
   const [ansichtModus, setAnsichtModus] = useState<AnsichtModus>('board');
   const [stand, setStand] = useState<Stand>({ ...START, ...leseStand() });
   const [filterOffen, setFilterOffen] = useState(false);
@@ -127,6 +129,7 @@ export const PlanerPage: React.FC = () => {
     () => (board ? badgesBauen(board, daten.hinweise) : KEINE_BADGE_KARTE),
     [board, daten.hinweise],
   );
+  const effectiveKompaktFokus = ansichtModus === 'board' && kompaktFokus;
   const dialogTyp: HauptRessourceTyp = stand.spurFilter === 'fahrzeug' || stand.spurFilter === 'maschine'
     ? stand.spurFilter
     : 'mitarbeiter';
@@ -239,7 +242,7 @@ export const PlanerPage: React.FC = () => {
   return (
     <MainLayout>
       <div className="flex flex-col gap-4">
-        {!kompaktFokus && (
+        {!effectiveKompaktFokus && (
           <MobilePlanerHinweis
             offen={mobilHinweisOffen}
             onBestaetigen={(dauerhaft) => {
@@ -248,7 +251,7 @@ export const PlanerPage: React.FC = () => {
             }}
           />
         )}
-        <div className={kompaktFokus ? 'hidden md:block' : undefined}>
+        <div className={effectiveKompaktFokus ? 'hidden md:block' : undefined}>
           <Werkzeugleiste
             ansicht={ansichtModus}
             onAnsicht={setAnsichtModus}
@@ -272,7 +275,7 @@ export const PlanerPage: React.FC = () => {
         </div>
 
         {board && (
-          <div className={`order-3 md:order-2 ${kompaktFokus ? 'hidden md:block' : ''}`}>
+          <div className={`order-3 md:order-2 ${effectiveKompaktFokus ? 'hidden md:block' : ''}`}>
             <Schnellaktionen
               entwuerfe={entwuerfe.length}
               onSerie={() => setSerienDialog('serie')}
@@ -285,7 +288,7 @@ export const PlanerPage: React.FC = () => {
         )}
 
         {filterOffen && board && (
-          <div className={kompaktFokus ? 'hidden md:block' : undefined}>
+          <div className={effectiveKompaktFokus ? 'hidden md:block' : undefined}>
             <AnsichtFilterPanel
               optionen={board.optionen}
               filter={stand.filter}
@@ -307,13 +310,17 @@ export const PlanerPage: React.FC = () => {
 
         <div className="order-2 space-y-4 md:order-3">
           {daten.error && <ErrorBanner message={daten.error} onRetry={() => void daten.laden()} retryLabel="Erneut laden" />}
-          {showMonitor && <MonitorVerwaltung />}
-          <PlanerMobileZoomFrame
-            compactFocus={kompaktFokus}
-            onCompactFocusChange={setKompaktFokus}
-          >
-            {inhalt}
-          </PlanerMobileZoomFrame>
+          {showMonitor && isAdmin && <MonitorVerwaltung />}
+          {ansichtModus === 'board' ? (
+            <PlanerMobileZoomFrame
+              compactFocus={kompaktFokus}
+              onCompactFocusChange={setKompaktFokus}
+            >
+              {inhalt}
+            </PlanerMobileZoomFrame>
+          ) : (
+            inhalt
+          )}
         </div>
 
         <FehlzeitenDrawer

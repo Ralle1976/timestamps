@@ -120,8 +120,8 @@ export const Navigation: React.FC<NavigationProps> = ({ inboxBadgeCount = 0 }) =
   const isPureEmployee = !ctx.isBackoffice && !ctx.isKolonnenführer;
   const mobileBottomTabs = useMemo(() => buildMobileBottomTabs(accessible, ctx), [accessible, ctx]);
   const tabletRailItems = useMemo(
-    () => buildTabletRailItems(accessible, ctx),
-    [accessible, ctx]
+    () => buildTabletRailItems(accessible),
+    [accessible]
   );
   const compactEmployeeItems = useMemo(() => buildEmployeeCompactItems(accessible), [accessible]);
 
@@ -133,7 +133,7 @@ export const Navigation: React.FC<NavigationProps> = ({ inboxBadgeCount = 0 }) =
         return {
           group,
           label,
-          items: accessible.filter((item) => item.group === group).slice(0, 4),
+          items: accessible.filter((item) => item.group === group),
         };
       }).filter((sec) => sec.items.length > 0),
     [accessible, t]
@@ -187,7 +187,7 @@ export const Navigation: React.FC<NavigationProps> = ({ inboxBadgeCount = 0 }) =
                 cn(
                   'relative flex min-h-[56px] flex-1 flex-col items-center justify-center gap-0.5 border-t-2 px-1 text-[11px] font-medium transition-colors',
                   isActive
-                    ? 'border-primary-600 bg-primary-50/50 text-primary-700'
+                    ? 'border-primary-600 bg-primary-50/50 text-primary-ink'
                     : 'border-transparent text-ink-muted hover:text-ink'
                 )
               }
@@ -195,7 +195,7 @@ export const Navigation: React.FC<NavigationProps> = ({ inboxBadgeCount = 0 }) =
               <span className="relative">
                 <Icon className="h-5 w-5" aria-hidden="true" />
                 {badge > 0 && (
-                  <span className="absolute -end-2.5 -top-1.5 inline-flex min-w-[16px] items-center justify-center rounded-full bg-danger-600 px-1 text-[10px] font-bold tabular-nums text-white">
+                  <span className="absolute -end-2.5 -top-1.5 inline-flex min-w-[16px] items-center justify-center rounded-full bg-danger-600 px-1 text-[10px] font-bold tabular-nums text-[var(--zr-danger-contrast)]">
                     {badge}
                   </span>
                 )}
@@ -231,7 +231,7 @@ export const Navigation: React.FC<NavigationProps> = ({ inboxBadgeCount = 0 }) =
             )}
           </button>
         </div>
-        <div className="flex-1 space-y-1 p-2">
+        <div className="flex-1 space-y-1 overflow-y-auto p-2">
           {tabletRailItems.map((item) => {
             const Icon = item.icon;
             return (
@@ -245,7 +245,7 @@ export const Navigation: React.FC<NavigationProps> = ({ inboxBadgeCount = 0 }) =
                     'flex min-h-[48px] items-center gap-3 rounded-md px-3 py-2 text-xs font-medium transition-colors',
                     railExpanded ? 'justify-start' : 'justify-center',
                     isActive
-                      ? 'bg-primary-50 text-primary-700'
+                      ? 'bg-primary-50 text-primary-ink'
                       : 'text-ink-muted hover:bg-surface-sunken hover:text-ink'
                   )
                 }
@@ -266,12 +266,12 @@ export const Navigation: React.FC<NavigationProps> = ({ inboxBadgeCount = 0 }) =
                 'flex min-h-[48px] items-center gap-3 rounded-md px-3 py-2 text-xs font-medium transition-colors',
                 railExpanded ? 'justify-start' : 'justify-center',
                 isActive
-                  ? 'bg-primary-50 text-primary-700'
+                  ? 'bg-primary-50 text-primary-ink'
                   : 'text-ink-muted hover:bg-surface-sunken hover:text-ink'
               )
             }
           >
-            <HelpCircle className="h-5 w-5 shrink-0 text-primary-600" aria-hidden="true" />
+            <HelpCircle className="h-5 w-5 shrink-0 text-primary-ink" aria-hidden="true" />
             {railExpanded && <span className="truncate">Hilfe &amp; Videos</span>}
           </NavLink>
         </div>
@@ -318,7 +318,7 @@ export const Navigation: React.FC<NavigationProps> = ({ inboxBadgeCount = 0 }) =
                         'flex min-h-[44px] items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors',
                         sidebarCollapsed && 'justify-center px-2',
                         isActive
-                          ? 'border-s-[3px] border-primary-600 bg-primary-50 text-primary-700'
+                          ? 'border-s-[3px] border-primary-600 bg-primary-50 text-primary-ink'
                           : 'text-ink hover:bg-surface-sunken'
                       )
                     }
@@ -368,7 +368,7 @@ export const Navigation: React.FC<NavigationProps> = ({ inboxBadgeCount = 0 }) =
                                   'flex min-h-[44px] items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium transition-colors',
                                   sidebarCollapsed && 'justify-center px-2',
                                   isActive
-                                    ? 'border-s-[3px] border-primary-600 bg-primary-50 text-primary-700'
+                                    ? 'border-s-[3px] border-primary-600 bg-primary-50 text-primary-ink'
                                     : 'text-ink hover:bg-surface-sunken'
                                 )
                               }
@@ -378,7 +378,7 @@ export const Navigation: React.FC<NavigationProps> = ({ inboxBadgeCount = 0 }) =
                               <span className="flex-1 truncate">{itemLabel(item)}</span>
                             )}
                             {!sidebarCollapsed && badge > 0 && (
-                              <span className="inline-flex min-w-[20px] items-center justify-center rounded-full bg-danger-600 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-white">
+                              <span className="inline-flex min-w-[20px] items-center justify-center rounded-full bg-danger-600 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-[var(--zr-danger-contrast)]">
                                 {badge}
                               </span>
                             )}
@@ -402,12 +402,12 @@ export const Navigation: React.FC<NavigationProps> = ({ inboxBadgeCount = 0 }) =
                 'flex min-h-[44px] items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium transition-colors',
                 sidebarCollapsed && 'justify-center px-2',
                 isActive
-                  ? 'border-s-[3px] border-primary-600 bg-primary-50 text-primary-700'
+                  ? 'border-s-[3px] border-primary-600 bg-primary-50 text-primary-ink'
                   : 'text-ink hover:bg-surface-sunken'
               )
             }
           >
-            <HelpCircle className="h-4 w-4 shrink-0 text-primary-600" aria-hidden="true" />
+            <HelpCircle className="h-4 w-4 shrink-0 text-primary-ink" aria-hidden="true" />
             {!sidebarCollapsed && <span className="truncate">Hilfe &amp; Videos</span>}
           </NavLink>
         </div>

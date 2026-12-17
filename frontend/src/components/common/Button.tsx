@@ -28,13 +28,13 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     ref
   ) => {
     const baseStyles =
-      'inline-flex items-center justify-center rounded-md font-medium transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1C1B18] disabled:opacity-50 disabled:cursor-not-allowed';
+      'inline-flex items-center justify-center rounded-md font-medium transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--zr-focus)] disabled:opacity-50 disabled:cursor-not-allowed';
 
     const variants = {
-      primary: 'bg-primary-600 text-white hover:bg-primary-700',
+      primary: 'bg-primary-600 text-primary-contrast hover:bg-primary-700',
       secondary: 'border border-ink-strong bg-surface text-ink hover:bg-surface-sunken',
-      success: 'bg-success-600 text-white hover:bg-green-800',
-      danger: 'bg-danger-600 text-white hover:bg-red-800',
+      success: 'bg-success-600 text-[var(--zr-success-contrast)] hover:bg-green-800',
+      danger: 'bg-danger-600 text-[var(--zr-danger-contrast)] hover:bg-red-800',
       ghost: 'bg-transparent text-ink hover:bg-surface-sunken',
     };
 

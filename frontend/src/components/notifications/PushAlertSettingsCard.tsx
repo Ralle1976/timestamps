@@ -144,7 +144,7 @@ export const PushAlertSettingsCard: React.FC = () => {
     <Card data-testid="push-alert-settings-card">
       <CardHeader>
         <div className="flex items-center gap-2">
-          <BellRing className="h-5 w-5 text-primary-600" aria-hidden="true" />
+          <BellRing className="h-5 w-5 text-primary-ink" aria-hidden="true" />
           <CardTitle>{t('alerts.pushTitle')}</CardTitle>
         </div>
       </CardHeader>

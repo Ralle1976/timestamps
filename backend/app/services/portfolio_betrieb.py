@@ -58,7 +58,12 @@ async def lade_betriebsstatistik(
     kolonne_id: Optional[UUID] = None,
     user_id: Optional[UUID] = None,
 ) -> Dict[str, Any]:
-    """Erstellt Unternehmens-KPIs, Plan-SOLL vs. Stempel-IST, Rueckstellungen, Kolonnen & Monatsverlauf."""
+    """Erstellt Unternehmens-KPIs, Plan-SOLL vs. Stempel-IST, Rueckstellungen, Kolonnen & Monatsverlauf.
+
+    Contract bei fehlenden Plandaten: Liegen im Zeitraum keine Plan-SOLL-Stunden vor
+    (`plan_soll_stunden <= 0`), liefert `plan_erfuellung_prozent` explizit `None`
+    (sowohl in `uebersicht` als auch pro Kolonne), statt 0/0 bzw. irrefuehrende 0 % auszugeben.
+    """
     von, bis = default_zeitraum(von_datum, bis_datum)
     start_utc, end_utc = tageszeitraum(von, bis)
     svc = AnalyticsService(db)

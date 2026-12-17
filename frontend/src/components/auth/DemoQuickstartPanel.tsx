@@ -134,7 +134,7 @@ export const DemoQuickstartPanel: React.FC<DemoQuickstartPanelProps> = ({
       <CardHeader className="pb-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="inline-flex items-center gap-2">
-            <FlaskConical className="h-4 w-4 text-primary-600" aria-hidden="true" />
+            <FlaskConical className="h-4 w-4 text-primary-ink" aria-hidden="true" />
             <CardTitle className="text-base text-ink">
               {isAdminPortal
                 ? 'Demo-Vorschau · Admin-Portal'
@@ -185,7 +185,7 @@ export const DemoQuickstartPanel: React.FC<DemoQuickstartPanelProps> = ({
               }
             >
               {sandboxBusy ? (
-                <Loader2 className="h-4 w-4 animate-spin text-primary-600" aria-hidden="true" />
+                <Loader2 className="h-4 w-4 animate-spin text-primary-ink" aria-hidden="true" />
               ) : sandboxActive ? (
                 <CheckCircle2 className="h-4 w-4 text-success-600" aria-hidden="true" />
               ) : (

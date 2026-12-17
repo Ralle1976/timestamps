@@ -30,43 +30,48 @@ interface AnsichtProps {
 
 /** Ergebnis-Ansicht des Assistenten — reine Ansicht, der Dialog lädt und sendet. */
 export function ErsatzAnsicht({ name, vorschlag, disabled, onUebertragen }: AnsichtProps) {
+  const konflikte = Array.isArray(vorschlag?.konflikte) ? vorschlag.konflikte : [];
+  const vorschlaege = Array.isArray(vorschlag?.vorschlaege) ? vorschlag.vorschlaege : [];
   return (
     <div>
       <p className="mt-3 text-sm text-ink">{`${name} kann nicht bleiben:`}</p>
       <ul className="mt-1 list-disc pl-4 text-xs leading-5 text-danger-600">
-        {vorschlag.konflikte.map((k) => <li key={k}>{k}</li>)}
+        {konflikte.map((k) => <li key={k}>{k}</li>)}
       </ul>
-      {vorschlag.vorschlaege.length > 0 ? (
+      {vorschlaege.length > 0 ? (
         <ul className="mt-3 space-y-1">
-          {vorschlag.vorschlaege.map((k) => (
-            <li
-              key={k.mitarbeiter_id}
-              data-testid="planer-ersatz-kandidat"
-              data-mitarbeiter-id={k.mitarbeiter_id}
-              className="flex flex-wrap items-start justify-between gap-2 rounded-md border border-ink-border bg-surface px-3 py-2"
-            >
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-ink">{k.name}</p>
-                <p className="text-xs leading-4 text-ink-muted">
-                  {k.kolonne_name ? `Kolonne ${k.kolonne_name}` : 'ohne Kolonne'}
-                  {k.gleiche_kolonne && ' · gleiche Kolonne'}
-                  {k.entfernung_m != null && ` · ${luftlinieText(k.entfernung_m)}`}
-                </p>
-                {k.hinweise.length > 0 && (
-                  <ul className="mt-0.5 list-disc pl-4 text-xs leading-4 text-plan-under">
-                    {k.hinweise.map((h) => <li key={h}>{h}</li>)}
-                  </ul>
-                )}
-              </div>
-              <Button
-                variant="secondary" size="sm" disabled={disabled}
-                onClick={() => onUebertragen(k)}
-                data-testid="planer-ersatz-uebertragen"
+          {vorschlaege.map((k) => {
+            const hinweise = Array.isArray(k.hinweise) ? k.hinweise : [];
+            return (
+              <li
+                key={k.mitarbeiter_id}
+                data-testid="planer-ersatz-kandidat"
+                data-mitarbeiter-id={k.mitarbeiter_id}
+                className="flex flex-wrap items-start justify-between gap-2 rounded-md border border-ink-border bg-surface px-3 py-2"
               >
-                Übertragen
-              </Button>
-            </li>
-          ))}
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold text-ink">{k.name}</p>
+                  <p className="text-xs leading-4 text-ink-muted">
+                    {k.kolonne_name ? `Kolonne ${k.kolonne_name}` : 'ohne Kolonne'}
+                    {k.gleiche_kolonne && ' · gleiche Kolonne'}
+                    {k.entfernung_m != null && ` · ${luftlinieText(k.entfernung_m)}`}
+                  </p>
+                  {hinweise.length > 0 && (
+                    <ul className="mt-0.5 list-disc pl-4 text-xs leading-4 text-plan-under">
+                      {hinweise.map((h) => <li key={h}>{h}</li>)}
+                    </ul>
+                  )}
+                </div>
+                <Button
+                  variant="secondary" size="sm" disabled={disabled}
+                  onClick={() => onUebertragen(k)}
+                  data-testid="planer-ersatz-uebertragen"
+                >
+                  Übertragen
+                </Button>
+              </li>
+            );
+          })}
         </ul>
       ) : (
         <p
@@ -101,7 +106,13 @@ export default function ErsatzAssistent({ einsatz, name, onUebertragen, onClose 
     setLaedt(true);
     setLadeFehler(null);
     try {
-      setVorschlag(await getErsatzvorschlag(einsatz.id));
+      const res = await getErsatzvorschlag(einsatz.id);
+      if (!res || typeof res !== 'object' || !Array.isArray(res.konflikte) || !Array.isArray(res.vorschlaege)) {
+        setVorschlag(null);
+        setLadeFehler('Antwort des Servers zum Ersatzvorschlag ist unvollständig.');
+      } else {
+        setVorschlag(res);
+      }
     } catch (err) {
       setVorschlag(null);
       setLadeFehler(getErrorMessage(err));

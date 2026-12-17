@@ -98,7 +98,7 @@ export const SaetzePage: React.FC = () => {
                 onClick={() => setTab(t.id)}
                 className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-t-md px-3.5 py-2 text-sm font-medium transition-colors ${
                   tab === t.id
-                    ? 'border-b-[3px] border-primary-600 bg-primary-50/50 text-primary-700'
+                    ? 'border-b-[3px] border-primary-600 bg-primary-50/50 text-primary-ink'
                     : 'text-ink-muted hover:text-ink'
                 }`}
               >

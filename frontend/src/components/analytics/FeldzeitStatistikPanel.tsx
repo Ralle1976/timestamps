@@ -15,9 +15,11 @@ import {
 } from '../../services/enterpriseAnalyticsService';
 import { getErrorMessage } from '../../services';
 import { formatStunden } from '../../utils/analytics';
+import { formatFixedOrDash, safeArray, safeNumber, useGuardedRequest } from './analyticsPanelGuards';
 
 interface Props {
   canExport?: boolean;
+  initialDaten?: FeldzeitStatistikResponse | null;
 }
 
 function localIso(d: Date): string {
@@ -27,34 +29,43 @@ function localIso(d: Date): string {
   return `${y}-${m}-${day}`;
 }
 
-export const FeldzeitStatistikPanel: React.FC<Props> = ({ canExport = true }) => {
+export const FeldzeitStatistikPanel: React.FC<Props> = ({ canExport = true, initialDaten }) => {
   const [von, setVon] = useState(() => {
     const d = new Date();
     return localIso(new Date(d.getFullYear(), d.getMonth(), 1));
   });
   const [bis, setBis] = useState(() => localIso(new Date()));
   const [userId, setUserId] = useState('');
-  const [daten, setDaten] = useState<FeldzeitStatistikResponse | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [daten, setDaten] = useState<FeldzeitStatistikResponse | null>(initialDaten ?? null);
+  const [loading, setLoading] = useState(initialDaten === undefined);
   const [error, setError] = useState<string | null>(null);
   const [exporting, setExporting] = useState<string | null>(null);
+  const runGuarded = useGuardedRequest();
 
-  const laden = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await fetchFeldzeitStatistik({
-        von_datum: von,
-        bis_datum: bis,
-        ...(userId ? { user_id: userId } : {}),
-      });
-      setDaten(res);
-    } catch (err) {
-      setError(getErrorMessage(err));
-    } finally {
-      setLoading(false);
-    }
-  }, [von, bis, userId]);
+  const laden = useCallback(
+    () =>
+      runGuarded(
+        (signal) =>
+          fetchFeldzeitStatistik(
+            {
+              von_datum: von,
+              bis_datum: bis,
+              ...(userId ? { user_id: userId } : {}),
+            },
+            { signal },
+          ),
+        {
+          onStart: () => {
+            setLoading(true);
+            setError(null);
+          },
+          onSuccess: (res) => setDaten(res && typeof res === 'object' ? res : null),
+          onError: (err) => setError(getErrorMessage(err)),
+          onFinally: () => setLoading(false),
+        },
+      ),
+    [runGuarded, von, bis, userId],
+  );
 
   useEffect(() => {
     void laden();
@@ -76,12 +87,16 @@ export const FeldzeitStatistikPanel: React.FC<Props> = ({ canExport = true }) =>
     }
   };
 
-  const fahrtGesamtStunden = daten
-    ? daten.summe.fahrtzeit_bezahlt_stunden + daten.summe.fahrtzeit_unbezahlt_stunden
-    : 0;
+  const summe = daten?.summe;
+  const gpsCompliance = daten?.gps_compliance;
+  const warnungen = safeArray(daten?.dreimonatsfrist_warnungen);
+  const mitarbeiter = safeArray(daten?.mitarbeiter);
+  const fahrtGesamtStunden =
+    safeNumber(summe?.fahrtzeit_bezahlt_stunden) + safeNumber(summe?.fahrtzeit_unbezahlt_stunden);
+  const baustellenStunden = safeNumber(summe?.baustellenzeit_stunden);
   const fahrtAnteilPct =
-    daten && daten.summe.baustellenzeit_stunden + fahrtGesamtStunden > 0
-      ? (fahrtGesamtStunden / (daten.summe.baustellenzeit_stunden + fahrtGesamtStunden)) * 100
+    baustellenStunden + fahrtGesamtStunden > 0
+      ? (fahrtGesamtStunden / (baustellenStunden + fahrtGesamtStunden)) * 100
       : 0;
 
   return (
@@ -124,7 +139,7 @@ export const FeldzeitStatistikPanel: React.FC<Props> = ({ canExport = true }) =>
                 className="min-h-[42px] w-full rounded-md border border-ink-border bg-surface px-2.5 text-xs text-ink"
               >
                 <option value="">Alle Mitarbeiter</option>
-                {(daten?.auswaehlbare_mitarbeiter ?? []).map((m) => (
+                {(safeArray(daten?.auswaehlbare_mitarbeiter)).map((m) => (
                   <option key={m.user_id} value={m.user_id}>
                     {m.name} {m.personalnummer ? `(#${m.personalnummer})` : ''}
                   </option>
@@ -142,7 +157,7 @@ export const FeldzeitStatistikPanel: React.FC<Props> = ({ canExport = true }) =>
                     className="inline-flex min-h-[42px] items-center gap-1 rounded border border-ink-strong bg-surface px-2.5 text-xs font-semibold text-ink hover:bg-surface-sunken"
                   >
                     {fmt === 'csv' && <FileSpreadsheet className="h-3.5 w-3.5 text-success-600" aria-hidden="true" />}
-                    {fmt === 'xlsx' && <Download className="h-3.5 w-3.5 text-primary-600" aria-hidden="true" />}
+                    {fmt === 'xlsx' && <Download className="h-3.5 w-3.5 text-primary-ink" aria-hidden="true" />}
                     {fmt === 'pdf' && <Printer className="h-3.5 w-3.5 text-danger-600" aria-hidden="true" />}
                     {fmt.toUpperCase()}
                   </button>
@@ -167,42 +182,42 @@ export const FeldzeitStatistikPanel: React.FC<Props> = ({ canExport = true }) =>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <KpiKarte
               title="Baustellenzeit"
-              value={formatStunden(daten.summe.baustellenzeit_stunden)}
-              hint={`${daten.summe.auftraege} Aufträge · ${daten.summe.mitarbeiter} Mitarbeiter`}
+              value={formatStunden(baustellenStunden)}
+              hint={`${safeNumber(summe?.auftraege)} Aufträge · ${safeNumber(summe?.mitarbeiter)} Mitarbeiter`}
               tone="blue"
               icon={Compass}
             />
             <KpiKarte
               title="Fahrtzeit & Kilometer"
               value={formatStunden(fahrtGesamtStunden)}
-              hint={`${daten.summe.kilometer.toFixed(0)} km · Anteil ${fahrtAnteilPct.toFixed(1)}% (bez. ${formatStunden(daten.summe.fahrtzeit_bezahlt_stunden)})`}
+              hint={`${formatFixedOrDash(summe?.kilometer, 0, ' km', '0 km')} · Anteil ${fahrtAnteilPct.toFixed(1)}% (bez. ${formatStunden(safeNumber(summe?.fahrtzeit_bezahlt_stunden))})`}
               tone="amber"
               icon={Car}
             />
             <KpiKarte
               title="VMA & Übernachtung"
-              value={`${(daten.summe.vma_eur + daten.summe.uebernachtung_eur).toFixed(2)} €`}
-              hint={`VMA ${daten.summe.vma_eur.toFixed(2)} € · ${daten.summe.uebernachtungen} Übern. (${daten.summe.uebernachtung_eur.toFixed(2)} €)`}
+              value={`${(safeNumber(summe?.vma_eur) + safeNumber(summe?.uebernachtung_eur)).toFixed(2)} €`}
+              hint={`VMA ${safeNumber(summe?.vma_eur).toFixed(2)} € · ${safeNumber(summe?.uebernachtungen)} Übern. (${safeNumber(summe?.uebernachtung_eur).toFixed(2)} €)`}
               tone="purple"
               icon={AlertTriangle}
             />
             <KpiKarte
               title="GPS-Zonen-Compliance"
-              value={`${daten.gps_compliance.compliance_quote_prozent.toFixed(1)}%`}
-              hint={`Grün ${daten.gps_compliance.gruen} · Gelb ${daten.gps_compliance.gelb} · Außerh. ${daten.gps_compliance.rot}`}
-              tone={daten.gps_compliance.rot > 0 ? 'amber' : 'green'}
+              value={formatFixedOrDash(gpsCompliance?.compliance_quote_prozent, 1, '%')}
+              hint={`Grün ${safeNumber(gpsCompliance?.gruen)} · Gelb ${safeNumber(gpsCompliance?.gelb)} · Außerh. ${safeNumber(gpsCompliance?.rot)}`}
+              tone={safeNumber(gpsCompliance?.rot) > 0 ? 'amber' : 'green'}
               icon={MapPin}
             />
           </div>
 
-          {daten.dreimonatsfrist_warnungen.length > 0 && (
+          {warnungen.length > 0 && (
             <InlineAlert variant="warning">
               <div className="space-y-1 text-xs">
                 <strong>VMA 3-Monats-Frist-Warnung (§ 9 Abs. 4a EStG):</strong>
                 <ul className="list-inside list-disc">
-                  {daten.dreimonatsfrist_warnungen.slice(0, 5).map((w) => (
+                  {warnungen.slice(0, 5).map((w) => (
                     <li key={`${w.user_id}-${w.auftrag_id}`}>
-                      {w.name} @ {w.auftrag_name}: {w.frist_abgelaufen ? 'Frist abgelaufen' : `noch ${w.tage_bis_ablauf} Tage`} (ab {w.vma_steuerpflichtig_ab} stpfl.)
+                      {w.name} @ {w.auftrag_name}: {w.frist_abgelaufen ? 'Frist abgelaufen' : `noch ${safeNumber(w.tage_bis_ablauf)} Tage`} (ab {w.vma_steuerpflichtig_ab ?? '–'} stpfl.)
                     </li>
                   ))}
                 </ul>
@@ -215,7 +230,7 @@ export const FeldzeitStatistikPanel: React.FC<Props> = ({ canExport = true }) =>
               <CardTitle>Mitarbeiter-Aufschlüsselung Feldzeit &amp; Spesen</CardTitle>
             </CardHeader>
             <CardContent>
-              {daten.mitarbeiter.length === 0 ? (
+              {mitarbeiter.length === 0 ? (
                 <EmptyState
                   title="Keine Feldzeitdaten im Zeitraum"
                   description="Im gewählten Filterbereich wurden keine Baustellen- oder Außendienstbuchungen gefunden."
@@ -236,23 +251,23 @@ export const FeldzeitStatistikPanel: React.FC<Props> = ({ canExport = true }) =>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-ink-border">
-                      {daten.mitarbeiter.map((m) => (
+                      {mitarbeiter.map((m) => (
                         <tr key={m.user_id} className="hover:bg-surface-sunken/50">
                           <td className="py-2 pr-3 font-medium text-ink">
-                            {m.name} {m.personalnummer ? <span className="text-ink-muted">(#{m.personalnummer})</span> : null}
+                            {m.name ?? '–'} {m.personalnummer ? <span className="text-ink-muted">(#{m.personalnummer})</span> : null}
                           </td>
-                          <td className="py-2 pr-3 text-right tabular-nums">{formatStunden(m.baustellenzeit_stunden)}</td>
+                          <td className="py-2 pr-3 text-right tabular-nums">{formatStunden(safeNumber(m.baustellenzeit_stunden))}</td>
                           <td className="py-2 pr-3 text-right tabular-nums">
-                            {formatStunden(m.fahrtzeit_bezahlt_stunden)} / {formatStunden(m.fahrtzeit_unbezahlt_stunden)}
+                            {formatStunden(safeNumber(m.fahrtzeit_bezahlt_stunden))} / {formatStunden(safeNumber(m.fahrtzeit_unbezahlt_stunden))}
                           </td>
-                          <td className="py-2 pr-3 text-right tabular-nums">{m.kilometer.toFixed(1)}</td>
+                          <td className="py-2 pr-3 text-right tabular-nums">{formatFixedOrDash(m.kilometer, 1)}</td>
                           <td className="py-2 pr-3 text-right tabular-nums">
-                            {m.vma_eur.toFixed(2)} € ({m.vma_tage_8h}/{m.vma_tage_24h})
+                            {formatFixedOrDash(m.vma_eur, 2, ' €')} ({safeNumber(m.vma_tage_8h)}/{safeNumber(m.vma_tage_24h)})
                           </td>
                           <td className="py-2 pr-3 text-right tabular-nums">
-                            {m.uebernachtungen} ({m.uebernachtung_eur.toFixed(2)} €)
+                            {safeNumber(m.uebernachtungen)} ({formatFixedOrDash(m.uebernachtung_eur, 2, ' €')})
                           </td>
-                          <td className="py-2 text-right tabular-nums">{m.gps_compliance_prozent.toFixed(0)}%</td>
+                          <td className="py-2 text-right tabular-nums">{formatFixedOrDash(m.gps_compliance_prozent, 0, '%')}</td>
                         </tr>
                       ))}
                     </tbody>

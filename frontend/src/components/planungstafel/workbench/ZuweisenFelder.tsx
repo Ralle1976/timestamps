@@ -122,7 +122,7 @@ export default function ZuweisenFelder({
                 aria-pressed={an}
                 onClick={() => aktionen.wochentag(tag)}
                 data-testid={`planer-wochentag-${tag}`}
-                className={`${TOGGLE} border-r border-ink-border last:border-r-0 ${an ? 'bg-primary-600 text-white' : 'bg-surface text-ink hover:bg-surface-sunken'}`}
+                className={`${TOGGLE} border-r border-ink-border last:border-r-0 ${an ? 'bg-primary-600 text-primary-contrast' : 'bg-surface text-ink hover:bg-surface-sunken'}`}
               >
                 {ISO_WOCHENTAG_KURZ[tag]}
               </button>

@@ -112,15 +112,15 @@ export const ApiKeysTabPanel: React.FC = () => {
       {revealedKey && (
         <div
           data-testid="api-key-reveal-banner"
-          className="rounded-lg border-2 border-amber-500 bg-amber-50 p-4 text-amber-950"
+          className="rounded-lg border-2 border-warning-600/60 bg-warning-50 p-4 text-ink"
         >
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <p className="flex items-center gap-1.5 text-sm font-bold">
-                <ShieldAlert className="h-4 w-4 text-amber-700" aria-hidden="true" />
+                <ShieldAlert className="h-4 w-4 text-warning-600" aria-hidden="true" />
                 Neuer API-Schlüssel erstellt (wird nur dieses eine Mal im Klartext angezeigt!)
               </p>
-              <code className="mt-2 block break-all rounded border border-amber-300 bg-white px-3 py-2 font-mono text-xs text-ink">
+              <code className="mt-2 block break-all rounded border border-warning-600/35 bg-surface px-3 py-2 font-mono text-xs text-ink">
                 {revealedKey}
               </code>
             </div>
@@ -144,7 +144,7 @@ export const ApiKeysTabPanel: React.FC = () => {
       <Card variant="bordered">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <KeyRound className="h-4 w-4 text-primary-600" aria-hidden="true" />
+            <KeyRound className="h-4 w-4 text-primary-ink" aria-hidden="true" />
             Neuen REST-API-Schlüssel (X-API-Key) erzeugen
           </CardTitle>
         </CardHeader>
@@ -274,7 +274,7 @@ export const ApiKeysTabPanel: React.FC = () => {
       <Card variant="bordered">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <Terminal className="h-4 w-4 text-primary-600" aria-hidden="true" />
+            <Terminal className="h-4 w-4 text-primary-ink" aria-hidden="true" />
             Einweg- vs. Bidirektionale REST-API Nutzung (`X-API-Key` / `Bearer JWT`)
           </CardTitle>
         </CardHeader>
@@ -310,7 +310,7 @@ export const ApiKeysTabPanel: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => void copyText(samplePull, 'curl Pull-Befehl kopiert')}
-                  className="inline-flex items-center gap-1 text-primary-700 underline"
+                  className="inline-flex items-center gap-1 text-primary-ink underline"
                 >
                   <Copy className="h-3 w-3" aria-hidden="true" />
                   Kopieren
@@ -326,7 +326,7 @@ export const ApiKeysTabPanel: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => void copyText(samplePush, 'curl Push-Befehl kopiert')}
-                  className="inline-flex items-center gap-1 text-primary-700 underline"
+                  className="inline-flex items-center gap-1 text-primary-ink underline"
                 >
                   <Copy className="h-3 w-3" aria-hidden="true" />
                   Kopieren
@@ -353,7 +353,7 @@ export const ApiKeysTabPanel: React.FC = () => {
               target="_blank"
               rel="noopener noreferrer"
               data-testid="open-api-sandbox-btn"
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-primary-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-primary-700"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-primary-600 px-3.5 py-2 text-xs font-semibold text-primary-contrast hover:bg-primary-700"
             >
               <span>Interaktive REST-API Sandbox öffnen</span>
               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />

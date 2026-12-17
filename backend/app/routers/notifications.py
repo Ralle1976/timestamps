@@ -6,7 +6,7 @@ from typing import Optional
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -14,6 +14,7 @@ from app.core.auth import TokenPayload, get_current_user
 from app.core.config import settings
 from app.core.limiter import limiter
 from app.core.rate_limits import RATE_LIMITS
+from app.core.ssrf import SSRFValidationError, validate_public_https_url
 from app.db.database import get_db
 from app.models.mitarbeiter import Mitarbeiter
 from app.models.wave2a import SUPPORTED_LOCALES, WebPushSubscription
@@ -29,6 +30,16 @@ class PushSubscribeRequest(BaseModel):
     endpoint: str = Field(..., min_length=8, max_length=2048)
     p256dh: str = Field(..., min_length=8, max_length=512)
     auth: str = Field(..., min_length=4, max_length=256)
+
+    @field_validator("endpoint")
+    @classmethod
+    def validate_endpoint_ssrf(cls, value: str) -> str:
+        try:
+            return validate_public_https_url(
+                value, resolve_dns=True, allow_unresolvable_dns=True
+            )
+        except SSRFValidationError as exc:
+            raise ValueError(str(exc)) from exc
 
 
 class PushUnsubscribeRequest(BaseModel):

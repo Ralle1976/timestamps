@@ -59,7 +59,7 @@ export const GRAD_FORM: Record<ForensikGrad, MarkerForm> = {
   niedrig: {
     icon: Info,
     flaeche: 'zr-schichtkante-akzent border-ink-border bg-surface-sunken',
-    iconKlasse: 'text-primary-600',
+    iconKlasse: 'text-primary-ink',
     badge: 'border-ink-border text-ink-muted',
   },
 };

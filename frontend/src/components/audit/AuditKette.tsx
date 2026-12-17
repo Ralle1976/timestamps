@@ -45,7 +45,7 @@ export const AuditKette: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle>
             <span className="inline-flex items-center gap-2">
-              <Link2 className="h-5 w-5 text-primary-600" aria-hidden />
+              <Link2 className="h-5 w-5 text-primary-ink" aria-hidden />
               Audit-Kette
             </span>
           </CardTitle>
@@ -85,7 +85,7 @@ export const AuditKette: React.FC = () => {
                       {formatDateTime(eintrag.timestamp)}
                     </td>
                     <td className="px-2 py-1.5">
-                      <span className="rounded bg-primary-50 px-1.5 py-0.5 text-xs font-medium text-primary-900">
+                      <span className="rounded bg-primary-50 px-1.5 py-0.5 text-xs font-medium text-primary-ink">
                         {eintrag.aktion}
                       </span>
                     </td>

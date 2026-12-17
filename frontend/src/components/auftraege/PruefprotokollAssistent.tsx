@@ -270,7 +270,7 @@ export const PruefprotokollAssistent: React.FC<PruefprotokollAssistentProps> = (
         <CardHeader>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <ClipboardCheck className="h-5 w-5 text-primary-600" aria-hidden="true" />
+              <ClipboardCheck className="h-5 w-5 text-primary-ink" aria-hidden="true" />
               <CardTitle>Handwerker-Checklisten &amp; Prüfprotokolle</CardTitle>
             </div>
             <span
@@ -310,7 +310,7 @@ export const PruefprotokollAssistent: React.FC<PruefprotokollAssistentProps> = (
                       : 'border-ink-border bg-surface hover:bg-surface-sunken')
                   }
                 >
-                  <div className="text-xs font-semibold uppercase tracking-wide text-primary-600">
+                  <div className="text-xs font-semibold uppercase tracking-wide text-primary-ink">
                     {v.kategorie} · {v.pruefpunkte.length} Punkte
                   </div>
                   <div className="mt-1 text-sm font-bold text-ink">{v.titel}</div>
@@ -625,7 +625,7 @@ export const PruefprotokollAssistent: React.FC<PruefprotokollAssistentProps> = (
           >
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2 print:hidden">
               <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-ink">
-                <FileText className="h-4 w-4 text-primary-600" aria-hidden="true" />
+                <FileText className="h-4 w-4 text-primary-ink" aria-hidden="true" />
                 Druck- &amp; Export-Vorschau
               </span>
               <div className="inline-flex overflow-hidden rounded border border-ink-border bg-surface">
@@ -636,7 +636,7 @@ export const PruefprotokollAssistent: React.FC<PruefprotokollAssistentProps> = (
                     onClick={() => setVorschauModus(m)}
                     className={
                       'px-2.5 py-1 text-xs font-semibold uppercase ' +
-                      (vorschauModus === m ? 'bg-primary-600 text-white' : 'text-ink')
+                      (vorschauModus === m ? 'bg-primary-600 text-primary-contrast' : 'text-ink')
                     }
                   >
                     {m}

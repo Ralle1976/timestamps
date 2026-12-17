@@ -21,9 +21,9 @@ const WOCHENTAGE = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 const STUNDEN = [0, 3, 6, 9, 12, 15, 18, 21, 24];
 
 const BLOCK_KLASSEN: Record<ZeitBlock['art'], string> = {
-  arbeit: 'border-primary-600 bg-primary-600/80 text-white',
+  arbeit: 'border-primary-600 bg-primary-600/80 text-primary-contrast',
   pause: 'border-amber-500 bg-amber-300/90 text-amber-950',
-  offen: 'border-primary-600 border-dashed bg-primary-100 text-primary-900',
+  offen: 'border-primary-600 border-dashed bg-primary-100 text-primary-ink',
 };
 
 interface WochenKalenderProps {
@@ -31,6 +31,9 @@ interface WochenKalenderProps {
   entriesByDay: Record<string, ZeitEntry[]>;
   von: string;
   bis: string;
+  storageKey?: string;
+  isPrimary?: boolean;
+  'data-testid'?: string;
 }
 
 function blockLabel(block: ZeitBlock): string {
@@ -48,16 +51,69 @@ export const WochenKalender: React.FC<WochenKalenderProps> = ({
   entriesByDay,
   von,
   bis,
+  storageKey,
+  isPrimary = false,
+  'data-testid': dataTestId,
 }) => {
   const heuteIso = toIsoDate(new Date());
+  const firstDayIso = tage[0] ? toIsoDate(tage[0]) : 'leer';
+  const resolvedStorageKey = storageKey ?? `kalender-wochenkalender-${firstDayIso}`;
+
   return (
     <ResizableMaximizeCanvas
-      storageKey="kalender-wochenkalender"
+      storageKey={resolvedStorageKey}
       title="Wochenkalender"
       subtitle={`${von} bis ${bis}`}
-      isPrimary
+      isPrimary={isPrimary}
+      data-testid={dataTestId}
     >
-      <div className="overflow-x-auto">
+      {/* Mobile Fallback (< 720 px): Tageskarten ohne erzwungenes Horizontal-Scrolling */}
+      <div className="space-y-2 min-[720px]:hidden" data-testid={`wochenkalender-mobil-${firstDayIso}`}>
+        {tage.map((tag, index) => {
+          const iso = toIsoDate(tag);
+          const ausserhalb = iso < von || iso > bis;
+          const entries = entriesByDay[iso] ?? [];
+          const bloecke = bloeckeFuerTag(entries);
+          return (
+            <div
+              key={iso}
+              className={cn(
+                'rounded-lg border p-2.5',
+                iso === heuteIso
+                  ? 'border-primary-400 bg-primary-50/60'
+                  : 'border-ink-border bg-surface',
+                ausserhalb && 'opacity-50',
+              )}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-ink">
+                  {WOCHENTAGE[index]} · {tag.getDate()}.{String(tag.getMonth() + 1).padStart(2, '0')}.
+                </span>
+                <span className="text-[11px] tabular-nums text-ink-muted">
+                  {entries.length > 0 ? `${entries.length} Stempel` : 'keine Stempel'}
+                </span>
+              </div>
+              {bloecke.length > 0 && (
+                <ul className="mt-1.5 space-y-1">
+                  {bloecke.map((block, bIdx) => (
+                    <li
+                      key={`${block.art}-${bIdx}-${block.startMin}`}
+                      className={cn(
+                        'rounded border px-2 py-1 text-xs font-medium',
+                        BLOCK_KLASSEN[block.art],
+                      )}
+                    >
+                      {blockLabel(block)}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="hidden overflow-x-auto min-[720px]:block">
       <div className="min-w-[720px]">
         {/* Kopfzeile */}
         <div className="grid grid-cols-[56px_repeat(7,minmax(0,1fr))] border-b border-ink-border">
@@ -80,7 +136,7 @@ export const WochenKalender: React.FC<WochenKalenderProps> = ({
                 <div
                   className={cn(
                     'text-sm font-semibold',
-                    iso === heuteIso ? 'text-primary-700' : 'text-ink',
+                    iso === heuteIso ? 'text-primary-ink' : 'text-ink',
                     ausserhalb && 'text-ink-muted'
                   )}
                 >

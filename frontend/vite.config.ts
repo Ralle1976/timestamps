@@ -15,11 +15,13 @@ function resolveGitMeta(cmd: string, fallback: string): string {
 
 const envSha = (process.env.VITE_BUILD_SHA || '').trim()
 const envDate = (process.env.VITE_BUILD_DATE || '').trim()
+const envCacheDir = (process.env.VITE_CACHE_DIR || '').trim()
 const resolvedSha = envSha && envSha !== 'dev' ? envSha.slice(0, 7) : resolveGitMeta('git rev-parse --short HEAD', 'lokal')
 const resolvedDate = envDate && envDate !== 'unknown' ? envDate : resolveGitMeta('git show -s --format=%cs HEAD', new Date().toISOString().slice(0, 10))
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  ...(envCacheDir ? { cacheDir: path.resolve(import.meta.dirname, envCacheDir) } : {}),
   define: {
     'import.meta.env.VITE_BUILD_SHA': JSON.stringify(resolvedSha),
     'import.meta.env.VITE_BUILD_DATE': JSON.stringify(resolvedDate),
@@ -138,6 +140,12 @@ export default defineConfig({
           }
           if (/node_modules[\\/]leaflet[\\/]/.test(id)) {
             return 'map';
+          }
+          if (/node_modules[\\/](recharts|victory-vendor|d3-[^\\/]+)[\\/]/.test(id)) {
+            return 'charts';
+          }
+          if (/node_modules[\\/](date-fns|axios|zustand|@radix-ui|qrcode|clsx|tailwind-merge)[\\/]/.test(id)) {
+            return 'vendor';
           }
         }
       }

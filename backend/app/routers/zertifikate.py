@@ -19,7 +19,7 @@ from app.core.abteilung_rbac import (
     load_scoped_user_ids,
     resolve_department_scope,
 )
-from app.core.auth import TokenPayload, get_current_tenant_id, get_current_user, require_admin
+from app.core.auth import TokenPayload, get_current_tenant_id, get_current_user
 from app.core.limiter import limiter
 from app.core.rate_limits import RATE_LIMITS
 from app.db.database import get_db
@@ -51,7 +51,7 @@ def _http(exc: ZertifikatFehler) -> HTTPException:
     return HTTPException(exc.status_code, detail={"message": exc.message})
 
 
-async def _require_zertifikate_leser(
+async def _require_zertifikate_zugriff(
     current_user: TokenPayload = Depends(get_current_user),
 ) -> TokenPayload:
     actor = current_user.mitarbeiter
@@ -67,34 +67,44 @@ async def _require_zertifikate_leser(
     return current_user
 
 
+_require_zertifikate_leser = _require_zertifikate_zugriff
+
+
+async def _kolonnenfuehrer_mitarbeiter_ids(
+    db: AsyncSession,
+    current_user: TokenPayload,
+) -> Optional[set[uuid.UUID]]:
+    """Liefert erlaubte Mitarbeiter-IDs fuer Kolonnenfuehrer; None fuer Admin (mandantenweit)."""
+    rolle = getattr(current_user.mitarbeiter, "rolle", None)
+    if rolle != "kolonnenführer":
+        return None
+    scope = await resolve_department_scope(db, current_user)
+    await load_allowed_kolonne_ids(
+        db, scope, getattr(current_user.mitarbeiter, "kolonne_id", None)
+    )
+    allowed_users = await load_scoped_user_ids(db, scope)
+    if allowed_users is None:
+        return {current_user.user_id}
+    return set(allowed_users) | {current_user.user_id}
+
+
 @router.get("", response_model=list[ZertifikatResponse])
 @limiter.limit(RATE_LIMITS["history"])
 async def liste(
     request: Request,
     mitarbeiter_id: Optional[uuid.UUID] = Query(default=None),
     ablaufend_in_tage: Optional[int] = Query(default=None, ge=0, le=3650),
-    current_user: TokenPayload = Depends(_require_zertifikate_leser),
+    current_user: TokenPayload = Depends(_require_zertifikate_zugriff),
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):
-    """All certificates; admin sees tenant-wide, kolonnenfuehrer sees crew-scoped read-only."""
-    rolle = getattr(current_user.mitarbeiter, "rolle", None)
-    allowed_users: Optional[set[uuid.UUID]] = None
-    if rolle == "kolonnenführer":
-        scope = await resolve_department_scope(db, current_user)
-        await load_allowed_kolonne_ids(
-            db, scope, getattr(current_user.mitarbeiter, "kolonne_id", None)
+    """All certificates; admin sees tenant-wide, kolonnenfuehrer sees crew-scoped."""
+    allowed_users = await _kolonnenfuehrer_mitarbeiter_ids(db, current_user)
+    if allowed_users is not None and mitarbeiter_id is not None and mitarbeiter_id not in allowed_users:
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN,
+            detail="Kein Zugriff auf Zertifikate ausserhalb der eigenen Kolonne",
         )
-        allowed_users = await load_scoped_user_ids(db, scope)
-        if allowed_users is None:
-            allowed_users = {current_user.user_id}
-        else:
-            allowed_users = set(allowed_users) | {current_user.user_id}
-        if mitarbeiter_id is not None and mitarbeiter_id not in allowed_users:
-            raise HTTPException(
-                status.HTTP_403_FORBIDDEN,
-                detail="Kein Zugriff auf Zertifikate ausserhalb der eigenen Kolonne",
-            )
 
     rows = await ZertifikatService(db).liste(
         tenant_id=tenant_id,
@@ -112,10 +122,16 @@ async def liste(
 async def anlegen(
     request: Request,
     data: ZertifikatCreateRequest,
-    current_user: TokenPayload = Depends(require_admin),
+    current_user: TokenPayload = Depends(_require_zertifikate_zugriff),
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):
+    allowed_users = await _kolonnenfuehrer_mitarbeiter_ids(db, current_user)
+    if allowed_users is not None and data.mitarbeiter_id not in allowed_users:
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN,
+            detail="Kein Zugriff auf Zertifikate ausserhalb der eigenen Kolonne",
+        )
     try:
         zertifikat = await ZertifikatService(db).anlegen(
             tenant_id=tenant_id,
@@ -141,13 +157,29 @@ async def aendern(
     request: Request,
     zertifikat_id: uuid.UUID,
     data: ZertifikatPatchRequest,
-    current_user: TokenPayload = Depends(require_admin),
+    current_user: TokenPayload = Depends(_require_zertifikate_zugriff),
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):
     """Only the fields that are sent change; null clears a date or the note."""
+    service = ZertifikatService(db)
+    allowed_users = await _kolonnenfuehrer_mitarbeiter_ids(db, current_user)
+    if allowed_users is not None:
+        if data.mitarbeiter_id is not None and data.mitarbeiter_id not in allowed_users:
+            raise HTTPException(
+                status.HTTP_403_FORBIDDEN,
+                detail="Kein Zugriff auf Zertifikate ausserhalb der eigenen Kolonne",
+            )
+        repo = getattr(service, "repo", None)
+        if repo is not None and callable(getattr(repo, "get", None)):
+            existing = await repo.get(tenant_id=tenant_id, zertifikat_id=zertifikat_id)
+            if existing is not None and existing.mitarbeiter_id not in allowed_users:
+                raise HTTPException(
+                    status.HTTP_403_FORBIDDEN,
+                    detail="Kein Zugriff auf Zertifikate ausserhalb der eigenen Kolonne",
+                )
     try:
-        zertifikat = await ZertifikatService(db).aendern(
+        zertifikat = await service.aendern(
             tenant_id=tenant_id,
             user_id=current_user.user_id,
             zertifikat_id=zertifikat_id,
@@ -171,13 +203,24 @@ async def aendern(
 async def deaktivieren(
     request: Request,
     zertifikat_id: uuid.UUID,
-    current_user: TokenPayload = Depends(require_admin),
+    current_user: TokenPayload = Depends(_require_zertifikate_zugriff),
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):
     """Sets is_active = false; the row stays."""
+    service = ZertifikatService(db)
+    allowed_users = await _kolonnenfuehrer_mitarbeiter_ids(db, current_user)
+    if allowed_users is not None:
+        repo = getattr(service, "repo", None)
+        if repo is not None and callable(getattr(repo, "get", None)):
+            existing = await repo.get(tenant_id=tenant_id, zertifikat_id=zertifikat_id)
+            if existing is not None and existing.mitarbeiter_id not in allowed_users:
+                raise HTTPException(
+                    status.HTTP_403_FORBIDDEN,
+                    detail="Kein Zugriff auf Zertifikate ausserhalb der eigenen Kolonne",
+                )
     try:
-        await ZertifikatService(db).deaktivieren(
+        await service.deaktivieren(
             tenant_id=tenant_id,
             user_id=current_user.user_id,
             zertifikat_id=zertifikat_id,

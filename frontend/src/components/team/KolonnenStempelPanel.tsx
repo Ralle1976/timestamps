@@ -140,7 +140,7 @@ export const KolonnenStempelPanel: React.FC = () => {
       <CardHeader>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Users className="h-5 w-5 text-primary-600" aria-hidden="true" />
+            <Users className="h-5 w-5 text-primary-ink" aria-hidden="true" />
             <CardTitle>Kolonne geschlossen stempeln</CardTitle>
           </div>
           <span className="text-xs text-ink-muted">
@@ -215,7 +215,7 @@ export const KolonnenStempelPanel: React.FC = () => {
                           : new Set(members.map(resolveMemberId).filter(Boolean))
                       )
                     }
-                    className="min-h-[36px] font-medium text-primary-700 hover:underline"
+                    className="min-h-[36px] font-medium text-primary-ink hover:underline"
                   >
                     {selectedIds.size === members.length ? 'Auswahl aufheben' : 'Alle wählen'}
                   </button>
@@ -238,13 +238,13 @@ export const KolonnenStempelPanel: React.FC = () => {
                           className="flex min-h-[40px] flex-1 items-center gap-2 text-start text-sm font-medium text-ink"
                         >
                           {checked ? (
-                            <CheckSquare className="h-4 w-4 shrink-0 text-primary-600" />
+                            <CheckSquare className="h-4 w-4 shrink-0 text-primary-ink" />
                           ) : (
                             <Square className="h-4 w-4 shrink-0 text-ink-muted" />
                           )}
                           <span>{m.name ?? m.email ?? id.slice(0, 8)}</span>
                           {m.rolle === 'fuehrer' && (
-                            <span className="rounded bg-primary-50 px-1.5 py-0.5 text-[11px] font-semibold text-primary-700">
+                            <span className="rounded bg-primary-50 px-1.5 py-0.5 text-[11px] font-semibold text-primary-ink">
                               Führer
                             </span>
                           )}

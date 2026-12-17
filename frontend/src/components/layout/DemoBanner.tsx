@@ -262,7 +262,7 @@ export const DemoBanner: React.FC = () => {
                     onClick={() => void handleQuickSwitch(r.rolle)}
                     className={
                       activeRole
-                        ? 'min-h-[36px] rounded px-2 py-1 text-[11px] font-bold bg-primary-600 text-white'
+                        ? 'min-h-[36px] rounded px-2 py-1 text-[11px] font-bold bg-primary-600 text-primary-contrast'
                         : 'min-h-[36px] rounded px-2 py-1 text-[11px] font-medium text-ink-muted hover:bg-surface-sunken hover:text-ink'
                     }
                   >
@@ -286,7 +286,7 @@ export const DemoBanner: React.FC = () => {
             type="button"
             data-testid="banner-scenario-guide-btn"
             onClick={() => window.dispatchEvent(new CustomEvent(DEMO_SCENARIO_EVENT))}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-primary-600/40 bg-primary-50/70 px-2.5 py-1.5 text-xs font-semibold text-primary-700 transition-colors hover:bg-primary-100"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-primary-600/40 bg-primary-50/70 px-2.5 py-1.5 text-xs font-semibold text-primary-ink transition-colors hover:bg-primary-100"
           >
             <ListChecks className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>Szenario-Tutorial</span>
@@ -296,9 +296,9 @@ export const DemoBanner: React.FC = () => {
             type="button"
             data-testid="banner-video-help-btn"
             onClick={() => navigate(user ? '/hilfe' : '/demo-videos')}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-primary-600/40 bg-primary-50/70 px-2.5 py-1.5 text-xs font-semibold text-primary-700 transition-colors hover:bg-primary-100"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-primary-600/40 bg-primary-50/70 px-2.5 py-1.5 text-xs font-semibold text-primary-ink transition-colors hover:bg-primary-100"
           >
-            <PlayCircle className="h-3.5 w-3.5 shrink-0 text-primary-600" aria-hidden="true" />
+            <PlayCircle className="h-3.5 w-3.5 shrink-0 text-primary-ink" aria-hidden="true" />
             <span>Video-Hilfe</span>
           </button>
 
@@ -310,7 +310,7 @@ export const DemoBanner: React.FC = () => {
             data-testid="banner-wiki-link"
             className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-ink-border bg-surface px-2.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-surface-sunken"
           >
-            <BookOpen className="h-3.5 w-3.5 shrink-0 text-primary-600" aria-hidden="true" />
+            <BookOpen className="h-3.5 w-3.5 shrink-0 text-primary-ink" aria-hidden="true" />
             <span>{wikiLabel}</span>
             <ExternalLink className="h-3 w-3 shrink-0 text-ink-muted" aria-hidden="true" />
           </a>
@@ -326,7 +326,7 @@ export const DemoBanner: React.FC = () => {
             }
             className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-ink-border bg-surface px-2.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-primary-600 hover:bg-primary-50"
           >
-            <Compass className="h-3.5 w-3.5 shrink-0 text-primary-600" aria-hidden="true" />
+            <Compass className="h-3.5 w-3.5 shrink-0 text-primary-ink" aria-hidden="true" />
             <span>{tourLabel}</span>
           </button>
 
@@ -340,7 +340,7 @@ export const DemoBanner: React.FC = () => {
               className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-ink-strong bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-surface-sunken disabled:opacity-70"
             >
               {busyAction === 'reset' ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-primary-600" aria-hidden="true" />
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-primary-ink" aria-hidden="true" />
               ) : (
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               )}
@@ -354,7 +354,7 @@ export const DemoBanner: React.FC = () => {
                 aria-busy={busyAction === 'start'}
                 data-testid="banner-start-sandbox-btn"
                 onClick={() => void handleStartSandbox()}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md bg-primary-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-primary-700 disabled:opacity-70"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md bg-primary-600 px-3 py-1.5 text-xs font-semibold text-primary-contrast transition-colors hover:bg-primary-700 disabled:opacity-70"
               >
                 {busyAction === 'start' ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />

@@ -65,6 +65,15 @@ describe('Ersatz-Assistent (Slice 2) — Ansicht', () => {
     expect(html).toContain('Kein freier Mitarbeiter mit passender Qualifikation gefunden.');
     expect(html).not.toContain('data-testid="planer-ersatz-kandidat"');
   });
+
+  it('stuerzt bei formwidriger Antwort ohne konflikte/vorschlaege nicht ab (#79)', () => {
+    const kaputt = {} as unknown as ErsatzVorschlag;
+    const html = renderToStaticMarkup(
+      <ErsatzAnsicht name="Anna" vorschlag={kaputt} disabled={false} onUebertragen={() => {}} />,
+    );
+    expect(html).toContain('Anna kann nicht bleiben:');
+    expect(html).toContain('data-testid="planer-ersatz-leer"');
+  });
 });
 
 describe('Ersatz-Assistent (Slice 2) — Umhängen', () => {

@@ -93,12 +93,12 @@ export const DashboardPage: React.FC = () => {
         {/* Zugewiesener Erfassungsmodus (strikte Trennung: entweder Kommen/Gehen ODER Auftragsbuchung) */}
         <div
           data-testid="assigned-erfassungsmodus-banner"
-          className="inline-flex items-center gap-2 rounded-lg border border-primary-600/30 bg-primary-50/60 px-3.5 py-2 text-xs font-semibold text-primary-800 sm:text-sm"
+          className="inline-flex items-center gap-2 rounded-lg border border-primary-600/30 bg-primary-50/60 px-3.5 py-2 text-xs font-semibold text-primary-ink sm:text-sm"
         >
           {modus === 'kommen_gehen' ? (
-            <Clock className="h-4 w-4 shrink-0 text-primary-600" aria-hidden="true" />
+            <Clock className="h-4 w-4 shrink-0 text-primary-ink" aria-hidden="true" />
           ) : (
-            <Briefcase className="h-4 w-4 shrink-0 text-primary-600" aria-hidden="true" />
+            <Briefcase className="h-4 w-4 shrink-0 text-primary-ink" aria-hidden="true" />
           )}
           <span>{MODUS_HINT[rawModus ?? modus]}</span>
         </div>
@@ -119,7 +119,7 @@ export const DashboardPage: React.FC = () => {
             </div>
           </>
         ) : (
-          <AuftragBuchungPanel />
+          <AuftragBuchungPanel showAssignedModusHint={false} />
         )}
 
         {/* Tages-Übersicht */}
@@ -131,24 +131,30 @@ export const DashboardPage: React.FC = () => {
         <BereichsLeitfaden
           kurzbeschreibung={
             modus === 'kommen_gehen'
-              ? 'Ihr Konto ist für die Tageszeiterfassung (Kommen / Gehen) eingerichtet.'
-              : hatKolonnenModus
-                ? 'Ihr Konto ist für die Kolonnen- und Auftragsbuchung eingerichtet.'
-                : 'Ihr Konto ist für die auftragsbezogene Zeiterfassung eingerichtet.'
+              ? 'Verfolgen Sie hier Ihre tägliche Arbeitszeit, Ihre Summen für heute, Woche und Monat sowie Ihre heutigen Buchungen.'
+              : 'Buchen Sie hier Ihre Arbeitszeit direkt auf Aufträge und prüfen Sie Ihre Tages-, Wochen- und Monatswerte.'
           }
           schritte={
             modus === 'kommen_gehen'
               ? [
-                  'Starten Sie den Arbeitstag mit „Kommen“, erfassen Sie gesetzliche Pausen (ArbZG §4: 30 Min. ab 6 Std., 45 Min. ab 9 Std.) und beenden Sie mit „Feierabend (Gehen)“.',
-                  'Falls Sie einer Kolonne zugeteilt sind, wählen Sie oben bei Bedarf Ihre aktive Kolonne vor dem Einstempeln.',
-                  'Rückblicke, Korrekturanträge und Monatszeitkarten finden Sie jederzeit im Menü unter „Kalender“ oder „Stempeln“.',
+                  ...(showTeamSelector
+                    ? [
+                        'Wählen Sie unter „Kolonne wählen“ bei Bedarf Ihre aktive Kolonne vor dem Einstempeln.',
+                      ]
+                    : []),
+                  'Starten Sie den Arbeitstag über „Arbeit starten (Kommen)“, erfassen Sie Pausen mit „Pause starten“ / „Pause beenden“ und beenden Sie den Tag mit „Feierabend (Gehen)“.',
+                  'Ihre laufenden Summen sehen Sie unter „Heute“ und die einzelnen Buchungen unter „Heutige Einträge“; ältere Buchungen öffnet „Meine Änderungs- & Stempelhistorie“.',
                 ]
               : [
-                  hatKolonnenModus
-                    ? 'Wählen Sie Ihre Kolonne sowie den gewünschten Auftrag und starten Sie die gemeinsame Buchung.'
-                    : 'Wählen Sie einen konkreten Auftrag (oder internen Sammelauftrag) und starten Sie die Buchung direkt.',
-                  'Beim Baustellen- oder Aufgabenwechsel genügt ein Klick auf den nächsten Auftrag zum direkten Umstempeln.',
-                  'Rückblicke und Korrekturanträge mit Begründung finden Sie jederzeit im Menü unter „Kalender“.',
+                  ...(hatKolonnenModus
+                    ? [
+                        'Wählen Sie im Bereich „Auftragsbuchung“ unter „Kolonne“ Ihre Kolonne sowie unter „Auftrag wählen (1-Klick)“ den gewünschten Auftrag.',
+                      ]
+                    : [
+                        'Tippen Sie im Bereich „Auftragsbuchung“ unter „Auftrag wählen (1-Klick)“ auf einen Auftrag oder auf „Interner Auftrag (Gemeinkosten)“, um die Buchung zu starten.',
+                      ]),
+                  'Für einen Aufgabenwechsel tippen Sie auf den nächsten Auftrag und bestätigen den Wechsel im Dialog.',
+                  'Ihre Summen und Buchungen finden Sie direkt unter „Heute“, „Heutige Einträge“ sowie über „Meine Änderungs- & Stempelhistorie“.',
                 ]
           }
         />

@@ -417,19 +417,28 @@ def test_valid_typ_values_are_accepted(
     client_auth_bypassed: TestClient,
     write_path_mocks,
     auth_headers,
+    monkeypatch,
 ):
     """
-    SECURITY TEST: Valid enum values should be accepted
+    SECURITY TEST: Valid enum values should be accepted in legal transition sequence.
 
-    Validates: Enum validation doesn't block valid values
-
-    Klassifizierung: Veraltete Werte — die DB-Constraint/Enum-Welt ist
-    kommen/gehen/pause_start/pause_ende/dienstgang (ZeitTyp-Enum im
-    Schema), nicht alte Fruehphasen-Werte wie start/ende.
+    Validates: Enum validation doesn't block valid values (#90 sequence-aware)
     """
-    valid_types = ["kommen", "gehen", "pause_start", "pause_ende"]
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+    from app.services import clockin_service
 
-    for typ in valid_types:
+    history = []
+
+    async def _list_for_user(self, **kwargs):
+        return history[-1:]
+
+    monkeypatch.setattr(clockin_service.ZeiteintragRepo, "list_for_user", _list_for_user)
+    monkeypatch.setattr(clockin_service, "AuditRepo", lambda _db: SimpleNamespace(log=AsyncMock()))
+
+    valid_sequence = ["kommen", "pause_start", "pause_ende", "gehen", "dienstgang"]
+
+    for typ in valid_sequence:
         response = client_auth_bypassed.post(
             "/api/v1/zeiterfassung/clockin",
             headers=auth_headers,
@@ -441,6 +450,7 @@ def test_valid_typ_values_are_accepted(
 
         # Should not fail validation (may fail for other reasons)
         assert response.status_code != status.HTTP_422_UNPROCESSABLE_ENTITY
+        history.append(SimpleNamespace(typ=typ))
 
 
 # =============================================================================

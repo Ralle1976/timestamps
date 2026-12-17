@@ -11,10 +11,26 @@ const AUSGABE = path.join(process.cwd(), 'visual-proof');
 
 export const leiste = (page: Page) => page.getByTestId('planer-aktionsleiste');
 
+export async function wartenAufUebergaenge(page: Page) {
+  await page.evaluate(async () => {
+    const laufende = document.getAnimations().filter((a) => {
+      if (a.playState !== 'running') return false;
+      const timing = a.effect?.getComputedTiming();
+      return !timing || (Number.isFinite(timing.iterations) && Number.isFinite(Number(timing.endTime ?? 0)));
+    });
+    if (laufende.length > 0) {
+      await Promise.allSettled(laufende.map((a) => a.finished));
+    }
+  });
+}
+
 export async function zeigeMobileTafel(page: Page) {
   await expect(page.getByTestId('planer-workbench')).toBeVisible();
   const tab = page.getByTestId('planer-mobile-ansicht-tafel');
-  if (await tab.isVisible()) await tab.click();
+  if (await tab.isVisible()) {
+    await tab.click();
+    await wartenAufUebergaenge(page);
+  }
 }
 
 export async function oeffnen(
@@ -41,5 +57,6 @@ export async function dunkel(page: Page) {
   await page.reload();
   await zeigeMobileTafel(page);
   await expect(tafel.getByText('Anna Schmitt')).toBeVisible();
+  await wartenAufUebergaenge(page);
   expect(await tafel.evaluate((el) => getComputedStyle(el).backgroundColor), 'Dunkelmodus ist aktiv').not.toBe(vorher);
 }

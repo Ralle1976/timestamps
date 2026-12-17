@@ -27,8 +27,8 @@ const SCHRITT_ICON: Record<KioskNaechsterSchritt, React.ReactNode> = {
 
 const SCHRITT_KLASSE: Record<KioskNaechsterSchritt, string> = {
   kommen: 'bg-green-700 text-white hover:bg-green-800',
-  gehen: 'bg-primary-700 text-white hover:bg-primary-700',
-  pause_start: 'bg-amber-600 text-white hover:bg-amber-700',
+  gehen: 'bg-primary-700 text-primary-contrast hover:bg-primary-700',
+  pause_start: 'bg-amber-700 text-white hover:bg-amber-800',
   pause_ende: 'bg-amber-700 text-white hover:bg-amber-800',
 };
 

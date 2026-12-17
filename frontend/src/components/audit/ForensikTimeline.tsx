@@ -25,6 +25,16 @@ export function ForensikTimeline() {
   const [mitarbeiterFehler, setMitarbeiterFehler] = useState(false);
   // Nummer der laufenden Suche: eine verspätete Antwort einer älteren Suche wird verworfen
   const folge = useRef(0);
+  const mounted = useRef(true);
+  const initialGeladen = useRef(false);
+  const mitarbeiterGeladen = useRef(false);
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
   const laden = useCallback(async (abfrage: ForensikFilter) => {
     if (pruefeZeitraum(abfrage.von, abfrage.bis, MAX_ZEITRAUM_TAGE) !== null) return;
@@ -40,38 +50,38 @@ export function ForensikTimeline() {
         nur_anomalien: abfrage.nurAnomalien || undefined,
         limit: LIMIT,
       });
-      if (nummer !== folge.current) return;
+      if (!mounted.current || nummer !== folge.current) return;
       setDaten(antwort);
       setGeladener(abfrage);
     } catch (error) {
-      if (nummer !== folge.current) return;
+      if (!mounted.current || nummer !== folge.current) return;
       // Eine alte Liste darf nicht als Ergebnis der neuen Suche durchgehen
       setDaten(null);
       setGeladener(null);
       setFehler(getErrorMessage(error));
     } finally {
-      if (nummer === folge.current) setLoading(false);
+      if (mounted.current && nummer === folge.current) setLoading(false);
     }
   }, []);
 
   const anfang = useRef(filter);
   useEffect(() => {
+    if (initialGeladen.current) return;
+    initialGeladen.current = true;
     void laden(anfang.current);
   }, [laden]);
 
   useEffect(() => {
-    let aktiv = true;
+    if (mitarbeiterGeladen.current) return;
+    mitarbeiterGeladen.current = true;
     // Auch ausgetretene Mitarbeiter: ihre Änderungen stehen weiter in der Zeitachse
     getMitarbeiterListe(true)
       .then((liste) => {
-        if (aktiv) setMitarbeiterOptionen(liste);
+        if (mounted.current) setMitarbeiterOptionen(liste);
       })
       .catch(() => {
-        if (aktiv) setMitarbeiterFehler(true);
+        if (mounted.current) setMitarbeiterFehler(true);
       });
-    return () => {
-      aktiv = false;
-    };
   }, []);
 
   const verschieben = (tage: number) => {

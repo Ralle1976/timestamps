@@ -13,7 +13,7 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.auth import get_current_tenant_id, require_admin, TokenPayload
+from app.core.auth import get_current_tenant_id, require_planer, TokenPayload
 from app.core.limiter import limiter
 from app.core.rate_limits import RATE_LIMITS
 from app.db.database import get_db
@@ -76,7 +76,7 @@ async def eintraege_liste(
     kolonne_id: Optional[uuid.UUID] = Query(None),
     auftrag_id: Optional[uuid.UUID] = Query(None),
     ressource_id: Optional[uuid.UUID] = Query(None),
-    current_user: TokenPayload = Depends(require_admin),
+    current_user: TokenPayload = Depends(require_planer),
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):
@@ -97,7 +97,7 @@ async def eintraege_liste(
 async def eintrag_anlegen(
     request: Request,
     data: TerminIn,
-    current_user: TokenPayload = Depends(require_admin),
+    current_user: TokenPayload = Depends(require_planer),
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):
@@ -119,7 +119,7 @@ async def eintrag_anlegen(
 async def eintrag_lesen(
     request: Request,
     eintrag_id: uuid.UUID,
-    current_user: TokenPayload = Depends(require_admin),
+    current_user: TokenPayload = Depends(require_planer),
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):
@@ -134,7 +134,7 @@ async def eintrag_aendern(
     eintrag_id: uuid.UUID,
     data: TerminPatch,
     force: bool = Query(False),
-    current_user: TokenPayload = Depends(require_admin),
+    current_user: TokenPayload = Depends(require_planer),
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):
@@ -160,7 +160,7 @@ async def eintrag_status(
     request: Request,
     eintrag_id: uuid.UUID,
     data: TerminStatusIn,
-    current_user: TokenPayload = Depends(require_admin),
+    current_user: TokenPayload = Depends(require_planer),
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):
@@ -186,7 +186,7 @@ async def eintrag_ersetzen(
     request: Request,
     eintrag_id: uuid.UUID,
     data: TerminErsetzenIn,
-    current_user: TokenPayload = Depends(require_admin),
+    current_user: TokenPayload = Depends(require_planer),
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):
@@ -212,7 +212,7 @@ async def eintrag_ersetzen(
 async def eintrag_konflikte(
     request: Request,
     eintrag_id: uuid.UUID,
-    current_user: TokenPayload = Depends(require_admin),
+    current_user: TokenPayload = Depends(require_planer),
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):
@@ -227,7 +227,7 @@ async def eintrag_ersatz(
     request: Request,
     eintrag_id: uuid.UUID,
     ressource_id: uuid.UUID = Query(...),
-    current_user: TokenPayload = Depends(require_admin),
+    current_user: TokenPayload = Depends(require_planer),
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):
@@ -247,7 +247,7 @@ async def konflikte_liste(
     request: Request,
     von: datetime = Query(...),
     bis: datetime = Query(...),
-    current_user: TokenPayload = Depends(require_admin),
+    current_user: TokenPayload = Depends(require_planer),
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):
@@ -268,7 +268,7 @@ async def kapazitaet(
     ressource_ids: Optional[str] = Query(None),
     mitarbeiter_anzahl: Optional[int] = Query(None, ge=0, le=1000),
     maschinen_anzahl: Optional[int] = Query(None, ge=0, le=1000),
-    current_user: TokenPayload = Depends(require_admin),
+    current_user: TokenPayload = Depends(require_planer),
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):

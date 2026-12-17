@@ -38,7 +38,14 @@ docker compose --env-file ./data/deploy.env -f docker-compose.server.yml up -d -
 
 ```sh
 # Gegen den laufenden Stack (aus dem Repository-Root, oder via scripts/run_migration.sh)
+# Hinweis: Bei einer komplett leeren Datenbank legt alembic upgrade head das Basisschema automatisch mit an.
 docker compose -f docker-compose.server.yml exec backend alembic upgrade head
+
+# Erstes Admin-Konto + Mandant auf einer frischen DB anlegen (Login unter /admin/login):
+docker compose -f docker-compose.server.yml exec \
+  -e SEED_ADMIN_PASSWORD='<STARKES-PASSWORT>' \
+  backend python scripts/seed_admin.py \
+  --email admin@ihre-firma.de --tenant-slug meine-firma --tenant-name "Meine Firma GmbH"
 ```
 
 Vor produktiven Migrationen empfiehlt sich eine Generalprobe gegen eine Dump-Kopie (`scripts/rehearsal_db.sh` -> `REHEARSAL_DB=timestamps-rehearsal-db sh scripts/run_migration.sh` -> Smoke-Check `scripts/e2e_smoke.py`). Siehe ergänzend [`../docs/deployment/RELEASE.md`](../docs/deployment/RELEASE.md).

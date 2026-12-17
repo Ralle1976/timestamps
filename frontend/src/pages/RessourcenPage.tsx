@@ -77,7 +77,7 @@ export const RessourcenPage: React.FC = () => {
       <div className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <Link to="/planer" className="inline-flex items-center gap-1 text-xs text-primary-700 hover:underline">
+            <Link to="/planer" className="inline-flex items-center gap-1 text-xs text-primary-ink hover:underline">
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" /> zurück zum Planer
             </Link>
             <h1 className="mt-1 text-3xl font-bold tracking-tight text-ink">Ressourcen</h1>

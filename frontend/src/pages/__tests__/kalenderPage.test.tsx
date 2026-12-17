@@ -30,6 +30,9 @@ vi.mock('../../layouts', () => ({
 }));
 
 import { KalenderPage } from '../KalenderPage';
+import { WochenKalender } from '../../components/kalender/WochenKalender';
+import { MonatsRaster } from '../../components/kalender/MonatsRaster';
+import { weeksIntersecting, monthsInRange, parseLocalDate } from '../../utils/kalender';
 import { scopeKolonneId } from '../../components/kalender/scope';
 import { getTeamMatrix } from '../../services/kalenderService';
 import { apiClient } from '../../services/api';
@@ -116,5 +119,42 @@ describe('KalenderPage', () => {
     });
 
     getSpy.mockRestore();
+  });
+
+  it('rendert eindeutige storageKeys pro Woche und mobile Fallbacks fuer WochenKalender & MonatsRaster (#70)', () => {
+    const wochen = weeksIntersecting(parseLocalDate('2026-12-01'), parseLocalDate('2026-12-14'));
+    expect(wochen.length).toBeGreaterThanOrEqual(2);
+
+    const w1 = renderToStaticMarkup(
+      <WochenKalender
+        tage={wochen[0]}
+        entriesByDay={{}}
+        von="2026-12-01"
+        bis="2026-12-14"
+        storageKey="kalender-wochenkalender-2026-11-30"
+        isPrimary
+      />,
+    );
+    const w2 = renderToStaticMarkup(
+      <WochenKalender
+        tage={wochen[1]}
+        entriesByDay={{}}
+        von="2026-12-01"
+        bis="2026-12-14"
+        storageKey="kalender-wochenkalender-2026-12-07"
+        isPrimary={false}
+      />,
+    );
+
+    expect(w1).toContain('data-testid="canvas-kalender-wochenkalender-2026-11-30"');
+    expect(w1).toContain('data-testid="wochenkalender-mobil-2026-11-30"');
+    expect(w2).toContain('data-testid="canvas-kalender-wochenkalender-2026-12-07"');
+    expect(w2).toContain('data-testid="wochenkalender-mobil-2026-12-07"');
+
+    const monate = monthsInRange(parseLocalDate('2026-12-01'), parseLocalDate('2026-12-14'));
+    const mr = renderToStaticMarkup(
+      <MonatsRaster monate={monate} entriesByDay={{}} von="2026-12-01" bis="2026-12-14" />,
+    );
+    expect(mr).toContain('data-testid="monatsraster-mobil-2026-11"');
   });
 });

@@ -243,12 +243,14 @@ class TenantSettings(Base):
     clock_drift_warn_sec: Mapped[Optional[int]] = mapped_column(
         Integer,
         nullable=True,
+        default=120,
         server_default="120",
         comment="Ab |drift| >= Schwellwert: Warnung + Audit (NULL = aus)",
     )
     clock_drift_block_sec: Mapped[Optional[int]] = mapped_column(
         Integer,
         nullable=True,
+        default=600,
         server_default="600",
         comment="Ab |drift| >= Schwellwert: Hard-Block + Audit (NULL = aus)",
     )

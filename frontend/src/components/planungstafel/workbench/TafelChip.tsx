@@ -75,7 +75,7 @@ export default function Chip({ einsatz: e, spur, daten, last, aktionen, badges =
               {SLOT_BUCHSTABE[e.slot]}
             </span>
             {e.notiz?.startsWith(MEILENSTEIN) && (
-              <Flag className="mt-px h-3 w-3 shrink-0 text-primary-600" aria-hidden="true" />
+              <Flag className="mt-px h-3 w-3 shrink-0 text-primary-ink" aria-hidden="true" />
             )}
             <span className={daten.horizont === 'woche' ? 'min-w-0 break-words' : 'truncate'}>{name}</span>
           </span>

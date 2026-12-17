@@ -12,15 +12,13 @@
  */
 
 [data-ui-variant="brushed_graphite"] {
-  --zr-chrome-edge: #5B6A82;
-  --zr-chrome-line: #66748A;
-  --zr-graphite-ink: #0B0E13;
-  --zr-success-hover: #4DB8CA;
-  --zr-danger-hover: #DE6E59;
-  /* Brush grain: long thin streaks at the lowest amplitude that still reads.
-     Near black one 8-bit step is about 12 % luminance, so a stronger grain bands.
-     Measured row to row: alpha 0.04 swings +-14 %, 0.012 swings +-4 %. */
-  --zr-brush: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='b' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.5' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.012 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3C/svg%3E");
+  --zr-chrome-edge: #6E7787;
+  --zr-chrome-line: #7B8494;
+  --zr-graphite-ink: #090A0D;
+  --zr-success-hover: #36C96C;
+  --zr-danger-hover: #EC5A5A;
+  /* Brush grain: fine horizontal titanium streaks (~0.025 alpha) without strong banding. */
+  --zr-brush: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='b' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.5' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.025 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3C/svg%3E");
 }
 
 /* Brushed canvas: fine horizontal grain, rasterized once and tiled */
@@ -29,29 +27,32 @@
   background-image: var(--zr-brush);
 }
 
-/* Preset swatches on the design card: dark chips with the lit edge, not border-strong */
+/* Preset swatches on the design card: dark chips with the lit chrome edge */
 [data-ui-variant="brushed_graphite"] [data-preset-swatch] > span {
   border-color: var(--zr-chrome-edge);
 }
 
-/* Satin surfaces: one soft sheen from above, matte below */
+/* Satin surfaces: crisp two-tone chrome light edge above, matte below (no box-shadow) */
 [data-ui-variant="brushed_graphite"] .bg-surface:not(input):not(select):not(textarea),
 [data-ui-variant="brushed_graphite"] .bg-white:not(input):not(select):not(textarea) {
   background-image: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.04),
-    rgba(255, 255, 255, 0.012) 22%,
+    rgba(255, 255, 255, 0.1) 0,
+    rgba(255, 255, 255, 0.1) 1px,
+    rgba(255, 255, 255, 0.045) 1px,
+    rgba(255, 255, 255, 0.012) 18%,
     rgba(255, 255, 255, 0) 48%
   );
 }
 
-/* Chrome edge: a single lit hairline on the top edge of raised surfaces */
+/* Chrome edge: a lit titanium hairline on the top edge of raised cards and panels */
 [data-ui-variant="brushed_graphite"] .border.border-ink-border:not(input):not(select):not(textarea):not(td):not(th):not(tr),
-[data-ui-variant="brushed_graphite"] .border-t.border-ink-border:not(input):not(select):not(textarea):not(td):not(th):not(tr) {
+[data-ui-variant="brushed_graphite"] .border-t.border-ink-border:not(input):not(select):not(textarea):not(td):not(th):not(tr),
+[data-ui-variant="brushed_graphite"] .rounded-lg.border:not(input):not(select):not(textarea):not(td):not(th):not(tr) {
   border-top-color: var(--zr-chrome-edge);
 }
 
-/* Header band: keeps the satin of its bg-surface, plus a polished line under the bar */
+/* Header band: keeps the satin of its bg-surface, plus a polished chrome line under the bar */
 [data-ui-variant="brushed_graphite"] header {
   border-bottom-color: var(--zr-chrome-line);
 }
@@ -67,27 +68,50 @@
   );
 }
 
-/* Chips and badges pair a raw Tailwind fill with raw text on one element
-   (bg-green-100 text-green-800). The dark rules in index.css lighten only some of
-   the text classes, which leaves light ink on the pale fill. On graphite both
-   sides follow the signal tokens. Same element only, never a class on its own. */
-[data-ui-variant="brushed_graphite"] :is(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100):is(.text-green-700, .text-green-800, .text-green-900, .text-emerald-700, .text-emerald-800, .text-emerald-900, .text-emerald-950) {
+/* Chips, badges & nested status surfaces map onto harmonized graphite signals */
+[data-ui-variant="brushed_graphite"] :is(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-50\/70, .bg-emerald-100) {
   background-color: rgb(var(--zr-success-subtle-rgb));
+}
+[data-ui-variant="brushed_graphite"] :is(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-50\/70, .bg-emerald-100):is(.text-green-700, .text-green-800, .text-green-900, .text-emerald-700, .text-emerald-800, .text-emerald-900, .text-emerald-950),
+[data-ui-variant="brushed_graphite"] :is(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-50\/70, .bg-emerald-100) :is(.text-green-700, .text-green-800, .text-green-900, .text-emerald-700, .text-emerald-800, .text-emerald-900, .text-emerald-950) {
   color: var(--zr-success);
 }
 
-[data-ui-variant="brushed_graphite"] :is(.bg-amber-50, .bg-amber-100, .bg-yellow-50, .bg-yellow-100, .bg-orange-100):is(.text-amber-700, .text-amber-800, .text-amber-900, .text-amber-950, .text-yellow-700, .text-yellow-800, .text-yellow-900, .text-orange-700, .text-orange-800, .text-orange-900) {
+[data-ui-variant="brushed_graphite"] :is(.bg-amber-50, .bg-amber-50\/40, .bg-amber-50\/50, .bg-amber-50\/70, .bg-amber-100, .bg-yellow-50, .bg-yellow-100, .bg-orange-100) {
   background-color: rgb(var(--zr-warning-subtle-rgb));
+}
+[data-ui-variant="brushed_graphite"] :is(.bg-amber-50, .bg-amber-50\/40, .bg-amber-50\/50, .bg-amber-50\/70, .bg-amber-100, .bg-yellow-50, .bg-yellow-100, .bg-orange-100):is(.text-amber-700, .text-amber-800, .text-amber-900, .text-amber-950, .text-yellow-700, .text-yellow-800, .text-yellow-900, .text-orange-700, .text-orange-800, .text-orange-900),
+[data-ui-variant="brushed_graphite"] :is(.bg-amber-50, .bg-amber-50\/40, .bg-amber-50\/50, .bg-amber-50\/70, .bg-amber-100, .bg-yellow-50, .bg-yellow-100, .bg-orange-100) :is(.text-amber-700, .text-amber-800, .text-amber-900, .text-amber-950, .text-yellow-700, .text-yellow-800, .text-yellow-900, .text-orange-700, .text-orange-800, .text-orange-900) {
   color: var(--zr-warning);
 }
 
-[data-ui-variant="brushed_graphite"] :is(.bg-red-50, .bg-red-100, .bg-rose-50, .bg-rose-100):is(.text-red-600, .text-red-700, .text-red-800, .text-red-900, .text-rose-700, .text-rose-800, .text-rose-900) {
+[data-ui-variant="brushed_graphite"] :is(.bg-red-50, .bg-red-50\/40, .bg-red-50\/50, .bg-red-50\/70, .bg-red-100, .bg-rose-50, .bg-rose-100) {
   background-color: rgb(var(--zr-danger-subtle-rgb));
+}
+[data-ui-variant="brushed_graphite"] :is(.bg-red-50, .bg-red-50\/40, .bg-red-50\/50, .bg-red-50\/70, .bg-red-100, .bg-rose-50, .bg-rose-100):is(.text-red-600, .text-red-700, .text-red-800, .text-red-900, .text-rose-700, .text-rose-800, .text-rose-900),
+[data-ui-variant="brushed_graphite"] :is(.bg-red-50, .bg-red-50\/40, .bg-red-50\/50, .bg-red-50\/70, .bg-red-100, .bg-rose-50, .bg-rose-100) :is(.text-red-600, .text-red-700, .text-red-800, .text-red-900, .text-rose-700, .text-rose-800, .text-rose-900) {
   color: var(--zr-danger);
 }
 
-/* Status accents are light on graphite: dark ink keeps filled buttons >= 4.5:1 */
-[data-ui-variant="brushed_graphite"] :is(.bg-success-600, .bg-warning-600, .bg-danger-600).text-white {
+[data-ui-variant="brushed_graphite"] :is(.bg-blue-50, .bg-blue-100, .bg-sky-50, .bg-sky-100) {
+  background-color: rgb(var(--zr-info-subtle-rgb));
+}
+[data-ui-variant="brushed_graphite"] :is(.bg-blue-50, .bg-blue-100, .bg-sky-50, .bg-sky-100):is(.text-blue-600, .text-blue-700, .text-blue-800, .text-blue-900, .text-sky-700, .text-sky-900, .text-sky-950),
+[data-ui-variant="brushed_graphite"] :is(.bg-blue-50, .bg-blue-100, .bg-sky-50, .bg-sky-100) :is(.text-blue-600, .text-blue-700, .text-blue-800, .text-blue-900, .text-sky-700, .text-sky-900, .text-sky-950) {
+  color: var(--zr-info);
+}
+
+[data-ui-variant="brushed_graphite"] :is(.bg-violet-50, .bg-violet-100, .bg-purple-100) {
+  background-color: rgb(var(--zr-violet-subtle-rgb));
+}
+[data-ui-variant="brushed_graphite"] :is(.bg-violet-50, .bg-violet-100, .bg-purple-100):is(.text-violet-800, .text-violet-900, .text-purple-800),
+[data-ui-variant="brushed_graphite"] :is(.bg-violet-50, .bg-violet-100, .bg-purple-100) :is(.text-violet-800, .text-violet-900, .text-purple-800) {
+  color: var(--zr-violet);
+}
+
+/* Status accents are light on graphite: dark ink keeps filled buttons >= 7:1 */
+[data-ui-variant="brushed_graphite"] :is(.bg-success-600, .bg-warning-600, .bg-danger-600).text-white,
+[data-ui-variant="brushed_graphite"] :is(.bg-success-600, .bg-warning-600, .bg-danger-600) .text-white {
   color: var(--zr-graphite-ink);
 }
 

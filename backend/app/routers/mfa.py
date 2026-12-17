@@ -25,6 +25,7 @@ from app.db.database import get_db
 from app.models.auth_schemas import AuthUserResponse
 from app.models.mitarbeiter import Mitarbeiter
 from app.models.tenant import Tenant, TenantSettings
+from app.repositories.tenant_settings_repo import TenantSettingsRepo
 from app.schemas.mfa import (
     MfaLoginChallengeResponse,
     MfaRecoveryLoginRequest,
@@ -121,16 +122,8 @@ async def login_herausforderung(
 
 
 async def _settings_laden(db: AsyncSession, tenant_id: UUID) -> TenantSettings:
-    """Mandanten-Einstellungen; 500 wenn fehlend (Seed-/Migrationsfehler)."""
-    erg = await db.execute(
-        select(TenantSettings).where(TenantSettings.tenant_id == tenant_id)
-    )
-    einstellungen = erg.scalar_one_or_none()
-    if einstellungen is None:
-        raise HTTPException(
-            status.HTTP_500_INTERNAL_SERVER_ERROR, "tenant settings missing"
-        )
-    return einstellungen
+    """Mandanten-Einstellungen; legt Default-Zeile an, falls sie fehlt."""
+    return await TenantSettingsRepo(db).get_or_create(tenant_id=tenant_id)
 
 
 async def _mitarbeiter_von_token(

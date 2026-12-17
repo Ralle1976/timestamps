@@ -14,7 +14,6 @@ export * from './ZeitkartePanel';
 export * from './OsmRouteTimelineViewer';
 export * from './LeistungsnachweisPanel';
 export * from './FehlzeitenStatistikPanel';
-export * from './ZielgruppenPortfolioCard';
 export * from './WunschberichtBuilder';
 export * from './FeldzeitStatistikPanel';
 export * from './DsgvoKonformitaetPanel';

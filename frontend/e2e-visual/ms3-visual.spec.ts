@@ -63,9 +63,50 @@ async function apiBeantworten(
     }
 
     if (pfad === '/auth/me') return json(user);
+    if (pfad === '/auth/demo-status') return json({ demo_mode: false });
+    if (pfad === '/branding') return json({ theme_preset: 'bau_orange', ui_variant: 'werkbank_klar' });
+    if (pfad === '/branchen/einstellungen') {
+      return json({
+        preset: 'bau_handwerk',
+        flags: {
+          kolonnen: true,
+          maschinen: true,
+          gaeb: true,
+          schichtplan: true,
+          stempeluhr: true,
+          stundenzettel: true,
+          kiosk: true,
+          zertifikate: true,
+          auftragsbuchung: true,
+        },
+        ueberschrieben: {},
+        auswahl_offen: false,
+      });
+    }
+    if (pfad === '/hinweise/zaehler') return json({ ungelesen: 0, warnung: 0, kritisch: 0 });
+    if (pfad === '/hinweise') {
+      return json({ hinweise: [], zaehler: { warnung: 0, kritisch: 0 }, regeln: {}, zeitpunkt: '2026-11-06T09:00:00Z' });
+    }
+    if (pfad.startsWith('/notifications')) return json([]);
+    if (pfad === '/zeiterfassung/server-zeit') {
+      return json({
+        server_utc: '2026-11-06T09:00:00Z',
+        zeitzone: 'Europe/Berlin',
+        lokale_zeit: '2026-11-06T10:00:00+01:00',
+        wochentag: 'Freitag',
+        sommerzeit: false,
+        zeitzonen_kuerzel: 'MEZ',
+        jahreszeit_label: 'Winterzeit (MEZ, UTC+1)',
+        utc_offset_minuten: 60,
+        zeitquelle_modus: 'system_ntp',
+        zeitserver: 'ptbtime1.ptb.de',
+        abgleich_ok: true,
+      });
+    }
     if (pfad === '/zeiterfassung/history') return json(HISTORY);
     if (pfad === '/kalender/matrix') return json(MATRIX);
     if (pfad === '/kalender/mitarbeiter') return json(MITARBEITER_OPTIONEN);
+    if (pfad === '/mitarbeiter') return json(MITARBEITER_OPTIONEN);
     if (pfad === '/korrekturen/inbox') return json(INBOX);
     if (pfad === '/korrekturen/inbox/zaehler')
       return json({ offen: 1, rueckfrage: 1, gesamt_offen: 2 });
@@ -73,11 +114,64 @@ async function apiBeantworten(
     if (pfad === '/audit/health') return json(AUDIT_HEALTH);
     if (pfad === '/audit/verify-integrity') return json(AUDIT_REPORT);
     if (pfad === '/audit/chain') return json(AUDIT_CHAIN);
+    if (pfad === '/audit/verfahrensdokumentation') {
+      return json({
+        dokument_typ: 'GoBD-Verfahrensdokumentation',
+        generiert_am_utc: '2026-11-06T09:00:00Z',
+        keine_rechtsberatung: 'Technische Systembeschreibung (keine Rechtsberatung).',
+        mandant: {
+          id: user.tenant_id,
+          name: 'Mustermann Bau GmbH',
+          slug: 'mustermann',
+          branche_preset: 'bau_handwerk',
+          aktive_mitarbeiter_nach_rolle: { admin: 1, mitarbeiter: 5 },
+        },
+        revisionssicherheit_gobd: {
+          prinzip: 'Append-Only',
+          hash_kette: 'SHA-256',
+          export_formate: ['ZIP', 'CSV'],
+          audit_integritaet_live: {
+            status: 'ok',
+            total_entries: AUDIT_HEALTH.total_entries,
+            valid_entries: AUDIT_HEALTH.valid_entries,
+            invalid_entries: AUDIT_HEALTH.invalid_entries,
+            integrity_percentage: AUDIT_HEALTH.integrity_percentage,
+          },
+          korrektur_frist_tage: 14,
+        },
+        arbeitszeit_und_compliance: {
+          arbzg_auswertungszeitzone: 'Europe/Berlin',
+          beginntag_prinzip: 'Kalendertag',
+          rundungsregel: 'keine',
+          pausen_automatik: {
+            aktiv: true,
+            dauer_minuten: 30,
+            platzierung: 'mitte',
+            rechtsprechung_hinweis: 'ArbZG §4',
+          },
+        },
+        offene_klaerungspunkte: [],
+        open_source_mitarbeit: { projekt_url: 'https://example.invalid', hinweis: 'Open Source' },
+      });
+    }
+    if (pfad === '/audit/suche') return json({ gesamt: 0, von: null, bis: null, items: [] });
+    if (pfad === '/audit/forensik') {
+      return json({
+        von: '2026-10-07',
+        bis: '2026-11-06',
+        ereignisse: [],
+        gesamt: 0,
+        limit_erreicht: false,
+        anzahl_nach_typ: {},
+        anzahl_nach_anomalie: {},
+        schwellen: {},
+      });
+    }
     if (pfad.startsWith('/audit/objekt/')) return json(OBJEKT_HISTORIE);
     if (pfad === '/antraege') return json([]);
     if (pfad.endsWith('/klonen/vorschau')) return json(KLON_VORSCHAU);
 
-    return json({}, 200);
+    return json([], 200);
   });
 }
 
@@ -112,7 +206,7 @@ test('Kalender Wochenansicht (Mo–So) mit Zeitblöcken', async ({ page }, testI
   await page.goto('/kalender');
   await setZeitraum(page, '2026-11-02', '2026-11-08');
   await expect(page.getByText(/Woche 02\.11\.2026/)).toBeVisible();
-  await expect(page.getByText('Arbeitszeit 08:00–16:30').first()).toBeVisible();
+  await expect(page.locator('text=Arbeitszeit 08:00–16:30 >> visible=true').first()).toBeVisible();
   await page.screenshot({ path: path.join(AUSGABE, 'kalender-woche.png'), fullPage: true });
 });
 
@@ -132,7 +226,7 @@ test('Team-Matrix mit Status, Fehlbuchungen und Export-Sperre', async ({ page },
   await page.getByRole('button', { name: 'Team-Matrix', exact: true }).click();
   await setZeitraum(page, '2026-11-01', '2026-11-14');
   await expect(page.getByRole('table')).toBeVisible();
-  await expect(page.getByText('Max Mustermann').first()).toBeVisible();
+  await expect(page.getByRole('table').getByText('Max Mustermann').first()).toBeVisible();
   await expect(page.getByText('Export gesperrt').first()).toBeVisible();
   await expect(page.getByText('Legende')).toBeVisible();
   await page.screenshot({ path: path.join(AUSGABE, 'kalender-team-matrix.png'), fullPage: true });

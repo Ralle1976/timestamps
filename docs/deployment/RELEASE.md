@@ -29,6 +29,16 @@ Compose-Netz `timestamps_default`. Server-Befehle laufen über den Control Tower
 Nur Frontend: Schritte 1–3, Tausch von `frontend`, danach die Playwright-Suite
 (enthält den Design-Check).
 
+**Einmalig auf einer frischen, leeren Datenbank:**
+- `alembic upgrade head` (bzw. `scripts/run_migration.sh`) erkennt fehlende Kerntabellen automatisch und spielt zuerst das Basisschema aus `backend/migrations/base_sql/*.sql` idempotent ein.
+- Danach das erste Admin-Konto + Mandant anlegen (idempotent; Login über `/admin/login`):
+  ```bash
+  docker compose -f docker-compose.server.yml exec \
+    -e SEED_ADMIN_PASSWORD='<STARKES-PASSWORT>' \
+    backend python scripts/seed_admin.py \
+    --email admin@ihre-firma.de --tenant-slug meine-firma --tenant-name "Meine Firma GmbH"
+  ```
+
 **Einmalig: Schlüssel für die Einstellungen-Seite.** Ohne
 `SETTINGS_ENCRYPTION_KEY` nimmt die Seite kein SMTP-Passwort an (503).
 

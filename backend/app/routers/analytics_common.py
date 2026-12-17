@@ -11,7 +11,7 @@ from fastapi import HTTPException, Request, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth import TokenPayload
-from app.core.berechtigungen import has_override, resolve_berechtigungen
+from app.core.berechtigungen import resolve_berechtigungen
 from app.repositories.audit_repo import AuditRepo
 from app.services.analytics_service import AnalyticsBericht, AnalyticsService
 from app.utils.download_headers import content_disposition
@@ -22,9 +22,9 @@ def check_analytics_permission(current_user: TokenPayload, *, need_export: bool 
     if actor is None:
         return
     perms = resolve_berechtigungen(actor)
-    if has_override(actor, "auswertung_sichtbarkeit") and perms.auswertung_sichtbarkeit == "keine":
+    if perms.auswertung_sichtbarkeit == "keine":
         raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Keine Auswertungs-Berechtigung")
-    if need_export and has_override(actor, "auswertung_export") and not perms.auswertung_export:
+    if need_export and not perms.auswertung_export:
         raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Keine Export-Berechtigung")
 
 

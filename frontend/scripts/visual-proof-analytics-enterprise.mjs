@@ -162,7 +162,56 @@ const statischeDaten = {
   },
   '/analytics/uebersicht': {
     zeitraum: { typ: 'monat', label: 'Dezember 2026', von: '2026-12-01', bis: '2026-12-31' },
-    kennzahlen: [],
+    kennzahlen: [
+      {
+        user_id: 'u-1',
+        name: 'Stefan Stempel',
+        personalnummer: '1044',
+        kolonne_id: 'kol-1',
+        soll_stunden: 80,
+        ist_stunden: 84,
+        saldo_stunden: 4,
+        kumulativ_saldo_stunden: 8.5,
+        urlaub_stunden: 0,
+        krank_stunden: 0,
+        nacht_stunden: 0,
+        sonntag_stunden: 0,
+        feiertag_stunden: 0,
+        pausen_verstoesse: 0,
+        tages_verstoesse: 0,
+        ruhezeit_verstoesse: 0,
+        tage: 10,
+        compliance_status: 'gruen',
+        warnungen: [],
+        jarbschg_verstoesse: 0,
+        mutterschutz_aktiv: false,
+        schutz_warnungen: [],
+      },
+      {
+        user_id: 'u-2',
+        name: 'Monika Meier',
+        personalnummer: '1087',
+        kolonne_id: 'kol-2',
+        soll_stunden: 80,
+        ist_stunden: 80,
+        saldo_stunden: 0,
+        kumulativ_saldo_stunden: 4,
+        urlaub_stunden: 0,
+        krank_stunden: 0,
+        nacht_stunden: 0,
+        sonntag_stunden: 0,
+        feiertag_stunden: 0,
+        pausen_verstoesse: 0,
+        tages_verstoesse: 0,
+        ruhezeit_verstoesse: 0,
+        tage: 10,
+        compliance_status: 'gruen',
+        warnungen: [],
+        jarbschg_verstoesse: 0,
+        mutterschutz_aktiv: false,
+        schutz_warnungen: [],
+      },
+    ],
     summe: {
       soll_stunden: 160,
       ist_stunden: 164,
@@ -176,12 +225,15 @@ const statischeDaten = {
       pausen_verstoesse: 0,
       tages_verstoesse: 0,
       ruhezeit_verstoesse: 0,
-      mitarbeiter: 3,
+      mitarbeiter: 2,
       compliance_status: 'gruen',
     },
-    serie: [],
+    serie: [
+      { label: 'KW 49', von: '2026-11-30', bis: '2026-12-06', soll_stunden: 80, ist_stunden: 82, saldo_stunden: 2 },
+      { label: 'KW 50', von: '2026-12-07', bis: '2026-12-13', soll_stunden: 80, ist_stunden: 82, saldo_stunden: 2 },
+    ],
     hinweise: [],
-    gesamt_mitarbeiter: 3,
+    gesamt_mitarbeiter: 2,
     limit: 100,
     offset: 0,
   },
@@ -1030,6 +1082,46 @@ try {
     await pruefeLayoutUndModus(page, 'light', true);
     await page.screenshot({
       path: `${ziel}/analytics-enterprise-fehlzeiten-efzg-mobile.png`,
+      fullPage: true,
+    });
+    await context.close();
+  }
+
+  // 6) Gesamtübersicht (#64: kein interner Entwicklertext, Tab-data-testid vorhanden) — Desktop Light/Dark & Mobile
+  for (const cfg of [
+    { name: 'desktop-light', viewport: desktop, colorMode: 'light', isMobile: false, scale: 1 },
+    { name: 'desktop-dark', viewport: desktop, colorMode: 'dark', isMobile: false, scale: 1 },
+    { name: 'mobile', viewport: mobile, colorMode: 'light', isMobile: true, scale: 2 },
+  ]) {
+    const { context, page } = await neuerKontext({
+      viewport: cfg.viewport,
+      colorMode: cfg.colorMode,
+      scale: cfg.scale,
+    });
+    await page.goto('/auswertung');
+    await page.getByTestId('analytics-tab-uebersicht').click();
+    await page.getByText('Zuschläge & Pausen').waitFor();
+    await page.locator(':text("Stefan Stempel"):visible').first().waitFor();
+    await page.waitForTimeout(300);
+    const bodyText = await page.locator('body').innerText();
+    for (const verboten of [
+      'Ollama',
+      'Gemma',
+      'Halluzination',
+      'GoBD-Tabellen',
+      '/api/v1/analytics/',
+      'Auswertungs-Portfolio nach Unternehmens-Perspektive',
+    ]) {
+      if (bodyText.includes(verboten)) {
+        throw new Error(`Interner Entwicklertext in Gesamtübersicht (${cfg.name}) gefunden: ${verboten}`);
+      }
+    }
+    if ((await page.locator('[data-testid="zielgruppen-portfolio-card"]').count()) > 0) {
+      throw new Error(`ZielgruppenPortfolioCard in Gesamtübersicht (${cfg.name}) gefunden`);
+    }
+    await pruefeLayoutUndModus(page, cfg.colorMode, cfg.isMobile);
+    await page.screenshot({
+      path: `${ziel}/analytics-gesamtuebersicht-${cfg.name}.png`,
       fullPage: true,
     });
     await context.close();

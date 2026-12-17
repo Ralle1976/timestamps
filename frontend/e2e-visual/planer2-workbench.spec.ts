@@ -9,7 +9,8 @@
  */
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import { kontrastVerstoesse } from './kontrast-audit';
-import { dunkel, leiste, oeffnen, schuss } from './planer2-helfer';
+import { dunkel, leiste, oeffnen, schuss, zeigeMobileTafel } from './planer2-helfer';
+import { mockApi, setupAuth } from './ms14-api-fixtures';
 import {
   ANNA, AUFTRAG_HALLE, AUFTRAG_NORD, AUFTRAG_SUED, DANA, FAHRZEUG_KIPPER, FAHRZEUG_SPRINTER,
   FRIDA, MASCHINE_BAGGER,
@@ -283,5 +284,90 @@ test.describe('Planer 2.0 Workbench', () => {
     await page.getByRole('button', { name: 'Abbrechen' }).click();
     await expect(leiste(page).getByText('So wird geplant')).toBeVisible();
     expect(stand.zuweisungen, 'ohne Bestätigen wird nichts gesendet').toHaveLength(0);
+  });
+
+  test('Regression Wave 5B: Dialog-Fokus/Escape, Fehlerbanner-Reset, Auftragsplaner-Kontrast, Woche-kopieren-Guard, Datum-Breite', async ({ page }, testInfo) => {
+    const project = testInfo.project.name;
+    if (project === 'mobil') await page.setViewportSize({ width: 390, height: 844 });
+
+    // #76: Board 500 -> Erneut laden mit 200 loescht das Fehlerbanner wieder.
+    await setupAuth(page, 'zu');
+    await mockApi(page);
+    let boardSollScheitern = true;
+    await page.route('**/api/v1/planungstafel/board**', (route) => {
+      if (boardSollScheitern && route.request().method() === 'GET') {
+        return route.fulfill({
+          status: 500,
+          contentType: 'application/json',
+          body: JSON.stringify({ detail: 'Board kaputt (Audit)' }),
+        });
+      }
+      return route.fallback();
+    });
+    await page.goto('/planer');
+    const bannerAlert = page.getByRole('alert').filter({ hasText: 'Board kaputt (Audit)' });
+    await expect(bannerAlert).toBeVisible();
+    boardSollScheitern = false;
+    await bannerAlert.getByRole('button', { name: 'Erneut laden' }).click();
+    await zeigeMobileTafel(page);
+    await expect(page.getByTestId('planer-tafel').getByText('Anna Schmitt')).toBeVisible();
+    await expect(bannerAlert).toHaveCount(0);
+
+    // #87: Datumsfeld mobil nicht auf 136px abgeschnitten.
+    const datumBox = await page.getByTestId('planer-datum').boundingBox();
+    expect(datumBox?.width ?? 0, 'planer-datum Breite >= 150px').toBeGreaterThanOrEqual(150);
+
+    // #75: Einsatz-Dialog Fokus-Einzug, Scroll-Lock, Tab-Trap, Escape & Fokus-Rueckgabe.
+    const chip = zelle(page, ANNA, '2026-12-08').locator('[data-testid^="planer-einsatz-"]').first();
+    await freilegen(chip);
+    await chip.click();
+    const einsatzDlg = page.getByTestId('einsatz-dialog');
+    await expect(einsatzDlg).toBeVisible();
+    expect(await einsatzDlg.evaluate((el) => el.contains(document.activeElement)), 'Fokus im Einsatz-Dialog').toBe(true);
+    expect(await page.evaluate(() => document.body.style.overflow)).toBe('hidden');
+    for (let i = 0; i < 6; i += 1) {
+      await page.keyboard.press(i === 5 ? 'Shift+Tab' : 'Tab');
+      expect(await einsatzDlg.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+    }
+    await page.keyboard.press('Escape');
+    await expect(einsatzDlg).toHaveCount(0);
+    await expect(chip).toBeFocused();
+    expect(await page.evaluate(() => document.body.style.overflow)).toBe('');
+
+    // #78: Serien- und Phasen-Dialog Fokus-Einzug & sofortiges Escape.
+    for (const btnId of ['planer-serie-oeffnen', 'planer-phase-oeffnen'] as const) {
+      const opener = page.getByTestId(btnId);
+      await opener.click();
+      const dlg = page.getByTestId('serien-dialog');
+      await expect(dlg).toBeVisible();
+      expect(await dlg.evaluate((el) => el.contains(document.activeElement)), `Fokus in ${btnId}`).toBe(true);
+      await page.keyboard.press('Escape');
+      await expect(dlg).toHaveCount(0);
+      await expect(opener).toBeFocused();
+    }
+
+    // #79: Woche kopieren mit formwidriger 200-{}-Antwort crasht die Seite nicht, sondern zeigt Inline-Fehler.
+    await page.route('**/api/v1/planungstafel/woche-kopieren', (route) => {
+      if (route.request().method() === 'OPTIONS') return route.fallback();
+      return route.fulfill({ status: 200, contentType: 'application/json', body: '{}' });
+    });
+    await page.getByTestId('planer-woche-kopieren-oeffnen').click();
+    await page.getByTestId('planer-woche-kopieren-vorschau').click();
+    await expect(page.getByTestId('planer-woche-kopieren-fehler')).toBeVisible();
+    await expect(page.locator('main')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('planer-woche-kopieren-dialog')).toHaveCount(0);
+
+    // #77: Auftragsplaner Kontrast hell & dunkel.
+    await page.getByTestId('planer-mode-auftraege').click();
+    await expect(page.getByTestId('auftragsplaner-grid')).toBeVisible();
+    expect(await kontrastVerstoesse(page, 'main'), 'Kontrast Auftragsplaner hell').toEqual([]);
+    await schuss(page, 'auftragsplaner', `${project}-hell`);
+    await page.getByTestId('planer-mode-board').click();
+    await dunkel(page);
+    await page.getByTestId('planer-mode-auftraege').click();
+    await expect(page.getByTestId('auftragsplaner-grid')).toBeVisible();
+    expect(await kontrastVerstoesse(page, 'main'), 'Kontrast Auftragsplaner dunkel').toEqual([]);
+    await schuss(page, 'auftragsplaner', `${project}-dunkel`);
   });
 });

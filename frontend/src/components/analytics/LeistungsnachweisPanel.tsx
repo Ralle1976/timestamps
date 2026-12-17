@@ -226,7 +226,7 @@ export const LeistungsnachweisPanel: React.FC<Props> = ({
             onClick={() => setPerspektive('auftrag')}
             className={
               perspektive === 'auftrag'
-                ? 'min-h-[38px] rounded px-3 text-xs font-semibold bg-primary-600 text-white'
+                ? 'min-h-[38px] rounded px-3 text-xs font-semibold bg-primary-600 text-primary-contrast'
                 : 'min-h-[38px] rounded px-3 text-xs font-medium text-ink hover:bg-surface-sunken'
             }
           >
@@ -238,7 +238,7 @@ export const LeistungsnachweisPanel: React.FC<Props> = ({
             onClick={() => setPerspektive('mitarbeiter')}
             className={
               perspektive === 'mitarbeiter'
-                ? 'min-h-[38px] rounded px-3 text-xs font-semibold bg-primary-600 text-white'
+                ? 'min-h-[38px] rounded px-3 text-xs font-semibold bg-primary-600 text-primary-contrast'
                 : 'min-h-[38px] rounded px-3 text-xs font-medium text-ink hover:bg-surface-sunken'
             }
           >
@@ -253,7 +253,7 @@ export const LeistungsnachweisPanel: React.FC<Props> = ({
             onClick={() => void handleArbeitsnachweisPdf()}
             className="inline-flex min-h-[38px] items-center gap-1.5 rounded border border-ink-strong bg-surface px-3 text-xs font-semibold text-ink hover:bg-surface-sunken"
           >
-            <FileText className="h-3.5 w-3.5 text-primary-600" aria-hidden="true" />
+            <FileText className="h-3.5 w-3.5 text-primary-ink" aria-hidden="true" />
             Arbeitsnachweis (PDF)
           </button>
         )}
@@ -278,7 +278,7 @@ export const LeistungsnachweisPanel: React.FC<Props> = ({
               type="button"
               aria-expanded={zeigeLaender}
               onClick={() => setZeigeLaender((offen) => !offen)}
-              className="inline-flex min-h-[36px] items-center gap-1 rounded-md px-2 text-sm font-semibold text-primary-700 hover:underline"
+              className="inline-flex min-h-[36px] items-center gap-1 rounded-md px-2 text-sm font-semibold text-primary-ink hover:underline"
             >
               Ländersätze {zeigeLaender ? 'ausblenden' : 'anzeigen'}
               {zeigeLaender ? (

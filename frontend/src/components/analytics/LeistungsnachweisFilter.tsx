@@ -128,7 +128,7 @@ export const LeistungsnachweisFilter: React.FC<Props> = ({
                 CSV
               </button>
               <button type="button" disabled={exporting} onClick={() => onExport('xlsx')} className={EXPORT_KNOPF}>
-                <Download className="h-3.5 w-3.5 text-primary-600" aria-hidden="true" />
+                <Download className="h-3.5 w-3.5 text-primary-ink" aria-hidden="true" />
                 XLSX
               </button>
               <button type="button" disabled={exporting} onClick={() => onExport('pdf')} className={EXPORT_KNOPF}>
@@ -141,7 +141,7 @@ export const LeistungsnachweisFilter: React.FC<Props> = ({
       </div>
 
       {auftragId && (
-        <div className="flex items-center justify-between rounded bg-primary-50 px-3 py-1.5 text-xs text-primary-800">
+        <div className="flex items-center justify-between rounded bg-primary-50 px-3 py-1.5 text-xs text-primary-ink">
           <span>Gefiltert auf einen konkreten Auftrag.</span>
           <button
             type="button"

@@ -114,7 +114,7 @@ export const AntragApprovalPanel: React.FC = () => {
     <Card variant="elevated">
       <CardHeader>
         <div className="flex items-center gap-2">
-          <ShieldCheck className="h-5 w-5 text-primary-600" aria-hidden="true" />
+          <ShieldCheck className="h-5 w-5 text-primary-ink" aria-hidden="true" />
           <CardTitle>Antrag prüfen (Genehmigen / Ablehnen / Gegenvorschlag)</CardTitle>
         </div>
       </CardHeader>
@@ -133,7 +133,7 @@ export const AntragApprovalPanel: React.FC = () => {
               <button
                 type="button"
                 onClick={() => void loadOpen()}
-                className="inline-flex min-h-[36px] items-center gap-1 text-xs font-medium text-primary-700 hover:underline"
+                className="inline-flex min-h-[36px] items-center gap-1 text-xs font-medium text-primary-ink hover:underline"
               >
                 <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                 Aktualisieren

@@ -22,25 +22,30 @@ werden dynamisch über `--zr-*` und `--zr-*-rgb` CSS Custom Properties gespeist
 | Preset-Key | Name | Light (Canvas / Surface / Accent) | Dark (Canvas / Surface / Accent) |
 |---|---|---|---|
 | `bau_orange` *(Default)* | Bau-Orange | `#F7F5F0` / `#FFFFFF` / `#C2410C` | `#14161A` / `#1B1E23` / `#FB923C` |
-| `industrie_blau` | Industrie-Blau | `#F4F7FA` / `#FFFFFF` / `#1D4ED8` | `#11151C` / `#181E29` / `#60A5FA` |
-| `buero_smaragd` | Büro-Smaragd | `#F4F8F6` / `#FFFFFF` / `#047857` | `#101715` / `#16201D` / `#34D399` |
-| `obsidian_gold` | Obsidian-Gold | `#F9F7F2` / `#FFFFFF` / `#92600A` | `#111215` / `#181A1F` / `#EAB308` |
-| `alpin_graphit` | Alpin-Graphit | `#F6F7F9` / `#FFFFFF` / `#334155` | `#121417` / `#191C21` / `#94A3B8` |
+| `industrie_blau` | Industrie-Blau | `#F4F7FA` / `#FFFFFF` / `#1D4ED8` | `#151619` / `#1D1F24` / `#60A5FA` |
+| `buero_smaragd` | Büro-Smaragd | `#F4F8F6` / `#FFFFFF` / `#047857` | `#111513` / `#171D1A` / `#2EC492` |
+| `obsidian_gold` | Obsidian-Gold | `#F9F7F2` / `#FFFFFF` / `#92600A` | `#141311` / `#1D1B18` / `#EAB308` |
+| `alpin_graphit` | Alpin-Graphit | `#F6F7F9` / `#FFFFFF` / `#334155` | `#161617` / `#1F1F21` / `#A1A8B3` |
 
 ### Default-Tokens (`bau_orange` Licht)
 - **Canvas / Surface / Sunken:** `#F7F5F0` / `#FFFFFF` / `#EFEBE3`
 - **Border / Border Strong:** `#D8D2C6` (dekorativ) / `#8A8375` (3,76:1, interaktiv)
 - **Text Primary / Muted:** `#1C1B18` (17,22:1 auf Weiß) / `#5E5A50` (6,31:1 auf Canvas)
 - **Einziger Akzent (`--zr-accent`):** `#C2410C` Safety-Orange (5,18:1 mit Weiß) — nur
-  Primäraktion, aktiver Zustand, Fokusnähe. Hover `#9A3412`, Subtle `#FDF0E7`.
+  Primäraktion, aktiver Zustand, Fokusnähe. Hover `#9A3412`, Subtle `#FDF0E7`,
+  Text-Ink `--zr-accent-text` (`primary.ink`, `>= 5.5:1` auf Subtle & Surface;
+  Dark `#FB9D50` `>= 5.5:1` auch auf `bg-primary-100`).
 - **Custom Hex & WCAG-Schutz:** Eigene Mandanten-Akzentfarben (`brand_accent_hex`)
   müssen auf Weiß mindestens **WCAG AA `4.5:1`** erreichen; im Dark-Mode leitet
   `deriveAccentScale(hex, true)` automatisch eine kontraststarke helle
-  Nachtschicht-Variante sowie `--zr-accent-contrast` (`#111215` vs. `#FFFFFF`) ab.
-- **Signale (nur Status):**
-  - Success / läuft: `#15803D` (5,02:1 mit Weiß) | Dark `#86EFAC`
-  - Warning / prüfen: `#A16207` (4,92:1 mit Weiß) | Dark `#FCD34D`
-  - Danger / blockiert: `#B91C1C` (6,47:1 mit Weiß) | Dark `#FCA5A5`
+  Nachtschicht-Variante, `--zr-accent-text` sowie `--zr-accent-contrast`
+  (`#111215` vs. `#FFFFFF`) ab.
+- **Signale & Pills (nur Status):**
+  - Success / läuft: `#15803D` (5,02:1 mit Weiß) | Dark `#86EFAC` (Kontrast `#0C0D10`, >= 10:1)
+  - Warning / prüfen: `#A16207` (4,92:1 mit Weiß) | Dark `#FCD34D` (Kontrast `#0C0D10`, >= 10:1)
+  - Danger / blockiert: `#B91C1C` (6,47:1 mit Weiß) | Dark `#FCA5A5` (Kontrast `#0C0D10`, >= 10:1)
+  - Info / Violet: `--zr-info` (`#1D4ED8` / `#93C5FD`) & `--zr-violet` (`#6D28D9` / `#C4B5FD`)
+  - Semantische Badges: `.zr-pill-success`, `.zr-pill-warning`, `.zr-pill-danger`, `.zr-pill-info`, `.zr-pill-violet`, `.zr-pill-neutral`, `.zr-pill-accent`.
 - **Fokus:** `var(--zr-focus)`, `outline: 2px solid`, `offset: 2px`, nie entfernt.
 
 ## White-Label Branding
@@ -127,46 +132,42 @@ werden dynamisch über `--zr-*` und `--zr-*-rgb` CSS Custom Properties gespeist
 - **Nicht enthalten:** ein Live-Listener auf `prefers-color-scheme` während
   der laufenden Sitzung (Neuladen genügt).
 
-## Opt-in: 5. Oberflächen-Variante `brushed_graphite` (Studio-Prototyp)
-Schaltbare Variante im bestehenden Design-Umschalter
-(Einstellungen → Design & Kunden-Branding → Optische Oberflächen-Variante), als
-fünfter Wert neben `werkbank_klar`, `saas_modern`, `leitstand_kompakt` und
-`kontrast_barrierefrei`. Standard bleibt `werkbank_klar`; `index.css` und die
-vier bestehenden Varianten sind unverändert (Guard-Tests in
-`src/theme/__tests__/brushedGraphite.test.tsx`).
+## Optische UI-Varianten & 5. Variante `brushed_graphite`
+Schaltbare Varianten im bestehenden Design-Umschalter
+(Einstellungen → Design & Kunden-Branding → Optische Oberflächen-Variante):
+- `werkbank_klar` *(Standard)*: 8px-Kanten, ruhige Papier-/Graphit-Flächen, ausgewogene Dichte.
+- `saas_modern` *(Modernes Glas-Studio)*: präzise 14px/10px-Radien, dezenter getönter Ambient-Canvas und Apple/Google-inspirierte Frost-Glas-Ebenen (`blur(14px) saturate(140%)`, `0.84` Opazität, 1px-Lichtkante in Light & Dark) ohne Neon- oder Glow-Slop.
+- `leitstand_kompakt`: 4px-Radien, verdichtete Kartenabstände (`0.75rem`/`1rem`), kompaktere `space-y-4`-Abstände und `@media (pointer: fine)` 38px-Desktop-Inputs bei >= 44px Touch.
+- `kontrast_barrierefrei` *(Kontrast Plus)*: `17px`-Root-Schrift auf `:root`, 6px-Radien, 2px-Rahmen, verstärkte Fokus-Ringe und automatischer `textMuted`/`border`-Kontrast-Boost.
+- `brushed_graphite` *(Brushed Graphite Satin-Chrom, Opt-in)*: Guard-Tests in `src/theme/__tests__/brushedGraphite.test.tsx`.
 
 - **Kein heller Grund:** Graphite rendert immer auf der Dunkelbasis
   (`data-theme="dark"`, siehe `isDarkBase` in `theme/presets.ts`). Hell/Dunkel
-  wechselt nur die Tiefe: Hell = *Satin* (angehoben), Dunkel = *Graphit*.
+  wechselt nur die Tiefe: Hell = *Satin* (angehobener Titanium-Schliff), Dunkel = *Graphit* (eloxiert).
   Das gewählte Farbschema bleibt erhalten. Auf der Design-Karte heißt der
   Schalter in diesem Zustand „Tiefe" (Satin heller / Graphit tiefer), und die
-  Swatches der Farbschemata zeigen die Graphit-Fläche statt ihrer Dunkeltöne.
-  Diese Graphit-Texte sind noch nicht übersetzt (Prototyp).
+  Swatches der Farbschemata zeigen die neutrale Titanium-Graphit-Fläche statt ihrer Dunkeltöne.
 - **Material statt Dekoration** (`theme/brushedGraphite.css`, jede Regel an
   `[data-ui-variant="brushed_graphite"]` gebunden, nach `index.css` geladen):
-  feine Bürstung auf dem Canvas (SVG-Turbulence, einmal gerastert und gekachelt,
-  Alpha 0,012: nahe Schwarz ist eine 8-Bit-Stufe schon rund 12 % Helligkeit,
-  stärker geputzt bandet die Fläche), Satin-Schimmer auf Flächen, eine
-  Chrom-Lichtkante oben (`border-top-color`), versenkte Eingabefelder. Kein Glow,
-  keine Animation, keine `box-shadow`-Überschreibungen — Fokus-Ringe bleiben
-  unangetastet.
+  feine horizontale Bürstung auf dem Canvas (SVG-Turbulence, Alpha `0.025`),
+  Satin-Schimmer mit zweifarbiger Chrom-Lichtkante oben (`linear-gradient` + `border-top-color`),
+  versenkte Eingabefelder. Kein Glow, keine Animation, keine `box-shadow`-Überschreibungen —
+  Fokus-Ringe bleiben unangetastet.
 
 | Token | Satin (Hell) | Graphit (Dunkel) |
 |---|---|---|
-| Canvas / Surface / Sunken | `#10141B` / `#171C25` / `#0B0E13` | `#0B0E13` / `#10141B` / `#07090D` |
-| Border / Border Strong | `#2A3342` / `#7D8A9E` | `#2A3342` / `#7D8A9E` |
-| Text Primary / Muted | `#EEF1F5` / `#A7B0BF` | `#EEF1F5` / `#A7B0BF` |
-| Success / Warning / Danger | `#67D6E6` / `#F0C75E` / `#EE8470` | identisch |
+| Canvas / Surface / Sunken | `#131519` / `#1B1E24` / `#0D0E12` | `#0A0B0E` / `#121418` / `#060709` |
+| Border / Border Strong | `#2E333D` / `#7E8696` | `#262A32` / `#767E8E` |
+| Text Primary / Muted | `#F1F3F6` / `#ABB2BF` | `#F1F3F6` / `#ABB2BF` |
+| Success / Warning / Danger | `#4ADE80` / `#FBBF24` / `#F87171` | identisch |
+| Info / Violet | `#60A5FA` / `#C4B5FD` | identisch |
 
-- **Kontrast:** Text ≈ 16:1, Muted 8,8:1; Signale, Subtle-Flächen und die
+- **Kontrast:** Text ≈ 15–16,6:1, Muted 7,8–9,2:1; Signale, Subtle-Flächen und die
   Akzente aller fünf Presets ≥ 4,5:1 auf Graphit — per Test für beide Tiefen
   abgesichert. Gefüllte Status-Buttons tragen dunkle Tinte
-  (`--zr-graphite-ink`), ihre Hover-Töne für Success und Danger kommen aus der
-  CSS und werden mitgeprüft. Chips und Badges mit rohen Tailwind-Paaren
-  (`bg-green-100 text-green-800`) folgen auf Graphit den Signal-Token — Fläche
-  und Text gemeinsam, nur am selben Element. Im Dunkelmodus der vier
-  bestehenden Varianten bleibt dieses Paar unbehandelt (heller Text auf blassem
-  Grund, `index.css`); dort bewusst nicht geändert.
+  (`--zr-graphite-ink: #090A0D`, >= 7:1), ihre Hover-Töne für Success (`#36C96C`) und Danger (`#EC5A5A`)
+  kommen aus der CSS und werden mitgeprüft. Chips und Badges mit rohen Tailwind-Paaren
+  folgen sowohl auf Graphit als auch über das `[data-theme="dark"]`-Sicherheitsnetz in `index.css` den semantischen `--zr-*`-Signal-Tokens.
 - **Betrieb:** Das Backend kennt den Wert erst nach Migration `c8d9e0f1a2b3`
   (CHECK-Constraint `check_ui_variant_values`). Ohne Migration akzeptiert der
   Parser den Wert, das Speichern endet mit 500 — erst migrieren, dann das

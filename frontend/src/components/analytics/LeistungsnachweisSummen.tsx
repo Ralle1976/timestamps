@@ -32,7 +32,7 @@ export const LeistungsnachweisSummen: React.FC<Props> = ({ summe, finanzenSichtb
     <Card variant="bordered">
       <CardContent className="py-3">
         <div className="text-[11px] text-ink-muted">Ist gesamt</div>
-        <div className="text-xl font-bold tabular-nums text-primary-700">
+        <div className="text-xl font-bold tabular-nums text-primary-ink">
           {formatStunden(summe.ist_stunden)}
         </div>
       </CardContent>

@@ -53,7 +53,7 @@ export interface FeldzeitMitarbeiterRow {
 
 export interface FeldzeitAuftragRow {
   auftrag_id: string;
-  nummer: string;
+  nummer: string | null;
   name: string;
   baustellenzeit_stunden: number;
   fahrtzeit_bezahlt_minuten: number;
@@ -69,11 +69,13 @@ export interface DreimonatsfristWarnung {
   name: string;
   auftrag_id: string;
   auftrag_name: string;
-  erste_taetigkeit: string;
-  ablauf_datum: string;
+  erste_taetigkeit: string | null;
+  ablauf_datum: string | null;
   frist_abgelaufen: boolean;
-  tage_bis_ablauf: number;
-  vma_steuerpflichtig_ab: string;
+  tage_bis_ablauf: number | null;
+  vma_steuerpflichtig_ab: string | null;
+  warnstufe?: string;
+  hinweis?: string | null;
 }
 
 export interface FeldzeitStatistikResponse {
@@ -188,7 +190,7 @@ export interface BetriebsKolonneRow {
   plan_soll_stunden: number;
   stempel_ist_stunden: number;
   plan_ist_abweichung_stunden: number;
-  plan_erfuellung_prozent: number;
+  plan_erfuellung_prozent: number | null;
   auftrags_ist_stunden: number;
   produktiv_stunden: number;
   unproduktiv_stunden: number;
@@ -219,7 +221,7 @@ export interface BetriebsstatistikResponse {
     schicht_plan_stunden: number;
     stempel_ist_stunden: number;
     plan_ist_abweichung_stunden: number;
-    plan_erfuellung_prozent: number;
+    plan_erfuellung_prozent: number | null;
     auftrags_ist_stunden: number;
     produktiv_stunden: number;
     unproduktiv_stunden: number;
@@ -337,38 +339,50 @@ export interface LeistungsnachweisMitarbeiterResponse {
   };
 }
 
+export interface RequestOptions {
+  signal?: AbortSignal;
+}
+
 export async function fetchFeldzeitStatistik(
-  query: PortfolioExportQuery
+  query: PortfolioExportQuery,
+  options?: RequestOptions
 ): Promise<FeldzeitStatistikResponse> {
   const { data } = await apiClient.get<FeldzeitStatistikResponse>('/analytics/feldzeit', {
     params: { ...query, format: 'json' },
+    ...(options?.signal ? { signal: options.signal } : {}),
   });
   return data;
 }
 
 export async function fetchDsgvoKonformitaet(
-  stichtag?: string
+  stichtag?: string,
+  options?: RequestOptions
 ): Promise<DsgvoKonformitaetResponse> {
   const { data } = await apiClient.get<DsgvoKonformitaetResponse>('/analytics/dsgvo-konformitaet', {
     params: { ...(stichtag ? { stichtag } : {}), format: 'json' },
+    ...(options?.signal ? { signal: options.signal } : {}),
   });
   return data;
 }
 
 export async function fetchBetriebsstatistik(
-  query: PortfolioExportQuery
+  query: PortfolioExportQuery,
+  options?: RequestOptions
 ): Promise<BetriebsstatistikResponse> {
   const { data } = await apiClient.get<BetriebsstatistikResponse>('/analytics/betriebsstatistik', {
     params: { ...query, format: 'json' },
+    ...(options?.signal ? { signal: options.signal } : {}),
   });
   return data;
 }
 
 export async function fetchLeistungsnachweisMitarbeiter(
-  query: PortfolioExportQuery
+  query: PortfolioExportQuery,
+  options?: RequestOptions
 ): Promise<LeistungsnachweisMitarbeiterResponse> {
   const { data } = await apiClient.get<LeistungsnachweisMitarbeiterResponse>('/analytics/leistungsnachweis', {
     params: { ...query, perspektive: 'mitarbeiter', format: 'json' },
+    ...(options?.signal ? { signal: options.signal } : {}),
   });
   return data;
 }

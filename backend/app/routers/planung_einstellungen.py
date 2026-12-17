@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth import (
     get_current_tenant_id,
-    require_admin,
+    require_planer,
     require_tenant_admin,
     TokenPayload,
 )
@@ -32,7 +32,7 @@ router = APIRouter(prefix="/planung", tags=["Planung"])
 async def einstellungen_lesen(
     request: Request,
     kolonne_id: Optional[uuid.UUID] = Query(None),
-    current_user: TokenPayload = Depends(require_admin),
+    current_user: TokenPayload = Depends(require_planer),
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):

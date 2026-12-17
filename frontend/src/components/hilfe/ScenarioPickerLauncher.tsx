@@ -153,7 +153,7 @@ export const ScenarioPickerLauncher: React.FC<ScenarioPickerLauncherProps> = ({
           onClick={() => setActiveCategory('alle')}
           className={`min-h-[36px] rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
             activeCategory === 'alle'
-              ? 'border-primary-600 bg-primary-600 text-white'
+              ? 'border-primary-600 bg-primary-600 text-primary-contrast'
               : 'border-ink-border bg-surface-canvas text-ink hover:bg-surface-sunken'
           }`}
         >
@@ -167,8 +167,8 @@ export const ScenarioPickerLauncher: React.FC<ScenarioPickerLauncherProps> = ({
             onClick={() => setActiveCategory('kontext')}
             className={`inline-flex min-h-[36px] items-center gap-1 rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
               activeCategory === 'kontext'
-                ? 'border-primary-600 bg-primary-600 text-white'
-                : 'border-primary-600/40 bg-primary-50/70 text-primary-700 hover:bg-primary-100'
+                ? 'border-primary-600 bg-primary-600 text-primary-contrast'
+                : 'border-primary-600/40 bg-primary-50/70 text-primary-ink hover:bg-primary-100'
             }`}
           >
             <Sparkles className="h-3 w-3" aria-hidden="true" />
@@ -184,7 +184,7 @@ export const ScenarioPickerLauncher: React.FC<ScenarioPickerLauncherProps> = ({
             onClick={() => setActiveCategory(cat)}
             className={`min-h-[36px] rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
               activeCategory === cat
-                ? 'border-primary-600 bg-primary-600 text-white'
+                ? 'border-primary-600 bg-primary-600 text-primary-contrast'
                 : 'border-ink-border bg-surface-canvas text-ink hover:bg-surface-sunken'
             }`}
           >
@@ -213,7 +213,7 @@ export const ScenarioPickerLauncher: React.FC<ScenarioPickerLauncherProps> = ({
               >
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
-                    <span className="rounded border border-ink-border bg-surface px-1.5 py-0.5 font-semibold text-primary-600">
+                    <span className="rounded border border-ink-border bg-surface px-1.5 py-0.5 font-semibold text-primary-ink">
                       {categoryLabel(sc.category)}
                     </span>
                     <span className="inline-flex items-center gap-1 text-ink-muted tabular-nums">
@@ -230,7 +230,7 @@ export const ScenarioPickerLauncher: React.FC<ScenarioPickerLauncherProps> = ({
                   type="button"
                   onClick={() => handleLaunch(sc)}
                   data-testid={`scenario-launch-${sc.slug}`}
-                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-md bg-primary-600 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-primary-700"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-md bg-primary-600 px-3 py-2 text-xs font-semibold text-primary-contrast transition-colors hover:bg-primary-700"
                 >
                   <Play className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Schritt-für-Schritt starten</span>
@@ -252,7 +252,7 @@ export const ScenarioPickerLauncher: React.FC<ScenarioPickerLauncherProps> = ({
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Compass className="h-5 w-5 text-primary-600" aria-hidden="true" />
+            <Compass className="h-5 w-5 text-primary-ink" aria-hidden="true" />
             <div>
               <h2 id="scenario-picker-heading" className="text-lg font-bold text-ink">
                 Was möchten Sie tun? · Interaktiver Szenario-Assistent
@@ -278,7 +278,7 @@ export const ScenarioPickerLauncher: React.FC<ScenarioPickerLauncherProps> = ({
         aria-label="Was möchten Sie tun? Szenario-Assistent öffnen"
         className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-md border border-ink-strong bg-surface-canvas px-2.5 text-xs font-semibold text-ink transition-colors hover:bg-surface-sunken ${className}`}
       >
-        <Compass className="h-4 w-4 shrink-0 text-primary-600" aria-hidden="true" />
+        <Compass className="h-4 w-4 shrink-0 text-primary-ink" aria-hidden="true" />
         <span className="hidden lg:inline">{buttonLabel}</span>
       </button>
 
@@ -296,7 +296,7 @@ export const ScenarioPickerLauncher: React.FC<ScenarioPickerLauncherProps> = ({
           <div className="max-h-[85dvh] w-full max-w-2xl overflow-y-auto rounded-xl border border-ink-strong bg-surface p-4 shadow-2xl sm:p-5">
             <div className="mb-3 flex items-start justify-between gap-2 border-b border-ink-border pb-3">
               <div className="flex items-center gap-2">
-                <Compass className="h-5 w-5 shrink-0 text-primary-600" aria-hidden="true" />
+                <Compass className="h-5 w-5 shrink-0 text-primary-ink" aria-hidden="true" />
                 <div>
                   <h2 className="text-base font-bold text-ink">
                     Was möchten Sie tun? (Szenario-Assistent)

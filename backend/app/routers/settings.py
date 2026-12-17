@@ -13,7 +13,6 @@ import uuid
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 import structlog
 
@@ -24,8 +23,8 @@ from app.core.rate_limits import RATE_LIMITS
 from app.core.settings_crypto import SecretEncryptionUnavailable
 from app.db.database import get_db
 from app.models.rollen import MitarbeiterRolle
-from app.models.tenant import TenantSettings
 from app.repositories.audit_repo import AuditRepo
+from app.repositories.tenant_settings_repo import TenantSettingsRepo
 from app.schemas.settings import (
     BrandingSettingsPutRequest,
     BrandingSettingsResponse,
@@ -246,14 +245,7 @@ async def mfa_policy_lesen(
     db: AsyncSession = Depends(get_db),
 ):
     """Aktuelle 2FA-Pflicht des Mandanten."""
-    erg = await db.execute(
-        select(TenantSettings).where(TenantSettings.tenant_id == tenant_id)
-    )
-    row = erg.scalar_one_or_none()
-    if row is None:
-        raise HTTPException(
-            status.HTTP_500_INTERNAL_SERVER_ERROR, "tenant settings missing"
-        )
+    row = await TenantSettingsRepo(db).get_or_create(tenant_id=tenant_id)
     return MfaPolicyResponse(
         mfa_pflicht_aktiv=row.mfa_pflicht_aktiv,
         mfa_pflicht_alle_rollen=row.mfa_pflicht_alle_rollen,
@@ -282,14 +274,7 @@ async def mfa_policy_speichern(
             status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail={"message": f"Unbekannte Rollen: {', '.join(ungueltig)}"},
         )
-    erg = await db.execute(
-        select(TenantSettings).where(TenantSettings.tenant_id == tenant_id)
-    )
-    row = erg.scalar_one_or_none()
-    if row is None:
-        raise HTTPException(
-            status.HTTP_500_INTERNAL_SERVER_ERROR, "tenant settings missing"
-        )
+    row = await TenantSettingsRepo(db).get_or_create(tenant_id=tenant_id)
     neu = {
         "mfa_pflicht_aktiv": data.mfa_pflicht_aktiv,
         "mfa_pflicht_alle_rollen": data.mfa_pflicht_alle_rollen,

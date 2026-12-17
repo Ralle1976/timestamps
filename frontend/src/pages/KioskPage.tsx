@@ -187,7 +187,7 @@ export const KioskPage: React.FC = () => {
           className="w-full max-w-md space-y-4 rounded-lg border border-ink-border bg-surface p-6"
         >
           <div className="flex items-center gap-2">
-            <MonitorSmartphone className="h-5 w-5 text-primary-600" />
+            <MonitorSmartphone className="h-5 w-5 text-primary-ink" />
             <h1 className="text-xl font-bold text-ink">Terminal einrichten</h1>
           </div>
           <p className="text-sm text-ink-muted">

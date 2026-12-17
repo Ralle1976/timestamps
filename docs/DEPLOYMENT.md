@@ -7,7 +7,7 @@
 ## 1. Empfohlene Wege
 
 1. **Standard Self-Hosting (Caddy mit Auto-TLS & Nacht-Backup):**
-   Siehe [`../SELF_HOSTING.md`](../SELF_HOSTING.md) (`scripts/init-env.sh` + `docker-compose.selfhost.yml`).
+   Siehe [`../SELF_HOSTING.md`](../SELF_HOSTING.md) (`scripts/init-env.sh` + `docker-compose.selfhost.yml`; Erst-Admin via `scripts/seed_admin.py`).
 2. **Server-Betrieb hinter Host-Nginx (`127.0.0.1` Backends):**
    Siehe [`deployment/RELEASE.md`](deployment/RELEASE.md) (`docker-compose.server.yml` + `deploy.env` + Rehearsal-DB + Migration + Smoke).
 3. **Isolierte Demo-Umgebung:**

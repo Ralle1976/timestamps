@@ -145,7 +145,7 @@ export const TarifStichtagPanel: React.FC<TarifStichtagPanelProps> = ({ qualifik
       <Card>
         <CardHeader>
           <div className="flex items-center gap-2">
-            <Coins className="h-5 w-5 text-primary-600" aria-hidden="true" />
+            <Coins className="h-5 w-5 text-primary-ink" aria-hidden="true" />
             <CardTitle>{t('audit.scheduleRate')}</CardTitle>
           </div>
         </CardHeader>
@@ -249,7 +249,7 @@ export const TarifStichtagPanel: React.FC<TarifStichtagPanelProps> = ({ qualifik
           {renderGroup(
             scheduled,
             t('audit.scheduled'),
-            'border-primary-600/40 bg-primary-50 text-primary-700',
+            'border-primary-600/40 bg-primary-50 text-primary-ink',
             CalendarClock
           )}
           {renderGroup(

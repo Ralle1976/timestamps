@@ -56,15 +56,7 @@ export const planningAndAdminRoutes = (
     <Route
       path="/planer/druck"
       element={
-        <ProtectedRoute
-          allowedRoles={[
-            'admin',
-            'disponent',
-            'projektleiter',
-            'sachbearbeiter_lohn',
-            'pruefer_readonly',
-          ]}
-        >
+        <ProtectedRoute allowedRoles={[...PLANNER_ROLES]}>
           <PrintPage />
         </ProtectedRoute>
       }

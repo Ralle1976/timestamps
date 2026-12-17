@@ -6,6 +6,7 @@ import { Download, FileText, Lock, ShieldAlert, ShieldCheck, Trash2 } from 'luci
 import toast from 'react-hot-toast';
 import { Card, CardContent, CardHeader, CardTitle, ErrorBanner, Spinner } from '../common';
 import { KpiKarte } from './KpiKarte';
+import { formatFixedOrDash, safeArray, safeNumber, useGuardedRequest } from './analyticsPanelGuards';
 import {
   fetchDsgvoKonformitaet,
   saveEnterpriseExport,
@@ -15,6 +16,7 @@ import { getErrorMessage } from '../../services';
 
 interface Props {
   canExport?: boolean;
+  initialDaten?: DsgvoKonformitaetResponse | null;
 }
 
 const AMPEL_STYLE: Record<'gruen' | 'gelb' | 'rot', string> = {
@@ -29,24 +31,26 @@ const AMPEL_LABEL: Record<'gruen' | 'gelb' | 'rot', string> = {
   rot: 'Handlungsbedarf',
 };
 
-export const DsgvoKonformitaetPanel: React.FC<Props> = ({ canExport = true }) => {
-  const [daten, setDaten] = useState<DsgvoKonformitaetResponse | null>(null);
-  const [loading, setLoading] = useState(true);
+export const DsgvoKonformitaetPanel: React.FC<Props> = ({ canExport = true, initialDaten }) => {
+  const [daten, setDaten] = useState<DsgvoKonformitaetResponse | null>(initialDaten ?? null);
+  const [loading, setLoading] = useState(initialDaten === undefined);
   const [error, setError] = useState<string | null>(null);
   const [exporting, setExporting] = useState<string | null>(null);
+  const runGuarded = useGuardedRequest();
 
-  const laden = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await fetchDsgvoKonformitaet();
-      setDaten(res);
-    } catch (err) {
-      setError(getErrorMessage(err));
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const laden = useCallback(
+    () =>
+      runGuarded((signal) => fetchDsgvoKonformitaet(undefined, { signal }), {
+        onStart: () => {
+          setLoading(true);
+          setError(null);
+        },
+        onSuccess: (res) => setDaten(res && typeof res === 'object' ? res : null),
+        onError: (err) => setError(getErrorMessage(err)),
+        onFinally: () => setLoading(false),
+      }),
+    [runGuarded],
+  );
 
   useEffect(() => {
     void laden();
@@ -109,79 +113,93 @@ export const DsgvoKonformitaetPanel: React.FC<Props> = ({ canExport = true }) =>
 
       <ErrorBanner message={error} />
 
-      {daten && (
-        <>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <KpiKarte
-              title="DSGVO-Gesamtscore"
-              value={`${daten.score_prozent.toFixed(0)}%`}
-              hint={`Ampel: ${AMPEL_LABEL[daten.ampel]} · Offene Risiken: ${daten.summe.offene_risiken}`}
-              tone={daten.ampel === 'gruen' ? 'green' : daten.ampel === 'gelb' ? 'amber' : 'red'}
-              icon={ShieldCheck}
-            />
-            <KpiKarte
-              title="Art. 17 Löschanträge"
-              value={String(daten.loeschantraege_art17.offen)}
-              hint={`Überfällig (>30d): ${daten.loeschantraege_art17.ueberfaellig_30_tage} · Abgeschl.: ${daten.loeschantraege_art17.abgeschlossen}`}
-              tone={daten.loeschantraege_art17.ueberfaellig_30_tage > 0 ? 'red' : 'blue'}
-              icon={Trash2}
-            />
-            <KpiKarte
-              title="Art. 33/34 Datenpannen"
-              value={String(daten.vorfaelle_art33_34.offen)}
-              hint={`72h-Frist überschritten: ${daten.vorfaelle_art33_34.frist_72h_ueberschritten}`}
-              tone={daten.vorfaelle_art33_34.frist_72h_ueberschritten > 0 ? 'red' : 'green'}
-              icon={ShieldAlert}
-            />
-            <KpiKarte
-              title="Zweitmonitor & Aufbewahrung"
-              value={daten.zweitmonitor_pin_hygiene.pin_gesetzt ? 'PIN aktiv' : 'PIN offen'}
-              hint={`Geräte aktiv: ${daten.zweitmonitor_pin_hygiene.geraete_aktiv} · Ausgetr. >3J: ${daten.aufbewahrungsfristen.ausgetreten_ueber_3_jahre_aktiv_oder_unpseudonymisiert}`}
-              tone={
-                !daten.zweitmonitor_pin_hygiene.pin_gesetzt ||
-                daten.aufbewahrungsfristen.ausgetreten_ueber_3_jahre_aktiv_oder_unpseudonymisiert > 0
-                  ? 'amber'
-                  : 'green'
-              }
-              icon={Lock}
-            />
-          </div>
+      {daten && (() => {
+        const ampel = daten.ampel && daten.ampel in AMPEL_LABEL ? daten.ampel : 'gelb';
+        const art17 = daten.loeschantraege_art17;
+        const art33 = daten.vorfaelle_art33_34;
+        const pin = daten.zweitmonitor_pin_hygiene;
+        const aufbew = daten.aufbewahrungsfristen;
+        const kategorien = safeArray(daten.kategorien);
+        const ausgetreteneAlt = safeNumber(aufbew?.ausgetreten_ueber_3_jahre_aktiv_oder_unpseudonymisiert);
+        const art17Overdue = safeNumber(art17?.ueberfaellig_30_tage);
+        const art33Overdue = safeNumber(art33?.frist_72h_ueberschritten);
 
-          <Card variant="elevated">
-            <CardHeader>
-              <CardTitle>Prüfpunkte nach DSGVO-Artikeln</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2.5">
-              {daten.kategorien.map((kat) => (
-                <div
-                  key={kat.kategorie}
-                  className="flex flex-col justify-between gap-2 rounded-md border border-ink-border p-3 sm:flex-row sm:items-center"
-                >
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-semibold text-ink">{kat.kategorie}</span>
-                      <span className="text-xs text-ink-muted">({kat.artikel})</span>
-                      <span
-                        className={`inline-flex items-center rounded border px-2 py-0.5 text-[11px] font-semibold ${AMPEL_STYLE[kat.status]}`}
+        return (
+          <>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <KpiKarte
+                title="DSGVO-Gesamtscore"
+                value={formatFixedOrDash(daten.score_prozent, 0, '%')}
+                hint={`Ampel: ${AMPEL_LABEL[ampel]} · Offene Risiken: ${safeNumber(daten.summe?.offene_risiken)}`}
+                tone={ampel === 'gruen' ? 'green' : ampel === 'gelb' ? 'amber' : 'red'}
+                icon={ShieldCheck}
+              />
+              <KpiKarte
+                title="Art. 17 Löschanträge"
+                value={String(safeNumber(art17?.offen))}
+                hint={`Überfällig (>30d): ${art17Overdue} · Abgeschl.: ${safeNumber(art17?.abgeschlossen)}`}
+                tone={art17Overdue > 0 ? 'red' : 'blue'}
+                icon={Trash2}
+              />
+              <KpiKarte
+                title="Art. 33/34 Datenpannen"
+                value={String(safeNumber(art33?.offen))}
+                hint={`72h-Frist überschritten: ${art33Overdue}`}
+                tone={art33Overdue > 0 ? 'red' : 'green'}
+                icon={ShieldAlert}
+              />
+              <KpiKarte
+                title="Zweitmonitor & Aufbewahrung"
+                value={pin?.pin_gesetzt ? 'PIN aktiv' : 'PIN offen'}
+                hint={`Geräte aktiv: ${safeNumber(pin?.geraete_aktiv)} · Ausgetr. >3J: ${ausgetreteneAlt}`}
+                tone={!pin?.pin_gesetzt || ausgetreteneAlt > 0 ? 'amber' : 'green'}
+                icon={Lock}
+              />
+            </div>
+
+            <Card variant="elevated">
+              <CardHeader>
+                <CardTitle>Prüfpunkte nach DSGVO-Artikeln</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2.5">
+                {kategorien.length === 0 ? (
+                  <p className="text-xs text-ink-muted">Keine DSGVO-Prüfpunkte vorhanden.</p>
+                ) : (
+                  kategorien.map((kat) => {
+                    const katStatus = kat.status && kat.status in AMPEL_STYLE ? kat.status : 'gelb';
+                    return (
+                      <div
+                        key={kat.kategorie}
+                        className="flex flex-col justify-between gap-2 rounded-md border border-ink-border p-3 sm:flex-row sm:items-center"
                       >
-                        {AMPEL_LABEL[kat.status]}
-                      </span>
-                    </div>
-                    <p className="mt-0.5 text-xs text-ink-muted">{kat.hinweis}</p>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-3 text-xs tabular-nums text-ink">
-                    <span>Ist: {kat.kennzahl}</span>
-                    <span className="text-ink-muted">Ziel: {kat.zielwert}</span>
-                    {kat.problem_anzahl > 0 && (
-                      <span className="font-semibold text-danger-600">Probleme: {kat.problem_anzahl}</span>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-        </>
-      )}
+                        <div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-sm font-semibold text-ink">{kat.kategorie}</span>
+                            <span className="text-xs text-ink-muted">({kat.artikel})</span>
+                            <span
+                              className={`inline-flex items-center rounded border px-2 py-0.5 text-[11px] font-semibold ${AMPEL_STYLE[katStatus]}`}
+                            >
+                              {AMPEL_LABEL[katStatus]}
+                            </span>
+                          </div>
+                          <p className="mt-0.5 text-xs text-ink-muted">{kat.hinweis}</p>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-3 text-xs tabular-nums text-ink">
+                          <span>Ist: {kat.kennzahl ?? '–'}</span>
+                          <span className="text-ink-muted">Ziel: {kat.zielwert ?? '–'}</span>
+                          {safeNumber(kat.problem_anzahl) > 0 && (
+                            <span className="font-semibold text-danger-600">Probleme: {kat.problem_anzahl}</span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </CardContent>
+            </Card>
+          </>
+        );
+      })()}
     </div>
   );
 };

@@ -52,11 +52,8 @@ SKIP_DIR_NAMES = frozenset({
 # Default public governance / workflow files that must NOT be overwritten blindly.
 PRESERVED_PUBLIC_FILES = frozenset({
     "README.md",
-    "ROADMAP.md",
     "CONTRIBUTING.md",
     "SECURITY.md",
-    "LICENSE",
-    "CHANGELOG.md",
     ".github/CODEOWNERS",
     ".github/PULL_REQUEST_TEMPLATE.md",
     ".github/ISSUE_TEMPLATE/bug_report.md",
@@ -158,7 +155,10 @@ def _file_mappings(app_dir: str) -> Dict[str, str]:
         f"{app_dir}/docker-compose.selfhost.yml": "docker-compose.selfhost.yml",
         f"{app_dir}/docker-compose.server.yml": "docker-compose.server.yml",
         f"{app_dir}/docker-compose.yml": "docker-compose.yml",
+        "CHANGELOG.md": "CHANGELOG.md",
         "DESIGN.md": "DESIGN.md",
+        "LICENSE": "LICENSE",
+        "ROADMAP.md": "ROADMAP.md",
         ".github/workflows/ai-pr-gate.yml": ".github/workflows/ai-pr-gate.yml",
     }
     for doc_rel in SELECTIVE_APP_DOCS:

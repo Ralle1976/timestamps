@@ -2,22 +2,9 @@
  * Mitarbeiter & Rollen Service (/mitarbeiter)
  */
 import apiClient from './api';
-import type { ErfassungsModus, UserRole } from '../types';
+import type { BerechtigungsProfil, ErfassungsModus, UserRole } from '../types';
 
-export interface BerechtigungsProfil {
-  mitarbeiter_lesen: 'alle' | 'abteilung' | 'kolonne' | 'keine';
-  mitarbeiter_bearbeiten: boolean;
-  zeitmodelle_bearbeiten: boolean;
-  auftraege_sichtbarkeit: 'alle' | 'abteilung' | 'kolonne' | 'eigene';
-  auftraege_bearbeiten: boolean;
-  auswertung_sichtbarkeit: 'mandant' | 'abteilung' | 'kolonne' | 'eigene' | 'keine';
-  auswertung_export: boolean;
-  lohn_auszahlung_buchen: boolean;
-  konten_historie_sehen: boolean;
-  merkmale_verwalten: boolean;
-  api_schluessel_verwalten: boolean;
-  audit_lesen: boolean;
-}
+export type { BerechtigungsProfil };
 
 export interface MitarbeiterSummary {
   id: string;

@@ -41,7 +41,7 @@ export const GpsConsentModal: React.FC<GpsConsentModalProps> = ({
       <div className="w-full max-w-md rounded-lg border border-ink-border bg-surface p-5 text-ink">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2">
-            <MapPin className="h-5 w-5 shrink-0 text-primary-600" aria-hidden="true" />
+            <MapPin className="h-5 w-5 shrink-0 text-primary-ink" aria-hidden="true" />
             <h2 id="gps-consent-title" className="text-base font-semibold">
               {t('gps.consent.title')}
             </h2>
@@ -68,7 +68,7 @@ export const GpsConsentModal: React.FC<GpsConsentModalProps> = ({
 
         <div className="mt-3 rounded-md border border-ink-border bg-surface p-3 text-xs">
           <div className="flex items-center gap-1.5 font-semibold text-ink">
-            <Smartphone className="h-4 w-4 text-primary-600" aria-hidden="true" />
+            <Smartphone className="h-4 w-4 text-primary-ink" aria-hidden="true" />
             <span>
               {platform === 'ios'
                 ? t('gps.consent.helpIosTitle')

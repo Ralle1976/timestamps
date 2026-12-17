@@ -227,7 +227,7 @@ export const QualifikationenSection: React.FC<Props> = ({ qualifikationen, onRel
               <li key={q.id} className="py-2">
                 <button
                   type="button"
-                  className="flex w-full items-center gap-2 text-left text-sm font-medium text-ink hover:text-primary-700"
+                  className="flex w-full items-center gap-2 text-left text-sm font-medium text-ink hover:text-primary-ink"
                   onClick={() => void versionenLaden(q.id)}
                   aria-expanded={aufgeklappt === q.id}
                 >

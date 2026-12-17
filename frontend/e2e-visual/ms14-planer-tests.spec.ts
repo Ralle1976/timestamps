@@ -1,7 +1,7 @@
 /**
  * MS14 Planer Tests - Resource Type Selection in /planer
  */
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page, type TestInfo } from '@playwright/test';
 import path from 'node:path';
 import { setupAuth, mockApi } from './ms14-api-fixtures';
 import { ANNA, AUFTRAG_NORD, AUFTRAG_SUED, FAHRZEUG_SPRINTER, MASCHINE_BAGGER } from './ms10-fixtures';
@@ -10,6 +10,14 @@ const AUSGABE = path.join(process.cwd(), 'visual-proof');
 /** Freie Tage der Fixture-Woche: Sprinter am Donnerstag, Bagger am Mittwoch (donnerstags steht er in der Halle). */
 const SPRINTER_FREI = '2026-12-10';
 const BAGGER_FREI = '2026-12-09';
+
+async function oeffnePlanerTafel(page: Page, testInfo: TestInfo): Promise<void> {
+  await page.goto('/planer');
+  await expect(page.getByRole('heading', { name: /Ressourcenplaner/ })).toBeVisible({ timeout: 10_000 });
+  if (testInfo.project.name === 'mobil') {
+    await page.getByTestId('planer-mobile-ansicht-tafel').click();
+  }
+}
 
 test.describe('Resource Type Selection - Planer (/planer)', () => {
   test.beforeEach(async ({ page }) => {
@@ -33,8 +41,8 @@ test.describe('Resource Type Selection - Planer (/planer)', () => {
     await page.screenshot({ path: path.join(AUSGABE, 'ms14-01-planer-typ-switcher.png'), fullPage: true });
   });
 
-  test('Step 2: Switch to Fahrzeug view', async ({ page }) => {
-    await page.goto('/planer');
+  test('Step 2: Switch to Fahrzeug view', async ({ page }, testInfo) => {
+    await oeffnePlanerTafel(page, testInfo);
     await page.getByTestId('planer-ressourcentyp-fahrzeug').click();
     await expect(page.getByTestId('planer-ressourcentyp-fahrzeug')).toHaveAttribute('aria-checked', 'true');
     // Urlaub und Krankheit gibt es nur bei Menschen — bei Fahrzeugen fehlt der Einstieg.
@@ -45,16 +53,16 @@ test.describe('Resource Type Selection - Planer (/planer)', () => {
     await page.screenshot({ path: path.join(AUSGABE, 'ms14-02-planer-fahrzeug-view.png'), fullPage: true });
   });
 
-  test('Step 3: Switch to Maschine view', async ({ page }) => {
-    await page.goto('/planer');
+  test('Step 3: Switch to Maschine view', async ({ page }, testInfo) => {
+    await oeffnePlanerTafel(page, testInfo);
     await page.getByTestId('planer-ressourcentyp-maschine').click();
     await expect(page.getByTestId('planer-ressourcentyp-maschine')).toHaveAttribute('aria-checked', 'true');
     await expect(page.getByRole('table').getByText('Bagger 1')).toBeVisible();
     await page.screenshot({ path: path.join(AUSGABE, 'ms14-03-planer-maschine-view.png'), fullPage: true });
   });
 
-  test('Step 4: EinsatzDialog Haupt-Ressource selection', async ({ page }) => {
-    await page.goto('/planer');
+  test('Step 4: EinsatzDialog Haupt-Ressource selection', async ({ page }, testInfo) => {
+    await oeffnePlanerTafel(page, testInfo);
     await page.getByTestId('planer-neuer-einsatz').click();
     await expect(page.getByTestId('einsatz-dialog')).toBeVisible();
 
@@ -81,8 +89,8 @@ test.describe('Resource Type Selection - Planer (/planer)', () => {
     await page.getByRole('button', { name: 'Abbrechen' }).click();
   });
 
-  test('Step 5: Create new Fahrzeug via EinsatzDialog', async ({ page }) => {
-    await page.goto('/planer');
+  test('Step 5: Create new Fahrzeug via EinsatzDialog', async ({ page }, testInfo) => {
+    await oeffnePlanerTafel(page, testInfo);
     await page.getByTestId('planer-neuer-einsatz').click();
     await page.getByTestId('einsatz-haupttyp-fahrzeug').click();
     await page.getByTestId('einsatz-ressource-neu').click();
@@ -102,8 +110,8 @@ test.describe('Resource Type Selection - Planer (/planer)', () => {
     await page.getByRole('button', { name: 'Abbrechen' }).click();
   });
 
-  test('Step 6: Create new Maschine via EinsatzDialog', async ({ page }) => {
-    await page.goto('/planer');
+  test('Step 6: Create new Maschine via EinsatzDialog', async ({ page }, testInfo) => {
+    await oeffnePlanerTafel(page, testInfo);
     await page.getByTestId('planer-neuer-einsatz').click();
     await page.getByTestId('einsatz-haupttyp-maschine').click();
     await page.getByTestId('einsatz-ressource-neu').click();
@@ -121,8 +129,8 @@ test.describe('Resource Type Selection - Planer (/planer)', () => {
     await page.getByRole('button', { name: 'Abbrechen' }).click();
   });
 
-  test('Step 7: Assign Fahrzeug to Einsatz', async ({ page }) => {
-    await page.goto('/planer');
+  test('Step 7: Assign Fahrzeug to Einsatz', async ({ page }, testInfo) => {
+    await oeffnePlanerTafel(page, testInfo);
     await page.getByTestId('planer-ressourcentyp-fahrzeug').click();
 
     // Zelle anklicken → Auftrag in der Bedienleiste wählen → Bestätigen.
@@ -136,8 +144,8 @@ test.describe('Resource Type Selection - Planer (/planer)', () => {
     await page.screenshot({ path: path.join(AUSGABE, 'ms14-08-fahrzeug-einsatz-zugewiesen.png'), fullPage: true });
   });
 
-  test('Step 8: Assign Maschine to Einsatz', async ({ page }) => {
-    await page.goto('/planer');
+  test('Step 8: Assign Maschine to Einsatz', async ({ page }, testInfo) => {
+    await oeffnePlanerTafel(page, testInfo);
     await page.getByTestId('planer-ressourcentyp-maschine').click();
 
     await page.getByTestId(`planer-zelle-${MASCHINE_BAGGER}-${BAGGER_FREI}`).click();

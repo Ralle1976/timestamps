@@ -10,7 +10,19 @@
 import type { Page } from '@playwright/test';
 
 export async function kontrastVerstoesse(page: Page, bereich: string): Promise<string[]> {
-  return page.evaluate((selector) => {
+  return page.evaluate(async (selector) => {
+    const laufende = document.getAnimations().filter((a) => {
+      if (a.playState !== 'running') return false;
+      const timing = a.effect?.getComputedTiming();
+      return !timing || (Number.isFinite(timing.iterations) && Number.isFinite(Number(timing.endTime ?? 0)));
+    });
+    if (laufende.length > 0) {
+      await Promise.race([
+        Promise.allSettled(laufende.map((a) => a.finished)),
+        new Promise((resolve) => setTimeout(resolve, 350)),
+      ]);
+    }
+
     const farbe = (s) => {
       const m = s.match(/^rgba?\(([^)]+)\)$/);
       if (!m) return null;
@@ -58,6 +70,12 @@ export async function kontrastVerstoesse(page: Page, bereich: string): Promise<s
       const style = getComputedStyle(el);
       const rect = el.getBoundingClientRect();
       if (rect.width === 0 || rect.height === 0 || style.visibility === 'hidden') continue;
+      if (
+        el.classList.contains('sr-only') ||
+        (rect.width <= 1 && rect.height <= 1 && style.overflow === 'hidden')
+      ) {
+        continue;
+      }
       // Ausgegraute Schaltflaechen sind keine aktive Bedienung — WCAG stellt keine Anspueche.
       if (el.closest(':disabled')) continue;
       const vorn = farbe(style.color);

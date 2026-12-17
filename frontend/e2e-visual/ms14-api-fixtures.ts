@@ -235,6 +235,51 @@ export async function mockApi(page: Page, antworten: MockAntworten = {}): Promis
       if (pfad === '/planungstafel/zuweisung') {
         return route.fulfill(json(zuweisung(await anfrage.postDataJSON()), cors));
       }
+      if (pfad === '/planungstafel/woche-kopieren') {
+        const body = (await anfrage.postDataJSON()) as {
+          quell_von?: string;
+          ziel_von?: string;
+          dry_run?: boolean;
+        };
+        const quellVon = body?.quell_von ?? BOARD.von;
+        const zielVon = body?.ziel_von ?? '2026-12-14';
+        const dryRun = body?.dry_run !== false;
+        return route.fulfill(json({
+          dry_run: dryRun,
+          quell_von: quellVon,
+          ziel_von: zielVon,
+          uebernommen: [
+            {
+              quell_einsatz_id: 'mock-kopie-1',
+              name: 'Anna Schmitt',
+              datum: zielVon,
+              slot: 'tag',
+              auftrag_name: 'Werkhalle 2',
+              einsatz_id: dryRun ? null : naechsteId(),
+            },
+            {
+              quell_einsatz_id: 'mock-kopie-2',
+              name: 'Dana Klein',
+              datum: zielVon,
+              slot: 'tag',
+              auftrag_name: 'Baustelle Nord',
+              einsatz_id: dryRun ? null : naechsteId(),
+            },
+          ],
+          uebersprungen: [
+            {
+              quell_einsatz_id: 'mock-kopie-3',
+              name: 'Frida Wolf',
+              datum: zielVon,
+              slot: 'frueh',
+              auftrag_name: 'Baustelle Süd',
+              einsatz_id: null,
+              typ: 'abwesenheit',
+              grund: 'Abwesend im Zielzeitraum',
+            },
+          ],
+        }, cors));
+      }
       if (pfad === '/planungstafel/einsaetze') {
         return route.fulfill(json(einsatzAnlegen(await anfrage.postDataJSON()), cors, 201));
       }

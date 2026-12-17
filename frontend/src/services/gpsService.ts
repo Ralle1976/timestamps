@@ -30,13 +30,17 @@ export async function fetchGpsPolicy(): Promise<GpsPolicy> {
   return data;
 }
 
-export async function fetchSchichtAuswertung(params?: {
-  user_id?: string;
-  von_datum?: string;
-  bis_datum?: string;
-}): Promise<GpsSchichtAuswertung> {
+export async function fetchSchichtAuswertung(
+  params?: {
+    user_id?: string;
+    von_datum?: string;
+    bis_datum?: string;
+  },
+  options?: { signal?: AbortSignal }
+): Promise<GpsSchichtAuswertung> {
   const { data } = await apiClient.get<GpsSchichtAuswertung>('/gps/schicht-auswertung', {
     params,
+    ...(options?.signal ? { signal: options.signal } : {}),
   });
   return data;
 }

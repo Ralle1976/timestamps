@@ -25,16 +25,26 @@ export function kopierFeld(stand: KopierForm, feld: 'quelle' | 'ziel', wert: str
   return { ...stand, [feld]: wert, ergebnis: null, kopiert: false };
 }
 
+/** Prüft die Mindestform der Server-Antwort, damit fehlende Listen nie beim Rendern abstürzen. */
+export function istGueltigeKopierAntwort(wert: unknown): wert is WocheKopierenResponse {
+  if (!wert || typeof wert !== 'object') return false;
+  const r = wert as Partial<WocheKopierenResponse>;
+  return Array.isArray(r.uebernommen) && Array.isArray(r.uebersprungen);
+}
+
 /** Übernehmen folgt auf eine Vorschau mit mindestens einem übernommenen Einsatz. */
 export function kannUebernehmen(stand: KopierForm): boolean {
-  return !stand.kopiert && (stand.ergebnis?.uebernommen.length ?? 0) > 0;
+  return !stand.kopiert && Array.isArray(stand.ergebnis?.uebernommen) && stand.ergebnis.uebernommen.length > 0;
 }
 
 /** Meldung nach dem echten Kopieren — der Server nennt den Montag der Zielwoche. */
 export function kopierErgebnisText(ergebnis: WocheKopierenResponse): string {
-  const n = ergebnis.uebernommen.length;
-  const m = ergebnis.uebersprungen.length;
-  return `${n} ${n === 1 ? 'Einsatz' : 'Einsätze'} in die Woche vom ${tagMonatJahr(ergebnis.ziel_von)} kopiert, ${m} übersprungen.`;
+  const n = Array.isArray(ergebnis?.uebernommen) ? ergebnis.uebernommen.length : 0;
+  const m = Array.isArray(ergebnis?.uebersprungen) ? ergebnis.uebersprungen.length : 0;
+  const zielText = typeof ergebnis?.ziel_von === 'string' && ergebnis.ziel_von
+    ? tagMonatJahr(ergebnis.ziel_von)
+    : 'Zielwoche';
+  return `${n} ${n === 1 ? 'Einsatz' : 'Einsätze'} in die Woche vom ${zielText} kopiert, ${m} übersprungen.`;
 }
 
 /**

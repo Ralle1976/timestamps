@@ -17,7 +17,6 @@ import structlog
 from app.core.auth import (
     get_current_tenant_id,
     get_current_user,
-    require_admin,
     TokenPayload,
 )
 from app.core.limiter import limiter
@@ -38,9 +37,10 @@ logger = structlog.get_logger()
 
 router = APIRouter(prefix="/arbeitsunfaelle", tags=["Arbeitsunfaelle (MS 15)"])
 
-# Lesen duerfen Backoffice-Rollen; die betroffene Person ihren eigenen
-# Eintrag (Art. 15 DSGVO). Write-Gate ist require_admin (admin +
-# kolonnenfuehrer).
+# Lesen duerfen Backoffice-Rollen + Kolonnenfuehrer; die betroffene Person
+# ihren eigenen Eintrag (Art. 15 DSGVO). Erfassen/Bearbeiten/Melden/Abschluss
+# duerfen alle schreibenden Fuehrungs-/Verwaltungsrollen (ohne pruefer_readonly);
+# Storno bleibt admin-only (require_admin).
 BACKOFFICE_ROLLEN = (
     "admin",
     "disponent",
@@ -49,12 +49,36 @@ BACKOFFICE_ROLLEN = (
     "sachbearbeiter_lohn",
     "pruefer_readonly",
 )
+ARBEITSUNFALL_SCHREIB_ROLLEN = (
+    "admin",
+    "disponent",
+    "projektleiter",
+    "kolonnenführer",
+    "sachbearbeiter_lohn",
+)
 
 
 def ist_backoffice(current_user: TokenPayload) -> bool:
-    """Lesen duerfen Backoffice-Rollen; Schreiben regelt require_admin."""
+    """Lesen duerfen Backoffice-Rollen + Kolonnenfuehrer."""
     mitarbeiter = current_user.mitarbeiter
     return bool(mitarbeiter and mitarbeiter.rolle in BACKOFFICE_ROLLEN)
+
+
+async def require_arbeitsunfall_schreiber(
+    current_user: TokenPayload = Depends(get_current_user),
+) -> TokenPayload:
+    """Erfassen/Bearbeiten/BG-Meldung/Abschluss fuer aktive Schreib-Rollen (nie pruefer_readonly)."""
+    mitarbeiter = current_user.mitarbeiter
+    if (
+        not mitarbeiter
+        or not getattr(mitarbeiter, "is_active", True)
+        or mitarbeiter.rolle not in ARBEITSUNFALL_SCHREIB_ROLLEN
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Keine Berechtigung zum Erfassen oder Melden von Arbeitsunfällen",
+        )
+    return current_user
 
 
 async def _raise_error(db: AsyncSession, exc: ArbeitsunfallError) -> None:
@@ -97,7 +121,7 @@ async def liste_arbeitsunfaelle(
 async def erfasse_arbeitsunfall(
     request: Request,
     data: ArbeitsunfallCreateRequest,
-    current_user: TokenPayload = Depends(require_admin),
+    current_user: TokenPayload = Depends(require_arbeitsunfall_schreiber),
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):
@@ -165,7 +189,7 @@ async def bearbeite_arbeitsunfall(
     request: Request,
     unfall_id: uuid.UUID,
     data: ArbeitsunfallUpdateRequest,
-    current_user: TokenPayload = Depends(require_admin),
+    current_user: TokenPayload = Depends(require_arbeitsunfall_schreiber),
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):

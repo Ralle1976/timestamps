@@ -119,7 +119,7 @@ export const NachbearbeitungCard: React.FC = () => {
     <Card data-testid="m4-nachbearbeitung-card">
       <CardHeader>
         <div className="flex items-center gap-2">
-          <FileEdit className="h-5 w-5 text-primary-600" aria-hidden="true" />
+          <FileEdit className="h-5 w-5 text-primary-ink" aria-hidden="true" />
           <CardTitle>{t('m4.title')}</CardTitle>
         </div>
         <p className="mt-1 text-xs text-ink-muted">{t('m4.subtitle')}</p>

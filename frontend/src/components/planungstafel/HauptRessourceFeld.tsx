@@ -109,7 +109,7 @@ export default function HauptRessourceFeld({
             onClick={() => { onTyp(wert); onId(''); setFormOffen(false); }}
             className={
               typ === wert
-                ? 'inline-flex min-h-[44px] items-center gap-1.5 bg-primary-600 px-3 py-1.5 text-xs font-semibold text-white'
+                ? 'inline-flex min-h-[44px] items-center gap-1.5 bg-primary-600 px-3 py-1.5 text-xs font-semibold text-primary-contrast'
                 : 'inline-flex min-h-[44px] items-center gap-1.5 bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:bg-surface-sunken'
             }
           >
@@ -145,7 +145,7 @@ export default function HauptRessourceFeld({
             type="button"
             data-testid="einsatz-ressource-neu"
             onClick={() => setFormOffen((offen) => !offen)}
-            className="min-h-[44px] rounded-md border border-ink-strong bg-surface px-3 py-1.5 text-xs font-semibold text-primary-700 hover:bg-primary-50"
+            className="min-h-[44px] rounded-md border border-ink-strong bg-surface px-3 py-1.5 text-xs font-semibold text-primary-ink hover:bg-primary-50"
           >
             + {typLabel} anlegen
           </button>
@@ -197,7 +197,7 @@ export default function HauptRessourceFeld({
             data-testid="einsatz-ressource-anlegen"
             disabled={busy}
             onClick={() => void anlegen()}
-            className="mt-2 min-h-[44px] rounded-md bg-primary-600 px-4 py-2 text-xs font-semibold text-white hover:bg-primary-700 disabled:opacity-40"
+            className="mt-2 min-h-[44px] rounded-md bg-primary-600 px-4 py-2 text-xs font-semibold text-primary-contrast hover:bg-primary-700 disabled:opacity-40"
           >
             Anlegen
           </button>

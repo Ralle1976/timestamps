@@ -224,8 +224,24 @@ export const navItems: NavItem[] = [
     fallbackLabel: 'Stundenzettel',
     icon: FileSpreadsheet,
     group: 'timesheets',
-    requiresStamp: true,
+    allowedRoles: [
+      'admin',
+      'kolonnenführer',
+      'mitarbeiter',
+      'disponent',
+      'projektleiter',
+      'sachbearbeiter_lohn',
+    ],
     flag: 'stundenzettel',
+    tablet: true,
+  },
+  {
+    path: '/zeitkarten',
+    labelKey: 'nav.items.zeitkarten',
+    fallbackLabel: 'Meine Zeitkarte',
+    icon: BarChart3,
+    group: 'timesheets',
+    allowedRoles: ['mitarbeiter', 'kolonnenführer'],
     tablet: true,
   },
   {
@@ -246,6 +262,7 @@ export const navItems: NavItem[] = [
     group: 'timesheets',
     backoffice: true,
     allowedRoles: ['admin', 'sachbearbeiter_lohn', 'pruefer_readonly'],
+    tablet: true,
   },
 
   // 5. Mitarbeiter & Modelle (max 4)
@@ -283,6 +300,7 @@ export const navItems: NavItem[] = [
     fallbackLabel: 'Urlaubskonto',
     icon: Wallet,
     group: 'timesheets',
+    tablet: true,
   },
   {
     path: '/arbeitsunfaelle',
@@ -395,10 +413,16 @@ export function buildMobileBottomTabs(accessible: NavItem[], ctx: NavFilterConte
     if (!byPath.has('/time-tracking') && byPath.has('/stundenzettel')) {
       return pick(['/stundenzettel', '/teams', '/meine-termine', '/antraege', '/passwort']);
     }
+    if (!byPath.has('/time-tracking') && byPath.has('/zeitkarten')) {
+      return pick(['/zeitkarten', '/teams', '/meine-termine', '/antraege', '/passwort']);
+    }
     return pick(['/dashboard', '/teams', '/time-tracking', '/antraege', '/passwort']);
   }
   if (!byPath.has('/time-tracking') && byPath.has('/stundenzettel')) {
-    return pick(['/stundenzettel', '/meine-termine', '/antraege', '/passwort']);
+    return pick(['/stundenzettel', '/zeitkarten', '/meine-termine', '/antraege', '/passwort']);
+  }
+  if (!byPath.has('/time-tracking') && byPath.has('/zeitkarten')) {
+    return pick(['/zeitkarten', '/meine-termine', '/antraege', '/passwort']);
   }
   return pick(['/time-tracking', '/dashboard', '/meine-termine', '/antraege', '/passwort']);
 }
@@ -408,18 +432,25 @@ export function buildMobileBottomTabs(accessible: NavItem[], ctx: NavFilterConte
  */
 export function buildEmployeeCompactItems(accessible: NavItem[]): NavItem[] {
   const byPath = new Map(accessible.map((item) => [item.path, item]));
-  return ['/time-tracking', '/dashboard', '/stundenzettel', '/meine-termine', '/antraege', '/passwort']
+  return [
+    '/time-tracking',
+    '/dashboard',
+    '/stundenzettel',
+    '/zeitkarten',
+    '/urlaubskonto',
+    '/meine-termine',
+    '/antraege',
+    '/passwort',
+  ]
     .map((p) => byPath.get(p))
     .filter((x): x is NavItem => Boolean(x));
 }
 
 /**
- * Tablet-Rail (<= 6 Kernpunkte): Backoffice mit Stempelrecht (z. B. sachbearbeiter_lohn)
- * behält /auswertung und /passwort, ohne dass /stundenzettel sie verdrängt (#41).
+ * Tablet-Rail: zeigt alle als tablet-relevant markierten, zugänglichen Punkte
+ * ohne stummes Abschneiden von /monatsabschluss, /urlaubskonto, /auswertung,
+ * /mitarbeiter oder /passwort (#69).
  */
-export function buildTabletRailItems(accessible: NavItem[], ctx: NavFilterContext): NavItem[] {
-  const kern = accessible.filter(
-    (item) => item.tablet && !(ctx.isBackoffice && item.path === '/stundenzettel')
-  );
-  return kern.slice(0, 6);
+export function buildTabletRailItems(accessible: NavItem[]): NavItem[] {
+  return accessible.filter((item) => Boolean(item.tablet));
 }

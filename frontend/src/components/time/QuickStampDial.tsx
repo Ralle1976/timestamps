@@ -5,7 +5,7 @@
  * Aktionen (Kommen, Pause, Auftrag wechseln, Dienstgang, Fahrt, Gehen, Kolonne,
  * Vortag nachholen) im radialen Kreisbogen in Daumen-Reichweite.
  */
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Briefcase,
@@ -21,7 +21,7 @@ import {
   X,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { useAuth, useGpsStamp, useTimeEntry } from '../../hooks';
+import { useAuth, useGpsStamp, useModuleFlags, useTimeEntry } from '../../hooks';
 import { getErrorMessage } from '../../services';
 import type { TimeEntryType } from '../../types';
 import { cn } from '../../utils';
@@ -54,7 +54,7 @@ const ALL_ACTIONS: DialActionDef[] = [
     label: 'Arbeit starten (Kommen)',
     shortLabel: 'Kommen',
     icon: LogIn,
-    colorClass: 'bg-primary-600 text-white hover:bg-primary-700',
+    colorClass: 'bg-primary-600 text-primary-contrast hover:bg-primary-700',
     allowedModi: ['kommen_gehen'],
   },
   {
@@ -62,7 +62,7 @@ const ALL_ACTIONS: DialActionDef[] = [
     label: 'Pause starten / beenden',
     shortLabel: 'Pause',
     icon: Coffee,
-    colorClass: 'bg-warning-600 text-white hover:opacity-90',
+    colorClass: 'bg-warning-600 text-[var(--zr-warning-contrast)] hover:opacity-90',
     allowedModi: ['kommen_gehen'],
   },
   {
@@ -94,7 +94,7 @@ const ALL_ACTIONS: DialActionDef[] = [
     label: 'Feierabend (Gehen)',
     shortLabel: 'Feierabend',
     icon: LogOut,
-    colorClass: 'bg-danger-600 text-white hover:opacity-90',
+    colorClass: 'bg-danger-600 text-[var(--zr-danger-contrast)] hover:opacity-90',
     allowedModi: ['kommen_gehen'],
   },
   {
@@ -129,6 +129,7 @@ function storageKey(userId?: string): string {
 
 export const QuickStampDial: React.FC = () => {
   const { user, canStampTime, isAdmin, isKolonnenführer } = useAuth();
+  const { istAktiv } = useModuleFlags();
   const { currentStatus, isClockingIn, clockIn } = useTimeEntry();
   const {
     policy,
@@ -143,6 +144,10 @@ export const QuickStampDial: React.FC = () => {
 
   const [open, setOpen] = useState(false);
   const [customizing, setCustomizing] = useState(false);
+  const [dockSide, setDockSide] = useState<'end' | 'start'>('end');
+  const [isLandscapeCompact, setIsLandscapeCompact] = useState(false);
+  const [canvasMaximized, setCanvasMaximized] = useState(false);
+  const rafRef = useRef<number | null>(null);
   const effectiveModus = user?.erfassungsmodus ?? (isKolonnenführer ? 'kolonne' : 'kommen_gehen');
   const [selectedIds, setSelectedIds] = useState<DialActionId[]>(() => {
     const defaults = DEFAULT_ACTIONS_BY_MODUS[effectiveModus] ?? DEFAULT_ACTIONS_BY_MODUS.kommen_gehen;
@@ -180,6 +185,110 @@ export const QuickStampDial: React.FC = () => {
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
 
+  const stempeluhrAktiv = istAktiv('stempeluhr');
+  const sichtbar = canStampTime && !isAdmin && stempeluhrAktiv;
+
+  const evaluatePosition = useCallback(() => {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const landscapeCompact = vh <= 500;
+    setIsLandscapeCompact(landscapeCompact);
+
+    const maxCanvasOpen = Boolean(
+      document.querySelector('[data-canvas-id][data-maximized="true"]'),
+    );
+    setCanvasMaximized(maxCanvasOpen);
+    if (maxCanvasOpen) {
+      setOpen(false);
+      setCustomizing(false);
+      return;
+    }
+
+    const size = landscapeCompact ? 44 : vw >= 640 ? 54 : 48;
+    const bottomGap = landscapeCompact ? (vw >= 768 ? 12 : 56) : vw >= 768 ? 24 : 80;
+    const sideGap = landscapeCompact ? 12 : vw >= 768 ? 24 : 16;
+
+    const endRect = {
+      left: vw - sideGap - size,
+      right: vw - sideGap,
+      top: vh - bottomGap - size,
+      bottom: vh - bottomGap,
+    };
+    const startRect = {
+      left: sideGap,
+      right: sideGap + size,
+      top: vh - bottomGap - size,
+      bottom: vh - bottomGap,
+    };
+
+    const targets = document.querySelectorAll<HTMLElement>(
+      'main button, main a[href], main [role="button"], main input, main select',
+    );
+    const pad = 6;
+    let endHits = 0;
+    let startHits = 0;
+    for (const el of targets) {
+      const r = el.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) continue;
+      if (r.bottom < 0 || r.top > vh || r.right < 0 || r.left > vw) continue;
+      if (
+        !(
+          endRect.right + pad < r.left ||
+          endRect.left - pad > r.right ||
+          endRect.bottom + pad < r.top ||
+          endRect.top - pad > r.bottom
+        )
+      ) {
+        endHits += 1;
+      }
+      if (
+        !(
+          startRect.right + pad < r.left ||
+          startRect.left - pad > r.right ||
+          startRect.bottom + pad < r.top ||
+          startRect.top - pad > r.bottom
+        )
+      ) {
+        startHits += 1;
+      }
+    }
+    setDockSide(endHits > 0 && startHits < endHits ? 'start' : 'end');
+  }, []);
+
+  useEffect(() => {
+    if (!sichtbar || typeof window === 'undefined') return;
+    const scheduleEval = () => {
+      if (rafRef.current !== null) return;
+      rafRef.current = window.requestAnimationFrame(() => {
+        rafRef.current = null;
+        evaluatePosition();
+      });
+    };
+
+    evaluatePosition();
+    window.addEventListener('resize', scheduleEval);
+    window.addEventListener('scroll', scheduleEval, true);
+    window.addEventListener('zr:canvas-maximized', scheduleEval);
+    const mainEl = document.querySelector('main');
+    const observer =
+      typeof MutationObserver !== 'undefined' && mainEl
+        ? new MutationObserver(scheduleEval)
+        : null;
+    observer?.observe(mainEl!, { childList: true, subtree: true, attributes: true });
+
+    return () => {
+      if (rafRef.current !== null) {
+        window.cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+      window.removeEventListener('resize', scheduleEval);
+      window.removeEventListener('scroll', scheduleEval, true);
+      window.removeEventListener('zr:canvas-maximized', scheduleEval);
+      observer?.disconnect();
+    };
+  }, [sichtbar, evaluatePosition]);
+
   const availableActions = useMemo(
     () =>
       ALL_ACTIONS.filter(
@@ -193,7 +302,7 @@ export const QuickStampDial: React.FC = () => {
     return filtered.length > 0 ? filtered : availableActions.slice(0, 6);
   }, [availableActions, selectedIds]);
 
-  if (!canStampTime || isAdmin) return null;
+  if (!sichtbar || canvasMaximized) return null;
 
   const toggleAction = (id: DialActionId) => {
     setSelectedIds((prev) => {
@@ -254,9 +363,16 @@ export const QuickStampDial: React.FC = () => {
     }
   };
 
-  // Kreisbogen im Viertelkreis (-178° links bis -96° oben, nie ueber rechten Rand)
+  // Kreisbogen im Viertelkreis (-178° links bis -96° oben bzw. gespiegelt bei dockSide='start')
   const count = visibleActions.length;
   const radius = count >= 5 ? 186 : 150;
+  const dockPositionClass = isLandscapeCompact
+    ? dockSide === 'start'
+      ? 'bottom-14 start-3 md:bottom-3 md:start-3'
+      : 'bottom-14 end-3 md:bottom-3 md:end-3'
+    : dockSide === 'start'
+      ? 'bottom-20 start-4 md:bottom-6 md:start-6'
+      : 'bottom-20 end-4 md:bottom-6 md:end-6';
 
   return (
     <>
@@ -268,16 +384,68 @@ export const QuickStampDial: React.FC = () => {
         />
       )}
       <div
-        className="fixed bottom-20 end-4 z-40 md:bottom-6 md:end-6"
+        className={cn('fixed', open || customizing ? 'z-40' : 'z-30', dockPositionClass)}
         data-testid="quick-stamp-dial"
+        data-dock-side={dockSide}
+        data-landscape-compact={isLandscapeCompact ? 'true' : 'false'}
       >
-        {/* Radial aufgespannte Schnellwahl-Symbole */}
-        {open && !customizing && (
+        {/* Kompaktes Querformat-Dock bei sehr kleiner Viewport-Höhe (<= 500px) */}
+        {open && !customizing && isLandscapeCompact && (
+          <div
+            role="menu"
+            aria-label="Schnellwahl-Aktionen"
+            data-testid="quick-stamp-landscape-dock"
+            className={cn(
+              'absolute bottom-14 flex max-w-[calc(100vw-24px)] flex-wrap items-center gap-1.5 rounded-xl border border-ink-strong bg-surface p-2 shadow-xl',
+              dockSide === 'start' ? 'start-0' : 'end-0',
+            )}
+          >
+            {visibleActions.map((act) => {
+              const Icon = act.icon;
+              const dynamicLabel =
+                act.id === 'pause' && currentStatus === 'on_break'
+                  ? 'Pause Ende'
+                  : act.shortLabel;
+              return (
+                <button
+                  key={act.id}
+                  type="button"
+                  role="menuitem"
+                  disabled={isClockingIn}
+                  onClick={() => void handleAction(act.id)}
+                  data-testid={`dial-action-${act.id}`}
+                  title={act.label}
+                  aria-label={act.label}
+                  className={cn(
+                    'inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold shadow-sm',
+                    act.colorClass,
+                  )}
+                >
+                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{dynamicLabel}</span>
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              onClick={() => setCustomizing(true)}
+              data-testid="dial-customize-btn"
+              aria-label="Schnellwahl anpassen"
+              title="Eigene Schnellwahl-Tasten wählen"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-ink-strong bg-surface text-ink hover:bg-surface-sunken"
+            >
+              <Settings2 className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        )}
+
+        {/* Radial aufgespannte Schnellwahl-Symbole (Hochformat / Desktop) */}
+        {open && !customizing && !isLandscapeCompact && (
           <div className="relative" role="menu" aria-label="Schnellwahl-Aktionen">
             {visibleActions.map((act, idx) => {
               const frac = count === 1 ? 0.5 : idx / (count - 1);
-              // Breiter 82°-Bogen (-178° links bis -96° oben-leicht-links), 0 Rechtscuttung
-              const angleDeg = -178 + frac * 82;
+              // Breiter 82°-Bogen (-178°..-96° rechts unten, -84°..-2° links unten)
+              const angleDeg = dockSide === 'start' ? -84 + frac * 82 : -178 + frac * 82;
               const rad = (angleDeg * Math.PI) / 180;
               const dx = Math.round(Math.cos(rad) * radius);
               const dy = Math.round(Math.sin(rad) * radius);
@@ -299,7 +467,8 @@ export const QuickStampDial: React.FC = () => {
                   title={act.label}
                   aria-label={act.label}
                   className={cn(
-                    'group absolute bottom-0 end-0 flex min-h-[46px] min-w-[46px] items-center justify-center rounded-full shadow-lg ring-2 ring-white transition-transform duration-150 focus:outline-none focus:ring-primary-300',
+                    'group absolute bottom-0 flex min-h-[46px] min-w-[46px] items-center justify-center rounded-full shadow-lg ring-2 ring-white transition-transform duration-150 focus:outline-none focus:ring-primary-300',
+                    dockSide === 'start' ? 'start-0' : 'end-0',
                     act.colorClass
                   )}
                 >
@@ -318,8 +487,13 @@ export const QuickStampDial: React.FC = () => {
               data-testid="dial-customize-btn"
               aria-label="Schnellwahl anpassen"
               title="Eigene Schnellwahl-Tasten wählen"
-              style={{ transform: 'translate(-82px, -22px)' }}
-              className="absolute bottom-0 end-0 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-ink-strong bg-surface text-ink shadow-md hover:bg-surface-sunken"
+              style={{
+                transform: dockSide === 'start' ? 'translate(82px, -22px)' : 'translate(-82px, -22px)',
+              }}
+              className={cn(
+                'absolute bottom-0 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-ink-strong bg-surface text-ink shadow-md hover:bg-surface-sunken',
+                dockSide === 'start' ? 'start-0' : 'end-0',
+              )}
             >
               <Settings2 className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -332,7 +506,10 @@ export const QuickStampDial: React.FC = () => {
           role="dialog"
           aria-label="Schnellwahl anpassen"
           data-testid="dial-customize-panel"
-          className="absolute bottom-16 end-0 w-72 rounded-xl border border-ink-strong bg-surface p-3.5 shadow-xl"
+          className={cn(
+            'absolute bottom-16 w-72 rounded-xl border border-ink-strong bg-surface p-3.5 shadow-xl',
+            dockSide === 'start' ? 'start-0' : 'end-0',
+          )}
         >
           <div className="mb-2 flex items-center justify-between">
             <span className="text-xs font-bold text-ink">
@@ -357,7 +534,7 @@ export const QuickStampDial: React.FC = () => {
                   className="flex min-h-[40px] cursor-pointer items-center justify-between rounded-md border border-ink-border px-2.5 py-1 text-xs hover:bg-surface-sunken"
                 >
                   <span className="flex items-center gap-2 font-medium text-ink">
-                    <Icon className="h-4 w-4 text-primary-700" aria-hidden="true" />
+                    <Icon className="h-4 w-4 text-primary-ink" aria-hidden="true" />
                     {act.label}
                   </span>
                   <input
@@ -385,10 +562,11 @@ export const QuickStampDial: React.FC = () => {
         aria-label={open ? 'Schnellwahl schließen' : 'Schnellwahl-Sternchen öffnen'}
         title="Schnellwahl (★) — Stempel-Aktionen im Kreis"
         className={cn(
-          'flex min-h-[54px] min-w-[54px] items-center justify-center rounded-full border-2 border-white shadow-xl transition-transform duration-150',
+          'flex items-center justify-center rounded-full border-2 border-white shadow-xl transition-transform duration-150',
+          isLandscapeCompact ? 'min-h-[44px] min-w-[44px]' : 'min-h-[48px] min-w-[48px] sm:min-h-[54px] sm:min-w-[54px]',
           open
             ? 'rotate-45 bg-ink text-surface'
-            : 'bg-primary-600 text-white hover:bg-primary-700'
+            : 'bg-primary-600 text-primary-contrast hover:bg-primary-700'
         )}
       >
         {open ? <X className="h-6 w-6" aria-hidden="true" /> : <Star className="h-6 w-6 fill-current" aria-hidden="true" />}

@@ -6,8 +6,9 @@
  * - „Kompakt-Fokus“-Umschalter zum Ausblenden von Werkzeugleiste/Dock auf 1 Klick
  * Auf Desktop/Tablet (>= 768 px) bleibt die Darstellung vollständig nativ ohne Skalierung.
  */
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { Maximize2, Minimize2, Move, ZoomIn } from 'lucide-react';
+import { ZoomFrameFullscreenContext } from '../common/resizableCanvasUtils';
 
 export type PlanerZoomStufe = 65 | 80 | 100;
 
@@ -37,6 +38,24 @@ export const PlanerMobileZoomFrame: React.FC<PlanerMobileZoomFrameProps> = ({
   const viewportRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState<number>(defaultZoom / 100);
   const [internalFocus, setInternalFocus] = useState(false);
+  const [maximizedIds, setMaximizedIds] = useState<Set<string>>(() => new Set());
+
+  const notifyMaximized = useCallback((id: string, active: boolean) => {
+    setMaximizedIds((prev) => {
+      const has = prev.has(id);
+      if (active === has) return prev;
+      const next = new Set(prev);
+      if (active) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  }, []);
+
+  const zoomFrameCtxValue = useMemo(
+    () => ({ notifyMaximized }),
+    [notifyMaximized],
+  );
+  const hasMaximizedCanvas = maximizedIds.size > 0;
 
   const isControlledFocus = typeof compactFocus === 'boolean';
   const isCompactFocus = isControlledFocus ? compactFocus : internalFocus;
@@ -108,7 +127,7 @@ export const PlanerMobileZoomFrame: React.FC<PlanerMobileZoomFrameProps> = ({
   };
 
   const scaledStyle: React.CSSProperties | undefined =
-    scale < 0.999
+    !hasMaximizedCanvas && scale < 0.999
       ? {
           transform: `scale(${scale})`,
           transformOrigin: 'top left',
@@ -121,6 +140,7 @@ export const PlanerMobileZoomFrame: React.FC<PlanerMobileZoomFrameProps> = ({
       data-testid="planer-mobile-zoom-frame"
       data-zoom={zoomPct}
       data-compact-focus={isCompactFocus ? 'true' : 'false'}
+      data-fullscreen-active={hasMaximizedCanvas ? 'true' : 'false'}
       className={`space-y-2 ${className}`}
     >
       {/* Mobile-Bedienleiste (< 768 px): Zoom-Stufen & Kompakt-Fokus */}
@@ -132,7 +152,7 @@ export const PlanerMobileZoomFrame: React.FC<PlanerMobileZoomFrameProps> = ({
       >
         <div className="flex items-center gap-1" role="group" aria-label="Zoom-Stufen">
           <span className="inline-flex items-center gap-1 pe-1 text-[11px] font-semibold text-ink-muted">
-            <ZoomIn className="h-3.5 w-3.5 text-primary-600" aria-hidden="true" />
+            <ZoomIn className="h-3.5 w-3.5 text-primary-ink" aria-hidden="true" />
             <span>Zoom</span>
           </span>
           {ZOOM_PRESETS.map((pct) => {
@@ -146,7 +166,7 @@ export const PlanerMobileZoomFrame: React.FC<PlanerMobileZoomFrameProps> = ({
                 onClick={() => setScale(pct / 100)}
                 className={`min-h-[44px] rounded-md border px-2.5 text-xs font-semibold tabular-nums transition-colors ${
                   active
-                    ? 'border-primary-600 bg-primary-600 text-white'
+                    ? 'border-primary-600 bg-primary-600 text-primary-contrast'
                     : 'border-ink-border bg-surface-canvas text-ink hover:bg-surface-sunken'
                 }`}
               >
@@ -173,7 +193,7 @@ export const PlanerMobileZoomFrame: React.FC<PlanerMobileZoomFrameProps> = ({
             onClick={toggleFocus}
             className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-md border px-3 text-xs font-semibold transition-colors ${
               isCompactFocus
-                ? 'border-primary-600 bg-primary-600 text-white'
+                ? 'border-primary-600 bg-primary-600 text-primary-contrast'
                 : 'border-ink-strong bg-surface-canvas text-ink hover:bg-surface-sunken'
             }`}
           >
@@ -184,7 +204,7 @@ export const PlanerMobileZoomFrame: React.FC<PlanerMobileZoomFrameProps> = ({
               </>
             ) : (
               <>
-                <Minimize2 className="h-3.5 w-3.5 text-primary-600" aria-hidden="true" />
+                <Minimize2 className="h-3.5 w-3.5 text-primary-ink" aria-hidden="true" />
                 <span>Kompakt-Fokus</span>
               </>
             )}
@@ -203,7 +223,9 @@ export const PlanerMobileZoomFrame: React.FC<PlanerMobileZoomFrameProps> = ({
         className="w-full overflow-x-auto overscroll-x-contain md:overflow-visible"
       >
         <div data-testid="planer-mobile-zoom-stage" style={scaledStyle}>
-          {children}
+          <ZoomFrameFullscreenContext.Provider value={zoomFrameCtxValue}>
+            {children}
+          </ZoomFrameFullscreenContext.Provider>
         </div>
       </div>
     </div>

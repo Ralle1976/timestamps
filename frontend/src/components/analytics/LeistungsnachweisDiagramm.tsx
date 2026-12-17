@@ -23,7 +23,7 @@ export const LeistungsnachweisDiagramm: React.FC<Props> = ({ auftraege }) => {
       <CardHeader>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2 text-base">
-            <Briefcase className="h-4 w-4 text-primary-600" aria-hidden="true" />
+            <Briefcase className="h-4 w-4 text-primary-ink" aria-hidden="true" />
             Budget-Vergleich &amp; Produktivität je Auftrag (SVG)
           </CardTitle>
           <div className="flex flex-wrap items-center gap-3 text-[11px] text-ink-muted">

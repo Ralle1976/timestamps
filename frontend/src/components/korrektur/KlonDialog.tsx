@@ -111,7 +111,7 @@ export const KlonDialog: React.FC<KlonDialogProps> = ({
           id="klon-dialog-title"
           className="flex items-center gap-2 text-lg font-semibold text-ink"
         >
-          <Copy className="h-5 w-5 text-primary-600" aria-hidden />
+          <Copy className="h-5 w-5 text-primary-ink" aria-hidden />
           Eintrag klonen
         </h2>
         <p className="mt-1 text-sm text-ink-muted">

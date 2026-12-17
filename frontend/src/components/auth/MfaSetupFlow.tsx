@@ -103,7 +103,7 @@ export const MfaSetupFlow: React.FC<MfaSetupFlowProps> = ({
     <Card variant="elevated" className="w-full max-w-md">
       <CardHeader>
         <div className="flex items-center justify-center gap-2">
-          <KeyRound className="h-6 w-6 text-primary-600" />
+          <KeyRound className="h-6 w-6 text-primary-ink" />
           <CardTitle>Zwei-Faktor-Authentifizierung einrichten</CardTitle>
         </div>
       </CardHeader>

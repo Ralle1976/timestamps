@@ -24,7 +24,13 @@ import {
 const AA_TEXT = 4.5;
 const NON_TEXT_MIN = 3;
 const GRAPHITE = { light: GRAPHITE_SATIN, dark: GRAPHITE_DEEP };
-const SIGNALS = [GRAPHITE_SIGNALS.success, GRAPHITE_SIGNALS.warning, GRAPHITE_SIGNALS.danger];
+const SIGNALS = [
+  GRAPHITE_SIGNALS.success,
+  GRAPHITE_SIGNALS.warning,
+  GRAPHITE_SIGNALS.danger,
+  GRAPHITE_SIGNALS.info,
+  GRAPHITE_SIGNALS.violet,
+];
 const SCOPE = '[data-ui-variant="brushed_graphite"]';
 
 const srcRoot = path.resolve(import.meta.dirname, '../..');
@@ -103,16 +109,18 @@ describe('Brushed Graphite (5th optical variant, opt-in)', () => {
     expect(satin.colorScheme).toBe('dark');
     expect(satin.vars.get('--zr-canvas')).toBe(GRAPHITE_SATIN.canvas);
     expect(satin.vars.get('--zr-surface')).toBe(GRAPHITE_SATIN.surface);
-    expect(satin.vars.get('--zr-canvas-rgb')).toBe('16 20 27');
+    expect(satin.vars.get('--zr-canvas-rgb')).toBe('19 21 25');
 
     const deep = applyTheme('brushed_graphite', 'bau_orange', 'dark');
     expect(deep.attrs.get('data-theme')).toBe('dark');
     expect(deep.vars.get('--zr-canvas')).toBe(GRAPHITE_DEEP.canvas);
     expect(deep.vars.get('--zr-surface')).toBe(GRAPHITE_DEEP.surface);
 
-    // Terracotta/cyan status accents instead of green/red
+    // Harmonized neutral-graphite status accents
     expect(satin.vars.get('--zr-success')).toBe(GRAPHITE_SIGNALS.success);
     expect(satin.vars.get('--zr-danger')).toBe(GRAPHITE_SIGNALS.danger);
+    expect(satin.vars.get('--zr-info')).toBe(GRAPHITE_SIGNALS.info);
+    expect(satin.vars.get('--zr-violet')).toBe(GRAPHITE_SIGNALS.violet);
     expect(deep.vars.get('--zr-warning')).toBe(GRAPHITE_SIGNALS.warning);
   });
 
@@ -148,16 +156,16 @@ describe('Brushed Graphite (5th optical variant, opt-in)', () => {
       expect(contrastRatio(GRAPHITE_SIGNALS.success, GRAPHITE_SIGNALS.successSubtle)).toBeGreaterThanOrEqual(AA_TEXT);
       expect(contrastRatio(GRAPHITE_SIGNALS.warning, GRAPHITE_SIGNALS.warningSubtle)).toBeGreaterThanOrEqual(AA_TEXT);
       expect(contrastRatio(GRAPHITE_SIGNALS.danger, GRAPHITE_SIGNALS.dangerSubtle)).toBeGreaterThanOrEqual(AA_TEXT);
+      expect(contrastRatio(GRAPHITE_SIGNALS.info, GRAPHITE_SIGNALS.infoSubtle)).toBeGreaterThanOrEqual(AA_TEXT);
+      expect(contrastRatio(GRAPHITE_SIGNALS.violet, GRAPHITE_SIGNALS.violetSubtle)).toBeGreaterThanOrEqual(AA_TEXT);
 
-      // Filled status buttons and their hover states carry dark ink
+      // Filled status buttons carry dark ink >= 7:1 on signals and >= 4.5:1 on hovers
       const ink = cssVar('--zr-graphite-ink');
-      const fills = [
-        ...SIGNALS,
-        cssVar('--zr-success-hover'),
-        cssVar('--zr-danger-hover'),
-      ];
-      for (const fill of fills) {
-        expect(contrastRatio(fill, ink)).toBeGreaterThanOrEqual(AA_TEXT);
+      for (const signal of SIGNALS) {
+        expect(contrastRatio(signal, ink)).toBeGreaterThanOrEqual(7);
+      }
+      for (const hoverFill of [cssVar('--zr-success-hover'), cssVar('--zr-danger-hover')]) {
+        expect(contrastRatio(hoverFill, ink)).toBeGreaterThanOrEqual(AA_TEXT);
       }
 
       for (const preset of THEME_PRESET_LIST) {
@@ -204,24 +212,36 @@ describe('Brushed Graphite (5th optical variant, opt-in)', () => {
     expect(main.indexOf('brushedGraphite.css')).toBeGreaterThan(main.indexOf('./index.css'));
   });
 
-  it('moves pale raw chips to the signal tokens as same-element pairs', () => {
+  it('moves pale raw chips and nested status text to the signal tokens', () => {
     const declarations = graphiteCss.replace(/\/\*[\s\S]*?\*\//g, '');
     const rules = declarations.split('}').map((rule) => rule.trim());
     const chips = [
       ['.bg-green-100', '.text-green-800', '--zr-success'],
       ['.bg-amber-100', '.text-amber-900', '--zr-warning'],
       ['.bg-red-100', '.text-red-700', '--zr-danger'],
+      ['.bg-sky-100', '.text-sky-900', '--zr-info'],
+      ['.bg-violet-100', '.text-violet-900', '--zr-violet'],
     ] as const;
     for (const [fill, ink, signal] of chips) {
-      const rule = rules.find((candidate) => candidate.includes(fill) && candidate.includes(ink));
-      expect(rule, fill).toBeDefined();
-      expect(rule).toContain(`background-color: rgb(var(${signal}-subtle-rgb))`);
-      expect(rule).toContain(`color: var(${signal})`);
-      // Fill and ink only ever move together: the selector pairs both class groups
-      expect(rule!.slice(0, rule!.indexOf('{'))).toMatch(/:is\(\.bg-[^)]*\):is\(\.text-/);
+      const bgRule = rules.find(
+        (candidate) =>
+          candidate.includes(fill) &&
+          candidate.includes(`background-color: rgb(var(${signal}-subtle-rgb))`)
+      );
+      expect(bgRule, `${fill} bg`).toBeDefined();
+      const inkRule = rules.find(
+        (candidate) =>
+          candidate.includes(fill) &&
+          candidate.includes(ink) &&
+          candidate.includes(`color: var(${signal})`)
+      );
+      expect(inkRule, `${fill} ${ink}`).toBeDefined();
+      expect(inkRule!.slice(0, inkRule!.indexOf('{'))).toMatch(/:is\(\.bg-[^)]*\)\s*:is\(\.text-/);
     }
-    // No other rule paints a signal onto an existing class
-    expect(declarations.match(/color: var\(--zr-(?:success|warning|danger)\)/g)).toHaveLength(3);
+    // Exactly the 5 semantic signal text rules map raw palette text classes
+    expect(
+      declarations.match(/color: var\(--zr-(?:success|warning|danger|info|violet)\)/g)
+    ).toHaveLength(5);
   });
 
   it('explains the dark base in the selector while the variant is active', () => {

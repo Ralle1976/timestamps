@@ -302,7 +302,7 @@ export const AntragCreateForm: React.FC = () => {
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 font-semibold text-ink">
-                  <CalendarDays className="h-4 w-4 text-primary-600" aria-hidden="true" />
+                  <CalendarDays className="h-4 w-4 text-primary-ink" aria-hidden="true" />
                   <span>{t('antraege.preview.title')}</span>
                 </span>
                 {(vorschau.zeitmodell_name || wochenTageCount != null) && (
@@ -341,8 +341,8 @@ export const AntragCreateForm: React.FC = () => {
                   </dd>
                 </div>
                 <div className="rounded border border-primary-600/30 bg-primary-50 p-2">
-                  <dt className="text-primary-700">{t('antraege.preview.deductedDays')}</dt>
-                  <dd className="mt-0.5 text-base font-semibold tabular-nums text-primary-700">
+                  <dt className="text-primary-ink">{t('antraege.preview.deductedDays')}</dt>
+                  <dd className="mt-0.5 text-base font-semibold tabular-nums text-primary-ink">
                     {abzugTage}
                   </dd>
                 </div>
@@ -369,7 +369,7 @@ export const AntragCreateForm: React.FC = () => {
                         <span className="font-medium">{ft.datum}</span>
                         <span className="text-ink-muted">· {ft.bezeichnung}</span>
                         {ft.halber_tag && (
-                          <span className="text-primary-700">({t('antraege.preview.halfDay')})</span>
+                          <span className="text-primary-ink">({t('antraege.preview.halfDay')})</span>
                         )}
                       </li>
                     ))}

@@ -16,7 +16,7 @@ import { StundenzettelAktionen, type Aktion } from '../components/stundenzettel/
 import { StundenzettelInbox } from '../components/stundenzettel/StundenzettelInbox';
 import { StundenzettelWochenListe } from '../components/stundenzettel/StundenzettelWochenListe';
 import { KundennachweisFormular } from '../components/stundenzettel/KundennachweisFormular';
-import { useAuthStore } from '../store';
+import { useAuth } from '../hooks';
 import {
   approveStundenzettel,
   cancelStundenzettel,
@@ -75,8 +75,9 @@ function stempelTageAusFehler(err: unknown): string[] {
 }
 
 export const StundenzettelPage: React.FC = () => {
-  const user = useAuthStore((state) => state.user);
-  const istAdmin = user?.rolle === 'admin' || user?.rolle === 'kolonnenführer';
+  const { user, isAdmin, canStampTime } = useAuth();
+  const istAdmin = isAdmin || user?.rolle === 'admin';
+  const darfEigeneBoegen = canStampTime && !istAdmin;
   const [jahr, setJahr] = useState(() => new Date().getFullYear());
   const [boegen, setBoegen] = useState<StundenzettelKopf[]>([]);
   const [inbox, setInbox] = useState<StundenzettelKopf[]>([]);
@@ -94,19 +95,20 @@ export const StundenzettelPage: React.FC = () => {
     setIsLoading(true);
     setFehler(null);
     try {
-      const [liste, auftragsliste] = await Promise.all([
-        fetchStundenzettel(jahr),
+      const [liste, auftragsliste, inboxListe] = await Promise.all([
+        darfEigeneBoegen ? fetchStundenzettel(jahr) : Promise.resolve([]),
         getAuftraege(),
+        istAdmin ? fetchStundenzettelInbox() : Promise.resolve([]),
       ]);
       setBoegen(liste);
       setAuftraege(auftragsliste);
-      if (istAdmin) setInbox(await fetchStundenzettelInbox());
+      setInbox(inboxListe);
     } catch (err) {
       setFehler(getErrorMessage(err));
     } finally {
       setIsLoading(false);
     }
-  }, [jahr, istAdmin]);
+  }, [jahr, istAdmin, darfEigeneBoegen]);
 
   useEffect(() => {
     void laden();
@@ -251,21 +253,23 @@ export const StundenzettelPage: React.FC = () => {
           <Spinner size="lg" className="py-12" />
         ) : (
           <>
-            <Card variant="bordered">
-              <CardContent>
-                <StundenzettelWochenListe
-                  boegen={boegen}
-                  jahr={jahr}
-                  aktivId={detail?.id ?? null}
-                  woche={woche}
-                  busy={busy}
-                  onJahr={setJahr}
-                  onWoche={setWoche}
-                  onAnlegen={() => void anlegen()}
-                  onOeffnen={(id) => void oeffnen(id)}
-                />
-              </CardContent>
-            </Card>
+            {darfEigeneBoegen && (
+              <Card variant="bordered">
+                <CardContent>
+                  <StundenzettelWochenListe
+                    boegen={boegen}
+                    jahr={jahr}
+                    aktivId={detail?.id ?? null}
+                    woche={woche}
+                    busy={busy}
+                    onJahr={setJahr}
+                    onWoche={setWoche}
+                    onAnlegen={() => void anlegen()}
+                    onOeffnen={(id) => void oeffnen(id)}
+                  />
+                </CardContent>
+              </Card>
+            )}
 
             {istAdmin && (
               <Card variant="bordered">

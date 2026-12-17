@@ -55,12 +55,13 @@ import { useI18n } from '../i18n';
 import { fetchUebersicht, saveAnalyticsExport, getErrorMessage } from '../services';
 import { toDateString } from '../utils';
 import { formatSaldo, formatStunden, saldoTendenz } from '../utils/analytics';
-import type {
-  AnalyticsUebersicht,
-  ComplianceStatus,
-  ExportArt,
-  KpiTone,
-  ZeitraumTyp,
+import {
+  darfAuswertungExportieren,
+  type AnalyticsUebersicht,
+  type ComplianceStatus,
+  type ExportArt,
+  type KpiTone,
+  type ZeitraumTyp,
 } from '../types';
 
 const COMPLIANCE_KURZ: Record<ComplianceStatus, string> = {
@@ -81,7 +82,8 @@ const SEITENGROESSE = 100;
 
 export const AnalyticsPage: React.FC = () => {
   const { employeeId, period } = useParams<{ employeeId?: string; period?: string }>();
-  const { user, isAdmin, isKolonnenführer } = useAuth();
+  const { user, isAdmin, isKolonnenführer, canExportAnalytics } = useAuth();
+  const canExport = canExportAnalytics ?? darfAuswertungExportieren(user);
   const { t } = useI18n();
   const canViewTeamAnalytics =
     isAdmin ||
@@ -150,7 +152,7 @@ export const AnalyticsPage: React.FC = () => {
   const saldo = summe?.saldo_stunden ?? 0;
   const saldoTone: KpiTone =
     saldoTendenz(saldo) === 'negativ' ? 'red' : saldoTendenz(saldo) === 'positiv' ? 'green' : 'blue';
-  const angezeigt = daten?.kennzahlen.length ?? 0;
+  const angezeigt = daten?.kennzahlen?.length ?? 0;
   const gesamt = daten?.gesamt_mitarbeiter ?? 0;
 
   return (
@@ -160,7 +162,7 @@ export const AnalyticsPage: React.FC = () => {
         <div className="zr-schichtkante-akzent flex flex-col gap-3 rounded-lg border border-ink-border bg-surface px-4 py-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <div>
             <div className="flex items-center gap-2">
-              <BarChart3 className="h-5 w-5 text-primary-600" aria-hidden="true" />
+              <BarChart3 className="h-5 w-5 text-primary-ink" aria-hidden="true" />
               <h1 className="text-2xl font-semibold tracking-tight text-ink">
                 Auswertung &amp; Zeitkarten
               </h1>
@@ -192,26 +194,26 @@ export const AnalyticsPage: React.FC = () => {
             onZeitraumChange={setZeitraum}
             stichtag={stichtag}
             onStichtagChange={setStichtag}
-            canExport={isAdmin}
+            canExport={canExport}
             exporting={exporting}
             onExport={(art, userId) => void handleExport(art, userId)}
             initialUserId={employeeId}
           />
         ) : tab === 'arbeitsnachweis' ? (
           <ArbeitsnachweisPanel
-            canExport={canViewTeamAnalytics || isKolonnenführer}
+            canExport={canExport}
             initialUserId={employeeId}
           />
         ) : tab === 'leistungsnachweis' ? (
-          <LeistungsnachweisPanel canExport={canViewTeamAnalytics || isKolonnenführer} />
+          <LeistungsnachweisPanel canExport={canExport} />
         ) : tab === 'fehlzeiten' ? (
-          <FehlzeitenStatistikPanel canExport={canViewTeamAnalytics || isKolonnenführer} />
+          <FehlzeitenStatistikPanel canExport={canExport} />
         ) : tab === 'feldzeit' ? (
-          <FeldzeitStatistikPanel canExport={canViewTeamAnalytics || isKolonnenführer} />
+          <FeldzeitStatistikPanel canExport={canExport} />
         ) : tab === 'betriebsstatistik' ? (
-          <BetriebsstatistikPanel canExport={canViewTeamAnalytics || isKolonnenführer} />
+          <BetriebsstatistikPanel canExport={canExport} />
         ) : tab === 'dsgvo' ? (
-          <DsgvoKonformitaetPanel canExport={isAdmin || user?.rolle === 'pruefer_readonly'} />
+          <DsgvoKonformitaetPanel canExport={canExport} />
         ) : tab === 'gps' ? (
           <OsmRouteTimelineViewer initialUserId={employeeId} />
         ) : tab === 'wunschbericht' ? (
@@ -225,7 +227,7 @@ export const AnalyticsPage: React.FC = () => {
               onStichtagChange={setStichtag}
               onExport={(art) => void handleExport(art)}
               exporting={exporting}
-              canExport={isAdmin}
+              canExport={canExport}
               disabled={isLoading || !daten}
               zeitraumInfo={daten?.zeitraum}
               mitarbeiter={gesamt}
@@ -293,13 +295,13 @@ export const AnalyticsPage: React.FC = () => {
                       <p className="mt-1 text-sm text-ink-muted">
                         Ist- und Soll-Stunden je{' '}
                         {daten.zeitraum.typ === 'woche' ||
-                        (daten.serie.length > 0 && daten.serie[0].von === daten.serie[0].bis)
+                        ((daten.serie?.length ?? 0) > 0 && daten.serie[0].von === daten.serie[0].bis)
                           ? 'Tag'
                           : 'Kalenderwoche'}
                       </p>
                     </CardHeader>
                     <CardContent>
-                      <BalkenDiagramm serie={daten.serie} />
+                      <BalkenDiagramm serie={daten.serie ?? []} />
                     </CardContent>
                   </Card>
 
@@ -368,10 +370,10 @@ export const AnalyticsPage: React.FC = () => {
                   </Card>
                 </div>
 
-                {daten.hinweise.length > 0 && (
+                {(daten.hinweise?.length ?? 0) > 0 && (
                   <InlineAlert variant="info">
                     <ul className="list-inside list-disc space-y-1">
-                      {daten.hinweise.map((hinweis) => (
+                      {(daten.hinweise ?? []).map((hinweis) => (
                         <li key={hinweis}>{hinweis}</li>
                       ))}
                     </ul>
@@ -390,7 +392,7 @@ export const AnalyticsPage: React.FC = () => {
                     </div>
                   </CardHeader>
                   <CardContent>
-                    <MitarbeiterTabelle kennzahlen={daten.kennzahlen} />
+                    <MitarbeiterTabelle kennzahlen={daten.kennzahlen ?? []} />
                   </CardContent>
                 </Card>
               </>

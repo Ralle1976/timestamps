@@ -82,6 +82,17 @@ def _pos_wert(wert) -> str:
     return str(wert)
 
 
+def _pos_zahl(wert) -> str:
+    if wert is None:
+        return "-"
+    if isinstance(wert, (int, float, Decimal)):
+        return dezimal_de(Decimal(str(wert)))
+    try:
+        return dezimal_de(Decimal(str(wert)))
+    except Exception:
+        return str(wert)
+
+
 def regiebericht_pdf(
     *,
     bericht: Regiebericht,
@@ -156,9 +167,9 @@ def regiebericht_pdf(
             werte = (
                 str(nr),
                 _pos_wert(position.get("beschreibung")),
-                _pos_wert(position.get("menge")),
+                _pos_zahl(position.get("menge")),
                 position.get("einheit") or "-",
-                _pos_wert(position.get("einzelpreis")),
+                _pos_zahl(position.get("einzelpreis")),
                 "-" if gesamt is None else dezimal_de(gesamt),
             )
             x = _RAND

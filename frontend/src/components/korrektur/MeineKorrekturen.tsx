@@ -187,7 +187,7 @@ export const MeineKorrekturen: React.FC<MeineKorrekturenProps> = ({
                     data-testid={`korrektur-counter-box-${antrag.id}`}
                     className="space-y-3 rounded-lg border border-primary-600/30 bg-primary-50/60 p-3 text-sm"
                   >
-                    <p className="flex items-center gap-1.5 font-semibold text-primary-700">
+                    <p className="flex items-center gap-1.5 font-semibold text-primary-ink">
                       <MessageSquare className="h-4 w-4 shrink-0" aria-hidden="true" />
                       <span>{t('korrekturen.counter.employerProposalTitle')}</span>
                     </p>
@@ -201,7 +201,7 @@ export const MeineKorrekturen: React.FC<MeineKorrekturenProps> = ({
                         </p>
                       </div>
                       <div className="rounded border border-primary-600/40 bg-surface p-2.5">
-                        <p className="font-semibold text-primary-700">
+                        <p className="font-semibold text-primary-ink">
                           {t('korrekturen.counter.proposedValue')}
                         </p>
                         <p className="mt-1 font-semibold tabular-nums text-ink">

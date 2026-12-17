@@ -273,13 +273,7 @@ export const coreAppRoutes = (
       path="/arbeitsunfaelle"
       element={
         <ProtectedRoute
-          allowedRoles={[
-            'admin',
-            'disponent',
-            'projektleiter',
-            'kolonnenführer',
-            'sachbearbeiter_lohn',
-          ]}
+          allowedRoles={[...BACKOFFICE_ROLES, 'kolonnenführer']}
         >
           <ArbeitsunfaellePage />
         </ProtectedRoute>

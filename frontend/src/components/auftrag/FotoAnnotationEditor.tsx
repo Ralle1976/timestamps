@@ -266,7 +266,7 @@ export const FotoAnnotationEditor: React.FC<Props> = ({
               tool === t.id
                 ? t.id === 'redact'
                   ? 'border-[#0F172A] bg-[#0F172A] text-white'
-                  : 'border-primary-600 bg-primary-600 text-white'
+                  : 'border-primary-600 bg-primary-600 text-primary-contrast'
                 : 'border-ink-border bg-surface-canvas text-ink hover:bg-surface-sunken'
             }`}
           >

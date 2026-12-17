@@ -12,7 +12,7 @@ from fastapi import APIRouter, Depends, Query, Request, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.auth import get_current_tenant_id, require_admin, TokenPayload
+from app.core.auth import get_current_tenant_id, require_planer, TokenPayload
 from app.core.limiter import limiter
 from app.core.rate_limits import RATE_LIMITS
 from app.db.database import get_db
@@ -41,7 +41,7 @@ async def ressourcen_liste(
     typ: Optional[RessourceTyp] = Query(None),
     ist_aktiv: Optional[bool] = Query(None),
     kolonne_id: Optional[uuid.UUID] = Query(None),
-    current_user: TokenPayload = Depends(require_admin),
+    current_user: TokenPayload = Depends(require_planer),
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):
@@ -59,7 +59,7 @@ async def ressourcen_liste(
 async def ressource_anlegen(
     request: Request,
     data: RessourceIn,
-    current_user: TokenPayload = Depends(require_admin),
+    current_user: TokenPayload = Depends(require_planer),
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):
@@ -86,7 +86,7 @@ async def ressource_anlegen(
 async def mitarbeiter_sync(
     request: Request,
     data: MitarbeiterSyncIn,
-    current_user: TokenPayload = Depends(require_admin),
+    current_user: TokenPayload = Depends(require_planer),
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):
@@ -109,7 +109,7 @@ async def mitarbeiter_sync(
 async def ressource_detail(
     request: Request,
     ressource_id: uuid.UUID,
-    current_user: TokenPayload = Depends(require_admin),
+    current_user: TokenPayload = Depends(require_planer),
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):
@@ -127,7 +127,7 @@ async def ressource_aendern(
     request: Request,
     ressource_id: uuid.UUID,
     data: RessourcePatch,
-    current_user: TokenPayload = Depends(require_admin),
+    current_user: TokenPayload = Depends(require_planer),
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):

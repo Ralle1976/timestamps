@@ -32,10 +32,10 @@ interface Props {
 }
 
 const STATUS_CHIP: Record<Arbeitsunfall['status'], { label: string; klasse: string }> = {
-  erfasst: { label: 'Erfasst', klasse: 'bg-yellow-100 text-yellow-800' },
-  gemeldet: { label: 'BG-gemeldet', klasse: 'bg-green-100 text-green-800' },
-  abgeschlossen: { label: 'Abgeschlossen', klasse: 'bg-primary-100 text-primary-700' },
-  storniert: { label: 'Storniert', klasse: 'bg-red-100 text-red-800' },
+  erfasst: { label: 'Erfasst', klasse: 'bg-warning-50 text-warning-600' },
+  gemeldet: { label: 'BG-gemeldet', klasse: 'bg-success-50 text-success-600' },
+  abgeschlossen: { label: 'Abgeschlossen', klasse: 'bg-primary-100 text-primary-ink' },
+  storniert: { label: 'Storniert', klasse: 'bg-danger-50 text-danger-600' },
 };
 
 function datum(iso: string): string {
@@ -51,12 +51,12 @@ function fristBadge(unfall: Arbeitsunfall): { text: string; klasse: string } | n
   if (!unfall.meldepflichtig || unfall.status !== 'erfasst') return null;
   const heute = new Date().toISOString().slice(0, 10);
   if (heute > unfall.meldefrist_bis) {
-    return { text: `Meldefrist versäumt (seit ${datum(`${unfall.meldefrist_bis}T00:00:00`)})`, klasse: 'bg-red-100 text-red-800' };
+    return { text: `Meldefrist versäumt (seit ${datum(`${unfall.meldefrist_bis}T00:00:00`)})`, klasse: 'bg-danger-50 text-danger-600' };
   }
   if (heute === unfall.meldefrist_bis) {
-    return { text: 'Meldefrist endet heute', klasse: 'bg-orange-100 text-orange-800' };
+    return { text: 'Meldefrist endet heute', klasse: 'bg-warning-50 text-warning-600' };
   }
-  return { text: `Meldefrist bis ${datum(`${unfall.meldefrist_bis}T00:00:00`)}`, klasse: 'bg-amber-100 text-amber-800' };
+  return { text: `Meldefrist bis ${datum(`${unfall.meldefrist_bis}T00:00:00`)}`, klasse: 'bg-warning-50 text-warning-600' };
 }
 
 function Feld({ label, wert }: { label: string; wert: React.ReactNode }) {
@@ -69,7 +69,8 @@ function Feld({ label, wert }: { label: string; wert: React.ReactNode }) {
 }
 
 export const UnfallDetail: React.FC<Props> = ({ unfall, mitarbeiter, onGeaendert, onZurueck }) => {
-  const { isAdmin } = useAuth();
+  const { user, isAdmin, isReadOnly } = useAuth();
+  const canWrite = !(isReadOnly || user?.rolle === 'pruefer_readonly');
   const [bearbeiten, setBearbeiten] = useState(false);
   const [meldungOffen, setMeldungOffen] = useState(false);
   const [gemeldetAm, setGemeldetAm] = useState(new Date().toISOString().slice(0, 10));
@@ -138,7 +139,7 @@ export const UnfallDetail: React.FC<Props> = ({ unfall, mitarbeiter, onGeaendert
   const input =
     'w-full rounded-md border border-ink-border px-3 py-2 text-sm focus:border-primary-600 focus:outline-none focus:ring-1 focus:ring-primary-500';
 
-  if (bearbeiten) {
+  if (bearbeiten && canWrite) {
     return (
       <Card>
         <div className="mb-4 flex items-center justify-between">
@@ -180,7 +181,7 @@ export const UnfallDetail: React.FC<Props> = ({ unfall, mitarbeiter, onGeaendert
             </span>
           )}
           {unfall.toedlich && (
-            <span className="rounded-full bg-red-600 px-2.5 py-0.5 text-xs font-medium text-white">
+            <span className="rounded-full bg-danger-600 px-2.5 py-0.5 text-xs font-medium text-[var(--zr-danger-contrast)]">
               Tödlich
             </span>
           )}
@@ -190,19 +191,19 @@ export const UnfallDetail: React.FC<Props> = ({ unfall, mitarbeiter, onGeaendert
             <Download className="mr-1 h-4 w-4" />
             Melde-PDF
           </Button>
-          {unfall.status === 'erfasst' && (
+          {canWrite && unfall.status === 'erfasst' && (
             <Button variant="secondary" size="sm" onClick={() => setBearbeiten(true)}>
               <PenLine className="mr-1 h-4 w-4" />
               Bearbeiten
             </Button>
           )}
-          {unfall.status === 'erfasst' && (
+          {canWrite && unfall.status === 'erfasst' && (
             <Button size="sm" onClick={() => setMeldungOffen(true)}>
               <CheckCircle2 className="mr-1 h-4 w-4" />
               BG-Meldung
             </Button>
           )}
-          {offen && (
+          {canWrite && offen && (
             <Button size="sm" onClick={() => void abschliessen()} disabled={busy}>
               Abschluss
             </Button>

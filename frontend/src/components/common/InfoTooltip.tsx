@@ -90,7 +90,7 @@ export const InfoTooltip: React.FC<InfoTooltipProps> = ({
           pointerDownRef.current = false;
           setOpen(false);
         }}
-        className="inline-flex h-11 w-11 items-center justify-center rounded-md text-ink-muted transition-colors duration-150 hover:bg-surface-sunken hover:text-primary-600"
+        className="inline-flex h-11 w-11 items-center justify-center rounded-md text-ink-muted transition-colors duration-150 hover:bg-surface-sunken hover:text-primary-ink"
       >
         <HelpCircle className="h-4 w-4" aria-hidden="true" />
       </button>

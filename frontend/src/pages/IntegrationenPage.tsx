@@ -43,7 +43,7 @@ export const IntegrationenPage: React.FC = () => {
       <div className="space-y-6">
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-bold text-ink sm:text-3xl">
-            <Plug className="h-6 w-6 text-primary-600" aria-hidden="true" />
+            <Plug className="h-6 w-6 text-primary-ink" aria-hidden="true" />
             Integrationen
           </h1>
           <p className="mt-1 text-sm text-ink-muted sm:text-base">
@@ -67,7 +67,7 @@ export const IntegrationenPage: React.FC = () => {
               className={cn(
                 'min-h-[44px] border-b-2 px-3 py-2 text-sm font-medium transition-colors duration-150',
                 tab === eintrag.id
-                  ? 'border-primary-600 text-primary-700'
+                  ? 'border-primary-600 text-primary-ink'
                   : 'border-transparent text-ink-muted hover:border-ink-strong hover:text-ink'
               )}
             >

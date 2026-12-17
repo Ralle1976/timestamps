@@ -58,7 +58,7 @@ export const MobilePlanerHinweis: React.FC<MobilePlanerHinweisProps> = ({
               type="button"
               data-testid="planer-mobile-hinweis-oeffnen"
               onClick={() => onBestaetigen(nichtMehrZeigen)}
-              className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary-700"
+              className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-primary-contrast transition hover:bg-primary-700"
             >
               Trotzdem mobil öffnen
             </button>

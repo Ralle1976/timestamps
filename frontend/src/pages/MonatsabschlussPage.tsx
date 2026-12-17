@@ -53,6 +53,106 @@ import {
   type PeriodenCockpitZeile,
 } from '../services/monatsabschlussService';
 import type { LohnExportVorschau } from '../types/integration';
+import {
+  arbzgZeilenKey,
+  isArbzgZeileBestaetigt,
+  setArbzgZeileBestaetigt,
+  type ArbzgRowConfirmationMap,
+} from './monatsabschlussUtils';
+
+export interface CockpitRowActionsProps {
+  zeile: PeriodenCockpitZeile;
+  monat: number;
+  canWriteLohn: boolean;
+  inlineOffen: boolean;
+  arbzgOkByRow: ArbzgRowConfirmationMap;
+  busy: string | null;
+  alignEnd?: boolean;
+  prefix?: string;
+  onToggleCheckliste: (zeile: PeriodenCockpitZeile) => void;
+  onToggleArbzg: (userId: string, monat: number, checked: boolean) => void;
+  onPruefen: (zeile: PeriodenCockpitZeile) => void;
+  onFestschreiben: (zeile: PeriodenCockpitZeile) => void;
+}
+
+export const CockpitRowActions: React.FC<CockpitRowActionsProps> = ({
+  zeile: z,
+  monat,
+  canWriteLohn,
+  inlineOffen,
+  arbzgOkByRow,
+  busy,
+  alignEnd = true,
+  prefix = 'd6',
+  onToggleCheckliste,
+  onToggleArbzg,
+  onPruefen,
+  onFestschreiben,
+}) => {
+  const rowArbzgOk = isArbzgZeileBestaetigt(arbzgOkByRow, z.user_id, monat);
+  const lockBlocked = z.r8_blocker_count > 0 || z.stufe !== 'vorgesetzt' || !canWriteLohn;
+  const rowKey = arbzgZeilenKey(z.user_id, monat);
+  return (
+    <div className={`inline-flex flex-wrap items-center gap-1.5 ${alignEnd ? 'justify-end' : 'justify-start'}`}>
+      {canWriteLohn && (
+        <Button
+          variant="ghost"
+          size="sm"
+          aria-expanded={inlineOffen}
+          disabled={busy === `checkliste-${z.user_id}`}
+          onClick={() => onToggleCheckliste(z)}
+        >
+          {inlineOffen ? 'Checkliste schließen' : 'Checkliste'}
+        </Button>
+      )}
+      {canWriteLohn && z.stufe === 'mitarbeiter' && (
+        <>
+          <label className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded border border-ink-border bg-surface-canvas px-2 py-1 text-xs text-ink">
+            <input
+              type="checkbox"
+              data-testid={`${prefix}-arbzg-check-${rowKey}`}
+              checked={rowArbzgOk}
+              onChange={(e) => onToggleArbzg(z.user_id, monat, e.target.checked)}
+              className="h-4 w-4 accent-primary-600"
+            />
+            <span>ArbZG-Hinweise geprüft</span>
+          </label>
+          <Button
+            variant="secondary"
+            size="sm"
+            data-testid={`${prefix}-pruefen-btn-${rowKey}`}
+            disabled={busy === `pruefung-${z.user_id}` || !rowArbzgOk}
+            title={
+              !rowArbzgOk
+                ? 'Bitte zuerst „ArbZG-Hinweise geprüft“ für diese Zeile bestätigen'
+                : 'Vorgesetzten-Prüfung abschließen'
+            }
+            onClick={() => onPruefen(z)}
+          >
+            Prüfen
+          </Button>
+        </>
+      )}
+      {z.stufe !== 'lohn' && (
+        <Button
+          variant="success"
+          size="sm"
+          disabled={lockBlocked || busy === `fest-${z.user_id}`}
+          title={
+            z.r8_blocker_count > 0
+              ? 'Blocker müssen zuerst geklärt werden'
+              : z.stufe !== 'vorgesetzt'
+                ? 'Erfordert Mitarbeiter-Freigabe & Vorgesetzten-Prüfung'
+                : 'Monat GoBD-festschreiben'
+          }
+          onClick={() => onFestschreiben(z)}
+        >
+          Monat GoBD-festschreiben
+        </Button>
+      )}
+    </div>
+  );
+};
 
 const STUFE_LABEL: Record<string, string> = {
   keine: 'Offen',
@@ -68,11 +168,11 @@ const PERIODE_BADGE: Record<PeriodeStatus, { label: string; cls: string }> = {
   },
   REVIEW_LOCKED: {
     label: 'Vorgesetzt geprüft',
-    cls: 'border-[#D97706]/40 bg-[#FFFBEB] text-[#B45309]',
+    cls: 'border-warning-600/35 bg-warning-50 text-warning-600',
   },
   CLOSED_GOBD: {
     label: 'GoBD festgeschrieben',
-    cls: 'border-[#15803D]/40 bg-[#ECFDF5] text-success-600',
+    cls: 'border-success-600/40 bg-success-50 text-success-600',
   },
 };
 
@@ -124,7 +224,7 @@ export const MonatsabschlussPage: React.FC = () => {
   const [checklisteName, setChecklisteName] = useState<string>('');
   const [vorschau, setVorschau] = useState<LohnExportVorschau | null>(null);
   const [vorschauAlle, setVorschauAlle] = useState(false);
-  const [arbzgOk, setArbzgOk] = useState(false);
+  const [arbzgOkByRow, setArbzgOkByRow] = useState<ArbzgRowConfirmationMap>({});
   const [kommentar, setKommentar] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState('');
@@ -165,6 +265,10 @@ export const MonatsabschlussPage: React.FC = () => {
   useEffect(() => {
     void laden();
   }, [laden]);
+
+  useEffect(() => {
+    setArbzgOkByRow({});
+  }, [jahr]);
 
   const metrics = useMemo(() => {
     const zeilen = cockpit?.zeilen ?? [];
@@ -215,7 +319,6 @@ export const MonatsabschlussPage: React.FC = () => {
         setChecklisteUserId(zeile.user_id);
         setCheckliste(cl);
         setChecklisteName(zeile.name);
-        setArbzgOk(false);
       } catch (e) {
         setError(getErrorMessage(e));
       } finally {
@@ -226,7 +329,8 @@ export const MonatsabschlussPage: React.FC = () => {
   );
 
   const pruefen = useCallback(
-    async (zeile: PeriodenCockpitZeile, arbzg: boolean) => {
+    async (zeile: PeriodenCockpitZeile) => {
+      const rowArbzgOk = isArbzgZeileBestaetigt(arbzgOkByRow, zeile.user_id, monat);
       setBusy(`pruefung-${zeile.user_id}`);
       setError('');
       setInfo('');
@@ -239,15 +343,14 @@ export const MonatsabschlussPage: React.FC = () => {
           setChecklisteUserId(zeile.user_id);
           setCheckliste(aktiveCl);
           setChecklisteName(zeile.name);
-          setArbzgOk(false);
         }
-        if (!aktiveCl.ok || (aktiveCl.arbzg_anzahl > 0 && !arbzg)) {
+        if (!aktiveCl.ok || (aktiveCl.arbzg_anzahl > 0 && !rowArbzgOk)) {
           toast('Bitte prüfen und bestätigen Sie die offenen Hinweise direkt unter der Zeile.', {
             icon: 'ℹ️',
           });
           return;
         }
-        await postPruefung(zeile.user_id, jahr, monat, arbzg);
+        await postPruefung(zeile.user_id, jahr, monat, rowArbzgOk);
         setInfo(`Vorgesetzten-Prüfung für ${zeile.name} abgeschlossen.`);
         setChecklisteUserId(null);
         setCheckliste(null);
@@ -258,7 +361,7 @@ export const MonatsabschlussPage: React.FC = () => {
         setBusy(null);
       }
     },
-    [checklisteUserId, checkliste, jahr, monat, laden]
+    [arbzgOkByRow, checklisteUserId, checkliste, jahr, monat, laden]
   );
 
   const festschreiben = useCallback(
@@ -402,7 +505,7 @@ export const MonatsabschlussPage: React.FC = () => {
       onClick={() => void toggleFestgehalt(z)}
       className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors ${
         z.ist_festgehalt
-          ? 'border-[#1E3A8A]/40 bg-[#EFF6FF] text-[#1E3A8A]'
+          ? 'border-primary-300 bg-primary-50 text-primary-ink'
           : 'border-ink-border bg-surface text-ink-muted hover:bg-surface-canvas'
       } disabled:opacity-60`}
     >
@@ -416,7 +519,7 @@ export const MonatsabschlussPage: React.FC = () => {
       <span className="text-xs font-medium text-success-600">0 Blocker</span>
     ) : (
       <div className="space-y-1">
-        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#B91C1C]">
+        <span className="inline-flex items-center gap-1 text-xs font-semibold text-danger-600">
           <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
           {z.r8_blocker_count} offen
         </span>
@@ -427,7 +530,7 @@ export const MonatsabschlussPage: React.FC = () => {
               <Link
                 key={code}
                 to={target.to}
-                className="rounded bg-danger-50 px-1.5 py-0.5 text-[11px] font-medium text-[#B91C1C] underline"
+                className="rounded bg-danger-50 px-1.5 py-0.5 text-[11px] font-medium text-danger-600 underline"
               >
                 {target.label}
               </Link>
@@ -437,55 +540,28 @@ export const MonatsabschlussPage: React.FC = () => {
       </div>
     );
 
-  const renderRowActions = (z: PeriodenCockpitZeile, alignEnd = true) => {
-    const inlineOffen = checklisteUserId === z.user_id && checkliste !== null;
-    const lockBlocked = z.r8_blocker_count > 0 || z.stufe !== 'vorgesetzt' || !canWriteLohn;
-    return (
-      <div className={`inline-flex flex-wrap gap-1.5 ${alignEnd ? 'justify-end' : 'justify-start'}`}>
-        {canWriteLohn && (
-          <Button
-            variant="ghost"
-            size="sm"
-            aria-expanded={inlineOffen}
-            disabled={busy === `checkliste-${z.user_id}`}
-            onClick={() => void checklisteZeigen(z)}
-          >
-            {inlineOffen ? 'Checkliste schließen' : 'Checkliste'}
-          </Button>
-        )}
-        {canWriteLohn && z.stufe === 'mitarbeiter' && (
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={busy === `pruefung-${z.user_id}`}
-            onClick={() => void pruefen(z, arbzgOk)}
-          >
-            Prüfen
-          </Button>
-        )}
-        {z.stufe !== 'lohn' && (
-          <Button
-            variant="success"
-            size="sm"
-            disabled={lockBlocked || busy === `fest-${z.user_id}`}
-            title={
-              z.r8_blocker_count > 0
-                ? 'Blocker müssen zuerst geklärt werden'
-                : z.stufe !== 'vorgesetzt'
-                  ? 'Erfordert Mitarbeiter-Freigabe & Vorgesetzten-Prüfung'
-                  : 'Monat GoBD-festschreiben'
-            }
-            onClick={() => void festschreiben(z)}
-          >
-            Monat GoBD-festschreiben
-          </Button>
-        )}
-      </div>
-    );
-  };
+  const renderRowActions = (z: PeriodenCockpitZeile, alignEnd = true, prefix = 'd6') => (
+    <CockpitRowActions
+      zeile={z}
+      monat={monat}
+      canWriteLohn={canWriteLohn}
+      inlineOffen={checklisteUserId === z.user_id && checkliste !== null}
+      arbzgOkByRow={arbzgOkByRow}
+      busy={busy}
+      alignEnd={alignEnd}
+      prefix={prefix}
+      onToggleCheckliste={(zeile) => void checklisteZeigen(zeile)}
+      onToggleArbzg={(uid, m, checked) =>
+        setArbzgOkByRow((prev) => setArbzgZeileBestaetigt(prev, uid, m, checked))
+      }
+      onPruefen={(zeile) => void pruefen(zeile)}
+      onFestschreiben={(zeile) => void festschreiben(zeile)}
+    />
+  );
 
   const renderInlineCheckliste = (z: PeriodenCockpitZeile, testId: string) => {
     if (!(checklisteUserId === z.user_id && checkliste !== null)) return null;
+    const rowArbzgOk = isArbzgZeileBestaetigt(arbzgOkByRow, z.user_id, monat);
     return (
       <div
         data-testid={testId}
@@ -500,7 +576,7 @@ export const MonatsabschlussPage: React.FC = () => {
               </>
             ) : (
               <>
-                <AlertTriangle className="h-5 w-5 shrink-0 text-[#B91C1C]" />
+                <AlertTriangle className="h-5 w-5 shrink-0 text-danger-600" />
                 <span>Offene Blocker für {checklisteName}</span>
               </>
             )}
@@ -515,16 +591,16 @@ export const MonatsabschlussPage: React.FC = () => {
               disabled={
                 busy === `pruefung-${z.user_id}` ||
                 !checkliste.ok ||
-                (checkliste.arbzg_anzahl > 0 && !arbzgOk)
+                (checkliste.arbzg_anzahl > 0 && !rowArbzgOk)
               }
-              onClick={() => void pruefen(z, arbzgOk)}
+              onClick={() => void pruefen(z)}
             >
               Stufe 2 abschließen
             </Button>
           )}
         </div>
         {checkliste.blocker.length > 0 && (
-          <ul className="mt-2 list-disc space-y-1 ps-5 text-xs text-[#B91C1C]">
+          <ul className="mt-2 list-disc space-y-1 ps-5 text-xs text-danger-600">
             {checkliste.blocker.map((b) => {
               const jump = BLOCKER_LINK[b.code];
               return (
@@ -536,7 +612,7 @@ export const MonatsabschlussPage: React.FC = () => {
                   {jump && (
                     <Link
                       to={jump.to}
-                      className="ms-2 font-semibold text-[#1E3A8A] underline"
+                      className="ms-2 font-semibold text-primary-ink underline"
                     >
                       → {jump.label}
                     </Link>
@@ -550,8 +626,12 @@ export const MonatsabschlussPage: React.FC = () => {
           <label className="mt-2 flex min-h-[36px] items-center gap-2 text-xs text-ink">
             <input
               type="checkbox"
-              checked={arbzgOk}
-              onChange={(e) => setArbzgOk(e.target.checked)}
+              checked={rowArbzgOk}
+              onChange={(e) =>
+                setArbzgOkByRow((prev) =>
+                  setArbzgZeileBestaetigt(prev, z.user_id, monat, e.target.checked)
+                )
+              }
               className="h-4 w-4 accent-primary-600"
             />
             ArbZG-Hinweise zur Kenntnis genommen (Voraussetzung für Stufe 2)
@@ -568,7 +648,7 @@ export const MonatsabschlussPage: React.FC = () => {
         <div className="flex flex-col gap-3 rounded-lg border border-ink-border border-l-[3px] border-l-primary-600 bg-surface px-4 py-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <div>
             <h1 className="flex items-center gap-2 text-2xl font-bold text-ink">
-              <FileCheck className="h-6 w-6 text-[#C2410C]" aria-hidden="true" />
+              <FileCheck className="h-6 w-6 text-primary-ink" aria-hidden="true" />
               Monatsabschluss &amp; DATEV-Übergabe
             </h1>
             <p className="mt-0.5 text-sm text-ink-muted">
@@ -616,7 +696,7 @@ export const MonatsabschlussPage: React.FC = () => {
 
         {error && <ErrorBanner message={error} />}
         {info && (
-          <div className="rounded-lg border border-[#15803D]/40 bg-[#ECFDF5] px-4 py-2.5 text-sm font-medium text-success-600">
+          <div className="rounded-lg border border-success-600/40 bg-success-50 px-4 py-2.5 text-sm font-medium text-success-600">
             {info}
           </div>
         )}
@@ -634,13 +714,13 @@ export const MonatsabschlussPage: React.FC = () => {
                   {metrics.openCount} / {metrics.total}
                 </p>
               </div>
-              <div className="rounded-lg border border-[#D97706]/40 bg-[#FFFBEB] px-4 py-3">
-                <p className="text-xs font-medium text-[#B45309]">Stufe 2 · Vorgesetzt geprüft</p>
-                <p className="mt-1 text-xl font-bold tabular-nums text-[#92400E]">
+              <div className="rounded-lg border border-warning-600/35 bg-warning-50 px-4 py-3">
+                <p className="text-xs font-medium text-warning-600">Stufe 2 · Vorgesetzt geprüft</p>
+                <p className="mt-1 text-xl font-bold tabular-nums text-warning-600">
                   {metrics.reviewCount} / {metrics.total}
                 </p>
               </div>
-              <div className="rounded-lg border border-[#15803D]/40 bg-[#ECFDF5] px-4 py-3">
+              <div className="rounded-lg border border-success-600/40 bg-success-50 px-4 py-3">
                 <p className="text-xs font-medium text-success-600">Stufe 3 · GoBD festgeschrieben</p>
                 <p className="mt-1 text-xl font-bold tabular-nums text-success-600">
                   {metrics.closedCount} / {metrics.total}
@@ -650,8 +730,8 @@ export const MonatsabschlussPage: React.FC = () => {
                 data-testid="d6-export-gate"
                 className={`rounded-lg border px-4 py-3 ${
                   metrics.gateReady
-                    ? 'border-[#15803D] bg-[#ECFDF5] text-success-600'
-                    : 'border-danger-600/50 bg-danger-50 text-[#B91C1C]'
+                    ? 'border-success-600 bg-success-50 text-success-600'
+                    : 'border-danger-600/50 bg-danger-50 text-danger-600'
                 }`}
               >
                 <p className="text-xs font-semibold">Abschluss- &amp; Exportprüfung</p>
@@ -673,7 +753,7 @@ export const MonatsabschlussPage: React.FC = () => {
             {/* Festgehalt-Doppelzahlungs-Schutz Banner */}
             <div
               data-testid="d6-festgehalt-banner"
-              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#1E3A8A]/30 bg-[#EFF6FF] px-4 py-3 text-xs text-[#1E3A8A]"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-primary-300 bg-primary-50 px-4 py-3 text-xs text-primary-ink"
             >
               <div className="flex items-center gap-2">
                 <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -742,7 +822,7 @@ export const MonatsabschlussPage: React.FC = () => {
                     onClick={() => void handleGobdZip()}
                     data-testid="d6-gobd-zip-btn"
                   >
-                    <Archive className="me-1.5 h-4 w-4 text-[#1E3A8A]" />
+                    <Archive className="me-1.5 h-4 w-4 text-primary-ink" />
                     {busy === 'gobd-zip' ? 'Erzeuge ZIP…' : 'GoBD Z1/Z2/Z3 Prüfpaket (.zip)'}
                   </Button>
                 </div>
@@ -766,7 +846,7 @@ export const MonatsabschlussPage: React.FC = () => {
                       </button>
                     </div>
                     {vorschau.hinweise.length > 0 && (
-                      <ul className="list-disc ps-5 text-[#1E3A8A]">
+                      <ul className="list-disc ps-5 text-primary-ink">
                         {vorschau.hinweise.map((h, i) => (
                           <li key={i}>{h}</li>
                         ))}
@@ -816,7 +896,7 @@ export const MonatsabschlussPage: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => setVorschauAlle((v) => !v)}
-                              className="font-semibold text-primary-700 hover:underline"
+                              className="font-semibold text-primary-ink hover:underline"
                             >
                               {vorschauAlle
                                 ? 'Auf 20 Zeilen kürzen'
@@ -853,7 +933,7 @@ export const MonatsabschlussPage: React.FC = () => {
                             <div className="font-semibold text-ink">{z.name}</div>
                             <Link
                               to={`/zeitkarten/${z.user_id}/${jahr}-${String(monat).padStart(2, '0')}`}
-                              className="text-xs text-[#1E3A8A] hover:underline"
+                              className="text-xs text-primary-ink hover:underline"
                             >
                               Zeitkarte öffnen
                             </Link>
@@ -871,7 +951,7 @@ export const MonatsabschlussPage: React.FC = () => {
                           {renderFestgehaltToggle(z)}
                           {renderBlockerInfo(z)}
                         </div>
-                        <div>{renderRowActions(z, false)}</div>
+                        <div>{renderRowActions(z, false, 'd6-mobil')}</div>
                         {renderInlineCheckliste(z, 'd6-inline-checkliste-mobil')}
                       </div>
                     );
@@ -901,7 +981,7 @@ export const MonatsabschlussPage: React.FC = () => {
                                 <div className="font-medium text-ink">{z.name}</div>
                                 <Link
                                   to={`/zeitkarten/${z.user_id}/${jahr}-${String(monat).padStart(2, '0')}`}
-                                  className="text-xs text-[#1E3A8A] hover:underline"
+                                  className="text-xs text-primary-ink hover:underline"
                                 >
                                   Zeitkarte öffnen
                                 </Link>
@@ -918,7 +998,7 @@ export const MonatsabschlussPage: React.FC = () => {
                                 </span>
                               </td>
                               <td className="py-2.5 pe-3">{renderBlockerInfo(z)}</td>
-                              <td className="py-2.5 text-right">{renderRowActions(z, true)}</td>
+                              <td className="py-2.5 text-right">{renderRowActions(z, true, 'd6')}</td>
                             </tr>
                             {inlineOffen && checkliste && (
                               <tr className="bg-surface-canvas/70">
@@ -1114,7 +1194,7 @@ export const MonatsabschlussPage: React.FC = () => {
                   {(status?.monate ?? []).map((z) => (
                     <tr key={z.monat} className="border-b last:border-0">
                       <td className="py-2">{MONAT_NAMEN[z.monat - 1]}</td>
-                      <td className={`py-2 ${z.festgeschrieben ? 'text-green-700' : ''}`}>
+                      <td className={`py-2 ${z.festgeschrieben ? 'text-success-600' : ''}`}>
                         {z.festgeschrieben && <Lock className="me-1 inline h-4 w-4" />}
                         {STUFE_LABEL[z.stufe] ?? z.stufe}
                       </td>

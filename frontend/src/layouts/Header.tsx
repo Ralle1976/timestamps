@@ -115,9 +115,9 @@ export const Header: React.FC = () => {
           <Link
             ref={brandRef}
             to={startroute}
-            className="order-1 flex min-h-[44px] shrink-0 items-center gap-2 rounded-md pe-1 text-ink transition-colors duration-150 hover:text-primary-700 sm:pe-2"
+            className="order-1 flex min-h-[44px] shrink-0 items-center gap-2 rounded-md pe-1 text-ink transition-colors duration-150 hover:text-primary-ink sm:pe-2"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary-600 text-xs font-extrabold tracking-tight text-white">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary-600 text-xs font-extrabold tracking-tight text-primary-contrast">
               TS
             </span>
             <span className="hidden text-lg font-semibold tracking-tight sm:block">{resolvedBrandName}</span>
@@ -202,7 +202,7 @@ export const Header: React.FC = () => {
                 className="shrink-0"
                 title="Als Smartphone-/Desktop-App installieren"
               >
-                <Smartphone className="h-4 w-4 xl:me-1.5 text-primary-600" aria-hidden="true" />
+                <Smartphone className="h-4 w-4 xl:me-1.5 text-primary-ink" aria-hidden="true" />
                 <span className="hidden xl:inline">Als App</span>
               </Button>
             )}

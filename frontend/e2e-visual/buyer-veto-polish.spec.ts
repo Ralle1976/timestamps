@@ -229,7 +229,9 @@ test('DashboardPage Desktop & iPhone 13', async ({ browser, page }, testInfo) =>
     await page.goto('/dashboard');
     await expect(page.getByTestId('assigned-erfassungsmodus-banner')).toBeVisible();
     await page.getByRole('button', { name: 'Wie funktioniert dieser Bereich?' }).click();
-    await expect(page.getByText('Ihr Konto ist für die Tageszeiterfassung (Kommen / Gehen) eingerichtet.')).toBeVisible();
+    await expect(
+      page.getByText('Verfolgen Sie hier Ihre tägliche Arbeitszeit, Ihre Summen für heute, Woche und Monat sowie Ihre heutigen Buchungen.')
+    ).toBeVisible();
     await page.screenshot({ path: path.join(AUSGABE, 'buyer-veto-dashboard-desktop.png'), fullPage: true });
   } else {
     const context = await browser.newContext({ ...devices['iPhone 13'] });

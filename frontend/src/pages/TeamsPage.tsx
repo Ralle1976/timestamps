@@ -37,7 +37,7 @@ export const TeamsPage: React.FC = () => {
         </div>
 
         <div className="flex items-start gap-2 rounded-lg border border-primary-600/25 bg-primary-50/50 p-3 text-sm text-ink">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary-700" />
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary-ink" />
           <div className="space-y-1 text-xs text-ink-muted">
             <p className="font-semibold text-ink">
               Wer führt die Kolonne und wie werden Mitarbeiter Mitglied?
@@ -46,7 +46,7 @@ export const TeamsPage: React.FC = () => {
               Der verantwortliche Kolonnenführer wird direkt in der Kolonne bestimmt; weitere
               Kolonnen-Mitglieder wählen Admins hier direkt per Namensliste aus (oder in{' '}
               {isAdmin ? (
-                <Link to="/mitarbeiter" className="font-medium text-primary-700 underline">
+                <Link to="/mitarbeiter" className="font-medium text-primary-ink underline">
                   Mitarbeiter &amp; Rollen
                 </Link>
               ) : (
@@ -66,7 +66,7 @@ export const TeamsPage: React.FC = () => {
             className={cn(
               'min-h-[44px] rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
               !showInactive
-                ? 'bg-primary-600 text-white'
+                ? 'bg-primary-600 text-primary-contrast'
                 : 'bg-surface text-ink-muted hover:bg-surface-sunken border border-ink-border'
             )}
           >
@@ -78,7 +78,7 @@ export const TeamsPage: React.FC = () => {
             className={cn(
               'min-h-[44px] rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
               showInactive
-                ? 'bg-primary-600 text-white'
+                ? 'bg-primary-600 text-primary-contrast'
                 : 'bg-surface text-ink-muted hover:bg-surface-sunken border border-ink-border'
             )}
           >
@@ -94,7 +94,7 @@ export const TeamsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowCreate(true)}
-                className="min-h-[44px] rounded-lg bg-primary-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-700"
+                className="min-h-[44px] rounded-lg bg-primary-600 px-4 py-2 text-sm font-medium text-primary-contrast transition-colors hover:bg-primary-700"
               >
                 + Neue Kolonne
               </button>

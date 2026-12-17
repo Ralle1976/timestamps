@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, Filter, Lock, Plus, ShieldAlert, SlidersHorizontal, Tag } from 'lucide-react';
 import { MainLayout } from '../layouts';
 import { Button, Card, CardContent, CardHeader, CardTitle, EmptyState, InlineAlert, Spinner } from '../components/common';
+import { useAuth, useModuleFlags } from '../hooks';
 import {
   createMerkmalDefinition,
   getErrorMessage,
@@ -34,6 +35,10 @@ const SICHTBARKEIT_LABELS: Record<MerkmalSichtbarkeit, string> = {
 };
 
 export const MerkmalePage: React.FC = () => {
+  const { user, isAdmin, isReadOnly } = useAuth();
+  const { istAktiv } = useModuleFlags();
+  const readOnly = isReadOnly || user?.rolle === 'pruefer_readonly';
+  const canEdit = isAdmin && !readOnly;
   const [zielFilter, setZielFilter] = useState<'alle' | MerkmalZielTyp>('alle');
   const [includeInactive, setIncludeInactive] = useState(false);
   const [definitionen, setDefinitionen] = useState<MerkmalDefinition[]>([]);
@@ -181,13 +186,23 @@ export const MerkmalePage: React.FC = () => {
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center">
-            <Link
-              to="/einstellungen"
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-ink-border bg-surface px-3 py-2 text-sm text-ink hover:bg-surface-sunken"
-            >
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              Einstellungen
-            </Link>
+            {isAdmin ? (
+              <Link
+                to="/einstellungen"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-ink-border bg-surface px-3 py-2 text-sm text-ink hover:bg-surface-sunken"
+              >
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                Einstellungen
+              </Link>
+            ) : (
+              <Link
+                to="/cockpit"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-ink-border bg-surface px-3 py-2 text-sm text-ink hover:bg-surface-sunken"
+              >
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                Leitstelle
+              </Link>
+            )}
             <div>
               <h1 className="text-2xl font-bold text-ink">Flexible Merkmale (Eigene Felder)</h1>
               <p className="text-sm text-ink-muted">
@@ -202,12 +217,14 @@ export const MerkmalePage: React.FC = () => {
             >
               Zu Mitarbeiter
             </Link>
-            <Link
-              to="/auftraege"
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-ink-border bg-surface px-3 py-2 text-sm text-ink hover:bg-surface-sunken"
-            >
-              Zu Aufträgen
-            </Link>
+            {!readOnly && istAktiv('auftragsbuchung') && (
+              <Link
+                to="/auftraege"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-ink-border bg-surface px-3 py-2 text-sm text-ink hover:bg-surface-sunken"
+              >
+                Zu Aufträgen
+              </Link>
+            )}
           </div>
         </div>
 
@@ -219,10 +236,11 @@ export const MerkmalePage: React.FC = () => {
         )}
 
         {/* Neu anlegen */}
+        {canEdit && (
         <Card variant="bordered">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <Plus className="h-4 w-4 text-primary-600" aria-hidden="true" />
+              <Plus className="h-4 w-4 text-primary-ink" aria-hidden="true" />
               Neues Merkmal definieren
             </CardTitle>
           </CardHeader>
@@ -331,7 +349,7 @@ export const MerkmalePage: React.FC = () => {
                     onChange={(e) => setIstFilterrelevant(e.target.checked)}
                     className="h-4 w-4 accent-primary-600"
                   />
-                  <Filter className="h-3.5 w-3.5 text-primary-600" aria-hidden="true" />
+                  <Filter className="h-3.5 w-3.5 text-primary-ink" aria-hidden="true" />
                   Als Filter &amp; Tabellenspalte anbieten
                 </label>
                 <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-sm text-ink">
@@ -364,6 +382,7 @@ export const MerkmalePage: React.FC = () => {
             </form>
           </CardContent>
         </Card>
+        )}
 
         {/* Filterleiste */}
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -376,7 +395,7 @@ export const MerkmalePage: React.FC = () => {
                 className={cn(
                   'min-h-[44px] rounded-md border px-3 py-1.5 text-sm font-medium transition-colors',
                   zielFilter === t
-                    ? 'border-primary-600 bg-primary-600 text-white'
+                    ? 'border-primary-600 bg-primary-600 text-primary-contrast'
                     : 'border-ink-border bg-surface text-ink hover:bg-surface-sunken'
                 )}
               >
@@ -415,7 +434,7 @@ export const MerkmalePage: React.FC = () => {
                   <th className="px-4 py-3">Filter &amp; Anzeige</th>
                   <th className="px-4 py-3">Sichtbarkeit</th>
                   <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3 text-right">Aktionen</th>
+                  {canEdit && <th className="px-4 py-3 text-right">Aktionen</th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-ink-border">
@@ -446,31 +465,59 @@ export const MerkmalePage: React.FC = () => {
                       )}
                     </td>
                     <td className="px-4 py-3 space-y-1">
-                      <button
-                        type="button"
-                        onClick={() => void toggleFlag(d, 'ist_filterrelevant')}
-                        className={cn(
-                          'mr-1.5 inline-flex min-h-[32px] items-center gap-1 rounded px-2 py-0.5 text-xs font-medium',
-                          d.ist_filterrelevant
-                            ? 'bg-emerald-100 text-emerald-800'
-                            : 'bg-surface-sunken text-ink-muted'
-                        )}
-                      >
-                        <Filter className="h-3 w-3" aria-hidden="true" />
-                        {d.ist_filterrelevant ? 'Filterbar' : 'Nicht filterbar'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => void toggleFlag(d, 'vorne_anzeigen')}
-                        className={cn(
-                          'inline-flex min-h-[32px] items-center gap-1 rounded px-2 py-0.5 text-xs font-medium',
-                          d.vorne_anzeigen
-                            ? 'bg-amber-100 text-amber-800'
-                            : 'bg-surface-sunken text-ink-muted'
-                        )}
-                      >
-                        {d.vorne_anzeigen ? 'Vorne sichtbar' : 'Nur Detail'}
-                      </button>
+                      {canEdit ? (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => void toggleFlag(d, 'ist_filterrelevant')}
+                            className={cn(
+                              'mr-1.5 inline-flex min-h-[32px] items-center gap-1 rounded px-2 py-0.5 text-xs font-medium',
+                              d.ist_filterrelevant
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : 'bg-surface-sunken text-ink-muted'
+                            )}
+                          >
+                            <Filter className="h-3 w-3" aria-hidden="true" />
+                            {d.ist_filterrelevant ? 'Filterbar' : 'Nicht filterbar'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void toggleFlag(d, 'vorne_anzeigen')}
+                            className={cn(
+                              'inline-flex min-h-[32px] items-center gap-1 rounded px-2 py-0.5 text-xs font-medium',
+                              d.vorne_anzeigen
+                                ? 'bg-amber-100 text-amber-800'
+                                : 'bg-surface-sunken text-ink-muted'
+                            )}
+                          >
+                            {d.vorne_anzeigen ? 'Vorne sichtbar' : 'Nur Detail'}
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <span
+                            className={cn(
+                              'mr-1.5 inline-flex min-h-[32px] items-center gap-1 rounded px-2 py-0.5 text-xs font-medium',
+                              d.ist_filterrelevant
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : 'bg-surface-sunken text-ink-muted'
+                            )}
+                          >
+                            <Filter className="h-3 w-3" aria-hidden="true" />
+                            {d.ist_filterrelevant ? 'Filterbar' : 'Nicht filterbar'}
+                          </span>
+                          <span
+                            className={cn(
+                              'inline-flex min-h-[32px] items-center gap-1 rounded px-2 py-0.5 text-xs font-medium',
+                              d.vorne_anzeigen
+                                ? 'bg-amber-100 text-amber-800'
+                                : 'bg-surface-sunken text-ink-muted'
+                            )}
+                          >
+                            {d.vorne_anzeigen ? 'Vorne sichtbar' : 'Nur Detail'}
+                          </span>
+                        </>
+                      )}
                     </td>
                     <td className="px-4 py-3 text-xs text-ink">
                       <div className="flex items-center gap-1">
@@ -484,26 +531,42 @@ export const MerkmalePage: React.FC = () => {
                       )}
                     </td>
                     <td className="px-4 py-3">
-                      <button
-                        type="button"
-                        onClick={() => void toggleFlag(d, 'is_active')}
-                        className={cn(
-                          'inline-flex min-h-[32px] items-center gap-1 rounded px-2 py-0.5 text-xs font-medium',
-                          d.is_active
-                            ? 'bg-green-100 text-green-800'
-                            : 'bg-red-100 text-red-800'
-                        )}
-                      >
-                        <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                        {d.is_active ? 'Aktiv' : 'Deaktiviert'}
-                      </button>
+                      {canEdit ? (
+                        <button
+                          type="button"
+                          onClick={() => void toggleFlag(d, 'is_active')}
+                          className={cn(
+                            'inline-flex min-h-[32px] items-center gap-1 rounded px-2 py-0.5 text-xs font-medium',
+                            d.is_active
+                              ? 'bg-green-100 text-green-800'
+                              : 'bg-red-100 text-red-800'
+                          )}
+                        >
+                          <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                          {d.is_active ? 'Aktiv' : 'Deaktiviert'}
+                        </button>
+                      ) : (
+                        <span
+                          className={cn(
+                            'inline-flex min-h-[32px] items-center gap-1 rounded px-2 py-0.5 text-xs font-medium',
+                            d.is_active
+                              ? 'bg-green-100 text-green-800'
+                              : 'bg-red-100 text-red-800'
+                          )}
+                        >
+                          <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                          {d.is_active ? 'Aktiv' : 'Deaktiviert'}
+                        </span>
+                      )}
                     </td>
-                    <td className="px-4 py-3 text-right">
-                      <Button variant="secondary" size="sm" onClick={() => openEdit(d)}>
-                        <SlidersHorizontal className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
-                        Bearbeiten
-                      </Button>
-                    </td>
+                    {canEdit && (
+                      <td className="px-4 py-3 text-right">
+                        <Button variant="secondary" size="sm" onClick={() => openEdit(d)}>
+                          <SlidersHorizontal className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+                          Bearbeiten
+                        </Button>
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>

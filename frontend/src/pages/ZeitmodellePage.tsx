@@ -97,7 +97,7 @@ export const ZeitmodellePage: React.FC = () => {
             onClick={() => setActiveTab('simulator')}
             className={`min-h-[44px] rounded-md px-4 py-2 text-sm font-medium transition-colors ${
               activeTab === 'simulator'
-                ? 'bg-primary-600 text-white'
+                ? 'bg-primary-600 text-primary-contrast'
                 : 'bg-surface text-ink hover:bg-surface-sunken'
             }`}
           >
@@ -110,7 +110,7 @@ export const ZeitmodellePage: React.FC = () => {
             onClick={() => setActiveTab('modelle')}
             className={`min-h-[44px] rounded-md px-4 py-2 text-sm font-medium transition-colors ${
               activeTab === 'modelle'
-                ? 'bg-primary-600 text-white'
+                ? 'bg-primary-600 text-primary-contrast'
                 : 'bg-surface text-ink hover:bg-surface-sunken'
             }`}
           >
@@ -123,7 +123,7 @@ export const ZeitmodellePage: React.FC = () => {
             onClick={() => setActiveTab('historie')}
             className={`min-h-[44px] rounded-md px-4 py-2 text-sm font-medium transition-colors ${
               activeTab === 'historie'
-                ? 'bg-primary-600 text-white'
+                ? 'bg-primary-600 text-primary-contrast'
                 : 'bg-surface text-ink hover:bg-surface-sunken'
             }`}
           >

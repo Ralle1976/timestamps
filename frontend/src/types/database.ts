@@ -224,7 +224,7 @@ export interface AuftragLeistung {
   created_at: string;
 }
 
-export type NotizSichtbarkeit = 'intern' | 'kunde';
+export type NotizSichtbarkeit = 'intern' | 'kundenrelevant';
 
 export interface Zeitbuchung {
   id: string;

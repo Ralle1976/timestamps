@@ -68,7 +68,7 @@ export const NotFoundPage: React.FC = () => {
       className="w-full max-w-xl rounded-lg border border-ink-border border-l-[3px] border-l-primary-600 bg-surface p-6 shadow-sm sm:p-8"
     >
       <div className="flex items-center gap-2.5 text-sm font-medium text-ink-muted">
-        <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary-50 text-primary-700">
+        <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary-50 text-primary-ink">
           <AlertTriangle className="h-4 w-4" aria-hidden="true" />
         </span>
         <span className="font-semibold tabular-nums text-ink">404</span>
@@ -112,7 +112,7 @@ export const NotFoundPage: React.FC = () => {
             <Link
               to={startroute}
               data-testid="not-found-home-link"
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-primary-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-primary-700"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-primary-600 px-4 py-2.5 text-sm font-semibold text-primary-contrast transition-colors duration-150 hover:bg-primary-700"
             >
               <Home className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{authenticatedHomeLabel}</span>
@@ -131,7 +131,7 @@ export const NotFoundPage: React.FC = () => {
             <Link
               to={loginTarget}
               data-testid="not-found-login-link"
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-primary-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-primary-700"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-primary-600 px-4 py-2.5 text-sm font-semibold text-primary-contrast transition-colors duration-150 hover:bg-primary-700"
             >
               <LogIn className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Zum Login</span>
@@ -178,9 +178,9 @@ export const NotFoundPage: React.FC = () => {
           <Link
             to={publicHomeTarget}
             data-testid="not-found-brand-link"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-md text-ink transition-colors duration-150 hover:text-primary-700"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-md text-ink transition-colors duration-150 hover:text-primary-ink"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-md bg-primary-600 text-white">
+            <span className="flex h-9 w-9 items-center justify-center rounded-md bg-primary-600 text-primary-contrast">
               <Clock className="h-5 w-5" aria-hidden="true" />
             </span>
             <span className="text-lg font-semibold tracking-tight">{resolvedBrandName}</span>

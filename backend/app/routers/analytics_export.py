@@ -13,8 +13,8 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.auth import TokenPayload, get_current_tenant_id, get_current_user, require_tenant_admin
-from app.core.berechtigungen import has_override, resolve_berechtigungen
+from app.core.auth import TokenPayload, get_current_tenant_id, get_current_user
+from app.core.berechtigungen import resolve_berechtigungen
 from app.core.limiter import limiter
 from app.core.rate_limits import RATE_LIMITS
 from app.db.database import get_db
@@ -60,13 +60,9 @@ async def _require_auswertung_export(
     if rolle == "pruefer_readonly":
         raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Read-only role: writes are not permitted")
     perms = resolve_berechtigungen(actor)
-    if has_override(actor, "auswertung_export"):
-        if perms.auswertung_export:
-            return current_user
+    if not perms.auswertung_export:
         raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Export-Berechtigung verweigert")
-    if rolle == "admin":
-        return current_user
-    return await require_tenant_admin(current_user=current_user)
+    return current_user
 
 
 @router.get("/csv")

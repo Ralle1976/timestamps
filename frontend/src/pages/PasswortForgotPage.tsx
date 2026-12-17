@@ -53,7 +53,7 @@ export const PasswortForgotPage: React.FC = () => {
       <Card variant="elevated" className="zr-schichtkante-akzent w-full max-w-md">
         <CardHeader>
           <div className="flex items-center justify-center gap-2">
-            <MailQuestion className="h-6 w-6 text-primary-600" aria-hidden="true" />
+            <MailQuestion className="h-6 w-6 text-primary-ink" aria-hidden="true" />
             <CardTitle>Passwort vergessen?</CardTitle>
           </div>
         </CardHeader>
@@ -67,7 +67,7 @@ export const PasswortForgotPage: React.FC = () => {
               </p>
               <Link
                 to="/login"
-                className="inline-flex min-h-[44px] items-center gap-2 text-sm font-medium text-primary-700 hover:underline"
+                className="inline-flex min-h-[44px] items-center gap-2 text-sm font-medium text-primary-ink hover:underline"
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 Zurück zum Login
@@ -140,7 +140,7 @@ export const PasswortForgotPage: React.FC = () => {
               <div className="text-center">
                 <Link
                   to="/login"
-                  className="inline-flex min-h-[44px] items-center gap-2 text-sm font-medium text-primary-700 hover:underline"
+                  className="inline-flex min-h-[44px] items-center gap-2 text-sm font-medium text-primary-ink hover:underline"
                 >
                   <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                   Zurück zum Login

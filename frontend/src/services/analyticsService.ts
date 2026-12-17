@@ -107,14 +107,20 @@ export async function fetchUebersicht(
   return data;
 }
 
-export async function fetchZeitkarte(query: {
-  zeitraum: ZeitraumTyp;
-  stichtag?: string;
-  user_id?: string;
-}): Promise<ZeitkarteDaten> {
+export async function fetchZeitkarte(
+  query: {
+    zeitraum: ZeitraumTyp;
+    stichtag?: string;
+    user_id?: string;
+  },
+  options?: { signal?: AbortSignal }
+): Promise<ZeitkarteDaten> {
   const { data } = await apiClient.get<ZeitkarteDaten>(
     '/analytics/zeitkarte',
-    { params: query }
+    {
+      params: query,
+      ...(options?.signal ? { signal: options.signal } : {}),
+    }
   );
   return data;
 }
@@ -381,28 +387,34 @@ export interface ArbeitsnachweisResponse {
 }
 
 export async function fetchArbeitsnachweis(
-  query: PortfolioExportQuery
+  query: PortfolioExportQuery,
+  options?: { signal?: AbortSignal }
 ): Promise<ArbeitsnachweisResponse> {
   const { data } = await apiClient.get<ArbeitsnachweisResponse>('/analytics/arbeitsnachweis', {
     params: { ...query, format: 'json' },
+    ...(options?.signal ? { signal: options.signal } : {}),
   });
   return data;
 }
 
 export async function fetchLeistungsnachweis(
-  query: PortfolioExportQuery
+  query: PortfolioExportQuery,
+  options?: { signal?: AbortSignal }
 ): Promise<LeistungsnachweisResponse> {
   const { data } = await apiClient.get<LeistungsnachweisResponse>('/analytics/leistungsnachweis', {
     params: { ...query, format: 'json' },
+    ...(options?.signal ? { signal: options.signal } : {}),
   });
   return data;
 }
 
 export async function fetchFehlzeitenstatistik(
-  query: PortfolioExportQuery
+  query: PortfolioExportQuery,
+  options?: { signal?: AbortSignal }
 ): Promise<FehlzeitenResponse> {
   const { data } = await apiClient.get<FehlzeitenResponse>('/analytics/fehlzeiten', {
     params: { ...query, format: 'json' },
+    ...(options?.signal ? { signal: options.signal } : {}),
   });
   return data;
 }

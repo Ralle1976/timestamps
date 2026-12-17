@@ -18,6 +18,16 @@ from app.core.auth import AuthService, AuthError, TokenPayload
 logger = structlog.get_logger()
 
 
+def _safe_detached_attr(obj: object, attr: str) -> object | None:
+    """Read an attribute without triggering SQLAlchemy lazy refresh on detached instances."""
+    if obj is None:
+        return None
+    obj_dict = getattr(obj, "__dict__", None)
+    if isinstance(obj_dict, dict) and "_sa_instance_state" in obj_dict:
+        return obj_dict.get(attr)
+    return getattr(obj, attr, None)
+
+
 def request_context_extras(request: Request) -> dict[str, str]:
     """Extract non-PII tenant/user/role identifiers from request.state."""
     state = getattr(request, "state", None)
@@ -27,10 +37,10 @@ def request_context_extras(request: Request) -> dict[str, str]:
     tenant_id = getattr(state, "tenant_id", None)
     user_id = getattr(state, "user_id", None)
     state_user = getattr(state, "user", None)
-    role = (
-        getattr(getattr(state_user, "mitarbeiter", None), "rolle", None)
-        or getattr(state_user, "role", None)
-    )
+    role = getattr(state, "role", None)
+    if role is None and state_user is not None:
+        mitarbeiter = getattr(state_user, "mitarbeiter", None)
+        role = _safe_detached_attr(mitarbeiter, "rolle") or getattr(state_user, "role", None)
     if tenant_id is not None:
         extras["tenant_id"] = str(tenant_id)
     if user_id is not None:
@@ -180,6 +190,7 @@ async def tenant_context_middleware(request: Request, call_next):
     if request.method == "OPTIONS" or request.url.path in PUBLIC_PATHS:
         request.state.tenant_id = None
         request.state.user_id = None
+        request.state.role = None
         request.state.user = None
         return await call_next(request)
 
@@ -189,6 +200,7 @@ async def tenant_context_middleware(request: Request, call_next):
     if not auth_header and api_key_header and api_key_header.strip():
         request.state.tenant_id = None
         request.state.user_id = None
+        request.state.role = None
         request.state.user = None
         return await call_next(request)
 
@@ -217,6 +229,7 @@ async def tenant_context_middleware(request: Request, call_next):
         # replaces them with the DB-resolved identity per request)
         request.state.tenant_id = token_payload.tenant_id
         request.state.user_id = token_payload.user_id
+        request.state.role = str(token_payload.role) if token_payload.role else None
         request.state.user = token_payload  # Full token payload
 
         structlog.contextvars.bind_contextvars(

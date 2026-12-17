@@ -60,7 +60,7 @@ const statusConfig: Record<
   SYNCING: {
     Icon: RefreshCw,
     label: 'Synchronisiere...',
-    color: 'text-primary-700',
+    color: 'text-primary-ink',
     bg: 'border border-primary-600/30 bg-primary-50',
     spin: true,
   },
@@ -108,7 +108,7 @@ export const SyncStatusIndicator: React.FC<SyncStatusIndicatorProps> = ({
           <button
             type="button"
             onClick={onSync}
-            className="min-h-[44px] rounded bg-primary-600 px-3 py-2 font-medium text-white transition-colors hover:bg-primary-700"
+            className="min-h-[44px] rounded bg-primary-600 px-3 py-2 font-medium text-primary-contrast transition-colors hover:bg-primary-700"
           >
             Sync
           </button>

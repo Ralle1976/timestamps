@@ -104,7 +104,7 @@ export const GpsSettingsCard: React.FC = () => {
       <CardHeader>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <MapPin className="h-5 w-5 text-primary-600" aria-hidden="true" />
+            <MapPin className="h-5 w-5 text-primary-ink" aria-hidden="true" />
             <CardTitle>{t('gps.settings.title')}</CardTitle>
           </div>
           <span
@@ -166,7 +166,7 @@ export const GpsSettingsCard: React.FC = () => {
         {/* Geofence Radien + SVG Vorschau */}
         <div className="rounded-md border border-ink-border bg-surface p-4">
           <div className="mb-3 flex items-center gap-2">
-            <Sliders className="h-4 w-4 text-primary-600" aria-hidden="true" />
+            <Sliders className="h-4 w-4 text-primary-ink" aria-hidden="true" />
             <h3 className="text-sm font-semibold text-ink">{t('gps.settings.radiiTitle')}</h3>
           </div>
 
@@ -344,7 +344,7 @@ export const GpsSettingsCard: React.FC = () => {
         {/* Rollen-Sichtbarkeits-Matrix */}
         <div className="rounded-md border border-ink-border bg-surface p-4">
           <div className="mb-2 flex items-center gap-2">
-            <Eye className="h-4 w-4 text-primary-600" aria-hidden="true" />
+            <Eye className="h-4 w-4 text-primary-ink" aria-hidden="true" />
             <h3 className="text-sm font-semibold text-ink">{t('gps.settings.visibilityTitle')}</h3>
           </div>
           <p className="mb-3 text-xs text-ink-muted">{t('gps.settings.visibilityHint')}</p>

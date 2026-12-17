@@ -42,11 +42,26 @@ export function WunschberichtBuilder() {
   const [loadingErgebnis, setLoadingErgebnis] = useState(false);
   const [exporting, setExporting] = useState<WunschberichtFormat | null>(null);
   const folge = useRef(0);
+  const katalogFolge = useRef(0);
+  const exportFolge = useRef(0);
+  const mounted = useRef(true);
+  const initialKatalogGeladen = useRef(false);
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
   const katalogLaden = useCallback(async () => {
+    const nummer = ++katalogFolge.current;
     setLadt(true);
+    setFehler(null);
+    setFehlerQuelle(null);
     try {
       const geladen = await fetchWunschberichtKatalog();
+      if (!mounted.current || nummer !== katalogFolge.current) return;
       setKatalog(geladen);
       setFehler(null);
       setFehlerQuelle(null);
@@ -56,14 +71,17 @@ export function WunschberichtBuilder() {
         return res.spec;
       });
     } catch (error) {
+      if (!mounted.current || nummer !== katalogFolge.current) return;
       setFehler(getErrorMessage(error));
       setFehlerQuelle('katalog');
     } finally {
-      setLadt(false);
+      if (mounted.current && nummer === katalogFolge.current) setLadt(false);
     }
   }, []);
 
   useEffect(() => {
+    if (initialKatalogGeladen.current) return;
+    initialKatalogGeladen.current = true;
     void katalogLaden();
   }, [katalogLaden]);
 
@@ -76,37 +94,40 @@ export function WunschberichtBuilder() {
     setLoadingErgebnis(true);
     try {
       const antwort = await postWunschbericht(abfrage);
-      if (nummer !== folge.current) return;
+      if (!mounted.current || nummer !== folge.current) return;
       setErgebnis(antwort);
       setGerechnet(abfrage);
       setFehler(null);
       setFehlerQuelle(null);
     } catch (error) {
-      if (nummer !== folge.current) return;
+      if (!mounted.current || nummer !== folge.current) return;
       // Ein altes Ergebnis darf nicht als Ergebnis der neuen Auswahl durchgehen
       setErgebnis(null);
       setGerechnet(null);
       setFehler(getErrorMessage(error));
       setFehlerQuelle('berechnen');
     } finally {
-      if (nummer === folge.current) setLoadingErgebnis(false);
+      if (mounted.current && nummer === folge.current) setLoadingErgebnis(false);
     }
   }, [katalog, spec]);
 
   const exportieren = useCallback(
     async (format: WunschberichtFormat) => {
       if (!gerechnet) return;
+      const nummer = ++exportFolge.current;
       setExporting(format);
       try {
         const dateiname = await saveWunschberichtExport({ ...gerechnet, format });
+        if (!mounted.current || nummer !== exportFolge.current) return;
         toast.success(`Download gestartet: ${dateiname}`);
         setFehler(null);
         setFehlerQuelle(null);
       } catch (error) {
+        if (!mounted.current || nummer !== exportFolge.current) return;
         setFehler(getErrorMessage(error));
         setFehlerQuelle('export');
       } finally {
-        setExporting(null);
+        if (mounted.current && nummer === exportFolge.current) setExporting(null);
       }
     },
     [gerechnet]

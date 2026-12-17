@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Activity, Download, FileSpreadsheet, Printer, Users } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { Card, CardContent, CardHeader, CardTitle, ErrorBanner, Spinner } from '../common';
+import { Card, CardContent, CardHeader, CardTitle, EmptyState, ErrorBanner, Spinner } from '../common';
 import { EfzgHinweisSlot } from './EfzgHinweisSlot';
 import {
   fetchFehlzeitenstatistik,
@@ -10,9 +10,11 @@ import {
   type FehlzeitenResponse,
 } from '../../services';
 import { EfzgUeberwachungBanner } from './EfzgUeberwachungBanner';
+import { safeArray, safeNumber, useGuardedRequest } from './analyticsPanelGuards';
 
 interface Props {
   canExport?: boolean;
+  initialDaten?: FehlzeitenResponse | null;
 }
 
 function localIso(d: Date): string {
@@ -22,33 +24,42 @@ function localIso(d: Date): string {
   return `${y}-${m}-${day}`;
 }
 
-export const FehlzeitenStatistikPanel: React.FC<Props> = ({ canExport = true }) => {
+export const FehlzeitenStatistikPanel: React.FC<Props> = ({ canExport = true, initialDaten }) => {
   const [von, setVon] = useState(() => `${new Date().getFullYear()}-01-01`);
   const [bis, setBis] = useState(() => localIso(new Date()));
   const [userId, setUserId] = useState('');
   const [kategorie, setKategorie] = useState<'alle' | 'urlaub' | 'krank' | 'ausgleich' | 'sonstige'>('alle');
-  const [daten, setDaten] = useState<FehlzeitenResponse | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [daten, setDaten] = useState<FehlzeitenResponse | null>(initialDaten ?? null);
+  const [loading, setLoading] = useState(initialDaten === undefined);
   const [error, setError] = useState<string | null>(null);
   const [exporting, setExporting] = useState<string | null>(null);
+  const runGuarded = useGuardedRequest();
 
-  const laden = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await fetchFehlzeitenstatistik({
-        von_datum: von,
-        bis_datum: bis,
-        kategorie,
-        ...(userId ? { user_id: userId } : {}),
-      });
-      setDaten(res);
-    } catch (err) {
-      setError(getErrorMessage(err));
-    } finally {
-      setLoading(false);
-    }
-  }, [von, bis, userId, kategorie]);
+  const laden = useCallback(
+    () =>
+      runGuarded(
+        (signal) =>
+          fetchFehlzeitenstatistik(
+            {
+              von_datum: von,
+              bis_datum: bis,
+              kategorie,
+              ...(userId ? { user_id: userId } : {}),
+            },
+            { signal },
+          ),
+        {
+          onStart: () => {
+            setLoading(true);
+            setError(null);
+          },
+          onSuccess: (res) => setDaten(res && typeof res === 'object' ? res : null),
+          onError: (err) => setError(getErrorMessage(err)),
+          onFinally: () => setLoading(false),
+        },
+      ),
+    [runGuarded, von, bis, userId, kategorie],
+  );
 
   useEffect(() => {
     void laden();
@@ -71,9 +82,22 @@ export const FehlzeitenStatistikPanel: React.FC<Props> = ({ canExport = true }) 
     }
   };
 
+  const zeitreihe = safeArray(daten?.zeitreihe);
+  const mitarbeiter = safeArray(daten?.mitarbeiter);
+  const summe = daten?.summe;
   const maxSerie = Math.max(
     1,
-    ...(daten?.zeitreihe.map((z) => z.urlaub_tage + z.krank_tage + z.fza_tage + z.sonstige_tage) ?? [1])
+    ...zeitreihe.map(
+      (z) =>
+        safeNumber(z.urlaub_tage) +
+        safeNumber(z.krank_tage) +
+        safeNumber(z.fza_tage) +
+        safeNumber(z.sonstige_tage),
+    ),
+  );
+  const maxMitarbeiterPct = Math.max(
+    10,
+    ...mitarbeiter.map((x) => safeNumber(x.ausfall_quote_prozent)),
   );
 
   return (
@@ -117,7 +141,7 @@ export const FehlzeitenStatistikPanel: React.FC<Props> = ({ canExport = true }) 
                 className="min-h-[42px] w-full rounded-md border border-ink-border bg-surface px-2.5 text-xs text-ink"
               >
                 <option value="">Alle Mitarbeiter</option>
-                {(daten?.auswaehlbare_mitarbeiter ?? []).map((m) => (
+                {(safeArray(daten?.auswaehlbare_mitarbeiter)).map((m) => (
                   <option key={m.user_id} value={m.user_id}>
                     {m.name} {m.personalnummer ? `(#${m.personalnummer})` : ''}
                   </option>
@@ -161,7 +185,7 @@ export const FehlzeitenStatistikPanel: React.FC<Props> = ({ canExport = true }) 
                     onClick={() => void handleExport('xlsx')}
                     className="inline-flex min-h-[42px] items-center gap-1 rounded border border-ink-strong bg-surface px-2.5 text-xs font-semibold text-ink hover:bg-surface-sunken"
                   >
-                    <Download className="h-3.5 w-3.5 text-primary-600" aria-hidden="true" />
+                    <Download className="h-3.5 w-3.5 text-primary-ink" aria-hidden="true" />
                     XLSX
                   </button>
                   <button
@@ -191,7 +215,7 @@ export const FehlzeitenStatistikPanel: React.FC<Props> = ({ canExport = true }) 
               <CardContent className="py-3">
                 <div className="text-[11px] text-ink-muted">Krankenquote</div>
                 <div className="text-xl font-bold tabular-nums text-danger-600">
-                  {daten.summe.krank_quote_prozent} %
+                  {safeNumber(summe?.krank_quote_prozent)} %
                 </div>
               </CardContent>
             </Card>
@@ -199,7 +223,7 @@ export const FehlzeitenStatistikPanel: React.FC<Props> = ({ canExport = true }) 
               <CardContent className="py-3">
                 <div className="text-[11px] text-ink-muted">Gesamt-Ausfallquote</div>
                 <div className="text-xl font-bold tabular-nums text-ink">
-                  {daten.summe.ausfall_quote_prozent} %
+                  {safeNumber(summe?.ausfall_quote_prozent)} %
                 </div>
               </CardContent>
             </Card>
@@ -207,7 +231,7 @@ export const FehlzeitenStatistikPanel: React.FC<Props> = ({ canExport = true }) 
               <CardContent className="py-3">
                 <div className="text-[11px] text-ink-muted">Krank mit LFZ</div>
                 <div className="text-xl font-bold tabular-nums text-danger-600">
-                  {daten.summe.krank_lfz_tage} Tage
+                  {safeNumber(summe?.krank_lfz_tage)} Tage
                 </div>
               </CardContent>
             </Card>
@@ -215,7 +239,7 @@ export const FehlzeitenStatistikPanel: React.FC<Props> = ({ canExport = true }) 
               <CardContent className="py-3">
                 <div className="text-[11px] text-ink-muted">Krank ohne LFZ (&gt;6 W.)</div>
                 <div className="text-xl font-bold tabular-nums text-ink">
-                  {daten.summe.krank_ohne_lfz_tage} Tage
+                  {safeNumber(summe?.krank_ohne_lfz_tage)} Tage
                 </div>
               </CardContent>
             </Card>
@@ -223,7 +247,7 @@ export const FehlzeitenStatistikPanel: React.FC<Props> = ({ canExport = true }) 
               <CardContent className="py-3">
                 <div className="text-[11px] text-ink-muted">Urlaub</div>
                 <div className="text-xl font-bold tabular-nums text-success-600">
-                  {daten.summe.urlaub_tage} Tage
+                  {safeNumber(summe?.urlaub_tage)} Tage
                 </div>
               </CardContent>
             </Card>
@@ -231,7 +255,7 @@ export const FehlzeitenStatistikPanel: React.FC<Props> = ({ canExport = true }) 
               <CardContent className="py-3">
                 <div className="text-[11px] text-ink-muted">ÜA / Sonstige</div>
                 <div className="text-xl font-bold tabular-nums text-ink">
-                  {daten.summe.fza_tage + daten.summe.sonstige_tage} Tage
+                  {safeNumber(summe?.fza_tage) + safeNumber(summe?.sonstige_tage)} Tage
                 </div>
               </CardContent>
             </Card>
@@ -244,12 +268,12 @@ export const FehlzeitenStatistikPanel: React.FC<Props> = ({ canExport = true }) 
             <Card variant="elevated">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-base">
-                  <Activity className="h-4 w-4 text-primary-600" aria-hidden="true" />
+                  <Activity className="h-4 w-4 text-primary-ink" aria-hidden="true" />
                   Fehlzeiten-Verlauf nach Monaten (Tage gestapelt)
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                {daten.zeitreihe.length === 0 ? (
+                {zeitreihe.length === 0 ? (
                   <p className="text-xs text-ink-muted">Keine Fehlzeiten im Zeitraum.</p>
                 ) : (
                   <>
@@ -260,15 +284,15 @@ export const FehlzeitenStatistikPanel: React.FC<Props> = ({ canExport = true }) 
                       <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-[#64748B]" />Sonstige</span>
                     </div>
                     <svg role="img" aria-label="Fehlzeiten Monatsverlauf" viewBox="0 0 460 190" className="h-auto w-full">
-                      {daten.zeitreihe.map((pt, i) => {
-                        const colW = Math.min(34, Math.floor(420 / Math.max(1, daten.zeitreihe.length)) - 6);
-                        const x = 18 + i * (420 / Math.max(1, daten.zeitreihe.length));
+                      {zeitreihe.map((pt, i) => {
+                        const colW = Math.min(34, Math.floor(420 / Math.max(1, zeitreihe.length)) - 6);
+                        const x = 18 + i * (420 / Math.max(1, zeitreihe.length));
                         const base = 160;
                         const scale = 135 / maxSerie;
-                        const hU = pt.urlaub_tage * scale;
-                        const hK = pt.krank_tage * scale;
-                        const hF = pt.fza_tage * scale;
-                        const hS = pt.sonstige_tage * scale;
+                        const hU = safeNumber(pt.urlaub_tage) * scale;
+                        const hK = safeNumber(pt.krank_tage) * scale;
+                        const hF = safeNumber(pt.fza_tage) * scale;
+                        const hS = safeNumber(pt.sonstige_tage) * scale;
                         return (
                           <g key={pt.label}>
                             <rect x={x} y={base - hU} width={colW} height={hU} fill="#15803D" />
@@ -290,45 +314,54 @@ export const FehlzeitenStatistikPanel: React.FC<Props> = ({ canExport = true }) 
             <Card variant="elevated">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-base">
-                  <Users className="h-4 w-4 text-primary-600" aria-hidden="true" />
+                  <Users className="h-4 w-4 text-primary-ink" aria-hidden="true" />
                   Kranken- &amp; Ausfallquote je Mitarbeiter (%)
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <svg
-                  role="img"
-                  aria-label="Krankenquote je Mitarbeiter"
-                  viewBox={`0 0 460 ${Math.max(90, daten.mitarbeiter.length * 26 + 16)}`}
-                  className="h-auto w-full"
-                >
-                  {daten.mitarbeiter.map((m, idx) => {
-                    const y = 8 + idx * 26;
-                    const maxPct = Math.max(10, ...daten.mitarbeiter.map((x) => x.ausfall_quote_prozent));
-                    const kW = Math.min(220, (m.krank_quote_prozent / maxPct) * 220);
-                    const totalW = Math.min(220, (m.ausfall_quote_prozent / maxPct) * 220);
-                    return (
-                      <g key={m.user_id}>
-                        <text x={0} y={y + 12} fontSize={10.5} fill="currentColor">
-                          {m.name.slice(0, 22)}
-                        </text>
-                        <rect x={160} y={y + 3} width={totalW} height={11} rx={2} fill="#CBD5E1" />
-                        <rect x={160} y={y + 3} width={kW} height={11} rx={2} fill="#B91C1C" />
-                        <text x={388} y={y + 12} fontSize={10} fill="currentColor" className="tabular-nums">
-                          {m.krank_quote_prozent}% / {m.ausfall_quote_prozent}%
-                        </text>
-                      </g>
-                    );
-                  })}
-                </svg>
+                {mitarbeiter.length === 0 ? (
+                  <EmptyState
+                    title="Keine Mitarbeiterdaten"
+                    description="Im gewählten Filterbereich liegen keine Mitarbeiter-Fehlzeiten vor."
+                    icon={Users}
+                  />
+                ) : (
+                  <svg
+                    role="img"
+                    aria-label="Krankenquote je Mitarbeiter"
+                    viewBox={`0 0 460 ${Math.max(90, mitarbeiter.length * 26 + 16)}`}
+                    className="h-auto w-full"
+                  >
+                    {mitarbeiter.map((m, idx) => {
+                      const y = 8 + idx * 26;
+                      const krankPct = safeNumber(m.krank_quote_prozent);
+                      const ausfallPct = safeNumber(m.ausfall_quote_prozent);
+                      const kW = Math.min(220, (krankPct / maxMitarbeiterPct) * 220);
+                      const totalW = Math.min(220, (ausfallPct / maxMitarbeiterPct) * 220);
+                      return (
+                        <g key={m.user_id}>
+                          <text x={0} y={y + 12} fontSize={10.5} fill="currentColor">
+                            {(m.name ?? '–').slice(0, 22)}
+                          </text>
+                          <rect x={160} y={y + 3} width={totalW} height={11} rx={2} fill="#CBD5E1" />
+                          <rect x={160} y={y + 3} width={kW} height={11} rx={2} fill="#B91C1C" />
+                          <text x={388} y={y + 12} fontSize={10} fill="currentColor" className="tabular-nums">
+                            {krankPct}% / {ausfallPct}%
+                          </text>
+                        </g>
+                      );
+                    })}
+                  </svg>
+                )}
               </CardContent>
             </Card>
           </div>
 
           <EfzgHinweisSlot
-            krankOhneLfzTage={daten.summe.krank_ohne_lfz_tage}
-            betroffeneNamen={daten.mitarbeiter
-              .filter((m) => m.krank_ohne_lfz_tage > 0)
-              .map((m) => m.name)}
+            krankOhneLfzTage={safeNumber(summe?.krank_ohne_lfz_tage)}
+            betroffeneNamen={mitarbeiter
+              .filter((m) => safeNumber(m.krank_ohne_lfz_tage) > 0)
+              .map((m) => m.name ?? '–')}
             zeitraumLabel={`${von} bis ${bis}`}
           />
 
@@ -349,16 +382,16 @@ export const FehlzeitenStatistikPanel: React.FC<Props> = ({ canExport = true }) 
                   </tr>
                 </thead>
                 <tbody>
-                  {daten.mitarbeiter.map((m) => (
+                  {mitarbeiter.map((m) => (
                     <tr key={m.user_id} className="border-t border-ink-border/70">
-                      <td className="px-2 py-1.5 font-medium text-ink whitespace-nowrap">{m.name}</td>
-                      <td className="px-2 py-1.5 text-right tabular-nums whitespace-nowrap">{m.urlaub_tage}</td>
-                      <td className="px-2 py-1.5 text-right tabular-nums text-danger-600 whitespace-nowrap">{m.krank_lfz_tage}</td>
-                      <td className="px-2 py-1.5 text-right tabular-nums whitespace-nowrap">{m.krank_ohne_lfz_tage}</td>
-                      <td className="px-2 py-1.5 text-right tabular-nums whitespace-nowrap">{m.fza_tage}</td>
-                      <td className="px-2 py-1.5 text-right font-semibold tabular-nums whitespace-nowrap">{m.krank_quote_prozent} %</td>
-                      <td className="px-2 py-1.5 text-right tabular-nums whitespace-nowrap">{m.ausfall_quote_prozent} %</td>
-                      <td className="px-2 py-1.5 text-right tabular-nums whitespace-nowrap">{m.bradford_faktor}</td>
+                      <td className="px-2 py-1.5 font-medium text-ink whitespace-nowrap">{m.name ?? '–'}</td>
+                      <td className="px-2 py-1.5 text-right tabular-nums whitespace-nowrap">{safeNumber(m.urlaub_tage)}</td>
+                      <td className="px-2 py-1.5 text-right tabular-nums text-danger-600 whitespace-nowrap">{safeNumber(m.krank_lfz_tage)}</td>
+                      <td className="px-2 py-1.5 text-right tabular-nums whitespace-nowrap">{safeNumber(m.krank_ohne_lfz_tage)}</td>
+                      <td className="px-2 py-1.5 text-right tabular-nums whitespace-nowrap">{safeNumber(m.fza_tage)}</td>
+                      <td className="px-2 py-1.5 text-right font-semibold tabular-nums whitespace-nowrap">{safeNumber(m.krank_quote_prozent)} %</td>
+                      <td className="px-2 py-1.5 text-right tabular-nums whitespace-nowrap">{safeNumber(m.ausfall_quote_prozent)} %</td>
+                      <td className="px-2 py-1.5 text-right tabular-nums whitespace-nowrap">{safeNumber(m.bradford_faktor)}</td>
                     </tr>
                   ))}
                 </tbody>

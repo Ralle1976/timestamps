@@ -65,7 +65,7 @@ export const AussendienstCard: React.FC = () => {
     <Card>
       <CardHeader>
         <div className="flex items-center gap-2">
-          <Car className="h-5 w-5 text-primary-600" />
+          <Car className="h-5 w-5 text-primary-ink" />
           <CardTitle>Aussendienst Pro</CardTitle>
         </div>
       </CardHeader>
@@ -82,7 +82,7 @@ export const AussendienstCard: React.FC = () => {
             className={
               'rounded-full px-2 py-0.5 text-xs font-medium ' +
               (settings.aussendienst_pro_aktiv
-                ? 'bg-green-100 text-green-800'
+                ? 'bg-success-50 text-success-600'
                 : 'bg-surface-sunken text-ink-muted')
             }
           >
@@ -109,7 +109,7 @@ export const AussendienstCard: React.FC = () => {
         <p className="text-xs text-ink-muted">
           Schaltet ausschließlich das Modul Aussendienst Pro ein oder aus. Die übrige
           Branchen- und Modulanpassung finden Sie unter{' '}
-          <Link to="/einstellungen/branchen" className="font-medium text-primary-600 hover:underline">
+          <Link to="/einstellungen/branchen" className="font-medium text-primary-ink hover:underline">
             Branche &amp; Module
           </Link>
           .

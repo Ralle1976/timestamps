@@ -103,7 +103,13 @@ export const ArbeitsplanZuweisungPanel: React.FC<ArbeitsplanZuweisungPanelProps>
       }
       setLoading(true);
       try {
-        setMaPlan(await getMitarbeiterArbeitsplan(selectedMitarbeiterId, vonDatum, bisDatum));
+        const res = await getMitarbeiterArbeitsplan(selectedMitarbeiterId, vonDatum, bisDatum);
+        if (!res || typeof res !== 'object' || !Array.isArray(res.plan_eintraege)) {
+          setMaPlan(null);
+          setError('Antwort des Servers zum Mitarbeiter-Arbeitsplan ist unvollständig.');
+        } else {
+          setMaPlan(res);
+        }
       } catch (err) {
         setError(getErrorMessage(err));
       } finally {
@@ -117,8 +123,14 @@ export const ArbeitsplanZuweisungPanel: React.FC<ArbeitsplanZuweisungPanelProps>
       setLoading(true);
       try {
         const res = await getAuftragArbeitsplan(selectedAuftragId, vonDatum, bisDatum);
-        setAuftragPlan(res);
-        setMultiMitarbeiterIds(new Set(res.zugewiesene_mitarbeiter.map((m) => m.mitarbeiter_id)));
+        if (!res || typeof res !== 'object' || !Array.isArray(res.zugewiesene_mitarbeiter)) {
+          setAuftragPlan(null);
+          setMultiMitarbeiterIds(new Set());
+          setError('Antwort des Servers zum Auftrags-Arbeitsplan ist unvollständig.');
+        } else {
+          setAuftragPlan(res);
+          setMultiMitarbeiterIds(new Set(res.zugewiesene_mitarbeiter.map((m) => m.mitarbeiter_id)));
+        }
       } catch (err) {
         setError(getErrorMessage(err));
       } finally {
@@ -162,7 +174,7 @@ export const ArbeitsplanZuweisungPanel: React.FC<ArbeitsplanZuweisungPanelProps>
           grund: grund.trim() || undefined,
           force,
         });
-        if (res.konflikte?.length) {
+        if (Array.isArray(res?.konflikte) && res.konflikte.length > 0) {
           setKonflikte(res.konflikte.map((k) => k.meldung ?? k.text ?? 'Konflikt'));
         }
         toast.success(t('arbeitsplaene.saveEmployeePlan'));
@@ -177,7 +189,7 @@ export const ArbeitsplanZuweisungPanel: React.FC<ArbeitsplanZuweisungPanelProps>
           grund: grund.trim() || undefined,
           force,
         });
-        if (res.konflikte?.length) {
+        if (Array.isArray(res?.konflikte) && res.konflikte.length > 0) {
           setKonflikte(res.konflikte.map((k) => k.meldung ?? k.text ?? 'Konflikt'));
         }
         toast.success(t('arbeitsplaene.saveOrderPlan'));
@@ -214,7 +226,7 @@ export const ArbeitsplanZuweisungPanel: React.FC<ArbeitsplanZuweisungPanelProps>
           },
         ],
       });
-      const total = res.anzahl.angelegt + res.anzahl.aktualisiert + res.anzahl.unveraendert;
+      const total = (res?.anzahl?.angelegt ?? 0) + (res?.anzahl?.aktualisiert ?? 0) + (res?.anzahl?.unveraendert ?? 0);
       setSyncStatusText(t('arbeitsplaene.syncOk', { count: total }));
       toast.success(t('arbeitsplaene.syncOk', { count: total }));
       await loadPlan();
@@ -248,7 +260,7 @@ export const ArbeitsplanZuweisungPanel: React.FC<ArbeitsplanZuweisungPanelProps>
                   onClick={() => setPerspektive('mitarbeiter')}
                   className={
                     perspektive === 'mitarbeiter'
-                      ? 'inline-flex min-h-[44px] items-center gap-1.5 bg-primary-600 px-3 py-1.5 text-xs font-semibold text-white'
+                      ? 'inline-flex min-h-[44px] items-center gap-1.5 bg-primary-600 px-3 py-1.5 text-xs font-semibold text-primary-contrast'
                       : 'inline-flex min-h-[44px] items-center gap-1.5 bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:bg-surface-sunken'
                   }
                 >
@@ -263,7 +275,7 @@ export const ArbeitsplanZuweisungPanel: React.FC<ArbeitsplanZuweisungPanelProps>
                   onClick={() => setPerspektive('auftrag')}
                   className={
                     perspektive === 'auftrag'
-                      ? 'inline-flex min-h-[44px] items-center gap-1.5 bg-primary-600 px-3 py-1.5 text-xs font-semibold text-white'
+                      ? 'inline-flex min-h-[44px] items-center gap-1.5 bg-primary-600 px-3 py-1.5 text-xs font-semibold text-primary-contrast'
                       : 'inline-flex min-h-[44px] items-center gap-1.5 bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:bg-surface-sunken'
                   }
                 >
@@ -346,24 +358,24 @@ export const ArbeitsplanZuweisungPanel: React.FC<ArbeitsplanZuweisungPanelProps>
               ) : perspektive === 'mitarbeiter' && maPlan ? (
                 <div className="space-y-2 rounded-lg border border-ink-border bg-surface-canvas p-3 text-xs">
                   <div className="flex flex-wrap justify-between gap-2 font-semibold tabular-nums text-ink">
-                    <span>{t('arbeitsplaene.targetHours')}: {maPlan.gesamt_soll_stunden} h</span>
-                    <span>{t('arbeitsplaene.plannedHours')}: {maPlan.gesamt_geplant_stunden} h</span>
+                    <span>{t('arbeitsplaene.targetHours')}: {maPlan.gesamt_soll_stunden ?? 0} h</span>
+                    <span>{t('arbeitsplaene.plannedHours')}: {maPlan.gesamt_geplant_stunden ?? 0} h</span>
                   </div>
-                  {maPlan.plan_eintraege.length === 0 ? (
+                  {(Array.isArray(maPlan.plan_eintraege) ? maPlan.plan_eintraege : []).length === 0 ? (
                     <EmptyState
                       title="Keine Planeinträge im Zeitraum"
                       description="Legen Sie rechts einen neuen Einsatzslot für diesen Mitarbeiter an."
                     />
                   ) : (
                     <ul className="space-y-1.5">
-                      {maPlan.plan_eintraege.map((slot) => (
+                      {(Array.isArray(maPlan.plan_eintraege) ? maPlan.plan_eintraege : []).map((slot) => (
                         <li
                           key={slot.id}
                           className="flex flex-wrap items-center justify-between gap-2 rounded border border-ink-border bg-surface px-2.5 py-2"
                         >
                           <span className="font-medium text-ink">{slot.titel}</span>
                           <span className="tabular-nums text-ink-muted">
-                            {slot.start.slice(0, 16).replace('T', ' ')} – {slot.ende.slice(11, 16)}
+                            {(slot.start ?? '').slice(0, 16).replace('T', ' ')} – {(slot.ende ?? '').slice(11, 16)}
                           </span>
                         </li>
                       ))}
@@ -373,17 +385,17 @@ export const ArbeitsplanZuweisungPanel: React.FC<ArbeitsplanZuweisungPanelProps>
               ) : perspektive === 'auftrag' && auftragPlan ? (
                 <div className="space-y-2 rounded-lg border border-ink-border bg-surface-canvas p-3 text-xs">
                   <div className="flex flex-wrap justify-between gap-2 font-semibold tabular-nums text-ink">
-                    <span>{auftragPlan.name}</span>
-                    <span>{t('arbeitsplaene.plannedHours')}: {auftragPlan.gesamt_geplant_stunden} h</span>
+                    <span>{auftragPlan.name ?? ''}</span>
+                    <span>{t('arbeitsplaene.plannedHours')}: {auftragPlan.gesamt_geplant_stunden ?? 0} h</span>
                   </div>
-                  {auftragPlan.zugewiesene_mitarbeiter.length === 0 ? (
+                  {(Array.isArray(auftragPlan.zugewiesene_mitarbeiter) ? auftragPlan.zugewiesene_mitarbeiter : []).length === 0 ? (
                     <EmptyState
                       title="Noch keine Mitarbeiter zugewiesen"
                       description="Wählen Sie rechts die einzuplanenden Mitarbeiter per Mehrfachauswahl."
                     />
                   ) : (
                     <ul className="space-y-1.5">
-                      {auftragPlan.zugewiesene_mitarbeiter.map((m) => (
+                      {(Array.isArray(auftragPlan.zugewiesene_mitarbeiter) ? auftragPlan.zugewiesene_mitarbeiter : []).map((m) => (
                         <li
                           key={m.mitarbeiter_id}
                           className="flex items-center justify-between rounded border border-ink-border bg-surface px-2.5 py-2"

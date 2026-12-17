@@ -92,11 +92,11 @@ export const PasskeyStatusCard: React.FC = () => {
       <CardHeader>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <Fingerprint className="h-5 w-5 text-primary-600" aria-hidden="true" />
+            <Fingerprint className="h-5 w-5 text-primary-ink" aria-hidden="true" />
             <CardTitle>Smartphone-Biometrie / Passkey (optional)</CardTitle>
             <span
               data-testid="passkey-multi-device-badge"
-              className="inline-flex items-center rounded-full border border-primary-600/30 bg-primary-50 px-2 py-0.5 text-[11px] font-semibold text-primary-700"
+              className="inline-flex items-center rounded-full border border-primary-600/30 bg-primary-50 px-2 py-0.5 text-[11px] font-semibold text-primary-ink"
             >
               {multiDeviceBadge}
             </span>

@@ -76,10 +76,10 @@ export const BereichsLeitfaden: React.FC<BereichsLeitfadenProps> = ({
         type="button"
         onClick={klappen}
         aria-expanded={offen}
-        className="flex w-full items-center justify-between gap-3 text-start font-medium text-ink hover:text-primary-700"
+        className="flex w-full items-center justify-between gap-3 text-start font-medium text-ink hover:text-primary-ink"
       >
         <span className="inline-flex items-center gap-2">
-          <BookOpen className="h-4 w-4 shrink-0 text-primary-600" aria-hidden="true" />
+          <BookOpen className="h-4 w-4 shrink-0 text-primary-ink" aria-hidden="true" />
           <span>{resolvedTitle}</span>
         </span>
         {offen ? (
@@ -101,7 +101,7 @@ export const BereichsLeitfaden: React.FC<BereichsLeitfadenProps> = ({
           <div>
             <Link
               to={hilfeAnchor ? `/hilfe#${encodeURIComponent(hilfeAnchor)}` : '/hilfe'}
-              className="font-medium text-primary-600 hover:underline"
+              className="font-medium text-primary-ink hover:underline"
             >
               {t('cockpit.guide.openHelp')}
             </Link>

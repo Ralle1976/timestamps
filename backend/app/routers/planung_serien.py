@@ -11,7 +11,7 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, Query, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.auth import get_current_tenant_id, require_admin, TokenPayload
+from app.core.auth import get_current_tenant_id, require_planer, TokenPayload
 from app.core.limiter import limiter
 from app.core.rate_limits import RATE_LIMITS
 from app.db.database import get_db
@@ -38,7 +38,7 @@ router = APIRouter(prefix="/planung", tags=["Planung"])
 async def serien_liste(
     request: Request,
     ist_aktiv: Optional[bool] = Query(None),
-    current_user: TokenPayload = Depends(require_admin),
+    current_user: TokenPayload = Depends(require_planer),
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):
@@ -51,7 +51,7 @@ async def serien_liste(
 async def serie_anlegen(
     request: Request,
     data: SerieIn,
-    current_user: TokenPayload = Depends(require_admin),
+    current_user: TokenPayload = Depends(require_planer),
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):
@@ -73,7 +73,7 @@ async def serie_anlegen(
 async def serie_lesen(
     request: Request,
     serie_id: uuid.UUID,
-    current_user: TokenPayload = Depends(require_admin),
+    current_user: TokenPayload = Depends(require_planer),
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):
@@ -90,7 +90,7 @@ async def serie_aendern(
     request: Request,
     serie_id: uuid.UUID,
     data: SeriePatch,
-    current_user: TokenPayload = Depends(require_admin),
+    current_user: TokenPayload = Depends(require_planer),
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):
@@ -116,7 +116,7 @@ async def serie_vorschau(
     request: Request,
     serie_id: uuid.UUID,
     data: SerieVorschauIn,
-    current_user: TokenPayload = Depends(require_admin),
+    current_user: TokenPayload = Depends(require_planer),
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):
@@ -156,7 +156,7 @@ async def serie_generieren(
     request: Request,
     serie_id: uuid.UUID,
     data: SerieGenerierenIn,
-    current_user: TokenPayload = Depends(require_admin),
+    current_user: TokenPayload = Depends(require_planer),
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):

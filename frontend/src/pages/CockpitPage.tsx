@@ -23,18 +23,19 @@ import { MainLayout } from '../layouts';
 import { CockpitKpiBlock, MeineZeitPanel } from '../components/cockpit';
 import { VrHeadsetIcon } from '../components/planungstafel/ResourceIcons';
 import { BereichsLeitfaden, Button, Card, CardContent, CardHeader, CardTitle, Spinner } from '../components/common';
-import { useAuth, useCockpitKpi } from '../hooks';
+import { useAuth, useCockpitKpi, useModuleFlags } from '../hooks';
 import { useI18n } from '../i18n';
-import { displayName, ROLE_LABELS } from '../types';
+import { displayName, ROLE_LABELS, type ModuleFlag } from '../types';
 import { formatDateTime } from '../utils';
 
 interface CockpitCard {
   to: string;
   key?: 'auswertung' | 'schichtplan' | 'antraege' | 'teams' | 'einstellungen' | 'hilfe';
+  flag?: ModuleFlag;
   labelFallback?: string;
   descFallback?: string;
   icon: React.ComponentType<{ className?: string }>;
-  show: (isAdmin: boolean, isKolonnenfuehrer: boolean) => boolean;
+  show: (isAdmin: boolean, isPlanner: boolean) => boolean;
 }
 
 const cards: CockpitCard[] = [
@@ -56,7 +57,7 @@ const cards: CockpitCard[] = [
     labelFallback: 'Einsatz- & Ressourcenplaner',
     descFallback: 'Kalenderbasierte Tagesplanung für Mitarbeiter & Kolonnen',
     icon: CalendarRange,
-    show: (a, k) => a || k,
+    show: (a, p) => a || p,
   },
   {
     to: '/zeitmodelle',
@@ -68,6 +69,7 @@ const cards: CockpitCard[] = [
   {
     to: '/schichtplan',
     key: 'schichtplan',
+    flag: 'schichtplan',
     icon: CalendarRange,
     show: () => true,
   },
@@ -80,8 +82,9 @@ const cards: CockpitCard[] = [
   {
     to: '/teams',
     key: 'teams',
+    flag: 'kolonnen',
     icon: Users,
-    show: (a, k) => a || k,
+    show: (a, p) => a || p,
   },
   {
     to: '/einstellungen',
@@ -104,10 +107,18 @@ function formatStandTime(stand: string | null | undefined): string {
 
 export const CockpitPage: React.FC = () => {
   const { user, isAdmin, isKolonnenführer, canToggleOwnStamping } = useAuth();
+  const { istAktiv } = useModuleFlags();
   const { kpi, laedt, fehler, veraltet, neuLaden } = useCockpitKpi();
   const { t } = useI18n();
 
-  const visibleCards = cards.filter((card) => card.show(isAdmin, isKolonnenführer));
+  const isPlanner =
+    isAdmin ||
+    isKolonnenführer ||
+    user?.rolle === 'disponent' ||
+    user?.rolle === 'projektleiter';
+  const visibleCards = cards.filter(
+    (card) => card.show(isAdmin, isPlanner) && (!card.flag || istAktiv(card.flag))
+  );
   const showMeineZeit = canToggleOwnStamping && !isAdmin;
   const userName = user ? displayName(user) : t('cockpit.managementFallback');
   const roleLabel = user?.rolle
@@ -122,12 +133,12 @@ export const CockpitPage: React.FC = () => {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="flex flex-wrap items-center gap-2.5">
-              <LayoutDashboard className="h-7 w-7 text-primary-600" aria-hidden="true" />
+              <LayoutDashboard className="h-7 w-7 text-primary-ink" aria-hidden="true" />
               <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
                 {t('cockpit.title')}
               </h1>
               {user?.rolle && (
-                <span className="rounded border border-primary-200 bg-primary-50 px-2.5 py-0.5 text-xs font-medium text-primary-700">
+                <span className="rounded border border-primary-200 bg-primary-50 px-2.5 py-0.5 text-xs font-medium text-primary-ink">
                   {roleLabel}
                 </span>
               )}
@@ -142,7 +153,7 @@ export const CockpitPage: React.FC = () => {
             <Link
               to="/cockpit/vr"
               data-testid="open-vr-schaltzentrale-btn"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-primary-600/40 bg-primary-50/70 px-3.5 py-2 text-xs font-semibold text-primary-700 transition-colors hover:bg-primary-100"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-primary-600/40 bg-primary-50/70 px-3.5 py-2 text-xs font-semibold text-primary-ink transition-colors hover:bg-primary-100"
             >
               <VrHeadsetIcon className="h-4 w-4 shrink-0" />
               <span>VR / AR Schaltzentrale (WebXR) öffnen</span>
@@ -204,7 +215,7 @@ export const CockpitPage: React.FC = () => {
                     to={to}
                     className="group flex items-start gap-3 rounded-lg border border-ink-border bg-surface p-4 transition-colors duration-150 hover:border-primary-600 hover:bg-primary-50/40"
                   >
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-surface-sunken text-primary-700 transition-colors duration-150 group-hover:bg-primary-600 group-hover:text-white">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-surface-sunken text-primary-ink transition-colors duration-150 group-hover:bg-primary-600 group-hover:text-primary-contrast">
                       <Icon className="h-5 w-5" aria-hidden="true" />
                     </span>
                     <div className="min-w-0">

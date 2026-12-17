@@ -148,6 +148,71 @@ async def test_betriebsstatistik_plan_soll_einsatz_schicht_und_rueckstellung():
 
 
 @pytest.mark.asyncio
+async def test_betriebsstatistik_leere_plandaten_liefert_plan_erfuellung_none():
+    tid = uuid4()
+    kol_id = uuid4()
+    emp = _user(tid=tid, rolle="admin", name="Ohne Plan", stundenlohn=Decimal("25.00"), kolonne_id=kol_id)
+    kol = SimpleNamespace(id=kol_id, tenant_id=tid, name="Kolonne Leer")
+    at_rows = [
+        SimpleNamespace(
+            tenant_id=tid,
+            user_id=emp.id,
+            tag=date(2026, 2, 2),
+            soll_stunden=Decimal("8.00"),
+            netto_gerundet_sek=8 * 3600,
+            saldierung_typ="arbeit",
+            nacht_sek=0,
+            sonntag_sek=0,
+            feiertag_sek=0,
+            verstoesse_json=None,
+            erste_buchung=None,
+            letzte_buchung=None,
+        ),
+    ]
+    queue = [
+        [emp],      # lade_mitarbeiter
+        [kol],      # Kolonne
+        at_rows,    # lade_zeilen
+        [],         # lade_vortraege
+        [],         # feiertage
+        [],         # Einsatz
+        [],         # SchichtDefinition
+        [],         # SchichtZyklus
+        [],         # SchichtGruppe
+        [],         # SchichtZuordnung
+        [],         # KontoBewegung
+        [],         # Urlaubskonto
+        [],         # Zeitbuchung
+        [emp],      # auswahl
+    ]
+    res = await lade_betriebsstatistik(
+        _QueueDb(queue),
+        tenant_id=tid,
+        current_user=_token(emp),
+        von_datum=date(2026, 2, 1),
+        bis_datum=date(2026, 2, 2),
+    )
+
+    assert res["uebersicht"]["plan_soll_stunden"] == 0.0
+    assert res["uebersicht"]["stempel_ist_stunden"] == 8.0
+    assert res["uebersicht"]["plan_erfuellung_prozent"] is None
+    assert len(res["kolonnen"]) == 1
+    assert res["kolonnen"][0]["plan_soll_stunden"] == 0.0
+    assert res["kolonnen"][0]["plan_erfuellung_prozent"] is None
+
+    # Auch ohne Mitarbeiter bleibt plan_erfuellung_prozent sauber None
+    res_empty = await lade_betriebsstatistik(
+        _QueueDb([[], [], [], [], [], [], [], [], [], [], [], [], [], []]),
+        tenant_id=tid,
+        current_user=_token(emp),
+        von_datum=date(2026, 2, 1),
+        bis_datum=date(2026, 2, 2),
+    )
+    assert res_empty["uebersicht"]["plan_erfuellung_prozent"] is None
+    assert res_empty["kolonnen"] == []
+
+
+@pytest.mark.asyncio
 async def test_router_rbac_und_alle_neuen_analytics_routen():
     tid = uuid4()
     admin = _user(tid=tid, rolle="admin")

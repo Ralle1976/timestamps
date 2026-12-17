@@ -23,12 +23,12 @@ import { isVehicleResource } from './resourceIconUtils';
 /** Typ-Icon einer Zeile (Mitarbeiter/Fahrzeug/Maschine). */
 function ZeilenTypIcon({ zeile }: { zeile: ZeileOut }) {
   if (zeile.ressource_typ === 'fahrzeug') {
-    return <VehicleIcon className="h-3 w-3 shrink-0 text-primary-700" />;
+    return <VehicleIcon className="h-3 w-3 shrink-0 text-primary-ink" />;
   }
   if (zeile.ressource_typ === 'maschine') {
-    return <MachineIcon className="h-3 w-3 shrink-0 text-primary-700" />;
+    return <MachineIcon className="h-3 w-3 shrink-0 text-primary-ink" />;
   }
-  return <WorkerIcon className="h-3 w-3 shrink-0 text-primary-700" />;
+  return <WorkerIcon className="h-3 w-3 shrink-0 text-primary-ink" />;
 }
 
 interface Props {
@@ -164,7 +164,7 @@ export const AuftragsPlanerGrid: React.FC<Props> = ({
                   className={`sticky left-0 z-10 min-w-[14rem] border-r px-3 py-2.5 align-top ${t.zeileKopf}`}
                 >
                   <div className="flex items-start gap-2">
-                    <OrderSiteIcon className="mt-0.5 h-4 w-4 shrink-0 text-primary-600" />
+                    <OrderSiteIcon className="mt-0.5 h-4 w-4 shrink-0 text-primary-ink" />
                     <div className="min-w-0">
                       <div className="truncate text-xs font-semibold">{row.titel}</div>
                       <div className="text-[11px] tabular-nums text-ink-muted">
@@ -182,7 +182,7 @@ export const AuftragsPlanerGrid: React.FC<Props> = ({
                       className="border-r border-ink-border/70 px-1.5 py-1.5 align-top text-[11px]"
                     >
                       {items.length === 0 ? (
-                        <span className="block text-center text-ink-muted/40">—</span>
+                        <span aria-hidden="true" className="block text-center text-ink-muted">—</span>
                       ) : (
                         <div className="space-y-1">
                           {items.map(({ einsatz, zeile, stunden }) => {
@@ -210,9 +210,9 @@ export const AuftragsPlanerGrid: React.FC<Props> = ({
                                     </span>
                                     {einsatz.maschine_name && (
                                       isVehicleResource(einsatz.maschine_name) ? (
-                                        <VehicleIcon className="h-3 w-3 shrink-0 text-amber-700" />
+                                        <VehicleIcon className="h-3 w-3 shrink-0 text-warning-600" />
                                       ) : (
-                                        <MachineIcon className="h-3 w-3 shrink-0 text-amber-700" />
+                                        <MachineIcon className="h-3 w-3 shrink-0 text-warning-600" />
                                       )
                                     )}
                                   </span>

@@ -164,7 +164,7 @@ export const MailSettingsCard: React.FC<MailSettingsCardProps> = ({ initialSetti
     <Card>
       <CardHeader>
         <div className="flex items-center gap-2">
-          <Mail className="h-5 w-5 text-primary-600" />
+          <Mail className="h-5 w-5 text-primary-ink" />
           <CardTitle>E-Mail-Versand (SMTP)</CardTitle>
         </div>
       </CardHeader>
@@ -291,7 +291,7 @@ export const MailSettingsCard: React.FC<MailSettingsCardProps> = ({ initialSetti
           </div>
         </form>
 
-        <div className="mt-4 space-y-1 rounded-lg bg-primary-50 p-3 text-xs text-primary-700">
+        <div className="mt-4 space-y-1 rounded-lg bg-primary-50 p-3 text-xs text-primary-ink">
           <p>
             STARTTLS baut die Verbindung zunächst unverschlüsselt auf und aktiviert dann TLS (üblich auf Port 587).
             SSL/TLS verschlüsselt die Verbindung von Beginn an (üblich auf Port 465).

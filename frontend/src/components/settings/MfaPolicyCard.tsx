@@ -66,12 +66,12 @@ export const MfaPolicyCard: React.FC = () => {
     <Card variant="bordered">
       <CardHeader>
         <div className="flex items-center gap-2">
-          <Lock className="h-5 w-5 text-primary-600" />
+          <Lock className="h-5 w-5 text-primary-ink" />
           <CardTitle>2FA-Pflicht (mandantenweit)</CardTitle>
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="rounded-md border border-primary-200 bg-primary-50 px-3 py-2.5 text-xs leading-relaxed text-primary-900">
+        <div className="rounded-md border border-primary-200 bg-primary-50 px-3 py-2.5 text-xs leading-relaxed text-primary-ink">
           <strong>Admin-Trennung &amp; Kundenwahl bei Mitarbeitern:</strong> Administratoren
           melden sich getrennt über <code className="rounded bg-surface px-1 py-0.5 font-mono text-[11px]">/admin/login</code>{' '}
           an. Ob auch <strong>Mitarbeiter</strong> oder <strong>Kolonnenführer</strong> 2FA

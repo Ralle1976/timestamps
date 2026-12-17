@@ -9,7 +9,7 @@
  */
 
 import { useAuthStore } from '../store';
-import { darfStempeln, isBackofficeRolle, startrouteFor } from '../types';
+import { darfAuswertungExportieren, darfStempeln, isBackofficeRolle, startrouteFor } from '../types';
 
 export function useAuth() {
   const {
@@ -52,6 +52,7 @@ export function useAuth() {
     canToggleOwnStamping: !!user && !readOnly && !admin,
     // Strikte Trennung: Flag UND weder admin noch pruefer_readonly.
     canStampTime: darfStempeln(user?.rolle, user?.erfasst_eigene_zeit),
+    canExportAnalytics: darfAuswertungExportieren(user),
     startroute: startrouteFor(user),
   };
 }

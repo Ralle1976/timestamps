@@ -17,7 +17,7 @@ export const BrandMark: React.FC<{ tagline?: string; className?: string }> = ({
     <span className={cn('flex items-center gap-2.5 text-ink', className)}>
       <span
         aria-hidden="true"
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-600 text-xs font-extrabold tracking-tight text-white"
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-600 text-xs font-extrabold tracking-tight text-primary-contrast"
       >
         TS
       </span>

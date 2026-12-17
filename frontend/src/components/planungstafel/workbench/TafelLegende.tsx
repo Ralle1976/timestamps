@@ -139,7 +139,7 @@ export default function TafelLegende({ farbmodus, mitFehlzeiten, onFehlzeiten, s
         </div>
       </div>
       <Button variant="secondary" size="sm" onClick={onFehlzeiten} className="self-start lg:self-auto">
-        <CalendarRange className="mr-1.5 h-3.5 w-3.5 text-primary-600" aria-hidden="true" />
+        <CalendarRange className="mr-1.5 h-3.5 w-3.5 text-primary-ink" aria-hidden="true" />
         Urlaub &amp; Fehlzeiten ansehen
       </Button>
     </div>

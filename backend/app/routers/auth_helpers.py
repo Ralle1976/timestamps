@@ -13,6 +13,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 import structlog
 
+from app.core.berechtigungen import resolve_berechtigungen
 from app.core.config import settings
 from app.core.security import PasswordHashError, verify_password
 from app.models.auth_schemas import (
@@ -86,6 +87,7 @@ def user_response(m: Mitarbeiter) -> AuthUserResponse:
         erfassungsmodus=getattr(m, "erfassungsmodus", "kommen_gehen") or "kommen_gehen",
         kolonnen=kolonnen,
         preferred_locale=getattr(m, "preferred_locale", "de") or "de",
+        effektive_berechtigungen=resolve_berechtigungen(m).model_dump(),
     )
 
 

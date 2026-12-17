@@ -8,6 +8,7 @@ import type { BoardResponse, Slot } from '../../../services/planungstafelService
 import { Button, Input, Select } from '../../common';
 import type { FeiertagsRegel } from '../serie';
 import { stunden, stundenText } from './auslastung';
+import { useDialogFokus } from './dialogFokus';
 import { ISO_WOCHENTAG_KURZ, QUARTAL_TAGE, tageZwischen, type Horizont } from './kalenderRaster';
 import { phasenNotizen, serienTage, type Muster } from './serienMuster';
 import { AusnahmeTage, FELD_LABEL as LBL, RessourcenWaehler } from './SerienRessourcen';
@@ -50,6 +51,7 @@ function toggeln<T>(liste: T[], wert: T): T[] {
 }
 
 export default function SerienDialog({ variante, board, zeitraum, onHorizont, onUebernehmen, onClose }: Props) {
+  const bereich = useDialogFokus<HTMLDivElement>(onClose);
   const phase = variante === 'phase';
   const titel = phase ? 'Projektphase planen' : 'Einsatz / Serientermin';
   const spuren = useMemo(() => spurenBauen(board, 'alle'), [board]);
@@ -101,10 +103,13 @@ export default function SerienDialog({ variante, board, zeitraum, onHorizont, on
     <div
       className="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-black/40 p-4 sm:items-center"
       role="dialog" aria-modal="true" aria-label={titel} data-testid="serien-dialog"
-      onKeyDown={(e) => { if (e.key === 'Escape') onClose(); }}
     >
       {/* Auf kurzen Bildschirmen scrollt die Karte — sonst sähen die Knöpfe unten ab. */}
-      <div className="max-h-[calc(100dvh-2rem)] w-full max-w-2xl overflow-y-auto rounded-xl border border-ink-border bg-surface p-5 shadow-lg">
+      <div
+        ref={bereich}
+        tabIndex={-1}
+        className="max-h-[calc(100dvh-2rem)] w-full max-w-2xl overflow-y-auto rounded-xl border border-ink-border bg-surface p-5 shadow-lg"
+      >
         <h2 className="text-lg font-semibold text-ink">{titel}</h2>
         <p className="mt-1 text-sm text-ink-muted">
           {phase
@@ -169,7 +174,7 @@ export default function SerienDialog({ variante, board, zeitraum, onHorizont, on
                 return (
                   <button
                     key={kurz} type="button" aria-pressed={an} onClick={() => set('wochentage', toggeln(f.wochentage, tag))}
-                    className={`min-h-[44px] min-w-[44px] rounded-md border px-2 text-xs font-semibold ${an ? 'border-primary-600 bg-primary-600 text-white' : 'border-ink-strong bg-surface text-ink hover:bg-surface-sunken'}`}
+                    className={`min-h-[44px] min-w-[44px] rounded-md border px-2 text-xs font-semibold ${an ? 'border-primary-600 bg-primary-600 text-primary-contrast' : 'border-ink-strong bg-surface text-ink hover:bg-surface-sunken'}`}
                   >
                     {kurz}
                   </button>

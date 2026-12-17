@@ -71,7 +71,7 @@ export const RessourceAnlegenForm: React.FC<Props> = ({
             onClick={() => setTyp(wert)}
             className={
               typ === wert
-                ? 'min-h-[36px] bg-primary-600 px-2.5 py-1 text-xs font-semibold text-white'
+                ? 'min-h-[36px] bg-primary-600 px-2.5 py-1 text-xs font-semibold text-primary-contrast'
                 : 'min-h-[36px] bg-surface px-2.5 py-1 text-xs font-medium text-ink hover:bg-surface-sunken'
             }
           >
@@ -82,7 +82,7 @@ export const RessourceAnlegenForm: React.FC<Props> = ({
 
       {typ === 'mitarbeiter' ? (
         <div className="mt-2 space-y-1.5 text-sm text-ink">
-          <p className="text-xs font-semibold text-primary-900">Mitarbeiter-Ressourcen</p>
+          <p className="text-xs font-semibold text-primary-ink">Mitarbeiter-Ressourcen</p>
           <p className="text-xs text-ink-muted">
             Mitarbeiter werden aus dem Mitarbeiterstamm übernommen — je Mitarbeiter ohne Ressource
             legt die Synchronisation eine an. Eine manuelle Neuanlage ist nicht nötig.

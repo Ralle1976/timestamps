@@ -227,7 +227,7 @@ export const AuslastungsMonitorPanel: React.FC<Props> = ({ board, startDatum, zo
           <div className="text-xs font-medium text-ink-muted">
             Mittlere Auslastung
           </div>
-          <div className="mt-1 text-2xl font-bold tabular-nums text-primary-700">
+          <div className="mt-1 text-2xl font-bold tabular-nums text-primary-ink">
             {kpis.avgPct} %
           </div>
         </div>
@@ -255,7 +255,7 @@ export const AuslastungsMonitorPanel: React.FC<Props> = ({ board, startDatum, zo
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-ink-border bg-surface-sunken/50 px-3.5 py-2.5 text-xs">
         <div className="flex flex-wrap items-center gap-3">
           <label className="inline-flex items-center gap-2 font-semibold text-ink">
-            <Sliders className="h-3.5 w-3.5 text-primary-600" aria-hidden="true" />
+            <Sliders className="h-3.5 w-3.5 text-primary-ink" aria-hidden="true" />
             <span>Soll/Tag Feinjustierung:</span>
             <input
               type="range"
@@ -289,7 +289,7 @@ export const AuslastungsMonitorPanel: React.FC<Props> = ({ board, startDatum, zo
                 className={cn(
                   'min-h-[34px] rounded border px-2.5 py-1 text-xs font-semibold',
                   statusFilter === id
-                    ? 'border-primary-600 bg-primary-600 text-white'
+                    ? 'border-primary-600 bg-primary-600 text-primary-contrast'
                     : 'border-ink-border bg-surface text-ink hover:bg-surface-sunken'
                 )}
               >
@@ -331,7 +331,7 @@ export const AuslastungsMonitorPanel: React.FC<Props> = ({ board, startDatum, zo
                 className="flex flex-col gap-2 rounded-lg border border-ink-border bg-surface-canvas p-3 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="flex min-w-[200px] items-center gap-2.5">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-ink-border bg-surface text-primary-700">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-ink-border bg-surface text-primary-ink">
                     {r.kind === 'fahrzeug' ? (
                       <VehicleIcon className="h-4 w-4" />
                     ) : r.kind === 'maschine' ? (

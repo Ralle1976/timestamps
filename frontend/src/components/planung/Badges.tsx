@@ -11,7 +11,7 @@ import { PLAN_STATUS_LABEL } from '../../utils';
 
 const AMPEL_STIL: Record<Ampel, { text: string; icon: React.ComponentType<{ className?: string }> }> = {
   gruen: { text: 'text-green-700 bg-green-50 border-green-200', icon: CheckCircle2 },
-  gelb: { text: 'text-amber-700 bg-amber-50 border-amber-200', icon: AlertTriangle },
+  gelb: { text: 'text-warning-600 bg-warning-50 border-warning-600/35', icon: AlertTriangle },
   rot: { text: 'text-red-700 bg-red-50 border-red-200', icon: AlertTriangle },
   grau: { text: 'text-ink-muted bg-surface-sunken border-ink-border', icon: CircleSlash },
 };
@@ -40,7 +40,7 @@ export const AmpelBadge: React.FC<{ ampel: Ampel; label?: string }> = ({ ampel, 
 
 const STATUS_STIL: Record<PlanStatus, string> = {
   entwurf: 'border-ink-border bg-surface-sunken text-ink-muted',
-  vorgemerkt: 'border-primary-200 bg-primary-50 text-primary-700',
+  vorgemerkt: 'border-primary-200 bg-primary-50 text-primary-ink',
   freigegeben: 'border-green-200 bg-green-50 text-green-700',
   bestaetigt: 'border-emerald-200 bg-emerald-50 text-emerald-700',
   abgeschlossen: 'border-ink-border bg-surface-sunken text-ink',

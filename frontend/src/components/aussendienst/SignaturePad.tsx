@@ -21,6 +21,7 @@ const LINIEN_FARBE = '#111827';
 export const SignaturePad: React.FC<SignaturePadProps> = ({ onChange, disabled = false }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const zeichnetRef = useRef(false);
+  const hatTinteRef = useRef(false);
   const [hatTinte, setHatTinte] = useState(false);
 
   const contextHolen = useCallback((): CanvasRenderingContext2D | null => {
@@ -71,13 +72,17 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({ onChange, disabled =
     if (!ctx) return;
     ctx.lineTo(x, y);
     ctx.stroke();
-    if (!hatTinte) setHatTinte(true);
+    if (!hatTinteRef.current) {
+      hatTinteRef.current = true;
+      setHatTinte(true);
+    }
   };
 
   const stop = () => {
+    if (!zeichnetRef.current) return;
     zeichnetRef.current = false;
     const canvas = canvasRef.current;
-    if (hatTinte && canvas) {
+    if (hatTinteRef.current && canvas) {
       onChange(canvas.toDataURL('image/png'));
     }
   };
@@ -88,6 +93,7 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({ onChange, disabled =
     if (!ctx || !canvas) return;
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
+    hatTinteRef.current = false;
     setHatTinte(false);
     onChange('');
   };
@@ -104,6 +110,7 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({ onChange, disabled =
         onPointerDown={start}
         onPointerMove={zieht}
         onPointerUp={stop}
+        onPointerCancel={stop}
         onPointerLeave={stop}
         className={
           'w-full max-w-md touch-none rounded-lg border border-ink-border bg-surface' +

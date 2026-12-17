@@ -363,3 +363,59 @@ async def test_fehlzeiten_enthaelt_efzg_ueberwachung_und_feldzeit_3monatsfrist()
     assert b"Clara Bau" in export_feldzeitstatistik(feld, "csv")
     assert export_feldzeitstatistik(feld, "xlsx").startswith(b"PK")
     assert export_feldzeitstatistik(feld, "pdf").startswith(b"%PDF")
+
+
+@pytest.mark.asyncio
+async def test_arbeitsnachweis_liefert_efzg_hinweise_ab_43_kalendertagen():
+    tid = uuid4()
+    emp_lang = _user(tid=tid, rolle="admin", name="Anna Bau")
+    emp_kurz = _user(tid=tid, rolle="mitarbeiter", name="Tom Kurz")
+
+    antrag_46d = SimpleNamespace(
+        id=uuid4(),
+        tenant_id=tid,
+        user_id=emp_lang.id,
+        typ="krank",
+        status="angezeigt",
+        von_datum=date(2026, 1, 1),
+        bis_datum=date(2026, 2, 15),
+    )
+    antrag_5d = SimpleNamespace(
+        id=uuid4(),
+        tenant_id=tid,
+        user_id=emp_kurz.id,
+        typ="krank",
+        status="genehmigt",
+        von_datum=date(2026, 2, 10),
+        bis_datum=date(2026, 2, 14),
+    )
+
+    queue = [
+        [emp_lang, emp_kurz],        # lade_mitarbeiter
+        [],                          # lade_zeilen
+        [],                          # lade_feiertage
+        [],                          # lade_vortraege
+        [emp_lang, emp_kurz],        # auswahl
+        [antrag_46d, antrag_5d],     # lade_efzg_ueberwachung -> _lade_krank_antraege
+    ]
+    with patch(
+        "app.services.portfolio_arbeitsnachweis.SchutzStatusService.lade",
+        AsyncMock(return_value={}),
+    ):
+        res = await lade_arbeitsnachweis(
+            _QueueDb(queue),
+            tenant_id=tid,
+            current_user=_token(emp_lang),
+            von_datum=date(2026, 2, 1),
+            bis_datum=date(2026, 2, 15),
+        )
+
+    assert "efzg_hinweise" in res
+    assert len(res["efzg_hinweise"]) == 1
+    item = res["efzg_hinweise"][0]
+    assert item["user_id"] == str(emp_lang.id)
+    assert item["name"] == "Anna Bau"
+    assert item["krank_kalendertage"] == 46
+    assert item["ueber_42_tage"] is True
+    assert item["hinweis"]
+

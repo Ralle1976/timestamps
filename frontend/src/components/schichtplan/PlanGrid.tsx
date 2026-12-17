@@ -12,9 +12,9 @@ import { cn } from '../../utils';
 
 const CODE_STYLES: Record<string, string> = {
   F: 'bg-amber-50 text-amber-900 border-amber-300',
-  S: 'bg-primary-50 text-primary-900 border-primary-300',
+  S: 'bg-primary-50 text-primary-ink border-primary-300',
   N: 'bg-stone-800 text-stone-50 border-stone-900',
-  WE: 'bg-primary-50 text-primary-900 border-primary-300',
+  WE: 'bg-primary-50 text-primary-ink border-primary-300',
 };
 
 const CODE_LABELS: Record<string, string> = {
@@ -127,7 +127,7 @@ export const PlanGrid: React.FC<PlanGridProps> = ({ plan, definitionen }) => {
                   {fmtTag(tag.datum)}
                 </span>
                 {overrideCodes.length > 0 && (
-                  <span className="rounded border border-primary-200 bg-primary-50 px-2 py-0.5 text-xs font-medium text-primary-800">
+                  <span className="rounded border border-primary-200 bg-primary-50 px-2 py-0.5 text-xs font-medium text-primary-ink">
                     Ausnahme: {overrideCodes.join(', ')}
                   </span>
                 )}
@@ -221,7 +221,7 @@ export const PlanGrid: React.FC<PlanGridProps> = ({ plan, definitionen }) => {
                   })}
                   <td className="px-3 py-2 text-right text-xs text-ink-muted">
                     {overrideCodes.length > 0 ? (
-                      <span className="rounded border border-primary-200 bg-primary-50 px-2 py-0.5 font-medium text-primary-800">
+                      <span className="rounded border border-primary-200 bg-primary-50 px-2 py-0.5 font-medium text-primary-ink">
                         Override: {overrideCodes.join(', ')}
                       </span>
                     ) : (

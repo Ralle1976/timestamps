@@ -6,7 +6,7 @@ refresh rotation, logout, password management). Kept separate from
 schemas.py (file-size governance).
 """
 from datetime import datetime
-from typing import List, Optional
+from typing import Any, Dict, List, Optional
 from uuid import UUID
 
 from pydantic import BaseModel, Field
@@ -49,6 +49,7 @@ class AuthUserResponse(BaseModel):
     erfassungsmodus: str = "kommen_gehen"
     kolonnen: List[UUID] = []
     preferred_locale: str = "de"
+    effektive_berechtigungen: Optional[Dict[str, Any]] = None
 
 
 class TokenPairResponse(BaseModel):

@@ -75,14 +75,33 @@ const PresetOnboardingDialog: React.FC = () => {
     };
   }, [user?.rolle, flagsGeladen, storedEinstellungen, laden]);
 
-  const spaeter = () => {
+  const spaeter = React.useCallback(() => {
     try {
       sessionStorage.setItem(AUSGELASSEN_KEY, '1');
     } catch {
       // sessionStorage kann blockiert sein - dann fragt der Dialog halt erneut.
     }
     setOffen(false);
-  };
+  }, []);
+
+  useEffect(() => {
+    if (!offen || presets.length === 0 || typeof document === 'undefined') return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !speichert) {
+        event.preventDefault();
+        spaeter();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [offen, presets.length, speichert, spaeter]);
 
   const speichern = async () => {
     if (!gewaehlt) return;
@@ -102,79 +121,88 @@ const PresetOnboardingDialog: React.FC = () => {
   if (!offen || presets.length === 0) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+    <div
+      data-testid="preset-onboarding-overlay"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-black/60 p-2 sm:p-4"
+    >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="branchen-onboarding-titel"
-        className="w-full max-w-2xl rounded-lg border border-ink-border bg-surface p-6"
+        className="flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden rounded-lg border border-ink-border bg-surface shadow-xl"
       >
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <Building2 className="h-5 w-5 text-primary-600" />
-              <h2 id="branchen-onboarding-titel" className="text-xl font-bold text-ink">
-                Welche Branche passt zu Ihrem Betrieb?
-              </h2>
-            </div>
-            <p className="mt-2 text-sm text-ink-muted">
-              Die Wahl steuert, welche Module sichtbar sind – etwa Kolonnen und GAEB im
-              Handwerk oder Stundenzettel im Büro. Sie können alles später ändern.
-            </p>
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-ink-border bg-surface px-4 py-3 sm:px-6 sm:py-4">
+          <div className="flex min-w-0 items-center gap-2">
+            <Building2 className="h-5 w-5 shrink-0 text-primary-ink" aria-hidden="true" />
+            <h2
+              id="branchen-onboarding-titel"
+              className="truncate text-base font-bold text-ink sm:text-xl"
+            >
+              Welche Branche passt zu Ihrem Betrieb?
+            </h2>
           </div>
           <button
             type="button"
             onClick={spaeter}
+            disabled={speichert}
             aria-label="Dialog schließen"
-            className="rounded p-1 text-ink-muted hover:bg-surface-sunken"
+            className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-surface-sunken hover:text-ink disabled:opacity-50"
           >
-            <X className="h-5 w-5" />
+            <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
-        <div className="mt-5 grid gap-2 sm:grid-cols-2">
-          {presets.map((preset) => (
-            <button
-              key={preset.id}
-              type="button"
-              onClick={() => setGewaehlt(preset.id)}
-              className={cn(
-                'rounded-md border p-3 text-left transition-colors',
-                gewaehlt === preset.id
-                  ? 'border-primary-600 bg-primary-50'
-                  : 'border-ink-border hover:border-ink-strong',
-              )}
-            >
-              <div className="text-sm font-semibold text-ink">{preset.name}</div>
-              <p className="mt-1 text-xs text-ink-muted">{preset.beschreibung}</p>
-            </button>
-          ))}
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3 sm:px-6 sm:py-4">
+          <p className="text-xs text-ink-muted sm:text-sm">
+            Die Wahl steuert, welche Module sichtbar sind – etwa Kolonnen und GAEB im
+            Handwerk oder Stundenzettel im Büro. Sie können alles später ändern.
+          </p>
+
+          <div className="mt-4 grid gap-2 sm:grid-cols-2">
+            {presets.map((preset) => (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => setGewaehlt(preset.id)}
+                className={cn(
+                  'rounded-md border p-3 text-left transition-colors',
+                  gewaehlt === preset.id
+                    ? 'border-primary-600 bg-primary-50'
+                    : 'border-ink-border hover:border-ink-strong',
+                )}
+              >
+                <div className="text-sm font-semibold text-ink">{preset.name}</div>
+                <p className="mt-1 text-xs text-ink-muted">{preset.beschreibung}</p>
+              </button>
+            ))}
+          </div>
+
+          {gewaehlt && (
+            <div className="mt-3 rounded-md border border-ink-border bg-surface-sunken px-3 py-2 text-xs text-ink">
+              <span className="font-semibold">Enthaltene Komfortmodule: </span>
+              {Object.entries(presets.find((p) => p.id === gewaehlt)?.flags ?? {})
+                .filter(([, aktiv]) => aktiv)
+                .map(([id]) => moduleLabels[id] ?? id)
+                .join(', ') || 'nur gesetzliche Basismodule'}
+              <span className="mt-1 block text-ink-muted">
+                Pflichtbereiche (Urlaub, Abwesenheiten, Monatsabschluss, Arbeitsunfälle &amp; Audit)
+                bleiben immer aktiv. Jederzeit unter „Einstellungen → Branche &amp; Module“
+                anpassbar oder rückgängig zu machen.
+              </span>
+            </div>
+          )}
+
+          {fehler && (
+            <p role="alert" className="mt-4 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+              {fehler}
+            </p>
+          )}
         </div>
 
-        {gewaehlt && (
-          <div className="mt-3 rounded-md border border-ink-border bg-surface-sunken px-3 py-2 text-xs text-ink">
-            <span className="font-semibold">Enthaltene Komfortmodule: </span>
-            {Object.entries(presets.find((p) => p.id === gewaehlt)?.flags ?? {})
-              .filter(([, aktiv]) => aktiv)
-              .map(([id]) => moduleLabels[id] ?? id)
-              .join(', ') || 'nur gesetzliche Basismodule'}
-            <span className="mt-1 block text-ink-muted">
-              Pflichtbereiche (Urlaub, Abwesenheiten, Monatsabschluss, Arbeitsunfälle &amp; Audit)
-              bleiben immer aktiv. Jederzeit unter „Einstellungen → Branche &amp; Module“
-              anpassbar oder rückgängig zu machen.
-            </span>
-          </div>
-        )}
-
-        {fehler && (
-          <p role="alert" className="mt-4 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-            {fehler}
-          </p>
-        )}
-
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-ink-border bg-surface px-4 py-2.5 sm:px-6 sm:py-3.5">
           <Button
             variant="ghost"
+            size="sm"
             onClick={() => {
               spaeter();
               navigate('/einstellungen/branchen');
@@ -183,11 +211,16 @@ const PresetOnboardingDialog: React.FC = () => {
           >
             Grundsätze &amp; Details öffnen
           </Button>
-          <div className="flex gap-2">
-            <Button variant="ghost" onClick={spaeter} disabled={speichert}>
+          <div className="ms-auto flex flex-wrap gap-2">
+            <Button variant="ghost" size="sm" onClick={spaeter} disabled={speichert}>
               Später
             </Button>
-            <Button onClick={() => void speichern()} isLoading={speichert} disabled={!gewaehlt}>
+            <Button
+              size="sm"
+              onClick={() => void speichern()}
+              isLoading={speichert}
+              disabled={!gewaehlt}
+            >
               Branche übernehmen
             </Button>
           </div>

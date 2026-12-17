@@ -102,7 +102,7 @@ export const MeineZeitPanel: React.FC = () => {
         className="zr-schichtkante-ruht rounded-lg border border-ink-border bg-surface p-5"
       >
         <div className="flex items-center gap-2 text-ink">
-          <Clock className="h-5 w-5 text-primary-600" aria-hidden="true" />
+          <Clock className="h-5 w-5 text-primary-ink" aria-hidden="true" />
           <h2 className="text-base font-semibold">Meine Zeit</h2>
         </div>
         <p className="mt-2 text-sm text-ink-muted">
@@ -183,7 +183,7 @@ export const MeineZeitPanel: React.FC = () => {
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Clock className="h-5 w-5 text-primary-600" aria-hidden="true" />
+          <Clock className="h-5 w-5 text-primary-ink" aria-hidden="true" />
           <h2 className="text-base font-semibold text-ink">Meine Zeit</h2>
         </div>
         <span
@@ -199,7 +199,7 @@ export const MeineZeitPanel: React.FC = () => {
 
       {isBackoffice && user && (
         <div className="mt-3 flex items-start gap-2 rounded border border-ink-border bg-surface-sunken px-3 py-2 text-xs text-ink-muted">
-          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary-600" aria-hidden="true" />
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary-ink" aria-hidden="true" />
           <span>
             Sie stempeln als <strong className="text-ink">{displayName(user)}</strong> — eigene
             Arbeitszeit (nicht für andere; Freigaben bleiben im Vier-Augen-Prinzip).
@@ -255,7 +255,7 @@ export const MeineZeitPanel: React.FC = () => {
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-ink-border pt-3 text-sm">
         <Link
           to="/dashboard"
-          className="inline-flex min-h-[44px] items-center gap-1.5 font-medium text-primary-700 hover:text-primary-800 hover:underline"
+          className="inline-flex min-h-[44px] items-center gap-1.5 font-medium text-primary-ink hover:text-primary-ink hover:underline"
         >
           <span>Meine Zeit öffnen</span>
           <ArrowRight className="h-4 w-4" aria-hidden="true" />

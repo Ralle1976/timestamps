@@ -186,7 +186,7 @@ function Fuss({ state, vorschau, pruefung, kannRueckgaengig, speichert, aktionen
               type="button"
               onClick={aktionen.notizLoeschen}
               disabled={speichert}
-              className="ml-2 font-semibold text-primary-700 underline hover:no-underline"
+              className="ml-2 font-semibold text-primary-ink underline hover:no-underline"
             >
               Notiz entfernen
             </button>

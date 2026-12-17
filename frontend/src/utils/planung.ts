@@ -55,7 +55,7 @@ export const ARBEITSTAG_LABEL: Record<Arbeitstag, string> = {
 
 /** Heutiger Kalendertag der Ortszeit (yyyy-MM-dd). */
 export function heuteString(now: Date = new Date()): string {
-  return formatDate(now);
+  return formatDate(now, 'yyyy-MM-dd');
 }
 
 /** "12.50" → "12,50"; fehlende Werte zeigen den Platzhalter. */

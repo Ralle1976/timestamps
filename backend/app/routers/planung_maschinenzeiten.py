@@ -11,7 +11,7 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.auth import get_current_tenant_id, require_admin, TokenPayload
+from app.core.auth import get_current_tenant_id, require_planer, TokenPayload
 from app.core.limiter import limiter
 from app.core.rate_limits import RATE_LIMITS
 from app.db.database import get_db
@@ -41,7 +41,7 @@ async def maschinenzeiten_liste(
     von: Optional[datetime] = Query(None),
     bis: Optional[datetime] = Query(None),
     ressource_id: Optional[uuid.UUID] = Query(None),
-    current_user: TokenPayload = Depends(require_admin),
+    current_user: TokenPayload = Depends(require_planer),
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):
@@ -57,7 +57,7 @@ async def maschinenzeiten_liste(
 async def maschinenzeit_anlegen(
     request: Request,
     data: MaschinenzeitIn,
-    current_user: TokenPayload = Depends(require_admin),
+    current_user: TokenPayload = Depends(require_planer),
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):
@@ -80,7 +80,7 @@ async def maschinenzeit_storno(
     request: Request,
     eintrag_id: uuid.UUID,
     data: MaschinenzeitStornoIn,
-    current_user: TokenPayload = Depends(require_admin),
+    current_user: TokenPayload = Depends(require_planer),
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):
@@ -106,7 +106,7 @@ async def maschinenzeit_storno(
 async def nachkalkulation(
     request: Request,
     auftrag_id: uuid.UUID,
-    current_user: TokenPayload = Depends(require_admin),
+    current_user: TokenPayload = Depends(require_planer),
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):

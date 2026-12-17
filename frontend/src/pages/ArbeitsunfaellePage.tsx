@@ -12,6 +12,7 @@ import { BereichsHistorieButton } from "../components/audit";
 import { BereichsLeitfaden, Button, Card, ErrorBanner } from "../components/common";
 import { MainLayout } from "../layouts";
 import { UnfallDetail, UnfallForm } from "../components/arbeitsunfall";
+import { useAuth } from "../hooks";
 import {
   fetchArbeitsunfaelle,
   getErrorMessage,
@@ -28,7 +29,7 @@ const STATUS_CHIP: Record<
   gemeldet: { label: "BG-gemeldet", klasse: "bg-green-100 text-green-800" },
   abgeschlossen: {
     label: "Abgeschlossen",
-    klasse: "bg-primary-100 text-primary-700",
+    klasse: "bg-primary-100 text-primary-ink",
   },
   storniert: { label: "Storniert", klasse: "bg-red-100 text-red-800" },
 };
@@ -45,6 +46,8 @@ const STATUS_FILTER: { wert: StatusFilter; label: string }[] = [
 type StatusFilter = "" | ArbeitsunfallStatus;
 
 export const ArbeitsunfaellePage: React.FC = () => {
+  const { user, isReadOnly } = useAuth();
+  const canWrite = !(isReadOnly || user?.rolle === "pruefer_readonly");
   const [liste, setListe] = useState<Arbeitsunfall[]>([]);
   const [mitarbeiter, setMitarbeiter] = useState<MitarbeiterOption[]>([]);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("");
@@ -103,10 +106,12 @@ export const ArbeitsunfaellePage: React.FC = () => {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <BereichsHistorieButton bereich="arbeitsunfaelle" label="Änderungshistorie Unfälle" />
-            <Button size="sm" onClick={() => setNeu(true)}>
-              <Plus className="mr-1 h-4 w-4" />
-              Neu
-            </Button>
+            {canWrite && (
+              <Button size="sm" onClick={() => setNeu(true)}>
+                <Plus className="mr-1 h-4 w-4" />
+                Neu
+              </Button>
+            )}
           </div>
         </div>
 
@@ -121,7 +126,7 @@ export const ArbeitsunfaellePage: React.FC = () => {
 
         {fehler && <ErrorBanner message={fehler} />}
 
-        {neu ? (
+        {canWrite && neu ? (
           <Card>
             <h2 className="mb-4 text-lg font-semibold text-ink">
               Neue Unfall-Dokumentation

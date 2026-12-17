@@ -9,9 +9,9 @@ import type { UiVariantMeta } from '../types';
 
 export const BRUSHED_GRAPHITE: UiVariantMeta = {
   key: 'brushed_graphite',
-  label: 'Brushed Graphite',
+  label: 'Brushed Graphite (Satin-Chrom)',
   description:
-    'Dunkler Graphit-Grund mit feinen Haarlinien, Satin-Flächen und Chrom-Lichtkanten.',
+    'Neutraler Titanium-Graphit-Grund mit feinen Haarlinien, Satin-Flächen und Chrom-Lichtkanten.',
   badge: 'Studio · Opt-in',
   radiusLabel: '8px Präzise',
   densityLabel: 'Ausgewogen',
@@ -27,26 +27,26 @@ export interface GraphiteBase {
   textMuted: string;
 }
 
-/** Hell: lifted satin surfaces. */
+/** Hell: lifted titanium satin surfaces. */
 export const GRAPHITE_SATIN: GraphiteBase = {
-  canvas: '#10141B',
-  surface: '#171C25',
-  surfaceSunken: '#0B0E13',
-  border: '#2A3342',
-  borderStrong: '#7D8A9E',
-  text: '#EEF1F5',
-  textMuted: '#A7B0BF',
+  canvas: '#131519',
+  surface: '#1B1E24',
+  surfaceSunken: '#0D0E12',
+  border: '#2E333D',
+  borderStrong: '#7E8696',
+  text: '#F1F3F6',
+  textMuted: '#ABB2BF',
 };
 
-/** Dunkel: the deep graphite base. */
+/** Dunkel: deep anodized graphite base. */
 export const GRAPHITE_DEEP: GraphiteBase = {
-  canvas: '#0B0E13',
-  surface: '#10141B',
-  surfaceSunken: '#07090D',
-  border: '#2A3342',
-  borderStrong: '#7D8A9E',
-  text: '#EEF1F5',
-  textMuted: '#A7B0BF',
+  canvas: '#0A0B0E',
+  surface: '#121418',
+  surfaceSunken: '#060709',
+  border: '#262A32',
+  borderStrong: '#767E8E',
+  text: '#F1F3F6',
+  textMuted: '#ABB2BF',
 };
 
 export interface SignalTokens {
@@ -56,14 +56,22 @@ export interface SignalTokens {
   warningSubtle: string;
   danger: string;
   dangerSubtle: string;
+  info: string;
+  infoSubtle: string;
+  violet: string;
+  violetSubtle: string;
 }
 
-/** Terracotta/cyan status accents instead of green/red — >= 6.8:1 on graphite. */
+/** Harmonized neutral-graphite status accents (>= 6.0:1 on satin/deep and subtle fills). */
 export const GRAPHITE_SIGNALS: SignalTokens = {
-  success: '#67D6E6',
-  successSubtle: '#0E2A30',
-  warning: '#F0C75E',
-  warningSubtle: '#2C2512',
-  danger: '#EE8470',
-  dangerSubtle: '#2E1A17',
+  success: '#4ADE80',
+  successSubtle: '#102419',
+  warning: '#FBBF24',
+  warningSubtle: '#261D0B',
+  danger: '#F87171',
+  dangerSubtle: '#2A1214',
+  info: '#60A5FA',
+  infoSubtle: '#101F33',
+  violet: '#C4B5FD',
+  violetSubtle: '#1F1830',
 };

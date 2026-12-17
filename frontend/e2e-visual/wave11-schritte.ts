@@ -106,7 +106,9 @@ export async function forensikSeite(page: Page): Promise<void> {
     await expect(marker).toContainText('Schweregrad');
   }
   const formen = await karten.locator('li svg').evaluateAll((symbole) =>
-    symbole.map((symbol) => symbol.getAttribute('class') ?? '')
+    symbole.map(
+      (symbol) => Array.from(symbol.classList).find((klasse) => klasse.startsWith('lucide-')) ?? ''
+    )
   );
   const erwartet = FORENSIK.ereignisse.flatMap((ereignis) =>
     ereignis.anomalien.map((fund) => MARKER_FORM[fund.grad])
@@ -123,7 +125,7 @@ export async function forensikSeite(page: Page): Promise<void> {
 
   // Erste Karte aufgeklappt, damit der Proof auch Kennung und Rohwerte zeigt
   await karten.first().locator('summary').click();
-  await expect(karten.first().locator('dd').first()).toHaveText(FORENSIK.ereignisse[0].id);
+  await expect(karten.first().locator('details dd').first()).toHaveText(FORENSIK.ereignisse[0].id);
 }
 
 export const wunschberichtKarte = (page: Page) => page.getByTestId('wunschbericht-builder');

@@ -30,7 +30,11 @@ import {
   setAuftragStatus,
   type MerkmalDefinition,
 } from '../services';
-import type { Auftrag, ProjectStatus } from '../types';
+import {
+  darfAuswertungExportieren,
+  type Auftrag,
+  type ProjectStatus,
+} from '../types';
 
 const STATUS_OPTIONEN: { wert: ProjectStatus; label: string }[] = [
   { wert: 'aktiv', label: 'Aktiv' },
@@ -40,7 +44,8 @@ const STATUS_OPTIONEN: { wert: ProjectStatus; label: string }[] = [
 ];
 
 export const AuftraegePage: React.FC = () => {
-  const { isAdmin } = useAuth();
+  const { user, isAdmin, canExportAnalytics } = useAuth();
+  const canExport = canExportAnalytics ?? darfAuswertungExportieren(user);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [liste, setListe] = useState<Auftrag[]>([]);
@@ -138,7 +143,7 @@ export const AuftraegePage: React.FC = () => {
 
   const statusBadge = (a: Auftrag): string => {
     const basis = 'rounded px-1.5 py-0.5 text-xs font-medium ';
-    if (a.typ === 'intern') return basis + 'bg-primary-100 text-primary-700';
+    if (a.typ === 'intern') return basis + 'bg-primary-100 text-primary-ink';
     switch (a.status) {
       case 'aktiv': return basis + 'bg-green-100 text-green-700';
       case 'pausiert': return basis + 'bg-yellow-100 text-yellow-700';
@@ -178,7 +183,7 @@ export const AuftraegePage: React.FC = () => {
                 onClick={() => setAnsicht('stammdaten')}
                 className={
                   ansicht === 'stammdaten'
-                    ? 'inline-flex min-h-[40px] items-center gap-1.5 bg-primary-600 px-3 text-xs font-semibold text-white'
+                    ? 'inline-flex min-h-[40px] items-center gap-1.5 bg-primary-600 px-3 text-xs font-semibold text-primary-contrast'
                     : 'inline-flex min-h-[40px] items-center gap-1.5 bg-surface px-3 text-xs font-medium text-ink hover:bg-surface-sunken'
                 }
               >
@@ -196,7 +201,7 @@ export const AuftraegePage: React.FC = () => {
                 }}
                 className={
                   ansicht === 'leistungsnachweis'
-                    ? 'inline-flex min-h-[40px] items-center gap-1.5 bg-primary-600 px-3 text-xs font-semibold text-white'
+                    ? 'inline-flex min-h-[40px] items-center gap-1.5 bg-primary-600 px-3 text-xs font-semibold text-primary-contrast'
                     : 'inline-flex min-h-[40px] items-center gap-1.5 bg-surface px-3 text-xs font-medium text-ink hover:bg-surface-sunken'
                 }
               >
@@ -211,7 +216,7 @@ export const AuftraegePage: React.FC = () => {
                 onClick={() => setAnsicht('pruefprotokolle')}
                 className={
                   ansicht === 'pruefprotokolle'
-                    ? 'inline-flex min-h-[40px] items-center gap-1.5 bg-primary-600 px-3 text-xs font-semibold text-white'
+                    ? 'inline-flex min-h-[40px] items-center gap-1.5 bg-primary-600 px-3 text-xs font-semibold text-primary-contrast'
                     : 'inline-flex min-h-[40px] items-center gap-1.5 bg-surface px-3 text-xs font-medium text-ink hover:bg-surface-sunken'
                 }
               >
@@ -227,7 +232,7 @@ export const AuftraegePage: React.FC = () => {
         <ErrorBanner message={error} />
 
         {ansicht === 'leistungsnachweis' ? (
-          <LeistungsnachweisPanel initialAuftragId={nachweisAuftragId} canExport />
+          <LeistungsnachweisPanel initialAuftragId={nachweisAuftragId} canExport={canExport} />
         ) : ansicht === 'pruefprotokolle' ? (
           <PruefprotokollAssistent
             auftragId={gewaehlt?.id}
@@ -238,7 +243,7 @@ export const AuftraegePage: React.FC = () => {
           <Card variant="elevated">
             <CardHeader>
               <div className="flex items-center gap-2">
-                <Briefcase className="h-5 w-5 text-primary-600" />
+                <Briefcase className="h-5 w-5 text-primary-ink" />
                 <CardTitle>Aufträge ({gefilterteAuftraege.length})</CardTitle>
                 <InfoTooltip
                   title={DOMAIN_TOOLTIPS.auftragsbuchung.title}
@@ -307,7 +312,7 @@ export const AuftraegePage: React.FC = () => {
                     className={
                       'w-full rounded-md px-3 py-2 text-left text-sm transition-colors duration-150 ' +
                       (gewaehlt?.id === a.id
-                        ? 'bg-primary-50 text-primary-900 ring-1 ring-primary-300'
+                        ? 'bg-primary-50 text-primary-ink ring-1 ring-primary-300'
                         : 'text-ink hover:bg-surface-sunken')
                     }
                   >
@@ -345,12 +350,12 @@ export const AuftraegePage: React.FC = () => {
                         }}
                         className="inline-flex items-center gap-1.5 rounded-md border border-ink-strong bg-surface px-3 py-1.5 text-xs font-semibold text-ink hover:bg-surface-sunken"
                       >
-                        <BarChart3 className="h-3.5 w-3.5 text-primary-600" aria-hidden="true" />
+                        <BarChart3 className="h-3.5 w-3.5 text-primary-ink" aria-hidden="true" />
                         Leistungsnachweis
                       </button>
                       <Link
                         to={`/auftraege/${gewaehlt.id}`}
-                        className="inline-flex items-center gap-1.5 rounded-md border border-primary-300 bg-primary-50 px-3 py-1.5 text-xs font-semibold text-primary-800 hover:bg-primary-100"
+                        className="inline-flex items-center gap-1.5 rounded-md border border-primary-300 bg-primary-50 px-3 py-1.5 text-xs font-semibold text-primary-ink hover:bg-primary-100"
                       >
                         <FolderKanban className="h-3.5 w-3.5" aria-hidden="true" />
                         Bauakte &amp; Fotos
@@ -368,7 +373,7 @@ export const AuftraegePage: React.FC = () => {
                 </CardHeader>
                 <CardContent>
                   {gewaehlt.typ === 'intern' ? (
-                    <p className="mb-3 rounded-md bg-primary-50 px-3 py-2 text-xs text-primary-700">
+                    <p className="mb-3 rounded-md bg-primary-50 px-3 py-2 text-xs text-primary-ink">
                       Interner Gemeinkosten-Sammelauftrag — immer aktiv und buchbar,
                       nicht löschbar oder deaktivierbar.
                     </p>

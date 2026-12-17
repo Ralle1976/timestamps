@@ -146,6 +146,13 @@ class ZeitbuchungStartRequest(BaseModel):
                 raise ValueError("GPS purpose (zweck) required for location tracking")
         return self
 
+    @field_validator("sichtbarkeit", mode="before")
+    @classmethod
+    def normalize_sichtbarkeit(cls, v):
+        if isinstance(v, str) and v.strip().lower() == "kunde":
+            return "kundenrelevant"
+        return v
+
     @field_validator("notiz", "intern_notiz", "kunden_leistungsbeschreibung")
     @classmethod
     def sanitize_text(cls, v: Optional[str]) -> Optional[str]:

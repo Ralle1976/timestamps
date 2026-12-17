@@ -120,4 +120,31 @@ describe('Theme parity — static CSS, runtime tokens, API sandbox', () => {
     const offenders = await sourceHits('src', /var\(--zr-[a-z0-9-]+\)\]\/\d+/);
     expect(offenders).toEqual([]);
   });
+
+  it('exposes accentText/contrast tokens in Tailwind and pill/dark-safety-net classes in index.css', () => {
+    const tw = read('tailwind.config.js');
+    expect(tw).toContain("contrast: 'rgb(var(--zr-accent-contrast-rgb) / <alpha-value>)'");
+    expect(tw).toContain("ink: 'rgb(var(--zr-accent-text-rgb) / <alpha-value>)'");
+    expect(tw).toContain("contrast: 'rgb(var(--zr-success-contrast-rgb) / <alpha-value>)'");
+    expect(tw).toContain("contrast: 'rgb(var(--zr-warning-contrast-rgb) / <alpha-value>)'");
+    expect(tw).toContain("contrast: 'rgb(var(--zr-danger-contrast-rgb) / <alpha-value>)'");
+
+    for (const pill of [
+      '.zr-pill-success',
+      '.zr-pill-warning',
+      '.zr-pill-danger',
+      '.zr-pill-info',
+      '.zr-pill-violet',
+      '.zr-pill-neutral',
+      '.zr-pill-accent',
+    ]) {
+      expect(indexCss).toContain(pill);
+    }
+    expect(indexCss).toContain('[data-theme="dark"] .text-primary-700');
+    expect(indexCss).toContain('[data-theme="dark"] .bg-warning-600.text-white');
+    expect(indexCss).toContain('[data-theme="dark"] .bg-amber-100');
+    expect(indexCss).toContain('[data-theme="dark"] .bg-emerald-100');
+    expect(indexCss).toContain('[data-theme="dark"] .bg-sky-100');
+    expect(indexCss).toContain('[data-theme="dark"] .bg-violet-100');
+  });
 });

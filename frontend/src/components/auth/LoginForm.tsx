@@ -135,7 +135,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ portal }) => {
             </>
           ) : (
             <div className="flex items-center justify-center gap-2">
-              <LogIn className="h-6 w-6 text-primary-600" aria-hidden="true" />
+              <LogIn className="h-6 w-6 text-primary-ink" aria-hidden="true" />
               <CardTitle>TimeStamps Login</CardTitle>
             </div>
           )}
@@ -232,7 +232,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ portal }) => {
           <div className="text-center">
             <Link
               to="/passwort-vergessen"
-              className="inline-flex min-h-[44px] items-center text-sm font-medium text-primary-700 hover:underline"
+              className="inline-flex min-h-[44px] items-center text-sm font-medium text-primary-ink hover:underline"
             >
               Passwort vergessen?
             </Link>
@@ -251,13 +251,13 @@ export const LoginForm: React.FC<LoginFormProps> = ({ portal }) => {
           <PortalLink
             ziel={wechselZiel}
             state={location.state}
-            className="flex min-h-[44px] items-center justify-center text-sm font-medium text-primary-700 hover:underline"
+            className="flex min-h-[44px] items-center justify-center text-sm font-medium text-primary-ink hover:underline"
           />
         )}
         {externalEmployeeHref && !error?.wechsel && (
           <a
             href={externalEmployeeHref}
-            className="flex min-h-[44px] items-center justify-center text-sm font-medium text-primary-700 hover:underline"
+            className="flex min-h-[44px] items-center justify-center text-sm font-medium text-primary-ink hover:underline"
           >
             Zum Mitarbeiter-Portal
           </a>

@@ -104,7 +104,7 @@ export const AuditChangeHistoryPanel: React.FC<AuditChangeHistoryPanelProps> = (
       <CardHeader>
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2">
-            <History className="h-5 w-5 shrink-0 text-primary-600" aria-hidden="true" />
+            <History className="h-5 w-5 shrink-0 text-primary-ink" aria-hidden="true" />
             <CardTitle className="truncate">{title ?? t('audit.title')}</CardTitle>
           </div>
           <Button
@@ -174,7 +174,7 @@ export const AuditChangeHistoryPanel: React.FC<AuditChangeHistoryPanelProps> = (
                       {ENTITY_LABELS[item.entity_type] ?? item.entity_type}
                     </span>
                     {item.valid_from_date && (
-                      <span className="inline-flex items-center gap-1 rounded border border-primary-600/30 bg-primary-50 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-primary-700">
+                      <span className="inline-flex items-center gap-1 rounded border border-primary-600/30 bg-primary-50 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-primary-ink">
                         <Calendar className="h-3 w-3" aria-hidden="true" />
                         {t('audit.validFrom')}: {item.valid_from_date}
                       </span>

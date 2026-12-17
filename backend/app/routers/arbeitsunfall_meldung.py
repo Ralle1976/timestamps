@@ -24,7 +24,7 @@ from app.core.limiter import limiter
 from app.core.rate_limits import RATE_LIMITS
 from app.db.database import get_db
 from app.models.tenant import Tenant
-from app.routers.arbeitsunfaelle import ist_backoffice
+from app.routers.arbeitsunfaelle import ist_backoffice, require_arbeitsunfall_schreiber
 from app.repositories.audit_repo import AuditRepo
 from app.schemas.arbeitsunfall import (
     ArbeitsunfallMeldungRequest,
@@ -61,7 +61,7 @@ async def melde_arbeitsunfall(
     request: Request,
     unfall_id: uuid.UUID,
     data: ArbeitsunfallMeldungRequest,
-    current_user: TokenPayload = Depends(require_admin),
+    current_user: TokenPayload = Depends(require_arbeitsunfall_schreiber),
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):
@@ -106,7 +106,7 @@ async def melde_arbeitsunfall(
 async def schliesse_arbeitsunfall_ab(
     request: Request,
     unfall_id: uuid.UUID,
-    current_user: TokenPayload = Depends(require_admin),
+    current_user: TokenPayload = Depends(require_arbeitsunfall_schreiber),
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):

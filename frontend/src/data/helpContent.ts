@@ -221,6 +221,7 @@ export const MODULE_GUIDES: ModuleGuide[] = [
       'Wechseln Sie zwischen Tag, Liste, Woche, Monat und Team-Matrix; die Verwaltung startet in der Team-Ansicht.',
       'Im Umfang wählen Sie „Alle Mitarbeiter“ oder eine Kolonne — ein Filter auf einen einzelnen Mitarbeiter ist nicht möglich.',
       'In der Matrix bedeuten Farbe, Icon und Text den Tagesstatus; ein Schloss markiert die Export-Sperre wegen eines offenen Korrekturantrags.',
+      'Antippen oder Klicken einer Zelle klappt unter der Zeile ihre Begründung auf: Status, Arbeitszeit, Fehlbuchungen, Hinweise und Sperrgrund — auch am Smartphone ohne Tooltip. Erneutes Antippen, „Details schließen“ oder Escape (Fokus in der Matrix) schließt die Zeile.',
     ],
   },
   {

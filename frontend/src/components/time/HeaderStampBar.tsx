@@ -103,7 +103,7 @@ const HeaderStampBarInner: React.FC = () => {
           primaryTyp: 'gehen' as TimeEntryType,
           primaryLabel: 'Feierabend',
           primaryIcon: LogOut,
-          primaryClass: 'bg-danger-600 text-white hover:bg-red-800',
+          primaryClass: 'bg-danger-600 text-[var(--zr-danger-contrast)] hover:opacity-90',
         }
       : ruhezeitAktiv
       ? {
@@ -140,7 +140,7 @@ const HeaderStampBarInner: React.FC = () => {
           primaryTyp: 'pause_ende' as TimeEntryType,
           primaryLabel: 'Pause beenden',
           primaryIcon: Play,
-          primaryClass: 'bg-primary-600 text-white hover:bg-primary-700',
+          primaryClass: 'bg-primary-600 text-primary-contrast hover:bg-primary-700',
         }
       : {
               label: 'Nicht gestempelt',
@@ -150,7 +150,7 @@ const HeaderStampBarInner: React.FC = () => {
               primaryTyp: 'kommen' as TimeEntryType,
               primaryLabel: 'Arbeit starten',
               primaryIcon: LogIn,
-              primaryClass: 'bg-primary-600 text-white hover:bg-primary-700',
+              primaryClass: 'bg-primary-600 text-primary-contrast hover:bg-primary-700',
             };
 
   const StatusIcon = statusMeta.icon;

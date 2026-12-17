@@ -18,13 +18,19 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 import ipaddress
-import re
 import socket
 import struct
 import time
 from typing import Dict, List, Optional, Tuple
 from zoneinfo import ZoneInfo
 
+from app.core.ssrf import (
+    BLOCKED_HOST_SUFFIXES as _BLOCKED_SUFFIXES,
+    HOSTNAME_RE as _HOSTNAME_RE,
+    is_public_ip as _is_public_ip,
+    resolve_public_targets,
+    validate_public_hostname,
+)
 from app.utils.schichtpaarung import resolve_zeitzone
 
 NTP_EPOCH_DELTA = 2208988800  # Sekunden zwischen 1900-01-01 und 1970-01-01
@@ -35,11 +41,6 @@ DEFAULT_ZEITSERVER_HOSTS: Tuple[str, ...] = (
     "de.pool.ntp.org",
 )
 VALID_ZEITQUELLE_MODI = ("system_ntp", "ntp_abgleich")
-
-_HOSTNAME_RE = re.compile(
-    r"^(?=.{3,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$"
-)
-_BLOCKED_SUFFIXES = (".local", ".internal", ".localhost", ".lan", ".home", ".arpa")
 
 _WOCHENTAGE_DE = (
     "Montag",
@@ -80,46 +81,11 @@ def parse_zeitserver_hosts(raw: Optional[str]) -> List[str]:
     return hosts
 
 
-def _is_public_ip(ip_str: str) -> bool:
-    """True nur fuer global routbare oeffentliche IP-Adressen (kein Loopback/Privat/Link-Local)."""
-    ip = ipaddress.ip_address(ip_str.split("%", 1)[0])
-    return (
-        ip.is_global
-        and not ip.is_private
-        and not ip.is_loopback
-        and not ip.is_link_local
-        and not ip.is_multicast
-        and not ip.is_reserved
-        and not ip.is_unspecified
-    )
-
-
 def _resolve_public_ntp_targets(host: str) -> List[Tuple[int, str]]:
     """Loest Hostnamen per DNS auf und lehnt jede nicht-oeffentliche Ziel-IP ab."""
-    infos = socket.getaddrinfo(host, 123, type=socket.SOCK_DGRAM)
-    ipv4_targets: List[Tuple[int, str]] = []
-    ipv6_targets: List[Tuple[int, str]] = []
-    seen: set[Tuple[int, str]] = set()
-    for family, _, _, _, sockaddr in infos:
-        if family not in (socket.AF_INET, socket.AF_INET6) or not sockaddr:
-            continue
-        ip_raw = str(sockaddr[0]).split("%", 1)[0]
-        if not _is_public_ip(ip_raw):
-            raise ValueError(
-                f"Zeitserver-Hostname '{host}' löst auf eine nicht-öffentliche Adresse auf: {ip_raw}"
-            )
-        target = (family, ip_raw)
-        if target in seen:
-            continue
-        seen.add(target)
-        if family == socket.AF_INET:
-            ipv4_targets.append(target)
-        else:
-            ipv6_targets.append(target)
-    targets = ipv4_targets + ipv6_targets
-    if not targets:
-        raise ValueError(f"Zeitserver-Hostname '{host}' lieferte keine gültige Zieladresse.")
-    return targets
+    return resolve_public_targets(
+        host, 123, socktype=socket.SOCK_DGRAM, getaddrinfo_fn=socket.getaddrinfo
+    )
 
 
 def validate_zeitserver_hosts(raw: Optional[str]) -> str:
@@ -129,19 +95,16 @@ def validate_zeitserver_hosts(raw: Optional[str]) -> str:
         raise ValueError("Mindestens ein gültiger öffentlicher Zeitserver-Hostname erforderlich.")
     if len(hosts) > 6:
         raise ValueError("Maximal 6 Zeitserver-Hostnamen sind zulässig.")
+    normalized: List[str] = []
     for host in hosts:
-        if any(host.endswith(suffix) for suffix in _BLOCKED_SUFFIXES):
-            raise ValueError(f"Lokaler oder reservierter Hostname nicht zulässig: {host}")
-        if not _HOSTNAME_RE.match(host):
-            raise ValueError(
-                f"Ungültiger Zeitserver-Hostname '{host}'. Erwartet z. B. ptbtime1.ptb.de"
-            )
+        clean_host = validate_public_hostname(host)
         try:
-            _resolve_public_ntp_targets(host)
+            _resolve_public_ntp_targets(clean_host)
         except socket.gaierror:
             # Ohne DNS-Netz (z. B. isolierte Tests) erst beim konkreten Sendeversuch aufloesen.
             pass
-    return ", ".join(hosts)
+        normalized.append(clean_host)
+    return ", ".join(normalized)
 
 
 def _sntp_query_sync(host: str, timeout_sec: float = 1.2) -> Tuple[datetime, int]:

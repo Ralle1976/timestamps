@@ -44,7 +44,7 @@ export const EfzgHinweisSlot: React.FC<EfzgHinweisSlotProps> = ({
             {hatWarnung ? (
               <AlertTriangle className="h-4 w-4 shrink-0 text-danger-600" aria-hidden="true" />
             ) : (
-              <HeartPulse className="h-4 w-4 shrink-0 text-primary-600" aria-hidden="true" />
+              <HeartPulse className="h-4 w-4 shrink-0 text-primary-ink" aria-hidden="true" />
             )}
             <span>EFZG-Hinweis-Slot (&gt; 42 Tage Entgeltfortzahlung)</span>
             {zeitraumLabel && (

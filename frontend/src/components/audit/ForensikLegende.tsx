@@ -58,7 +58,7 @@ export function ForensikZusammenfassung({ daten }: { daten: ForensikAntwort }) {
 export function ForensikLegende({ schwellen }: { schwellen: Record<string, number> }) {
   return (
     <details className="group rounded-lg border border-ink-border bg-surface-canvas px-4 py-1 text-sm">
-      <summary className="flex min-h-[44px] cursor-pointer list-none items-center gap-1.5 text-sm font-medium text-primary-700 hover:text-primary-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1C1B18]">
+      <summary className="flex min-h-[44px] cursor-pointer list-none items-center gap-1.5 text-sm font-medium text-primary-ink hover:text-primary-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1C1B18]">
         <ChevronRight
           className="h-4 w-4 transition-transform duration-150 group-open:rotate-90"
           aria-hidden="true"

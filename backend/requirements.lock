@@ -16,8 +16,10 @@
 #   6. Commit requirements.lock
 #
 # HINWEIS:
-#   Dieses File pinnt ALLE Dependencies inklusive transitive Dependencies
-#   für reproduzierbare Builds und Security.
+#   Dieses File dokumentiert den gepinnten Lock-Snapshot inklusive transitiver
+#   Dependencies. Maßgebliche Produktions-/CI-Quelle ist `requirements.txt`.
+#   (`python-jose`/`ecdsa` wurden abgelöst durch `PyJWT[crypto]>=2.15.1`;
+#   `bcrypt` bleibt wegen `passlib==1.7.4` auf `4.2.1` gepinnt.)
 # =============================================================================
 
 # =============================================================================
@@ -69,7 +71,8 @@ cffi==1.17.1
 pycparser==2.22
 
 passlib==1.7.4
-bcrypt==5.0.0
+# Bewusster Pin: passlib 1.7.4 ist inkompatibel mit bcrypt >= 5.0 (abgeglichen mit requirements.txt)
+bcrypt==4.2.1
 
 python-multipart==0.0.31
 
@@ -176,14 +179,14 @@ filelock==4.6.1
 # - fastapi 0.108.0 → 0.121.2 (CVE-2024-47874, CVE-2024-24762)
 # - aiohttp 3.9.1 → 3.13.2 (5 CVEs inkl. CVE-2024-23334)
 # - python-multipart 0.0.6 → 0.0.20 (CVE-2024-24762, CVE-2024-53981)
-# - PyJWT[crypto]>=2.10.1 (replaced python-jose / ecdsa)
+# - PyJWT[crypto]>=2.15.1 (replaced python-jose / ecdsa)
 # - cryptography 41.0.7 → 46.0.3 (verschiedene CVEs)
 #
 # BREAKING CHANGES:
 # - FastAPI: Dependencies mit yield müssen exceptions re-raisen (v0.110.0)
 # - FastAPI: Installation method changed zu "fastapi[standard]" (v0.112.0)
 # - Pydantic: serialize_as_any behavior changed (v2.12.0)
-# - bcrypt: Major update 4.x → 5.x (test password verification!)
+# - bcrypt: bewusst auf 4.2.1 gepinnt (passlib 1.7.4 ist inkompatibel mit bcrypt >= 5.0)
 #
 # SIEHE:
 # - docs/security/DEPENDENCY_VULNERABILITIES.md

@@ -54,8 +54,10 @@ export const HinweisBell: React.FC = () => {
       {gesamt > 0 && (
         <span
           className={cn(
-            'absolute -right-0.5 -top-0.5 flex h-5 min-w-[20px] items-center justify-center rounded-full px-1 text-[11px] font-semibold text-white',
-            kritisch ? 'bg-red-600' : 'bg-amber-600',
+            'absolute -right-0.5 -top-0.5 flex h-5 min-w-[20px] items-center justify-center rounded-full px-1 text-[11px] font-semibold',
+            kritisch
+              ? 'bg-danger-600 text-[var(--zr-danger-contrast)]'
+              : 'bg-warning-600 text-[var(--zr-warning-contrast)]',
           )}
         >
           {gesamt > 99 ? '99+' : gesamt}

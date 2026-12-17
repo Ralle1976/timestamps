@@ -240,11 +240,11 @@ export const KalenderPage: React.FC = () => {
 
   return (
     <MainLayout>
-      <div className="space-y-6">
+      <div className="min-w-0 space-y-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="flex items-center gap-2 text-3xl font-bold text-ink">
-              <CalendarRange className="h-7 w-7 text-primary-600" aria-hidden />
+              <CalendarRange className="h-7 w-7 text-primary-ink" aria-hidden />
               Kalender
             </h1>
             <p className="mt-1 max-w-2xl text-ink-muted">
@@ -255,7 +255,7 @@ export const KalenderPage: React.FC = () => {
           </div>
           <InfoTooltip
             title="Zeitraum & Ansichten"
-            text="Der Zeitraum ist frei wählbar (z. B. 01.11.–28.12.). Die Tagesansicht listet jeden Tag mit Status und Nettozeit, die Wochenansicht zeigt Zeitblöcke von oben nach unten, die Matrix je Mitarbeiter eine Zelle pro Tag. Ein Schloss in der Zelle bedeutet: offener Korrekturantrag — der Tag ist für den Export gesperrt."
+            text="Der Zeitraum ist frei wählbar (z. B. 01.11.–28.12.). Die Tagesansicht listet jeden Tag mit Status und Nettozeit, die Wochenansicht zeigt Zeitblöcke von oben nach unten, die Matrix je Mitarbeiter eine Zelle pro Tag. Ein Schloss in der Zelle bedeutet: offener Korrekturantrag — der Tag ist für den Export gesperrt. Antippen oder Klicken einer Zelle zeigt Fehlbuchungen, Hinweise und Sperrgrund der Zelle."
             align="right"
           />
         </div>
@@ -290,7 +290,7 @@ export const KalenderPage: React.FC = () => {
                   <p className="text-xs">Admin oder Kolonnenführer sehen hier alle Mitarbeiter.</p>
                 </div>
               ) : (
-                <div className="space-y-3">
+                <div className="min-w-0 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <ScopeAuswahl
                       scope={scope}
@@ -455,14 +455,24 @@ export const KalenderPage: React.FC = () => {
               <ListeAnsicht entries={entries} von={von} bis={bis} />
             ) : ansicht === 'woche' ? (
               <div className="space-y-8">
-                {wochen.map((woche) => (
-                  <section key={toIsoDate(woche[0])} aria-label={`Woche ab ${toIsoDate(woche[0])}`}>
-                    <h3 className="mb-2 text-sm font-semibold text-ink">
-                      Woche {formatDate(toIsoDate(woche[0]))} – {formatDate(toIsoDate(woche[6]))}
-                    </h3>
-                    <WochenKalender tage={woche} entriesByDay={entriesByDay} von={von} bis={bis} />
-                  </section>
-                ))}
+                {wochen.map((woche, idx) => {
+                  const wocheIso = toIsoDate(woche[0]);
+                  return (
+                    <section key={wocheIso} aria-label={`Woche ab ${wocheIso}`}>
+                      <h3 className="mb-2 text-sm font-semibold text-ink">
+                        Woche {formatDate(wocheIso)} – {formatDate(toIsoDate(woche[6]))}
+                      </h3>
+                      <WochenKalender
+                        tage={woche}
+                        entriesByDay={entriesByDay}
+                        von={von}
+                        bis={bis}
+                        storageKey={`kalender-wochenkalender-${wocheIso}`}
+                        isPrimary={idx === 0}
+                      />
+                    </section>
+                  );
+                })}
               </div>
             ) : (
               <MonatsRaster monate={monate} entriesByDay={entriesByDay} von={von} bis={bis} />

@@ -63,6 +63,7 @@ describe('Brushed Graphite on the design card', () => {
       `background-color:${GRAPHITE_SATIN.surface}`,
       `background-color:${THEME_PRESETS.bau_orange.dark.accent}`,
     ]);
+    expect(html).toContain('data-testid="theme-custom-accent-dark-note"');
     const swatchEdge = /\[data-preset-swatch\] > span \{\s*border-color: var\(--zr-chrome-edge\)/;
     expect(graphiteCss).toMatch(swatchEdge);
   });

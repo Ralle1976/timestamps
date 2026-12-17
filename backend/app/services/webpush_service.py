@@ -18,6 +18,7 @@ import httpx
 import structlog
 
 from app.core.config import settings
+from app.core.ssrf import SSRFValidationError, validate_public_https_url
 from app.services.email_service import EmailError, send_email
 
 logger = structlog.get_logger()
@@ -218,11 +219,22 @@ async def dispatch_alert_with_fallback(
         payload_bytes = json.dumps(
             {"code": alert_code, "title": title, "body": body, "url": url_path}
         ).encode("utf-8")
-        async with httpx.AsyncClient(timeout=8.0) as client:
+        async with httpx.AsyncClient(timeout=8.0, follow_redirects=False) as client:
             for sub in subscriptions:
                 try:
+                    safe_endpoint = validate_public_https_url(
+                        sub.endpoint,
+                        resolve_dns=True,
+                        allow_unresolvable_dns=False,
+                    )
+                except SSRFValidationError as exc:
+                    push_failed += 1
+                    logger.warning("webpush_ssrf_blocked", error=str(exc))
+                    continue
+
+                try:
                     auth_hdr = build_vapid_authorization(
-                        endpoint=sub.endpoint,
+                        endpoint=safe_endpoint,
                         private_key_str=priv_key,
                         public_key_b64=pub_key,
                         subject=settings.VAPID_SUBJECT,
@@ -233,7 +245,7 @@ async def dispatch_alert_with_fallback(
                         subscriber_auth_b64=sub.auth,
                     )
                     resp = await client.post(
-                        sub.endpoint,
+                        safe_endpoint,
                         content=encrypted,
                         headers={
                             "Authorization": auth_hdr,

@@ -63,6 +63,21 @@ export interface PasswordResetResponse {
  */
 export type SupportedLocale = 'de' | 'en' | 'pl' | 'tr' | 'el' | 'ar';
 
+export interface BerechtigungsProfil {
+  mitarbeiter_lesen: 'alle' | 'abteilung' | 'kolonne' | 'keine';
+  mitarbeiter_bearbeiten: boolean;
+  zeitmodelle_bearbeiten: boolean;
+  auftraege_sichtbarkeit: 'alle' | 'abteilung' | 'kolonne' | 'eigene';
+  auftraege_bearbeiten: boolean;
+  auswertung_sichtbarkeit: 'mandant' | 'abteilung' | 'kolonne' | 'eigene' | 'keine';
+  auswertung_export: boolean;
+  lohn_auszahlung_buchen: boolean;
+  konten_historie_sehen: boolean;
+  merkmale_verwalten: boolean;
+  api_schluessel_verwalten: boolean;
+  audit_lesen: boolean;
+}
+
 export interface AuthUser {
   id: string;
   email: string;
@@ -78,6 +93,8 @@ export interface AuthUser {
   /** Haupt-Kolonne + ORG-014-Mitgliedschaften; >1 = Multikolonne. */
   kolonnen?: string[];
   preferred_locale?: SupportedLocale;
+  /** Aufgelöstes Berechtigungsprofil aus Rolle + berechtigungen_json. */
+  effektive_berechtigungen?: BerechtigungsProfil | null;
 }
 
 /** Anzeigename "Vorname Nachname" mit Fallback auf die E-Mail. */
@@ -103,6 +120,19 @@ export function darfStempeln(
 ): boolean {
   if (erfasstEigeneZeit !== true) return false;
   return rolle !== 'admin' && rolle !== 'pruefer_readonly';
+}
+
+/**
+ * Einheitliches Exportrecht fuer Auswertungen (Spiegel von app/core/berechtigungen.py):
+ * pruefer_readonly bleibt strikt gesperrt; sonst zaehlt effektive_berechtigungen.auswertung_export
+ * mit Rollen-Default-Fallback (admin, sachbearbeiter_lohn) fuer Altsessions/Tests.
+ */
+export function darfAuswertungExportieren(user: AuthUser | null | undefined): boolean {
+  if (!user || user.rolle === 'pruefer_readonly') return false;
+  if (user.effektive_berechtigungen) {
+    return Boolean(user.effektive_berechtigungen.auswertung_export);
+  }
+  return user.rolle === 'admin' || user.rolle === 'sachbearbeiter_lohn';
 }
 
 /**

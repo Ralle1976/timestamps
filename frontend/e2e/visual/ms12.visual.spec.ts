@@ -87,18 +87,36 @@ const UEBERSICHT = [
   {
     user_id: MA_USER,
     name: 'Max Mustermann',
+    personalnummer: '101',
     stufe: 'mitarbeiter',
-    festgeschrieben: false,
+    periode_status: 'OPEN',
+    ist_festgehalt: false,
+    employment_type: 'hourly',
     arbzg_bestaetigt: false,
+    r8_blocker_count: 2,
+    r8_blocker_codes: ['offene_nachbearbeitung', 'offene_korrektur'],
   },
   {
     user_id: '44444444-4444-4444-4444-444444444444',
     name: 'Erika Beispiel',
+    personalnummer: '102',
     stufe: 'keine',
-    festgeschrieben: false,
+    periode_status: 'OPEN',
+    ist_festgehalt: false,
+    employment_type: 'hourly',
     arbzg_bestaetigt: false,
+    r8_blocker_count: 0,
+    r8_blocker_codes: [],
   },
 ];
+
+const PERIODE_COCKPIT = {
+  jahr: 2026,
+  monat: 11,
+  zeilen: UEBERSICHT,
+  retro_deltas: [],
+  festgehalt_schutz_anzahl: 0,
+};
 
 const CHECKLISTE = {
   ok: false,
@@ -129,8 +147,75 @@ async function mitMockApi(page: Page): Promise<void> {
     );
   }, ADMIN);
 
+  // Catch-all FIRST (LIFO order)
+  await page.route('**/api/v1/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: '[]' })
+  );
   await page.route('**/api/v1/auth/me', (route) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(ADMIN) })
+  );
+  await page.route('**/api/v1/auth/demo-status', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ demo_mode: false }) })
+  );
+  await page.route('**/api/v1/branding*', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ theme_preset: 'bau_orange', ui_variant: 'werkbank_klar' }) })
+  );
+  await page.route('**/api/v1/branchen/einstellungen', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        preset: 'bau_handwerk',
+        flags: { kolonnen: true, maschinen: true, gaeb: true, schichtplan: true, stempeluhr: true, stundenzettel: true, kiosk: true, zertifikate: true, auftragsbuchung: true },
+        ueberschrieben: {},
+        auswahl_offen: false,
+      }),
+    })
+  );
+  await page.route('**/api/v1/hinweise/zaehler*', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ungelesen: 0 }) })
+  );
+  await page.route('**/api/v1/zeiterfassung/server-zeit', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        server_utc: '2026-12-17T09:00:00Z',
+        zeitzone: 'Europe/Berlin',
+        lokale_zeit: '2026-12-17T10:00:00+01:00',
+        wochentag: 'Donnerstag',
+        sommerzeit: false,
+        zeitzonen_kuerzel: 'MEZ',
+        jahreszeit_label: 'Winterzeit (MEZ, UTC+1)',
+        utc_offset_minuten: 60,
+        zeitquelle_modus: 'system_ntp',
+        zeitserver: 'ptbtime1.ptb.de',
+        abgleich_ok: true,
+      }),
+    })
+  );
+  await page.route(`**${API}/urlaubskonten/matrix?*`, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        von: '2026-12-14',
+        bis: '2026-12-27',
+        tage: [],
+        kolonnen: [],
+        betriebsferien: [],
+        feiertage: [],
+        kollisionen: [],
+        zeilen: [],
+      }),
+    })
+  );
+  await page.route(`**${API}/monatsabschluesse/periode-cockpit?*`, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(PERIODE_COCKPIT),
+    })
   );
   await page.route(`**${API}/abwesenheiten?*`, (route) =>
     route.fulfill({
@@ -208,14 +293,15 @@ test('Urlaubskonto: Stand-Karten und Kollisionspruefung', async ({ page }) => {
   await mitMockApi(page);
   await page.goto('/urlaubskonto');
 
-  await expect(page.getByRole('heading', { name: 'Mein Urlaubskonto' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Urlaubskonto & Abwesenheitsplaner' })).toBeVisible();
   await expect(page.getByText('Verbleibend').first()).toBeVisible();
+  await expect(page.locator('body')).not.toContainText('NaN');
 
   await page.getByLabel('Von').fill('2027-01-04');
   await page.getByLabel('Bis').fill('2027-01-08');
-  await page.getByRole('button', { name: 'Prüfen' }).click();
+  await page.getByRole('button', { name: /Zeitraum prüfen/ }).click();
   await expect(page.getByText('Erika Beispiel')).toBeVisible();
-  await expect(page.getByText('Ihr Vertreter')).toBeVisible();
+  await expect(page.getByText('Ihr Vertreter', { exact: true })).toBeVisible();
 
   await page.screenshot({
     path: 'test-results/visual/ms12-urlaubskonto.png',
@@ -223,19 +309,23 @@ test('Urlaubskonto: Stand-Karten und Kollisionspruefung', async ({ page }) => {
   });
 });
 
-test('Monatsabschluss: Checkliste mit Blockern', async ({ page }) => {
+test('Monatsabschluss: Checkliste mit Blockern', async ({ page }, testInfo) => {
   await mitMockApi(page);
   await page.goto('/monatsabschluss');
 
-  await expect(page.getByRole('heading', { name: 'Monatsabschluss' })).toBeVisible();
-  await expect(page.getByText('Max Mustermann')).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Monatsabschluss/ })).toBeVisible();
+  const scope =
+    testInfo.project.name === 'desktop'
+      ? page.getByTestId('canvas-monatsabschluss-cockpit').locator('table')
+      : page.getByTestId('d6-cockpit-mobil');
+  await expect(scope.getByText('Max Mustermann')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Checkliste' }).first().click();
-  await expect(page.getByText('Offene Schichten ohne Stempel')).toBeVisible();
-  await expect(page.getByText('ArbZG-Verstöße: 1')).toBeVisible();
-  await expect(
-    page.getByRole('button', { name: 'Prüfung' }).first()
-  ).toBeEnabled();
+  await scope.getByRole('button', { name: 'Checkliste' }).first().click();
+  await expect(scope.getByText('Offene Schichten ohne Stempel')).toBeVisible();
+  await expect(scope.getByText('ArbZG-Warnungen: 1')).toBeVisible();
+  await expect(scope.getByRole('button', { name: 'Prüfen' }).first()).toBeDisabled();
+  await scope.getByLabel('ArbZG-Hinweise geprüft').first().check();
+  await expect(scope.getByRole('button', { name: 'Prüfen' }).first()).toBeEnabled();
 
   await page.screenshot({
     path: 'test-results/visual/ms12-monatsabschluss.png',

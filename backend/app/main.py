@@ -146,7 +146,7 @@ async def api_health():
     """API Health Check"""
     return {
         "status": "ok",
-        "version": "1.0.0",
+        "version": settings.VERSION,
         "timestamp": datetime.now().isoformat()
     }
 

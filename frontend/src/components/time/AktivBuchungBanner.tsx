@@ -37,7 +37,7 @@ export const AktivBuchungBanner: React.FC<AktivBuchungBannerProps> = ({
     const wert = notizEntwurf.trim();
     if (!wert) return;
     await onNotizSpeichern(
-      sichtbarkeit === 'kunde'
+      sichtbarkeit === 'kundenrelevant'
         ? { kunden_leistungsbeschreibung: wert }
         : { intern_notiz: wert }
     );
@@ -74,7 +74,7 @@ export const AktivBuchungBanner: React.FC<AktivBuchungBannerProps> = ({
           {aktive.auftrag_id && (
             <Link
               to={`/auftraege/${aktive.auftrag_id}`}
-              className="mt-1 inline-block text-xs font-semibold text-primary-700 hover:underline"
+              className="mt-1 inline-block text-xs font-semibold text-primary-ink hover:underline"
             >
               Auftrags-Bauakte &amp; Fotos öffnen →
             </Link>
@@ -86,7 +86,7 @@ export const AktivBuchungBanner: React.FC<AktivBuchungBannerProps> = ({
             size="sm"
             onClick={() => {
               setNotizEntwurf(
-                sichtbarkeit === 'kunde'
+                sichtbarkeit === 'kundenrelevant'
                   ? (aktive.kunden_leistungsbeschreibung ?? '')
                   : (internText ?? '')
               );
@@ -125,12 +125,12 @@ export const AktivBuchungBanner: React.FC<AktivBuchungBannerProps> = ({
             <button
               type="button"
               onClick={() => {
-                setSichtbarkeit('kunde');
+                setSichtbarkeit('kundenrelevant');
                 setNotizEntwurf(kundenText ?? '');
               }}
               className={
-                sichtbarkeit === 'kunde'
-                  ? 'min-h-[44px] rounded bg-primary-600 px-3 py-1 font-semibold text-white'
+                sichtbarkeit === 'kundenrelevant'
+                  ? 'min-h-[44px] rounded bg-primary-600 px-3 py-1 font-semibold text-primary-contrast'
                   : 'min-h-[44px] rounded border border-ink-strong bg-surface px-3 py-1 text-ink'
               }
             >
@@ -144,7 +144,7 @@ export const AktivBuchungBanner: React.FC<AktivBuchungBannerProps> = ({
               onChange={(e) => setNotizEntwurf(e.target.value)}
               maxLength={1000}
               placeholder={
-                sichtbarkeit === 'kunde'
+                sichtbarkeit === 'kundenrelevant'
                   ? 'Kundenrelevante Leistungsbeschreibung…'
                   : 'Interne Notiz (nicht im Kunden-PDF)…'
               }

@@ -115,7 +115,7 @@ class RegieberichtService:
         titel = data.titel or "Regiebericht"
         positions_daten = None
         if data.positionen:
-            positions_daten = [p.model_dump() for p in data.positionen]
+            positions_daten = [p.model_dump(mode="json") for p in data.positionen]
         bericht = Regiebericht(
             tenant_id=tenant_id,
             auftrag_id=data.auftrag_id,
@@ -166,7 +166,7 @@ class RegieberichtService:
         if data.titel is not None:
             bericht.titel = data.titel
         if data.positionen is not None:
-            bericht.positionen = [p.model_dump() for p in data.positionen]
+            bericht.positionen = [p.model_dump(mode="json") for p in data.positionen]
         if data.material_notiz is not None:
             # Leerer Text loescht die Notiz (analog Aussendienst-Felder).
             bericht.material_notiz = data.material_notiz.strip() or None

@@ -13,9 +13,9 @@ export const Chip = React.forwardRef<HTMLButtonElement, ChipProps>(({ aktiv, cla
     type="button"
     aria-pressed={aktiv}
     className={cn(
-      'inline-flex min-h-[44px] items-center rounded-full border px-3 py-1.5 text-sm font-medium transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1C1B18]',
+      'inline-flex min-h-[44px] items-center rounded-full border px-3 py-1.5 text-sm font-medium transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--zr-focus)]',
       aktiv
-        ? 'border-primary-600 bg-primary-50 text-primary-800'
+        ? 'border-primary-600 bg-primary-50 text-primary-ink'
         : 'border-ink-border bg-surface text-ink-muted hover:bg-surface-sunken',
       className
     )}

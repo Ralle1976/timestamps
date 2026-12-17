@@ -28,6 +28,7 @@ import structlog
 from jinja2 import Environment, FileSystemLoader, TemplateNotFound
 
 from app.core.config import settings
+from app.core.ssrf import is_public_ip
 
 logger = structlog.get_logger()
 
@@ -178,7 +179,7 @@ def _ziel_adresse(host: str, *, nur_oeffentlich: bool) -> str:
         raise OSError(f"cannot resolve mail server '{host}'") from exc
     addresses = [ipaddress.ip_address(info[4][0]) for info in infos]
     if nur_oeffentlich:
-        refused = [a for a in addresses if not a.is_global]
+        refused = [a for a in addresses if not is_public_ip(str(a))]
     else:
         refused = [a for a in addresses if a.is_link_local or a.is_unspecified]
     if refused or not addresses:

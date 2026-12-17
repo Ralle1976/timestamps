@@ -193,6 +193,82 @@ async def gate_clock_drift(
     )
 
 
+_ERLAUBTE_FOLGETYPEN = {
+    None: frozenset({"kommen", "dienstgang"}),
+    "gehen": frozenset({"kommen", "dienstgang"}),
+    "kommen": frozenset({"pause_start", "dienstgang", "gehen"}),
+    "pause_ende": frozenset({"pause_start", "dienstgang", "gehen"}),
+    "dienstgang": frozenset({"pause_start", "dienstgang", "gehen"}),
+    "pause_start": frozenset({"pause_ende", "gehen"}),
+}
+
+_STEMPELFOLGE_FEHLER = {
+    "kommen": (
+        "Sie befinden sich in einer Pause — bitte zuerst die Pause beenden.",
+        "Bereits eingestempelt — bitte zuerst Pause starten oder ausstempeln.",
+        "Stempelfolge_Bereits_Eingestempelt",
+    ),
+    "pause_start": (
+        "Pause läuft bereits.",
+        "Pause kann nur während einer aktiven Arbeitszeit gestartet werden.",
+        "Stempelfolge_Pause_Nicht_Moeglich",
+    ),
+    "pause_ende": (
+        "Keine aktive Pause zum Beenden.",
+        "Keine aktive Pause zum Beenden.",
+        "Stempelfolge_Keine_Aktive_Pause",
+    ),
+    "dienstgang": (
+        "Sie befinden sich in einer Pause — bitte zuerst die Pause beenden.",
+        "Dienstgang während aktiver Pause nicht möglich.",
+        "Stempelfolge_Pause_Aktiv",
+    ),
+    "gehen": (
+        "Bereits ausgestempelt bzw. noch nicht eingestempelt.",
+        "Bereits ausgestempelt bzw. noch nicht eingestempelt.",
+        "Stempelfolge_Bereits_Ausgestempelt",
+    ),
+}
+
+
+async def gate_stempelfolge(
+    db: AsyncSession,
+    *,
+    tenant_id: UUID,
+    user_id: UUID,
+    typ: str,
+) -> None:
+    """Prueft zulaessige Zustandsuebergaenge anhand des letzten gueltigen Stempels (#90)."""
+    repo = ZeiteintragRepo(db)
+    list_for_user = getattr(repo, "list_for_user", None)
+    if not callable(list_for_user):
+        return
+    recent = await list_for_user(tenant_id=tenant_id, user_id=user_id, limit=1)
+    last_entry = recent[0] if recent else None
+    last_typ = getattr(last_entry, "typ", None) if last_entry is not None else None
+    if not isinstance(last_typ, str):
+        last_typ = None
+    allowed = _ERLAUBTE_FOLGETYPEN.get(last_typ)
+    if allowed is None or typ in allowed:
+        return
+    pause_msg, other_msg, regel = _STEMPELFOLGE_FEHLER.get(
+        typ,
+        ("Ungültiger Stempelübergang.", "Ungültiger Stempelübergang.", "Stempelfolge_Ungueltig"),
+    )
+    msg = pause_msg if last_typ == "pause_start" else other_msg
+    logger.warning(
+        "clockin_sequence_rejected",
+        tenant_id=str(tenant_id),
+        user_id=str(user_id),
+        last_typ=last_typ,
+        requested_typ=typ,
+    )
+    raise HTTPException(
+        status.HTTP_422_UNPROCESSABLE_ENTITY,
+        detail={"message": msg, "regel": regel},
+    )
+
+
 async def gate_arbzg(
     db: AsyncSession,
     *,
@@ -476,6 +552,7 @@ async def fuehre_clockin_aus(
     drift_policy = await gate_clock_drift(
         db, request=request, data=data, tenant_id=tenant_id, user_id=user_id, zeiten=zeiten
     )
+    await gate_stempelfolge(db, tenant_id=tenant_id, user_id=user_id, typ=data.typ)
     compliance_warnings = await gate_arbzg(
         db, request=request, data=data, tenant_id=tenant_id, user_id=user_id,
         server_time=server_time,

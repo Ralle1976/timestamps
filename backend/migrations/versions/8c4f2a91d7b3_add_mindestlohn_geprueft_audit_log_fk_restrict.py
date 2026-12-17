@@ -10,8 +10,10 @@ op.create_foreign_key — no CREATE TABLE for tables that already exist.
 """
 from typing import Sequence, Union
 
-from alembic import op
+from alembic import context, op
 import sqlalchemy as sa
+
+from migrations.base_schema import ensure_base_schema
 
 # revision identifiers, used by Alembic.
 revision: str = "8c4f2a91d7b3"
@@ -21,6 +23,9 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
+    if not context.is_offline_mode():
+        ensure_base_schema(op.get_bind())
+
     op.add_column(
         "zeiteintrag",
         sa.Column(

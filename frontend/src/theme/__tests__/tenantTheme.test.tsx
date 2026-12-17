@@ -17,6 +17,7 @@ import { Header } from '../../layouts/Header';
 import { EinstellungenPage } from '../../pages/EinstellungenPage';
 import {
   applyTenantThemeToDom,
+  buildThemeVariables,
   contrastRatio,
   DEFAULT_BRANDING,
   deriveAccentScale,
@@ -33,6 +34,7 @@ import {
   THEME_PRESET_LIST,
   THEME_PRESETS,
   ThemeProvider,
+  UI_VARIANTS,
   type TenantThemeContextValue,
 } from '..';
 import type { BrandingSettings, ThemePresetKey } from '../../types';
@@ -142,6 +144,8 @@ describe('Tenant Theme Presets, Color Math & WCAG AA Compliance', () => {
       // Light mode primary & muted text
       expect(contrastRatio(preset.light.text, preset.light.surface)).toBeGreaterThanOrEqual(12);
       expect(contrastRatio(preset.light.textMuted, preset.light.canvas)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(preset.light.accentText, preset.light.surface)).toBeGreaterThanOrEqual(5.5);
+      expect(contrastRatio(preset.light.accentText, preset.light.accentSubtle)).toBeGreaterThanOrEqual(5.5);
 
       // Dark mode accent on dark canvas and dark surface
       expect(
@@ -152,11 +156,53 @@ describe('Tenant Theme Presets, Color Math & WCAG AA Compliance', () => {
         contrastRatio(preset.dark.accent, preset.dark.surface),
         `${key} dark accent vs surface`
       ).toBeGreaterThanOrEqual(4.5);
+      expect(
+        contrastRatio(preset.dark.accentText, preset.dark.surface),
+        `${key} dark accentText vs surface`
+      ).toBeGreaterThanOrEqual(6.5);
+      expect(
+        contrastRatio(preset.dark.accentText, preset.dark.accentSubtle),
+        `${key} dark accentText vs accentSubtle`
+      ).toBeGreaterThanOrEqual(5.5);
+      const darkScaleForPreset = deriveAccentScale(preset.dark.accent, true);
+      const bg100Hex =
+        '#' +
+        darkScaleForPreset[100]
+          .slice(1)
+          .toUpperCase();
+      expect(
+        contrastRatio(preset.dark.accentText, bg100Hex),
+        `${key} dark accentText vs primary-100`
+      ).toBeGreaterThanOrEqual(5.5);
 
       // Dark mode primary & muted text
       expect(contrastRatio(preset.dark.text, preset.dark.surface)).toBeGreaterThanOrEqual(12);
       expect(contrastRatio(preset.dark.textMuted, preset.dark.canvas)).toBeGreaterThanOrEqual(4.5);
     }
+  });
+
+  it('derives signal contrasts >= 10:1 in Dark Mode and boosts contrast for kontrast_barrierefrei', () => {
+    const dark = buildThemeVariables(DEFAULT_BRANDING, 'dark').variables;
+    expect(contrastRatio(dark['--zr-success'], dark['--zr-success-contrast'])).toBeGreaterThanOrEqual(10);
+    expect(contrastRatio(dark['--zr-warning'], dark['--zr-warning-contrast'])).toBeGreaterThanOrEqual(10);
+    expect(contrastRatio(dark['--zr-danger'], dark['--zr-danger-contrast'])).toBeGreaterThanOrEqual(10);
+
+    const hcLight = buildThemeVariables(
+      { ...DEFAULT_BRANDING, ui_variant: 'kontrast_barrierefrei' },
+      'light'
+    ).variables;
+    expect(hcLight['--zr-text-muted']).toBe('#3F3C35');
+    expect(hcLight['--zr-border']).toBe(THEME_PRESETS.bau_orange.light.borderStrong);
+
+    const hcDark = buildThemeVariables(
+      { ...DEFAULT_BRANDING, ui_variant: 'kontrast_barrierefrei' },
+      'dark'
+    ).variables;
+    expect(hcDark['--zr-text-muted']).toBe('#D4D3CC');
+    expect(hcDark['--zr-border']).toBe(THEME_PRESETS.bau_orange.dark.borderStrong);
+
+    expect(UI_VARIANTS.saas_modern.label).toBe('Modernes Glas-Studio');
+    expect(UI_VARIANTS.saas_modern.badge).toBe('Glas-Studio');
   });
 
   it('implements hex normalization, RGB tuple conversion, relative luminance and contrast ratio', () => {
@@ -237,10 +283,10 @@ describe('Tenant Theme Presets, Color Math & WCAG AA Compliance', () => {
 
     expect(attrs.get('data-theme')).toBe('dark');
     expect(fakeRoot.style.colorScheme).toBe('dark');
-    expect(styleProps.get('--zr-canvas')).toBe('#101715');
-    expect(styleProps.get('--zr-surface')).toBe('#16201D');
+    expect(styleProps.get('--zr-canvas')).toBe('#111513');
+    expect(styleProps.get('--zr-surface')).toBe('#171D1A');
     const appliedDarkAccent = styleProps.get('--zr-accent')!;
-    expect(contrastRatio(appliedDarkAccent, '#16201D')).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(appliedDarkAccent, '#171D1A')).toBeGreaterThanOrEqual(4.5);
   });
 });
 

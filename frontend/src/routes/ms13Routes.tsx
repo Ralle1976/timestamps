@@ -25,7 +25,7 @@ export const ms13Routes = (
     <Route
       path="/stundenzettel"
       element={
-        <ProtectedRoute requiresStamp moduleFlag="stundenzettel">
+        <ProtectedRoute requiresStampOrAdmin moduleFlag="stundenzettel">
           <StundenzettelPage />
         </ProtectedRoute>
       }

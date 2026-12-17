@@ -76,7 +76,7 @@ export const MindestlohnCard: React.FC<MindestlohnCardProps> = ({ initialSetting
     <Card>
       <CardHeader>
         <div className="flex items-center gap-2">
-          <Euro className="h-5 w-5 text-primary-600" />
+          <Euro className="h-5 w-5 text-primary-ink" />
           <CardTitle>Mindestlohn (MiLoG)</CardTitle>
           <InfoTooltip
             title={DOMAIN_TOOLTIPS.mindestlohn.title}

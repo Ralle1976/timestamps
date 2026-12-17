@@ -33,7 +33,7 @@ export const LeistungsnachweisMitarbeiterListe: React.FC<Props> = ({ daten, modu
         <Card variant="bordered">
           <CardContent className="py-3">
             <div className="text-[11px] text-ink-muted">Produktiv-Quote</div>
-            <div className="text-xl font-bold tabular-nums text-primary-600">
+            <div className="text-xl font-bold tabular-nums text-primary-ink">
               {daten.summe.produktivitaet_prozent.toFixed(1)} %
             </div>
           </CardContent>
@@ -71,7 +71,7 @@ export const LeistungsnachweisMitarbeiterListe: React.FC<Props> = ({ daten, modu
                 </div>
                 <div className="flex flex-wrap items-center gap-3 text-xs tabular-nums">
                   <span>Ist: {formatStunden(ma.ist_stunden)}</span>
-                  <span className="text-primary-600">Produktiv: {ma.produktivitaet_prozent.toFixed(1)}%</span>
+                  <span className="text-primary-ink">Produktiv: {ma.produktivitaet_prozent.toFixed(1)}%</span>
                   <span>Saldo: {formatSaldo(ma.saldo_stunden)}</span>
                   <span>VMA: {ma.vma_eur.toFixed(2)} €</span>
                   {daten.finanzen_sichtbar && ma.lohnkosten_eur !== null && (

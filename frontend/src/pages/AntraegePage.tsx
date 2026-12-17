@@ -42,7 +42,7 @@ export const AntraegePage: React.FC = () => {
             onClick={() => setTab('urlaub')}
             className={`min-h-[44px] rounded-md px-4 py-2 text-sm font-medium transition-colors ${
               tab === 'urlaub'
-                ? 'bg-primary-600 text-white'
+                ? 'bg-primary-600 text-primary-contrast'
                 : 'bg-surface text-ink hover:bg-surface-sunken'
             }`}
           >
@@ -56,7 +56,7 @@ export const AntraegePage: React.FC = () => {
             onClick={() => setTab('nachbearbeitung')}
             className={`min-h-[44px] rounded-md px-4 py-2 text-sm font-medium transition-colors ${
               tab === 'nachbearbeitung'
-                ? 'bg-primary-600 text-white'
+                ? 'bg-primary-600 text-primary-contrast'
                 : 'bg-surface text-ink hover:bg-surface-sunken'
             }`}
           >

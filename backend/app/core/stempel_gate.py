@@ -7,7 +7,7 @@ Mitarbeiter ist. Ausgeschlossen sind nur reine Lese-Rollen (pruefer_readonly)
 und inaktive Konten.
 
 darf_stempeln() aus app.models.rollen ist die einzige Wahrheitsquelle; der
-DB-CHECK check_readonly_kein_stempel (Migration p1a2b3c4d5e6) sichert die
+DB-CHECK check_admin_readonly_kein_stempel (Migration p1a2b3c4d5e6) sichert die
 Read-Only-Grenze zusaetzlich auf Datenbank-Ebene ab.
 
 require_stempeluhr_modul ist die einzige Stelle, an der ein Branchen-Preset

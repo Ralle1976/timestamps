@@ -69,13 +69,13 @@ export const TerminAktionen: React.FC<TerminAktionenProps> = ({
     {ersatzFuer && (
       <div className="mt-2 rounded-md border border-primary-200 bg-primary-50 p-2 text-sm">
         <div className="flex items-center justify-between">
-          <span className="font-medium text-primary-900">Ersatzvorschläge</span>
-          <button type="button" className="text-xs text-primary-700 underline" onClick={onErsatzSchliessen}>
+          <span className="font-medium text-primary-ink">Ersatzvorschläge</span>
+          <button type="button" className="text-xs text-primary-ink underline" onClick={onErsatzSchliessen}>
             schließen
           </button>
         </div>
         {ersatzListe.length === 0 ? (
-          <p className="text-xs text-primary-700">Kein freier qualifizierter Ersatz gefunden.</p>
+          <p className="text-xs text-primary-ink">Kein freier qualifizierter Ersatz gefunden.</p>
         ) : (
           <ul className="mt-1 flex flex-wrap gap-1">
             {ersatzListe.map((ressource) => (

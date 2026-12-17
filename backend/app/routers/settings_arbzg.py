@@ -10,7 +10,7 @@ import asyncio
 from datetime import datetime, timezone
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, Request
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 import structlog
@@ -21,6 +21,7 @@ from app.core.rate_limits import RATE_LIMITS
 from app.db.database import get_db
 from app.models.tenant import TenantSettings
 from app.repositories.audit_repo import AuditRepo
+from app.repositories.tenant_settings_repo import TenantSettingsRepo
 from app.schemas.settings import (
     ArbzgZeitzonePutRequest,
     ArbzgZeitzoneResponse,
@@ -57,17 +58,8 @@ async def arbzg_zeitzone_lesen(
     db: AsyncSession = Depends(get_db),
 ):
     """Effektive ArbZG-Auswertungszeitzone des Mandanten (Default Europe/Berlin)."""
-    erg = await db.execute(
-        select(TenantSettings.arbzg_zeitzone).where(
-            TenantSettings.tenant_id == tenant_id
-        )
-    )
-    wert = erg.scalar_one_or_none()
-    if wert is None:
-        raise HTTPException(
-            status.HTTP_500_INTERNAL_SERVER_ERROR, "tenant settings missing"
-        )
-    return ArbzgZeitzoneResponse(arbzg_zeitzone=wert)
+    row = await TenantSettingsRepo(db).get_or_create(tenant_id=tenant_id)
+    return ArbzgZeitzoneResponse(arbzg_zeitzone=row.arbzg_zeitzone)
 
 
 @router.put("/arbzg", response_model=ArbzgZeitzoneResponse)
@@ -81,14 +73,7 @@ async def arbzg_zeitzone_speichern(
 ):
     """ArbZG-Zeitzone setzen (IANA-validiert im Schema); Audit-Eintrag in
     derselben Transaktion (mfa-Policy-Muster)."""
-    erg = await db.execute(
-        select(TenantSettings).where(TenantSettings.tenant_id == tenant_id)
-    )
-    row = erg.scalar_one_or_none()
-    if row is None:
-        raise HTTPException(
-            status.HTTP_500_INTERNAL_SERVER_ERROR, "tenant settings missing"
-        )
+    row = await TenantSettingsRepo(db).get_or_create(tenant_id=tenant_id)
     alt = row.arbzg_zeitzone
     row.arbzg_zeitzone = data.arbzg_zeitzone
     await AuditRepo(db).log(
@@ -115,20 +100,10 @@ async def clock_drift_policy_lesen(
     db: AsyncSession = Depends(get_db),
 ):
     """Clock-Drift-Schwellen des Mandanten; None = Stufe deaktiviert."""
-    erg = await db.execute(
-        select(
-            TenantSettings.clock_drift_warn_sec,
-            TenantSettings.clock_drift_block_sec,
-        ).where(TenantSettings.tenant_id == tenant_id)
-    )
-    row = erg.first()
-    if row is None:
-        raise HTTPException(
-            status.HTTP_500_INTERNAL_SERVER_ERROR, "tenant settings missing"
-        )
+    row = await TenantSettingsRepo(db).get_or_create(tenant_id=tenant_id)
     return ClockDriftPolicyResponse(
-        clock_drift_warn_sec=row[0],
-        clock_drift_block_sec=row[1],
+        clock_drift_warn_sec=row.clock_drift_warn_sec,
+        clock_drift_block_sec=row.clock_drift_block_sec,
     )
 
 
@@ -143,14 +118,7 @@ async def clock_drift_policy_speichern(
 ):
     """Clock-Drift-Schwellen setzen (warn < block im Schema geprueft;
     None = Stufe aus). Audit-Eintrag in derselben Transaktion."""
-    erg = await db.execute(
-        select(TenantSettings).where(TenantSettings.tenant_id == tenant_id)
-    )
-    row = erg.scalar_one_or_none()
-    if row is None:
-        raise HTTPException(
-            status.HTTP_500_INTERNAL_SERVER_ERROR, "tenant settings missing"
-        )
+    row = await TenantSettingsRepo(db).get_or_create(tenant_id=tenant_id)
     alt = {
         "clock_drift_warn_sec": row.clock_drift_warn_sec,
         "clock_drift_block_sec": row.clock_drift_block_sec,
@@ -187,19 +155,9 @@ async def zeitquelle_lesen(
     db: AsyncSession = Depends(get_db),
 ):
     """Zeitquelle & oeffentliche NTP-Server des Mandanten lesen."""
-    erg = await db.execute(
-        select(
-            TenantSettings.zeitquelle_modus,
-            TenantSettings.zeitserver_hosts,
-        ).where(TenantSettings.tenant_id == tenant_id)
-    )
-    row = erg.first()
-    if row is None:
-        raise HTTPException(
-            status.HTTP_500_INTERNAL_SERVER_ERROR, "tenant settings missing"
-        )
-    modus = row[0] or DEFAULT_ZEITQUELLE_MODUS
-    hosts_csv = row[1] or ", ".join(DEFAULT_ZEITSERVER_HOSTS)
+    row = await TenantSettingsRepo(db).get_or_create(tenant_id=tenant_id)
+    modus = row.zeitquelle_modus or DEFAULT_ZEITQUELLE_MODUS
+    hosts_csv = row.zeitserver_hosts or ", ".join(DEFAULT_ZEITSERVER_HOSTS)
     return ZeitquelleSettingsResponse(
         zeitquelle_modus=modus,
         zeitserver_hosts=hosts_csv,
@@ -217,14 +175,7 @@ async def zeitquelle_speichern(
     db: AsyncSession = Depends(get_db),
 ):
     """Zeitquelle & oeffentliche NTP-Server speichern (inkl. GoBD-Audit-Eintrag)."""
-    erg = await db.execute(
-        select(TenantSettings).where(TenantSettings.tenant_id == tenant_id)
-    )
-    row = erg.scalar_one_or_none()
-    if row is None:
-        raise HTTPException(
-            status.HTTP_500_INTERNAL_SERVER_ERROR, "tenant settings missing"
-        )
+    row = await TenantSettingsRepo(db).get_or_create(tenant_id=tenant_id)
     alt = {
         "zeitquelle_modus": row.zeitquelle_modus,
         "zeitserver_hosts": row.zeitserver_hosts,

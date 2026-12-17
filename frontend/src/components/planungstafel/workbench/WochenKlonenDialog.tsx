@@ -13,7 +13,10 @@ import { tagMonatJahr } from './kalenderRaster';
 import { FELD_LABEL as LBL } from './SerienRessourcen';
 import { SLOT_KURZ } from './schichtZeiten';
 import { useDialogFokus } from './dialogFokus';
-import { antwortPasst, kannUebernehmen, kopierErgebnisText, kopierFeld, kopierStart, type KopierForm } from './wochenKopieren';
+import {
+  antwortPasst, istGueltigeKopierAntwort, kannUebernehmen, kopierErgebnisText, kopierFeld, kopierStart,
+  type KopierForm,
+} from './wochenKopieren';
 
 const HINWEIS_FELD = 'Beliebiger Tag der Woche — es wird immer die ganze Woche (Montag bis Sonntag) kopiert.';
 
@@ -23,7 +26,9 @@ function eintragText(name: string, datum: string, slot: Slot, auftrag: string | 
 }
 
 export function KopierListen({ ergebnis }: { ergebnis: WocheKopierenResponse }) {
-  if (!ergebnis.uebernommen.length && !ergebnis.uebersprungen.length) {
+  const uebernommen = Array.isArray(ergebnis?.uebernommen) ? ergebnis.uebernommen : [];
+  const uebersprungen = Array.isArray(ergebnis?.uebersprungen) ? ergebnis.uebersprungen : [];
+  if (!uebernommen.length && !uebersprungen.length) {
     return (
       <p className="mt-4 rounded border border-ink-border bg-surface-sunken px-3 py-2 text-sm text-ink">
         Die Quellwoche enthält keine Einsätze.
@@ -34,29 +39,29 @@ export function KopierListen({ ergebnis }: { ergebnis: WocheKopierenResponse }) 
     <div className="mt-4 space-y-3 text-sm">
       <div>
         <p className="text-xs font-semibold text-ink-muted">
-          Übernommen ({ergebnis.uebernommen.length})
+          Übernommen ({uebernommen.length})
         </p>
         <ul
           data-testid="planer-woche-kopieren-uebernommen"
           className="mt-1 divide-y divide-ink-border rounded border border-ink-border"
         >
-          {ergebnis.uebernommen.map((e) => (
+          {uebernommen.map((e) => (
             <li key={e.quell_einsatz_id} className="px-2 py-1 leading-5 text-ink">
               {eintragText(e.name, e.datum, e.slot, e.auftrag_name)}
             </li>
           ))}
         </ul>
       </div>
-      {ergebnis.uebersprungen.length > 0 && (
+      {uebersprungen.length > 0 && (
         <div>
           <p className="text-xs font-semibold text-ink-muted">
-            Übersprungen ({ergebnis.uebersprungen.length})
+            Übersprungen ({uebersprungen.length})
           </p>
           <ul
             data-testid="planer-woche-kopieren-uebersprungen"
             className="mt-1 divide-y divide-ink-border rounded border border-ink-border"
           >
-            {ergebnis.uebersprungen.map((e) => (
+            {uebersprungen.map((e) => (
               <li key={e.quell_einsatz_id} className="px-2 py-1 leading-5 text-ink">
                 {eintragText(e.name, e.datum, e.slot, e.auftrag_name)} ·{' '}
                 <span className="text-ink-muted">{e.grund}</span>
@@ -100,6 +105,10 @@ export default function WochenKlonenDialog({ von, onKopiert, onClose }: Props) {
         // Ergebnis passt nicht mehr dazu und wird verworfen.
         return;
       }
+      if (!istGueltigeKopierAntwort(ergebnis)) {
+        setFehler('Antwort des Servers zum Woche-Kopieren ist unvollständig.');
+        return;
+      }
       setStand((s) => ({ ...s, ergebnis, kopiert: !dryRun }));
       if (!dryRun) onKopiert();
     } catch (err) {
@@ -108,7 +117,7 @@ export default function WochenKlonenDialog({ von, onKopiert, onClose }: Props) {
       setLaedt(false);
     }
   };
-  const uebernehmen = stand.ergebnis?.uebernommen.length ?? 0;
+  const uebernehmen = Array.isArray(stand.ergebnis?.uebernommen) ? stand.ergebnis.uebernommen.length : 0;
 
   return (
     <div

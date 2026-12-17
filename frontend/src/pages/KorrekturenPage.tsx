@@ -28,7 +28,7 @@ export const KorrekturenPage: React.FC = () => {
         <div className="zr-schichtkante-akzent flex flex-wrap items-start justify-between gap-3 rounded-lg border border-ink-border bg-surface px-4 py-4 shadow-sm sm:px-5">
           <div>
             <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
-              <ClipboardCheck className="h-6 w-6 text-primary-600" aria-hidden />
+              <ClipboardCheck className="h-6 w-6 text-primary-ink" aria-hidden />
               Nachkorrekturen
             </h1>
             <p className="mt-1 max-w-2xl text-sm text-ink-muted">
@@ -57,7 +57,7 @@ export const KorrekturenPage: React.FC = () => {
             className={cn(
               'inline-flex min-h-[44px] items-center gap-2 rounded-md px-3.5 py-2 text-sm font-medium transition-colors',
               tab === 'meine'
-                ? 'bg-primary-600 text-white'
+                ? 'bg-primary-600 text-primary-contrast'
                 : 'text-ink hover:bg-surface'
             )}
           >
@@ -73,7 +73,7 @@ export const KorrekturenPage: React.FC = () => {
               className={cn(
                 'inline-flex min-h-[44px] items-center gap-2 rounded-md px-3.5 py-2 text-sm font-medium transition-colors',
                 tab === 'inbox'
-                  ? 'bg-primary-600 text-white'
+                  ? 'bg-primary-600 text-primary-contrast'
                   : 'text-ink hover:bg-surface'
               )}
             >

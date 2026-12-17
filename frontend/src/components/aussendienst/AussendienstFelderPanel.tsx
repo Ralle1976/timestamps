@@ -132,7 +132,7 @@ export const AussendienstFelderPanel: React.FC<Props> = ({ zeitbuchungId }) => {
     <Card data-testid="aussendienst-felder" className="mt-4">
       <CardHeader>
         <div className="flex items-center gap-2">
-          <Car className="h-5 w-5 text-primary-600" aria-hidden="true" />
+          <Car className="h-5 w-5 text-primary-ink" aria-hidden="true" />
           <CardTitle>Aussendienst (Fahrt, VMA &amp; {t('aussendienst.overnight')})</CardTitle>
         </div>
       </CardHeader>
@@ -198,7 +198,7 @@ export const AussendienstFelderPanel: React.FC<Props> = ({ zeitbuchungId }) => {
                 onChange={(e) => setInputs({ ...inputs, uebernachtung: e.target.checked })}
                 className="h-4 w-4 rounded border-ink-strong"
               />
-              <BedDouble className="h-4 w-4 text-primary-600" aria-hidden="true" />
+              <BedDouble className="h-4 w-4 text-primary-ink" aria-hidden="true" />
               <span>{t('aussendienst.overnight')}</span>
             </label>
           </div>

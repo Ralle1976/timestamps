@@ -217,12 +217,12 @@ export type Antworten = {
 
 /** Die 6 Anzeigenamen der Navigationsgruppen (Quelle: src/layouts/navItems.ts). */
 export const GRUPPEN_LABELS = [
-  'Kernbereich (Zeit & Auswertung)',
-  'Anträge & Abwesenheit',
-  'Aufträge & Planung',
-  'Teams & Qualifikation',
-  'Verwaltung & Controlling',
-  'Konto & Hilfe',
+  'Übersicht & Inbox',
+  'Disposition & Einsatz',
+  'Aufträge & Baustellen-Akte',
+  'Zeitkarten & Lohn',
+  'Mitarbeiter & Modelle',
+  'Compliance & System',
 ];
 
 /**
@@ -242,12 +242,30 @@ export async function api(page: Page, varianten: Antworten = {}): Promise<void> 
       route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(daten) });
 
     if (pfad === '/auth/me') return json(user);
+    if (pfad === '/auth/demo-status') return json({ demo_mode: false });
+    if (pfad === '/branding') return json({ theme_preset: 'bau_orange', ui_variant: 'werkbank_klar' });
     if (pfad === '/branchen/einstellungen') return json(EINSTELLUNGEN);
     if (pfad === '/cockpit/kpi') return json(kpi);
     if (pfad === '/kalender/matrix') return json(matrix);
     if (pfad === '/kalender/mitarbeiter') return json(MITARBEITER_OPTIONEN);
     if (pfad === '/hinweise') return json(hinweise);
     if (pfad === '/hinweise/zaehler') return json(hinweise.zaehler);
+    if (pfad.startsWith('/notifications')) return json([]);
+    if (pfad === '/zeiterfassung/server-zeit') {
+      return json({
+        server_utc: '2026-12-09T07:12:44Z',
+        zeitzone: 'Europe/Berlin',
+        lokale_zeit: '2026-12-09T08:12:44+01:00',
+        wochentag: 'Mittwoch',
+        sommerzeit: false,
+        zeitzonen_kuerzel: 'MEZ',
+        jahreszeit_label: 'Winterzeit (MEZ, UTC+1)',
+        utc_offset_minuten: 60,
+        zeitquelle_modus: 'system_ntp',
+        zeitserver: 'ptbtime1.ptb.de',
+        abgleich_ok: true,
+      });
+    }
     if (pfad === '/zeiterfassung/history') return json(HISTORIE);
     if (pfad.startsWith('/zeiterfassung')) return json([]);
     if (pfad.startsWith('/audit')) return json({ eintraege: [], chain: [] });

@@ -44,13 +44,13 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
       <DemoBanner />
       <Header />
       <HinweisToaster />
-      <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col md:flex-row">
         <Navigation />
         <div className="flex min-w-0 flex-1 flex-col">
           <LiveAlertBanner />
           <main
             id="hauptinhalt"
-            className="mx-auto w-full min-w-0 max-w-[1440px] flex-1 px-4 py-6 pb-24 sm:px-6 md:pb-6 lg:px-8"
+            className="mx-auto w-full min-w-0 max-w-[1440px] flex-1 px-4 py-6 pb-24 sm:px-6 md:pb-16 lg:px-8"
           >
             {children}
           </main>

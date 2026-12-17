@@ -432,7 +432,7 @@ export const DemoTourOverlay: React.FC<DemoTourOverlayProps> = ({ scope, active,
         )}
 
         <div className="flex items-center justify-between gap-2">
-          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-600">
+          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-ink">
             <Compass className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{tr('demoTour.badge', 'Geführte Tour')}</span>
             <span className="text-ink-muted">· {stepOfText}</span>
@@ -487,7 +487,7 @@ export const DemoTourOverlay: React.FC<DemoTourOverlayProps> = ({ scope, active,
               type="button"
               onClick={goNext}
               data-testid="demo-tour-next-btn"
-              className="inline-flex min-h-[40px] items-center gap-1 rounded-md bg-primary-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-primary-700"
+              className="inline-flex min-h-[40px] items-center gap-1 rounded-md bg-primary-600 px-3.5 py-1.5 text-xs font-semibold text-primary-contrast hover:bg-primary-700"
             >
               <span>
                 {isLastStep

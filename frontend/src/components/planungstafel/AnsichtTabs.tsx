@@ -38,7 +38,7 @@ export default function AnsichtTabs({ ansicht, onAnsicht }: Props) {
           onClick={() => onAnsicht(wert)}
           className={
             ansicht === wert
-              ? 'min-h-[44px] rounded bg-primary-600 px-3 py-1.5 text-xs font-semibold text-white'
+              ? 'min-h-[44px] rounded bg-primary-600 px-3 py-1.5 text-xs font-semibold text-primary-contrast'
               : 'min-h-[44px] rounded bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:bg-surface-sunken'
           }
         >

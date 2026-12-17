@@ -154,7 +154,7 @@ export const AuditTimelineList: React.FC<{
             {showObjectLink && (
               <Link
                 to={`/audit?objekt=${encodeURIComponent(eintrag.entitaet_typ)}&id=${encodeURIComponent(eintrag.entitaet_id)}`}
-                className="text-xs font-medium text-primary-600 hover:underline"
+                className="text-xs font-medium text-primary-ink hover:underline"
               >
                 Objekt im GoBD-Audit prüfen →
               </Link>

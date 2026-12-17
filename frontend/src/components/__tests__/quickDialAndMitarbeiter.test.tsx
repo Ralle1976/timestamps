@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { I18nProvider } from '../../i18n';
 
-const { mockAuth } = vi.hoisted(() => ({
+const { mockAuth, mockFlags } = vi.hoisted(() => ({
   mockAuth: {
     user: {
       id: 'u-emp',
@@ -17,11 +17,18 @@ const { mockAuth } = vi.hoisted(() => ({
     isKolonnenführer: false,
     canStampTime: true,
   },
+  mockFlags: {
+    geladen: true,
+    stempeluhr: true,
+  },
 }));
 
 vi.mock('../../hooks', () => ({
   useAuth: () => mockAuth,
-  useModuleFlags: () => ({ geladen: true, istAktiv: () => true }),
+  useModuleFlags: () => ({
+    geladen: mockFlags.geladen,
+    istAktiv: (flag: string) => (flag === 'stempeluhr' ? mockFlags.stempeluhr : true),
+  }),
   useTimeEntry: () => ({
     currentStatus: 'checked_out',
     isClockingIn: false,
@@ -90,6 +97,30 @@ describe('Schnellwahl-Stern (QuickStampDial), Szenario-Guide & Video-Hilfe', () 
       </MemoryRouter>
     );
     expect(admHtml).toBe('');
+
+    Object.assign(mockAuth, {
+      user: {
+        id: 'u-emp',
+        email: 'mitarbeiter@example.com',
+        vorname: 'Lukas',
+        nachname: 'Becker',
+        rolle: 'mitarbeiter',
+        erfasst_eigene_zeit: true,
+      },
+      isAdmin: false,
+      isKolonnenführer: false,
+      canStampTime: true,
+    });
+    mockFlags.stempeluhr = false;
+    const disabledHtml = renderToStaticMarkup(
+      <MemoryRouter>
+        <I18nProvider initialLocale="de">
+          <QuickStampDial />
+        </I18nProvider>
+      </MemoryRouter>
+    );
+    expect(disabledHtml).toBe('');
+    mockFlags.stempeluhr = true;
   });
 
   it('rendert alle Video-Anleitungen und praxistaugliche Anleitungsbegriffe auf /hilfe', () => {

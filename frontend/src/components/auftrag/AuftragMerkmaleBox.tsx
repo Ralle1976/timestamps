@@ -76,11 +76,11 @@ export const AuftragMerkmaleBox: React.FC<Props> = ({ auftragId, canEdit, onUpda
     <div className="mt-4 rounded-md border border-ink-border bg-surface-canvas p-3">
       <div className="mb-2 flex items-center justify-between">
         <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink">
-          <Tag className="h-4 w-4 text-primary-600" aria-hidden="true" />
+          <Tag className="h-4 w-4 text-primary-ink" aria-hidden="true" />
           Auftragsmerkmale
         </span>
         {canEdit && (
-          <Link to="/merkmale" className="text-xs text-primary-700 underline">
+          <Link to="/merkmale" className="text-xs text-primary-ink underline">
             Merkmale konfigurieren
           </Link>
         )}

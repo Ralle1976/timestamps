@@ -152,7 +152,7 @@ export const LandingPage: React.FC = () => {
             <Link
               to="/login"
               data-testid="landing-to-login-btn"
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-primary-600 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-primary-700"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-primary-600 px-3.5 py-2 text-xs font-semibold text-primary-contrast transition-colors hover:bg-primary-700"
             >
               <span>Zur Demo &amp; Login</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -166,7 +166,7 @@ export const LandingPage: React.FC = () => {
         <section className="border-b border-ink-border bg-surface py-10 sm:py-14">
           <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 px-4 lg:grid-cols-12">
             <div className="space-y-5 lg:col-span-7">
-              <div className="inline-flex items-center gap-2 rounded-full border border-primary-600/30 bg-primary-50/70 px-3 py-1 text-xs font-semibold text-primary-700">
+              <div className="inline-flex items-center gap-2 rounded-full border border-primary-600/30 bg-primary-50/70 px-3 py-1 text-xs font-semibold text-primary-ink">
                 <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Eigener Server · GoBD-sicher · ArbZG-geprüft</span>
               </div>
@@ -188,7 +188,7 @@ export const LandingPage: React.FC = () => {
                 <Link
                   to="/login"
                   data-testid="landing-cta-login"
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-primary-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-700"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-primary-600 px-4 py-2.5 text-sm font-semibold text-primary-contrast transition-colors hover:bg-primary-700"
                 >
                   <span>Live-Demo &amp; Login öffnen</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -198,7 +198,7 @@ export const LandingPage: React.FC = () => {
                   data-testid="landing-cta-api-sandbox"
                   className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-ink-strong bg-surface-canvas px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-surface-sunken"
                 >
-                  <Code2 className="h-4 w-4 text-primary-600" aria-hidden="true" />
+                  <Code2 className="h-4 w-4 text-primary-ink" aria-hidden="true" />
                   <span>Schnittstellen-Test (ERP)</span>
                 </a>
                 <Link
@@ -206,7 +206,7 @@ export const LandingPage: React.FC = () => {
                   data-testid="landing-cta-legal"
                   className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-ink-border bg-surface px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-surface-sunken"
                 >
-                  <Scale className="h-4 w-4 text-primary-600" aria-hidden="true" />
+                  <Scale className="h-4 w-4 text-primary-ink" aria-hidden="true" />
                   <span>Rechtskompass &amp; ArbZG</span>
                 </Link>
               </div>
@@ -220,10 +220,10 @@ export const LandingPage: React.FC = () => {
                 <div className="rounded-lg border border-ink-border bg-surface p-3">
                   <div className="flex items-center justify-between font-bold text-ink">
                     <span className="inline-flex items-center gap-1.5">
-                      <HardHat className="h-4 w-4 text-primary-600" aria-hidden="true" />
+                      <HardHat className="h-4 w-4 text-primary-ink" aria-hidden="true" />
                       Firmen-Login &amp; Demo-Testbereich
                     </span>
-                    <Link to="/login" className="text-primary-700 hover:underline">
+                    <Link to="/login" className="text-primary-ink hover:underline">
                       Anmelden →
                     </Link>
                   </div>
@@ -236,11 +236,11 @@ export const LandingPage: React.FC = () => {
                 <div className="rounded-lg border border-ink-border bg-surface p-3">
                   <div className="flex items-center justify-between font-bold text-ink">
                     <span className="inline-flex items-center gap-1.5">
-                      <PlayCircle className="h-4 w-4 text-primary-600" aria-hidden="true" />
+                      <PlayCircle className="h-4 w-4 text-primary-ink" aria-hidden="true" />
                       15 Kurzanleitungen mit Ton (ohne Login)
                     </span>
                     {demoMode && (
-                      <Link to="/demo-videos" className="text-primary-700 hover:underline">
+                      <Link to="/demo-videos" className="text-primary-ink hover:underline">
                         Videos →
                       </Link>
                     )}
@@ -254,14 +254,14 @@ export const LandingPage: React.FC = () => {
                 <div className="rounded-lg border border-ink-border bg-surface p-3">
                   <div className="flex items-center justify-between font-bold text-ink">
                     <span className="inline-flex items-center gap-1.5">
-                      <GitBranch className="h-4 w-4 text-primary-600" aria-hidden="true" />
+                      <GitBranch className="h-4 w-4 text-primary-ink" aria-hidden="true" />
                       Offener Quellcode · Keine Cloud-Bindung
                     </span>
                     <a
                       href="https://github.com/Ralle1976/timestamps"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-primary-700 hover:underline"
+                      className="text-primary-ink hover:underline"
                     >
                       GitHub →
                     </a>
@@ -285,7 +285,7 @@ export const LandingPage: React.FC = () => {
           <div className="rounded-xl border border-ink-border bg-surface p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-border pb-4">
               <div>
-                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-600">
+                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-ink">
                   <Sparkles className="h-4 w-4" aria-hidden="true" />
                   <span>Einsatzbereiche in der Praxis</span>
                 </div>
@@ -306,7 +306,7 @@ export const LandingPage: React.FC = () => {
                       onClick={() => setActiveScenario(tab.key)}
                       className={
                         selected
-                          ? 'min-h-[38px] rounded-md bg-primary-600 px-3 py-1.5 text-xs font-semibold text-white'
+                          ? 'min-h-[38px] rounded-md bg-primary-600 px-3 py-1.5 text-xs font-semibold text-primary-contrast'
                           : 'min-h-[38px] rounded-md border border-ink-border bg-surface-canvas px-3 py-1.5 text-xs font-semibold text-ink hover:bg-surface-sunken'
                       }
                     >
@@ -337,7 +337,7 @@ export const LandingPage: React.FC = () => {
                   <a
                     href={currentScenario.ctaTo}
                     data-testid="landing-scenario-cta"
-                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md bg-primary-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-primary-700 lg:w-auto"
+                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md bg-primary-600 px-4 py-2.5 text-xs font-semibold text-primary-contrast hover:bg-primary-700 lg:w-auto"
                   >
                     <span>{currentScenario.ctaLabel}</span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -354,7 +354,7 @@ export const LandingPage: React.FC = () => {
                         currentScenario.ctaTo
                       )
                     }
-                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md bg-primary-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-primary-700 disabled:opacity-60 lg:w-auto"
+                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md bg-primary-600 px-4 py-2.5 text-xs font-semibold text-primary-contrast hover:bg-primary-700 disabled:opacity-60 lg:w-auto"
                   >
                     <span>
                       {openingKey === `scenario-${currentScenario.key}`
@@ -367,7 +367,7 @@ export const LandingPage: React.FC = () => {
                   <Link
                     to={currentScenario.ctaTo}
                     data-testid="landing-scenario-cta"
-                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md bg-primary-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-primary-700 lg:w-auto"
+                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md bg-primary-600 px-4 py-2.5 text-xs font-semibold text-primary-contrast hover:bg-primary-700 lg:w-auto"
                   >
                     <span>{currentScenario.ctaLabel}</span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -383,7 +383,7 @@ export const LandingPage: React.FC = () => {
                 ) : null}
                 <Link
                   to="/rechtskompass"
-                  className="inline-flex min-h-[38px] items-center gap-1 text-xs font-medium text-primary-700 hover:underline"
+                  className="inline-flex min-h-[38px] items-center gap-1 text-xs font-medium text-primary-ink hover:underline"
                 >
                   <Scale className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Validierte Regeln &amp; Rechtslücken prüfen</span>
@@ -402,7 +402,7 @@ export const LandingPage: React.FC = () => {
         <section className="border-t border-ink-border bg-surface py-8">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4">
             <div className="flex items-start gap-3">
-              <Container className="mt-0.5 h-5 w-5 text-primary-600" aria-hidden="true" />
+              <Container className="mt-0.5 h-5 w-5 text-primary-ink" aria-hidden="true" />
               <div>
                 <h2 className="text-sm font-bold text-ink">
                   Bereit für den Testlauf im eigenen Betrieb?
@@ -416,7 +416,7 @@ export const LandingPage: React.FC = () => {
             <div className="flex flex-wrap gap-2">
               <Link
                 to="/login"
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-primary-600 px-4 py-2 text-xs font-semibold text-white hover:bg-primary-700"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-primary-600 px-4 py-2 text-xs font-semibold text-primary-contrast hover:bg-primary-700"
               >
                 <span>Zum Demo-Login</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -426,7 +426,7 @@ export const LandingPage: React.FC = () => {
                   to="/demo-videos"
                   className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-ink-border bg-surface-canvas px-4 py-2 text-xs font-semibold text-ink hover:bg-surface-sunken"
                 >
-                  <PlayCircle className="h-3.5 w-3.5 text-primary-600" aria-hidden="true" />
+                  <PlayCircle className="h-3.5 w-3.5 text-primary-ink" aria-hidden="true" />
                   <span>Alle {DEMO_STEP_VIDEOS.length} Videos</span>
                 </Link>
               )}

@@ -108,10 +108,10 @@ export const MobilTagesPlan: React.FC<MobilTagesPlanProps> = ({
 
         <div className="min-w-0 flex-1 text-center">
           <div className="flex items-center justify-center gap-1.5 text-sm font-semibold text-ink">
-            <CalendarDays className="h-4 w-4 text-primary-600" aria-hidden="true" />
+            <CalendarDays className="h-4 w-4 text-primary-ink" aria-hidden="true" />
             <span data-testid="planer-mobile-tag-titel">{formatTagTitel(aktiverTag)}</span>
             {aktiverTag === heute && (
-              <span className="rounded-full bg-primary-100 px-2 py-0.5 text-[11px] font-semibold text-primary-800 dark:bg-primary-900/40 dark:text-primary-200">
+              <span className="rounded-full bg-primary-100 px-2 py-0.5 text-[11px] font-semibold text-primary-ink">
                 Heute
               </span>
             )}
@@ -120,7 +120,7 @@ export const MobilTagesPlan: React.FC<MobilTagesPlanProps> = ({
             <button
               type="button"
               onClick={() => setAktiverTag(heute)}
-              className="mt-0.5 text-xs font-medium text-primary-700 underline dark:text-primary-300"
+              className="mt-0.5 text-xs font-medium text-primary-ink underline"
             >
               Zu Heute springen
             </button>
@@ -142,7 +142,7 @@ export const MobilTagesPlan: React.FC<MobilTagesPlanProps> = ({
       {/* Kompakte Tages-Kennzahlen */}
       <div className="flex flex-wrap gap-2 text-xs">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-ink-border bg-surface px-3 py-1 font-medium text-ink">
-          <Clock className="h-3.5 w-3.5 text-primary-600" aria-hidden="true" />
+          <Clock className="h-3.5 w-3.5 text-primary-ink" aria-hidden="true" />
           <span>{tagesSummen.einsaetzeCount} Einsätze</span>
         </span>
         {tagesSummen.abwesendCount > 0 && (
@@ -197,7 +197,7 @@ export const MobilTagesPlan: React.FC<MobilTagesPlanProps> = ({
                       typ={spur.typ === 'kolonne' ? 'mitarbeiter' : spur.typ}
                       name={spur.name}
                       kennzeichen={z?.kennzeichen}
-                      className="h-4 w-4 shrink-0 text-primary-600"
+                      className="h-4 w-4 shrink-0 text-primary-ink"
                     />
                     <div className="min-w-0">
                       <h3 className="truncate text-sm font-semibold text-ink">{spur.name}</h3>
@@ -278,7 +278,7 @@ export const MobilTagesPlan: React.FC<MobilTagesPlanProps> = ({
                       type="button"
                       onClick={() => onNeuEinsatz(aktiverTag, spur)}
                       data-testid={`planer-mobile-neu-${spur.id}`}
-                      className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-ink-border px-3 py-2 text-xs font-medium text-ink-muted transition hover:border-primary-500 hover:text-primary-700"
+                      className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-ink-border px-3 py-2 text-xs font-medium text-ink-muted transition hover:border-primary-500 hover:text-primary-ink"
                     >
                       <Plus className="h-4 w-4" aria-hidden="true" />
                       <span>Einsatz am {formatTagTitel(aktiverTag)} planen</span>

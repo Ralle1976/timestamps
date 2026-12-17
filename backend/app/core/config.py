@@ -17,7 +17,7 @@ class Settings(BaseSettings):
     # GENERAL
     # =============================================================================
     PROJECT_NAME: str = "TimeStamps API"
-    VERSION: str = "1.0.0"
+    VERSION: str = "1.4.0"
     ENVIRONMENT: str = "development"  # development, staging, production
     API_V1_PREFIX: str = "/api/v1"
 

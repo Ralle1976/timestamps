@@ -99,7 +99,7 @@ export const TeamMembersPanel: React.FC<TeamMembersPanelProps> = ({ team }) => {
         <button
           type="button"
           onClick={loadMembers}
-          className="min-h-[36px] text-xs font-medium text-primary-700 hover:underline"
+          className="min-h-[36px] text-xs font-medium text-primary-ink hover:underline"
         >
           Neu laden
         </button>
@@ -131,7 +131,7 @@ export const TeamMembersPanel: React.FC<TeamMembersPanelProps> = ({ team }) => {
                         )}
                       </span>
                       {member.rolle === 'fuehrer' && (
-                        <span className="rounded bg-primary-50 px-1.5 py-0.5 text-[11px] font-semibold text-primary-700">
+                        <span className="rounded bg-primary-50 px-1.5 py-0.5 text-[11px] font-semibold text-primary-ink">
                           Kolonnenführer
                         </span>
                       )}

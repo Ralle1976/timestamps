@@ -105,7 +105,7 @@ export const BmfPauschalenCard: React.FC = () => {
     <Card id="bmf-pauschalen" className="scroll-mt-24" data-testid="bmf-pauschalen-card">
       <CardHeader>
         <div className="flex items-center gap-2">
-          <Landmark className="h-5 w-5 text-primary-600" aria-hidden="true" />
+          <Landmark className="h-5 w-5 text-primary-ink" aria-hidden="true" />
           <CardTitle>BMF-Reisepauschalen</CardTitle>
           <InfoTooltip
             title={DOMAIN_TOOLTIPS.bmfPauschalen.title}

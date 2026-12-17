@@ -213,7 +213,7 @@ export const StundensaetzeSection: React.FC = () => {
                       st === 'active'
                         ? 'border-success-600/30 bg-success-50 text-success-600'
                         : st === 'scheduled'
-                          ? 'border-primary-600/30 bg-primary-50 text-primary-700'
+                          ? 'border-primary-600/30 bg-primary-50 text-primary-ink'
                           : 'border-ink-border bg-surface-sunken text-ink-muted';
                     const badgeLabel =
                       st === 'active'

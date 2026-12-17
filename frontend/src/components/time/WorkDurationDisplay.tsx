@@ -35,7 +35,7 @@ export const WorkDurationDisplay: React.FC = () => {
         <Card variant="elevated" className="zr-schichtkante-akzent lg:col-span-2">
           <CardHeader>
             <div className="flex items-center gap-2">
-              <Clock className="h-5 w-5 text-primary-600" aria-hidden="true" />
+              <Clock className="h-5 w-5 text-primary-ink" aria-hidden="true" />
               <CardTitle>Heute</CardTitle>
               <InfoTooltip
                 title={DOMAIN_TOOLTIPS.arbzgNetto.title}

@@ -1,5 +1,7 @@
 # TimeStamps 5-Minuten Self-Hosting Stack (§ 10.3)
 # Start: ./scripts/init-env.sh && docker compose -f docker-compose.selfhost.yml up -d --build
+# Erst-Admin anlegen:
+#   docker compose -f docker-compose.selfhost.yml exec -e SEED_ADMIN_PASSWORD='<PASSWORT>' backend python scripts/seed_admin.py --email admin@ihre-firma.de --tenant-slug meine-firma --tenant-name "Meine Firma GmbH" --name "Admin Name"
 
 services:
   db:

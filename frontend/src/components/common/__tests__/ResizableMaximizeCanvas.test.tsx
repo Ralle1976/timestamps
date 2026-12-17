@@ -77,6 +77,9 @@ describe('ResizableMaximizeCanvas', () => {
     expect(html).toContain('data-testid="canvas-resize-handle-test-grid"');
     expect(html).toContain('--zr-canvas-h:580px');
     expect(html).toContain('lg:h-[var(--zr-canvas-h)]');
+    expect(html).not.toContain('opacity-75');
+    expect(html).toContain('text-ink">580 px<');
+    expect(html).toContain('text-ink">Ziehen<');
   });
 
   it('oeffnet bei passendem ?fullscreen=1 direkt als Vollbild-Dialog (fixed inset-3 z-40)', () => {

@@ -58,7 +58,7 @@ export const ObjektHistorieAnsicht: React.FC<ObjektHistorieAnsichtProps> = ({
       <CardHeader>
         <CardTitle>
           <span className="inline-flex items-center gap-2">
-            <History className="h-5 w-5 text-primary-600" aria-hidden />
+            <History className="h-5 w-5 text-primary-ink" aria-hidden />
             Objekt-Historie — wer hat das geändert?
           </span>
         </CardTitle>

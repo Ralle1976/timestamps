@@ -171,12 +171,29 @@ export async function api(page: Page, varianten: Antworten = {}): Promise<void> 
       route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(daten) });
 
     if (pfad === '/auth/me') return json(user);
+    if (pfad === '/auth/demo-status') return json({ demo_mode: false });
+    if (pfad === '/branding') return json({ theme_preset: 'bau_orange', ui_variant: 'werkbank_klar' });
     if (pfad === '/branchen/einstellungen') return json(EINSTELLUNGEN);
     if (pfad === '/arbeitsunfaelle') return json(unfaelle);
     if (pfad === '/kalender/mitarbeiter') return json(MITARBEITER_OPTIONEN);
-    if (pfad === '/hinweise/zaehler') return json({ offen: 0 });
-    if (pfad === '/arbeitsunfaelle') return json(unfaelle);
-    if (pfad === '/kalender/mitarbeiter') return json(MITARBEITER_OPTIONEN);
+    if (pfad === '/hinweise/zaehler') return json({ ungelesen: 0, offen: 0 });
+    if (pfad === '/hinweise') return json({ hinweise: [], zaehler: { warnung: 0, kritisch: 0 }, regeln: {}, zeitpunkt: '2026-12-09T09:00:00Z' });
+    if (pfad.startsWith('/notifications')) return json([]);
+    if (pfad === '/zeiterfassung/server-zeit') {
+      return json({
+        server_utc: '2026-12-09T09:00:00Z',
+        zeitzone: 'Europe/Berlin',
+        lokale_zeit: '2026-12-09T10:00:00+01:00',
+        wochentag: 'Mittwoch',
+        sommerzeit: false,
+        zeitzonen_kuerzel: 'MEZ',
+        jahreszeit_label: 'Winterzeit (MEZ, UTC+1)',
+        utc_offset_minuten: 60,
+        zeitquelle_modus: 'system_ntp',
+        zeitserver: 'ptbtime1.ptb.de',
+        abgleich_ok: true,
+      });
+    }
     if (pfad.startsWith('/arbeitsunfaelle/')) {
       const unfall = unfaelle.find((u) => pfad.endsWith(u.id));
       return json(unfall ?? {});

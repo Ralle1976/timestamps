@@ -130,7 +130,7 @@ export const TeamList: React.FC<TeamListProps> = ({ isActive = true }) => {
           {teams.map((team) => (
             <div key={team.id} className="rounded-lg border border-ink-border p-4 hover:bg-surface-sunken">
               <div className="flex items-start gap-3">
-                <Users className="mt-1 h-6 w-6 text-primary-600" />
+                <Users className="mt-1 h-6 w-6 text-primary-ink" />
 
                 <div className="flex-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -145,7 +145,7 @@ export const TeamList: React.FC<TeamListProps> = ({ isActive = true }) => {
                       {team.is_active ? 'Aktiv' : 'Inaktiv'}
                     </span>
                     {team.id === user?.kolonne_id && (
-                      <span className="rounded-full bg-primary-50 px-2 py-0.5 text-xs font-medium text-primary-700">
+                      <span className="rounded-full bg-primary-50 px-2 py-0.5 text-xs font-medium text-primary-ink">
                         Eigene Kolonne
                       </span>
                     )}
@@ -174,7 +174,7 @@ export const TeamList: React.FC<TeamListProps> = ({ isActive = true }) => {
                       setEditTeamId(editTeamId === team.id ? null : team.id)
                     }
                     aria-label={`Kolonne ${team.name} bearbeiten`}
-                    className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded p-2 text-ink-muted transition-colors hover:bg-surface-sunken hover:text-primary-600"
+                    className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded p-2 text-ink-muted transition-colors hover:bg-surface-sunken hover:text-primary-ink"
                   >
                     <Pencil className="h-4 w-4" />
                   </button>
@@ -195,7 +195,7 @@ export const TeamList: React.FC<TeamListProps> = ({ isActive = true }) => {
                     }
                     aria-label={`Mitglieder von ${team.name} anzeigen`}
                     aria-expanded={membersTeamId === team.id}
-                    className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded p-2 text-ink-muted transition-colors hover:bg-surface-sunken hover:text-primary-600"
+                    className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded p-2 text-ink-muted transition-colors hover:bg-surface-sunken hover:text-primary-ink"
                   >
                     {membersTeamId === team.id ? (
                       <ChevronUp className="h-4 w-4" />

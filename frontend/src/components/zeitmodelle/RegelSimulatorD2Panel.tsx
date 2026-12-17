@@ -329,7 +329,7 @@ export const RegelSimulatorD2Panel: React.FC<RegelSimulatorD2PanelProps> = ({
           <CardHeader>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <SlidersHorizontal className="h-5 w-5 text-primary-600" aria-hidden="true" />
+                <SlidersHorizontal className="h-5 w-5 text-primary-ink" aria-hidden="true" />
                 <CardTitle>{t('d2.templates')} ({templates.length || 7})</CardTitle>
               </div>
               <span className="rounded border border-ink-border bg-surface-canvas px-2 py-0.5 text-xs font-medium tabular-nums text-ink-muted">
@@ -610,7 +610,7 @@ export const RegelSimulatorD2Panel: React.FC<RegelSimulatorD2PanelProps> = ({
                     </span>
                   </div>
                   <div className="flex items-center justify-between border-t border-ink-border pt-2">
-                    <span className="flex items-center gap-1.5 font-semibold text-primary-700">
+                    <span className="flex items-center gap-1.5 font-semibold text-primary-ink">
                       <span>{t('d2.timelineBewertet')}</span>
                       {simResult.timeline.bewertet.karenz_pinned && (
                         <span className="rounded bg-primary-50 px-1.5 py-0.5 text-[10px]">
@@ -618,7 +618,7 @@ export const RegelSimulatorD2Panel: React.FC<RegelSimulatorD2PanelProps> = ({
                         </span>
                       )}
                     </span>
-                    <span className="font-bold tabular-nums text-primary-700">
+                    <span className="font-bold tabular-nums text-primary-ink">
                       {simResult.timeline.bewertet.start}–{simResult.timeline.bewertet.end} ·{' '}
                       {simResult.timeline.bewertet.minutes} Min.
                     </span>

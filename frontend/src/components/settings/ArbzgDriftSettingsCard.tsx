@@ -149,7 +149,7 @@ export const ArbzgDriftSettingsCard: React.FC = () => {
     <Card>
       <CardHeader>
         <div className="flex items-center gap-2">
-          <Clock className="h-5 w-5 text-primary-600" />
+          <Clock className="h-5 w-5 text-primary-ink" />
           <CardTitle>Arbeitszeit-Auswertung (ArbZG-Zeitzone &amp; Uhrabweichung)</CardTitle>
         </div>
       </CardHeader>
@@ -320,9 +320,9 @@ export const ArbzgDriftSettingsCard: React.FC = () => {
                   onClick={() => void pruefeZeitserver()}
                   disabled={isLoading || isTestingNtp || !zeitquelleLoaded}
                   data-testid="zeitquelle-test-btn"
-                  className="inline-flex items-center gap-1.5 rounded border border-primary-600/40 bg-primary-50 px-2.5 py-1 text-xs font-semibold text-primary-700 hover:bg-primary-100 disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded border border-primary-600/40 bg-primary-50 px-2.5 py-1 text-xs font-semibold text-primary-ink hover:bg-primary-100 disabled:opacity-50"
                 >
-                  <RefreshCw className={isTestingNtp ? 'h-3.5 w-3.5 animate-spin' : 'h-3.5 w-3.5'} />
+                  <RefreshCw className={isTestingNtp ? 'h-3.5 w-3.5 animate-spin' : 'h-3.5 w-3.5'} aria-hidden="true" />
                   <span>{isTestingNtp ? 'Prüfe…' : 'Zeitserver jetzt prüfen'}</span>
                 </button>
               </div>

@@ -70,7 +70,7 @@ export const AuditSuchePanel: React.FC = () => {
       <CardHeader>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2">
-            <Search className="h-5 w-5 text-primary-600" aria-hidden="true" />
+            <Search className="h-5 w-5 text-primary-ink" aria-hidden="true" />
             Ereignis- &amp; Zeitbereichs-Suche + GoBD-Auszug
           </CardTitle>
           <Button
@@ -81,7 +81,7 @@ export const AuditSuchePanel: React.FC = () => {
             onClick={() => void downloadGobd()}
             data-testid="audit-gobd-zip-btn"
           >
-            <Archive className="mr-1.5 h-4 w-4 text-primary-600" aria-hidden="true" />
+            <Archive className="mr-1.5 h-4 w-4 text-primary-ink" aria-hidden="true" />
             GoBD Z1/Z2/Z3 Auszug (.zip)
           </Button>
         </div>
@@ -98,7 +98,7 @@ export const AuditSuchePanel: React.FC = () => {
               }}
               className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
                 entitaetTyp === p.entitaet_typ
-                  ? 'border-primary-600 bg-primary-50 text-primary-800'
+                  ? 'border-primary-600 bg-primary-50 text-primary-ink'
                   : 'border-ink-border bg-surface text-ink-muted hover:bg-surface-sunken'
               }`}
             >
@@ -199,7 +199,7 @@ export const AuditSuchePanel: React.FC = () => {
                     </td>
                     <td className="px-2 py-1.5 font-mono text-[11px] text-ink">{it.entitaet_typ}</td>
                     <td className="px-2 py-1.5">
-                      <span className="rounded bg-primary-50 px-1.5 py-0.5 text-[11px] font-semibold text-primary-900">
+                      <span className="rounded bg-primary-50 px-1.5 py-0.5 text-[11px] font-semibold text-primary-ink">
                         {it.aktion}
                       </span>
                     </td>

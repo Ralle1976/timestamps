@@ -40,9 +40,9 @@ export const UI_VARIANTS: Record<UiVariantKey, UiVariantMeta> = {
   },
   saas_modern: {
     key: 'saas_modern',
-    label: 'Modernes SaaS-Studio',
-    description: 'Weiche 14px-Radien, sanfte Schatten und luftige Karten für Büro & Agentur.',
-    badge: 'Modern',
+    label: 'Modernes Glas-Studio',
+    description: 'Weiche 14px-Radien, Apple/Google-Frost-Glas-Ebenen und feine Tiefenstaffelung.',
+    badge: 'Glas-Studio',
     radiusLabel: '14px Weich',
     densityLabel: 'Luftig',
   },
@@ -195,6 +195,7 @@ export interface AccentScale {
   hover: string;
   subtle: string;
   contrast: string;
+  accentText: string;
 }
 
 const DARK_SURFACE_REF = '#1B1E23';
@@ -217,6 +218,14 @@ export function deriveAccentScale(hex: string, isDark: boolean): AccentScale {
       contrastRatio('#FFFFFF', safeBase) >= contrastRatio(DARK_INK_REF, safeBase)
         ? '#FFFFFF'
         : DARK_INK_REF;
+    let accentText = mixHex(safeBase, '#000000', 0.58);
+    for (let step = 0; step <= 0.95; step += 0.02) {
+      const candidate = mixHex(safeBase, '#000000', step);
+      if (contrastRatio(candidate, subtle) >= 5.5 && contrastRatio(candidate, '#FFFFFF') >= 5.5) {
+        accentText = candidate;
+        break;
+      }
+    }
 
     return {
       50: subtle,
@@ -233,6 +242,7 @@ export function deriveAccentScale(hex: string, isDark: boolean): AccentScale {
       hover,
       subtle,
       contrast,
+      accentText,
     };
   }
 
@@ -251,6 +261,7 @@ export function deriveAccentScale(hex: string, isDark: boolean): AccentScale {
   }
 
   const subtle = mixHex(accent, DARK_CANVAS_REF, 0.84);
+  const bg100 = mixHex(accent, DARK_CANVAS_REF, 0.76);
   const darkerHover = mixHex(accent, '#000000', 0.12);
   const hover =
     contrastRatio(darkerHover, DARK_SURFACE_REF) >= 4.8
@@ -260,10 +271,22 @@ export function deriveAccentScale(hex: string, isDark: boolean): AccentScale {
     contrastRatio(DARK_INK_REF, accent) >= contrastRatio('#FFFFFF', accent)
       ? DARK_INK_REF
       : '#FFFFFF';
+  let accentText = mixHex(accent, '#FFFFFF', 0.75);
+  for (let step = 0; step <= 0.95; step += 0.02) {
+    const candidate = mixHex(accent, '#FFFFFF', step);
+    if (
+      contrastRatio(candidate, DARK_SURFACE_REF) >= 6.5 &&
+      contrastRatio(candidate, subtle) >= 5.5 &&
+      contrastRatio(candidate, bg100) >= 5.5
+    ) {
+      accentText = candidate;
+      break;
+    }
+  }
 
   return {
     50: subtle,
-    100: mixHex(accent, DARK_CANVAS_REF, 0.76),
+    100: bg100,
     200: mixHex(accent, DARK_CANVAS_REF, 0.62),
     300: mixHex(accent, DARK_CANVAS_REF, 0.45),
     400: mixHex(accent, '#FFFFFF', 0.16),
@@ -276,6 +299,7 @@ export function deriveAccentScale(hex: string, isDark: boolean): AccentScale {
     hover,
     subtle,
     contrast,
+    accentText,
   };
 }
 

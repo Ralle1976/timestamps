@@ -6,7 +6,7 @@
  * exposing live preview, reset, and tenant-wide save via `useTenantTheme()`.
  */
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { useAuth } from '../hooks';
 import { fetchTenantBranding, saveAdminBranding } from '../services';
 import type { BrandingSettings, BrandingSettingsRequest } from '../types';
@@ -26,6 +26,8 @@ import {
   sanitizeBranding,
   type ColorMode,
 } from './presets';
+
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const auth = useAuth();
@@ -85,8 +87,8 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     [activeBranding.brand_name_override]
   );
 
-  // Apply CSS custom properties & document title on every theme or mode change
-  useEffect(() => {
+  // Apply CSS custom properties & document title synchronously before first paint
+  useIsomorphicLayoutEffect(() => {
     applyTenantThemeToDom(activeBranding, colorMode);
   }, [activeBranding, colorMode]);
 

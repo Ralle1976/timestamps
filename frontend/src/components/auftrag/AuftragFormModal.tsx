@@ -227,7 +227,7 @@ export const AuftragFormModal: React.FC<AuftragFormModalProps> = ({ auftrag, onC
                   onClick={() => setMapOpen(true)}
                   className="min-h-[40px] shrink-0"
                 >
-                  <MapPin className="me-1.5 h-4 w-4 text-primary-600" aria-hidden="true" />
+                  <MapPin className="me-1.5 h-4 w-4 text-primary-ink" aria-hidden="true" />
                   {t('gps.picker.openBtn')}
                 </Button>
               </div>

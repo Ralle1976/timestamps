@@ -36,11 +36,11 @@ const getEntryTypeLabel = (typ: TimeEntryType): string => {
 
 const getEntryTypeColor = (typ: TimeEntryType): string => {
   const colors: Record<TimeEntryType, string> = {
-    kommen: 'bg-green-100 text-green-800',
-    gehen: 'bg-red-100 text-red-800',
-    pause_start: 'bg-orange-100 text-orange-800',
-    pause_ende: 'bg-primary-100 text-primary-700',
-    dienstgang: 'bg-purple-100 text-purple-800',
+    kommen: 'bg-green-100 text-green-800 [[data-theme=dark]_&]:bg-success-50 [[data-theme=dark]_&]:text-success-600',
+    gehen: 'bg-red-100 text-red-800 [[data-theme=dark]_&]:bg-danger-50 [[data-theme=dark]_&]:text-danger-600',
+    pause_start: 'bg-orange-100 text-orange-800 [[data-theme=dark]_&]:bg-warning-50 [[data-theme=dark]_&]:text-warning-600',
+    pause_ende: 'bg-primary-100 text-primary-ink',
+    dienstgang: 'bg-purple-100 text-purple-800 [[data-theme=dark]_&]:bg-purple-950/60 [[data-theme=dark]_&]:text-purple-200',
   };
   return colors[typ];
 };
@@ -116,7 +116,7 @@ export const TimeEntryRow: React.FC<TimeEntryRowProps> = ({ entry, showDate = fa
             </span>
           )}
           {herkunftLabel && (
-            <span className="inline-block rounded-full border border-primary-200 bg-primary-50 px-2 py-1 text-xs font-medium text-primary-700">
+            <span className="inline-block rounded-full border border-primary-200 bg-primary-50 px-2 py-1 text-xs font-medium text-primary-ink">
               {herkunftLabel}
             </span>
           )}
@@ -170,7 +170,7 @@ export const TimeEntryRow: React.FC<TimeEntryRowProps> = ({ entry, showDate = fa
             onClick={() => setKorrekturOpen(true)}
             aria-label="Korrektur beantragen"
             title="Korrektur beantragen (Original bleibt unverändert, Sachbearbeiter entscheidet)"
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded p-2 text-ink-muted transition-colors hover:bg-surface-sunken hover:text-primary-700"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded p-2 text-ink-muted transition-colors hover:bg-surface-sunken hover:text-primary-ink"
           >
             <FileEdit className="h-4 w-4" />
           </button>
@@ -180,7 +180,7 @@ export const TimeEntryRow: React.FC<TimeEntryRowProps> = ({ entry, showDate = fa
               onClick={() => setKlonOpen(true)}
               aria-label="Eintrag auf Kollegen klonen"
               title="Eintrag klonen (GoBD, mit Konflikt-Vorschau und Pflichtgrund)"
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded p-2 text-ink-muted transition-colors hover:bg-surface-sunken hover:text-primary-700"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded p-2 text-ink-muted transition-colors hover:bg-surface-sunken hover:text-primary-ink"
             >
               <Copy className="h-4 w-4" />
             </button>
@@ -196,7 +196,7 @@ export const TimeEntryRow: React.FC<TimeEntryRowProps> = ({ entry, showDate = fa
             }}
             aria-label="Notiz bearbeiten"
             title="Notiz bearbeiten (nur Notiz ist änderbar)"
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded p-2 text-ink-muted transition-colors hover:bg-surface-sunken hover:text-primary-600"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded p-2 text-ink-muted transition-colors hover:bg-surface-sunken hover:text-primary-ink"
           >
             <Pencil className="h-4 w-4" />
           </button>

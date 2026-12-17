@@ -89,11 +89,11 @@ export const BuchungNotizFelder: React.FC<BuchungNotizFelderProps> = ({
           </button>
           <button
             type="button"
-            onClick={() => onChangeNotizSichtbarkeit('kunde')}
-            aria-pressed={notizSichtbarkeit === 'kunde'}
+            onClick={() => onChangeNotizSichtbarkeit('kundenrelevant')}
+            aria-pressed={notizSichtbarkeit === 'kundenrelevant'}
             className={
-              notizSichtbarkeit === 'kunde'
-                ? 'min-h-[44px] bg-primary-600 px-3 py-1.5 font-semibold text-white'
+              notizSichtbarkeit === 'kundenrelevant'
+                ? 'min-h-[44px] bg-primary-600 px-3 py-1.5 font-semibold text-primary-contrast'
                 : 'min-h-[44px] px-3 py-1.5 text-ink hover:bg-primary-50'
             }
           >
@@ -108,7 +108,7 @@ export const BuchungNotizFelder: React.FC<BuchungNotizFelderProps> = ({
         onChange={(e) => onChangeNotiz(e.target.value)}
         maxLength={1000}
         placeholder={
-          notizSichtbarkeit === 'kunde'
+          notizSichtbarkeit === 'kundenrelevant'
             ? 'Leistungstext für Kundenbericht / Regiebericht…'
             : 'Interne Baustellen-/Team-Notiz (nie im Kunden-PDF)…'
         }
@@ -118,7 +118,7 @@ export const BuchungNotizFelder: React.FC<BuchungNotizFelderProps> = ({
         <div>
           <Link
             to={`/auftraege/${auftragId}`}
-            className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-primary-700 hover:underline"
+            className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-primary-ink hover:underline"
           >
             <FolderKanban className="h-3.5 w-3.5" aria-hidden="true" />
             Bauakte, Pläne &amp; Fotos öffnen

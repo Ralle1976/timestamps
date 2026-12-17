@@ -138,17 +138,20 @@ test.describe('Wunschbericht', () => {
     const karte = await wunschberichtVorbereiten(page);
     const spalten = karte.getByRole('group', { name: /^Spalten \(\d+\/\d+\)$/ });
     const gruppen = karte.getByRole('group', { name: 'Gruppieren nach' });
-    await gruppen.getByRole('button', { name: 'Kunde', exact: true }).click();
+    await gruppen.getByRole('button', { name: 'Leistung', exact: true }).click();
     await karte.getByRole('button', { name: 'Filter hinzufügen' }).click();
-    await karte.getByLabel('Filter 1: Spalte').selectOption({ label: 'Kunde' });
+    await karte.getByLabel('Filter 1: Spalte').selectOption({ label: 'Leistung' });
 
     await page.locator('#wb-quelle').selectOption('stempelungen');
 
-    await expect(karte.getByRole('group', { name: 'Spalten (3/21)' })).toBeVisible();
-    await expect(spalten.getByRole('button', { name: 'Kunde', exact: true })).toHaveCount(0);
-    await expect(gruppen.getByRole('button', { name: 'Kunde', exact: true })).toHaveCount(0);
+    await expect(karte.getByRole('group', { name: 'Spalten (4/20)' })).toBeVisible();
+    await expect(spalten.getByRole('button', { name: 'Leistung', exact: true })).toHaveCount(0);
+    await expect(gruppen.getByRole('button', { name: 'Leistung', exact: true })).toHaveCount(0);
+    await expect(spalten.getByRole('button', { name: 'Stunden', exact: true })).toHaveCount(0);
+    await expect(spalten.getByRole('button', { name: 'Kunde', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(gruppen.getByRole('button', { name: 'Kunde', exact: true })).toHaveCount(1);
     await expect(karte.getByText('Filter (0)')).toBeVisible();
-    for (const name of ['Mitarbeiter', 'Tag', 'Auftrag']) {
+    for (const name of ['Mitarbeiter', 'Tag', 'Auftrag', 'Kunde']) {
       await expect(spalten.getByRole('button', { name, exact: true })).toHaveAttribute('aria-pressed', 'true');
     }
 
@@ -157,7 +160,7 @@ test.describe('Wunschbericht', () => {
     const gestellte = anfragen.filter((anfrage) => anfrage.pfad === '/analytics/wunschbericht');
     expect(gestellte[0].daten).toMatchObject({
       quelle: 'stempelungen',
-      spalten: ['mitarbeiter', 'tag', 'auftrag'],
+      spalten: ['mitarbeiter', 'auftrag', 'kunde', 'tag'],
       gruppiere_nach: [],
       filter: [],
     });

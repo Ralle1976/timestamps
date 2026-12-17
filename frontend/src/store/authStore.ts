@@ -85,7 +85,7 @@ async function runPasswordLogin(
 
 export const useAuthStore = create<AuthState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       user: null,
       isAuthenticated: false,
       isLoading: false,
@@ -163,7 +163,9 @@ export const useAuthStore = create<AuthState>()(
         }
         if (authValidated) return;
 
-        set({ isLoading: true });
+        if (!get().isAuthenticated) {
+          set({ isLoading: true });
+        }
         try {
           const user = await fetchMe();
           authValidated = true;

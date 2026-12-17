@@ -38,7 +38,23 @@ Das Skript fragt nur Ihre Domain, eine E-Mail-Adresse (für das kostenlose Let's
 ```sh
 docker compose -f docker-compose.selfhost.yml up -d --build
 ```
-Beim ersten Start läuft die Datenbank-Einrichtung (`alembic upgrade head`) automatisch durch. Nach ~1–2 Minuten ist Ihre Instanz unter `https://zeit.ihre-firma.de` erreichbar.
+Beim ersten Start erkennt `alembic upgrade head` eine leere PostgreSQL-Datenbank automatisch, spielt das vollständige Basisschema (`backend/migrations/base_sql/*.sql`) idempotent ein und führt alle Migrationen bis `head` aus. Nach ~1–2 Minuten ist Ihre Instanz unter `https://zeit.ihre-firma.de` erreichbar.
+
+### 4. Erstes Admin-Konto & Mandant anlegen
+Nach dem ersten Start existiert noch kein Benutzerkonto. Legen Sie Ihren Mandanten und das erste Admin-Konto direkt im laufenden Backend-Container an (`scripts/seed_admin.py`, idempotent):
+
+```sh
+docker compose -f docker-compose.selfhost.yml exec \
+  -e SEED_ADMIN_PASSWORD='<STARKES-PASSWORT-MIN-8-ZEICHEN>' \
+  backend python scripts/seed_admin.py \
+  --email admin@ihre-firma.de \
+  --tenant-slug meine-firma \
+  --tenant-name "Meine Firma GmbH" \
+  --name "Vorname Nachname"
+```
+
+- Ohne optionale Flags (`--email`, `--tenant-slug`, `--tenant-name`, `--name`) legt das Skript den Standard-Mandanten `demo` (`Demo-Betrieb`) mit `admin@demo.local` sowie einen Mo–Fr-40h-Arbeitszeitkalender an.
+- Die Anmeldung als Administrator erfolgt anschließend über **`/admin/login`** (getrennt vom Mitarbeiter-Stempelportal `/login`).
 
 ### Backup & Wiederherstellung prüfen
 Ein Backup-Container sichert Ihre Datenbank jede Nacht um **02:30 UTC** AES-256-verschlüsselt nach `./data/backups/` (14 Tage Aufbewahrung). Ob sich das Backup wirklich wiederherstellen lässt, prüfen Sie jederzeit mit einem Befehl:
@@ -62,6 +78,7 @@ Wichtige Sicherheitsregeln:
 1. Fuehre ./scripts/init-env.sh direkt lokal auf diesem Server aus (mit --domain, --email, --bundesland, --non-interactive).
 2. Gib die erzeugten Secrets oder die Datei .env niemals im Klartext aus.
 3. Starte den Stack per: docker compose -f docker-compose.selfhost.yml up -d --build
-4. Pruefe danach /health, erstelle ein Test-Backup und fuehre ./scripts/test-backup-restore.sh aus.
-5. Melde am Ende nur die erreichbare URL und den Gruen-Status ohne Geheimwerte.
+4. Lege danach den Erst-Admin via scripts/seed_admin.py im backend-Container an (Passwort ueber Umgebungsvariable SEED_ADMIN_PASSWORD, niemals loggen).
+5. Pruefe danach /health, erstelle ein Test-Backup und fuehre ./scripts/test-backup-restore.sh aus.
+6. Melde am Ende nur die erreichbare URL und den Gruen-Status ohne Geheimwerte.
 ```

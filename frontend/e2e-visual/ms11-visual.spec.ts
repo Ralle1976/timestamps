@@ -30,7 +30,9 @@ async function keinHorizontalerUeberlauf(page: Page): Promise<void> {
     window.scrollTo(9999, 0);
     const seite = window.scrollX;
     window.scrollTo(0, 0);
-    const nav = document.querySelector('nav[aria-label="Hauptnavigation"]');
+    const nav = document.querySelector(
+      'nav[aria-label="Mobile Navigation"], aside[aria-label="Desktop Hauptnavigation"]',
+    );
     let navigation = 0;
     if (nav) {
       nav.scrollLeft = 9999;
@@ -70,40 +72,31 @@ test('Sidebar zeigt 6 Gruppen ohne Ueberlauf bei 1440px', async ({ page }, testI
   test.skip(testInfo.project.name !== 'desktop', 'Desktop-Ansicht');
   await api(page);
   await page.goto('/cockpit');
-  await page.getByRole('button', { name: /Weitere Bereiche öffnen/ }).click();
 
-  const menue = page.getByRole('menu', { name: 'Weitere Navigationsbereiche' });
-  await expect(menue).toBeVisible();
-  // Die Gruppen-Ueberschriften werden mit text-transform: uppercase
-  // gerendert — der Vergleich muss daher ohne Beachtung der Gross-/
-  // Kleinschreibung laufen.
-  const ueberschriften = (await menue.locator('div.uppercase').allInnerTexts()).map((t) =>
+  const sidebar = page.getByTestId('desktop-sidebar-nav');
+  await expect(sidebar).toBeVisible();
+  const gruppen = sidebar.locator('[data-nav-group]');
+  await expect(gruppen).toHaveCount(6);
+  const ueberschriften = (await sidebar.locator('[data-nav-group] > button > span').allInnerTexts()).map((t) =>
     t.trim().toLowerCase(),
-  ).filter((t) => t.length > 0);
+  );
   const erlaubt = GRUPPEN_LABELS.map((label) => label.toLowerCase());
-  // Das Ueberlauf-Menü zeigt nur Gruppen, deren Einträge nicht in der
-  // Hauptleiste stehen — je nach Route sind das 5 oder 6. Die 6 Gruppen
-  // selbst belegt das Drawer-Menü (mobil) mit allen sechs Ueberschriften.
-  expect(ueberschriften.length).toBeGreaterThanOrEqual(5);
-  for (const text of ueberschriften) {
-    expect(erlaubt).toContain(text);
-  }
+  expect(ueberschriften).toEqual(erlaubt);
   await keinHorizontalerUeberlauf(page);
   await page.screenshot({ path: path.join(AUSGABE, 'ms11-sidebar-6-gruppen.png'), fullPage: false });
 });
 
-test('Mobiles Drawer zeigt 6 Gruppen', async ({ page }, testInfo) => {
+test('Mobile Bottom-Nav zeigt maximal 5 Tabs ohne Drawer', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'mobil', 'Mobile Ansicht');
   await api(page);
   await page.goto('/cockpit');
-  await page.getByRole('button', { name: /Navigation öffnen/ }).click();
-  // Der Drawer zeigt alle sechs Gruppen (die vollstaendige Taxonomie).
-  // :visible filtert die Desktop-Leiste weg, die im DOM bleibt aber
-  // nicht gerendert wird.
-  const ueberschriften = (await page.locator('div.uppercase:visible').allInnerTexts())
-    .map((t) => t.trim().toLowerCase())
-    .filter((t) => GRUPPEN_LABELS.map((l) => l.toLowerCase()).includes(t));
-  expect(ueberschriften.length).toBe(6);  await keinHorizontalerUeberlauf(page);
+  const bottomNav = page.getByTestId('mobile-bottom-nav');
+  await expect(bottomNav).toBeVisible();
+  await expect(page.getByTestId('mobile-backoffice-banner')).toBeVisible();
+  const tabCount = await bottomNav.locator('a').count();
+  expect(tabCount).toBeGreaterThanOrEqual(3);
+  expect(tabCount).toBeLessThanOrEqual(5);
+  await keinHorizontalerUeberlauf(page);
   await page.screenshot({ path: path.join(AUSGABE, 'ms11-sidebar-drawer-mobil.png'), fullPage: true });
 });
 
@@ -114,7 +107,8 @@ test('Admin sieht keinen Stempelbereich', async ({ page }, testInfo) => {
   await api(page);
   await page.goto('/cockpit');
 
-  const navigation = page.getByRole('navigation', { name: 'Hauptnavigation' });
+  const navigation = page.getByTestId('desktop-sidebar-nav');
+  await expect(navigation).toBeVisible();
   await expect(navigation.getByText('Meine Zeit', { exact: true })).toHaveCount(0);
   await expect(navigation.getByText('Zeiterfassung', { exact: true })).toHaveCount(0);
   await page.screenshot({ path: path.join(AUSGABE, 'ms11-admin-ohne-stempel.png'), fullPage: false });
@@ -134,8 +128,9 @@ test('Kalender startet fuer Admin in der Team-Ansicht', async ({ page }, testInf
   test.skip(testInfo.project.name !== 'desktop', 'Desktop-Ansicht');
   await api(page);
   await page.goto('/kalender');
-  await expect(page.getByText('Lukas Becker').first()).toBeVisible();
-  await expect(page.getByText('Jan Hoffmann').first()).toBeVisible();
+  const table = page.getByRole('table');
+  await expect(table.getByText('Lukas Becker').first()).toBeVisible();
+  await expect(table.getByText('Jan Hoffmann').first()).toBeVisible();
   await keinHorizontalerUeberlauf(page);
   await page.screenshot({ path: path.join(AUSGABE, 'ms11-kalender-team.png'), fullPage: true });
 });
@@ -153,7 +148,7 @@ test('Kalender mobil in Team-Ansicht', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'mobil', 'Mobile Ansicht');
   await api(page);
   await page.goto('/kalender');
-  await expect(page.getByText('Lukas Becker').first()).toBeVisible();
+  await expect(page.getByRole('table').getByText('Lukas Becker').first()).toBeVisible();
   await keinHorizontalerUeberlauf(page);
   await page.screenshot({ path: path.join(AUSGABE, 'ms11-kalender-team-mobil.png'), fullPage: true });
 });

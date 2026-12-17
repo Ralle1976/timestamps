@@ -12,6 +12,7 @@ from app.services.analytics_auswertung import (
     werte_mitarbeiter_aus,
 )
 from app.services.analytics_service import AnalyticsService
+from app.services.efzg_ueberwachung import lade_efzg_ueberwachung
 from app.services.portfolio_common import default_zeitraum
 from app.services.schutz_status_service import SchutzStatusService
 from app.services.soll_arbeitszeit_service import SollArbeitszeitService
@@ -70,6 +71,21 @@ async def lade_arbeitsnachweis(
     for uid, rows in nach_user.items():
         pausen_map[uid] = sum(int((getattr(r, "pausen_sek", 0) or 0) // 60) for r in rows)
 
+    efzg = await lade_efzg_ueberwachung(
+        db, tenant_id=tenant_id, mitarbeiter=mitarbeiter, stichtag=bis
+    )
+    efzg_hinweise = [
+        {
+            "user_id": item["user_id"],
+            "name": item["name"],
+            "krank_kalendertage": item["massgebliche_tage"],
+            "ueber_42_tage": bool(item["lfz_ueberschritten"]),
+            "hinweis": item["hinweis"],
+        }
+        for item in efzg.get("mitarbeiter", [])
+        if item.get("lfz_ueberschritten")
+    ]
+
     return {
         "zeitraum": {"von": von.isoformat(), "bis": bis.isoformat()},
         "rolle_hinweis": rolle,
@@ -110,6 +126,7 @@ async def lade_arbeitsnachweis(
             "arbzg_verstoesse": gesamt.pausen_verstoesse + gesamt.tages_verstoesse + gesamt.ruhezeit_verstoesse,
             "compliance_status": gesamt.compliance_status,
         },
+        "efzg_hinweise": efzg_hinweise,
     }
 
 def export_arbeitsnachweis(daten: Dict[str, Any], fmt: str) -> bytes:

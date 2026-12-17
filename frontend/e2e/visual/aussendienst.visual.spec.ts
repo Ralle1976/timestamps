@@ -9,7 +9,7 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import path from 'node:path';
 
-const AUSGABE = path.join(process.cwd(), 'visual-proof');
+const AUSGABE = path.join(process.cwd(), 'test-results', 'visual');
 
 /** Desktop und Mobil schreiben getrennte Dateien (Muster ms3-visual). */
 function bildPfad(testInfo: TestInfo, name: string): string {
@@ -89,8 +89,199 @@ async function mitMockApi(page: Page): Promise<void> {
     );
   }, ADMIN);
 
+  // Catch-all FIRST (Playwright evaluates routes in LIFO order)
+  await page.route('**/api/v1/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: '[]' })
+  );
   await page.route('**/api/v1/auth/me', (route) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(ADMIN) })
+  );
+  await page.route('**/api/v1/auth/demo-status', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ demo_mode: false }) })
+  );
+  await page.route('**/api/v1/branding*', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ theme_preset: 'bau_orange', ui_variant: 'werkbank_klar' }) })
+  );
+  await page.route('**/api/v1/branchen/einstellungen', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        preset: 'bau_handwerk',
+        preset_name: 'Bau & Handwerk',
+        flags: {
+          kolonnen: true,
+          maschinen: true,
+          gaeb: true,
+          schichtplan: true,
+          stempeluhr: true,
+          stundenzettel: true,
+          kiosk: true,
+          zertifikate: true,
+          auftragsbuchung: true,
+        },
+        ueberschrieben: {},
+        auswahl_offen: false,
+      }),
+    })
+  );
+  await page.route('**/api/v1/hinweise/zaehler*', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ungelesen: 0 }) })
+  );
+  await page.route('**/api/v1/zeiterfassung/server-zeit', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        server_utc: '2026-12-17T09:00:00Z',
+        zeitzone: 'Europe/Berlin',
+        lokale_zeit: '2026-12-17T10:00:00+01:00',
+        wochentag: 'Donnerstag',
+        sommerzeit: false,
+        zeitzonen_kuerzel: 'MEZ',
+        jahreszeit_label: 'Winterzeit (MEZ, UTC+1)',
+        utc_offset_minuten: 60,
+        zeitquelle_modus: 'system_ntp',
+        zeitserver: 'ptbtime1.ptb.de',
+        abgleich_ok: true,
+      }),
+    })
+  );
+  await page.route('**/api/v1/branding*', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        theme_preset: 'bau_orange',
+        brand_accent_hex: null,
+        brand_name_override: null,
+        ui_variant: 'werkbank_klar',
+      }),
+    })
+  );
+  await page.route('**/api/v1/auth/mfa/status', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ pflicht: false, enabled: false, pflicht_rollen: [] }) })
+  );
+  await page.route('**/api/v1/settings/mfa-policy', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ mfa_pflicht_aktiv: false, mfa_pflicht_alle_rollen: false, mfa_pflicht_rollen: [] }) })
+  );
+  await page.route('**/api/v1/settings/arbzg', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ arbzg_zeitzone: 'Europe/Berlin' }) })
+  );
+  await page.route('**/api/v1/settings/clock-drift', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ clock_drift_warn_sec: 30, clock_drift_block_sec: 120 }) })
+  );
+  await page.route('**/api/v1/settings/zeitquelle', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ zeitquelle_modus: 'system_ntp', zeitserver_hosts: 'ptbtime1.ptb.de', hosts_liste: ['ptbtime1.ptb.de'] }),
+    })
+  );
+  await page.route('**/api/v1/settings/gps', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        gps_addon_aktiv: false,
+        gps_modus: 'optional',
+        gps_default_radius_green_m: 100,
+        gps_default_radius_yellow_m: 300,
+        gps_max_accuracy_m: 150,
+        gps_retention_days: 90,
+        gps_sichtbar_admin: true,
+        gps_sichtbar_zentral_hr: true,
+        gps_sichtbar_abteilungsleiter: true,
+        gps_sichtbar_mitarbeiter_eigene: true,
+      }),
+    })
+  );
+  await page.route('**/api/v1/planung/einstellungen*', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ horizont_tage: 28, kolonne_id: null, geerbt: false }),
+    })
+  );
+  await page.route('**/api/v1/audit-history*', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ total: 0, items: [] }) })
+  );
+  await page.route('**/api/v1/vma/aktualitaet*', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        status: 'bestaetigt',
+        bezugsdatum: '2026-12-31',
+        bezugsjahr: 2026,
+        bestaetigt: true,
+        geladen: true,
+        veraltet: false,
+        warnung: '',
+        hinweis: 'BMF-Pauschalen 2026 bestätigt.',
+        stand_jahr: 2026,
+        bmf_schreiben_datum: '2026-01-01',
+        stand_datum: '2026-01-01',
+        gueltig_ab: '2026-01-01',
+        quelle_url: null,
+        quelle_hinweis: 'Standard',
+        quelle_typ: 'fixture',
+        kennung: 'BMF-2026',
+        pruefsumme: 'demo',
+        bestaetigt_am: '2026-01-15T10:00:00Z',
+        bestaetigt_von: 'Admin Demo',
+        jahre: [],
+        abschnitte: [],
+        fallback: false,
+      }),
+    })
+  );
+  await page.route('**/api/v1/aussendienst/vma-pauschalen*', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        bmf_aktualitaet: {
+          status: 'bestaetigt',
+          bezugsdatum: '2026-12-31',
+          bezugsjahr: 2026,
+          bestaetigt: true,
+          geladen: true,
+          veraltet: false,
+          warnung: '',
+          hinweis: 'BMF-Pauschalen 2026 bestätigt.',
+          stand_jahr: 2026,
+          bmf_schreiben_datum: '2026-01-01',
+          stand_datum: '2026-01-01',
+          gueltig_ab: '2026-01-01',
+          quelle_url: null,
+          quelle_hinweis: 'Standard',
+          quelle_typ: 'fixture',
+          kennung: 'BMF-2026',
+          pruefsumme: 'demo',
+          bestaetigt_am: '2026-01-15T10:00:00Z',
+          bestaetigt_von: 'Admin Demo',
+          jahre: [],
+          abschnitte: [],
+          fallback: false,
+        },
+        version: {
+          kennung: 'BMF-2026',
+          gueltig_ab: '2026-01-01',
+          stand_datum: '2026-01-01',
+          quelle_hinweis: 'Standard',
+          quelle_url: null,
+          quelle_typ: 'fixture',
+          pruefsumme: 'demo',
+          importiert_am: null,
+          ist_standard: true,
+        },
+        pauschalen: [],
+        versionen: [],
+        bestaetigungen: [],
+        quelle_konfiguriert: false,
+      }),
+    })
   );
   await page.route('**/api/v1/aussendienst/status', (route) =>
     route.fulfill({
@@ -145,7 +336,7 @@ test('Regieberichte: Liste, Detail mit Signaturpad und Vorschau', async ({ page 
   await mitMockApi(page);
   await page.goto('/regieberichte');
 
-  await expect(page.getByRole('heading', { name: 'Regieberichte' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Regieberichte', exact: true })).toBeVisible();
   await expect(page.getByTestId('regiebericht-RG-2026-001')).toBeVisible();
   await expect(page.getByTestId('regiebericht-RG-2026-002')).toBeVisible();
   await page.screenshot({ path: bildPfad(testInfo, 'aussendienst-liste'), fullPage: true });
@@ -160,6 +351,7 @@ test('Regieberichte: Liste, Detail mit Signaturpad und Vorschau', async ({ page 
 
   // Signatur per Maus zeichnen (Pointer-Events auf dem Canvas)
   const pad = page.getByTestId('signature-pad');
+  await pad.scrollIntoViewIfNeeded();
   const box = await pad.boundingBox();
   if (box) {
     await page.mouse.move(box.x + box.width * 0.15, box.y + box.height * 0.5);

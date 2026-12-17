@@ -113,7 +113,7 @@ export const TimezoneSelector: React.FC<TimezoneSelectorProps> = ({
           data-testid="timezone-readonly-chip"
           className="inline-flex min-w-0 items-center gap-1.5 font-medium text-ink"
         >
-          <Globe className="h-3.5 w-3.5 shrink-0 text-primary-600" aria-hidden="true" />
+          <Globe className="h-3.5 w-3.5 shrink-0 text-primary-ink" aria-hidden="true" />
           <span className="truncate">
             {isAbroad || differsFromDevice
               ? t('timezone.selectedZone', { tz: effectiveValue, offset: offsetLabel })
@@ -142,7 +142,7 @@ export const TimezoneSelector: React.FC<TimezoneSelectorProps> = ({
             data-testid="timezone-edit-toggle-btn"
             className="inline-flex min-h-[44px] items-center gap-1 rounded border border-ink-border bg-surface px-2.5 py-2 text-xs font-medium text-ink hover:bg-primary-50 disabled:opacity-60"
           >
-            <SlidersHorizontal className="h-3 w-3 shrink-0 text-primary-600" aria-hidden="true" />
+            <SlidersHorizontal className="h-3 w-3 shrink-0 text-primary-ink" aria-hidden="true" />
             <span>{isEditing ? t('timezone.hideSelectorBtn') : t('timezone.changeAbroadBtn')}</span>
           </button>
         </div>
@@ -152,7 +152,7 @@ export const TimezoneSelector: React.FC<TimezoneSelectorProps> = ({
         <div className="rounded-md border border-ink-border bg-surface p-2.5">
           <label className="flex flex-col gap-1 text-xs font-medium text-ink-muted">
             <span className="inline-flex items-center gap-1.5 text-ink">
-              <Globe className="h-3.5 w-3.5 text-primary-600" aria-hidden="true" />
+              <Globe className="h-3.5 w-3.5 text-primary-ink" aria-hidden="true" />
               <span>{t('timezone.label')}</span>
             </span>
             <select

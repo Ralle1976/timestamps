@@ -131,7 +131,7 @@ export const AbwesenheitenPage: React.FC = () => {
         <div className="flex flex-col gap-3 rounded-lg border border-ink-border border-l-[3px] border-l-primary-600 bg-surface px-4 py-4 shadow-[0_1px_2px_rgba(0,0,0,0.05)] sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <div>
             <div className="flex items-center gap-2">
-              <Palmtree className="h-5 w-5 text-[#C2410C]" aria-hidden="true" />
+              <Palmtree className="h-5 w-5 text-primary-ink" aria-hidden="true" />
               <h1 className="text-2xl font-semibold tracking-tight text-ink">
                 Abwesenheiten &amp; Betriebsferien
               </h1>
@@ -168,7 +168,7 @@ export const AbwesenheitenPage: React.FC = () => {
           className="space-y-3 rounded-lg border border-ink-border bg-surface p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-5"
         >
           <div className="flex items-center gap-2">
-            <CalendarOff className="h-4 w-4 text-[#C2410C]" aria-hidden="true" />
+            <CalendarOff className="h-4 w-4 text-primary-ink" aria-hidden="true" />
             <h2 id="ferien-heading" className="text-lg font-semibold text-ink">
               Betriebsferien {jahr}
             </h2>
@@ -238,7 +238,7 @@ export const AbwesenheitenPage: React.FC = () => {
               <Button type="submit">
                 <Plus className="h-4 w-4" aria-hidden="true" /> Betriebsferien anlegen
               </Button>
-              {fFehler && <p className="w-full text-sm text-[#B91C1C]">{fFehler}</p>}
+              {fFehler && <p className="w-full text-sm text-danger-600">{fFehler}</p>}
             </form>
           )}
           <p className="text-xs text-ink-muted">
@@ -301,8 +301,8 @@ export const AbwesenheitenPage: React.FC = () => {
                         <span
                           className={
                             art.bezahlt
-                              ? 'inline-flex rounded border border-[#15803D]/30 bg-[#F0FDF4] px-2 py-0.5 text-xs font-medium text-success-600'
-                              : 'inline-flex rounded border border-[#A16207]/30 bg-[#FEFCE8] px-2 py-0.5 text-xs font-medium text-warning-600'
+                              ? 'inline-flex rounded border border-success-600/30 bg-success-50 px-2 py-0.5 text-xs font-medium text-success-600'
+                              : 'inline-flex rounded border border-warning-600/30 bg-warning-50 px-2 py-0.5 text-xs font-medium text-warning-600'
                           }
                         >
                           {art.code === 'krank_ohne_lfz'

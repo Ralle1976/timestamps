@@ -250,7 +250,7 @@ export const StammdatenSektion: React.FC<Props> = ({
                     )}
                   >
                     <span className="text-xs font-semibold">{v.name}</span>
-                    <span className="mt-0.5 font-mono text-xs text-primary-700">{v.muster}</span>
+                    <span className="mt-0.5 font-mono text-xs text-primary-ink">{v.muster}</span>
                     <span className="mt-1 text-[11px] text-ink-muted">{v.kurztext}</span>
                   </button>
                 );
@@ -443,7 +443,7 @@ export const StammdatenSektion: React.FC<Props> = ({
               {!effectiveKolonneId && (
                 <p className="mt-2 text-xs text-warning-600">
                   Hinweis: Ohne ausgewählte Kolonne wirkt der Schichtzyklus auf keinen Mitarbeiter.{' '}
-                  <Link to="/teams" className="font-semibold text-primary-700 underline">
+                  <Link to="/teams" className="font-semibold text-primary-ink underline">
                     Kolonnen unter Teams verwalten
                   </Link>
                 </p>

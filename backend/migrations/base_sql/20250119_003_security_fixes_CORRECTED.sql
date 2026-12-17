@@ -242,16 +242,9 @@ ALTER TABLE zeiteintrag
 ADD COLUMN IF NOT EXISTS gps_consent BOOLEAN DEFAULT false,
 ADD COLUMN IF NOT EXISTS gps_zweck TEXT;
 
--- Only allow GPS if consent given
+-- Legacy constraint dropped: GPS consent lives in table gps_consent (migration f4a3b2c1d0e5 / d1e2f3a4b5c6).
 ALTER TABLE zeiteintrag
 DROP CONSTRAINT IF EXISTS gps_requires_consent;
-
-ALTER TABLE zeiteintrag
-ADD CONSTRAINT gps_requires_consent
-CHECK (
-    (gps_lat IS NULL AND gps_lng IS NULL) OR
-    (gps_consent = true AND gps_zweck IS NOT NULL)
-);
 
 -- Function to auto-delete old GPS data (DSGVO retention: 10 years)
 CREATE OR REPLACE FUNCTION auto_delete_old_gps()

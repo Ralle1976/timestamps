@@ -47,6 +47,7 @@ async def create(password: str) -> None:
     from app.db.database import close_db
     from app.models.mitarbeiter import Mitarbeiter
     from app.models.tenant import Tenant
+    from app.repositories.tenant_settings_repo import TenantSettingsRepo
 
     async with (await _session())() as session:
         tenant = (
@@ -54,6 +55,8 @@ async def create(password: str) -> None:
         ).scalars().first()
         if tenant is None:
             sys.exit(f"tenant '{DEMO_SLUG}' does not exist - run seed_admin.py first")
+
+        await TenantSettingsRepo(session).get_or_create(tenant_id=tenant.id)
 
         for email, name, rolle in KONTEN:
             user = (

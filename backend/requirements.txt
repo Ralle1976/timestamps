@@ -34,6 +34,7 @@ passlib[bcrypt]==1.7.4
 # 12 advisories (path traversal via UPLOAD_DIR, multipart/urlencoded parser
 # DoS), 0.0.31 fixes all of them
 python-multipart==0.0.31
+# Bewusster Pin: passlib 1.7.4 ist inkompatibel mit bcrypt >= 5.0 (auch in requirements.lock auf 4.2.1 angeglichen)
 bcrypt==4.2.1
 
 # HTTP & API

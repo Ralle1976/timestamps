@@ -31,6 +31,7 @@ import { TimezoneBadge } from '../time/TimezoneBadge';
 import { fetchZeitkarte, getErrorMessage, saveZeitkartePdf } from '../../services';
 import { formatSaldo, formatStunden } from '../../utils/analytics';
 import { fehlzeitStyleFuer } from '../../utils/fehlzeiten';
+import { safeArray, safeNumber, useGuardedRequest } from './analyticsPanelGuards';
 import type { ExportArt, ZeitkarteDaten, ZeitkarteTag, ZeitraumTyp } from '../../types';
 
 interface Props {
@@ -42,6 +43,7 @@ interface Props {
   exporting: ExportArt | null;
   onExport: (art: ExportArt, userId?: string) => void;
   initialUserId?: string;
+  initialDaten?: ZeitkarteDaten | null;
 }
 
 function parseIso(iso: string): Date {
@@ -101,13 +103,14 @@ export const ZeitkartePanel: React.FC<Props> = ({
   exporting,
   onExport,
   initialUserId,
+  initialDaten,
 }) => {
   const [selectedUserId, setSelectedUserId] = useState<string>(initialUserId ?? '');
   const [modus, setModus] = useState<'bewertet' | 'rohstempel'>('bewertet');
   const [pdfBusy, setPdfBusy] = useState(false);
   const [expandedDiffDay, setExpandedDiffDay] = useState<string | null>(null);
-  const [daten, setDaten] = useState<ZeitkarteDaten | null>(null);
-  const [laden, setLaden] = useState(true);
+  const [daten, setDaten] = useState<ZeitkarteDaten | null>(initialDaten ?? null);
+  const [laden, setLaden] = useState(initialDaten === undefined);
 
   useEffect(() => {
     if (initialUserId) {
@@ -132,31 +135,45 @@ export const ZeitkartePanel: React.FC<Props> = ({
     }
   };
   const [fehler, setFehler] = useState<string | null>(null);
+  const runGuarded = useGuardedRequest();
 
-  const load = useCallback(async () => {
-    setLaden(true);
-    setFehler(null);
-    try {
-      const res = await fetchZeitkarte({
-        zeitraum,
-        stichtag,
-        user_id: selectedUserId || undefined,
-      });
-      setDaten(res);
-    } catch (err) {
-      setFehler(getErrorMessage(err));
-    } finally {
-      setLaden(false);
-    }
-  }, [zeitraum, stichtag, selectedUserId]);
+  const load = useCallback(
+    () =>
+      runGuarded(
+        (signal) =>
+          fetchZeitkarte(
+            {
+              zeitraum,
+              stichtag,
+              user_id: selectedUserId || undefined,
+            },
+            { signal },
+          ),
+        {
+          onStart: () => {
+            setLaden(true);
+            setFehler(null);
+          },
+          onSuccess: (res) => setDaten(res && typeof res === 'object' ? res : null),
+          onError: (err) => setFehler(getErrorMessage(err)),
+          onFinally: () => setLaden(false),
+        },
+      ),
+    [runGuarded, zeitraum, stichtag, selectedUserId],
+  );
 
   useEffect(() => {
     void load();
   }, [load]);
 
   const sum = daten?.zusammenfassung;
-  const aktiveUserId = daten?.mitarbeiter.user_id;
-  const kannMitarbeiterWaehlen = (daten?.auswaehlbare_mitarbeiter.length ?? 0) > 1;
+  const zeitkarteMitarbeiter = daten?.mitarbeiter;
+  const aktiveUserId = zeitkarteMitarbeiter?.user_id;
+  const auswaehlbareMitarbeiter = safeArray(daten?.auswaehlbare_mitarbeiter);
+  const tage = safeArray(daten?.tage);
+  const konten = safeArray(daten?.konten);
+  const retroDeltas = safeArray(daten?.retro_deltas);
+  const kannMitarbeiterWaehlen = auswaehlbareMitarbeiter.length > 1;
 
   return (
     <div className="space-y-5">
@@ -178,7 +195,7 @@ export const ZeitkartePanel: React.FC<Props> = ({
                   aria-pressed={zeitraum === typ}
                   className={
                     zeitraum === typ
-                      ? 'min-h-[38px] bg-primary-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors duration-150'
+                      ? 'min-h-[38px] bg-primary-600 px-3 py-1.5 text-xs font-semibold text-primary-contrast transition-colors duration-150'
                       : 'min-h-[38px] bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors duration-150 hover:bg-surface-sunken'
                   }
                 >
@@ -213,9 +230,9 @@ export const ZeitkartePanel: React.FC<Props> = ({
               </button>
             </div>
 
-            {daten && (
+            {daten?.zeitraum && (
               <span className="inline-flex items-center gap-1.5 rounded bg-surface-sunken px-2.5 py-1.5 text-xs font-semibold text-ink tabular-nums">
-                <Calendar className="h-3.5 w-3.5 text-primary-600" aria-hidden="true" />
+                <Calendar className="h-3.5 w-3.5 text-primary-ink" aria-hidden="true" />
                 {daten.zeitraum.label} ({daten.zeitraum.von} – {daten.zeitraum.bis})
               </span>
             )}
@@ -245,8 +262,8 @@ export const ZeitkartePanel: React.FC<Props> = ({
                 aria-pressed={modus === 'rohstempel'}
                 className={
                   modus === 'rohstempel'
-                    ? 'min-h-[38px] bg-[#1E3A8A] px-3 py-1.5 text-xs font-semibold text-white transition-colors duration-150'
-                    : 'min-h-[38px] bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors duration-150 hover:bg-blue-500/10'
+                    ? 'min-h-[38px] bg-primary-600 px-3 py-1.5 text-xs font-semibold text-primary-contrast transition-colors duration-150'
+                    : 'min-h-[38px] bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors duration-150 hover:bg-primary-50'
                 }
               >
                 Rohstempel (GoBD)
@@ -266,7 +283,7 @@ export const ZeitkartePanel: React.FC<Props> = ({
                   onChange={(e) => setSelectedUserId(e.target.value)}
                   className="min-h-[38px] rounded border border-ink-strong/60 bg-surface px-2.5 py-1 text-xs font-semibold text-ink"
                 >
-                  {(daten?.auswaehlbare_mitarbeiter ?? []).map((m) => (
+                  {auswaehlbareMitarbeiter.map((m) => (
                     <option key={m.user_id} value={m.user_id}>
                       {m.name}
                       {m.personalnummer ? ` (#${m.personalnummer})` : ''}
@@ -276,19 +293,20 @@ export const ZeitkartePanel: React.FC<Props> = ({
               </label>
             )}
 
-            <button
-              type="button"
-              disabled={pdfBusy || !aktiveUserId}
-              onClick={() => void handleZeitkartePdf()}
-              data-testid="zeitkarte-pdf-btn"
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded border border-[#1E3A8A]/40 bg-[#EFF6FF] px-2.5 py-1 text-xs font-semibold text-[#1E3A8A] hover:bg-[#DBEAFE] disabled:opacity-40 [[data-theme=dark]_&]:border-blue-400/40 [[data-theme=dark]_&]:bg-blue-950/50 [[data-theme=dark]_&]:text-blue-200 [[data-theme=dark]_&]:hover:bg-blue-900/60"
-            >
-              <Printer className="h-3.5 w-3.5" aria-hidden="true" />
-              {pdfBusy ? 'PDF…' : 'Zeitkarte PDF'}
-            </button>
-
             {canExport && (
-              <div className="inline-flex flex-wrap items-center gap-1.5" data-testid="zeitkarte-admin-exports">
+              <>
+                <button
+                  type="button"
+                  disabled={pdfBusy || !aktiveUserId}
+                  onClick={() => void handleZeitkartePdf()}
+                  data-testid="zeitkarte-pdf-btn"
+                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded border border-primary-300 bg-primary-50 px-2.5 py-1 text-xs font-semibold text-primary-ink hover:bg-primary-100 disabled:opacity-40"
+                >
+                  <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+                  {pdfBusy ? 'PDF…' : 'Zeitkarte PDF'}
+                </button>
+
+                <div className="inline-flex flex-wrap items-center gap-1.5" data-testid="zeitkarte-admin-exports">
                 <button
                   type="button"
                   disabled={exporting !== null || !aktiveUserId}
@@ -317,6 +335,7 @@ export const ZeitkartePanel: React.FC<Props> = ({
                   {exporting === 'datev' ? 'Export…' : 'DATEV'}
                 </button>
               </div>
+              </>
             )}
           </div>
         </div>
@@ -327,13 +346,13 @@ export const ZeitkartePanel: React.FC<Props> = ({
       {modus === 'rohstempel' && (
         <div
           data-testid="d4-raw-gobd-banner"
-          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#1E3A8A]/50 bg-[#EFF6FF] px-4 py-3 text-xs text-[#1E3A8A] [[data-theme=dark]_&]:border-blue-400/40 [[data-theme=dark]_&]:bg-blue-950/50 [[data-theme=dark]_&]:text-blue-200"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-primary-300 bg-primary-50 px-4 py-3 text-xs text-primary-ink"
         >
           <div className="flex items-center gap-2 font-semibold">
             <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Rohstempel-Ansicht (Unveränderliches GoBD-Original)</span>
           </div>
-          <span className="text-[#1E40AF] [[data-theme=dark]_&]:text-blue-300">
+          <span className="text-primary-ink">
             Zeigt exakte Terminal-/App-Stempelzeiten mit SHA-256-Nachweis ohne Rundung oder Karenz.
           </span>
         </div>
@@ -346,13 +365,13 @@ export const ZeitkartePanel: React.FC<Props> = ({
       ) : daten && sum ? (
         <>
           {/* Bedingte Konten-Kacheln (nur angezeigt wenn aktiv oder Bewegung != 0) */}
-          {(daten.konten?.length ?? 0) > 0 && (
+          {konten.length > 0 && (
             <section
               aria-label="Aktive Zeit- und Lohnkonten"
               data-testid="d4-conditional-accounts"
               className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6"
             >
-              {(daten.konten ?? []).map((k) => {
+              {konten.map((k) => {
                 const badgeCls =
                   k.ampel === 'rot'
                     ? 'border-danger-600/40 bg-danger-50'
@@ -373,24 +392,27 @@ export const ZeitkartePanel: React.FC<Props> = ({
           )}
 
           {/* Nachberechnungs-Deltas aus bereits festgeschriebenen Vormonaten */}
-          {(daten.retro_deltas?.length ?? 0) > 0 && (
+          {retroDeltas.length > 0 && (
             <div
               data-testid="d4-retro-deltas"
               className="rounded-lg border border-warning-600/40 bg-warning-50 px-4 py-3 text-xs text-warning-600"
             >
               <p className="font-semibold">
-                Nachberechnungen aus abgeschlossenen Vormonaten ({daten.retro_deltas?.length}):
+                Nachberechnungen aus abgeschlossenen Vormonaten ({retroDeltas.length}):
               </p>
               <ul className="mt-1 space-y-0.5 text-ink">
-                {(daten.retro_deltas ?? []).map((r) => (
-                  <li key={r.id}>
-                    Periode {r.ursprung_periode} · {formatDatumKurz(r.datum)} ·{' '}
-                    <strong>
-                      {r.stunden_delta > 0 ? `+${r.stunden_delta.toFixed(2)}` : r.stunden_delta.toFixed(2)} h
-                    </strong>{' '}
-                    ({r.lohnart}) — {r.grund}
-                  </li>
-                ))}
+                {retroDeltas.map((r) => {
+                  const delta = safeNumber(r.stunden_delta);
+                  return (
+                    <li key={r.id}>
+                      Periode {r.ursprung_periode} · {formatDatumKurz(r.datum)} ·{' '}
+                      <strong>
+                        {delta > 0 ? `+${delta.toFixed(2)}` : delta.toFixed(2)} h
+                      </strong>{' '}
+                      ({r.lohnart}) — {r.grund}
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           )}
@@ -401,24 +423,24 @@ export const ZeitkartePanel: React.FC<Props> = ({
           >
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ink-border bg-surface-sunken/50 px-4 py-3 sm:px-5">
               <div className="flex flex-wrap items-center gap-2">
-                <ClipboardList className="h-4 w-4 text-primary-600" aria-hidden="true" />
+                <ClipboardList className="h-4 w-4 text-primary-ink" aria-hidden="true" />
                 <h2 id="zeitkarte-summe-heading" className="text-base font-semibold text-ink">
-                  {daten.mitarbeiter.name}
+                  {zeitkarteMitarbeiter?.name ?? '–'}
                 </h2>
-                {daten.mitarbeiter.personalnummer && (
+                {zeitkarteMitarbeiter?.personalnummer && (
                   <span className="rounded border border-ink-border bg-surface px-2 py-0.5 text-xs font-medium text-ink-muted tabular-nums">
-                    PNr {daten.mitarbeiter.personalnummer}
+                    PNr {zeitkarteMitarbeiter.personalnummer}
                   </span>
                 )}
-                {daten.mitarbeiter.kolonne_name && (
-                  <span className="text-xs text-ink-muted">· {daten.mitarbeiter.kolonne_name}</span>
+                {zeitkarteMitarbeiter?.kolonne_name && (
+                  <span className="text-xs text-ink-muted">· {zeitkarteMitarbeiter.kolonne_name}</span>
                 )}
               </div>
               <div className="flex items-center gap-2">
                 <span className="text-xs text-ink-muted tabular-nums">
-                  {sum.arbeitstage_anzahl} Arbeitstage
+                  {safeNumber(sum.arbeitstage_anzahl)} Arbeitstage
                 </span>
-                <ComplianceBadge status={sum.compliance_status} compact />
+                <ComplianceBadge status={sum.compliance_status ?? 'keine_daten'} compact />
               </div>
             </div>
 
@@ -426,36 +448,36 @@ export const ZeitkartePanel: React.FC<Props> = ({
               {/* Block 1: Arbeitszeit, Saldo, Pausen & Zuschlaege */}
               <div className="p-4 sm:p-5 lg:col-span-6">
                 <h3 className="text-xs font-semibold text-ink-muted">
-                  Arbeitszeit, Pausen &amp; Zuschläge ({daten.zeitraum.label})
+                  Arbeitszeit, Pausen &amp; Zuschläge ({daten.zeitraum?.label ?? '–'})
                 </h3>
                 <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
                   <div className="rounded border border-ink-border bg-surface-canvas/60 px-3 py-2.5">
                     <p className="text-xs text-ink-muted">Soll-Stunden</p>
                     <p className="mt-0.5 text-lg font-semibold tabular-nums text-ink">
-                      {formatStunden(sum.soll_stunden)}
+                      {formatStunden(safeNumber(sum.soll_stunden))}
                     </p>
                   </div>
                   <div className="rounded border border-ink-border bg-surface-canvas/60 px-3 py-2.5">
                     <p className="text-xs text-ink-muted">Ist-Stunden</p>
                     <p className="mt-0.5 text-lg font-semibold tabular-nums text-ink">
-                      {formatStunden(sum.ist_stunden)}
+                      {formatStunden(safeNumber(sum.ist_stunden))}
                     </p>
                   </div>
                   <div className="rounded border border-primary-600/30 bg-primary-50/50 px-3 py-2.5">
                     <p className="text-xs text-ink-muted">Saldo / Überstunden</p>
                     <p
                       className={`mt-0.5 text-lg font-semibold tabular-nums ${
-                        sum.saldo_stunden < 0
+                        safeNumber(sum.saldo_stunden) < 0
                           ? 'text-danger-600'
-                          : sum.saldo_stunden > 0
+                          : safeNumber(sum.saldo_stunden) > 0
                             ? 'text-success-600'
                             : 'text-ink'
                       }`}
                     >
-                      {formatSaldo(sum.saldo_stunden)}
+                      {formatSaldo(safeNumber(sum.saldo_stunden))}
                     </p>
                     <p className="text-[11px] text-ink-muted tabular-nums">
-                      Kumuliert: {formatSaldo(sum.kumulativ_saldo_stunden)}
+                      Kumuliert: {formatSaldo(safeNumber(sum.kumulativ_saldo_stunden))}
                     </p>
                   </div>
                 </div>
@@ -464,25 +486,25 @@ export const ZeitkartePanel: React.FC<Props> = ({
                   <div>
                     <dt className="text-ink-muted">Pausen</dt>
                     <dd className="font-semibold tabular-nums text-ink">
-                      {formatStunden(sum.pausen_stunden)} ({sum.pausen_minuten} Min)
+                      {formatStunden(safeNumber(sum.pausen_stunden))} ({safeNumber(sum.pausen_minuten)} Min)
                     </dd>
                   </div>
                   <div>
                     <dt className="text-ink-muted">Nachtzuschlag</dt>
                     <dd className="font-semibold tabular-nums text-ink">
-                      {formatStunden(sum.nacht_stunden)}
+                      {formatStunden(safeNumber(sum.nacht_stunden))}
                     </dd>
                   </div>
                   <div>
                     <dt className="text-ink-muted">Sonntagszuschlag</dt>
                     <dd className="font-semibold tabular-nums text-ink">
-                      {formatStunden(sum.sonntag_stunden)}
+                      {formatStunden(safeNumber(sum.sonntag_stunden))}
                     </dd>
                   </div>
                   <div>
                     <dt className="text-ink-muted">Feiertagszuschlag</dt>
                     <dd className="font-semibold tabular-nums text-ink">
-                      {formatStunden(sum.feiertag_stunden)}
+                      {formatStunden(safeNumber(sum.feiertag_stunden))}
                     </dd>
                   </div>
                 </dl>
@@ -498,45 +520,45 @@ export const ZeitkartePanel: React.FC<Props> = ({
                     kuerzel="U"
                     gruppe="urlaub"
                     label="Urlaub (bezahlt, Urlaubskonto)"
-                    tage={sum.urlaub_tage}
-                    stunden={sum.urlaub_stunden}
+                    tage={safeNumber(sum.urlaub_tage)}
+                    stunden={safeNumber(sum.urlaub_stunden)}
                   />
                   <FehlzeitSummenZeile
                     kuerzel="K"
                     gruppe="krank_lfz"
                     label="Krank mit LFZ (≤ 6 W., §3 EFZG)"
-                    tage={sum.krank_mit_lfz_tage}
-                    stunden={sum.krank_mit_lfz_stunden}
+                    tage={safeNumber(sum.krank_mit_lfz_tage)}
+                    stunden={safeNumber(sum.krank_mit_lfz_stunden)}
                   />
                   <FehlzeitSummenZeile
                     kuerzel="K0"
                     gruppe="krank_ohne_lfz"
                     label="Krank ohne LFZ (> 6 W. / Krankengeld)"
-                    tage={sum.krank_ohne_lfz_tage}
-                    stunden={sum.krank_ohne_lfz_stunden}
-                    highlight={sum.krank_ohne_lfz_tage > 0}
+                    tage={safeNumber(sum.krank_ohne_lfz_tage)}
+                    stunden={safeNumber(sum.krank_ohne_lfz_stunden)}
+                    highlight={safeNumber(sum.krank_ohne_lfz_tage) > 0}
                   />
                   <FehlzeitSummenZeile
                     kuerzel="ÜA"
                     gruppe="ueberstundenabbau"
                     label="Überstundenabbau (Freizeitausgleich)"
-                    tage={sum.ueberstundenabbau_tage}
-                    stunden={sum.ueberstundenabbau_stunden}
+                    tage={safeNumber(sum.ueberstundenabbau_tage)}
+                    stunden={safeNumber(sum.ueberstundenabbau_stunden)}
                   />
                   <FehlzeitSummenZeile
                     kuerzel="SF"
                     gruppe="sonstige_fehlzeit"
                     label="Sonstige Fehlzeiten (Sonderurlaub / unbezahlt)"
-                    tage={sum.sonstige_fehlzeit_tage}
-                    stunden={sum.sonstige_fehlzeit_stunden}
+                    tage={safeNumber(sum.sonstige_fehlzeit_tage)}
+                    stunden={safeNumber(sum.sonstige_fehlzeit_stunden)}
                   />
                 </dl>
               </div>
             </div>
 
             <div className="flex items-center gap-2 border-t border-ink-border bg-surface-canvas px-4 py-2 text-xs text-ink-muted sm:px-5">
-              <Info className="h-3.5 w-3.5 shrink-0 text-primary-600" aria-hidden="true" />
-              <span>{sum.lohnbuero_hinweis}</span>
+              <Info className="h-3.5 w-3.5 shrink-0 text-primary-ink" aria-hidden="true" />
+              <span>{sum.lohnbuero_hinweis ?? '–'}</span>
             </div>
           </section>
 
@@ -547,10 +569,10 @@ export const ZeitkartePanel: React.FC<Props> = ({
           >
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ink-border bg-surface-sunken/50 px-4 py-3 sm:px-5">
               <h2 id="zeitkarte-tage-heading" className="text-base font-semibold text-ink">
-                Tagesnachweis ({daten.zeitraum.label})
+                Tagesnachweis ({daten.zeitraum?.label ?? '–'})
               </h2>
               <span className="text-xs text-ink-muted tabular-nums">
-                {daten.tage.length} Kalendertage
+                {tage.length} Kalendertage
               </span>
             </div>
 
@@ -576,15 +598,21 @@ export const ZeitkartePanel: React.FC<Props> = ({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-ink-border">
-                  {daten.tage.map((tag) => {
+                  {tage.map((tag) => {
                     const badge = statusBadgeStyle(tag);
-                    const zuschlagSum = tag.nacht_stunden + tag.sonntag_stunden + tag.feiertag_stunden;
+                    const zuschlagSum =
+                      safeNumber(tag.nacht_stunden) +
+                      safeNumber(tag.sonntag_stunden) +
+                      safeNumber(tag.feiertag_stunden);
                     const istRoh = modus === 'rohstempel';
                     const zeigeKommen = istRoh ? (tag.roh_kommen ?? tag.kommen) : tag.kommen;
                     const zeigeGehen = istRoh ? (tag.roh_gehen ?? tag.gehen) : tag.gehen;
-                    const zeigePause = istRoh ? (tag.roh_pause_minuten ?? tag.pause_minuten) : tag.pause_minuten;
-                    const zeigeIst = istRoh ? (tag.roh_stunden ?? tag.ist_stunden) : tag.ist_stunden;
-                    const auftrRoh = tag.auftrag_roh_stunden ?? 0;
+                    const zeigePause = safeNumber(istRoh ? (tag.roh_pause_minuten ?? tag.pause_minuten) : tag.pause_minuten);
+                    const zeigeIst = safeNumber(istRoh ? (tag.roh_stunden ?? tag.ist_stunden) : tag.ist_stunden);
+                    const tagSoll = safeNumber(tag.soll_stunden);
+                    const tagSaldo = safeNumber(tag.saldo_stunden);
+                    const tagHinweise = safeArray(tag.hinweise);
+                    const auftrRoh = safeNumber(tag.auftrag_roh_stunden);
                     const diffOpen = expandedDiffDay === tag.datum;
                     return (
                       <tr
@@ -592,10 +620,10 @@ export const ZeitkartePanel: React.FC<Props> = ({
                         className={
                           tag.ist_wochenende
                             ? 'bg-surface-canvas/80 text-ink-muted'
-                            : tag.hinweise.length > 0
+                            : tagHinweise.length > 0
                               ? 'bg-danger-50/40'
                               : istRoh
-                                ? 'bg-blue-500/10 hover:bg-blue-500/15'
+                                ? 'bg-primary-50/60 hover:bg-primary-100/50'
                                 : 'bg-surface hover:bg-surface-canvas/60'
                         }
                       >
@@ -631,7 +659,7 @@ export const ZeitkartePanel: React.FC<Props> = ({
                               </button>
                             )}
                           </div>
-                          {(tag.event_timezones ?? [])
+                          {safeArray(tag.event_timezones)
                             .filter((tz) => tz && tz !== 'Europe/Berlin')
                             .map((tz) => (
                               <div key={tz} className="mt-1">
@@ -648,22 +676,22 @@ export const ZeitkartePanel: React.FC<Props> = ({
                           {zeigePause > 0 ? `${zeigePause} Min` : '—'}
                         </td>
                         <td className="whitespace-nowrap px-2.5 py-2.5 text-right tabular-nums text-ink">
-                          {tag.soll_stunden > 0 ? formatStunden(tag.soll_stunden) : '—'}
+                          {tagSoll > 0 ? formatStunden(tagSoll) : '—'}
                         </td>
                         <td className="whitespace-nowrap px-2.5 py-2.5 text-right font-semibold tabular-nums text-ink">
                           {zeigeIst > 0 ? formatStunden(zeigeIst) : '—'}
                         </td>
                         <td
                           className={`whitespace-nowrap px-2.5 py-2.5 text-right font-semibold tabular-nums ${
-                            tag.saldo_stunden < 0
+                            tagSaldo < 0
                               ? 'text-danger-600'
-                              : tag.saldo_stunden > 0
+                              : tagSaldo > 0
                                 ? 'text-success-600'
                                 : 'text-ink-muted'
                           }`}
                         >
-                          {tag.soll_stunden > 0 || zeigeIst > 0
-                            ? formatSaldo(tag.saldo_stunden)
+                          {tagSoll > 0 || zeigeIst > 0
+                            ? formatSaldo(tagSaldo)
                             : '—'}
                         </td>
                         <td className="whitespace-nowrap px-2.5 py-2.5 text-right tabular-nums text-ink">
@@ -686,37 +714,37 @@ export const ZeitkartePanel: React.FC<Props> = ({
                         <td className="px-3.5 py-2.5 text-ink-muted">
                           <span>{tag.lohn_wertung}</span>
                           {istRoh && tag.roh_hash_prefix && (
-                            <span className="ms-2 inline-flex rounded bg-[#DBEAFE] px-1.5 py-0.5 font-mono text-[10px] text-[#1E3A8A] [[data-theme=dark]_&]:bg-blue-950 [[data-theme=dark]_&]:text-blue-200">
+                            <span className="ms-2 inline-flex rounded bg-primary-100 px-1.5 py-0.5 font-mono text-[10px] text-primary-ink">
                               #{tag.roh_hash_prefix}
                             </span>
                           )}
-                          {diffOpen && (tag.bewertung_aenderungen?.length ?? 0) > 0 && (
+                          {diffOpen && safeArray(tag.bewertung_aenderungen).length > 0 && (
                             <div className="mt-1 rounded border border-warning-600/40 bg-warning-50 px-2 py-1 text-[11px] text-warning-600">
-                              Roh → Bewertet: {tag.bewertung_aenderungen?.join(' · ')}
+                              Roh → Bewertet: {safeArray(tag.bewertung_aenderungen).join(' · ')}
                             </div>
                           )}
-                          {(tag.notizen_intern?.length ?? 0) > 0 && (
+                          {safeArray(tag.notizen_intern).length > 0 && (
                             <div className="mt-1 flex flex-wrap items-center gap-1 text-[11px]">
                               <span className="rounded bg-surface-sunken px-1.5 py-0.5 text-[10px] font-semibold text-ink-muted">
                                 Intern
                               </span>
-                              <span className="text-ink">{tag.notizen_intern?.join(' · ')}</span>
+                              <span className="text-ink">{safeArray(tag.notizen_intern).join(' · ')}</span>
                             </div>
                           )}
-                          {(tag.notizen_kunde?.length ?? 0) > 0 && (
+                          {safeArray(tag.notizen_kunde).length > 0 && (
                             <div className="mt-1 flex flex-wrap items-center gap-1 text-[11px]">
-                              <span className="rounded bg-[#DBEAFE] px-1.5 py-0.5 text-[10px] font-semibold text-[#1E40AF] [[data-theme=dark]_&]:bg-blue-950 [[data-theme=dark]_&]:text-blue-200">
+                              <span className="rounded bg-primary-100 px-1.5 py-0.5 text-[10px] font-semibold text-primary-ink">
                                 Kundenrelevant
                               </span>
-                              <span className="text-[#1E3A8A] [[data-theme=dark]_&]:text-blue-200">
-                                {tag.notizen_kunde?.join(' · ')}
+                              <span className="text-primary-ink">
+                                {safeArray(tag.notizen_kunde).join(' · ')}
                               </span>
                             </div>
                           )}
-                          {tag.hinweise.length > 0 && (
+                          {tagHinweise.length > 0 && (
                             <div className="mt-1 flex items-start gap-1 text-[11px] font-medium text-danger-600">
                               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                              <span>{tag.hinweise.join(' · ')}</span>
+                              <span>{tagHinweise.join(' · ')}</span>
                             </div>
                           )}
                         </td>
@@ -729,20 +757,26 @@ export const ZeitkartePanel: React.FC<Props> = ({
 
             {/* Mobile Tageskarten (0px Horizontal-Overflow) */}
             <div className="divide-y divide-ink-border md:hidden">
-              {daten.tage.map((tag) => {
+              {tage.map((tag) => {
                 const badge = statusBadgeStyle(tag);
-                const zuschlagSum = tag.nacht_stunden + tag.sonntag_stunden + tag.feiertag_stunden;
+                const zuschlagSum =
+                  safeNumber(tag.nacht_stunden) +
+                  safeNumber(tag.sonntag_stunden) +
+                  safeNumber(tag.feiertag_stunden);
                 const istRoh = modus === 'rohstempel';
                 const zeigeKommen = istRoh ? (tag.roh_kommen ?? tag.kommen) : tag.kommen;
                 const zeigeGehen = istRoh ? (tag.roh_gehen ?? tag.gehen) : tag.gehen;
-                const zeigePause = istRoh ? (tag.roh_pause_minuten ?? tag.pause_minuten) : tag.pause_minuten;
-                const zeigeIst = istRoh ? (tag.roh_stunden ?? tag.ist_stunden) : tag.ist_stunden;
-                const auftrRoh = tag.auftrag_roh_stunden ?? 0;
+                const zeigePause = safeNumber(istRoh ? (tag.roh_pause_minuten ?? tag.pause_minuten) : tag.pause_minuten);
+                const zeigeIst = safeNumber(istRoh ? (tag.roh_stunden ?? tag.ist_stunden) : tag.ist_stunden);
+                const tagSoll = safeNumber(tag.soll_stunden);
+                const tagSaldo = safeNumber(tag.saldo_stunden);
+                const tagHinweise = safeArray(tag.hinweise);
+                const auftrRoh = safeNumber(tag.auftrag_roh_stunden);
                 return (
                   <div
                     key={tag.datum}
                     className={`px-4 py-3 ${
-                      tag.ist_wochenende ? 'bg-surface-canvas/80' : istRoh ? 'bg-blue-500/10' : 'bg-surface'
+                      tag.ist_wochenende ? 'bg-surface-canvas/80' : istRoh ? 'bg-primary-50/60' : 'bg-surface'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -764,15 +798,15 @@ export const ZeitkartePanel: React.FC<Props> = ({
                       </div>
                       <span
                         className={`text-xs font-semibold tabular-nums ${
-                          tag.saldo_stunden < 0
+                          tagSaldo < 0
                             ? 'text-danger-600'
-                            : tag.saldo_stunden > 0
+                            : tagSaldo > 0
                               ? 'text-success-600'
                               : 'text-ink-muted'
                         }`}
                       >
-                        {tag.soll_stunden > 0 || zeigeIst > 0
-                          ? formatSaldo(tag.saldo_stunden)
+                        {tagSoll > 0 || zeigeIst > 0
+                          ? formatSaldo(tagSaldo)
                           : '—'}
                       </span>
                     </div>
@@ -784,7 +818,7 @@ export const ZeitkartePanel: React.FC<Props> = ({
                           <strong className="text-ink">{zeigeKommen ?? '—'}–{zeigeGehen ?? '—'}</strong>
                         </span>
                       )}
-                      {(tag.event_timezones ?? [])
+                      {safeArray(tag.event_timezones)
                         .filter((tz) => tz && tz !== 'Europe/Berlin')
                         .map((tz) => (
                           <TimezoneBadge
@@ -796,7 +830,7 @@ export const ZeitkartePanel: React.FC<Props> = ({
                           />
                         ))}
                       {zeigePause > 0 && <span>Pause: {zeigePause} Min</span>}
-                      {tag.soll_stunden > 0 && <span>Soll: {formatStunden(tag.soll_stunden)}</span>}
+                      {tagSoll > 0 && <span>Soll: {formatStunden(tagSoll)}</span>}
                       {zeigeIst > 0 && (
                         <span>
                           Ist: <strong className="text-ink">{formatStunden(zeigeIst)}</strong>
@@ -819,27 +853,27 @@ export const ZeitkartePanel: React.FC<Props> = ({
                       {tag.lohn_wertung}
                       {istRoh && tag.roh_hash_prefix ? ` · #${tag.roh_hash_prefix}` : ''}
                     </p>
-                    {(tag.notizen_intern?.length ?? 0) > 0 && (
+                    {safeArray(tag.notizen_intern).length > 0 && (
                       <p className="mt-1 text-[11px] text-ink">
                         <span className="me-1 rounded bg-surface-sunken px-1 py-0.5 text-[10px] font-semibold text-ink-muted">
                           Intern
                         </span>
-                        {tag.notizen_intern?.join(' · ')}
+                        {safeArray(tag.notizen_intern).join(' · ')}
                       </p>
                     )}
-                    {(tag.notizen_kunde?.length ?? 0) > 0 && (
-                      <p className="mt-1 text-[11px] text-[#1E3A8A] [[data-theme=dark]_&]:text-blue-200">
-                        <span className="me-1 rounded bg-[#DBEAFE] px-1 py-0.5 text-[10px] font-semibold text-[#1E40AF] [[data-theme=dark]_&]:bg-blue-950 [[data-theme=dark]_&]:text-blue-200">
+                    {safeArray(tag.notizen_kunde).length > 0 && (
+                      <p className="mt-1 text-[11px] text-primary-ink">
+                        <span className="me-1 rounded bg-primary-100 px-1 py-0.5 text-[10px] font-semibold text-primary-ink">
                           Kundenrelevant
                         </span>
-                        {tag.notizen_kunde?.join(' · ')}
+                        {safeArray(tag.notizen_kunde).join(' · ')}
                       </p>
                     )}
 
-                    {tag.hinweise.length > 0 && (
+                    {tagHinweise.length > 0 && (
                       <div className="mt-1.5 flex items-start gap-1 text-[11px] font-medium text-danger-600">
                         <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                        <span>{tag.hinweise.join(' · ')}</span>
+                        <span>{tagHinweise.join(' · ')}</span>
                       </div>
                     )}
                   </div>

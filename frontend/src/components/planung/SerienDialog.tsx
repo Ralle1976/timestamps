@@ -297,9 +297,9 @@ export const SerienDialog: React.FC<SerienDialogProps> = ({ offen, ressourcen, o
                   <span className={termin.wird_angelegt ? '' : 'line-through text-ink-muted'}>
                     {formatDate(termin.start)} {format(new Date(termin.start), 'HH:mm')}
                   </span>
-                  {termin.hindernis && <span className="text-amber-700">{termin.hindernis}</span>}
-                  {termin.feiertag && <span className="text-amber-700">Feiertag</span>}
-                  {termin.verschoben && <span className="text-primary-700">verschoben</span>}
+                  {termin.hindernis && <span className="text-warning-600">{termin.hindernis}</span>}
+                  {termin.feiertag && <span className="text-warning-600">Feiertag</span>}
+                  {termin.verschoben && <span className="text-primary-ink">verschoben</span>}
                   {termin.existiert && <span className="text-ink-muted">existiert</span>}
                 </li>
               ))}

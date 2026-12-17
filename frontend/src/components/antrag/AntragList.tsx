@@ -271,7 +271,7 @@ export const AntragList: React.FC = () => {
                       data-testid={`antrag-counter-box-${antrag.id}`}
                       className="mt-3 space-y-3 rounded-lg border border-primary-600/30 bg-primary-50/60 p-3 text-sm"
                     >
-                      <p className="flex items-center gap-1.5 font-semibold text-primary-700">
+                      <p className="flex items-center gap-1.5 font-semibold text-primary-ink">
                         <MessageSquare className="h-4 w-4 shrink-0" aria-hidden="true" />
                         <span>{t('antraege.counter.employerProposalTitle')}</span>
                       </p>
@@ -290,7 +290,7 @@ export const AntragList: React.FC = () => {
                         </div>
 
                         <div className="rounded border border-primary-600/40 bg-surface p-2.5">
-                          <p className="font-semibold text-primary-700">
+                          <p className="font-semibold text-primary-ink">
                             {t('antraege.counter.proposedRequest')}
                           </p>
                           <p className="mt-1 font-semibold text-ink">

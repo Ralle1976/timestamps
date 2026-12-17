@@ -5,7 +5,7 @@
  * Im Serien-Popover: 3 Ausnahme-Checkboxen (Samstag/Sonntag/Feiertage)
  * + Serien-Feiertagsregel + Live-Konfliktvorschau mit Ersatzvorschlag.
  */
-import { useMemo, useState, useEffect } from 'react';
+import { useMemo, useRef, useState, useEffect, type MutableRefObject, type RefObject } from 'react';
 import { getErrorMessage } from '../../services';
 import type {
   BoardOptionen, EinsatzOut, EinsatzPayload, HauptRessourceTyp, PlanerRessourceOut,
@@ -17,6 +17,7 @@ import { hauptRessourceId, hauptRessourcePayloadAusTyp } from './hauptRessource'
 import HauptRessourceFeld, { type RessourceAnlegenData } from './HauptRessourceFeld';
 import SerieRegelnBlock from './SerieRegelnBlock';
 import type { Bundesland } from './feiertage';
+import { useDialogFokus } from './workbench/dialogFokus';
 
 /** Dialog-Bezug: Zeile optional (Neuer Einsatz ohne Zeilen-Bezug). */
 export interface DialogZelle {
@@ -44,10 +45,32 @@ interface Props {
 const FIELD = 'min-h-[44px] w-full rounded border border-ink-strong bg-surface px-2.5 py-1.5 text-sm text-ink';
 const LBL = 'block text-xs font-semibold text-ink-muted mb-0.5';
 
-export default function EinsatzDialog({
+interface BodyProps extends Omit<Props, 'zelle'> {
+  zelle: DialogZelle;
+  cardRef?: RefObject<HTMLDivElement>;
+  busyRef?: MutableRefObject<boolean>;
+}
+
+export default function EinsatzDialog(props: Props) {
+  if (!props.zelle) return null;
+  if (typeof document === 'undefined') {
+    return <EinsatzDialogBody {...props} zelle={props.zelle} />;
+  }
+  return <EinsatzDialogMitFokus {...props} zelle={props.zelle} />;
+}
+
+function EinsatzDialogMitFokus(props: BodyProps) {
+  const busyRef = useRef(false);
+  const bereich = useDialogFokus<HTMLDivElement>(() => {
+    if (!busyRef.current) props.onClose();
+  });
+  return <EinsatzDialogBody {...props} cardRef={bereich} busyRef={busyRef} />;
+}
+
+function EinsatzDialogBody({
   zelle, optionen, alleZeilen, ressourcenZeilen, defaultTyp, land, range, prefill,
-  onRessourceAnlegen, onSpeichern, onStorno, onClose,
-}: Props) {
+  onRessourceAnlegen, onSpeichern, onStorno, onClose, cardRef, busyRef,
+}: BodyProps) {
   const e: EinsatzOut | null = zelle?.einsatz ?? null;
   const [datum, setDatum] = useState(zelle?.datum ?? '');
   const [slot, setSlot] = useState<Slot>((zelle?.slot as Slot) ?? 'tag');
@@ -62,6 +85,10 @@ export default function EinsatzDialog({
   const [hauptId, setHauptId] = useState('');
   const [neuRessource, setNeuRessource] = useState<PlanerRessourceOut | null>(null);
   const [busy, setBusy] = useState(false);
+  const updateBusy = (next: boolean) => {
+    if (busyRef) busyRef.current = next;
+    setBusy(next);
+  };
   const [dlgError, setDlgError] = useState<string | null>(null);
   const [regeln, setRegeln] = useState<SerieRegeln>(SERIE_DEFAULTS);
   const [rVon, setRVon] = useState(range?.von ?? zelle?.datum ?? '');
@@ -130,7 +157,6 @@ export default function EinsatzDialog({
     );
   }, [vorschauZeile, alleZeilenKomplett, rVon, rBis, slot, maschineId, hauptTyp, land, auftragId]);
 
-  if (!zelle) return null;
   const titelName = vorschauZeile?.name ?? neuRessource?.name;
   const payload: EinsatzPayload = {
     ...hauptRessourcePayloadAusTyp(hauptTyp, hauptId),
@@ -144,11 +170,15 @@ export default function EinsatzDialog({
   };
   return (
     <div
-      className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
       role="dialog" aria-modal="true" aria-label="Einsatz bearbeiten"
       data-testid="einsatz-dialog"
     >
-      <div className="w-full max-w-lg rounded-xl border border-ink-border bg-surface p-5 shadow-lg">
+      <div
+        ref={cardRef}
+        tabIndex={-1}
+        className="max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-xl border border-ink-border bg-surface p-5 shadow-lg"
+      >
         <h2 className="mb-3 text-base font-semibold text-ink">
           {e ? `Einsatz ändern${titelName ? ` — ${titelName}` : ''}` : 'Neuer Einsatz'}
         </h2>
@@ -225,9 +255,9 @@ export default function EinsatzDialog({
           />
         )}
         {!serienModus && vorschau.length > 0 && (
-          <ul className="mt-2 max-h-24 overflow-auto rounded border border-amber-300 bg-amber-50 p-1 text-[11px]" aria-label="Konflikt-Vorschau">
+          <ul className="mt-2 max-h-24 overflow-auto rounded border border-warning-600/35 bg-warning-50 p-1 text-[11px]" aria-label="Konflikt-Vorschau">
             {vorschau.map((k, i) => (
-              <li key={i} className={k.hart ? 'text-red-700' : 'text-amber-700'}>
+              <li key={i} className={k.hart ? 'text-danger-600' : 'text-warning-600'}>
                 {k.hart ? '⛔' : '⚠'} {k.regel}: {k.text}
               </li>
             ))}
@@ -243,11 +273,11 @@ export default function EinsatzDialog({
             {e && (
               <button type="button" disabled={busy}
                 onClick={async () => {
-                  setBusy(true);
+                  updateBusy(true);
                   setDlgError(null);
                   try { await onStorno(e.id); onClose(); }
                   catch (err) { setDlgError(getErrorMessage(err)); }
-                  finally { setBusy(false); }
+                  finally { updateBusy(false); }
                 }}
                 className="min-h-[44px] rounded-md border border-danger-600/40 px-3 py-2 text-xs font-semibold text-danger-600 hover:bg-danger-50">
                 Einsatz absagen
@@ -261,16 +291,16 @@ export default function EinsatzDialog({
           <button type="button" data-testid="einsatz-speichern"
             disabled={busy || !datum || !hauptId || (serienModus && tage.length === 0)}
             onClick={async () => {
-              setBusy(true);
+              updateBusy(true);
               setDlgError(null);
               try {
                 await onSpeichern(e?.id ?? null, payload, serienModus ? tage : undefined);
                 onClose();
               } catch (err) {
                 setDlgError(getErrorMessage(err));
-              } finally { setBusy(false); }
+              } finally { updateBusy(false); }
             }}
-            className="min-h-[44px] rounded-md bg-primary-600 px-4 py-2 text-xs font-semibold text-white hover:bg-primary-700 disabled:opacity-40">
+            className="min-h-[44px] rounded-md bg-primary-600 px-4 py-2 text-xs font-semibold text-primary-contrast hover:bg-primary-700 disabled:opacity-40">
             {serienModus ? `Serie anlegen (${tage.length} Tage)` : e ? 'Änderungen speichern' : 'Einsatz anlegen'}
           </button>
         </div>

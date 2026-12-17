@@ -17,9 +17,9 @@ import { getErrorMessage } from '../../services/api';
 import type { ImportVorschau } from '../../types';
 
 const AKTION_STIL: Record<string, string> = {
-  anlegen: 'bg-green-100 text-green-800',
-  aktualisieren: 'bg-primary-100 text-primary-700',
-  fehler: 'bg-red-100 text-red-800',
+  anlegen: 'bg-success-50 text-success-600',
+  aktualisieren: 'bg-primary-100 text-primary-ink',
+  fehler: 'bg-danger-50 text-danger-600',
 };
 
 export const OrdersImportPanel: React.FC = () => {
@@ -95,7 +95,7 @@ export const OrdersImportPanel: React.FC = () => {
                 type="file"
                 accept=".csv,.xlsx,.xlsm,text/csv"
                 onChange={handleDatei}
-                className="block w-full cursor-pointer rounded-md border border-ink-border p-2 text-sm file:mr-3 file:min-h-[36px] file:rounded file:border-0 file:bg-primary-50 file:px-3 file:text-primary-700"
+                className="block w-full cursor-pointer rounded-md border border-ink-border p-2 text-sm file:mr-3 file:min-h-[36px] file:rounded file:border-0 file:bg-primary-50 file:px-3 file:text-primary-ink"
               />
             </label>
             <div className="flex items-end">

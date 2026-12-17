@@ -126,7 +126,7 @@ export const MeineTerminePage: React.FC = () => {
           {isBackoffice && (
             <Link
               to="/planer"
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-md bg-primary-600 px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-700"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-md bg-primary-600 px-3.5 py-2 text-sm font-medium text-primary-contrast transition-colors hover:bg-primary-700"
             >
               <CalendarClock className="h-4 w-4" aria-hidden="true" />
               Einsatzplanung öffnen
@@ -169,7 +169,7 @@ export const MeineTerminePage: React.FC = () => {
                 onClick={() => setAnsicht(wert)}
                 className={cn(
                   'px-2.5 py-1 text-xs font-medium transition-colors duration-150',
-                  ansicht === wert ? 'bg-primary-600 text-white' : 'bg-surface text-ink hover:bg-surface-sunken'
+                  ansicht === wert ? 'bg-primary-600 text-primary-contrast' : 'bg-surface text-ink hover:bg-surface-sunken'
                 )}
               >
                 {ANSICHT_LABEL[wert]}

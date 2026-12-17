@@ -45,7 +45,7 @@ export const ColorModeSwitch: React.FC<ColorModeSwitchProps> = ({
             aria-pressed={colorMode === mode}
             onClick={() => onChange(mode)}
             className={`inline-flex min-h-[44px] items-center gap-1.5 rounded px-3 text-xs font-medium transition-colors duration-150 ${
-              colorMode === mode ? 'bg-primary-600 text-white' : 'text-ink hover:bg-surface-sunken'
+              colorMode === mode ? 'bg-primary-600 text-primary-contrast' : 'text-ink hover:bg-surface-sunken'
             }`}
           >
             <Icon className="h-4 w-4" aria-hidden="true" />

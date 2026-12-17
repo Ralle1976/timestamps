@@ -110,7 +110,7 @@ function FunktionsListe({ onSprung }: { onSprung(sprung: Sprung): void }) {
               <button
                 type="button"
                 onClick={() => onSprung(sprung)}
-                className="self-start text-xs font-semibold text-primary-700 underline hover:no-underline"
+                className="self-start text-xs font-semibold text-primary-ink underline hover:no-underline"
               >
                 {sprung.label}
               </button>

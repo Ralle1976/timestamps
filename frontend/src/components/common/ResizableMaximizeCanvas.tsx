@@ -10,12 +10,14 @@
  */
 import React, {
   useCallback,
+  useContext,
   useEffect,
   useId,
   useMemo,
   useRef,
   useState,
 } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ArrowLeft,
   ExternalLink,
@@ -29,6 +31,7 @@ import {
   CanvasLayoutContext,
   DEFAULT_MAX_CANVAS_HEIGHT,
   DEFAULT_MIN_CANVAS_HEIGHT,
+  ZoomFrameFullscreenContext,
   clampCanvasHeight,
   matchesFullscreenQuery,
   readStoredCanvasHeight,
@@ -71,10 +74,12 @@ export const ResizableMaximizeCanvas: React.FC<ResizableMaximizeCanvasProps> = (
   'data-testid': dataTestId,
 }) => {
   const headingId = useId();
+  const instanceId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const dragCleanupRef = useRef<(() => void) | null>(null);
+  const zoomFrameCtx = useContext(ZoomFrameFullscreenContext);
 
   const [storedHeight, setStoredHeight] = useState<number | null>(() =>
     readStoredCanvasHeight(storageKey, minHeight, maxHeight),
@@ -107,6 +112,19 @@ export const ResizableMaximizeCanvas: React.FC<ResizableMaximizeCanvasProps> = (
     writeStoredCanvasHeight(storageKey, null);
   }, [storageKey]);
 
+  useEffect(() => {
+    if (!zoomFrameCtx) return;
+    zoomFrameCtx.notifyMaximized(instanceId, isMaximized);
+    return () => {
+      zoomFrameCtx.notifyMaximized(instanceId, false);
+    };
+  }, [zoomFrameCtx, instanceId, isMaximized]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    window.dispatchEvent(new CustomEvent('zr:canvas-maximized', { detail: { isMaximized } }));
+  }, [isMaximized]);
+
   // Escape schließt Vollbild nur, wenn kein darüberliegender Dialog aktiv ist.
   useEffect(() => {
     if (!isMaximized || typeof window === 'undefined') return;
@@ -122,11 +140,17 @@ export const ResizableMaximizeCanvas: React.FC<ResizableMaximizeCanvasProps> = (
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.defaultPrevented) return;
-      const openModals = Array.from(
-        document.querySelectorAll('[role="dialog"], [aria-modal="true"]'),
+      const nonCanvasModals = document.querySelectorAll(
+        '[role="dialog"]:not([data-canvas-id]), [aria-modal="true"]:not([data-canvas-id])',
       );
-      const topModal = openModals[openModals.length - 1];
-      if (topModal && rootRef.current && topModal !== rootRef.current && !rootRef.current.contains(topModal)) {
+      if (nonCanvasModals.length > 0) {
+        return;
+      }
+      const openCanvases = Array.from(
+        document.querySelectorAll('[data-canvas-id][data-maximized="true"]'),
+      );
+      const topCanvas = openCanvases[openCanvases.length - 1];
+      if (topCanvas && rootRef.current && topCanvas !== rootRef.current) {
         return;
       }
       event.preventDefault();
@@ -234,11 +258,11 @@ export const ResizableMaximizeCanvas: React.FC<ResizableMaximizeCanvasProps> = (
       ? ({ '--zr-canvas-h': `${effectiveDesktopHeight}px` } as React.CSSProperties)
       : undefined;
 
-  return (
-    <CanvasLayoutContext.Provider value={layoutContext}>
+  const canvasTree = (
+    <>
       {isMaximized && (
         <div
-          className="fixed inset-0 z-30 bg-black/75 backdrop-blur-[2px]"
+          className="fixed inset-0 z-40 bg-black/75 backdrop-blur-[2px]"
           aria-hidden="true"
           onClick={closeMaximize}
         />
@@ -381,18 +405,26 @@ export const ResizableMaximizeCanvas: React.FC<ResizableMaximizeCanvasProps> = (
             onKeyDown={handleResizeKeyDown}
             data-testid={`canvas-resize-handle-${storageKey}`}
             title="Ziehen oder Pfeiltasten auf/ab, um die Höhe auf dem Desktop anzupassen"
-            className="group hidden h-4 shrink-0 cursor-row-resize select-none touch-none items-center justify-between rounded-b-lg border-t border-ink-border bg-surface-sunken px-3 text-[10px] text-ink-muted transition-colors duration-150 hover:bg-surface-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 lg:flex"
+            className="group hidden h-4 shrink-0 cursor-row-resize select-none touch-none items-center justify-between rounded-b-lg border-t border-ink-border bg-surface-sunken px-3 text-[10px] font-medium text-ink transition-colors duration-150 hover:bg-surface-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 lg:flex"
           >
-            <span className="tabular-nums opacity-75">
+            <span className="tabular-nums text-ink">
               {effectiveDesktopHeight !== null ? `${effectiveDesktopHeight} px` : 'Auto-Höhe'}
             </span>
             <span className="inline-flex items-center gap-1 font-medium">
-              <GripHorizontal className="h-3.5 w-3.5 text-ink-muted group-hover:text-primary-600" aria-hidden="true" />
+              <GripHorizontal className="h-3.5 w-3.5 text-ink group-hover:text-primary-ink" aria-hidden="true" />
             </span>
-            <span className="opacity-75">Ziehen</span>
+            <span className="text-ink">Ziehen</span>
           </div>
         )}
       </section>
+    </>
+  );
+
+  return (
+    <CanvasLayoutContext.Provider value={layoutContext}>
+      {isMaximized && typeof document !== 'undefined'
+        ? createPortal(canvasTree, document.body)
+        : canvasTree}
     </CanvasLayoutContext.Provider>
   );
 };

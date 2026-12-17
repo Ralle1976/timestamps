@@ -131,7 +131,7 @@ export const RessourcenTabelle: React.FC<RessourcenTabelleProps> = ({
               onClick={() => setTypFilter(wert)}
               className={
                 typFilter === wert
-                  ? 'min-h-[36px] bg-primary-600 px-2.5 py-1 text-xs font-semibold text-white'
+                  ? 'min-h-[36px] bg-primary-600 px-2.5 py-1 text-xs font-semibold text-primary-contrast'
                   : 'min-h-[36px] bg-surface px-2.5 py-1 text-xs font-medium text-ink hover:bg-surface-sunken'
               }
             >
@@ -185,7 +185,7 @@ export const RessourcenTabelle: React.FC<RessourcenTabelleProps> = ({
                         typ={ressource.typ}
                         name={ressource.name}
                         kennzeichen={ressource.kennzeichen}
-                        className="h-4 w-4 shrink-0 text-primary-600"
+                        className="h-4 w-4 shrink-0 text-primary-ink"
                       />
                       <div>
                         <p className="font-medium text-ink" data-testid={`ressource-name-${ressource.id}`}>{ressource.name}</p>

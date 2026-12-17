@@ -61,7 +61,7 @@ export const BmfQuellVerifikation: React.FC<Props> = ({
             target="_blank"
             rel="noopener noreferrer"
             data-testid="bmf-card-quelle-link"
-            className="inline-flex min-h-[34px] items-center gap-1.5 rounded-md border border-ink-border bg-surface px-2.5 py-1 text-xs font-semibold text-primary-700 transition-colors hover:border-primary-600 hover:underline"
+            className="inline-flex min-h-[34px] items-center gap-1.5 rounded-md border border-ink-border bg-surface px-2.5 py-1 text-xs font-semibold text-primary-ink transition-colors hover:border-primary-600 hover:underline"
           >
             Amtliche BMF-Quelle ({quelleHostname(quelleUrl)})
             <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />

@@ -17,6 +17,10 @@ test.describe('Video 14 Synchronization Check', () => {
     // Frame 1: Planer opens with all resource lanes and the Urlaub/Fehlzeiten entry in the legend
     await page.goto('/planer');
     await expect(page.getByRole('heading', { name: /Ressourcenplaner/ })).toBeVisible();
+    const mobilTafelTab = page.getByTestId('planer-mobile-ansicht-tafel');
+    if (await mobilTafelTab.isVisible()) {
+      await mobilTafelTab.click();
+    }
     await expect(page.getByTestId('planer-fehlzeiten-oeffnen')).toBeVisible();
     await page.screenshot({ path: path.join(AUSGABE, 'video14-frame-01-planer-mitarbeiter.png'), fullPage: true });
 

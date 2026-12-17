@@ -7,7 +7,7 @@
  * 4) §3b-Zuschlaege (minutengenauer Mitternachts-Split fuer Lohn/DATEV)
  */
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   CalendarRange,
@@ -41,6 +41,7 @@ import {
   type SchichtZyklus,
   type ZuschlagZeile,
 } from '../services/schichtplanService';
+import { createSchichtplanLoader } from './schichtplanLoader';
 import { cn } from '../utils';
 
 const SCHICHT_ZOOMS: { tage: number; label: string }[] = [
@@ -75,63 +76,55 @@ export const SchichtplanPage: React.FC = () => {
   const [zuschlaegeGeladen, setZuschlaegeGeladen] = useState(false);
   const [error, setError] = useState('');
 
+  const loaderRef = useRef<ReturnType<typeof createSchichtplanLoader> | null>(null);
+  if (!loaderRef.current) {
+    loaderRef.current = createSchichtplanLoader({
+      getPlan,
+      getDefinitionen,
+      getZyklen,
+      getGruppen,
+      getActiveTeams,
+      getTeamMembers,
+      getMitarbeiterListe,
+    });
+  }
+
   const ende = new Date(start);
   ende.setDate(ende.getDate() + zeitraumTage - 1);
+  const vonIso = iso(start);
+  const bisIso = iso(ende);
 
-  const laden = useCallback(async () => {
-    setError('');
-    try {
-      const von = iso(start);
-      const bis = iso(ende);
-      const [planData, defs, zyk, grps] = await Promise.all([
-        getPlan(von, bis),
-        getDefinitionen(),
-        getZyklen(),
-        getGruppen(),
-      ]);
-      setPlan(planData);
-      setDefinitionen(defs);
-      setZyklen(zyk);
-      setGruppen(grps);
-      const teams = await getActiveTeams();
-      setKolonnen(teams.map((t) => ({ id: t.id, name: t.name })));
-      const liste: { id: string; name: string }[] = [];
-      for (const team of teams) {
-        try {
-          const mitglieder = await getTeamMembers(team.id);
-          for (const m of mitglieder) {
-            const id = m.mitarbeiter_id ?? m.id;
-            if (id && !liste.some((x) => x.id === id)) {
-              liste.push({ id, name: m.name ?? id.slice(0, 8) });
-            }
-          }
-        } catch {
-          // Kolonne ohne Mitgliederlistenzugriff überspringen
-        }
+  const laden = useCallback(
+    async (force = false) => {
+      setError('');
+      try {
+        const loader = loaderRef.current;
+        if (!loader) return;
+        const { stale, data } = await loader.load({
+          von: vonIso,
+          bis: bisIso,
+          isAdmin,
+          force,
+        });
+        if (stale) return;
+        setPlan(data.plan);
+        setDefinitionen(data.definitionen);
+        setZyklen(data.zyklen);
+        setGruppen(data.gruppen);
+        setKolonnen(data.kolonnen);
+        setMitarbeiter(data.mitarbeiter);
+        setMitarbeiterOhneKolonne(data.mitarbeiterOhneKolonne);
+      } catch (err) {
+        setError(getErrorMessage(err));
       }
-      setMitarbeiter(liste);
-      if (isAdmin) {
-        try {
-          const alleMa = await getMitarbeiterListe(false);
-          setMitarbeiterOhneKolonne(
-            alleMa
-              .filter((emp) => !emp.kolonne_id && !liste.some((x) => x.id === emp.id))
-              .map((emp) => ({ id: emp.id, name: emp.name })),
-          );
-        } catch {
-          setMitarbeiterOhneKolonne([]);
-        }
-      } else {
-        setMitarbeiterOhneKolonne([]);
-      }
-    } catch (err) {
-      setError(getErrorMessage(err));
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [iso(start), iso(ende)]);
+    },
+    [vonIso, bisIso, isAdmin],
+  );
+
+  const ladeMitStammdaten = useCallback(() => laden(true), [laden]);
 
   useEffect(() => {
-    void laden();
+    void laden(false);
   }, [laden]);
 
   async function ladeZuschlaege() {
@@ -192,7 +185,7 @@ export const SchichtplanPage: React.FC = () => {
                   className={cn(
                     'min-h-[44px] px-2.5 py-1 text-xs font-semibold transition-colors duration-150',
                     zeitraumTage === z.tage
-                      ? 'bg-primary-600 text-white'
+                      ? 'bg-primary-600 text-primary-contrast'
                       : 'text-ink hover:bg-surface-sunken'
                   )}
                 >
@@ -258,7 +251,7 @@ export const SchichtplanPage: React.FC = () => {
                 className={cn(
                   'inline-flex min-h-[44px] items-center gap-2 rounded-md px-3.5 py-2 text-sm font-medium transition-colors duration-150',
                   aktiv
-                    ? 'bg-primary-600 text-white'
+                    ? 'bg-primary-600 text-primary-contrast'
                     : 'border border-ink-border bg-surface text-ink hover:bg-surface-sunken'
                 )}
               >
@@ -340,8 +333,8 @@ export const SchichtplanPage: React.FC = () => {
                 mitarbeiter={mitarbeiter}
                 mitarbeiterOhneKolonne={mitarbeiterOhneKolonne}
                 definitionen={definitionen}
-                defaultDatum={iso(start)}
-                onSaved={laden}
+                defaultDatum={vonIso}
+                onSaved={ladeMitStammdaten}
                 isAdmin={isAdmin}
               />
             ) : (
@@ -360,7 +353,7 @@ export const SchichtplanPage: React.FC = () => {
             gruppen={gruppen}
             kolonnen={kolonnen}
             isAdmin={isAdmin}
-            onStammdatenChanged={laden}
+            onStammdatenChanged={ladeMitStammdaten}
           />
         )}
 

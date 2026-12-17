@@ -65,7 +65,7 @@ export const MfaGate: React.FC<MfaGateProps> = ({ challenge, onErfolg, onAbbrech
       <Card variant="elevated" className="w-full max-w-md">
         <CardHeader>
           <div className="flex items-center justify-center gap-2">
-            <Fingerprint className="h-6 w-6 text-primary-600" />
+            <Fingerprint className="h-6 w-6 text-primary-ink" />
             <CardTitle>Zweiten Faktor einrichten</CardTitle>
           </div>
         </CardHeader>
@@ -144,11 +144,11 @@ export const MfaGate: React.FC<MfaGateProps> = ({ challenge, onErfolg, onAbbrech
       <CardHeader>
         <div className="flex items-center justify-center gap-2">
           {modus === 'passkey' ? (
-            <Fingerprint className="h-6 w-6 text-primary-600" />
+            <Fingerprint className="h-6 w-6 text-primary-ink" />
           ) : modus === 'recovery' ? (
             <ShieldCheck className="h-6 w-6 text-warning-600" />
           ) : (
-            <Smartphone className="h-6 w-6 text-primary-600" />
+            <Smartphone className="h-6 w-6 text-primary-ink" />
           )}
           <CardTitle>
             {modus === 'passkey'
@@ -184,7 +184,7 @@ export const MfaGate: React.FC<MfaGateProps> = ({ challenge, onErfolg, onAbbrech
                   setModus('totp');
                   setError(null);
                 }}
-                className="w-full text-center text-sm text-primary-600 hover:text-primary-700 hover:underline"
+                className="w-full text-center text-sm text-primary-ink hover:text-primary-ink hover:underline"
               >
                 Stattdessen Authenticator-Code eingeben
               </button>
@@ -248,7 +248,7 @@ export const MfaGate: React.FC<MfaGateProps> = ({ challenge, onErfolg, onAbbrech
                   setModus('passkey');
                   setError(null);
                 }}
-                className="w-full text-center text-sm text-primary-600 hover:text-primary-700 hover:underline"
+                className="w-full text-center text-sm text-primary-ink hover:text-primary-ink hover:underline"
               >
                 Stattdessen Smartphone-Biometrie / Passkey nutzen
               </button>
@@ -260,7 +260,7 @@ export const MfaGate: React.FC<MfaGateProps> = ({ challenge, onErfolg, onAbbrech
                 setCode('');
                 setError(null);
               }}
-              className="w-full text-center text-sm text-primary-600 hover:text-primary-700 hover:underline"
+              className="w-full text-center text-sm text-primary-ink hover:text-primary-ink hover:underline"
             >
               {modus === 'recovery' ? 'Stattdessen Authenticator-Code verwenden' : 'Authenticator verloren? Recovery-Code verwenden'}
             </button>

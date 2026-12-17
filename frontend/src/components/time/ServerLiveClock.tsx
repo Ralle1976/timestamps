@@ -151,7 +151,7 @@ export const ServerLiveClock: React.FC = () => {
           open && 'border-primary-600 ring-1 ring-primary-600/30'
         )}
       >
-        <Clock className="h-3.5 w-3.5 shrink-0 text-primary-600" aria-hidden="true" />
+        <Clock className="h-3.5 w-3.5 shrink-0 text-primary-ink" aria-hidden="true" />
         {/* Smartphone: kompakt */}
         <span className="font-mono text-xs font-medium tabular-nums lg:hidden">
           {parts.timeHm}
@@ -192,7 +192,7 @@ export const ServerLiveClock: React.FC = () => {
               <p className="mt-0.5 text-sm font-semibold text-ink">
                 {parts.weekdayLong}, {parts.dateLong}
               </p>
-              <p className="mt-0.5 font-mono text-lg font-bold tabular-nums text-primary-600">
+              <p className="mt-0.5 font-mono text-lg font-bold tabular-nums text-primary-ink">
                 {parts.timeHms} Uhr
               </p>
             </div>

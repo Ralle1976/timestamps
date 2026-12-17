@@ -52,7 +52,7 @@ export function getZoneVisualMeta(zone?: string | null): ZoneVisualMeta {
       return {
         key: 'gps.zones.uncertain_accuracy',
         color: ZONE_COLORS.uncertain_accuracy,
-        badgeClass: 'border-primary-600/30 bg-primary-50 text-primary-600',
+        badgeClass: 'border-primary-600/30 bg-primary-50 text-primary-ink',
         symbol: 'ACC',
       };
     default:

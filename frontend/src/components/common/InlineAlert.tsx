@@ -33,7 +33,7 @@ const VARIANT_META: Record<
   info: {
     wrapper: 'zr-schichtkante-akzent border-ink-border bg-surface-sunken text-ink',
     icon: Info,
-    iconClass: 'text-primary-600',
+    iconClass: 'text-primary-ink',
     role: 'status',
   },
   warning: {

@@ -170,7 +170,7 @@ function TafelZeile({
                   className="flex w-full items-center gap-1 rounded-sm border border-dashed border-primary-600 bg-surface px-1 leading-[18px] text-ink"
                   data-testid={`planer-geist-${spur.id}-${d}`}
                 >
-                  <span className={`${SLOT_BADGE} border-primary-600 bg-primary-600 text-white`} aria-hidden="true">
+                  <span className={`${SLOT_BADGE} border-primary-600 bg-primary-600 text-primary-contrast`} aria-hidden="true">
                     {SLOT_BUCHSTABE[geist.slot]}
                   </span>
                   <span className="truncate text-[11px]">{geist.label}</span>

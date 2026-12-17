@@ -95,7 +95,6 @@ PY
 }
 
 DB_PASSWORD="$(rand_hex 24)"
-APP_DB_PASSWORD="$(rand_hex 24)"
 JWT_SECRET="$(rand_hex 32)"
 SETTINGS_ENCRYPTION_KEY="$(rand_urlsafe_b64_32)"
 BACKUP_PASSPHRASE="$(rand_hex 24)"
@@ -130,8 +129,9 @@ DEMO_MODE=false
 
 # Datenbank & Verschluesselung
 DB_PASSWORD=${DB_PASSWORD}
-APP_DB_USER=zeiterfassung
-APP_DB_PASSWORD=${APP_DB_PASSWORD}
+# Optional nach Haertung via scripts/harden_db_role.sh aktivieren:
+# APP_DB_USER=timestamps_app
+# APP_DB_PASSWORD=
 JWT_SECRET=${JWT_SECRET}
 SETTINGS_ENCRYPTION_KEY=${SETTINGS_ENCRYPTION_KEY}
 BACKUP_PASSPHRASE=${BACKUP_PASSPHRASE}

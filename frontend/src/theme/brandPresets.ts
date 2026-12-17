@@ -4,9 +4,18 @@
  * Split from presets.ts (file-size governance); re-exported via theme/presets.ts.
  */
 
-import type { BrandingPresetMeta, ThemePresetKey } from '../types';
+import type { BrandingPaletteTokens, BrandingPresetMeta, ThemePresetKey } from '../types';
 
-export const THEME_PRESETS: Record<ThemePresetKey, BrandingPresetMeta> = {
+export interface BrandingPaletteWithText extends BrandingPaletteTokens {
+  accentText: string;
+}
+
+export interface BrandingPresetWithText extends BrandingPresetMeta {
+  light: BrandingPaletteWithText;
+  dark: BrandingPaletteWithText;
+}
+
+export const THEME_PRESETS: Record<ThemePresetKey, BrandingPresetWithText> = {
   bau_orange: {
     key: 'bau_orange',
     label: 'Bau-Orange',
@@ -22,6 +31,7 @@ export const THEME_PRESETS: Record<ThemePresetKey, BrandingPresetMeta> = {
       accent: '#C2410C',
       accentHover: '#9A3412',
       accentSubtle: '#FDF0E7',
+      accentText: '#AB390B',
     },
     dark: {
       canvas: '#14161A',
@@ -34,6 +44,7 @@ export const THEME_PRESETS: Record<ThemePresetKey, BrandingPresetMeta> = {
       accent: '#FB923C',
       accentHover: '#F97316',
       accentSubtle: '#2A1B12',
+      accentText: '#FB9D50',
     },
   },
   industrie_blau: {
@@ -51,6 +62,7 @@ export const THEME_PRESETS: Record<ThemePresetKey, BrandingPresetMeta> = {
       accent: '#1D4ED8',
       accentHover: '#1E40AF',
       accentSubtle: '#EFF6FF',
+      accentText: '#1D4ED8',
     },
     dark: {
       canvas: '#151619',
@@ -63,6 +75,7 @@ export const THEME_PRESETS: Record<ThemePresetKey, BrandingPresetMeta> = {
       accent: '#60A5FA',
       accentHover: '#3B82F6',
       accentSubtle: '#1A2436',
+      accentText: '#7DB5FB',
     },
   },
   buero_smaragd: {
@@ -80,18 +93,20 @@ export const THEME_PRESETS: Record<ThemePresetKey, BrandingPresetMeta> = {
       accent: '#047857',
       accentHover: '#065F46',
       accentSubtle: '#ECFDF5',
+      accentText: '#03664A',
     },
     dark: {
-      canvas: '#101715',
-      surface: '#16201D',
-      surfaceSunken: '#0B100E',
-      border: '#273832',
-      borderStrong: '#5E7C71',
-      text: '#E6F0EC',
-      textMuted: '#99B0A6',
-      accent: '#34D399',
-      accentHover: '#10B981',
-      accentSubtle: '#122B22',
+      canvas: '#111513',
+      surface: '#171D1A',
+      surfaceSunken: '#0B0E0D',
+      border: '#27352F',
+      borderStrong: '#637A70',
+      text: '#EBF0EE',
+      textMuted: '#9FB0A8',
+      accent: '#2EC492',
+      accentHover: '#22A87B',
+      accentSubtle: '#13261F',
+      accentText: '#43CA9D',
     },
   },
   obsidian_gold: {
@@ -109,6 +124,7 @@ export const THEME_PRESETS: Record<ThemePresetKey, BrandingPresetMeta> = {
       accent: '#92600A',
       accentHover: '#784E06',
       accentSubtle: '#FEF7E6',
+      accentText: '#895A09',
     },
     dark: {
       canvas: '#141311',
@@ -121,6 +137,7 @@ export const THEME_PRESETS: Record<ThemePresetKey, BrandingPresetMeta> = {
       accent: '#EAB308',
       accentHover: '#CA8A04',
       accentSubtle: '#2C230D',
+      accentText: '#EAB308',
     },
   },
   alpin_graphit: {
@@ -138,6 +155,7 @@ export const THEME_PRESETS: Record<ThemePresetKey, BrandingPresetMeta> = {
       accent: '#334155',
       accentHover: '#1E293B',
       accentSubtle: '#F1F5F9',
+      accentText: '#334155',
     },
     dark: {
       canvas: '#161617',
@@ -150,11 +168,12 @@ export const THEME_PRESETS: Record<ThemePresetKey, BrandingPresetMeta> = {
       accent: '#A1A8B3',
       accentHover: '#D1D5DB',
       accentSubtle: '#232428',
+      accentText: '#AEB4BE',
     },
   },
 };
 
-export const THEME_PRESET_LIST: BrandingPresetMeta[] = [
+export const THEME_PRESET_LIST: BrandingPresetWithText[] = [
   THEME_PRESETS.bau_orange,
   THEME_PRESETS.industrie_blau,
   THEME_PRESETS.buero_smaragd,

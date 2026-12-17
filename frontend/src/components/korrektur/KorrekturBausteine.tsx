@@ -36,7 +36,7 @@ const STATUS_CHIP: Record<
   },
   gegenvorschlag: {
     label: 'Gegenvorschlag',
-    klassen: 'border-primary-600/40 bg-primary-50 text-primary-700',
+    klassen: 'border-primary-600/40 bg-primary-50 text-primary-ink',
     icon: MessageSquare,
   },
   freigegeben: {
@@ -103,7 +103,7 @@ export const KorrekturDiff: React.FC<{ antrag: KorrekturAntrag }> = ({ antrag })
             <td className="px-3 py-2 tabular-nums text-ink-muted line-through">
               {wertAnzeigen(zeile.alt, zeile.feld)}
             </td>
-            <td className="px-3 py-2 font-semibold tabular-nums text-primary-700">
+            <td className="px-3 py-2 font-semibold tabular-nums text-primary-ink">
               <span className="inline-flex items-center gap-1">
                 <ArrowRight className="h-3.5 w-3.5 text-ink-muted" aria-hidden />
                 {wertAnzeigen(zeile.neu, zeile.feld)}

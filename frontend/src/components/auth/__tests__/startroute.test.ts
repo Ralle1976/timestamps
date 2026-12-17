@@ -41,4 +41,11 @@ describe('Startroute', () => {
   it('kehrt nach dem Login in den Stempelbereich zurück, solange der Stempel-Zugang besteht', () => {
     expect(resolvePostLoginRoute({ from: { pathname: '/dashboard' } }, konto('mitarbeiter', true))).toBe('/dashboard');
   });
+
+  it('erlaubt Mitarbeitern Rueckkehr zu /schichtplan & /korrekturen und Admin zu /stundenzettel (#69)', () => {
+    const ma = konto('mitarbeiter', true);
+    expect(resolvePostLoginRoute({ from: { pathname: '/schichtplan' } }, ma)).toBe('/schichtplan');
+    expect(resolvePostLoginRoute({ from: { pathname: '/korrekturen' } }, ma)).toBe('/korrekturen');
+    expect(resolvePostLoginRoute({ from: { pathname: '/stundenzettel' } }, konto('admin', false))).toBe('/stundenzettel');
+  });
 });

@@ -313,7 +313,7 @@ export default function PlanerWorkbench({
           onClick={() => setMobilAnsicht('tageskarten')}
           className={`min-h-[44px] flex-1 rounded-lg px-3 py-2 text-xs font-semibold transition ${
             mobilAnsicht === 'tageskarten'
-              ? 'bg-primary-600 text-white'
+              ? 'bg-primary-600 text-primary-contrast'
               : 'text-ink hover:bg-surface-sunken'
           }`}
         >
@@ -327,7 +327,7 @@ export default function PlanerWorkbench({
           onClick={() => setMobilAnsicht('tafel')}
           className={`min-h-[44px] flex-1 rounded-lg px-3 py-2 text-xs font-semibold transition ${
             mobilAnsicht === 'tafel'
-              ? 'bg-primary-600 text-white'
+              ? 'bg-primary-600 text-primary-contrast'
               : 'text-ink hover:bg-surface-sunken'
           }`}
         >

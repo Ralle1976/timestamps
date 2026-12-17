@@ -90,7 +90,8 @@ const BACKOFFICE_SET = new Set<UserRole>([
 ]);
 
 export const MitarbeiterPage: React.FC = () => {
-  const { user, isAdmin } = useAuth();
+  const { user, isAdmin, isReadOnly } = useAuth();
+  const readOnly = isReadOnly || user?.rolle === 'pruefer_readonly';
   const canViewPrivate = user?.rolle === 'admin' || user?.rolle === 'sachbearbeiter_lohn';
   const canBookAccounts = user?.rolle === 'admin' || user?.rolle === 'sachbearbeiter_lohn';
 
@@ -363,7 +364,7 @@ export const MitarbeiterPage: React.FC = () => {
                 onClick={() => setAnsicht('karten')}
                 className={
                   ansicht === 'karten'
-                    ? 'inline-flex min-h-[44px] items-center gap-1.5 bg-primary-600 px-3 text-xs font-semibold text-white'
+                    ? 'inline-flex min-h-[44px] items-center gap-1.5 bg-primary-600 px-3 text-xs font-semibold text-primary-contrast'
                     : 'inline-flex min-h-[44px] items-center gap-1.5 px-3 text-xs font-medium text-ink hover:bg-surface-sunken'
                 }
               >
@@ -375,7 +376,7 @@ export const MitarbeiterPage: React.FC = () => {
                 onClick={() => setAnsicht('tabelle')}
                 className={
                   ansicht === 'tabelle'
-                    ? 'inline-flex min-h-[44px] items-center gap-1.5 bg-primary-600 px-3 text-xs font-semibold text-white'
+                    ? 'inline-flex min-h-[44px] items-center gap-1.5 bg-primary-600 px-3 text-xs font-semibold text-primary-contrast'
                     : 'inline-flex min-h-[44px] items-center gap-1.5 px-3 text-xs font-medium text-ink hover:bg-surface-sunken'
                 }
               >
@@ -396,7 +397,7 @@ export const MitarbeiterPage: React.FC = () => {
               to="/merkmale"
               className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-ink-border bg-surface px-3 py-2 text-xs font-medium text-ink hover:bg-surface-sunken"
             >
-              <Tag className="h-3.5 w-3.5 text-primary-600" aria-hidden="true" />
+              <Tag className="h-3.5 w-3.5 text-primary-ink" aria-hidden="true" />
               Merkmale
             </Link>
             {isAdmin && (
@@ -417,15 +418,15 @@ export const MitarbeiterPage: React.FC = () => {
             data-testid="mitarbeiter-voraussetzungen-banner"
             className={
               voraussetzungen.bereit
-                ? 'flex flex-wrap items-center justify-between gap-3 rounded-lg border border-emerald-300 bg-emerald-50/70 px-4 py-3 text-xs text-emerald-950'
-                : 'flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950'
+                ? 'flex flex-wrap items-center justify-between gap-3 rounded-lg border border-success-600/40 bg-success-50 px-4 py-3 text-xs text-ink'
+                : 'flex flex-wrap items-center justify-between gap-3 rounded-lg border border-warning-600/40 bg-warning-50 px-4 py-3 text-xs text-ink'
             }
           >
             <div className="flex items-center gap-2">
               {voraussetzungen.bereit ? (
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-success-600" aria-hidden="true" />
               ) : (
-                <AlertCircle className="h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
+                <AlertCircle className="h-4 w-4 shrink-0 text-warning-600" aria-hidden="true" />
               )}
               <span>
                 <strong>Voraussetzungen vor Mitarbeiteranlage:</strong>{' '}
@@ -458,10 +459,10 @@ export const MitarbeiterPage: React.FC = () => {
               className="flex cursor-pointer items-center justify-between gap-2 font-semibold text-ink sm:cursor-default"
             >
               <span className="flex items-center gap-2">
-                <HelpCircle className="h-4 w-4 shrink-0 text-primary-700" aria-hidden="true" />
+                <HelpCircle className="h-4 w-4 shrink-0 text-primary-ink" aria-hidden="true" />
                 <span>Wie wird jemand Kolonnenführer und wie wird jemand Mitglied einer Kolonne?</span>
               </span>
-              <span className="shrink-0 text-xs font-medium text-primary-700 underline peer-checked:hidden sm:hidden">
+              <span className="shrink-0 text-xs font-medium text-primary-ink underline peer-checked:hidden sm:hidden">
                 Details
               </span>
             </label>
@@ -469,17 +470,25 @@ export const MitarbeiterPage: React.FC = () => {
               <li>
                 <strong className="text-ink">Kolonnenführer:</strong> Hier die Rolle{' '}
                 <code>Kolonnenführer</code> wählen <strong>und</strong> unter{' '}
-                <Link to="/teams" className="font-medium text-primary-700 underline">
-                  Kolonnen &amp; Mitarbeiter
-                </Link>{' '}
+                {readOnly ? (
+                  <strong className="text-ink">Kolonnen &amp; Mitarbeiter</strong>
+                ) : (
+                  <Link to="/teams" className="font-medium text-primary-ink underline">
+                    Kolonnen &amp; Mitarbeiter
+                  </Link>
+                )}{' '}
                 als verantwortlichen Führer der Kolonne auswählen.
               </li>
               <li>
                 <strong className="text-ink">Kolonnen-Mitglied:</strong> Entweder hier direkt die
                 Haupt-Kolonne zuweisen oder unter{' '}
-                <Link to="/teams" className="font-medium text-primary-700 underline">
-                  Kolonnen &amp; Mitarbeiter
-                </Link>{' '}
+                {readOnly ? (
+                  <strong className="text-ink">Kolonnen &amp; Mitarbeiter</strong>
+                ) : (
+                  <Link to="/teams" className="font-medium text-primary-ink underline">
+                    Kolonnen &amp; Mitarbeiter
+                  </Link>
+                )}{' '}
                 per Namensliste aufnehmen — beides hält die Mannschaftsliste automatisch synchron.
               </li>
               <li>
@@ -784,7 +793,7 @@ export const MitarbeiterPage: React.FC = () => {
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                       <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-md border border-ink-strong bg-surface px-3 py-1.5 text-xs font-semibold text-ink hover:bg-surface-sunken">
-                        <Camera className="h-3.5 w-3.5 text-primary-600" aria-hidden="true" />
+                        <Camera className="h-3.5 w-3.5 text-primary-ink" aria-hidden="true" />
                         <span>{pendingFotoFile ? 'Foto wechseln' : 'Foto wählen'}</span>
                         <input
                           type="file"
@@ -1128,7 +1137,7 @@ export const MitarbeiterPage: React.FC = () => {
                           </span>
                         )}
                         <span className="inline-flex items-center gap-1 rounded border border-ink-border bg-surface-canvas px-2 py-0.5 text-xs font-medium text-ink">
-                          <Shield className="h-3 w-3 text-primary-700" aria-hidden="true" />
+                          <Shield className="h-3 w-3 text-primary-ink" aria-hidden="true" />
                           {ROLE_LABELS[emp.rolle] ?? emp.rolle}
                         </span>
                         {emp.qualifikation_id && qualMap.has(emp.qualifikation_id) && (
@@ -1137,18 +1146,18 @@ export const MitarbeiterPage: React.FC = () => {
                           </span>
                         )}
                         {emp.kolonne_id && (
-                          <span className="inline-flex items-center gap-1 rounded bg-primary-50 px-2 py-0.5 text-xs font-medium text-primary-700">
+                          <span className="inline-flex items-center gap-1 rounded bg-primary-50 px-2 py-0.5 text-xs font-medium text-primary-ink">
                             <Users className="h-3 w-3" aria-hidden="true" />
                             {kolonnenMap.get(emp.kolonne_id) ?? 'Kolonne'}
                           </span>
                         )}
                         {emp.erfasst_eigene_zeit && (
                           <>
-                            <span className="inline-flex items-center gap-1 rounded bg-success-50 px-2 py-0.5 text-xs font-medium text-success-700">
+                            <span className="inline-flex items-center gap-1 rounded bg-success-50 px-2 py-0.5 text-xs font-medium text-success-600">
                               <UserCheck className="h-3 w-3" aria-hidden="true" />
                               Stempelt selbst
                             </span>
-                            <span className="inline-flex items-center gap-1 rounded border border-primary-600/30 bg-primary-50 px-2 py-0.5 text-xs font-medium text-primary-800">
+                            <span className="inline-flex items-center gap-1 rounded border border-primary-600/30 bg-primary-50 px-2 py-0.5 text-xs font-medium text-primary-ink">
                               {ERFASSUNGSMODUS_LABELS[emp.erfassungsmodus ?? 'kommen_gehen']}
                             </span>
                           </>

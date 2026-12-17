@@ -63,7 +63,7 @@ test('Farbmodus Qualifikation und Konfliktfilter', async ({ page }, testInfo) =>
 test('Druck A4/A3 Querformat: vier Dokumente ohne Lohn-/Kostensaetze', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'Desktop-Ansicht');
   await page.goto('/planer/druck?von=2026-12-07&bis=2026-12-13');
-  await expect(page.getByRole('heading', { name: /Wochen-Einsatzplan/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'TimeStamps — Wochen-Einsatzplan', exact: true })).toBeVisible();
   await expect(page.getByText('Baustellen-Besetzung').first()).toBeVisible();
   await expect(page.getByText('Maschinen-Belegung').first()).toBeVisible();
   await expect(page.getByText('4-Schicht-Plan').first()).toBeVisible();
@@ -99,7 +99,8 @@ test('Planungstafel mobil ohne seitlichen Seiten-Scroll', async ({ page }, testI
   test.skip(testInfo.project.name !== 'mobil', 'Mobile Ansicht');
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/planer');
-  await expect(page.getByText('Anna Schmitt').first()).toBeVisible();
+  await page.getByTestId('planer-mobile-ansicht-tafel').click();
+  await expect(page.getByRole('table').getByText('Anna Schmitt').first()).toBeVisible();
   const seitenScroll = async () => page.evaluate(() => {
     window.scrollTo(9999, 0);
     return window.scrollX;

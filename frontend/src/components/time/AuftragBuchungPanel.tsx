@@ -52,7 +52,14 @@ interface Auswahl {
   auftragId: string; // '' = interner Sammelauftrag
   leistungId: string;
 }
-export const AuftragBuchungPanel: React.FC = () => {
+interface AuftragBuchungPanelProps {
+  /** Wenn DashboardPage den zugewiesenen Erfassungsmodus bereits oben anzeigt, keine Doppelung rendern (#61). */
+  showAssignedModusHint?: boolean;
+}
+
+export const AuftragBuchungPanel: React.FC<AuftragBuchungPanelProps> = ({
+  showAssignedModusHint = true,
+}) => {
   const { user, isAdmin, isKolonnenführer } = useAuth();
   const { t } = useI18n();
   const assignedModus: BuchungsModus =
@@ -192,7 +199,7 @@ export const AuftragBuchungPanel: React.FC = () => {
     const text = notiz.trim();
     if (text) {
       payload.sichtbarkeit = notizSichtbarkeit;
-      if (notizSichtbarkeit === 'kunde') {
+      if (notizSichtbarkeit === 'kundenrelevant') {
         payload.kunden_leistungsbeschreibung = text;
       } else {
         payload.intern_notiz = text;
@@ -419,7 +426,7 @@ export const AuftragBuchungPanel: React.FC = () => {
     <Card variant="elevated" data-tour="auftrag-panel">
       <CardHeader>
         <div className="flex items-center gap-2">
-          <Briefcase className="h-5 w-5 text-primary-600" aria-hidden="true" />
+          <Briefcase className="h-5 w-5 text-primary-ink" aria-hidden="true" />
           <CardTitle>Auftragsbuchung</CardTitle>
           <InfoTooltip
             title={DOMAIN_TOOLTIPS.auftragsbuchung.title}
@@ -434,7 +441,7 @@ export const AuftragBuchungPanel: React.FC = () => {
         {policy?.effective_enabled && (
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-md border border-ink-border bg-surface-sunken px-3 py-1.5 text-xs">
             <span className="inline-flex items-center gap-1.5 text-ink-muted">
-              <MapPin className="h-3.5 w-3.5 text-primary-600" aria-hidden="true" />
+              <MapPin className="h-3.5 w-3.5 text-primary-ink" aria-hidden="true" />
               {consentChoice === true
                 ? t('gps.capture.enabledBadge')
                 : consentChoice === false
@@ -444,7 +451,7 @@ export const AuftragBuchungPanel: React.FC = () => {
             <button
               type="button"
               onClick={() => setConsentPreference(consentChoice !== true)}
-              className="min-h-[44px] rounded px-2.5 py-1 font-medium text-primary-700 hover:bg-surface"
+              className="min-h-[44px] rounded px-2.5 py-1 font-medium text-primary-ink hover:bg-surface"
             >
               {consentChoice === true ? t('gps.capture.turnOff') : t('gps.capture.turnOn')}
             </button>
@@ -479,6 +486,7 @@ export const AuftragBuchungPanel: React.FC = () => {
             modus={modus}
             onModusChange={setModus}
             erlaubteModi={isAdmin ? undefined : erlaubteModi}
+            showAssignedHint={showAssignedModusHint}
             kolonnen={kolonnen}
             kolonneId={kolonneId}
             onKolonneChange={setKolonneId}
@@ -536,7 +544,7 @@ export const AuftragBuchungPanel: React.FC = () => {
                   className={
                     'inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors duration-150 ' +
                     (leistungId === l.id
-                      ? 'border-primary-600 bg-primary-600 text-white'
+                      ? 'border-primary-600 bg-primary-600 text-primary-contrast'
                       : 'border-ink-strong bg-surface text-ink hover:bg-primary-50')
                   }
                 >
@@ -611,7 +619,7 @@ function auftragChipClass(aktiveAuftragId: string | null, id: string): string {
     'min-h-[44px] rounded-full border px-3 py-1.5 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50';
   const aktiv = aktiveAuftragId !== null && aktiveAuftragId === id;
   if (aktiv) {
-    return basis + ' border-primary-600 bg-primary-600 text-white hover:bg-primary-700';
+    return basis + ' border-primary-600 bg-primary-600 text-primary-contrast hover:bg-primary-700';
   }
   return basis + ' border-ink-strong bg-surface text-ink hover:bg-primary-50';
 }

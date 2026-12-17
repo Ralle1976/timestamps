@@ -12,6 +12,7 @@ import type {
   LeistungsnachweisMitarbeiterResponse,
 } from '../../../services/enterpriseAnalyticsService';
 import { AnalyticsPage } from '../../../pages/AnalyticsPage';
+import * as analyticsExports from '../index';
 
 vi.mock('../../../hooks', async () => {
   const actual = await vi.importActual<typeof import('../../../hooks')>('../../../hooks');
@@ -201,16 +202,21 @@ describe('LeistungsnachweisMitarbeiterListe', () => {
 });
 
 describe('AnalyticsPage Enterprise Tabs & Buyer-Veto', () => {
-  it('zeigt Feldzeit-, Betriebsstatistik- und DSGVO-Tabs ohne abgeschnittenes overflow-hidden und ohne Vertriebskarte', () => {
+  it('zeigt Zeitkarte-, Gesamtuebersicht-, Feldzeit-, Betriebsstatistik- und DSGVO-Tabs mit data-testid ohne Vertriebskarte oder Entwicklertext', () => {
     const html = renderToStaticMarkup(
       <MemoryRouter>
         <AnalyticsPage />
       </MemoryRouter>
     );
+    expect(html).toContain('analytics-tab-zeitkarte');
+    expect(html).toContain('analytics-tab-uebersicht');
     expect(html).toContain('analytics-tab-feldzeit');
     expect(html).toContain('analytics-tab-betriebsstatistik');
     expect(html).toContain('analytics-tab-dsgvo');
     expect(html).toContain('flex-wrap gap-1');
-    expect(html).not.toContain('Gemma 3');
+    expect(Object.keys(analyticsExports)).not.toContain('ZielgruppenPortfolioCard');
+    for (const intern of ['Gemma 3', 'Ollama', 'Halluzination', 'GoBD-Tabellen', 'zielgruppen-portfolio-card']) {
+      expect(html).not.toContain(intern);
+    }
   });
 });

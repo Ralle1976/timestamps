@@ -8,7 +8,7 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import path from 'node:path';
 
-const SHOT_DIR = process.env.VISUAL_SHOT_DIR || path.join(process.cwd(), 'visual-proof');
+const SHOT_DIR = process.env.VISUAL_SHOT_DIR || path.join(process.cwd(), 'test-results', 'visual');
 
 const ADMIN_USER = {
   id: '11111111-1111-1111-1111-111111111111',
@@ -49,6 +49,9 @@ test('404 abgemeldet mit Demo-Hinweis (Light & Dark)', async ({ page }, testInfo
   }
   const errors = trackPageErrors(page);
 
+  await page.route('**/api/v1/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: '{}' })
+  );
   await page.route('**/api/v1/auth/demo-status', (route) =>
     route.fulfill({
       status: 200,
@@ -100,6 +103,9 @@ test('404 angemeldet im MainLayout (Light & Dark)', async ({ page }, testInfo) =
     localStorage.setItem('timestamps_color_mode', 'light');
   }, ADMIN_USER);
 
+  await page.route('**/api/v1/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: '[]' })
+  );
   await page.route('**/api/v1/auth/me', (route) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(ADMIN_USER) })
   );
@@ -110,17 +116,24 @@ test('404 angemeldet im MainLayout (Light & Dark)', async ({ page }, testInfo) =
       body: JSON.stringify({ demo_mode: false, reset_interval: null }),
     })
   );
-  await page.route('**/api/v1/branding', (route) =>
+  await page.route('**/api/v1/branding*', (route) =>
     route.fulfill({
       status: 200,
       contentType: 'application/json',
       body: JSON.stringify({ theme_preset: 'bau_orange', ui_variant: 'werkbank_klar' }),
     })
   );
-  await page.route('**/api/v1/branchen/flags', (route) =>
-    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ flags: {} }) })
+  await page.route('**/api/v1/branchen/einstellungen', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ preset: 'bau_handwerk', flags: {}, ueberschrieben: {}, auswahl_offen: false }),
+    })
   );
-  await page.route('**/api/v1/hinweise**', (route) =>
+  await page.route('**/api/v1/hinweise/zaehler*', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ungelesen: 0 }) })
+  );
+  await page.route('**/api/v1/hinweise?*', (route) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([]) })
   );
   await page.route('**/api/v1/notifications**', (route) =>
@@ -130,7 +143,19 @@ test('404 angemeldet im MainLayout (Light & Dark)', async ({ page }, testInfo) =
     route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({ utc_now: '2026-12-17T01:00:00Z', berlin_now: '2026-12-17T02:00:00+01:00' }),
+      body: JSON.stringify({
+        server_utc: '2026-12-17T01:00:00Z',
+        zeitzone: 'Europe/Berlin',
+        lokale_zeit: '2026-12-17T02:00:00+01:00',
+        wochentag: 'Donnerstag',
+        sommerzeit: false,
+        zeitzonen_kuerzel: 'MEZ',
+        jahreszeit_label: 'Winterzeit (MEZ, UTC+1)',
+        utc_offset_minuten: 60,
+        zeitquelle_modus: 'system_ntp',
+        zeitserver: 'ptbtime1.ptb.de',
+        abgleich_ok: true,
+      }),
     })
   );
 

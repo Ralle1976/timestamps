@@ -27,7 +27,20 @@ class TenantSettingsRepo:
         row = await self.get(tenant_id=tenant_id)
         if row is not None:
             return row
-        row = TenantSettings(tenant_id=tenant_id)
+        row = TenantSettings(
+            tenant_id=tenant_id,
+            mfa_pflicht_aktiv=False,
+            mfa_pflicht_alle_rollen=False,
+            arbzg_zeitzone="Europe/Berlin",
+            clock_drift_warn_sec=120,
+            clock_drift_block_sec=600,
+            zeitquelle_modus="system_ntp",
+            zeitserver_hosts="ptbtime1.ptb.de, ptbtime2.ptb.de, de.pool.ntp.org",
+            beginntag_prinzip="schichtbeginn",
+            aussendienst_pro_aktiv=False,
+            theme_preset="bau_orange",
+            ui_variant="werkbank_klar",
+        )
         try:
             # savepoint: when a parallel first access wins the unique index,
             # the session stays usable for the second attempt - without it the
