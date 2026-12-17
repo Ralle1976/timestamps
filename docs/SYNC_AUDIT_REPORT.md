@@ -62,9 +62,19 @@ Open alerts queried via GitHub API (**8 open alerts**):
 
 ---
 
-## 4. Zero-Leak Scan & Scrubbing Verification
+## 4. Zero-Leak Scan & Staging Repositories Summary
+
+### Staging Repositories (bereit, nichts auf `origin` gepusht)
+
+| Zweck | Staging-Branch | Verifizierter Commit | Zero-Leak Tree-Scan |
+|---|---|---|---|
+| **Code, Docs, Workflows & Dependabot-Sync (`timestamps-sync-staging`)** | `staging/zeiterfassung-sync-prep` | siehe `git log -1` (Basis `3e74c5d`) | **0 finding(s)** (`exit 0`) |
+| **Wiki-Sync (`timestamps-wiki-staging`)** | `staging/wiki-zero-leak` | `802d6e1` (Basis `ebfffcf`, 4 Seiten aus `52995b2` bereinigt) | **0 finding(s)** (`exit 0`) |
+
+### Prüfergebnisse
 
 - `python scripts/check_zero_leak.py --mode tree --fail-on-findings` auf `staging/zeiterfassung-sync-prep`: **0 findings** (`exit 0`).
+- `python scripts/check_zero_leak.py --mode tree --fail-on-findings` auf `timestamps-wiki-staging` (`staging/wiki-zero-leak` @ `802d6e1`): **0 findings** (`exit 0`) — alle 13 Legacy-Referenzen in `Home.md`, `Self-Hosting-und-Installation.md` und `Test-und-Qualitaetsstand.md` auf `Ralle1976/timestamps` / `docs/...` / `cd timestamps` bereinigt; `Ressourcenplaner-und-Kolonnen.md` und `images/` vollständig synchron.
 - `python scripts/sync_from_private.py --source <private-integrate> --scrub-public` + lokaler `--apply`-Testlauf in isolierter Staging-Kopie: **`0` Candidate-Preflight-Findings** und **`check_zero_leak.py --mode tree --fail-on-findings` = `0 findings` (`exit 0`)**.
-- `pytest scripts/test_sync_from_private.py`: alle Unit- & `--apply`-Tests grün.
-- `python scripts/check_zero_leak.py --mode all --max-commits 15` (Historie des Public-Repos): **39 Althistorie-Treffer** in früheren Commits (`0beacfcee8a2`, `ab3dc6156bb7`, `3562bf23f637`), auf `HEAD` bereits bereinigt.
+- `pytest scripts/test_sync_from_private.py`: alle Unit- & `--apply`-Tests grün (`2 passed`).
+- `python scripts/check_zero_leak.py --mode all --max-commits 15` (Althistorie des Public-Repos): **39 Althistorie-Treffer** in früheren Commits (`0beacfcee8a2`, `ab3dc6156bb7`, `3562bf23f637`), auf `HEAD` bereits bereinigt.
