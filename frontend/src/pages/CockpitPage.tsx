@@ -97,6 +97,11 @@ const cards: CockpitCard[] = [
   },
 ];
 
+function formatStandTime(stand: string | null | undefined): string {
+  if (!stand) return '—';
+  return formatDateTime(stand, 'dd.MM.yyyy HH:mm', '—');
+}
+
 export const CockpitPage: React.FC = () => {
   const { user, isAdmin, isKolonnenführer, canToggleOwnStamping } = useAuth();
   const { kpi, laedt, fehler, veraltet, neuLaden } = useCockpitKpi();
@@ -162,7 +167,7 @@ export const CockpitPage: React.FC = () => {
                   <div className="flex items-center gap-3">
                     {kpi && (
                       <span className="text-xs tabular-nums text-ink-muted">
-                        {t('cockpit.stand', { time: formatDateTime(kpi.stand) })}
+                        {t('cockpit.stand', { time: formatStandTime(kpi.stand) })}
                       </span>
                     )}
                     <Button

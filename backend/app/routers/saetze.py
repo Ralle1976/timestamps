@@ -12,11 +12,10 @@ from decimal import Decimal
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
-from sqlalchemy import and_, or_, select
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth import (
-    get_current_tenant_id,
     require_admin_oder_pruefer,
     require_tenant_admin,
     TokenPayload,
@@ -35,7 +34,6 @@ from app.schemas.saetze import (
     MitarbeiterStundensatzCreate,
     MitarbeiterStundensatzResponse,
     QualifikationCreate,
-    QualifikationMitSaetzenResponse,
     QualifikationResponse,
     QualifikationSatzCreate,
     QualifikationSatzResponse,
@@ -48,7 +46,11 @@ from app.schemas.saetze import (
     ZuschlagssatzResponse,
 )
 from app.services import satz_service
-from app.services.audit_history_helper import actor_role_for, record_change_history
+from app.services.audit_history_helper import (
+    actor_role_for,
+    record_change_history,
+    sanitize_audit_dict,
+)
 from app.services.satz_service import (
     RueckwirkendeSatzAenderung,
     SatzAuftragNichtGefunden,
@@ -188,15 +190,19 @@ async def _audit_satz_event(
     entity_type: str, entity_id: uuid.UUID, action: str, before_dict: Optional[dict],
     after_dict: Optional[dict], valid_from_date=None, reason: Optional[str] = None,
 ) -> None:
+    # Satz rows carry Decimal/date/UUID values, which the audit_log JSONB
+    # column cannot bind. Both sinks get the same JSON-safe snapshot.
+    before_json = sanitize_audit_dict(before_dict)
+    after_json = sanitize_audit_dict(after_dict)
     await AuditRepo(db).log(
         tenant_id=current_user.tenant_id, user_id=current_user.user_id, aktion=aktion,
-        entitaet_typ=entity_type, entitaet_id=entity_id, alt_wert=before_dict, neuer_wert=after_dict,
+        entitaet_typ=entity_type, entitaet_id=entity_id, alt_wert=before_json, neuer_wert=after_json,
         ip_adresse=request.client.host if request.client else None, user_agent=request.headers.get("User-Agent"),
     )
     await record_change_history(
         db, tenant_id=current_user.tenant_id, entity_type=entity_type, entity_id=entity_id,
         action=action, actor_user_id=current_user.user_id, actor_role=actor_role_for(current_user),
-        valid_from_date=valid_from_date, reason=reason, before_dict=before_dict, after_dict=after_dict,
+        valid_from_date=valid_from_date, reason=reason, before_dict=before_json, after_dict=after_json,
     )
 
 

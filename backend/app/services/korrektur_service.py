@@ -31,12 +31,17 @@ from app.schemas.korrektur import (
     KorrekturAntragResponse,
     KorrekturZeiteintragKurz,
 )
-from app.services.arbzg_auswirkung import ARBEITSAUFNAHME_TYPEN, arbzg_auswirkung
+from app.services.arbzg_auswirkung import arbzg_auswirkung
+from app.services.arbzg_service import letztes_schichtende
 from app.services.audit_history_helper import actor_role_for, record_change_history
 from app.services.monatsabschluss_service import ist_festgeschrieben
 from app.services.tenant_rundung import lade_mandanten_rundung
 from app.utils.rundung import rundung_service
-from app.utils.schichtpaarung import lokales_datum
+from app.utils.schichtpaarung import (
+    ARBEITSAUFNAHME_TYPEN,
+    SCHICHTGRENZEN_TYPEN,
+    lokales_datum,
+)
 from app.utils.zeitfenster import lokale_mitternacht
 
 _ZUKUNFT_TOLERANZ = timedelta(minutes=5)
@@ -124,18 +129,21 @@ async def _eintraege_des_tages(
 async def _letztes_schichtende_vortag(
     db: AsyncSession, *, tenant_id: UUID, user_id: UUID, tag: date
 ) -> Optional[datetime]:
-    """Letztes 'gehen' vor dem lokalen Tagesbeginn (fuer ArbZG §5)."""
+    """Schichtende vor dem lokalen Tagesbeginn (fuer ArbZG §5).
+
+    Gleiche Abfrage und Regel wie das Stempel-Gate, nur mit Tagesgrenze:
+    Pausen-Stempel koennen das Gehen nicht verdraengen, eine offene Schicht
+    hat kein Ende.
+    """
     repo = ZeiteintragRepo(db)
     eintraege = await repo.list_for_user(
         tenant_id=tenant_id,
         user_id=user_id,
         bis_datum=lokale_mitternacht(tag) - timedelta(microseconds=1),
-        limit=100,
+        typen=SCHICHTGRENZEN_TYPEN,
+        limit=2,
     )
-    for eintrag in eintraege:
-        if eintrag.typ == "gehen":
-            return _as_datetime(eintrag.timestamp)
-    return None
+    return _as_datetime(letztes_schichtende(eintraege))
 
 
 async def arbzg_fuer_antrag(

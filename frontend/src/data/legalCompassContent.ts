@@ -33,17 +33,17 @@ export const LEGAL_STATUS_META: Record<
 > = {
   validiert: {
     label: 'Belegbar & validiert',
-    badgeClass: 'border-emerald-700/30 bg-emerald-50 text-emerald-800',
+    badgeClass: 'border-success-600/30 bg-success-50 text-success-600',
     symbol: '✓',
   },
   im_ausbau: {
     label: 'Im Ausbau / Teil-Umsetzung',
-    badgeClass: 'border-amber-700/30 bg-amber-50 text-amber-800',
+    badgeClass: 'border-warning-600/30 bg-warning-50 text-warning-600',
     symbol: '◐',
   },
   offen: {
     label: 'Rechtlich offen / Klärungsbedarf',
-    badgeClass: 'border-rose-700/30 bg-rose-50 text-rose-800',
+    badgeClass: 'border-danger-600/30 bg-danger-50 text-danger-600',
     symbol: '!',
   },
 };

@@ -15,6 +15,7 @@ export const MODULE_GUIDES_MS13_A: ModuleGuide[] = [
       'Lesen Sie oben die drei Grundsätze und prüfen Sie auf jeder Branchen-Kachel sofort, welche Module enthalten sind.',
       'Klicken Sie eine Branche an, um vor dem Speichern die genaue Modul-Vorschau zu sehen, und bestätigen Sie mit „Branche übernehmen“.',
       'Mit „Zurück zum vorherigen Stand“ stellen Sie nach einer Änderung die alte Branche samt Ihren manuellen Anpassungen in einem Klick wieder her.',
+      'Schalten Sie „Stempeluhr“ ab, verschwindet die Stempelleiste im Header, und der Server nimmt keine Stempelungen mehr an – auch per Direktaufruf nicht. Offline gestempelte Einträge erscheinen dann als Konflikt.',
       'Nutzen Sie „Änderungshistorie“ in jedem Arbeitsbereich für den lückenlosen Verlauf aller Änderungen (Alt → Neu).',
     ],
   },
@@ -53,7 +54,7 @@ export const FAQ_ITEMS_MS13_A: FaqItem[] = [
   {
     question: 'Warum melden sich Administratoren getrennt unter /admin/login an?',
     answer:
-      'Administratoren verwalten Lohn- und DATEV-Exporte, Stammdaten sowie DSGVO-Löschanträge. Durch den separaten Einstieg über /admin/login (bzw. eine eigene Admin-Subdomain) und optionale 2FA-Pflicht bleiben Mitarbeiter-Stempelung und kritische Verwaltungsrechte sauber getrennt.',
+      'Administratoren verwalten Lohn- und DATEV-Exporte, Stammdaten sowie DSGVO-Löschanträge. Durch den separaten Einstieg über /admin/login (bzw. eine eigene Admin-Subdomain) und optionale 2FA-Pflicht bleiben Mitarbeiter-Stempelung und kritische Verwaltungsrechte sauber getrennt. Über den Link „Zum Admin-Portal“ unter dem Mitarbeiter-Login gelangen Sie dorthin; meldet sich ein Administratorenkonto unter /login an, weist ein Hinweis ebenfalls dorthin.',
   },
   {
     question: 'Wo sehe ich Änderungen in den einzelnen Arbeitsbereichen?',
@@ -65,7 +66,7 @@ export const FAQ_ITEMS_MS13_A: FaqItem[] = [
 export const TOOLTIPS_MS13_A: Record<string, { title: string; text: string }> = {
   'branchen.preset': {
     title: 'Branchen-Preset',
-    text: 'Steuert die sichtbaren Module. Kein Recht und keine Sperre – nur weniger Komplexität.',
+    text: 'Steuert die sichtbaren Module, ohne Rollenrechte zu ändern. Einzige Ausnahme: Ohne „Stempeluhr“ nimmt der Server keine Stempelungen an.',
   },
   'stundenzettel.kw_start': {
     title: 'Kalenderwoche',

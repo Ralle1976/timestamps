@@ -54,11 +54,32 @@ describe('syncEngine drainOutbox', () => {
 
     const ergebnis = await drainOutbox();
 
-    expect(ergebnis).toEqual({ gesendet: 3, konflikte: 0, offen: 0 });
+    expect(ergebnis).toEqual({ gesendet: 3, konflikte: 0, offen: 0, warnungen: [] });
     expect(await holeOps()).toHaveLength(0);
     expect(clockIn).toHaveBeenCalledOnce();
     expect(updateTimeEntry).toHaveBeenCalledWith('e1', 'Baustelle Nord');
     expect(deleteTimeEntry).toHaveBeenCalledWith('e2', 'Verladen');
+  });
+
+  it('sammelt die Drift-Warnung nachgespielter Stempel, jeden Text nur einmal', async () => {
+    // Regression #37: auch der Offline-Replay muss die Warnung aus der
+    // Stempel-Antwort nach oben geben (z. B. falsch gestellte Geräteuhr).
+    const warnung =
+      'Uhrzeit-Abweichung: Geräteuhr geht 5:00 min vor (Toleranz 2 min). Bitte Geräteuhr synchronisieren.';
+    clockIn.mockResolvedValueOnce({ id: 'e1', typ: 'kommen', timestamp: 't', clock_drift_warnung: warnung });
+    clockIn.mockResolvedValueOnce({ id: 'e2', typ: 'gehen', timestamp: 't', clock_drift_warnung: warnung });
+    clockIn.mockResolvedValueOnce({ id: 'e3', typ: 'kommen', timestamp: 't', clock_drift_warnung: null });
+
+    await enqueueOp('clockin', { typ: 'kommen' });
+    await warte(2);
+    await enqueueOp('clockin', { typ: 'gehen' });
+    await warte(2);
+    await enqueueOp('clockin', { typ: 'kommen' });
+
+    const ergebnis = await drainOutbox();
+
+    expect(ergebnis.gesendet).toBe(3);
+    expect(ergebnis.warnungen).toEqual([warnung]);
   });
 
   it('markiert 409/422 als Konflikt und spielt den Rest weiter', async () => {
@@ -97,9 +118,28 @@ describe('syncEngine drainOutbox', () => {
 
     const ergebnis = await drainOutbox();
 
-    expect(ergebnis).toEqual({ gesendet: 1, konflikte: 0, offen: 2 });
+    expect(ergebnis).toEqual({ gesendet: 1, konflikte: 0, offen: 2, warnungen: [] });
     expect(clockIn).toHaveBeenCalledTimes(2); // drittes Op nie versucht
     expect(await zaehlePending()).toBe(2);
+  });
+
+  it('markiert 403 als Konflikt (Modul inzwischen abgeschaltet) und spielt den Rest weiter', async () => {
+    clockIn.mockRejectedValueOnce(fehler(403)); // Stempeluhr beim Mandanten aus
+    updateTimeEntry.mockResolvedValueOnce(undefined);
+
+    await enqueueOp('clockin', { typ: 'kommen' });
+    await warte(2);
+    await enqueueOp('update_notiz', { id: 'e1', notiz: 'Baustelle Nord' });
+
+    const ergebnis = await drainOutbox();
+
+    expect(ergebnis).toEqual({ gesendet: 1, konflikte: 1, offen: 0, warnungen: [] });
+    expect(updateTimeEntry).toHaveBeenCalledOnce(); // Drain bricht am 403 nicht ab
+
+    const ops = await holeOps();
+    expect(ops).toHaveLength(1);
+    expect(ops[0].status).toBe('conflict');
+    expect(ops[0].meldung).toBe('HTTP 403');
   });
 
   it('nimmt 404 als erledigt (Ziel serverseitig weg)', async () => {
@@ -112,7 +152,7 @@ describe('syncEngine drainOutbox', () => {
 
     const ergebnis = await drainOutbox();
 
-    expect(ergebnis).toEqual({ gesendet: 2, konflikte: 0, offen: 0 });
+    expect(ergebnis).toEqual({ gesendet: 2, konflikte: 0, offen: 0, warnungen: [] });
     expect(await holeOps()).toHaveLength(0);
     expect(updateTimeEntry).toHaveBeenCalledWith('weg-1', 'alt');
   });
@@ -148,7 +188,7 @@ describe('syncEngine drainOutbox', () => {
 
     const ergebnis = await drainOutbox();
 
-    expect(ergebnis).toEqual({ gesendet: 2, konflikte: 0, offen: 0 });
+    expect(ergebnis).toEqual({ gesendet: 2, konflikte: 0, offen: 0, warnungen: [] });
     expect(clockIn).toHaveBeenCalledWith(
       expect.objectContaining({
         typ: 'kommen',
@@ -177,7 +217,7 @@ describe('DST-Grenzen Offline-Replay (Wave 6)', () => {
 
     const ergebnis = await drainOutbox();
 
-    expect(ergebnis).toEqual({ gesendet: 2, konflikte: 0, offen: 0 });
+    expect(ergebnis).toEqual({ gesendet: 2, konflikte: 0, offen: 0, warnungen: [] });
     expect(clockIn).toHaveBeenNthCalledWith(1, expect.objectContaining({
       typ: 'kommen',
       occurred_at_utc: spring,
@@ -201,7 +241,7 @@ describe('DST-Grenzen Offline-Replay (Wave 6)', () => {
 
     const ergebnis = await drainOutbox();
 
-    expect(ergebnis).toEqual({ gesendet: 2, konflikte: 0, offen: 0 });
+    expect(ergebnis).toEqual({ gesendet: 2, konflikte: 0, offen: 0, warnungen: [] });
     expect(clockIn).toHaveBeenNthCalledWith(1, expect.objectContaining({
       occurred_at_utc: vorUmstellung,
       event_timezone: 'Europe/Berlin',

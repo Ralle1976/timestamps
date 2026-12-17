@@ -588,6 +588,8 @@
     "brandNameLabel": "Nazwa firmy w nagłówku (opcjonalnie)",
     "brandNamePlaceholder": "np. Budowa Sp. z o.o. (puste = TimeStamps)",
     "colorModeLabel": "Tryb wyświetlania",
+    "light": "Jasny",
+    "dark": "Ciemny",
     "lightMode": "Jasny",
     "darkMode": "Ciemny",
     "previewActiveBadge": "Aktywny podgląd na żywo (niezapisane zmiany)",

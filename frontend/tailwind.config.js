@@ -11,6 +11,7 @@ export default {
         background: 'rgb(var(--zr-canvas-rgb) / <alpha-value>)',
         foreground: 'rgb(var(--zr-text-rgb) / <alpha-value>)',
         border: 'rgb(var(--zr-border-rgb) / <alpha-value>)',
+        scrim: 'var(--zr-scrim)',
         surface: {
           DEFAULT: 'rgb(var(--zr-surface-rgb) / <alpha-value>)',
           sunken: 'rgb(var(--zr-surface-sunken-rgb) / <alpha-value>)',
@@ -48,6 +49,16 @@ export default {
           50: 'rgb(var(--zr-danger-subtle-rgb) / <alpha-value>)',
           500: '#DC2626',
           600: 'rgb(var(--zr-danger-rgb) / <alpha-value>)',
+        },
+        // Planer 2.0: Auftragspalette und Unterlast-Text (theme/planerFarben.css)
+        plan: {
+          1: 'rgb(var(--zr-plan-1-rgb) / <alpha-value>)',
+          2: 'rgb(var(--zr-plan-2-rgb) / <alpha-value>)',
+          3: 'rgb(var(--zr-plan-3-rgb) / <alpha-value>)',
+          4: 'rgb(var(--zr-plan-4-rgb) / <alpha-value>)',
+          5: 'rgb(var(--zr-plan-5-rgb) / <alpha-value>)',
+          6: 'rgb(var(--zr-plan-6-rgb) / <alpha-value>)',
+          under: 'rgb(var(--zr-plan-under-rgb) / <alpha-value>)',
         },
       },
       fontFamily: {

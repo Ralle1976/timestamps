@@ -12,7 +12,6 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-from app.models.saetze import ZUSCHLAG_TYPEN
 
 GELD_MIN = Decimal("0.00")
 GELD_MAX = Decimal("9999.99")

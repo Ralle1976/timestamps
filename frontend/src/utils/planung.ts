@@ -28,6 +28,7 @@ export const PLAN_STATUS_LABEL: Record<PlanStatus, string> = {
 
 export const RESSOURCE_TYP_LABEL: Record<RessourceTyp, string> = {
   mitarbeiter: 'Mitarbeiter',
+  fahrzeug: 'Fahrzeug',
   maschine: 'Maschine',
   extern: 'Extern',
 };
@@ -126,6 +127,7 @@ export function satzGueltigkeit(
 export interface StammdatenForm {
   name: string;
   kennzeichen: string;
+  kategorie: string;
   benoetigteQualifikationId: string;
   arbeitstage: Arbeitstag[];
   tagesSollStunden: string;
@@ -135,6 +137,7 @@ export interface StammdatenForm {
 export const NEUES_STAMMDATEN_FORM: StammdatenForm = {
   name: '',
   kennzeichen: '',
+  kategorie: '',
   benoetigteQualifikationId: '',
   arbeitstage: [],
   tagesSollStunden: '',
@@ -145,6 +148,7 @@ export function stammdatenForm(detail: Ressource): StammdatenForm {
   return {
     name: detail.name,
     kennzeichen: detail.kennzeichen ?? '',
+    kategorie: detail.kategorie ?? '',
     benoetigteQualifikationId: detail.benoetigte_qualifikation?.id ?? '',
     arbeitstage: detail.arbeitstage ? [...detail.arbeitstage] : [],
     tagesSollStunden: formatDezimal(detail.tages_soll_stunden, ''),
@@ -176,9 +180,11 @@ export function pruefeStammdaten(typ: RessourceTyp, form: StammdatenForm): strin
  */
 export function stammdatenBody(typ: RessourceTyp, form: StammdatenForm): RessourcePatch {
   const maschine = typ === 'maschine';
+  const fahrzeug = typ === 'fahrzeug';
   return {
     name: typ === 'mitarbeiter' ? undefined : form.name.trim() || null,
-    kennzeichen: maschine ? form.kennzeichen.trim() || null : undefined,
+    kennzeichen: maschine || fahrzeug ? form.kennzeichen.trim() || null : undefined,
+    kategorie: fahrzeug ? form.kategorie.trim() || null : undefined,
     benoetigte_qualifikation_id: maschine ? form.benoetigteQualifikationId || null : undefined,
     arbeitstage:
       form.arbeitstage.length === 0 ? null : ARBEITSTAGE.filter((tag) => form.arbeitstage.includes(tag)),
@@ -208,6 +214,9 @@ export function stammdatenAenderungen(detail: Ressource, form: StammdatenForm): 
   }
   if (body.kennzeichen !== undefined && body.kennzeichen !== detail.kennzeichen) {
     aenderungen.kennzeichen = body.kennzeichen;
+  }
+  if (body.kategorie !== undefined && body.kategorie !== detail.kategorie) {
+    aenderungen.kategorie = body.kategorie;
   }
   const alteQualifikation = detail.benoetigte_qualifikation?.id ?? null;
   if (body.benoetigte_qualifikation_id !== undefined && body.benoetigte_qualifikation_id !== alteQualifikation) {

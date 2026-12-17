@@ -588,6 +588,8 @@
     "brandNameLabel": "اسم الشركة في الترويسة (اختياري)",
     "brandNamePlaceholder": "مثال: شركة البناء النموذجية (فارغ = TimeStamps)",
     "colorModeLabel": "وضع العرض",
+    "light": "فاتح",
+    "dark": "داكن",
     "lightMode": "الوضع الفاتح",
     "darkMode": "الوضع الداكن",
     "previewActiveBadge": "المعاينة المباشرة نشطة (تغييرات غير محفوظة)",

@@ -4,9 +4,9 @@ CRUD + Zuweisungen + Soll-Prognose fuer /api/v1/zeitmodelle. Konfiguration
 ist bewusst ein freies dict: die fachliche Validierung macht
 zeitmodell_service.pruefe_konfiguration (antwortet als 400, Liste).
 """
-from datetime import date, datetime
+from datetime import date
 from decimal import Decimal
-from typing import Dict, List, Literal, Optional
+from typing import Dict, Literal, Optional
 from uuid import UUID
 
 from pydantic import BaseModel, Field

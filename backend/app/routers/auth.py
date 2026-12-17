@@ -11,10 +11,6 @@ from typing import Optional
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
-from sqlalchemy import select
-from app.core.config import settings
-from app.core.limiter import limiter
-from app.core.public_paths import PUBLIC_TAG
 from sqlalchemy.ext.asyncio import AsyncSession
 import structlog
 
@@ -24,12 +20,11 @@ from app.core.auth import (
     get_current_user,
     require_admin,
 )
+from app.core.config import settings
+from app.core.limiter import limiter
+from app.core.public_paths import PUBLIC_TAG
 from app.core.rate_limits import RATE_LIMITS
-from app.core.security import (
-    PasswordHashError,
-    verify_password,
-    verify_token,
-)
+from app.core.security import verify_password, verify_token
 from app.db.database import get_db
 from app.models.auth_schemas import (
     AdminResetPasswordRequest,
@@ -44,16 +39,26 @@ from app.models.auth_schemas import (
     RefreshRequest,
     TokenPairResponse,
 )
-from app.models.mitarbeiter import Mitarbeiter
-from app.models.tenant import Tenant
 from app.repositories.audit_repo import AuditRepo
-from app.routers import mfa as mfa_router
+from app.routers import auth_helpers
+from app.routers.auth_helpers import (
+    authenticate_credentials,
+    build_demo_status_response,
+    complete_login_response,
+    invalid_refresh,
+    issue_demo_tokens,
+    normalize_utc,
+    persist_admin_password_reset,
+    persist_password_change,
+    provision_demo_sandbox,
+    user_response,
+    verify_password_or_500,
+)
 from app.services import auth_service
 from app.services.demo_sandbox_service import (
     DEMO_TEMPLATE_SLUG,
     SANDBOX_COOKIE_NAME,
     SANDBOX_PRIVACY_NOTICE,
-    SANDBOX_TTL_SECONDS,
     DemoSandboxCapacityError,
     DemoTemplateMissingError,
     attach_sandbox_cookie,
@@ -68,119 +73,14 @@ logger = structlog.get_logger()
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
 
-
-def _user_response(m: Mitarbeiter) -> AuthUserResponse:
-    # kolonnen = Haupt-Kolonne + geladene ORG-014-Mitgliedschaften
-    # (Multikolonne-Erkennung im Frontend). Membership-Rows sind nur
-    # da, wenn die Query sie eager lädt (selectinload in identity.py /
-    # auth_service.py) — sonst würde ein Async-Lazyload brechen.
-    kolonnen: list = []
-    if m.kolonne_id:
-        kolonnen.append(m.kolonne_id)
-    for mitgliedschaft in m.__dict__.get("kolonne_mitgliedschaften") or []:
-        if mitgliedschaft.kolonne_id not in kolonnen:
-            kolonnen.append(mitgliedschaft.kolonne_id)
-    return AuthUserResponse(
-        id=m.id,
-        email=m.email,
-        vorname=m.vorname,
-        nachname=m.nachname,
-        rolle=m.rolle,
-        tenant_id=m.tenant_id,
-        kolonne_id=m.kolonne_id,
-        erfasst_eigene_zeit=bool(m.erfasst_eigene_zeit),
-        erfassungsmodus=getattr(m, "erfassungsmodus", "kommen_gehen") or "kommen_gehen",
-        kolonnen=kolonnen,
-        preferred_locale=getattr(m, "preferred_locale", "de") or "de",
-    )
-
-
-def _verify_password_or_500(plain: str, hashed: str) -> bool:
-    """Wrong password -> False; broken hash/backend -> explicit 500
-    (a silent False would disguise a broken login backend)."""
-    try:
-        return verify_password(plain, hashed)
-    except PasswordHashError as e:
-        logger.error("login_password_verification_broken", error=str(e))
-        raise HTTPException(
-            status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Password verification failed",
-        ) from e
-
-
-def _invalid_credentials() -> HTTPException:
-    # Same message for unknown email and wrong password (no user enumeration)
-    return HTTPException(
-        status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password"
-    )
-
-
-def _invalid_refresh() -> HTTPException:
-    return HTTPException(status.HTTP_401_UNAUTHORIZED, detail="Invalid refresh token")
+# Backwards-compatible aliases for unit-test monkeypatches on app.routers.auth
+_user_response = user_response
+_find_demo_mitarbeiter = auth_helpers.find_demo_mitarbeiter
 
 
 # =============================================================================
-# LOGIN
+# DEMO MODE & SANDBOX
 # =============================================================================
-
-
-_DEMO_ROLLE_MAP = {
-    "admin": "admin",
-    "kolonnenfuehrer": "kolonnenführer",
-    "kolonnenführer": "kolonnenführer",
-    "kolonnenfuehrer_multi": "kolonnenführer",
-    "mitarbeiter": "mitarbeiter",
-    "mitarbeiter_auftrag": "mitarbeiter",
-    "disponent": "disponent",
-    "projektleiter": "projektleiter",
-    "sachbearbeiter_lohn": "sachbearbeiter_lohn",
-    "pruefer_readonly": "pruefer_readonly",
-}
-
-_DEMO_MODUS_MAP = {
-    "mitarbeiter": "kommen_gehen",
-    "mitarbeiter_auftrag": "auftragsbezogen",
-    "kolonnenfuehrer": "kolonne",
-    "kolonnenführer": "kolonne",
-    "kolonnenfuehrer_multi": "multikolonne",
-}
-
-
-async def _find_demo_mitarbeiter(
-    db: AsyncSession, *, rolle_key: str, tenant_id: Optional[UUID] = None, tenant_slug: Optional[str] = None
-) -> Optional[Mitarbeiter]:
-    target_rolle = _DEMO_ROLLE_MAP.get(rolle_key)
-    if not target_rolle:
-        return None
-    rolle_candidates = (
-        ("disponent", "projektleiter") if target_rolle == "disponent" else (target_rolle,)
-    )
-    filters = [Mitarbeiter.rolle.in_(rolle_candidates), Mitarbeiter.is_active.is_(True)]
-    if tenant_id is not None:
-        filters.append(Mitarbeiter.tenant_id == tenant_id)
-    preferred_modus = _DEMO_MODUS_MAP.get(rolle_key)
-
-    def _base_stmt(extra):
-        s = select(Mitarbeiter)
-        if tenant_slug is not None:
-            s = s.join(Tenant, Mitarbeiter.tenant_id == Tenant.id).where(Tenant.slug == tenant_slug)
-        return s.where(*filters, *extra).order_by(Mitarbeiter.created_at.asc()).limit(1)
-
-    if preferred_modus:
-        emp = (await db.execute(_base_stmt([Mitarbeiter.erfassungsmodus == preferred_modus]))).scalar_one_or_none()
-        if emp is not None:
-            return emp
-    return (await db.execute(_base_stmt([]))).scalar_one_or_none()
-
-
-async def _issue_demo_tokens(
-    db: AsyncSession, *, tenant_id: UUID, rolle_key: str
-) -> Optional[TokenPairResponse]:
-    mitarbeiter = await _find_demo_mitarbeiter(db, rolle_key=rolle_key, tenant_id=tenant_id)
-    if mitarbeiter is None:
-        return None
-    tokens = auth_service.build_token_pair(mitarbeiter)
-    return TokenPairResponse(**tokens, user=_user_response(mitarbeiter))
 
 
 @router.get("/demo-status", response_model=DemoStatusResponse, tags=[PUBLIC_TAG])
@@ -189,27 +89,8 @@ async def demo_status(request: Request, db: AsyncSession = Depends(get_db)):
     """Returns whether public DEMO_MODE is active and active per-session sandbox metadata."""
     if not settings.DEMO_MODE:
         return DemoStatusResponse(demo_mode=False, reset_interval="stündlich")
-    sandbox = await resolve_active_sandbox(db, request)
-    if sandbox is None or sandbox.sandbox_expires_at is None:
-        return DemoStatusResponse(
-            demo_mode=True,
-            reset_interval="60 Min. (private Sandbox)",
-            sandbox_active=False,
-            privacy_notice=SANDBOX_PRIVACY_NOTICE,
-        )
-    now = datetime.now(timezone.utc)
-    exp = sandbox.sandbox_expires_at
-    if exp.tzinfo is None:
-        exp = exp.replace(tzinfo=timezone.utc)
-    ttl = max(0, int((exp - now).total_seconds()))
-    return DemoStatusResponse(
-        demo_mode=True,
-        reset_interval="60 Min. (private Sandbox)",
-        sandbox_active=True,
-        sandbox_slug=sandbox.slug,
-        sandbox_expires_at=exp,
-        sandbox_ttl_sec=ttl,
-        privacy_notice=SANDBOX_PRIVACY_NOTICE,
+    return await build_demo_status_response(
+        request, db, resolve_sandbox_fn=resolve_active_sandbox
     )
 
 
@@ -227,13 +108,16 @@ async def start_demo_sandbox(
 
     existing = await resolve_active_sandbox(db, request)
     if existing is not None and existing.sandbox_expires_at is not None:
-        exp = existing.sandbox_expires_at
-        if exp.tzinfo is None:
-            exp = exp.replace(tzinfo=timezone.utc)
+        exp = normalize_utc(existing.sandbox_expires_at)
         ttl = max(0, int((exp - datetime.now(timezone.utc)).total_seconds()))
         attach_sandbox_cookie(response, request, existing.id, exp)
         tokens = (
-            await _issue_demo_tokens(db, tenant_id=existing.id, rolle_key=data.rolle)
+            await issue_demo_tokens(
+                db,
+                tenant_id=existing.id,
+                rolle_key=data.rolle,
+                find_demo_fn=_find_demo_mitarbeiter,
+            )
             if (data and data.rolle)
             else None
         )
@@ -241,6 +125,7 @@ async def start_demo_sandbox(
         return DemoSandboxResponse(
             sandbox_id=existing.id,
             sandbox_slug=existing.slug,
+            sandbox_name=existing.name,
             sandbox_expires_at=exp,
             sandbox_ttl_sec=ttl,
             clone_duration_ms=0.0,
@@ -248,33 +133,15 @@ async def start_demo_sandbox(
             tokens=tokens,
         )
 
-    try:
-        sandbox, elapsed_ms = await clone_sandbox_from_template(db, DEMO_TEMPLATE_SLUG)
-        tokens = (
-            await _issue_demo_tokens(db, tenant_id=sandbox.id, rolle_key=data.rolle)
-            if (data and data.rolle)
-            else None
-        )
-        await db.commit()
-    except DemoSandboxCapacityError as exc:
-        await db.rollback()
-        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, detail=str(exc)) from exc
-    except DemoTemplateMissingError as exc:
-        await db.rollback()
-        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)) from exc
-
-    exp = sandbox.sandbox_expires_at or datetime.now(timezone.utc)
-    if exp.tzinfo is None:
-        exp = exp.replace(tzinfo=timezone.utc)
-    attach_sandbox_cookie(response, request, sandbox.id, exp)
-    return DemoSandboxResponse(
-        sandbox_id=sandbox.id,
-        sandbox_slug=sandbox.slug,
-        sandbox_expires_at=exp,
-        sandbox_ttl_sec=SANDBOX_TTL_SECONDS,
-        clone_duration_ms=elapsed_ms,
-        privacy_notice=SANDBOX_PRIVACY_NOTICE,
-        tokens=tokens,
+    return await provision_demo_sandbox(
+        request,
+        response,
+        db,
+        data,
+        reset_existing=False,
+        clone_fn=clone_sandbox_from_template,
+        delete_fn=delete_sandbox_tenant,
+        find_demo_fn=_find_demo_mitarbeiter,
     )
 
 
@@ -290,36 +157,15 @@ async def reset_demo_sandbox(
     if not settings.DEMO_MODE or settings.ENVIRONMENT == "production":
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Not found")
 
-    verified = verify_sandbox_cookie(request.cookies.get(SANDBOX_COOKIE_NAME))
-    try:
-        if verified is not None:
-            await delete_sandbox_tenant(db, verified[0])
-        sandbox, elapsed_ms = await clone_sandbox_from_template(db, DEMO_TEMPLATE_SLUG)
-        tokens = (
-            await _issue_demo_tokens(db, tenant_id=sandbox.id, rolle_key=data.rolle)
-            if (data and data.rolle)
-            else None
-        )
-        await db.commit()
-    except DemoSandboxCapacityError as exc:
-        await db.rollback()
-        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, detail=str(exc)) from exc
-    except DemoTemplateMissingError as exc:
-        await db.rollback()
-        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)) from exc
-
-    exp = sandbox.sandbox_expires_at or datetime.now(timezone.utc)
-    if exp.tzinfo is None:
-        exp = exp.replace(tzinfo=timezone.utc)
-    attach_sandbox_cookie(response, request, sandbox.id, exp)
-    return DemoSandboxResponse(
-        sandbox_id=sandbox.id,
-        sandbox_slug=sandbox.slug,
-        sandbox_expires_at=exp,
-        sandbox_ttl_sec=SANDBOX_TTL_SECONDS,
-        clone_duration_ms=elapsed_ms,
-        privacy_notice=SANDBOX_PRIVACY_NOTICE,
-        tokens=tokens,
+    return await provision_demo_sandbox(
+        request,
+        response,
+        db,
+        data,
+        reset_existing=True,
+        clone_fn=clone_sandbox_from_template,
+        delete_fn=delete_sandbox_tenant,
+        find_demo_fn=_find_demo_mitarbeiter,
     )
 
 
@@ -354,7 +200,7 @@ async def delete_demo_sandbox(
 
 
 @router.post("/demo-login", response_model=TokenPairResponse, tags=[PUBLIC_TAG])
-@limiter.limit(RATE_LIMITS["login"])
+@limiter.limit(RATE_LIMITS["demo_login"])
 async def demo_login(
     request: Request,
     response: Response,
@@ -365,15 +211,13 @@ async def demo_login(
     if not settings.DEMO_MODE:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Not found")
 
-    target_rolle = _DEMO_ROLLE_MAP[data.rolle]
     sandbox = await resolve_active_sandbox(db, request)
-    if sandbox is None and settings.ENVIRONMENT != "production":
+    use_sandbox = data.sandbox if data.sandbox is not None else settings.DEMO_AUTO_SANDBOX_ON_LOGIN
+    if sandbox is None and use_sandbox and settings.ENVIRONMENT != "production":
         try:
-            sandbox, _ = await clone_sandbox_from_template(db, DEMO_TEMPLATE_SLUG)
+            sandbox, _ = await clone_sandbox_from_template(db)
             await db.commit()
-            exp = sandbox.sandbox_expires_at or datetime.now(timezone.utc)
-            if exp.tzinfo is None:
-                exp = exp.replace(tzinfo=timezone.utc)
+            exp = normalize_utc(sandbox.sandbox_expires_at)
             attach_sandbox_cookie(response, request, sandbox.id, exp)
         except (DemoSandboxCapacityError, DemoTemplateMissingError, Exception):
             try:
@@ -382,10 +226,10 @@ async def demo_login(
                 pass
             sandbox = None
 
-    target_tenant_id = sandbox.id if sandbox is not None else None
-
-    if target_tenant_id is not None:
-        tokens = await _issue_demo_tokens(db, tenant_id=target_tenant_id, rolle_key=data.rolle)
+    if sandbox is not None:
+        tokens = await issue_demo_tokens(
+            db, tenant_id=sandbox.id, rolle_key=data.rolle, find_demo_fn=_find_demo_mitarbeiter
+        )
         if tokens is None:
             raise HTTPException(
                 status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -393,7 +237,10 @@ async def demo_login(
             )
         return tokens
 
-    mitarbeiter = await _find_demo_mitarbeiter(db, rolle_key=data.rolle, tenant_slug=DEMO_TEMPLATE_SLUG)
+    shared_slug = settings.DEMO_DEFAULT_TENANT_SLUG or DEMO_TEMPLATE_SLUG
+    mitarbeiter = await _find_demo_mitarbeiter(db, rolle_key=data.rolle, tenant_slug=shared_slug)
+    if mitarbeiter is None and shared_slug != DEMO_TEMPLATE_SLUG:
+        mitarbeiter = await _find_demo_mitarbeiter(db, rolle_key=data.rolle, tenant_slug=DEMO_TEMPLATE_SLUG)
     if mitarbeiter is None:
         raise HTTPException(
             status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -401,55 +248,12 @@ async def demo_login(
         )
 
     tokens = auth_service.build_token_pair(mitarbeiter)
-    return TokenPairResponse(**tokens, user=_user_response(mitarbeiter))
+    return TokenPairResponse(**tokens, user=user_response(mitarbeiter))
 
 
-async def _authenticate_credentials(
-    db: AsyncSession,
-    data: LoginRequest,
-) -> Mitarbeiter:
-    """Verify email/password/active status before any role-specific portal gate
-    so unauthenticated callers cannot enumerate admin vs employee emails."""
-    mitarbeiter_liste = await auth_service.find_by_email(
-        db, data.email, tenant_slug=data.tenant_slug
-    )
-    if not mitarbeiter_liste:
-        raise _invalid_credentials()
-
-    if len(mitarbeiter_liste) > 1:
-        raise HTTPException(
-            status.HTTP_400_BAD_REQUEST,
-            detail="Email exists in multiple tenants — provide tenant_slug",
-        )
-
-    mitarbeiter = mitarbeiter_liste[0]
-
-    if not mitarbeiter.password_hash:
-        # No password login configured for this account
-        raise _invalid_credentials()
-
-    if not _verify_password_or_500(data.password, mitarbeiter.password_hash):
-        raise _invalid_credentials()
-
-    if not mitarbeiter.is_active:
-        raise HTTPException(
-            status.HTTP_403_FORBIDDEN,
-            detail="Employee profile is deactivated",
-        )
-
-    return mitarbeiter
-
-
-async def _complete_login_response(db: AsyncSession, mitarbeiter: Mitarbeiter):
-    """Shared MFA challenge + token-pair issue after portal authorization."""
-    # Pflicht-2FA (MS 7): trifft die Policy zu, gibt es KEINE Tokens —
-    # stattdessen die Challenge (setup_required/totp) + 5-Minuten-mfa-Token.
-    challenge = await mfa_router.login_herausforderung(db, mitarbeiter)
-    if challenge is not None:
-        return challenge
-
-    tokens = auth_service.build_token_pair(mitarbeiter)
-    return TokenPairResponse(**tokens, user=_user_response(mitarbeiter))
+# =============================================================================
+# LOGIN (EMPLOYEE & ADMIN PORTALS)
+# =============================================================================
 
 
 # Pflicht-2FA: /login kann ZWEI Antwortformen haben (Token-Pair oder
@@ -463,7 +267,7 @@ async def login(
 ):
     """Employee/team login with email+password. Admin accounts are directed to
     the dedicated /admin/login portal when ADMIN_LOGIN_SEPARATE is enabled."""
-    mitarbeiter = await _authenticate_credentials(db, data)
+    mitarbeiter = await authenticate_credentials(db, data, verify_fn=verify_password)
     if settings.ADMIN_LOGIN_SEPARATE and mitarbeiter.rolle == "admin":
         raise HTTPException(
             status.HTTP_403_FORBIDDEN,
@@ -473,7 +277,7 @@ async def login(
                 "admin_login_path": settings.ADMIN_LOGIN_PATH,
             },
         )
-    return await _complete_login_response(db, mitarbeiter)
+    return await complete_login_response(db, mitarbeiter)
 
 
 @router.post("/admin/login", tags=[PUBLIC_TAG])
@@ -485,7 +289,7 @@ async def admin_login(
 ):
     """Dedicated Admin-Portal login (/admin/login). Rejects non-admin accounts
     with 403 after credential check to prevent account enumeration."""
-    mitarbeiter = await _authenticate_credentials(db, data)
+    mitarbeiter = await authenticate_credentials(db, data, verify_fn=verify_password)
     if mitarbeiter.rolle != "admin":
         raise HTTPException(
             status.HTTP_403_FORBIDDEN,
@@ -494,11 +298,11 @@ async def admin_login(
                 "code": "admin_role_required",
             },
         )
-    return await _complete_login_response(db, mitarbeiter)
+    return await complete_login_response(db, mitarbeiter)
 
 
 # =============================================================================
-# REFRESH (rotation) & LOGOUT
+# REFRESH (rotation), LOGOUT & CURRENT USER
 # =============================================================================
 
 
@@ -514,16 +318,16 @@ async def refresh_tokens(
     means logout/password change happened -> revoked."""
     payload = verify_token(data.refresh_token, expected_type="refresh")
     if payload is None:
-        raise _invalid_refresh()
+        raise invalid_refresh()
 
     try:
         sub = UUID(str(payload.get("sub")))
     except (TypeError, ValueError):
-        raise _invalid_refresh()
+        raise invalid_refresh()
 
     mitarbeiter = await auth_service.load_by_sub(db, sub)
     if mitarbeiter is None or not mitarbeiter.is_active:
-        raise _invalid_refresh()
+        raise invalid_refresh()
 
     token_version = payload.get("token_version", 0)
     if (
@@ -538,7 +342,7 @@ async def refresh_tokens(
     # Rotation: fresh pair with the current version (no bump — a bump
     # only happens on logout/password change/reset).
     tokens = auth_service.build_token_pair(mitarbeiter)
-    return TokenPairResponse(**tokens, user=_user_response(mitarbeiter))
+    return TokenPairResponse(**tokens, user=user_response(mitarbeiter))
 
 
 @router.post("/logout", response_model=LogoutResponse)
@@ -561,11 +365,6 @@ async def logout(
     return LogoutResponse(message="Logged out")
 
 
-# =============================================================================
-# CURRENT USER
-# =============================================================================
-
-
 @router.get("/me", response_model=AuthUserResponse)
 @limiter.limit(RATE_LIMITS["history"])
 async def get_me(
@@ -573,7 +372,7 @@ async def get_me(
     current_user: TokenPayload = Depends(get_current_user),
 ):
     """Current identity from the DB row resolved by get_current_user."""
-    return _user_response(current_user.mitarbeiter)
+    return user_response(current_user.mitarbeiter)
 
 
 # =============================================================================
@@ -598,34 +397,23 @@ async def change_password(
             detail="Im Demo-Modus können Demo-Passwörter nicht geändert werden.",
         )
     mitarbeiter = current_user.mitarbeiter
-    if not mitarbeiter.password_hash or not _verify_password_or_500(
-        data.old_password, mitarbeiter.password_hash
+    if not mitarbeiter.password_hash or not verify_password_or_500(
+        data.old_password, mitarbeiter.password_hash, verify_fn=verify_password
     ):
         raise HTTPException(
             status.HTTP_400_BAD_REQUEST, detail="Old password is incorrect"
         )
 
-    try:
-        await auth_service.set_password(db, mitarbeiter, data.new_password)
-        await AuditRepo(db).log(
-            tenant_id=mitarbeiter.tenant_id,
-            user_id=current_user.user_id,
-            aktion="change_password",
-            entitaet_typ="mitarbeiter",
-            entitaet_id=mitarbeiter.id,
-            ip_adresse=request.client.host if request.client else None,
-            user_agent=request.headers.get("User-Agent"),
-        )
-        await db.commit()
-    except Exception:
-        await db.rollback()
-        logger.error(
-            "change_password_persist_failed", user_id=str(current_user.user_id)
-        )
-        raise
-
+    await persist_password_change(
+        request,
+        db,
+        mitarbeiter,
+        current_user.user_id,
+        data.new_password,
+        audit_repo_cls=AuditRepo,
+    )
     tokens = auth_service.build_token_pair(mitarbeiter)
-    return TokenPairResponse(**tokens, user=_user_response(mitarbeiter))
+    return TokenPairResponse(**tokens, user=user_response(mitarbeiter))
 
 
 @router.post("/admin/reset-password", response_model=LogoutResponse)
@@ -655,7 +443,6 @@ async def admin_reset_password(
             status.HTTP_404_NOT_FOUND, detail="Employee not found in this tenant"
         )
 
-    # Defense in depth: strictly enforce admin role for password resets.
     caller_role = current_user.mitarbeiter.rolle
     if target.rolle == "admin" and caller_role != "admin":
         logger.warning(
@@ -669,30 +456,15 @@ async def admin_reset_password(
             detail="Only an admin can reset another admin's password",
         )
 
-    try:
-        had_password = target.password_hash is not None
-        await auth_service.set_password(db, target, data.new_password)
-        await AuditRepo(db).log(
-            tenant_id=tenant_id,
-            user_id=current_user.user_id,
-            aktion="reset_password",
-            entitaet_typ="mitarbeiter",
-            entitaet_id=target.id,
-            alt_wert={"had_password": had_password},
-            neuer_wert={"password_hash": "[redacted]"},
-            ip_adresse=request.client.host if request.client else None,
-            user_agent=request.headers.get("User-Agent"),
-        )
-        await db.commit()
-    except Exception:
-        await db.rollback()
-        logger.error(
-            "reset_password_persist_failed",
-            tenant_id=str(tenant_id),
-            target_user_id=str(data.user_id),
-        )
-        raise
-
+    await persist_admin_password_reset(
+        request,
+        db,
+        tenant_id,
+        current_user.user_id,
+        target,
+        data.new_password,
+        audit_repo_cls=AuditRepo,
+    )
     logger.info(
         "admin_reset_password",
         tenant_id=str(tenant_id),

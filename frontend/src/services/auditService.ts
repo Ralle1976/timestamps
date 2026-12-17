@@ -157,3 +157,46 @@ export async function downloadVerfahrensdokumentationMd(): Promise<{ blob: Blob;
     filename: match?.[1] ?? 'GoBD_Verfahrensdokumentation.md',
   };
 }
+
+export interface ForensikAnomalie {
+  code: string;
+  grad: 'hoch' | 'mittel' | 'niedrig';
+  text: string;
+}
+
+export interface ForensikEreignis {
+  id: string;
+  typ: 'stempel' | 'storno' | 'korrektur' | 'entscheidung' | 'satz' | 'zeitmodell' | 'stammdaten' | 'vier_augen' | 'konto' | 'aenderung' | 'abschluss';
+  zeitpunkt: string;
+  titel: string;
+  mitarbeiter_id?: string | null;
+  mitarbeiter_name?: string | null;
+  akteur_id?: string | null;
+  akteur_name?: string | null;
+  wirksam_ab?: string | null;
+  details: Record<string, string>;
+  anomalien: ForensikAnomalie[];
+}
+
+export interface ForensikAntwort {
+  von: string;
+  bis: string;
+  ereignisse: ForensikEreignis[];
+  gesamt: number;
+  limit_erreicht: boolean;
+  anzahl_nach_typ: Record<string, number>;
+  anzahl_nach_anomalie: Record<string, number>;
+  schwellen: Record<string, number>;
+}
+
+export async function getForensikZeitachse(params: {
+  von?: string;
+  bis?: string;
+  mitarbeiter_id?: string;
+  typen?: string;
+  nur_anomalien?: boolean;
+  limit?: number;
+}): Promise<ForensikAntwort> {
+  const response = await apiClient.get<ForensikAntwort>('/audit/forensik', { params });
+  return response.data;
+}

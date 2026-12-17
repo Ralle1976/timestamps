@@ -9,7 +9,7 @@ revocation did not apply.
 from datetime import datetime, timedelta, timezone
 
 import pytest
-from jose import jwt
+import jwt
 
 from app.core.auth import AuthError, AuthService
 from app.core.config import settings

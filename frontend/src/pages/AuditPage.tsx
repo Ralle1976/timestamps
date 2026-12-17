@@ -11,7 +11,8 @@ import { useSearchParams } from 'react-router-dom';
 import { ScrollText, ShieldCheck } from 'lucide-react';
 import { MainLayout } from '../layouts';
 import { InfoTooltip } from '../components/common';
-import { AuditKette, AuditSuchePanel, IntegritaetsKarte, ObjektHistorieAnsicht, VerfahrensdokuKarte } from '../components/audit';
+import { ScenarioPickerLauncher } from '../components/hilfe';
+import { AuditKette, AuditSuchePanel, ForensikTimeline, IntegritaetsKarte, ObjektHistorieAnsicht, VerfahrensdokuKarte } from '../components/audit';
 
 export const AuditPage: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -32,11 +33,14 @@ export const AuditPage: React.FC = () => {
               Kette und die Historie einzelner Objekte („Wer hat das geändert?“).
             </p>
           </div>
-          <InfoTooltip
-            title="GoBD-Audit-Log"
-            text="Jeder Eintrag ist über SHA-256 mit dem vorherigen verkettet. Eine nachträgliche Änderung oder Löschung bricht die Kette — die Integritätsprüfung findet die erste ungültige Sequenz. Die Objekt-Historie zeigt Alt- und Neuwert je Änderung."
-            align="right"
-          />
+          <div className="flex items-center gap-2">
+            <ScenarioPickerLauncher variant="compact" initialCategory="admin" buttonLabel="Assistent" />
+            <InfoTooltip
+              title="GoBD-Audit-Log"
+              text="Jeder Eintrag ist über SHA-256 mit dem vorherigen verkettet. Eine nachträgliche Änderung oder Löschung bricht die Kette — die Integritätsprüfung findet die erste ungültige Sequenz. Die Objekt-Historie zeigt Alt- und Neuwert je Änderung."
+              align="right"
+            />
+          </div>
         </div>
 
         <IntegritaetsKarte />
@@ -44,6 +48,8 @@ export const AuditPage: React.FC = () => {
         <VerfahrensdokuKarte />
 
         <AuditSuchePanel />
+
+        <ForensikTimeline />
 
         <div className="grid gap-6 xl:grid-cols-5">
           <div className="space-y-6 xl:col-span-2">

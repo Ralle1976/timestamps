@@ -324,11 +324,6 @@ async def verbrauchen_export_freigabe(
     ausfuehrung_ergbnis IS NULL) deren ziel_referenz den export_typ und einen
     ueberlappenden Zeitraum nennt; Verbrauch = ausfuehrung_ergbnis setzen.
     """
-    ziel = {
-        "export_typ": export_typ,
-        "zeitraum_von": zeitraum_von.isoformat(),
-        "zeitraum_bis": zeitraum_bis.isoformat(),
-    }
     rows = (
         await db.scalars(
             select(VierAugenFreigabe)

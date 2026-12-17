@@ -13,7 +13,6 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-from app.models.vier_augen import VIER_AUGEN_AKTIONEN, VIER_AUGEN_STATUS
 
 
 class VierAugenAktion(str, Enum):

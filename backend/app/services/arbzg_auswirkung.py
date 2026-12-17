@@ -32,8 +32,6 @@ MIN_RUHEZEIT_SEK = 11 * 3600
 MIN_PAUSE_AB_6H_SEK = 30 * 60
 MIN_PAUSE_AB_9H_SEK = 45 * 60
 
-ARBEITSAUFNAHME_TYPEN = ("kommen", "dienstgang")
-
 
 @dataclass(frozen=True)
 class TagesWert:

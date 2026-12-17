@@ -89,7 +89,7 @@ class Arbeitszeitkalender(Base):
         Date,
         nullable=False,
         default=date.today,
-        server_default="CURRENT_DATE"
+        server_default=text("CURRENT_DATE")
     )
 
     # Timestamps

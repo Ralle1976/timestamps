@@ -514,7 +514,7 @@ export const MerkmalePage: React.FC = () => {
         {/* Bearbeiten-Dialog */}
         {editing && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-4"
             role="dialog"
             aria-modal="true"
             aria-labelledby="merkmal-edit-title"

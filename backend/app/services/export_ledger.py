@@ -19,7 +19,7 @@ Reine Funktionen ohne DB - die Festschreibung macht der Repo/Service.
 import hashlib
 from dataclasses import dataclass
 from decimal import Decimal
-from typing import Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Dict, Iterable, List, Optional, Tuple
 
 from app.services.lohn_positionen import LohnartPosition, quantisiere
 

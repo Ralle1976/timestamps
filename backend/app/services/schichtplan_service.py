@@ -18,7 +18,7 @@ Kurzpausen liegen der Einfachheit halber am Schichtende (fuer Netto
 und Nachtkategorie ist nur die Lage am Ende relevant genug; bezahlte
 Kurzpausen zaehlen als Arbeitszeit und werden nicht abgezogen).
 """
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Dict, List, Optional, Sequence, Tuple
 from uuid import UUID
 from zoneinfo import ZoneInfo
@@ -26,14 +26,13 @@ from zoneinfo import ZoneInfo
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.schichtplan import (
-    SchichtDefinition, SchichtZyklus, SchichtGruppe, SchichtZuordnung,
+    SchichtDefinition, SchichtZuordnung,
 )
 from app.repositories.schichtplan_repo import SchichtplanRepo
 from app.services.schicht_guards import GuardErgebnis, pruefe_schicht
 from app.services.schichtzyklus_engine import (
     SchichtZyklusFehler, baue_zyklus, resolve_plan, validiere_und_vorschau,
 )
-from app.services.zeit_auswertung import kategorie_anteil_sek, nachtfenster
 
 LOKALE_ZEITZONE = ZoneInfo("Europe/Berlin")
 UTC = timezone.utc
@@ -213,7 +212,6 @@ class SchichtplanService:
             return []
 
         schichten: List[SchichtDefinition] = []
-        code_je_id: Dict[UUID, SchichtZyklus] = {}
         rows = await self.repo.list_zyklen(tenant_id=tenant_id)
         zyklus_je_id = {z.id: z for z in rows}
         for gruppe in gruppen:

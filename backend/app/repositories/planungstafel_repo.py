@@ -10,19 +10,25 @@ from decimal import Decimal
 from typing import Dict, List, Optional, Sequence
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import (
     Einsatz, Maschine, PlanungsAnsicht, MonitorGeraet,
-    Mitarbeiter, Antrag, Auftrag, Kolonne, Qualifikation, TenantSettings,
+    Mitarbeiter, Antrag, Auftrag, AuftragStandort, Kolonne, Qualifikation, TenantSettings,
 )
 from app.models.arbeitszeitkalender import Arbeitszeitkalender, Feiertag, WOCHENTAGE
+from app.models.ressource import Ressource
 from app.models.zeitmodell import MitarbeiterZeitmodell, Zeitmodell
+from app.repositories.planungstafel_dock_repo import AuftragsDockQueries
 from app.services.zeitmodell_service import tages_soll
 
+# 'angezeigt' = angezeigte Krankmeldung (§ 5 EFZG): blockiert Einsaetze wie ein
+# genehmigter Antrag. Einzige Quelle fuer beide Abwesenheits-Abfragen.
+ABWESENDEN_STATUS = ("genehmigt", "angezeigt")
 
-class PlanungstafelRepo:
+
+class PlanungstafelRepo(AuftragsDockQueries):
     """Data access for the MS 10 planning board tables. All methods require tenant_id."""
 
     def __init__(self, session: AsyncSession):
@@ -67,6 +73,16 @@ class PlanungstafelRepo:
         res = await self.session.execute(stmt)
         return list(res.scalars().all())
 
+    async def list_mitarbeiter_alle(self, *, tenant_id: UUID) -> List[Mitarbeiter]:
+        """Auch die deaktivierten Mitarbeiter — der Assistent nennt ihren
+        Namen, wenn er sie aus der Planung wirft (eine Abfrage statt einer
+        je Einsatz)."""
+        stmt = select(Mitarbeiter).where(
+            Mitarbeiter.tenant_id == tenant_id,
+        ).order_by(Mitarbeiter.name)
+        res = await self.session.execute(stmt)
+        return list(res.scalars().all())
+
     async def list_einsaetze(
         self, *, tenant_id: UUID, von: date, bis: date,
         mitarbeiter_ids: Optional[Sequence[UUID]] = None,
@@ -83,13 +99,64 @@ class PlanungstafelRepo:
         res = await self.session.execute(stmt)
         return list(res.scalars().all())
 
+    async def list_planbare_ressourcen(self, *, tenant_id: UUID) -> List[Ressource]:
+        """Fahrzeuge/Maschinen des Mandanten (aktiv und inaktiv — die Tafel
+        blendet inaktive ohne Einsatz selbst aus)."""
+        stmt = select(Ressource).where(
+            Ressource.tenant_id == tenant_id,
+            Ressource.typ.in_(("fahrzeug", "maschine")),
+        ).order_by(Ressource.typ, Ressource.name)
+        res = await self.session.execute(stmt)
+        return list(res.scalars().all())
+
+    async def get_ressource(self, *, tenant_id: UUID, ressource_id: UUID) -> Optional[Ressource]:
+        stmt = select(Ressource).where(
+            Ressource.tenant_id == tenant_id,
+            Ressource.id == ressource_id,
+        )
+        res = await self.session.execute(stmt)
+        return res.scalar_one_or_none()
+
+    async def get_kolonne(self, *, tenant_id: UUID, kolonne_id: UUID) -> Optional[Kolonne]:
+        stmt = select(Kolonne).where(
+            Kolonne.tenant_id == tenant_id,
+            Kolonne.id == kolonne_id,
+        )
+        res = await self.session.execute(stmt)
+        return res.scalar_one_or_none()
+
+    async def list_kolonne_mitglieder(
+        self, *, tenant_id: UUID, kolonne_id: UUID,
+    ) -> List[Mitarbeiter]:
+        stmt = select(Mitarbeiter).where(
+            Mitarbeiter.tenant_id == tenant_id,
+            Mitarbeiter.kolonne_id == kolonne_id,
+            Mitarbeiter.is_active == True,  # noqa: E712
+        ).order_by(Mitarbeiter.name)
+        res = await self.session.execute(stmt)
+        return list(res.scalars().all())
+
+    async def kolonne_mitglieder_zaehler(self, *, tenant_id: UUID) -> Dict[UUID, int]:
+        """Aktive Mitglieder je Kolonne — so viele setzt der Batch-Endpunkt ein."""
+        stmt = (
+            select(Mitarbeiter.kolonne_id, func.count())
+            .where(
+                Mitarbeiter.tenant_id == tenant_id,
+                Mitarbeiter.kolonne_id.is_not(None),
+                Mitarbeiter.is_active == True,  # noqa: E712
+            )
+            .group_by(Mitarbeiter.kolonne_id)
+        )
+        res = await self.session.execute(stmt)
+        return dict(res.all())
+
     async def list_abwesenheiten(
         self, *, tenant_id: UUID, von: date, bis: date,
     ) -> List[Antrag]:
         """Genehmigte und angezeigte Abwesenheiten im Zeitraum (Overlap)."""
         stmt = select(Antrag).where(
             Antrag.tenant_id == tenant_id,
-            Antrag.status.in_(("genehmigt", "angezeigt")),
+            Antrag.status.in_(ABWESENDEN_STATUS),
             Antrag.von_datum <= bis,
             Antrag.bis_datum >= von,
         )
@@ -106,6 +173,14 @@ class PlanungstafelRepo:
         res = await self.session.execute(stmt)
         return res.scalar_one_or_none()
 
+    async def get_auftrag(self, *, tenant_id: UUID, auftrag_id: UUID) -> Optional[Auftrag]:
+        stmt = select(Auftrag).where(
+            Auftrag.tenant_id == tenant_id,
+            Auftrag.id == auftrag_id,
+        )
+        res = await self.session.execute(stmt)
+        return res.scalar_one_or_none()
+
     async def get_einsatz(self, *, tenant_id: UUID, einsatz_id: UUID) -> Optional[Einsatz]:
         stmt = select(Einsatz).where(
             Einsatz.tenant_id == tenant_id,
@@ -113,6 +188,20 @@ class PlanungstafelRepo:
         )
         res = await self.session.execute(stmt)
         return res.scalar_one_or_none()
+
+    async def list_einsaetze_nach_ids(
+        self, *, tenant_id: UUID, ids: Sequence[UUID],
+    ) -> List[Einsatz]:
+        """Nicht stornierte Einsaetze dieser IDs — eine fehlende ID ist kein Fehler."""
+        if not ids:
+            return []
+        stmt = select(Einsatz).where(
+            Einsatz.tenant_id == tenant_id,
+            Einsatz.is_storniert == False,  # noqa: E712
+            Einsatz.id.in_(ids),
+        )
+        res = await self.session.execute(stmt)
+        return list(res.scalars().all())
 
     async def create_einsatz(self, einsatz: Einsatz) -> Einsatz:
         self.session.add(einsatz)
@@ -252,14 +341,59 @@ class PlanungstafelRepo:
             .where(
                 Antrag.tenant_id == tenant_id,
                 Antrag.user_id == mitarbeiter_id,
-                Antrag.status == "genehmigt",
+                Antrag.status.in_(ABWESENDEN_STATUS),
                 Antrag.von_datum <= datum,
                 Antrag.bis_datum >= datum,
             )
+            # Festere Reihenfolge, damit die 422-Meldung bei mehreren Treffern nicht vom Query-Plan abhaengt
+            .order_by(Antrag.von_datum, Antrag.id)
             .limit(1)
         )
         res = await self.session.execute(stmt)
         return res.scalar_one_or_none()
+
+    async def list_genehmigte_abwesenheiten(
+        self, *, tenant_id: UUID, von: date, bis: date, mitarbeiter_ids: Sequence[UUID],
+    ) -> List[Antrag]:
+        """Blockierende Abwesenheiten (genehmigt oder angezeigt) dieser
+        Mitarbeiter im Zeitraum — ein Query fuer die ganze Charge statt
+        eines je Mitarbeiter und Tag."""
+        if not mitarbeiter_ids:
+            return []
+        stmt = select(Antrag).where(
+            Antrag.tenant_id == tenant_id,
+            Antrag.user_id.in_(list(mitarbeiter_ids)),
+            Antrag.status.in_(ABWESENDEN_STATUS),
+            Antrag.von_datum <= bis,
+            Antrag.bis_datum >= von,
+        )
+        res = await self.session.execute(stmt)
+        return list(res.scalars().all())
+
+    async def list_primare_standorte(
+        self, *, tenant_id: UUID, auftrag_ids: Sequence[UUID],
+    ) -> Dict[UUID, tuple]:
+        """(lat, lng) je Auftrag: der primaere Pin, sonst der fruehest angelegte
+        aktive Pin. Auftraege ohne Koordinaten stehen nicht im Ergebnis."""
+        if not auftrag_ids:
+            return {}
+        res = await self.session.execute(
+            select(AuftragStandort.auftrag_id, AuftragStandort.lat, AuftragStandort.lng)
+            .where(
+                AuftragStandort.tenant_id == tenant_id,
+                AuftragStandort.auftrag_id.in_(auftrag_ids),
+                AuftragStandort.is_active == True,  # noqa: E712
+            )
+            .order_by(
+                AuftragStandort.is_primary.desc(),
+                AuftragStandort.created_at,
+                AuftragStandort.id,
+            )
+        )
+        standorte: Dict[UUID, tuple] = {}
+        for auftrag_id, lat, lng in res.all():
+            standorte.setdefault(auftrag_id, (float(lat), float(lng)))
+        return standorte
 
     async def soll_stunden_und_feiertage(
         self,
@@ -268,8 +402,9 @@ class PlanungstafelRepo:
         mitarbeiter_ids: Sequence[UUID],
         von: date,
         bis: date,
-    ) -> tuple[Dict[UUID, float], Dict[str, str]]:
-        """Batch-Auswertung R4-Sollzeit-Kaskade + Feiertage ohne N+1-Queries."""
+    ) -> tuple[Dict[UUID, float], Dict[str, str], Dict[UUID, Dict[str, float]]]:
+        """Batch-Auswertung R4-Sollzeit-Kaskade + Feiertage ohne N+1-Queries.
+        Liefert zusaetzlich Sollstunden je Mitarbeiter und Kalendertag."""
         feiertag_rows = (
             await self.session.execute(
                 select(Feiertag.datum, Feiertag.bezeichnung).where(
@@ -321,6 +456,7 @@ class PlanungstafelRepo:
             by_emp.setdefault(mid, []).append((gvon, gbis, mtyp, mkonf))
 
         soll_map: Dict[UUID, float] = {}
+        soll_pro_tag: Dict[UUID, Dict[str, float]] = {mid: {} for mid in mitarbeiter_ids}
         for mid in mitarbeiter_ids:
             gesamt = Decimal("0.00")
             models = by_emp.get(mid, [])
@@ -329,20 +465,25 @@ class PlanungstafelRepo:
                 if cursor in feiertag_dates:
                     cursor += timedelta(days=1)
                     continue
+                tag_soll: Optional[Decimal] = None
                 matched = None
                 for gvon, gbis, mtyp, mkonf in models:
                     if gvon <= cursor and (gbis is None or gbis >= cursor):
                         matched = (mtyp, mkonf)
                         break
                 if matched is not None:
-                    gesamt += tages_soll(matched[0], matched[1], cursor)
+                    tag_soll = tages_soll(matched[0], matched[1], cursor)
                 elif kalender is not None:
                     if WOCHENTAGE[cursor.weekday()] in kalender.arbeitstage_liste:
-                        gesamt += kalender.tages_soll
-                else:
-                    if cursor.weekday() < 5:
-                        gesamt += Decimal("8.00")
+                        tag_soll = kalender.tages_soll
+                elif cursor.weekday() < 5:
+                    tag_soll = Decimal("8.00")
+                if tag_soll is not None:
+                    gesamt += tag_soll
+                    soll_pro_tag[mid][cursor.isoformat()] = float(
+                        tag_soll.quantize(Decimal("0.01"))
+                    )
                 cursor += timedelta(days=1)
             soll_map[mid] = float(gesamt.quantize(Decimal("0.01")))
 
-        return soll_map, feiertage_map
+        return soll_map, feiertage_map, soll_pro_tag

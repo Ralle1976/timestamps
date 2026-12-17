@@ -2,7 +2,8 @@
  * Modul-Schalter (MS 13)
  * Die neun Modul-Flags des Mandanten als Schalter - mit Kennzeichnung der
  * Ueberschreibungen. Presets steuern nur die Oberflaeche; die Backend-Routen
- * eines abgeschalteten Moduls bleiben erreichbar.
+ * eines abgeschalteten Moduls bleiben erreichbar. Einzige Ausnahme: der
+ * Live-Stempel - ohne „Stempeluhr" nimmt der Server keine Stempelungen an.
  */
 import React from 'react';
 import { RotateCcw } from 'lucide-react';

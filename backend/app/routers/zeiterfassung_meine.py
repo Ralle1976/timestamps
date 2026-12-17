@@ -25,9 +25,15 @@ from app.models.mitarbeiter import Mitarbeiter
 from app.models.rollen import MitarbeiterRolle, darf_stempeln
 from app.repositories.audit_repo import AuditRepo
 from app.repositories.zeiteintrag_repo import ZeiteintragRepo
+from app.services.arbzg_kontext import lade_arbzg_zeitzone
+from app.services.arbzg_service import MIN_RUHEZEIT, letztes_schichtende
 from app.services.ist_abgleich_tag import tageszeitraum
 from app.services.tenant_rundung import lade_mandanten_rundung
-from app.utils.schichtpaarung import LOKALE_ZEITZONE
+from app.utils.schichtpaarung import (
+    LOKALE_ZEITZONE,
+    SCHICHTGRENZEN_TYPEN,
+    resolve_zeitzone,
+)
 
 logger = structlog.get_logger()
 
@@ -57,6 +63,10 @@ class MeineZeitStatusResponse(BaseModel):
     offener_vortag_eintrag_id: Optional[uuid.UUID] = None
     offener_vortag_am: Optional[datetime] = None
     rundung_einstellung: str = "5_min"
+    ruhezeit_aktiv: bool = False
+    letztes_schichtende_am: Optional[datetime] = None
+    ruhezeit_frei_ab: Optional[datetime] = None
+    arbzg_zeitzone: str = "Europe/Berlin"
 
 
 def _status_aus_letztem_typ(typ: Optional[str]) -> Literal["ruht", "laeuft", "pause"]:
@@ -128,6 +138,37 @@ async def meine_zeit_status(
     raw_rundung = await lade_mandanten_rundung(db, tenant_id)
     rundung_einstellung = str(getattr(raw_rundung, "value", raw_rundung))
 
+    raw_tz = await lade_arbzg_zeitzone(db, tenant_id)
+    effektive_tz = raw_tz if isinstance(raw_tz, str) and raw_tz.strip() else LOKALE_ZEITZONE.key
+    tz_obj = resolve_zeitzone(effektive_tz, fallback_on_invalid=True)
+
+    ruhezeit_aktiv = False
+    letztes_schichtende_am: Optional[datetime] = None
+    ruhezeit_frei_ab: Optional[datetime] = None
+
+    # Auch im Status "pause" (Gehen, danach Pause starten): die Ruhezeit haftet
+    # am Schichtende, nicht am Statuswort (#38). Gleiche Abfrage wie das
+    # Stempel-Gate: die zwei neuesten Schichtgrenzen.
+    schichtgrenzen = await repo.list_for_user(
+        tenant_id=tenant_id,
+        user_id=current_user.user_id,
+        typen=SCHICHTGRENZEN_TYPEN,
+        limit=2,
+    )
+    gehen_ts = letztes_schichtende(schichtgrenzen)
+    if isinstance(gehen_ts, datetime):
+        ende_utc = (
+            gehen_ts.replace(tzinfo=timezone.utc)
+            if gehen_ts.tzinfo is None
+            else gehen_ts.astimezone(timezone.utc)
+        )
+        now_utc = datetime.now(timezone.utc)
+        frei_ab_utc = ende_utc + timedelta(seconds=MIN_RUHEZEIT)
+        if now_utc < frei_ab_utc:
+            ruhezeit_aktiv = True
+            letztes_schichtende_am = ende_utc.astimezone(tz_obj)
+            ruhezeit_frei_ab = frei_ab_utc.astimezone(tz_obj)
+
     return MeineZeitStatusResponse(
         erfasst_eigene_zeit=flag,
         darf_stempeln=erlaubt,
@@ -139,6 +180,10 @@ async def meine_zeit_status(
         offener_vortag_eintrag_id=offener_vortag_id,
         offener_vortag_am=offener_vortag_am,
         rundung_einstellung=rundung_einstellung,
+        ruhezeit_aktiv=ruhezeit_aktiv,
+        letztes_schichtende_am=letztes_schichtende_am,
+        ruhezeit_frei_ab=ruhezeit_frei_ab,
+        arbzg_zeitzone=tz_obj.key,
     )
 
 

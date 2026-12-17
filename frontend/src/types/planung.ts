@@ -3,7 +3,7 @@
  * JSON-Formen der API unter /api/v1/planung — Einstiegspunkt für alle
  * Planung-Typen (Stammdaten und Maschinenzeiten liegen in eigenen Dateien
  * und werden hier wieder exportiert). Vertragsdokument:
- * timestamps/docs/features/ms9-ressourcenplaner.md, Abschnitt 5.
+ * docs/features/ms9-ressourcenplaner.md, Abschnitt 5.
  * Dezimalwerte (Stunden, Euro) kommen als String, Datumsangaben ISO-8601.
  */
 

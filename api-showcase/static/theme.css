@@ -1,0 +1,98 @@
+/* Token sources (byte-identical): frontend/src/theme/brandPresets.ts (bau_orange)
+   and frontend/src/theme/domTheme.ts (SIGNAL_TOKENS). */
+:root {
+  color-scheme: light;
+
+  --zr-canvas: #F7F5F0;
+  --zr-surface: #FFFFFF;
+  --zr-surface-sunken: #EFEBE3;
+  --zr-border: #D8D2C6;
+  --zr-border-strong: #8A8375;
+  --zr-text: #1C1B18;
+  --zr-text-muted: #5E5A50;
+  --zr-accent: #C2410C;
+  --zr-accent-hover: #9A3412;
+  --zr-accent-subtle: #FDF0E7;
+  --zr-accent-contrast: #FFFFFF;
+  --zr-success: #15803D;
+  --zr-warning: #A16207;
+  --zr-danger: #B91C1C;
+  --zr-success-subtle: #F0FDF4;
+  --zr-warning-subtle: #FEFCE8;
+  --zr-danger-subtle: #FEF2F2;
+  --zr-focus: var(--zr-text);
+
+  /* Code blocks stay dark in both modes for syntax-readability. */
+  --code-bg: #181714;
+  --code-fg: #EBE8E1;
+
+  /* Legacy aliases: var() references re-resolve per theme, so one definition suffices. */
+  --bg: var(--zr-canvas);
+  --surface: var(--zr-surface);
+  --surface-alt: var(--zr-surface-sunken);
+  --ink: var(--zr-text);
+  --ink-muted: var(--zr-text-muted);
+  --border: var(--zr-border);
+  --accent: var(--zr-accent);
+  --accent-hover: var(--zr-accent-hover);
+  --danger: var(--zr-danger);
+  --danger-bg: var(--zr-danger-subtle);
+  --success: var(--zr-success);
+  --success-bg: var(--zr-success-subtle);
+  /* Secondary buttons rest on --surface-alt; the hover is one step apart in both modes. */
+  --surface-hover: #E5DFD3;
+
+  /* Shared with the app: tailwind.config.js fontFamily, rounded-md (controls), rounded-lg (cards). */
+  --font-sans: Barlow, 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --radius-control: 6px;
+  --radius-card: 8px;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --zr-canvas: #14161A;
+  --zr-surface: #1B1E23;
+  --zr-surface-sunken: #101216;
+  --zr-border: #2E333A;
+  --zr-border-strong: #6B7484;
+  --zr-text: #ECEBE6;
+  --zr-text-muted: #A8A69E;
+  --zr-accent: #FB923C;
+  --zr-accent-hover: #F97316;
+  --zr-accent-subtle: #2A1B12;
+  --zr-accent-contrast: #111215;
+  --zr-success: #86EFAC;
+  --zr-warning: #FCD34D;
+  --zr-danger: #FCA5A5;
+  --zr-success-subtle: #12261A;
+  --zr-warning-subtle: #2B220F;
+  --zr-danger-subtle: #2E1515;
+  --surface-hover: #1A1D23;
+}
+
+/* No-JS fallback: raw values must be repeated here (CSS cannot share them across selectors). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+
+    --zr-canvas: #14161A;
+    --zr-surface: #1B1E23;
+    --zr-surface-sunken: #101216;
+    --zr-border: #2E333A;
+    --zr-border-strong: #6B7484;
+    --zr-text: #ECEBE6;
+    --zr-text-muted: #A8A69E;
+    --zr-accent: #FB923C;
+    --zr-accent-hover: #F97316;
+    --zr-accent-subtle: #2A1B12;
+    --zr-accent-contrast: #111215;
+    --zr-success: #86EFAC;
+    --zr-warning: #FCD34D;
+    --zr-danger: #FCA5A5;
+    --zr-success-subtle: #12261A;
+    --zr-warning-subtle: #2B220F;
+    --zr-danger-subtle: #2E1515;
+    --surface-hover: #1A1D23;
+  }
+}

@@ -5,6 +5,7 @@
  */
 
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { ShieldAlert } from 'lucide-react';
 import type { AxiosError } from 'axios';
 import {
@@ -17,6 +18,7 @@ import { GuardList } from './GuardList';
 
 interface ZuordnungFormProps {
   mitarbeiter: { id: string; name: string }[];
+  mitarbeiterOhneKolonne?: { id: string; name: string }[];
   definitionen: SchichtDefinition[];
   defaultDatum: string;
   onSaved: () => void;
@@ -25,6 +27,7 @@ interface ZuordnungFormProps {
 
 export const ZuordnungForm: React.FC<ZuordnungFormProps> = ({
   mitarbeiter,
+  mitarbeiterOhneKolonne = [],
   definitionen,
   defaultDatum,
   onSaved,
@@ -93,6 +96,15 @@ export const ZuordnungForm: React.FC<ZuordnungFormProps> = ({
               <option key={m.id} value={m.id}>{m.name}</option>
             ))}
           </select>
+          {mitarbeiterOhneKolonne.length > 0 && (
+            <span className="mt-1 block text-xs text-ink-muted">
+              {mitarbeiterOhneKolonne.length} Mitarbeiter ohne Kolonne fehlen hier —{' '}
+              <Link to="/teams" className="font-semibold text-primary-700 underline">
+                unter /teams einer Kolonne zuordnen
+              </Link>
+              .
+            </span>
+          )}
         </label>
         <label className="text-sm">
           <span className="mb-1 block font-medium text-ink">Datum</span>

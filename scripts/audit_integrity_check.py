@@ -18,7 +18,7 @@ Usage:
 
 Setup Cronjob:
     # Täglich um 3:00 AM
-    0 3 * * * /usr/bin/python3 /path/to/audit_integrity_check.py >> /var/log/timestamps/audit_check.log 2>&1
+    0 3 * * * /usr/bin/python3 /path/to/audit_integrity_check.py >> /var/log/audit_check.log 2>&1
 """
 import asyncio
 import argparse
@@ -41,7 +41,7 @@ logging.basicConfig(
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
     handlers=[
         logging.StreamHandler(sys.stdout),
-        logging.FileHandler('/var/log/timestamps/audit_integrity_check.log')
+        logging.FileHandler('/var/log/audit_integrity_check.log')
     ]
 )
 logger = logging.getLogger(__name__)

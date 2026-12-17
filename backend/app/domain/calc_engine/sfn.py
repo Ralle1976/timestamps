@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal, ROUND_HALF_UP
-from typing import Iterable, List, Optional, Sequence, Set, Tuple
+from typing import List, Optional, Sequence, Tuple
 from zoneinfo import ZoneInfo
 
 from app.domain.calc_engine.models import (
@@ -137,7 +137,6 @@ def build_calendar_slices(
     ordered_presence = sorted(presence_windows_utc, key=lambda w: w[0])
     shift_start_local = ordered_presence[0][0].astimezone(local_tz)
     start_date_local = shift_start_local.date()
-    shift_started_before_midnight = shift_start_local.hour >= 20 or shift_start_local.time() < time(0, 0)
     # Specifically for shifts beginning evening before 00:00 (e.g., 20:00-23:59)
     started_evening = shift_start_local.hour >= 14 and shift_start_local.date() == start_date_local
     start_day_was_sunday = start_date_local.weekday() == 6

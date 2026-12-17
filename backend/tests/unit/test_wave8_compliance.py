@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 
 from app.core.auth import TokenPayload, get_current_tenant_id, get_current_user, require_audit_leser
 from app.core.config import settings
-from jose import jwt
+import jwt
 from app.db.database import get_db
 from app.main import app
 from app.models.jugendschutz import VerstossTyp
@@ -297,6 +297,7 @@ def test_audit_verfahrensdoku_endpoint_markdown_and_json():
             "sub": str(uid),
             "tenant_id": str(tid),
             "email": "admin@example.com",
+            "aud": "authenticated",
             "exp": int((datetime.now(timezone.utc) + timedelta(hours=1)).timestamp()),
             "iat": int(datetime.now(timezone.utc).timestamp()),
         },
@@ -376,3 +377,28 @@ async def test_x_api_key_in_demo_mode_resolves_payload_tenant_without_unbound_mi
     with pytest.raises(HTTPException) as exc_info:
         await get_current_user(req_wrong, credentials=None, db=db_wrong)
     assert exc_info.value.status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_read_write_api_key_resolves_tenant_wide_scope():
+    from types import SimpleNamespace
+    from uuid import uuid4
+    from app.core.abteilung_rbac import resolve_department_scope
+    from app.core.auth import TokenPayload
+
+    tid = uuid4()
+    uid = uuid4()
+    token_user = TokenPayload({"sub": str(uid), "tenant_id": str(tid), "email": "key@demo.local", "exp": 9999999999})
+    token_user.user_id = uid
+    token_user.tenant_id = tid
+    token_user.api_token_scope = "read_write"
+    token_user.mitarbeiter = SimpleNamespace(
+        id=uid, tenant_id=tid, rolle="disponent", abteilung=None, kolonne_id=None, is_active=True
+    )
+    scope = await resolve_department_scope(None, token_user)
+    assert scope.is_tenant_wide is True
+    assert scope.is_self_only is False
+
+    token_user.api_token_scope = None
+    human_scope = await resolve_department_scope(None, token_user)
+    assert human_scope.is_tenant_wide is False

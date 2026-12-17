@@ -17,7 +17,6 @@ Sicherheit: Textfelder laufen durch den Formula-Injection-Schutz
 import csv
 import io
 from dataclasses import dataclass
-from datetime import date
 from decimal import Decimal
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 

@@ -17,7 +17,7 @@ from uuid import UUID, uuid4
 
 import pytest
 from fastapi.testclient import TestClient
-from jose import jwt
+import jwt
 from sqlalchemy.dialects import postgresql
 
 from app.main import app
@@ -187,6 +187,16 @@ async def test_list_for_user_returns_only_active_entries():
     assert entries == [aktiv]
 
 
+async def test_list_for_user_typen_filter():
+    """typen schraenkt auf die genannten Typen ein: Das Ruhezeit-Gate liest nur
+    Schichtgrenzen, damit Pausen-Stempel das Gehen nicht verdraengen."""
+    session = FakeSession(rows=[])
+    repo = ZeiteintragRepo(session)
+    await repo.list_for_user(tenant_id=TENANT, user_id=USER, typen=("gehen", "kommen"))
+
+    assert "typ IN (" in where_sql(session.captured)
+
+
 # =============================================================================
 # EXPORT-FILTER (_fetch_zeitraum blendet stornierte aus)
 # =============================================================================
@@ -228,6 +238,7 @@ def auth_override():
             "sub": str(USER),
             "tenant_id": str(TENANT),
             "email": "test@example.com",
+            "aud": "authenticated",
             "exp": int((datetime.now(timezone.utc) + timedelta(hours=1)).timestamp()),
             "iat": int(datetime.now(timezone.utc).timestamp()),
         },

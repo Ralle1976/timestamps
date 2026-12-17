@@ -118,8 +118,11 @@ async def resolve_department_scope(
     tenant_id = current_user.tenant_id or mitarbeiter.tenant_id
     user_id = current_user.user_id
 
-    if role in ALWAYS_TENANT_WIDE_ROLES or (
-        role == "sachbearbeiter_lohn" and is_central_hr_abteilung(abteilung)
+    is_api_key = getattr(current_user, "api_token_scope", None) in ("read", "read_write", "admin")
+    if (
+        role in ALWAYS_TENANT_WIDE_ROLES
+        or is_api_key
+        or (role == "sachbearbeiter_lohn" and is_central_hr_abteilung(abteilung))
     ):
         kolonnen = frozenset({primary_kolonne}) if primary_kolonne is not None else frozenset()
         return DepartmentScope(

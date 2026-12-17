@@ -4,7 +4,7 @@ TimeStamps Backend - Branchen-Presets Router (MS 13), /api/v1/branchen
 Catalog and effective settings for every signed-in user; choosing the preset
 and overriding module flags is reserved to the tenant's role 'admin'
 (require_tenant_admin). Presets are no security boundary - they only steer
-the visible complexity of the UI.
+the visible complexity of the UI, except for the live stamp (stempel_gate).
 """
 import uuid
 

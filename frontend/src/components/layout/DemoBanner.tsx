@@ -5,7 +5,7 @@
  */
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   BookOpen,
   ChevronDown,
@@ -30,7 +30,7 @@ import {
 import { getErrorMessage } from '../../services/api';
 import { setTokens } from '../../services/tokenStorage';
 import { useAuthStore } from '../../store';
-import { startrouteFor } from '../../types';
+import { darfStempeln, startrouteFor } from '../../types';
 import { InfoTooltip } from '../common';
 import { useI18n } from '../../i18n';
 import {
@@ -39,8 +39,21 @@ import {
   WIKI_HANDBOOK_URL,
   fetchDemoStatusDeduped,
   getCachedDemoMode,
+  getCachedSharedTenantName,
+  needsDemoRoleSwitch,
   setCachedDemoMode,
+  setCachedSharedTenantName,
 } from './demoUtils';
+
+// Mitarbeiter/Auftrag and Kolonnenführer/Multikolonne share one role each and differ
+// only in the erfassungsmodus.
+const DEMO_SWITCH_ROLES: ReadonlyArray<{ rolle: DemoRolle; label: string; testId: string }> = [
+  { rolle: 'mitarbeiter', label: 'Mitarbeiter', testId: 'demo-switch-mitarbeiter' },
+  { rolle: 'mitarbeiter_auftrag', label: 'Auftrag', testId: 'demo-switch-mitarbeiter_auftrag' },
+  { rolle: 'kolonnenfuehrer', label: 'Kolonnenführer', testId: 'demo-switch-kolonnenführer' },
+  { rolle: 'kolonnenfuehrer_multi', label: 'Multikolonne', testId: 'demo-switch-kolonnenfuehrer_multi' },
+  { rolle: 'admin', label: 'Admin', testId: 'demo-switch-admin' },
+];
 
 export const DemoBanner: React.FC = () => {
   const { t } = useI18n();
@@ -48,7 +61,13 @@ export const DemoBanner: React.FC = () => {
   const user = useAuthStore((s) => s.user);
   const setUser = useAuthStore((s) => s.setUser);
   const [status, setStatus] = useState<DemoStatus | null>(
-    getCachedDemoMode() ? { demo_mode: true, reset_interval: '60 Min. (private Sandbox)' } : null
+    getCachedDemoMode()
+      ? {
+          demo_mode: true,
+          reset_interval: '60 Min. (private Sandbox)',
+          shared_tenant_name: getCachedSharedTenantName(),
+        }
+      : null
   );
   const [busyAction, setBusyAction] = useState<'start' | 'reset' | 'switch' | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -57,6 +76,7 @@ export const DemoBanner: React.FC = () => {
   const ladeStatus = useCallback(async () => {
     const res = await fetchDemoStatus();
     setCachedDemoMode(res.demo_mode);
+    setCachedSharedTenantName(res.shared_tenant_name);
     setStatus(res);
   }, []);
 
@@ -65,6 +85,7 @@ export const DemoBanner: React.FC = () => {
     void fetchDemoStatusDeduped().then((res) => {
       if (!active) return;
       setCachedDemoMode(res.demo_mode);
+      setCachedSharedTenantName(res.shared_tenant_name);
       setStatus(res);
     });
     const onChanged = () => {
@@ -105,9 +126,10 @@ export const DemoBanner: React.FC = () => {
     }
   };
 
+  const canStampTime = darfStempeln(user?.rolle, user?.erfasst_eigene_zeit);
+
   const handleQuickSwitch = async (rolle: DemoRolle) => {
-    const expectedRole = rolle === 'kolonnenfuehrer' ? 'kolonnenführer' : rolle;
-    if (user?.rolle === expectedRole) return;
+    if (!needsDemoRoleSwitch(user, canStampTime, rolle)) return;
     setBusyAction('switch');
     try {
       const res = await demoLoginApi(rolle);
@@ -183,7 +205,9 @@ export const DemoBanner: React.FC = () => {
               )}
               {sandboxActive
                 ? `${sandboxActiveLabel} (${ttlMin} Min.)`
-                : `${sharedBadge} — Mustermann Bau GmbH`}
+                : status.shared_tenant_name
+                  ? `${sharedBadge} — ${status.shared_tenant_name}`
+                  : sharedBadge}
             </span>
             {sandboxActive ? (
               <span
@@ -226,19 +250,16 @@ export const DemoBanner: React.FC = () => {
         >
           {user && (
             <div className="inline-flex flex-wrap items-center gap-1 rounded-md border border-ink-border bg-surface p-0.5" role="group" aria-label="Demo-Rolle wechseln">
-              {([
-                { apiKey: 'mitarbeiter', roleVal: 'mitarbeiter', label: 'Mitarbeiter' },
-                { apiKey: 'kolonnenfuehrer', roleVal: 'kolonnenführer', label: 'Kolonnenführer' },
-                { apiKey: 'admin', roleVal: 'admin', label: 'Admin' },
-              ] as const).map((r) => {
-                const activeRole = user.rolle === r.roleVal;
+              {DEMO_SWITCH_ROLES.map((r) => {
+                const activeRole = !needsDemoRoleSwitch(user, canStampTime, r.rolle);
                 return (
                   <button
-                    key={r.roleVal}
+                    key={r.testId}
                     type="button"
                     disabled={busy}
-                    data-testid={`demo-switch-${r.roleVal}`}
-                    onClick={() => void handleQuickSwitch(r.apiKey)}
+                    aria-pressed={activeRole}
+                    data-testid={r.testId}
+                    onClick={() => void handleQuickSwitch(r.rolle)}
                     className={
                       activeRole
                         ? 'min-h-[36px] rounded px-2 py-1 text-[11px] font-bold bg-primary-600 text-white'
@@ -252,6 +273,15 @@ export const DemoBanner: React.FC = () => {
             </div>
           )}
 
+          {user && (
+            <Link
+              to="/landing"
+              data-testid="banner-landing-link"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-ink-border bg-surface px-2.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-surface-sunken"
+            >
+              <span>Landingpage</span>
+            </Link>
+          )}
           <button
             type="button"
             data-testid="banner-scenario-guide-btn"

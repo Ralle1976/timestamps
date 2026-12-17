@@ -8,7 +8,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { BarChart3, Briefcase, Filter, FolderKanban } from 'lucide-react';
+import { BarChart3, Briefcase, ClipboardCheck, Filter, FolderKanban } from 'lucide-react';
 import { MainLayout } from '../layouts';
 import { BereichsHistorieButton } from '../components/audit';
 import {
@@ -18,6 +18,7 @@ import {
 import { LeistungsnachweisPanel } from '../components/analytics';
 import { AuftragFormModal, AuftragStandortePanel, LeistungenPanel } from '../components/auftrag';
 import { AuftragMerkmaleBox } from '../components/auftrag/AuftragMerkmaleBox';
+import { PruefprotokollAssistent } from '../components/auftraege/PruefprotokollAssistent';
 import { DOMAIN_TOOLTIPS } from '../data/helpContent';
 import { useAuth } from '../hooks';
 import { getErrorMessage } from '../services/api';
@@ -47,7 +48,7 @@ export const AuftraegePage: React.FC = () => {
   const [modalAuftrag, setModalAuftrag] = useState<Auftrag | null | undefined>(undefined);
   const [loeschZiel, setLoeschZiel] = useState<Auftrag | null>(null);
   const [busy, setBusy] = useState(false);
-  const [ansicht, setAnsicht] = useState<'stammdaten' | 'leistungsnachweis'>('stammdaten');
+  const [ansicht, setAnsicht] = useState<'stammdaten' | 'leistungsnachweis' | 'pruefprotokolle'>('stammdaten');
   const [nachweisAuftragId, setNachweisAuftragId] = useState('');
   const [auftragMerkmaleDefs, setAuftragMerkmaleDefs] = useState<MerkmalDefinition[]>([]);
   const [auftragMerkmalWerte, setAuftragMerkmalWerte] = useState<
@@ -202,6 +203,21 @@ export const AuftraegePage: React.FC = () => {
                 <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
                 Leistungsnachweis
               </button>
+              <button
+                type="button"
+                role="tab"
+                data-testid="auftraege-tab-pruefprotokolle"
+                aria-selected={ansicht === 'pruefprotokolle'}
+                onClick={() => setAnsicht('pruefprotokolle')}
+                className={
+                  ansicht === 'pruefprotokolle'
+                    ? 'inline-flex min-h-[40px] items-center gap-1.5 bg-primary-600 px-3 text-xs font-semibold text-white'
+                    : 'inline-flex min-h-[40px] items-center gap-1.5 bg-surface px-3 text-xs font-medium text-ink hover:bg-surface-sunken'
+                }
+              >
+                <ClipboardCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                Prüfprotokolle
+              </button>
             </div>
             <BereichsHistorieButton bereich="auftraege" label="Änderungshistorie Aufträge" />
             <Button onClick={() => setModalAuftrag(null)}>Neuer Auftrag</Button>
@@ -212,6 +228,11 @@ export const AuftraegePage: React.FC = () => {
 
         {ansicht === 'leistungsnachweis' ? (
           <LeistungsnachweisPanel initialAuftragId={nachweisAuftragId} canExport />
+        ) : ansicht === 'pruefprotokolle' ? (
+          <PruefprotokollAssistent
+            auftragId={gewaehlt?.id}
+            auftragBezeichnung={gewaehlt?.name}
+          />
         ) : (
         <div className="grid gap-4 lg:grid-cols-[minmax(280px,1fr)_2fr]">
           <Card variant="elevated">

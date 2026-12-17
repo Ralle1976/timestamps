@@ -1,0 +1,274 @@
+/* Controls of the sandbox: badges, form fields, buttons, format chips and the
+   theme toggle (markup twin of ThemeModeToggle.tsx). Tokens live in theme.css. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-control);
+  font-size: 0.74rem;
+  font-weight: 700;
+  border: 1px solid var(--border);
+}
+
+.badge-idle {
+  background: var(--surface-alt);
+  color: var(--ink-muted);
+}
+
+.badge-active {
+  background: var(--success-bg);
+  color: var(--success);
+  border-color: var(--success);
+}
+
+.badge-error {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.badge-neutral {
+  background: var(--surface-alt);
+  color: var(--ink);
+}
+
+.meta-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 0.65rem 0.85rem;
+  margin-bottom: 0.85rem;
+  font-size: 0.8rem;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+}
+
+@media (max-width: 600px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.form-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.form-grid label.full-col {
+  grid-column: 1 / -1;
+}
+
+.form-grid input {
+  min-height: 40px;
+  padding: 0.45rem 0.65rem;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border);
+  font-size: 0.85rem;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.btn {
+  min-height: 44px;
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--radius-control);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--zr-accent-contrast);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.btn-secondary {
+  background: var(--surface-alt);
+  color: var(--ink);
+  border-color: var(--border);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.btn-danger {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.format-toggle {
+  display: inline-flex;
+  gap: 0.25rem;
+  background: var(--surface-alt);
+  padding: 0.2rem;
+  border-radius: var(--radius-control);
+}
+
+.chip {
+  border: none;
+  background: transparent;
+  padding: 0.25rem 0.6rem;
+  border-radius: var(--radius-control);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--ink-muted);
+}
+
+.chip-active {
+  background: var(--ink);
+  color: var(--zr-canvas);
+}
+
+/* Theme toggle: 44px touch target, state driven purely by [data-theme] on <html>. */
+.theme-toggle {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--zr-border-strong);
+  border-radius: 6px;
+  background: var(--zr-canvas);
+  color: var(--zr-text);
+  font-size: 0.82rem;
+  font-family: inherit;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.theme-toggle:hover {
+  background: var(--zr-surface-sunken);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--zr-focus);
+  outline-offset: 2px;
+}
+
+.theme-toggle svg {
+  flex-shrink: 0;
+  display: block;
+}
+
+/* The active word carries an edge, like a tab. */
+.theme-toggle [data-mode-label] {
+  padding-bottom: 2px;
+  border-bottom: 2px solid transparent;
+}
+
+/* Default (= light): moon icon visible, "Hell" emphasized. */
+.theme-toggle .theme-toggle-sun {
+  display: none;
+}
+
+.theme-toggle [data-mode-label="light"] {
+  font-weight: 700;
+  color: var(--zr-text);
+  border-bottom-color: currentColor;
+}
+
+.theme-toggle [data-mode-label="dark"] {
+  font-weight: 400;
+  color: var(--zr-text-muted);
+  border-bottom-color: transparent;
+}
+
+.theme-toggle-sep {
+  margin: 0 0.2rem;
+  color: var(--zr-text-muted);
+}
+
+/* JS dark mode: sun icon visible, "Dunkel" emphasized. */
+[data-theme="dark"] .theme-toggle .theme-toggle-sun {
+  display: block;
+}
+
+[data-theme="dark"] .theme-toggle .theme-toggle-moon {
+  display: none;
+}
+
+[data-theme="dark"] .theme-toggle [data-mode-label="light"] {
+  font-weight: 400;
+  color: var(--zr-text-muted);
+  border-bottom-color: transparent;
+}
+
+[data-theme="dark"] .theme-toggle [data-mode-label="dark"] {
+  font-weight: 700;
+  color: var(--zr-text);
+  border-bottom-color: currentColor;
+}
+
+/* No-JS + OS dark: same presentation as JS dark. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .theme-toggle .theme-toggle-sun {
+    display: block;
+  }
+
+  :root:not([data-theme]) .theme-toggle .theme-toggle-moon {
+    display: none;
+  }
+
+  :root:not([data-theme]) .theme-toggle [data-mode-label="light"] {
+    font-weight: 400;
+    color: var(--zr-text-muted);
+    border-bottom-color: transparent;
+  }
+
+  :root:not([data-theme]) .theme-toggle [data-mode-label="dark"] {
+    font-weight: 700;
+    color: var(--zr-text);
+    border-bottom-color: currentColor;
+  }
+}
+
+/* Icon-only toggle on narrow viewports; accessible name stays on aria-label. */
+@media (max-width: 639px) {
+  .theme-toggle {
+    grid-area: 1 / 2;
+    justify-self: end;
+    padding: 0.5rem;
+  }
+
+  .theme-toggle-label {
+    display: none;
+  }
+}

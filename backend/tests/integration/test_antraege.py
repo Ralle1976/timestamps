@@ -8,7 +8,7 @@ Endpoints brauchen eine echte Postgres-DB (AsyncSession via get_db).
 import pytest
 from datetime import date, datetime, timedelta, timezone
 
-from jose import jwt
+import jwt
 
 from app.core.config import settings
 from app.main import app

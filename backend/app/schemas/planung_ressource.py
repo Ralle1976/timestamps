@@ -19,6 +19,7 @@ class RessourceTyp(str, Enum):
     MITARBEITER = "mitarbeiter"
     MASCHINE = "maschine"
     EXTERN = "extern"
+    FAHRZEUG = "fahrzeug"
 
 
 class SperrzeitTyp(str, Enum):
@@ -65,6 +66,7 @@ class RessourceIn(BaseSchema):
     name: Optional[str] = Field(None, min_length=1, max_length=200)
     mitarbeiter_id: Optional[UUID] = None
     kennzeichen: Optional[str] = Field(None, max_length=100)
+    kategorie: Optional[str] = Field(None, max_length=100)
     kolonne_id: Optional[UUID] = None
     benoetigte_qualifikation_id: Optional[UUID] = None
     arbeitstage: Optional[List[Wochentag]] = Field(None, min_length=1, max_length=7)
@@ -93,6 +95,7 @@ class RessourcePatch(BaseSchema):
 
     name: Optional[str] = Field(None, min_length=1, max_length=200)
     kennzeichen: Optional[str] = Field(None, max_length=100)
+    kategorie: Optional[str] = Field(None, max_length=100)
     kolonne_id: Optional[UUID] = None
     benoetigte_qualifikation_id: Optional[UUID] = None
     arbeitstage: Optional[List[Wochentag]] = Field(None, min_length=1, max_length=7)
@@ -121,6 +124,7 @@ class RessourceOut(BaseSchema):
     name: str
     mitarbeiter_id: Optional[UUID] = None
     kennzeichen: Optional[str] = None
+    kategorie: Optional[str] = None
     kolonne_id: Optional[UUID] = None
     benoetigte_qualifikation: Optional[QualifikationKurz] = None
     arbeitstage: Optional[List[Wochentag]] = None

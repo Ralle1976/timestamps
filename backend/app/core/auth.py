@@ -4,7 +4,8 @@ Secure HS256 JWT authentication and database-authoritative RBAC.
 """
 from fastapi import Depends, HTTPException, status, Request
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-from jose import jwt, JWTError
+import jwt
+from jwt import InvalidTokenError
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from types import SimpleNamespace
@@ -14,6 +15,7 @@ import uuid
 from datetime import datetime, timezone
 
 from app.core.config import settings
+from app.core.pruefer_allowlist import PRUEFER_WRITE_ALLOWLIST
 from app.core.identity import resolve_mitarbeiter
 from app.db.database import get_db
 from app.models.mitarbeiter import Mitarbeiter
@@ -174,7 +176,7 @@ class AuthService:
         except jwt.ExpiredSignatureError:
             logger.warning("token_decode_expired")
             raise AuthError("Token has expired")
-        except JWTError as e:
+        except InvalidTokenError as e:
             logger.warning("token_decode_error", error=str(e))
             raise AuthError("Invalid token")
         except ValueError as e:
@@ -186,17 +188,9 @@ class AuthService:
 # geschützte Route läuft durch get_current_user, deshalb sitzt der
 # Schreibblock hier (DB-Autorität, kein Bypass über eine vergessene
 # Router-Abhängigkeit). Selbst-Dienste (Logout, eigenes Passwort)
-# bleiben erlaubt.
+# bleiben erlaubt; die Ausnahmen stehen in pruefer_allowlist.
 PRUEFER_READONLY_ROLE = "pruefer_readonly"
 PRUEFER_WRITE_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
-PRUEFER_WRITE_ALLOWLIST = frozenset(
-    {
-        f"{settings.API_V1_PREFIX}/auth/logout",
-        f"{settings.API_V1_PREFIX}/auth/change-password",
-        # Stateless calculation preview without DB side effects
-        f"{settings.API_V1_PREFIX}/regeln/simulate",
-    }
-)
 
 
 # Dependency: Get current authenticated user
@@ -361,6 +355,17 @@ async def get_current_user(
     request.state.user = payload
     request.state.user_id = payload.user_id
     request.state.tenant_id = payload.tenant_id
+
+    resolved_role = (
+        str(payload.mitarbeiter.rolle)
+        if getattr(payload, "mitarbeiter", None) and getattr(payload.mitarbeiter, "rolle", None)
+        else str(payload.role)
+    )
+    structlog.contextvars.bind_contextvars(
+        tenant_id=str(payload.tenant_id) if payload.tenant_id else None,
+        user_id=str(payload.user_id) if payload.user_id else None,
+        role=resolved_role,
+    )
 
     return payload
 

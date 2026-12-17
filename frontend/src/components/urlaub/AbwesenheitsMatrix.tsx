@@ -17,7 +17,7 @@ import {
   Filter,
   Users,
 } from 'lucide-react';
-import { ErrorBanner, Spinner } from '../common';
+import { ErrorBanner, ResizableMaximizeCanvas, Spinner } from '../common';
 import { getErrorMessage } from '../../services';
 import {
   getAbwesenheitsMatrix,
@@ -27,83 +27,30 @@ import {
 } from '../../services/urlaubskontoService';
 import { FEHLZEIT_LEGENDE, fehlzeitStyleFuer } from '../../utils/fehlzeiten';
 
-export type MatrixSpanne = '1w' | '2w' | '4w' | 'monat';
-
-const SPANNEN: { key: MatrixSpanne; label: string }[] = [
-  { key: '1w', label: '1 Woche' },
-  { key: '2w', label: '2 Wochen' },
-  { key: '4w', label: '4 Wochen' },
-  { key: 'monat', label: 'Monat' },
-];
-
-const WOCHENTAGE = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
-const MONATE = [
-  'Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun',
-  'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez',
-];
-
-function toIso(d: Date): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
-}
-
-function parseIso(iso: string): Date {
-  const [y, m, d] = iso.split('-').map(Number);
-  return new Date(y, m - 1, d);
-}
-
-function addDays(d: Date, n: number): Date {
-  const copy = new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-  return copy;
-}
-
-function mondayOf(d: Date): Date {
-  const day = d.getDay();
-  const diff = day === 0 ? -6 : 1 - day;
-  return addDays(d, diff);
-}
-
-function computeRange(anchor: Date, spanne: MatrixSpanne): { von: string; bis: string; label: string } {
-  if (spanne === 'monat') {
-    const start = new Date(anchor.getFullYear(), anchor.getMonth(), 1);
-    const end = new Date(anchor.getFullYear(), anchor.getMonth() + 1, 0);
-    return {
-      von: toIso(start),
-      bis: toIso(end),
-      label: `${MONATE[start.getMonth()]} ${start.getFullYear()}`,
-    };
-  }
-  const days = spanne === '1w' ? 7 : spanne === '2w' ? 14 : 28;
-  const start = mondayOf(anchor);
-  const end = addDays(start, days - 1);
-  return {
-    von: toIso(start),
-    bis: toIso(end),
-    label: `${String(start.getDate()).padStart(2, '0')}.${String(start.getMonth() + 1).padStart(2, '0')}. – ${String(end.getDate()).padStart(2, '0')}.${String(end.getMonth() + 1).padStart(2, '0')}.${end.getFullYear()}`,
-  };
-}
-
-function stepAnchor(anchor: Date, spanne: MatrixSpanne, dir: -1 | 1): Date {
-  if (spanne === 'monat') {
-    return new Date(anchor.getFullYear(), anchor.getMonth() + dir, 1);
-  }
-  const step = spanne === '1w' ? 7 : spanne === '2w' ? 14 : 28;
-  return addDays(anchor, dir * step);
-}
+import {
+  SPANNEN,
+  WOCHENTAGE,
+  computeRange,
+  parseIso,
+  stepAnchor,
+  toIso,
+  type MatrixSpanne,
+} from './matrixZeitachse';
 
 interface Props {
   initialSpanne?: MatrixSpanne;
+  /** ISO-Datum, in dessen Woche/Monat die Matrix startet (Default: heute). */
+  initialAnchor?: string;
   compactTitle?: boolean;
 }
 
 export const AbwesenheitsMatrix: React.FC<Props> = ({
   initialSpanne = '2w',
+  initialAnchor,
   compactTitle = false,
 }) => {
   const [spanne, setSpanne] = useState<MatrixSpanne>(initialSpanne);
-  const [anchor, setAnchor] = useState<Date>(() => new Date());
+  const [anchor, setAnchor] = useState<Date>(() => (initialAnchor ? parseIso(initialAnchor) : new Date()));
   const [kolonneId, setKolonneId] = useState<string>('');
   const [daten, setDaten] = useState<AbwesenheitsMatrixDaten | null>(null);
   const [laden, setLaden] = useState(true);
@@ -162,7 +109,7 @@ export const AbwesenheitsMatrix: React.FC<Props> = ({
 
   const kollisionenGesamt = daten?.kollisionen.length ?? 0;
 
-  return (
+  const matrixInhalt = (
     <section
       aria-labelledby="abwesenheits-matrix-heading"
       className="min-w-0 max-w-full overflow-hidden rounded-lg border border-ink-border bg-surface shadow-[0_1px_2px_rgba(0,0,0,0.05)]"
@@ -349,12 +296,12 @@ export const AbwesenheitsMatrix: React.FC<Props> = ({
                         title={tooltipParts.join(' · ')}
                         className={[
                           'min-w-[44px] border-b border-r border-ink-border/80 px-1 py-2 text-center font-medium tabular-nums',
-                          isHeute ? 'bg-[#FDF0E7] text-[#9A3412] ring-1 ring-inset ring-[#C2410C]/40' : '',
+                          isHeute ? 'bg-primary-50 text-primary-700 ring-1 ring-inset ring-primary-600/40' : '',
                           !isHeute && isWeekend ? 'bg-surface-sunken/70 text-ink-muted' : '',
                           hasKollision ? 'bg-danger-50 text-[#B91C1C]' : '',
                         ].join(' ')}
                       >
-                        <div className="text-[10px] font-medium leading-tight opacity-80">
+                        <div className="text-[10px] font-medium leading-tight">
                           {WOCHENTAGE[dow]}
                         </div>
                         <div className="text-xs font-semibold leading-tight">
@@ -518,5 +465,18 @@ export const AbwesenheitsMatrix: React.FC<Props> = ({
         )}
       </div>
     </section>
+  );
+
+  if (compactTitle) return matrixInhalt;
+
+  return (
+    <ResizableMaximizeCanvas
+      storageKey="abwesenheits-matrix"
+      title="Mitarbeiter-Zeitachsen-Matrix"
+      subtitle={daten ? `${daten.zeilen.length} Mitarbeiter` : undefined}
+      bodyClassName="p-0 sm:p-0"
+    >
+      {matrixInhalt}
+    </ResizableMaximizeCanvas>
   );
 };

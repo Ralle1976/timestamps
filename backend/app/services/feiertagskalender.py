@@ -36,10 +36,10 @@ def _easter(jahr: int) -> date:
     g = (b - f + 1) // 3
     h = (19 * a + b - d - g + 15) % 30
     i, k = divmod(c, 4)
-    l = (32 + 2 * e + 2 * i - h - k) % 7
-    m = (a + 11 * h + 22 * l) // 451
-    monat = (h + l - 7 * m + 114) // 31
-    tag = ((h + l - 7 * m + 114) % 31) + 1
+    ell = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 22 * ell) // 451
+    monat = (h + ell - 7 * m + 114) // 31
+    tag = ((h + ell - 7 * m + 114) % 31) + 1
     return date(jahr, monat, tag)
 
 

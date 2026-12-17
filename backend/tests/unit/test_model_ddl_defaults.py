@@ -11,14 +11,24 @@ No test had rendered the models' DDL before.
 import app.models  # noqa: F401 - registers every table on Base.metadata
 from app.db.database import Base
 from sqlalchemy.dialects import postgresql
-from sqlalchemy.schema import CreateTable
+from sqlalchemy.schema import CreateIndex, CreateTable
 
 _DIALECT = postgresql.dialect()
-_QUOTED_FUNCTIONS = ("DEFAULT 'uuid_generate_v4()'", "DEFAULT 'NOW()'")
+_QUOTED_FUNCTIONS = ("DEFAULT 'uuid_generate_v4()'", "DEFAULT 'NOW()'", "DEFAULT 'CURRENT_DATE'")
 
 
 def _tables():
     return sorted(Base.metadata.tables.values(), key=lambda table: table.name)
+
+
+def test_every_index_renders_its_ddl():
+    # create_all (test-db bootstrap, fresh install) renders indexes too: the
+    # partial index below once declared its WHERE with the Text TYPE instead of
+    # text(), which made every create_all fail with "SQL expression element
+    # for DDL constraint expected".
+    indexes = [index for table in _tables() for index in sorted(table.indexes, key=lambda i: i.name)]
+    ddl = {index.name: str(CreateIndex(index).compile(dialect=_DIALECT)) for index in indexes}
+    assert "WHERE ist_haupt" in ddl["uq_kolonne_mitglied_haupt"], ddl["uq_kolonne_mitglied_haupt"]
 
 
 def test_every_table_renders_without_quoted_function_defaults():

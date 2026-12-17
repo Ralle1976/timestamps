@@ -56,7 +56,6 @@ from app.models.schichtplan_schemas import (
 from app.repositories.audit_repo import AuditRepo
 from app.repositories.schichtplan_repo import SchichtplanRepo
 from app.repositories.tenant_settings_repo import TenantSettingsRepo
-from app.services.schicht_guards import GuardErgebnis
 from app.services.schichtplan_service import (
     SchichtGuardBlock, SchichtplanFehler, SchichtplanService,
 )
@@ -426,7 +425,6 @@ async def get_zuschlaege(
 ):
     if (bis - von).days > 62:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Zeitraum max. 62 Tage")
-    settings = await TenantSettingsRepo(db).get_or_create(tenant_id=tenant_id)
     try:
         zeilen = await ZuschlagService(db).zeilen(tenant_id=tenant_id, von=von, bis=bis)
     except (SchichtplanFehler, SchichtZyklusFehler) as exc:

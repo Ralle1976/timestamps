@@ -21,7 +21,7 @@ export interface StepVideoGuide {
 }
 
 export const VIDEO_KATEGORIEN: { id: VideoKategorie; label: string }[] = [
-  { id: 'alle', label: 'Alle Videos (15)' },
+  { id: 'alle', label: 'Alle Videos (17)' },
   { id: 'einstieg', label: '1. Ersteinweisung & Feld' },
   { id: 'stammdaten', label: '2. Personal, Rechte & Modelle' },
   { id: 'planung_lohn', label: '3. Planung, Aufträge & Lohn' },
@@ -200,7 +200,7 @@ export const DEMO_STEP_VIDEOS: StepVideoGuide[] = [
   },
   {
     id: '14',
-    title: '14 · Ressourcenplaner Pro, Auslastungsmonitor & VR/AR Admin-Zentrale',
+    title: '14 · Einsatzplaner, Auslastungsmonitor & 3D-Leitstand',
     role: 'Disposition / Bauleitung / Admin',
     demoRolle: 'admin',
     category: 'planung_lohn',
@@ -209,12 +209,12 @@ export const DEMO_STEP_VIDEOS: StepVideoGuide[] = [
     file: '/videos/14-ressourcenplaner-auslastung-vr-cockpit.webm',
     targetRoute: '/planer',
     summary:
-      'Eigene Sculta-3D-Symbole für Mitarbeiter, Fahrzeuge & Maschinen, Auftragsplaner nach Baustelle, Quartal-Grobplanung, Auslastungsregler und WebXR VR/AR-Schaltzentrale.',
+      'Übersichtliche Symbole für Mitarbeiter, Fahrzeuge & Maschinen, Auftragsplaner nach Baustelle, Quartal-Grobplanung, Auslastungsregler und 3D-Leitstand.',
   },
   {
     id: '15',
-    title: '15 · Landingpage, EU/DACH-Rechtskompass, GoBD-Doku & API-Sandbox',
-    role: 'Entscheider / Prüfer / Entwickler',
+    title: '15 · Startseite, EU/DACH-Rechtskompass, GoBD-Doku & Schnittstellen-Test',
+    role: 'Entscheider / Prüfer / IT',
     demoRolle: 'admin',
     category: 'api_audit',
     categoryLabel: 'Audit, Kiosk & API',
@@ -222,6 +222,32 @@ export const DEMO_STEP_VIDEOS: StepVideoGuide[] = [
     file: '/videos/15-api-sandbox-rechtskompass-gobd.webm',
     targetRoute: '/audit',
     summary:
-      'Getrennter Original-Login & Demo-Schnellstart, ehrlicher EU/DACH-Rechtskompass inkl. BAG 5 AZR 51/24, GoBD-Verfahrensdokumentation und eigenständiger REST-API-Sandbox-Container.',
+      'Getrennter Firmen-Login & Demo-Schnellstart, ehrlicher EU/DACH-Rechtskompass, GoBD-Verfahrensdokumentation und getrennte Testumgebung für Buchhaltungs-Schnittstellen.',
+  },
+  {
+    id: '16',
+    title: '16 · Planer 2.0: Wochenplaner & Auftragszuweisung (Fokus-Zoom)',
+    role: 'Disponent / Bauleitung',
+    demoRolle: 'admin',
+    category: 'planung_lohn',
+    categoryLabel: 'Planung, Aufträge & Lohn',
+    duration: 'ca. 50 Sek.',
+    file: '/videos/planer-wochenplan.webm',
+    targetRoute: '/planer',
+    summary:
+      'Automatisch gezoomter 720p-Fokus-Walkthrough: Zeithorizont wählen, Auftrag aus dem Dock zuweisen, Zellen markieren, Live-Konflikte prüfen und Einsätze bestätigen.',
+  },
+  {
+    id: '17',
+    title: '17 · Planer 2.0: Projektphasen, Meilensteine & Serientermine (Fokus-Zoom)',
+    role: 'Disponent / Bauleitung',
+    demoRolle: 'admin',
+    category: 'planung_lohn',
+    categoryLabel: 'Planung, Aufträge & Lohn',
+    duration: 'ca. 50 Sek.',
+    file: '/videos/planer-serien-phasen.webm',
+    targetRoute: '/planer',
+    summary:
+      'Fokus-Walkthrough für Bauabschnitte & Serien: Projektphase mit Meilenstein definieren, Vorschau prüfen, bestätigen und Serientermine mit Feiertagsautomatik planen.',
   },
 ];

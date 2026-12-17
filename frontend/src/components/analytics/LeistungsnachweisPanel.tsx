@@ -1,27 +1,38 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import {
-  AlertTriangle,
-  Briefcase,
-  CheckCircle2,
-  ChevronDown,
-  ChevronUp,
-  Download,
-  FileSpreadsheet,
-  FileText,
-  Globe2,
-  Printer,
-} from 'lucide-react';
+/**
+ * Leistungsnachweis: Soll/Ist je Auftrag mit VMA und Uebernachtung.
+ * Der Stand der BMF-Pauschalen des Zeitraums steht als Hinweis ueber der
+ * Auswertung; vor jedem Export prueft das Panel ihn noch einmal.
+ */
+
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronDown, ChevronUp, Download, FileSpreadsheet, FileText, Printer } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { Card, CardContent, CardHeader, CardTitle, ErrorBanner, Spinner } from '../common';
+import { ErrorBanner, Spinner } from '../common';
+import { BmfPauschalenTabelle, BmfStatusBanner, warneBmfVorExport } from '../bmf';
+import { EfzgHinweisSlot } from './EfzgHinweisSlot';
 import {
+  fetchArbeitsnachweis,
+  fetchBmfPauschalen,
   fetchLeistungsnachweis,
-  fetchVmaPauschalen,
+  fetchLeistungsnachweisMitarbeiter,
   getErrorMessage,
   savePortfolioExport,
+  type ArbeitsnachweisResponse,
+  type BmfPauschaleLand,
+  type LeistungsnachweisMitarbeiterResponse,
   type LeistungsnachweisResponse,
-  type VmaPauschaleLand,
 } from '../../services';
-import { formatStunden } from '../../utils/analytics';
+import { LeistungsnachweisMitarbeiterListe } from './LeistungsnachweisMitarbeiterListe';
+import { formatSaldo, formatStunden } from '../../utils/analytics';
+import { useAuth } from '../../hooks/useAuth';
+import { LeistungsnachweisAuftragCard } from './LeistungsnachweisAuftragCard';
+import { LeistungsnachweisDiagramm } from './LeistungsnachweisDiagramm';
+import {
+  LeistungsnachweisFilter,
+  type LeistungsnachweisAenderung,
+  type LeistungsnachweisFilterWerte,
+} from './LeistungsnachweisFilter';
+import { LeistungsnachweisSummen } from './LeistungsnachweisSummen';
 
 interface Props {
   initialAuftragId?: string;
@@ -39,72 +50,129 @@ export const LeistungsnachweisPanel: React.FC<Props> = ({
   initialAuftragId = '',
   canExport = true,
 }) => {
-  const [von, setVon] = useState(() => {
-    const d = new Date();
-    return localIso(new Date(d.getFullYear(), d.getMonth(), 1));
+  const [filter, setFilter] = useState<LeistungsnachweisFilterWerte>(() => {
+    const heute = new Date();
+    return {
+      von: localIso(new Date(heute.getFullYear(), heute.getMonth(), 1)),
+      bis: localIso(heute),
+      bereich: 'laufend',
+      modus: 'detail',
+    };
   });
-  const [bis, setBis] = useState(() => localIso(new Date()));
-  const [bereich, setBereich] = useState<'laufend' | 'abgeschlossen' | 'alle'>('laufend');
-  const [modus, setModus] = useState<'kompakt' | 'detail'>('detail');
   const [auftragId, setAuftragId] = useState(initialAuftragId);
   const [userId, setUserId] = useState('');
+  const [perspektive, setPerspektive] = useState<'auftrag' | 'mitarbeiter'>('auftrag');
   const [daten, setDaten] = useState<LeistungsnachweisResponse | null>(null);
+  const [maDaten, setMaDaten] = useState<LeistungsnachweisMitarbeiterResponse | null>(null);
+  const [arbeitsnachweis, setArbeitsnachweis] = useState<ArbeitsnachweisResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [exporting, setExporting] = useState<string | null>(null);
-  const [showBmfTable, setShowBmfTable] = useState(false);
-  const [bmfRows, setBmfRows] = useState<VmaPauschaleLand[]>([]);
+  const [zeigeLaender, setZeigeLaender] = useState(false);
+  const [laender, setLaender] = useState<BmfPauschaleLand[] | null>(null);
+  const { isAdmin } = useAuth();
+  // zwei schnelle Filterwechsel: nur die Antwort der juengsten Anfrage darf
+  // Daten, Fehler und Loading-Status setzen (Muster wie BmfPauschalenCard)
+  const ladeNummer = useRef(0);
 
   useEffect(() => {
     if (initialAuftragId) setAuftragId(initialAuftragId);
   }, [initialAuftragId]);
 
+  const query = useMemo(
+    () => ({
+      von_datum: filter.von,
+      bis_datum: filter.bis,
+      bereich: filter.bereich,
+      modus: filter.modus,
+      ...(auftragId ? { auftrag_id: auftragId } : {}),
+      ...(userId ? { user_id: userId } : {}),
+    }),
+    [filter, auftragId, userId]
+  );
+
+  const anQuery = useMemo(
+    () => ({
+      von_datum: filter.von,
+      bis_datum: filter.bis,
+      ...(userId ? { user_id: userId } : {}),
+    }),
+    [filter.von, filter.bis, userId],
+  );
+
   const laden = useCallback(async () => {
+    const nummer = ++ladeNummer.current;
     setLoading(true);
     setError(null);
     try {
-      const res = await fetchLeistungsnachweis({
-        von_datum: von,
-        bis_datum: bis,
-        bereich,
-        modus,
-        ...(auftragId ? { auftrag_id: auftragId } : {}),
-        ...(userId ? { user_id: userId } : {}),
-      });
-      setDaten(res);
+      const anPromise =
+        typeof fetchArbeitsnachweis === 'function'
+          ? fetchArbeitsnachweis(anQuery)
+              .then((res) =>
+                res && typeof res === 'object' && 'zeitraum' in res && 'summe' in res ? res : null
+              )
+              .catch(() => null)
+          : Promise.resolve(null);
+      if (perspektive === 'mitarbeiter') {
+        const [antwort, anAntwort] = await Promise.all([
+          fetchLeistungsnachweisMitarbeiter({ ...query, perspektive: 'mitarbeiter' }),
+          anPromise,
+        ]);
+        if (nummer !== ladeNummer.current) return;
+        setMaDaten(antwort);
+        setArbeitsnachweis(anAntwort);
+      } else {
+        const [antwort, anAntwort] = await Promise.all([
+          fetchLeistungsnachweis({ ...query, perspektive: 'auftrag' }),
+          anPromise,
+        ]);
+        if (nummer !== ladeNummer.current) return;
+        setDaten(antwort);
+        setArbeitsnachweis(anAntwort);
+      }
     } catch (err) {
-      setError(getErrorMessage(err));
+      if (nummer === ladeNummer.current) setError(getErrorMessage(err));
     } finally {
-      setLoading(false);
+      if (nummer === ladeNummer.current) setLoading(false);
     }
-  }, [von, bis, bereich, modus, auftragId, userId]);
+  }, [query, anQuery, perspektive]);
 
   useEffect(() => {
     void laden();
   }, [laden]);
 
-  const loadBmf = async () => {
-    if (!showBmfTable && bmfRows.length === 0) {
-      try {
-        const res = await fetchVmaPauschalen();
-        setBmfRows(res.pauschalen);
-      } catch {
-        // ignore secondary error
-      }
-    }
-    setShowBmfTable((v) => !v);
+  // die Tabelle gehoert zum Ende des Zeitraums - derselbe Stand wie der Hinweis darueber
+  useEffect(() => {
+    if (!zeigeLaender) return;
+    let ueberholt = false;
+    fetchBmfPauschalen(filter.bis)
+      .then((stand) => {
+        if (!ueberholt) setLaender(stand.pauschalen);
+      })
+      .catch((err) => {
+        if (ueberholt) return;
+        setZeigeLaender(false);
+        toast.error(getErrorMessage(err));
+      });
+    return () => {
+      ueberholt = true;
+    };
+  }, [zeigeLaender, filter.bis]);
+
+  const aendern = (aenderung: LeistungsnachweisAenderung) => {
+    const { auftragId: auftrag, userId: user, ...werte } = aenderung;
+    setFilter((alt) => ({ ...alt, ...werte }));
+    if (auftrag !== undefined) setAuftragId(auftrag);
+    if (user !== undefined) setUserId(user);
   };
 
-  const handleExport = async (fmt: 'csv' | 'xlsx' | 'pdf') => {
-    setExporting(fmt);
+  const handleExport = async (format: 'csv' | 'xlsx' | 'pdf') => {
+    setExporting(format);
     try {
-      const name = await savePortfolioExport('/analytics/leistungsnachweis', fmt, {
-        von_datum: von,
-        bis_datum: bis,
-        bereich,
-        modus,
-        ...(auftragId ? { auftrag_id: auftragId } : {}),
-        ...(userId ? { user_id: userId } : {}),
+      await warneBmfVorExport(filter.von, filter.bis);
+      const name = await savePortfolioExport('/analytics/leistungsnachweis', format, {
+        ...query,
+        perspektive,
       });
       toast.success(`Export gespeichert: ${name}`);
     } catch (err) {
@@ -114,400 +182,192 @@ export const LeistungsnachweisPanel: React.FC<Props> = ({
     }
   };
 
-  const maxH = Math.max(
-    1,
-    ...(daten?.auftraege.map((o) => Math.max(o.ist_stunden, o.budget_stunden ?? 0)) ?? [1])
-  );
+  const handleArbeitsnachweisExport = async (format: 'csv' | 'xlsx' | 'pdf') => {
+    setExporting(`an-${format}`);
+    try {
+      const name = await savePortfolioExport('/analytics/arbeitsnachweis', format, {
+        von_datum: filter.von,
+        bis_datum: filter.bis,
+        ...(userId ? { user_id: userId } : {}),
+      });
+      toast.success(`Arbeitsnachweis exportiert: ${name}`);
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+    } finally {
+      setExporting(null);
+    }
+  };
+  const handleArbeitsnachweisPdf = () => handleArbeitsnachweisExport('pdf');
+
+  const aktivDaten = perspektive === 'mitarbeiter' ? maDaten : daten;
+  const aktualitaet = aktivDaten?.bmf_aktualitaet;
+  const hinweisLink =
+    !aktualitaet || aktualitaet.status === 'bestaetigt'
+      ? undefined
+      : isAdmin
+        ? { label: 'In den Einstellungen prüfen', to: '/einstellungen#bmf-pauschalen' }
+        : { label: 'Erklärung in der Hilfe', to: '/hilfe' };
+  const tabellenStand =
+    aktualitaet?.stand_datum && aktualitaet.gueltig_ab
+      ? { stand_datum: aktualitaet.stand_datum, gueltig_ab: aktualitaet.gueltig_ab }
+      : null;
 
   return (
     <div className="space-y-4" data-testid="leistungsnachweis-panel">
-      {/* Filterleiste */}
-      <Card variant="bordered">
-        <CardContent className="space-y-3 py-4">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
-            <div>
-              <label htmlFor="ln-von" className="mb-1 block text-xs font-medium text-ink-muted">
-                Von
-              </label>
-              <input
-                id="ln-von"
-                type="date"
-                value={von}
-                onChange={(e) => setVon(e.target.value)}
-                className="min-h-[42px] w-full rounded-md border border-ink-border bg-surface px-2.5 text-xs text-ink"
-              />
-            </div>
-            <div>
-              <label htmlFor="ln-bis" className="mb-1 block text-xs font-medium text-ink-muted">
-                Bis
-              </label>
-              <input
-                id="ln-bis"
-                type="date"
-                value={bis}
-                onChange={(e) => setBis(e.target.value)}
-                className="min-h-[42px] w-full rounded-md border border-ink-border bg-surface px-2.5 text-xs text-ink"
-              />
-            </div>
-            <div>
-              <label htmlFor="ln-bereich" className="mb-1 block text-xs font-medium text-ink-muted">
-                Bereich / Status
-              </label>
-              <select
-                id="ln-bereich"
-                value={bereich}
-                onChange={(e) => setBereich(e.target.value as 'laufend' | 'abgeschlossen' | 'alle')}
-                className="min-h-[42px] w-full rounded-md border border-ink-border bg-surface px-2.5 text-xs text-ink"
-              >
-                <option value="laufend">Laufende Aufträge</option>
-                <option value="abgeschlossen">Abgeschlossene Aufträge</option>
-                <option value="alle">Alle Aufträge</option>
-              </select>
-            </div>
-            <div>
-              <label htmlFor="ln-ma" className="mb-1 block text-xs font-medium text-ink-muted">
-                Mitarbeiter
-              </label>
-              <select
-                id="ln-ma"
-                value={userId}
-                onChange={(e) => setUserId(e.target.value)}
-                className="min-h-[42px] w-full rounded-md border border-ink-border bg-surface px-2.5 text-xs text-ink"
-              >
-                <option value="">Alle Mitarbeiter</option>
-                {(daten?.auswaehlbare_mitarbeiter ?? []).map((m) => (
-                  <option key={m.user_id} value={m.user_id}>
-                    {m.name} {m.personalnummer ? `(#${m.personalnummer})` : ''}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label htmlFor="ln-modus" className="mb-1 block text-xs font-medium text-ink-muted">
-                Auswertungstiefe
-              </label>
-              <select
-                id="ln-modus"
-                value={modus}
-                onChange={(e) => setModus(e.target.value as 'kompakt' | 'detail')}
-                className="min-h-[42px] w-full rounded-md border border-ink-border bg-surface px-2.5 text-xs text-ink"
-              >
-                <option value="detail">Detailauswertung (Leistung / Team)</option>
-                <option value="kompakt">Kompaktauswertung (Summen)</option>
-              </select>
-            </div>
-            <div className="flex flex-wrap items-end gap-1.5">
-              {canExport && (
-                <>
-                  <button
-                    type="button"
-                    disabled={exporting !== null}
-                    onClick={() => void handleExport('csv')}
-                    className="inline-flex min-h-[42px] items-center gap-1 rounded border border-ink-strong bg-surface px-2.5 text-xs font-semibold text-ink hover:bg-surface-sunken"
-                  >
-                    <FileSpreadsheet className="h-3.5 w-3.5 text-success-600" aria-hidden="true" />
-                    CSV
-                  </button>
-                  <button
-                    type="button"
-                    disabled={exporting !== null}
-                    onClick={() => void handleExport('xlsx')}
-                    className="inline-flex min-h-[42px] items-center gap-1 rounded border border-ink-strong bg-surface px-2.5 text-xs font-semibold text-ink hover:bg-surface-sunken"
-                  >
-                    <Download className="h-3.5 w-3.5 text-primary-600" aria-hidden="true" />
-                    XLSX
-                  </button>
-                  <button
-                    type="button"
-                    disabled={exporting !== null}
-                    onClick={() => void handleExport('pdf')}
-                    className="inline-flex min-h-[42px] items-center gap-1 rounded border border-ink-strong bg-surface px-2.5 text-xs font-semibold text-ink hover:bg-surface-sunken"
-                  >
-                    <Printer className="h-3.5 w-3.5 text-danger-600" aria-hidden="true" />
-                    PDF
-                  </button>
-                </>
-              )}
-            </div>
-          </div>
-
-          {auftragId && (
-            <div className="flex items-center justify-between rounded bg-primary-50 px-3 py-1.5 text-xs text-primary-800">
-              <span>Gefiltert auf einen konkreten Auftrag.</span>
-              <button
-                type="button"
-                onClick={() => setAuftragId('')}
-                className="font-semibold underline"
-              >
-                Filter aufheben (alle im Bereich)
-              </button>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* BMF Aktualitäts-Hinweis & Ländersätze (VMA + Übernachtung) */}
-      {daten?.bmf_aktualitaet && (
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div
-          className={`rounded-lg border px-4 py-3 text-xs ${
-            daten.bmf_aktualitaet.veraltet
-              ? 'border-warning-600/40 bg-warning-50 text-ink'
-              : 'border-ink-border bg-surface-canvas text-ink-muted'
-          }`}
+          role="group"
+          aria-label="Leistungsnachweis Perspektive"
+          className="inline-flex rounded-md border border-ink-strong bg-surface p-0.5"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="flex items-center gap-1.5 font-medium text-ink">
-              <Globe2 className="h-4 w-4 text-primary-600" aria-hidden="true" />
-              {daten.bmf_aktualitaet.warnung}
-            </span>
+          <button
+            type="button"
+            data-testid="ln-perspektive-auftrag"
+            onClick={() => setPerspektive('auftrag')}
+            className={
+              perspektive === 'auftrag'
+                ? 'min-h-[38px] rounded px-3 text-xs font-semibold bg-primary-600 text-white'
+                : 'min-h-[38px] rounded px-3 text-xs font-medium text-ink hover:bg-surface-sunken'
+            }
+          >
+            Nach Auftrag
+          </button>
+          <button
+            type="button"
+            data-testid="ln-perspektive-mitarbeiter"
+            onClick={() => setPerspektive('mitarbeiter')}
+            className={
+              perspektive === 'mitarbeiter'
+                ? 'min-h-[38px] rounded px-3 text-xs font-semibold bg-primary-600 text-white'
+                : 'min-h-[38px] rounded px-3 text-xs font-medium text-ink hover:bg-surface-sunken'
+            }
+          >
+            Nach Mitarbeiter
+          </button>
+        </div>
+        {canExport && (
+          <button
+            type="button"
+            data-testid="ln-arbeitsnachweis-pdf"
+            disabled={exporting !== null}
+            onClick={() => void handleArbeitsnachweisPdf()}
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded border border-ink-strong bg-surface px-3 text-xs font-semibold text-ink hover:bg-surface-sunken"
+          >
+            <FileText className="h-3.5 w-3.5 text-primary-600" aria-hidden="true" />
+            Arbeitsnachweis (PDF)
+          </button>
+        )}
+      </div>
+
+      <LeistungsnachweisFilter
+        filter={filter}
+        auftragId={auftragId}
+        userId={userId}
+        mitarbeiter={aktivDaten?.auswaehlbare_mitarbeiter ?? []}
+        exporting={exporting !== null}
+        canExport={canExport}
+        onChange={aendern}
+        onExport={(format) => void handleExport(format)}
+      />
+
+      {aktualitaet && (
+        <>
+          <BmfStatusBanner aktualitaet={aktualitaet} link={hinweisLink} />
+          <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => void loadBmf()}
-              className="inline-flex items-center gap-1 font-semibold text-primary-700 hover:underline"
+              aria-expanded={zeigeLaender}
+              onClick={() => setZeigeLaender((offen) => !offen)}
+              className="inline-flex min-h-[36px] items-center gap-1 rounded-md px-2 text-sm font-semibold text-primary-700 hover:underline"
             >
-              BMF In-/Auslandspauschalen ({daten.bmf_aktualitaet.stand_jahr})
-              {showBmfTable ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+              Ländersätze {zeigeLaender ? 'ausblenden' : 'anzeigen'}
+              {zeigeLaender ? (
+                <ChevronUp className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <ChevronDown className="h-4 w-4" aria-hidden="true" />
+              )}
             </button>
+            {/* der Knopf kippt sofort auf "ausblenden": bis die Tabelle da ist,
+                zeigt der Spinner neben ihm, dass noch geladen wird */}
+            {zeigeLaender && !laender && <Spinner size="sm" />}
           </div>
-          {showBmfTable && bmfRows.length > 0 && (
-            <div className="mt-3 overflow-x-auto border-t border-ink-border pt-2">
-              <table className="min-w-full text-[11px]">
-                <thead>
-                  <tr className="text-left text-ink-muted">
-                    <th className="py-1 pr-3">Land / Stadt</th>
-                    <th className="py-1 pr-3 text-right">VMA ≥24h</th>
-                    <th className="py-1 pr-3 text-right">VMA ≥8h / An-/Abreise</th>
-                    <th className="py-1 text-right">Übernachtung (BMF)</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {bmfRows.slice(0, 12).map((r) => (
-                    <tr key={r.code} className="border-t border-ink-border/50">
-                      <td className="py-1 pr-3 font-medium text-ink">
-                        {r.land}
-                        {r.stadt ? ` · ${r.stadt}` : ''}
-                      </td>
-                      <td className="py-1 pr-3 text-right tabular-nums">{r.vma_24h_eur} €</td>
-                      <td className="py-1 pr-3 text-right tabular-nums">{r.vma_8h_eur} €</td>
-                      <td className="py-1 text-right tabular-nums">{r.uebernachtung_eur} €</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+          {zeigeLaender && laender && (
+            <BmfPauschalenTabelle pauschalen={laender} stand={tabellenStand} />
           )}
-        </div>
+        </>
       )}
 
       <ErrorBanner message={error} />
 
-      {loading && !daten ? (
+      {loading && !aktivDaten ? (
         <Spinner size="md" />
+      ) : perspektive === 'mitarbeiter' && maDaten ? (
+        <LeistungsnachweisMitarbeiterListe daten={maDaten} modus={filter.modus} />
       ) : daten ? (
         <>
-          {/* Summenkarten */}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            <Card variant="bordered">
-              <CardContent className="py-3">
-                <div className="text-[11px] text-ink-muted">Aufträge</div>
-                <div className="text-xl font-bold tabular-nums text-ink">{daten.summe.auftraege}</div>
-              </CardContent>
-            </Card>
-            <Card variant="bordered">
-              <CardContent className="py-3">
-                <div className="text-[11px] text-ink-muted">Budget (Vor-Kalk.)</div>
-                <div className="text-xl font-bold tabular-nums text-ink">
-                  {formatStunden(daten.summe.budget_stunden)}
-                </div>
-              </CardContent>
-            </Card>
-            <Card variant="bordered">
-              <CardContent className="py-3">
-                <div className="text-[11px] text-ink-muted">Ist gesamt</div>
-                <div className="text-xl font-bold tabular-nums text-primary-700">
-                  {formatStunden(daten.summe.ist_stunden)}
-                </div>
-              </CardContent>
-            </Card>
-            <Card variant="bordered">
-              <CardContent className="py-3">
-                <div className="text-[11px] text-ink-muted">Produktiv-Quote</div>
-                <div className="text-xl font-bold tabular-nums text-success-600">
-                  {daten.summe.produktivitaet_prozent} %
-                </div>
-              </CardContent>
-            </Card>
-            <Card variant="bordered">
-              <CardContent className="py-3">
-                <div className="text-[11px] text-ink-muted">VMA &amp; Übernachtung</div>
-                <div className="text-base font-bold tabular-nums text-ink">
-                  {(daten.summe.vma_eur + daten.summe.uebernachtung_eur).toFixed(2)} €
-                </div>
-              </CardContent>
-            </Card>
-            {daten.finanzen_sichtbar && daten.summe.lohnkosten_eur !== null && (
-              <Card variant="bordered">
-                <CardContent className="py-3">
-                  <div className="text-[11px] text-ink-muted">Lohnkosten (Nachkalk.)</div>
-                  <div className="text-base font-bold tabular-nums text-ink">
-                    {daten.summe.lohnkosten_eur.toFixed(2)} €
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-          </div>
+          <LeistungsnachweisSummen summe={daten.summe} finanzenSichtbar={daten.finanzen_sichtbar} />
 
-          {/* Aussagekräftiges SVG-Diagramm: Soll-Budget vs. Produktive & Unproduktive Ist-Stunden */}
-          {daten.auftraege.length > 0 && (
-            <Card variant="elevated">
-              <CardHeader>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <CardTitle className="flex items-center gap-2 text-base">
-                    <Briefcase className="h-4 w-4 text-primary-600" aria-hidden="true" />
-                    Budget-Vergleich &amp; Produktivität je Auftrag (SVG)
-                  </CardTitle>
-                  <div className="flex flex-wrap items-center gap-3 text-[11px] text-ink-muted">
-                    <span className="inline-flex items-center gap-1">
-                      <span className="h-2.5 w-2.5 rounded-sm bg-slate-300" />
-                      Soll-Budget
+          {daten.auftraege.length > 0 && <LeistungsnachweisDiagramm auftraege={daten.auftraege} />}
+
+          {arbeitsnachweis?.zeitraum && arbeitsnachweis?.summe && (
+            <section
+              aria-label="Arbeitsnachweis Zusammenfassung"
+              data-testid="leistungsnachweis-arbeitsnachweis-card"
+              className="rounded-lg border border-ink-border bg-surface p-4 space-y-3"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-sm font-semibold text-ink">
+                    Arbeitsnachweis im Zeitraum ({arbeitsnachweis.zeitraum.von} bis {arbeitsnachweis.zeitraum.bis})
+                  </h3>
+                  <p className="text-xs text-ink-muted">
+                    {arbeitsnachweis.summe.mitarbeiter} Mitarbeiter · Soll{' '}
+                    <span className="tabular-nums font-medium text-ink">
+                      {formatStunden(arbeitsnachweis.summe.soll_stunden)}
+                    </span>{' '}
+                    · Ist{' '}
+                    <span className="tabular-nums font-medium text-ink">
+                      {formatStunden(arbeitsnachweis.summe.ist_stunden)}
+                    </span>{' '}
+                    · Saldo{' '}
+                    <span className="tabular-nums font-medium text-ink">
+                      {formatSaldo(arbeitsnachweis.summe.saldo_stunden)}
+                    </span>{' '}
+                    · Krank {formatStunden(arbeitsnachweis.summe.krank_stunden)} · ArbZG-Verstöße:{' '}
+                    <span className="tabular-nums font-medium text-ink">
+                      {arbeitsnachweis.summe.arbzg_verstoesse}
                     </span>
-                    <span className="inline-flex items-center gap-1">
-                      <span className="h-2.5 w-2.5 rounded-sm bg-primary-600" />
-                      Produktiv
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <span className="h-2.5 w-2.5 rounded-sm bg-amber-600" />
-                      Unproduktiv / Rüstzeit
-                    </span>
-                  </div>
+                  </p>
                 </div>
-              </CardHeader>
-              <CardContent>
-                <svg
-                  role="img"
-                  aria-label="Soll-Budget und Ist-Stunden je Auftrag"
-                  viewBox={`0 0 720 ${Math.max(80, daten.auftraege.length * 36 + 20)}`}
-                  className="h-auto w-full"
-                >
-                  {daten.auftraege.map((o, i) => {
-                    const y = 12 + i * 36;
-                    const barW = 410;
-                    const sollW = o.budget_stunden ? Math.min(barW, (o.budget_stunden / maxH) * barW) : 0;
-                    const prodW = (o.produktiv_stunden / maxH) * barW;
-                    const unprodW = (o.unproduktiv_stunden / maxH) * barW;
-                    return (
-                      <g key={o.auftrag_id}>
-                        <text x={0} y={y + 11} fontSize={11} fontWeight="600" fill="currentColor">
-                          {(o.nummer ? `${o.nummer} ` : '') + o.name.slice(0, 26)}
-                        </text>
-                        {sollW > 0 && (
-                          <rect x={220} y={y + 2} width={sollW} height={18} rx={3} fill="#CBD5E1" opacity={0.6} />
-                        )}
-                        <rect
-                          x={220}
-                          y={y + 5}
-                          width={prodW}
-                          height={12}
-                          rx={2}
-                          fill={o.soll_ist_status === 'ueberschritten' ? '#B91C1C' : '#2563EB'}
-                        />
-                        {unprodW > 0 && (
-                          <rect x={220 + prodW} y={y + 5} width={unprodW} height={12} rx={2} fill="#D97706" />
-                        )}
-                        <text x={638} y={y + 15} fontSize={10.5} fill="currentColor" className="tabular-nums">
-                          {o.ist_stunden.toFixed(1)}h {o.budget_stunden ? `/ ${o.budget_stunden.toFixed(0)}h` : ''}
-                        </text>
-                      </g>
-                    );
-                  })}
-                </svg>
-              </CardContent>
-            </Card>
+                {canExport && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {(['csv', 'xlsx', 'pdf'] as const).map((fmt) => (
+                      <button
+                        key={fmt}
+                        type="button"
+                        disabled={exporting !== null}
+                        onClick={() => void handleArbeitsnachweisExport(fmt)}
+                        className="inline-flex min-h-[36px] items-center gap-1 rounded border border-ink-border bg-surface px-2.5 text-xs font-medium text-ink hover:bg-surface-sunken disabled:opacity-50"
+                      >
+                        {fmt === 'csv' && <Download className="h-3.5 w-3.5" aria-hidden="true" />}
+                        {fmt === 'xlsx' && <FileSpreadsheet className="h-3.5 w-3.5" aria-hidden="true" />}
+                        {fmt === 'pdf' && <Printer className="h-3.5 w-3.5" aria-hidden="true" />}
+                        Arbeitsnachweis {fmt.toUpperCase()}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+              <EfzgHinweisSlot
+                hinweise={arbeitsnachweis.efzg_hinweise}
+                zeitraumLabel={`${arbeitsnachweis.zeitraum.von} bis ${arbeitsnachweis.zeitraum.bis}`}
+              />
+            </section>
           )}
 
-          {/* Auftrags-Karten */}
           <div className="space-y-3">
-            {daten.auftraege.map((o) => (
-              <Card key={o.auftrag_id} variant="bordered">
-                <CardContent className="space-y-3 py-4">
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-base font-semibold text-ink">
-                          {o.name} {o.nummer ? `(${o.nummer})` : ''}
-                        </span>
-                        <span
-                          className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-medium ${
-                            o.soll_ist_status === 'ueberschritten'
-                              ? 'bg-red-100 text-red-800'
-                              : o.soll_ist_status === 'achtung'
-                                ? 'bg-amber-100 text-amber-800'
-                                : 'bg-green-100 text-green-800'
-                          }`}
-                        >
-                          {o.soll_ist_status === 'im_plan' ? (
-                            <CheckCircle2 className="h-3 w-3" />
-                          ) : (
-                            <AlertTriangle className="h-3 w-3" />
-                          )}
-                          {o.auslastung_prozent !== null ? `${o.auslastung_prozent} % Budget` : 'Ohne Budget'}
-                        </span>
-                      </div>
-                      <p className="text-xs text-ink-muted">
-                        {o.kunde ?? 'Intern'} {o.kolonne_name ? `· ${o.kolonne_name}` : ''} ·{' '}
-                        {o.buchungen_anzahl} Buchungen · {o.regieberichte_signiert}/{o.regieberichte_gesamt}{' '}
-                        Bautagesberichte signiert
-                        {o.uebernachtungen > 0
-                          ? ` · ${o.uebernachtungen} Übernachtung(en) (${o.uebernachtung_eur.toFixed(2)} €) + VMA ${o.vma_eur.toFixed(2)} €`
-                          : ''}
-                      </p>
-                    </div>
-                    <div className="text-right tabular-nums">
-                      <div className="text-sm font-bold text-ink">
-                        {o.ist_stunden.toFixed(2)} Std Ist
-                      </div>
-                      <div className="text-xs text-ink-muted">
-                        {o.produktiv_stunden.toFixed(1)}h prod. · {o.unproduktiv_stunden.toFixed(1)}h unprod.
-                      </div>
-                    </div>
-                  </div>
-
-                  {modus === 'detail' && (o.leistungen?.length || o.mitarbeiter?.length) ? (
-                    <div className="grid grid-cols-1 gap-3 border-t border-ink-border pt-3 text-xs md:grid-cols-2">
-                      {o.leistungen && o.leistungen.length > 0 && (
-                        <div>
-                          <div className="mb-1 font-semibold text-ink">Tätigkeiten / LV-Positionen</div>
-                          <ul className="space-y-1">
-                            {o.leistungen.map((l) => (
-                              <li key={l.bezeichnung} className="flex justify-between gap-2 text-ink-muted">
-                                <span className="truncate">{l.bezeichnung}</span>
-                                <span className="shrink-0 font-medium tabular-nums text-ink">
-                                  {l.ist_stunden.toFixed(1)}h ({l.buchungen}×)
-                                </span>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      )}
-                      {o.mitarbeiter && o.mitarbeiter.length > 0 && (
-                        <div>
-                          <div className="mb-1 font-semibold text-ink">Beteiligte Mitarbeiter</div>
-                          <ul className="space-y-1">
-                            {o.mitarbeiter.map((m) => (
-                              <li key={m.name} className="flex justify-between gap-2 text-ink-muted">
-                                <span>{m.name}</span>
-                                <span className="font-medium tabular-nums text-ink">
-                                  {m.ist_stunden.toFixed(1)}h ({m.buchungen}×)
-                                </span>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      )}
-                    </div>
-                  ) : null}
-                </CardContent>
-              </Card>
+            {daten.auftraege.map((auftrag) => (
+              <LeistungsnachweisAuftragCard key={auftrag.auftrag_id} auftrag={auftrag} modus={filter.modus} />
             ))}
           </div>
         </>

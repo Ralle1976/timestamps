@@ -16,7 +16,7 @@ import {
 import { enqueueOp } from '../offline/outbox';
 import { toDateString, computeDashboardStats, statistik_fenster } from '../utils';
 import type { ClockStatus } from '../utils';
-import type { ZeitEntry, DashboardStats, ClockInRequest, HistoryParams, TimeEntryType } from '../types';
+import type { ZeitEntry, DashboardStats, ClockInRequest, ClockInResponse, HistoryParams, TimeEntryType } from '../types';
 
 const HISTORY_PAGE_SIZE = 50;
 
@@ -95,7 +95,7 @@ interface TimeEntryState {
 
   // Actions
   setSelectedTimezone: (tz: string) => void;
-  performClockIn: (data: ClockInRequest) => Promise<void>;
+  performClockIn: (data: ClockInRequest) => Promise<ClockInResponse | undefined>;
   fetchTodayEntries: () => Promise<void>;
   setHistoryRange: (von: string, bis: string) => Promise<void>;
   loadMoreHistory: () => Promise<void>;
@@ -157,10 +157,11 @@ export const useTimeEntryStore = create<TimeEntryState>((set, get) => ({
       return;
     }
     try {
-      await clockIn(payload);
+      const response = await clockIn(payload);
       set({ currentStatus: statusAusTyp(data.typ) });
       await get().fetchTodayEntries();
       set({ isClockingIn: false });
+      return response;
     } catch (error) {
       if (istNetzwerkFehler(error)) {
         // Optimistischen Status behalten und in die Outbox; kein Fehlerbanner.
@@ -278,6 +279,7 @@ export const useTimeEntryStore = create<TimeEntryState>((set, get) => ({
         historyEntries: state.historyEntries.filter((entry) => entry.id !== id),
         isMutatingEntry: false,
       }));
+      await get().fetchTodayEntries();
     } catch (error) {
       if (istOffline()) {
         set((state) => ({

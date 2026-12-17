@@ -10,14 +10,16 @@ Ausland (BMF-Schreiben vom 05.12.2025, gueltig ab 01.01.2026):
 - Mahlzeitenkuerzung (20 % Fruehstueck, 40 % Mittag, 40 % Abend bezogen auf
   den vollen 24h-Satz).
 - Wichtig: Geschriebene Betraege (``vma_eur``, ``uebernachtung_pauschale_eur``)
-  werden bei Erfassung fixiert; vor Abrechnung/Auswertung warnt
-  ``pruefe_bmf_aktualitaet()``, falls das Bezugsjahr ueber dem Tabellenstand liegt.
+  werden bei Erfassung fixiert. Die Tabelle hier ist der mitgelieferte Standard;
+  Versionierung, Import und Jahres-Bestaetigung liegen in ``bmf_registry`` und
+  ``bmf_sync``. Vor der Reisekosten-Auswertung (Leistungsnachweis) und vor
+  jedem ihrer Exporte warnt dort ``aktualitaet_pruefen``.
 """
 import calendar
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal, ROUND_HALF_UP
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, Optional, Sequence, Tuple
 
 BMF_STAND_JAHR = 2026
 BMF_SCHREIBEN_DATUM = "2025-12-05"
@@ -128,32 +130,6 @@ def kuerze_verpflegung(
         abzug += vma_24h_eur * Decimal("0.40")
     ergebnis = max(Decimal("0.00"), vma_grund_eur - abzug)
     return ergebnis.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-
-
-def pruefe_bmf_aktualitaet(bezugsdatum: Optional[date] = None) -> Dict[str, object]:
-    """Prueft, ob der hinterlegte BMF-Tabellenstand fuer das Bezugsjahr aktuell ist."""
-    stichtag = bezugsdatum or date.today()
-    veraltet = stichtag.year > BMF_STAND_JAHR
-    warnung = (
-        f"Achtung: Das Auswertungsjahr {stichtag.year} liegt nach dem hinterlegten "
-        f"BMF-Stand {BMF_STAND_JAHR} (Schreiben vom {BMF_SCHREIBEN_DATUM}). Bitte aktuelle "
-        f"BMF-Auslandspauschalen pruefen, bevor die Reisekosten-Auswertung final abgerechnet wird."
-        if veraltet
-        else (
-            f"Tabellenstand BMF {BMF_STAND_JAHR} (Schreiben vom {BMF_SCHREIBEN_DATUM}, gültig ab "
-            f"{BMF_GUELTIG_AB}). Vor verbindlicher Lohnabrechnung bitte stets auf eventuelle "
-            f"unterjaehrige BMF-Aktualisierungen gegenpruefen — ohne Pruefung keine steuerliche Gewaehr."
-        )
-    )
-    return {
-        "stand_jahr": BMF_STAND_JAHR,
-        "bmf_schreiben_datum": BMF_SCHREIBEN_DATUM,
-        "gueltig_ab": BMF_GUELTIG_AB,
-        "quelle_url": BMF_QUELLE_URL,
-        "veraltet": veraltet,
-        "warnung": warnung,
-        "mahlzeiten_kuerzung": {"fruehstueck_prozent": 20, "mittag_prozent": 40, "abend_prozent": 40},
-    }
 
 
 # § 9 Abs. 4a Satz 6 EStG + BMF 25.11.2020 Rz. 55: Neubeginn bei >= 4 Wochen (28 Tage) Unterbrechung

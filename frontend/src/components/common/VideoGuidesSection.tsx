@@ -14,35 +14,32 @@ import {
 } from '../../data/videoGuides';
 import { useAuth } from '../../hooks';
 import { getErrorMessage } from '../../services';
-import { needsDemoRoleSwitch, useIsDemoMode } from '../layout/demoUtils';
+import { openDemoFeatureRoute, useIsDemoMode } from '../layout/demoUtils';
 import { cn } from '../../utils';
 
 export const VideoGuidesSection: React.FC = () => {
   const [kategorie, setKategorie] = useState<VideoKategorie>('alle');
   const [unavailable, setUnavailable] = useState<Record<string, boolean>>({});
   const [openingId, setOpeningId] = useState<string | null>(null);
+  const [playingId, setPlayingId] = useState<string | null>(null);
   const navigate = useNavigate();
   const demoMode = useIsDemoMode();
   const { user, isAuthenticated, canStampTime, demoLogin } = useAuth();
 
   const handleOpenDemoFeature = async (v: StepVideoGuide) => {
     if (openingId) return;
-    if (!demoMode) {
-      navigate(v.targetRoute);
-      return;
-    }
-    const authUser = isAuthenticated ? user : null;
-    if (!needsDemoRoleSwitch(authUser, canStampTime, v.demoRolle)) {
-      navigate(v.targetRoute);
-      return;
-    }
     setOpeningId(v.id);
     try {
-      await demoLogin(v.demoRolle);
-      if (typeof window !== 'undefined') {
-        window.dispatchEvent(new CustomEvent('timestamps:sandbox-changed'));
-      }
-      navigate(v.targetRoute);
+      await openDemoFeatureRoute({
+        demoMode,
+        isAuthenticated,
+        user,
+        canStampTime,
+        targetRolle: v.demoRolle,
+        targetRoute: v.targetRoute,
+        demoLogin,
+        navigate,
+      });
     } catch (err) {
       toast.error(getErrorMessage(err));
     } finally {
@@ -62,7 +59,7 @@ export const VideoGuidesSection: React.FC = () => {
           <Film className="h-5 w-5 text-primary-600" aria-hidden="true" />
           <div>
             <h2 className="text-xl font-bold text-ink">
-              Vertonte Video-Anleitungen (13 Praxis-Szenarien · A–Z)
+              Vertonte Video-Anleitungen ({DEMO_STEP_VIDEOS.length} Praxis-Szenarien · A–Z)
             </h2>
             <p className="text-xs text-ink-muted sm:text-sm">
               Einheitliche Studio-Vertonung über alle Rollen und Module — nach Lernphase und Aufgabenbereich filterbar.
@@ -76,7 +73,7 @@ export const VideoGuidesSection: React.FC = () => {
               type="button"
               onClick={() => setKategorie(cat.id)}
               className={cn(
-                'min-h-[38px] rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors',
+                'min-h-[40px] rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors',
                 kategorie === cat.id
                   ? 'border-primary-600 bg-primary-600 text-white'
                   : 'border-ink-border bg-surface text-ink hover:bg-surface-sunken'
@@ -115,16 +112,27 @@ export const VideoGuidesSection: React.FC = () => {
                   <Film className="mb-1.5 h-6 w-6 text-primary-600" aria-hidden="true" />
                   Studio-Video wird gerade auf diesem Server bereitgestellt ({v.file}).
                 </div>
-              ) : (
+              ) : playingId === v.id ? (
+                // Loaded on click only: the request itself surfaces a missing file here.
                 <video
                   controls
+                  autoPlay
                   playsInline
-                  preload="none"
+                  src={v.file}
                   onError={() => setUnavailable((prev) => ({ ...prev, [v.id]: true }))}
-                  className="aspect-video w-full rounded-md border border-ink-border bg-black"
+                  className="aspect-video w-full rounded-md border border-ink-border bg-surface-sunken"
+                />
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setPlayingId(v.id)}
+                  aria-label={`Video abspielen: ${v.title}`}
+                  className="flex aspect-video w-full flex-col items-center justify-center gap-1.5 rounded-md border border-ink-border bg-surface-sunken transition-colors hover:border-primary-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--zr-focus)]"
                 >
-                  <source src={v.file} type="video/webm" />
-                </video>
+                  <PlayCircle className="h-9 w-9 text-primary-600" aria-hidden="true" />
+                  <span className="text-xs font-semibold text-ink">Video abspielen</span>
+                  <span className="font-mono text-[11px] text-ink-muted">{v.duration}</span>
+                </button>
               )}
               <div className="flex items-center justify-between text-xs">
                 <span className="font-mono text-[11px] text-ink-muted">{v.file}</span>

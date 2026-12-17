@@ -2,7 +2,7 @@
  * MS 13 API types: Branchen-Presets and Projekt-Stundenzettel.
  *
  * Mirror of the backend routers /branchen and /stundenzettel. Binding
- * contract: timestamps/docs/features/ms13-design.md, section 5. Decimals
+ * contract: docs/features/ms13-design.md, section 5. Decimals
  * travel as strings (Decimal), dates as ISO YYYY-MM-DD, timestamps ISO 8601.
  */
 

@@ -13,7 +13,6 @@ from uuid import UUID
 from pydantic import BaseModel, Field, field_validator
 
 from app.models.aussendienst import VMA_TYPEN
-from app.models.regiebericht import REGIEBERICHT_STATUS
 
 
 def _sanitize_text(value: Optional[str]) -> Optional[str]:

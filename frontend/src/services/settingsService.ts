@@ -16,6 +16,8 @@ import type {
   BrandingSettingsRequest,
   ArbzgZeitzoneSettings,
   ClockDriftSettings,
+  ZeitquelleSettings,
+  ZeitquelleTestResponse,
 } from '../types';
 
 export function fetchMailSettings(): Promise<MailSettings> {
@@ -72,4 +74,20 @@ export function fetchClockDrift(): Promise<ClockDriftSettings> {
 
 export function saveClockDrift(settings: ClockDriftSettings): Promise<ClockDriftSettings> {
   return apiClient.put<ClockDriftSettings>('/settings/clock-drift', settings).then((res) => res.data);
+}
+
+export function fetchZeitquelle(): Promise<ZeitquelleSettings> {
+  return apiClient.get<ZeitquelleSettings>('/settings/zeitquelle').then((res) => res.data);
+}
+
+export function saveZeitquelle(settings: ZeitquelleSettings): Promise<ZeitquelleSettings> {
+  return apiClient.put<ZeitquelleSettings>('/settings/zeitquelle', settings).then((res) => res.data);
+}
+
+export function testZeitquelle(zeitserverHosts?: string): Promise<ZeitquelleTestResponse> {
+  return apiClient
+    .post<ZeitquelleTestResponse>('/settings/zeitquelle/test', {
+      zeitserver_hosts: zeitserverHosts || undefined,
+    })
+    .then((res) => res.data);
 }

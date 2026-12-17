@@ -3,16 +3,33 @@
  * Uses date-fns for consistent date/time handling
  */
 
-import { format, formatDistance, formatRelative, parseISO, differenceInMinutes } from 'date-fns';
+import { format, formatDistance, formatRelative, isValid, parseISO, differenceInMinutes } from 'date-fns';
 import { de } from 'date-fns/locale';
+
+/**
+ * Parse a date input into a valid Date object, or return null for missing/invalid values.
+ */
+export function parseValidDate(date: string | Date | null | undefined): Date | null {
+  if (date === null || date === undefined || date === '') {
+    return null;
+  }
+  const dateObj = typeof date === 'string' ? parseISO(date) : date;
+  return dateObj instanceof Date && isValid(dateObj) ? dateObj : null;
+}
 
 /**
  * Format a date to German locale string
  * @param date - Date string or Date object
  * @param formatString - date-fns format string (default: 'dd.MM.yyyy')
+ * @param fallback - Returned when date is missing or invalid (default: '—')
  */
-export function formatDate(date: string | Date, formatString: string = 'dd.MM.yyyy'): string {
-  const dateObj = typeof date === 'string' ? parseISO(date) : date;
+export function formatDate(
+  date: string | Date | null | undefined,
+  formatString: string = 'dd.MM.yyyy',
+  fallback: string = '—'
+): string {
+  const dateObj = parseValidDate(date);
+  if (!dateObj) return fallback;
   return format(dateObj, formatString, { locale: de });
 }
 
@@ -20,9 +37,15 @@ export function formatDate(date: string | Date, formatString: string = 'dd.MM.yy
  * Format a time to German locale string
  * @param date - Date string or Date object
  * @param formatString - date-fns format string (default: 'HH:mm')
+ * @param fallback - Returned when date is missing or invalid (default: '—')
  */
-export function formatTime(date: string | Date, formatString: string = 'HH:mm'): string {
-  const dateObj = typeof date === 'string' ? parseISO(date) : date;
+export function formatTime(
+  date: string | Date | null | undefined,
+  formatString: string = 'HH:mm',
+  fallback: string = '—'
+): string {
+  const dateObj = parseValidDate(date);
+  if (!dateObj) return fallback;
   return format(dateObj, formatString, { locale: de });
 }
 
@@ -30,27 +53,43 @@ export function formatTime(date: string | Date, formatString: string = 'HH:mm'):
  * Format a datetime to German locale string
  * @param date - Date string or Date object
  * @param formatString - date-fns format string (default: 'dd.MM.yyyy HH:mm')
+ * @param fallback - Returned when date is missing or invalid (default: '—')
  */
-export function formatDateTime(date: string | Date, formatString: string = 'dd.MM.yyyy HH:mm'): string {
-  const dateObj = typeof date === 'string' ? parseISO(date) : date;
+export function formatDateTime(
+  date: string | Date | null | undefined,
+  formatString: string = 'dd.MM.yyyy HH:mm',
+  fallback: string = '—'
+): string {
+  const dateObj = parseValidDate(date);
+  if (!dateObj) return fallback;
   return format(dateObj, formatString, { locale: de });
 }
 
 /**
  * Format a date relative to now (e.g., "vor 2 Stunden")
  * @param date - Date string or Date object
+ * @param fallback - Returned when date is missing or invalid (default: '—')
  */
-export function formatRelativeDate(date: string | Date): string {
-  const dateObj = typeof date === 'string' ? parseISO(date) : date;
+export function formatRelativeDate(
+  date: string | Date | null | undefined,
+  fallback: string = '—'
+): string {
+  const dateObj = parseValidDate(date);
+  if (!dateObj) return fallback;
   return formatDistance(dateObj, new Date(), { addSuffix: true, locale: de });
 }
 
 /**
  * Format a date relative with context (e.g., "gestern um 14:30")
  * @param date - Date string or Date object
+ * @param fallback - Returned when date is missing or invalid (default: '—')
  */
-export function formatRelativeDateTime(date: string | Date): string {
-  const dateObj = typeof date === 'string' ? parseISO(date) : date;
+export function formatRelativeDateTime(
+  date: string | Date | null | undefined,
+  fallback: string = '—'
+): string {
+  const dateObj = parseValidDate(date);
+  if (!dateObj) return fallback;
   return formatRelative(dateObj, new Date(), { locale: de });
 }
 

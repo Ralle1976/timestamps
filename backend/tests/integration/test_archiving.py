@@ -11,9 +11,8 @@ Tests:
 """
 import pytest
 import asyncpg
-from datetime import datetime, timedelta, date
+from datetime import datetime, timedelta
 import uuid
-from typing import AsyncGenerator
 
 
 # =============================================================================
@@ -86,8 +85,9 @@ async def old_zeiteintraege(
             await owner_db_connection.execute(
                 """
                 INSERT INTO zeiteintrag (
-                    id, tenant_id, user_id, typ, timestamp, created_at, updated_at
-                ) VALUES ($1, $2, $3, $4, $5, $6, $7)
+                    id, tenant_id, user_id, typ, timestamp, created_at, updated_at,
+                    herkunft
+                ) VALUES ($1, $2, $3, $4, $5, $6, $7, 'stempel')
                 """,
                 entry_id, test_tenant['id'], test_user['id'],
                 'kommen' if i % 2 == 0 else 'gehen',

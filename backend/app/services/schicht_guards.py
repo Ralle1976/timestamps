@@ -21,7 +21,7 @@ Ergebnis je Guard: GuardErgebnis(ebene, regel, text) mit ebene
 landen im Audit-Eintrag.
 """
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 from typing import Optional, Sequence, Tuple
 
 MIN_RUHEZEIT_SEK = 11 * 3600

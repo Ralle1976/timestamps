@@ -9,6 +9,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Palmtree, Ban, RotateCcw, Trash2, Plus, CalendarOff } from 'lucide-react';
 import { MainLayout } from '../layouts';
 import { Button, ErrorBanner } from '../components/common';
+import { ScenarioPickerLauncher } from '../components/hilfe';
 import { AbwesenheitsMatrix } from '../components/urlaub/AbwesenheitsMatrix';
 import { useAuth } from '../hooks';
 import { getErrorMessage } from '../services';
@@ -139,18 +140,21 @@ export const AbwesenheitenPage: React.FC = () => {
               Zeitachsen-Übersicht, Fehlzeiten-Katalog mit Lohn-Wertung (EFZG / BUrlG) und Betriebssperrzeiten.
             </p>
           </div>
-          <label className="inline-flex min-h-[40px] items-center gap-2 rounded-md border border-ink-strong/60 bg-surface-canvas px-3 py-1.5 text-sm text-ink">
-            <span className="font-medium text-ink-muted">Jahr</span>
-            <input
-              type="number"
-              min={2000}
-              max={2100}
-              value={jahr}
-              onChange={(e) => setJahr(Number(e.target.value))}
-              className="w-20 rounded border border-ink-border bg-surface px-2 py-0.5 text-sm font-semibold tabular-nums text-ink"
-              aria-label="Jahr"
-            />
-          </label>
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="inline-flex min-h-[40px] items-center gap-2 rounded-md border border-ink-strong/60 bg-surface-canvas px-3 py-1.5 text-sm text-ink">
+              <span className="font-medium text-ink-muted">Jahr</span>
+              <input
+                type="number"
+                min={2000}
+                max={2100}
+                value={jahr}
+                onChange={(e) => setJahr(Number(e.target.value))}
+                className="w-20 rounded border border-ink-border bg-surface px-2 py-0.5 text-sm font-semibold tabular-nums text-ink"
+                aria-label="Jahr"
+              />
+            </label>
+            <ScenarioPickerLauncher variant="compact" initialCategory="zeiterfassung" buttonLabel="Assistent" />
+          </div>
         </div>
 
         {error && <ErrorBanner message={error} />}

@@ -26,6 +26,7 @@ SWEEP_SKIPS = {
     "DELETE /settings/mail",
     "PATCH /abwesenheiten/katalog/{code} (optional body)",
     "PATCH /auftraege/{auftrag_id}/standorte/{standort_id} (optional body)",
+    "PATCH /help/scenarios/{scenario_id} (optional body)",
     "PATCH /leistungen/{leistung_id} (optional body)",
     "PATCH /merkmale/definitionen/{definition_id} (optional body)",
     "PATCH /mitarbeiter/{mitarbeiter_id} (optional body)",

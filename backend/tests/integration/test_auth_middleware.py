@@ -22,7 +22,7 @@ test_full_request_flow_without_token.
 import pytest
 from datetime import datetime, timedelta, timezone
 
-from jose import jwt
+import jwt
 
 from app.main import app
 from app.core.config import settings

@@ -47,3 +47,4 @@ export * from './ArbeitsunfaellePage';
 export * from './AuftragAktePage';
 export * from './MitarbeiterPage';
 export * from './MerkmalePage';
+export * from './NotFoundPage';

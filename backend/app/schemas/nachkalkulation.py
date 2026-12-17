@@ -8,12 +8,11 @@ Zuschlaege aus den versionierten zuschlagssaetze, der Verrechnungssatz
 aus verrechnungssaetze (auftragsspezifisch vor mandantenweit).
 """
 from datetime import date
-from typing import Dict, List, Optional
+from typing import List, Optional
 from uuid import UUID
 
 from pydantic import BaseModel, Field, model_validator
 
-from app.models.saetze import ZUSCHLAG_TYPEN
 
 
 class NachkalkulationAnfrage(BaseModel):

@@ -22,6 +22,7 @@ import type {
   MeineZeitStatusResponse,
   KolonneStempelRequest,
   KolonneStempelResponse,
+  ServerZeitInfo,
 } from '../types';
 
 /**
@@ -140,5 +141,13 @@ export async function simulateForgottenClockout(): Promise<{
   hinweis: string;
 }> {
   const response = await apiClient.post('/zeiterfassung/demo/simulate-forgotten-clockout');
+  return response.data;
+}
+
+/**
+ * Laufende Serverzeit inkl. Zeitzone, Wochentag, Sommer-/Winterzeit und NTP-Status.
+ */
+export async function fetchServerZeit(): Promise<ServerZeitInfo> {
+  const response = await apiClient.get<ServerZeitInfo>('/zeiterfassung/server-zeit');
   return response.data;
 }

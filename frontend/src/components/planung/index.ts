@@ -14,6 +14,7 @@ export * from './TerminDialog';
 export * from './SerienDialog';
 export * from './QualifikationenKarte';
 export * from './RessourcenTabelle';
+export * from './RessourceAnlegenForm';
 export * from './RessourceStammdatenForm';
 export * from './RessourceQualifikationenPanel';
 export * from './RessourceSaetzePanel';

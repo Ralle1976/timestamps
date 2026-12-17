@@ -4,7 +4,7 @@
  * - apiClient: alle authentifizierten Calls. Request-Interceptor setzt den
  *   Bearer aus dem TokenStorage, Response-Interceptor macht bei 401 EINEN
  *   Refresh-Versuch (Single-Flight: parallele Requests teilen einen Promise)
- *   und loggt erst bei Fehlschlag aus + redirected zu /login.
+ *   und loggt erst bei Fehlschlag aus + redirected zum Login-Portal des Kontos.
  * - authClient: plain, ohne Interceptoren — nur für /auth/login, /auth/refresh,
  *   /auth/logout (sonst würde ein 401 beim Login den Refresh triggern).
  */
@@ -12,6 +12,8 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 import { getAccessToken, getRefreshToken, setTokens, clearTokens } from './tokenStorage';
 import { clearApiCache } from './apiCache';
+import { recordApiFailure } from '../utils/telemetry';
+import { getLoginPath } from '../utils/adminPortal';
 import type { APIError, LoginResponse } from '../types';
 
 const rawApiBase = import.meta.env.VITE_API_BASE_URL as string | undefined;
@@ -63,6 +65,16 @@ function refreshAccessToken(): Promise<string | null> {
   return refreshPromise;
 }
 
+// Rolle des ablaufenden Kontos aus dem persistierten Auth-Store (der Store
+// selbst importiert diesen Client, ein Import waere zirkulaer).
+function abgelaufeneRolle(): string | null {
+  try {
+    return JSON.parse(localStorage.getItem('auth-storage') ?? 'null')?.state?.user?.rolle ?? null;
+  } catch {
+    return null;
+  }
+}
+
 function forceLogout(): void {
   clearTokens();
   // Die vom Service Worker gecachten API-Antworten enthalten personenbezogene
@@ -71,7 +83,9 @@ function forceLogout(): void {
   // Full reload, damit der zustand-persistierte User nicht hängen bleibt.
   const pathname = window.location.pathname;
   if (pathname !== '/login' && pathname !== '/admin/login') {
-    window.location.href = pathname.startsWith('/admin') ? '/admin/login' : '/login';
+    // Das Ziel folgt der Rolle, nicht dem Pfad: im Admin-Portal melden sich
+    // nur Admins an, alle anderen Rollen weist es mit 403 ab.
+    window.location.href = getLoginPath(abgelaufeneRolle() === 'admin');
   }
 }
 
@@ -93,6 +107,52 @@ interface RetriableConfig extends InternalAxiosRequestConfig {
   _retry?: boolean;
 }
 
+/**
+ * Extract X-Request-ID from an Axios error or response headers object.
+ */
+export function extractRequestId(errorOrResponse: unknown): string | undefined {
+  if (!errorOrResponse || typeof errorOrResponse !== 'object') {
+    return undefined;
+  }
+  const rec = errorOrResponse as {
+    response?: { headers?: unknown };
+    headers?: unknown;
+  };
+  const headers = rec.response?.headers ?? rec.headers;
+  if (!headers || typeof headers !== 'object') {
+    return undefined;
+  }
+  const headerAccessor = headers as {
+    get?: (name: string) => unknown;
+    [key: string]: unknown;
+  };
+  const raw =
+    typeof headerAccessor.get === 'function'
+      ? headerAccessor.get('x-request-id') ?? headerAccessor.get('X-Request-ID')
+      : headerAccessor['x-request-id'] ?? headerAccessor['X-Request-ID'];
+  if (typeof raw === 'string') {
+    const trimmed = raw.trim();
+    return trimmed || undefined;
+  }
+  if (Array.isArray(raw) && raw.length > 0 && typeof raw[0] === 'string') {
+    const trimmed = raw[0].trim();
+    return trimmed || undefined;
+  }
+  return undefined;
+}
+
+function recordAxiosFailure(error: AxiosError<APIError>): void {
+  const config = error.config as RetriableConfig | undefined;
+  const detail = detailToMessage(error.response?.data?.detail as unknown);
+  recordApiFailure({
+    method: config?.method,
+    url: config?.url,
+    status: error.response?.status,
+    requestId: extractRequestId(error),
+    detail: detail ?? error.message,
+  });
+}
+
 // Response interceptor - refresh once on 401, then handle errors
 apiClient.interceptors.response.use(
   (response) => {
@@ -108,9 +168,12 @@ apiClient.interceptors.response.use(
         config.headers.Authorization = `Bearer ${newToken}`;
         return apiClient.request(config);
       }
+      recordAxiosFailure(error);
       forceLogout();
       return Promise.reject(error);
     }
+
+    recordAxiosFailure(error);
 
     // Handle different error status codes
     if (error.response) {
@@ -168,9 +231,10 @@ apiClient.interceptors.response.use(
 /**
  * Extract a readable message from a FastAPI detail value.
  * detail kann sein: string, {message, regel} (z.B. ArbZG-422) oder eine
- * Pydantic-Validierungsliste [{loc, msg}, ...].
+ * Pydantic-Validierungsliste [{loc, msg}, ...]. Auch Blob-Exporte nutzen
+ * dies (dort muss der Fehler-Body erst gelesen werden, siehe analyticsService).
  */
-function detailToMessage(detail: unknown): string | null {
+export function detailToMessage(detail: unknown): string | null {
   if (!detail) return null;
   if (typeof detail === 'string') return detail;
   if (Array.isArray(detail)) {
@@ -235,6 +299,19 @@ export function getErrorMessage(error: unknown): string {
   }
 
   return 'Ein unbekannter Fehler ist aufgetreten';
+}
+
+/**
+ * Gehoert das Konto ins andere Portal? Die Login-Endpunkte antworten mit 403
+ * und einem code, wenn Passwort oder Passkey stimmen, aber die Rolle nicht in
+ * dieses Portal gehoert (auth.py, passkey.py). Jeder andere Fehler: null.
+ */
+export function getPortalWechsel(error: unknown): 'employee' | 'admin' | null {
+  if (!axios.isAxiosError(error) || error.response?.status !== 403) return null;
+  const detail = error.response.data?.detail as { code?: unknown } | undefined;
+  if (detail?.code === 'admin_portal_required') return 'admin';
+  if (detail?.code === 'admin_role_required') return 'employee';
+  return null;
 }
 
 /**

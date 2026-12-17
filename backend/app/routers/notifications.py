@@ -1,7 +1,7 @@
 """§12.1 Active Alerts (VAPID Web-Push + Email Fallback + In-App) & §12.5 Locale Preferences."""
 from __future__ import annotations
 
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 from typing import Optional
 from zoneinfo import ZoneInfo
 

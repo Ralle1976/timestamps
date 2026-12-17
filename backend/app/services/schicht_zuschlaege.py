@@ -25,7 +25,7 @@ from app.models.schichtplan import SchichtDefinition
 from app.repositories.schichtplan_repo import SchichtplanRepo
 from app.repositories.arbeitszeitkalender_repo import ArbeitszeitkalenderRepo
 from app.services.schichtplan_service import (
-    SchichtplanService, pausenfenster, schichtfenster,
+    pausenfenster, schichtfenster,
 )
 from app.services.sfn_3b import SfnConfig, splitte_schicht
 from app.services.schichtzyklus_engine import Zyklus, baue_zyklus

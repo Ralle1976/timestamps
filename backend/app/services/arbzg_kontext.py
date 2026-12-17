@@ -18,7 +18,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.auftrag import Auftrag
 from app.models.tenant_settings import TenantSettings
-from app.utils.schichtpaarung import LOKALE_ZEITZONE
 
 DEFAULT_ARBZG_ZEITZONE = "Europe/Berlin"
 DEFAULT_DRIFT_WARN_SEC = 120

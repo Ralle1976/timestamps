@@ -18,6 +18,7 @@ import {
   NAV_GROUP_ORDER,
   buildEmployeeCompactItems,
   buildMobileBottomTabs,
+  buildTabletRailItems,
   canAccessNavItem,
   navItems,
   type NavFilterContext,
@@ -119,8 +120,8 @@ export const Navigation: React.FC<NavigationProps> = ({ inboxBadgeCount = 0 }) =
   const isPureEmployee = !ctx.isBackoffice && !ctx.isKolonnenführer;
   const mobileBottomTabs = useMemo(() => buildMobileBottomTabs(accessible, ctx), [accessible, ctx]);
   const tabletRailItems = useMemo(
-    () => accessible.filter((item) => item.tablet).slice(0, 6),
-    [accessible]
+    () => buildTabletRailItems(accessible, ctx),
+    [accessible, ctx]
   );
   const compactEmployeeItems = useMemo(() => buildEmployeeCompactItems(accessible), [accessible]);
 

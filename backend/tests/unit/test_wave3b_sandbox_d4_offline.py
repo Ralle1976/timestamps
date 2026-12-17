@@ -116,13 +116,15 @@ async def test_planungstafel_d4_ruhezeit_and_r4_soll_stunden(monkeypatch):
         list_maschinen=AsyncMock(return_value=[]),
         list_kolonnen=AsyncMock(return_value=[]),
         list_qualifikationen=AsyncMock(return_value=[]),
+        list_planbare_ressourcen=AsyncMock(return_value=[]),
         soll_stunden_und_feiertage=AsyncMock(
-            return_value=({emp_id: 40.0}, {"2026-12-08": "Regionaler Testtag"})
+            return_value=({emp_id: 40.0}, {"2026-12-08": "Regionaler Testtag"}, {emp_id: {}})
         ),
         get_mitarbeiter=AsyncMock(return_value=ma),
         has_approved_absence=AsyncMock(
-            return_value=SimpleNamespace(typ="urlaub", id=uuid4())
+            return_value=SimpleNamespace(typ="urlaub", id=uuid4(), status="genehmigt")
         ),
+        list_primare_standorte=AsyncMock(return_value={}),
     )
     monkeypatch.setattr(ps_mod, "PlanungstafelRepo", lambda session: repo)
 

@@ -32,19 +32,21 @@ export interface QualifikationKurz {
 
 // ===== Ressourcen =====
 
-export type RessourceTyp = 'mitarbeiter' | 'maschine' | 'extern';
+export type RessourceTyp = 'mitarbeiter' | 'fahrzeug' | 'maschine' | 'extern';
 export type Arbeitstag = 'mo' | 'di' | 'mi' | 'do' | 'fr' | 'sa' | 'so';
 export type SperrzeitTyp = 'wartung' | 'tuev_uvv' | 'abwesenheit' | 'sonstiges';
 
 export interface RessourceIn {
   typ: RessourceTyp;
-  /** Pflicht bei Maschine/Extern; bei Mitarbeitern stammt der Name vom Mitarbeiter. */
+  /** Pflicht bei Fahrzeug/Maschine/Extern; bei Mitarbeitern stammt der Name vom Mitarbeiter. */
   name?: string | null;
   /** Pflicht bei typ = mitarbeiter und danach unveränderbar. */
   mitarbeiter_id?: string | null;
-  /** Kennzeichen bzw. Inventarnummer. */
+  /** Kennzeichen bzw. Inventarnummer (Fahrzeug und Maschine). */
   kennzeichen?: string | null;
-  /** Kolonne einer Maschine/Externen. Bei Mitarbeitern nicht setzbar (422) — sie folgen dem Mitarbeiterstamm. */
+  /** Nur bei Fahrzeugen: freie Kategorie (z. B. Transportfahrzeug, Kipper). */
+  kategorie?: string | null;
+  /** Kolonne einer Fahrzeug/Maschine/Externen. Bei Mitarbeitern nicht setzbar (422) — sie folgen dem Mitarbeiterstamm. */
   kolonne_id?: string | null;
   /** Nur bei Maschinen erlaubt (Bedienpflicht). */
   benoetigte_qualifikation_id?: string | null;
@@ -75,6 +77,8 @@ export interface Ressource {
   name: string;
   mitarbeiter_id: string | null;
   kennzeichen: string | null;
+  /** Nur bei Fahrzeugen gesetzt. */
+  kategorie: string | null;
   kolonne_id: string | null;
   benoetigte_qualifikation: QualifikationKurz | null;
   arbeitstage: Arbeitstag[] | null;

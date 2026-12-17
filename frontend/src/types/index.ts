@@ -19,3 +19,4 @@ export * from './ms13Hinweise';
 export * from './ms15';
 export * from './gps';
 export * from './wave6';
+export * from './branding';

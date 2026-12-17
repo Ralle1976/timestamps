@@ -5,6 +5,7 @@
  */
 
 import React from 'react';
+import { ResizableMaximizeCanvas } from '../common';
 import { cn } from '../../utils';
 import {
   bloeckeFuerTag,
@@ -37,7 +38,13 @@ export const MonatsRaster: React.FC<MonatsRasterProps> = ({
   const heuteIso = toIsoDate(new Date());
 
   return (
-    <div className="space-y-8">
+    <ResizableMaximizeCanvas
+      storageKey="kalender-monatsraster"
+      title="Monatsraster"
+      subtitle={`${von} bis ${bis}`}
+      isPrimary
+    >
+      <div className="space-y-8">
       {monate.map((monat) => (
         <section key={`${monat.jahr}-${monat.monat}`} aria-label={monat.label}>
           <h3 className="mb-2 text-sm font-semibold text-ink">{monat.label}</h3>
@@ -131,6 +138,7 @@ export const MonatsRaster: React.FC<MonatsRasterProps> = ({
           </div>
         </section>
       ))}
-    </div>
+      </div>
+    </ResizableMaximizeCanvas>
   );
 };

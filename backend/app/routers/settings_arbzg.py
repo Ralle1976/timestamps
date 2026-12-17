@@ -6,6 +6,8 @@ Mandanten-Settings, die das ganze Stempel-Verhalten aendern: nur 'admin'
 (require_tenant_admin). Aenderungen und ihr Audit-Eintrag teilen sich
 eine Transaktion (mfa-Policy-Muster).
 """
+import asyncio
+from datetime import datetime, timezone
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
@@ -24,6 +26,17 @@ from app.schemas.settings import (
     ArbzgZeitzoneResponse,
     ClockDriftPolicyPutRequest,
     ClockDriftPolicyResponse,
+    ZeitquelleSettingsPutRequest,
+    ZeitquelleSettingsResponse,
+    ZeitquelleTestRequest,
+    ZeitquelleTestResponse,
+)
+from app.services.zeitserver_service import (
+    DEFAULT_ZEITQUELLE_MODUS,
+    DEFAULT_ZEITSERVER_HOSTS,
+    clear_ntp_cache,
+    parse_zeitserver_hosts,
+    pruefe_zeitserver_sync,
 )
 
 logger = structlog.get_logger()
@@ -162,5 +175,115 @@ async def clock_drift_policy_speichern(
     return ClockDriftPolicyResponse(
         clock_drift_warn_sec=row.clock_drift_warn_sec,
         clock_drift_block_sec=row.clock_drift_block_sec,
+    )
+
+
+@router.get("/zeitquelle", response_model=ZeitquelleSettingsResponse)
+@limiter.limit(RATE_LIMITS["admin"])
+async def zeitquelle_lesen(
+    request: Request,
+    current_user: TokenPayload = Depends(require_tenant_admin),
+    tenant_id: uuid.UUID = Depends(get_current_tenant_id),
+    db: AsyncSession = Depends(get_db),
+):
+    """Zeitquelle & oeffentliche NTP-Server des Mandanten lesen."""
+    erg = await db.execute(
+        select(
+            TenantSettings.zeitquelle_modus,
+            TenantSettings.zeitserver_hosts,
+        ).where(TenantSettings.tenant_id == tenant_id)
+    )
+    row = erg.first()
+    if row is None:
+        raise HTTPException(
+            status.HTTP_500_INTERNAL_SERVER_ERROR, "tenant settings missing"
+        )
+    modus = row[0] or DEFAULT_ZEITQUELLE_MODUS
+    hosts_csv = row[1] or ", ".join(DEFAULT_ZEITSERVER_HOSTS)
+    return ZeitquelleSettingsResponse(
+        zeitquelle_modus=modus,
+        zeitserver_hosts=hosts_csv,
+        hosts_liste=parse_zeitserver_hosts(hosts_csv),
+    )
+
+
+@router.put("/zeitquelle", response_model=ZeitquelleSettingsResponse)
+@limiter.limit(RATE_LIMITS["update"])
+async def zeitquelle_speichern(
+    request: Request,
+    data: ZeitquelleSettingsPutRequest,
+    current_user: TokenPayload = Depends(require_tenant_admin),
+    tenant_id: uuid.UUID = Depends(get_current_tenant_id),
+    db: AsyncSession = Depends(get_db),
+):
+    """Zeitquelle & oeffentliche NTP-Server speichern (inkl. GoBD-Audit-Eintrag)."""
+    erg = await db.execute(
+        select(TenantSettings).where(TenantSettings.tenant_id == tenant_id)
+    )
+    row = erg.scalar_one_or_none()
+    if row is None:
+        raise HTTPException(
+            status.HTTP_500_INTERNAL_SERVER_ERROR, "tenant settings missing"
+        )
+    alt = {
+        "zeitquelle_modus": row.zeitquelle_modus,
+        "zeitserver_hosts": row.zeitserver_hosts,
+    }
+    row.zeitquelle_modus = data.zeitquelle_modus
+    row.zeitserver_hosts = data.zeitserver_hosts
+    await AuditRepo(db).log(
+        tenant_id=tenant_id,
+        user_id=current_user.user_id,
+        aktion="zeitquelle_aktualisiert",
+        entitaet_typ="tenant_settings",
+        entitaet_id=tenant_id,
+        alt_wert=alt,
+        neuer_wert={
+            "zeitquelle_modus": data.zeitquelle_modus,
+            "zeitserver_hosts": data.zeitserver_hosts,
+        },
+        ip_adresse=request.client.host if request.client else None,
+        user_agent=request.headers.get("User-Agent"),
+    )
+    await db.commit()
+    clear_ntp_cache()
+    hosts_csv = row.zeitserver_hosts or ", ".join(DEFAULT_ZEITSERVER_HOSTS)
+    return ZeitquelleSettingsResponse(
+        zeitquelle_modus=row.zeitquelle_modus,
+        zeitserver_hosts=hosts_csv,
+        hosts_liste=parse_zeitserver_hosts(hosts_csv),
+    )
+
+
+@router.post("/zeitquelle/test", response_model=ZeitquelleTestResponse)
+@limiter.limit(RATE_LIMITS["admin"])
+async def zeitquelle_testen(
+    request: Request,
+    data: ZeitquelleTestRequest = ZeitquelleTestRequest(),
+    current_user: TokenPayload = Depends(require_tenant_admin),
+    tenant_id: uuid.UUID = Depends(get_current_tenant_id),
+    db: AsyncSession = Depends(get_db),
+):
+    """Prueft live die Erreichbarkeit und Abweichung gegen die konfigurierten NTP-Server."""
+    raw_hosts = data.zeitserver_hosts
+    if not raw_hosts:
+        erg = await db.execute(
+            select(TenantSettings.zeitserver_hosts).where(
+                TenantSettings.tenant_id == tenant_id
+            )
+        )
+        raw_hosts = erg.scalar_one_or_none()
+    hosts = parse_zeitserver_hosts(raw_hosts)
+    ergebnis = await asyncio.to_thread(
+        pruefe_zeitserver_sync, hosts, use_cache=False
+    )
+    return ZeitquelleTestResponse(
+        erreichbar=ergebnis.erreichbar,
+        abgleich_quelle=ergebnis.abgleich_quelle,
+        drift_ms=ergebnis.drift_ms,
+        ntp_utc=ergebnis.ntp_utc.isoformat() if ergebnis.ntp_utc else None,
+        server_utc=datetime.now(timezone.utc).isoformat(),
+        fehler=ergebnis.fehler,
+        gepruefte_hosts=hosts,
     )
 

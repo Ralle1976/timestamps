@@ -151,7 +151,13 @@ async def test_meine_zeit_status_detects_open_yesterday_shift():
     yesterday_entry = SimpleNamespace(id=yesterday_id, typ="kommen", timestamp=yesterday_ts)
 
     mock_repo = MagicMock()
-    mock_repo.list_for_user = AsyncMock(side_effect=[[], [yesterday_entry]])
+    tagesfenster = iter([[], [yesterday_entry]])
+
+    # Schichtgrenzen (Ruhezeit) werden separat gefragt und haben kein Gehen
+    async def list_for_user(*, typen=None, **kwargs):
+        return [] if typen is not None else next(tagesfenster)
+
+    mock_repo.list_for_user = AsyncMock(side_effect=list_for_user)
 
     with (
         patch.object(meine_mod, "ZeiteintragRepo", return_value=mock_repo),

@@ -2,9 +2,10 @@
 TimeStamps Backend - Security & JWT Utilities
 Password hashing, JWT token creation/verification, and authentication helpers
 """
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Optional, Dict, Any
-from jose import JWTError, jwt
+import jwt
+from jwt import InvalidTokenError
 from passlib.context import CryptContext
 import structlog
 
@@ -113,11 +114,13 @@ def create_access_token(
     """
     to_encode = data.copy()
 
+    now = datetime.now(timezone.utc)
+
     # Set expiration time
     if expires_delta:
-        expire = datetime.utcnow() + expires_delta
+        expire = now + expires_delta
     else:
-        expire = datetime.utcnow() + timedelta(
+        expire = now + timedelta(
             minutes=settings.JWT_ACCESS_TOKEN_EXPIRE_MINUTES
         )
 
@@ -126,7 +129,7 @@ def create_access_token(
     # verify_token(expected_type=...) could never accept them.
     to_encode.update({
         "exp": expire,
-        "iat": datetime.utcnow(),
+        "iat": now,
         "aud": "authenticated",
         "iss": settings.JWT_ISSUER,
     })
@@ -167,18 +170,20 @@ def create_refresh_token(
     """
     to_encode = data.copy()
 
+    now = datetime.now(timezone.utc)
+
     # Set longer expiration for refresh tokens
     if expires_delta:
-        expire = datetime.utcnow() + expires_delta
+        expire = now + expires_delta
     else:
-        expire = datetime.utcnow() + timedelta(
+        expire = now + timedelta(
             days=settings.JWT_REFRESH_TOKEN_EXPIRE_DAYS
         )
 
     # Add standard JWT claims
     to_encode.update({
         "exp": expire,
-        "iat": datetime.utcnow(),
+        "iat": now,
         "type": "refresh",
         "aud": "authenticated",
         "iss": settings.JWT_ISSUER,
@@ -231,7 +236,7 @@ def verify_token(token: str, expected_type: str = "access") -> Optional[Dict[str
 
         # Decode and verify token. audience is passed explicitly: our
         # tokens carry aud="authenticated",
-        # and python-jose rejects aud-bearing tokens decoded without it.
+        # and PyJWT rejects aud-bearing tokens decoded without it.
         payload = jwt.decode(
             token,
             settings.JWT_SECRET,
@@ -264,10 +269,16 @@ def verify_token(token: str, expected_type: str = "access") -> Optional[Dict[str
     except jwt.ExpiredSignatureError:
         logger.warning("token_expired")
         return None
-    except jwt.JWTClaimsError:
+    except (
+        jwt.InvalidAudienceError,
+        jwt.InvalidIssuerError,
+        jwt.MissingRequiredClaimError,
+        jwt.InvalidIssuedAtError,
+        jwt.ImmatureSignatureError,
+    ):
         logger.warning("token_invalid_claims")
         return None
-    except JWTError as e:
+    except InvalidTokenError as e:
         logger.warning("token_invalid", error=str(e))
         return None
     except Exception as e:

@@ -3,7 +3,7 @@
  *
  * Mirror of the backend routers /kiosk, /kiosk/verwaltung and
  * /pausen-automatik. Binding contract:
- * timestamps/docs/features/ms13-design.md, section 5. Timestamps ISO 8601.
+ * docs/features/ms13-design.md, section 5. Timestamps ISO 8601.
  */
 
 // ===== Kiosk (routers/kiosk.py, routers/kiosk_admin.py) =====

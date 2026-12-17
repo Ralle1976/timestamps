@@ -48,6 +48,7 @@ services:
       - EXPORT_DIR=/app/data/exports
       - FRONTEND_URL=${FRONTEND_URL:-http://localhost:5173}
       - SETTINGS_ENCRYPTION_KEY=${SETTINGS_ENCRYPTION_KEY:-}
+      - BMF_PAUSCHALEN_QUELLE_URL=${BMF_PAUSCHALEN_QUELLE_URL:-}
     volumes:
       - timestamps_data:/app/data
     depends_on:

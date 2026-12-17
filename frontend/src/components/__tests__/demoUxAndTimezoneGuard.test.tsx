@@ -9,6 +9,23 @@ import { DemoTourOverlay } from '../layout/DemoTourOverlay';
 import { WIKI_HANDBOOK_URL } from '../layout/demoUtils';
 import { LoginForm } from '../auth/LoginForm';
 import { useAuthStore } from '../../store';
+import { DemoVideosPage } from '../../pages/DemoVideosPage';
+
+const demo = vi.hoisted(() => ({ state: { demoMode: false, resolved: false } }));
+
+vi.mock('../layout/demoUtils', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../layout/demoUtils')>();
+  return { ...actual, useDemoModeState: () => demo.state };
+});
+
+vi.mock('react-router-dom', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('react-router-dom')>();
+  return {
+    ...actual,
+    // Server rendering never runs effects, so the redirect is made visible instead.
+    Navigate: ({ to }: { to: string }) => <span data-testid="navigate">{to}</span>,
+  };
+});
 
 describe('Demo UX, Timezone Guard & Clerk Timezone Transparency', () => {
   it('renders TimezoneBadge with local & Berlin times for abroad stamps and hides domestic for regular employees', () => {
@@ -113,5 +130,26 @@ describe('Demo UX, Timezone Guard & Clerk Timezone Transparency', () => {
     expect(prodLoginHtml).not.toContain('login-demo-tour-btn');
     expect(prodLoginHtml).not.toContain('login-video-help-link');
     expect(WIKI_HANDBOOK_URL).toBe('https://github.com/Ralle1976/timestamps/wiki');
+  });
+
+  it('keeps /demo-videos on a cold load until the demo status is known', () => {
+    const page = () =>
+      renderToStaticMarkup(
+        <MemoryRouter>
+          <I18nProvider initialLocale="de">
+            <DemoVideosPage />
+          </I18nProvider>
+        </MemoryRouter>
+      );
+
+    // Reload or bookmark: the first render knows nothing yet and must not redirect.
+    demo.state = { demoMode: false, resolved: false };
+    expect(page()).toBe('');
+
+    demo.state = { demoMode: false, resolved: true };
+    expect(page()).toContain('data-testid="navigate">/login<');
+
+    demo.state = { demoMode: true, resolved: true };
+    expect(page()).toContain('data-testid="demo-videos-back-login"');
   });
 });

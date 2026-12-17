@@ -19,7 +19,7 @@ from uuid import UUID, uuid4
 
 import pytest
 from fastapi.testclient import TestClient
-from jose import jwt
+import jwt
 from sqlalchemy.dialects import postgresql
 
 from app.main import app
@@ -309,6 +309,7 @@ def auth_override():
             "sub": str(USER),
             "tenant_id": str(TENANT),
             "email": "test@example.com",
+            "aud": "authenticated",
             "exp": int((datetime.now(UTC) + timedelta(hours=1)).timestamp()),
             "iat": int(datetime.now(UTC).timestamp()),
         },

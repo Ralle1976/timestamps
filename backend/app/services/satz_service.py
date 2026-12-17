@@ -11,7 +11,7 @@ laufen nur ueber das Vier-Augen-Prinzip: anlegen-Funktionen mit force=True
 werden ausschliesslich vom vier_augen_service nach Freigabe aufgerufen.
 """
 from datetime import date, datetime
-from typing import List, Optional, Union
+from typing import List, Optional
 from uuid import UUID
 from zoneinfo import ZoneInfo
 

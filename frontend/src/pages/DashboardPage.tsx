@@ -42,6 +42,7 @@ export const DashboardPage: React.FC = () => {
   const auftragsbuchungAktiv = istAktiv('auftragsbuchung');
 
   const rawModus = user?.erfassungsmodus;
+  const queryModus = searchParams.get('modus');
   const modus: StempelModus =
     rawModus === 'auftragsbezogen' || rawModus === 'kolonne' || rawModus === 'multikolonne'
       ? auftragsbuchungAktiv
@@ -49,15 +50,17 @@ export const DashboardPage: React.FC = () => {
         : 'kommen_gehen'
       : rawModus === 'kommen_gehen'
         ? 'kommen_gehen'
-        : searchParams.get('modus') === 'auftrag' && auftragsbuchungAktiv
+        : (queryModus === 'auftrag' || queryModus === 'auftragsbezogen') && auftragsbuchungAktiv
           ? 'auftragsbezogen'
           : 'kommen_gehen';
 
+  const hatKolonnenModus = rawModus === 'kolonne' || rawModus === 'multikolonne';
   const [selectedTeamId, setSelectedTeamId] = useState<string | null>(
     user?.kolonne_id || null
   );
   const showTeamSelector =
-    modus === 'kommen_gehen' && (isKolonnenführer || (user?.kolonnen?.length ?? 0) > 1);
+    modus === 'kommen_gehen' &&
+    (hatKolonnenModus || isKolonnenführer || (user?.kolonnen?.length ?? 0) > 1);
 
   return (
     <MainLayout>
@@ -69,7 +72,7 @@ export const DashboardPage: React.FC = () => {
               Willkommen, {user ? displayName(user) : 'Mitarbeiter'}!
             </h1>
             <p className="mt-1 text-xs text-ink-muted sm:text-base">
-              {MODUS_HINT[rawModus ?? modus] ?? 'Erfassen Sie Ihre Arbeitszeit klar und revisionssicher.'}
+              Erfassen Sie Ihre Arbeitszeit klar, mobil und revisionssicher.
             </p>
           </div>
           <div data-testid="dashboard-sync-status">
@@ -126,12 +129,28 @@ export const DashboardPage: React.FC = () => {
         <TodayEntryList />
 
         <BereichsLeitfaden
-          kurzbeschreibung="Wählen Sie oben zwischen einfacher Tageszeiterfassung (Kommen/Gehen) und auftragsbezogener Buchung."
-          schritte={[
-            'Im Modus „Kommen / Gehen“ starten Sie den Arbeitstag, buchen gesetzliche Pausen (ArbZG §4: 30 Min. ab 6 Std., 45 Min. ab 9 Std.) und beenden mit „Feierabend (Gehen)“.',
-            'Im Modus „Auftragsbezogen“ starten und wechseln Sie laufende Arbeiten direkt auf einen konkreten Auftrag.',
-            'Detaillierte Rückblicke und Stornos mit Begründung finden Sie jederzeit unter „Zeiterfassung“.',
-          ]}
+          kurzbeschreibung={
+            modus === 'kommen_gehen'
+              ? 'Ihr Konto ist für die Tageszeiterfassung (Kommen / Gehen) eingerichtet.'
+              : hatKolonnenModus
+                ? 'Ihr Konto ist für die Kolonnen- und Auftragsbuchung eingerichtet.'
+                : 'Ihr Konto ist für die auftragsbezogene Zeiterfassung eingerichtet.'
+          }
+          schritte={
+            modus === 'kommen_gehen'
+              ? [
+                  'Starten Sie den Arbeitstag mit „Kommen“, erfassen Sie gesetzliche Pausen (ArbZG §4: 30 Min. ab 6 Std., 45 Min. ab 9 Std.) und beenden Sie mit „Feierabend (Gehen)“.',
+                  'Falls Sie einer Kolonne zugeteilt sind, wählen Sie oben bei Bedarf Ihre aktive Kolonne vor dem Einstempeln.',
+                  'Rückblicke, Korrekturanträge und Monatszeitkarten finden Sie jederzeit im Menü unter „Kalender“ oder „Stempeln“.',
+                ]
+              : [
+                  hatKolonnenModus
+                    ? 'Wählen Sie Ihre Kolonne sowie den gewünschten Auftrag und starten Sie die gemeinsame Buchung.'
+                    : 'Wählen Sie einen konkreten Auftrag (oder internen Sammelauftrag) und starten Sie die Buchung direkt.',
+                  'Beim Baustellen- oder Aufgabenwechsel genügt ein Klick auf den nächsten Auftrag zum direkten Umstempeln.',
+                  'Rückblicke und Korrekturanträge mit Begründung finden Sie jederzeit im Menü unter „Kalender“.',
+                ]
+          }
         />
 
         <BereichsHistorieButton bereich="zeiterfassung" label="Meine Änderungs- & Stempelhistorie" />

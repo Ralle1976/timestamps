@@ -7,10 +7,13 @@ ArbZG-Gate, atomarer Schreibpfad) lebt in clockin_service (Wave-6-Extraktion);
 dieser Router haelt nur HTTP-Wiring dafuer. History/Update/Storno bleiben
 hier. Kein Zustandwechsel ohne Audit-Eintrag (GoBD).
 """
+import asyncio
 from fastapi import APIRouter, Depends, HTTPException, Query, status, Request
+from pydantic import BaseModel
+from sqlalchemy import select
 from app.core.limiter import limiter
 from sqlalchemy.ext.asyncio import AsyncSession
-from typing import List
+from typing import List, Optional
 from datetime import datetime, timezone
 import uuid
 
@@ -24,19 +27,86 @@ from app.models.schemas import (
 from app.schemas.zeiterfassung_ms3 import ZeitEintragDetailResponse
 from app.core.abteilung_rbac import resolve_department_scope
 from app.core.auth import get_current_user, get_current_tenant_id, TokenPayload
-from app.core.stempel_gate import require_stempel_berechtigung
+from app.core.stempel_gate import require_stempel_berechtigung, require_stempeluhr_modul
 from app.db.database import get_db
+from app.models.tenant import TenantSettings
 from app.repositories.zeiteintrag_repo import ZeiteintragRepo
 from app.repositories.audit_repo import AuditRepo
+from app.services.arbzg_kontext import DEFAULT_ARBZG_ZEITZONE
 from app.services.clockin_service import fuehre_clockin_aus
 from app.services.gps_service import GpsService, resolve_gps_visibility
 from app.services.ist_abgleich_tag import tageszeitraum
+from app.services.zeitserver_service import (
+    DEFAULT_ZEITQUELLE_MODUS,
+    baue_serverzeit_payload,
+)
 from app.core.rate_limits import RATE_LIMITS
 import structlog
 
 logger = structlog.get_logger()
 
 router = APIRouter(prefix="/zeiterfassung", tags=["Zeiterfassung"])
+
+
+class ServerZeitResponse(BaseModel):
+    """Autoritative Serverzeit inkl. lokaler Zeitzone, Wochentag und DST (MEZ/MESZ)."""
+
+    server_utc: datetime
+    zeitzone: str
+    lokale_zeit: datetime
+    wochentag: str
+    sommerzeit: bool
+    zeitzonen_kuerzel: str
+    jahreszeit_label: str
+    utc_offset_minuten: int
+    zeitquelle_modus: str
+    zeitserver: str
+    abgleich_ok: Optional[bool] = None
+    abgleich_quelle: Optional[str] = None
+    abgleich_drift_ms: Optional[int] = None
+    abgleich_fehler: Optional[str] = None
+
+
+@router.get("/server-zeit", response_model=ServerZeitResponse)
+@limiter.limit(RATE_LIMITS["history"])
+async def server_zeit_abrufen(
+    request: Request,
+    current_user: TokenPayload = Depends(get_current_user),
+    tenant_id: uuid.UUID = Depends(get_current_tenant_id),
+    db: AsyncSession = Depends(get_db),
+):
+    """Liefert aktuelle Serverzeit, Wochentag, Sommer-/Winterzeit und Zeitquelle."""
+    zeitzone = DEFAULT_ARBZG_ZEITZONE
+    zeitquelle_modus = DEFAULT_ZEITQUELLE_MODUS
+    zeitserver_hosts: Optional[str] = None
+
+    if db is not None:
+        erg = await db.execute(
+            select(
+                TenantSettings.arbzg_zeitzone,
+                TenantSettings.zeitquelle_modus,
+                TenantSettings.zeitserver_hosts,
+            ).where(TenantSettings.tenant_id == tenant_id)
+        )
+        row = erg.first()
+        if isinstance(row, tuple) or (row is not None and hasattr(row, "__getitem__")):
+            try:
+                if isinstance(row[0], str) and row[0].strip():
+                    zeitzone = row[0].strip()
+                if isinstance(row[1], str) and row[1].strip():
+                    zeitquelle_modus = row[1].strip()
+                if isinstance(row[2], str) and row[2].strip():
+                    zeitserver_hosts = row[2].strip()
+            except (IndexError, TypeError):
+                pass
+
+    payload = await asyncio.to_thread(
+        baue_serverzeit_payload,
+        zeitzone=zeitzone,
+        zeitquelle_modus=zeitquelle_modus,
+        zeitserver_hosts=zeitserver_hosts,
+    )
+    return ServerZeitResponse(**payload)
 
 
 # =============================================================================
@@ -51,6 +121,7 @@ async def clock_in(
     data: ClockInRequest,
     current_user: TokenPayload = Depends(get_current_user),
     _stempel_gate: None = Depends(require_stempel_berechtigung),
+    _stempeluhr_modul: None = Depends(require_stempeluhr_modul),
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):

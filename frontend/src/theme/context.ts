@@ -21,12 +21,16 @@ export function getBrandingCacheKey(tenantId: string): string {
 
 export function readStoredColorMode(): ColorMode {
   if (typeof window === 'undefined') return 'light';
+  let stored: string | null = null;
   try {
-    const raw = window.localStorage.getItem(COLOR_MODE_STORAGE_KEY);
-    return raw === 'dark' ? 'dark' : 'light';
+    stored = window.localStorage.getItem(COLOR_MODE_STORAGE_KEY);
   } catch {
-    return 'light';
+    // storage blocked (privacy mode): the OS scheme decides
   }
+  if (stored === 'dark' || stored === 'light') return stored;
+  // No explicit choice: follow the OS scheme. index.html runs the same
+  // precedence before the first paint, keep both in sync.
+  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
 export function writeStoredColorMode(mode: ColorMode): void {

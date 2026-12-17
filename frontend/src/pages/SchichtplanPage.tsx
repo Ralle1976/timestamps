@@ -24,9 +24,11 @@ import {
   StammdatenSektion,
   ZuschlaegeTabelle,
 } from '../components/schichtplan';
-import { Button } from '../components/common';
+import { Button, LogikCheckBanner } from '../components/common';
+import { ScenarioPickerLauncher } from '../components/hilfe';
 import { useAuth } from '../hooks';
-import { getActiveTeams, getTeamMembers, getErrorMessage } from '../services';
+import { getActiveTeams, getMitarbeiterListe, getTeamMembers, getErrorMessage } from '../services';
+import { auditSchichtplan } from '../utils/logikAudit';
 import {
   getDefinitionen,
   getGruppen,
@@ -67,6 +69,8 @@ export const SchichtplanPage: React.FC = () => {
   const [zyklen, setZyklen] = useState<SchichtZyklus[]>([]);
   const [gruppen, setGruppen] = useState<SchichtGruppe[]>([]);
   const [mitarbeiter, setMitarbeiter] = useState<{ id: string; name: string }[]>([]);
+  const [mitarbeiterOhneKolonne, setMitarbeiterOhneKolonne] = useState<{ id: string; name: string }[]>([]);
+  const [kolonnen, setKolonnen] = useState<{ id: string; name: string }[]>([]);
   const [zuschlaege, setZuschlaege] = useState<ZuschlagZeile[]>([]);
   const [zuschlaegeGeladen, setZuschlaegeGeladen] = useState(false);
   const [error, setError] = useState('');
@@ -90,6 +94,7 @@ export const SchichtplanPage: React.FC = () => {
       setZyklen(zyk);
       setGruppen(grps);
       const teams = await getActiveTeams();
+      setKolonnen(teams.map((t) => ({ id: t.id, name: t.name })));
       const liste: { id: string; name: string }[] = [];
       for (const team of teams) {
         try {
@@ -105,6 +110,20 @@ export const SchichtplanPage: React.FC = () => {
         }
       }
       setMitarbeiter(liste);
+      if (isAdmin) {
+        try {
+          const alleMa = await getMitarbeiterListe(false);
+          setMitarbeiterOhneKolonne(
+            alleMa
+              .filter((emp) => !emp.kolonne_id && !liste.some((x) => x.id === emp.id))
+              .map((emp) => ({ id: emp.id, name: emp.name })),
+          );
+        } catch {
+          setMitarbeiterOhneKolonne([]);
+        }
+      } else {
+        setMitarbeiterOhneKolonne([]);
+      }
     } catch (err) {
       setError(getErrorMessage(err));
     }
@@ -129,6 +148,14 @@ export const SchichtplanPage: React.FC = () => {
 
   const periodeLabel = `${new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit' }).format(start)} – ${new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(ende)}`;
   const blocker = plan?.blocker ?? [];
+  const logikFindings = auditSchichtplan({
+    definitionen,
+    zyklen,
+    gruppen,
+    plan,
+    kolonnen,
+    mitarbeiterOhneKolonne,
+  });
 
   const tabs: { id: SchichtplanTab; label: string; icon: React.ComponentType<{ className?: string }>; adminOnly?: boolean }[] = [
     { id: 'plan', label: 'Schichtraster', icon: CalendarRange },
@@ -200,6 +227,7 @@ export const SchichtplanPage: React.FC = () => {
             >
               Heute
             </Button>
+            <ScenarioPickerLauncher variant="compact" initialCategory="planer" buttonLabel="Assistent" />
           </div>
         </div>
 
@@ -207,6 +235,7 @@ export const SchichtplanPage: React.FC = () => {
         <div
           role="tablist"
           aria-label="Schichtplan-Bereiche"
+          data-testid="schichtplan-tabs"
           className="flex flex-wrap gap-1.5 border-b border-ink-border pb-2"
         >
           {sichtbareTabs.map((tab) => {
@@ -217,6 +246,7 @@ export const SchichtplanPage: React.FC = () => {
                 key={tab.id}
                 type="button"
                 role="tab"
+                data-testid={`schichtplan-tab-${tab.id}`}
                 aria-selected={aktiv}
                 onClick={() => {
                   if (tab.id === 'zuschlaege') {
@@ -267,6 +297,22 @@ export const SchichtplanPage: React.FC = () => {
           </div>
         )}
 
+        <LogikCheckBanner
+          findings={logikFindings}
+          onAction={(actionId) => {
+            if (actionId === 'goto-stammdaten') {
+              setActiveTab('stammdaten');
+            } else if (actionId.startsWith('jump-date:')) {
+              const isoStr = actionId.slice('jump-date:'.length);
+              const parsed = new Date(`${isoStr}T00:00:00`);
+              if (!Number.isNaN(parsed.getTime())) {
+                setStart(new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate()));
+              }
+            }
+          }}
+        />
+
+        <div data-testid="schichtplan-inhalt">
         {activeTab === 'plan' && (
           <div className="space-y-4">
             {plan && (
@@ -292,6 +338,7 @@ export const SchichtplanPage: React.FC = () => {
             {mitarbeiter.length > 0 && definitionen.length > 0 ? (
               <ZuordnungForm
                 mitarbeiter={mitarbeiter}
+                mitarbeiterOhneKolonne={mitarbeiterOhneKolonne}
                 definitionen={definitionen}
                 defaultDatum={iso(start)}
                 onSaved={laden}
@@ -311,6 +358,7 @@ export const SchichtplanPage: React.FC = () => {
             definitionen={definitionen}
             zyklen={zyklen}
             gruppen={gruppen}
+            kolonnen={kolonnen}
             isAdmin={isAdmin}
             onStammdatenChanged={laden}
           />
@@ -334,6 +382,7 @@ export const SchichtplanPage: React.FC = () => {
             )}
           </section>
         )}
+        </div>
       </div>
     </MainLayout>
   );

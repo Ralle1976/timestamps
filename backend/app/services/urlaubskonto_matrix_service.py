@@ -220,7 +220,6 @@ async def lade_abwesenheits_matrix(
     tage: List[date] = [von + timedelta(days=i) for i in range((bis - von).days + 1)]
 
     # Tagesgenaue Kollisionen berechnen: >=2 Personen aus derselben Kolonne oder Vertreter-Paar
-    ma_by_id: Dict[UUID, Mitarbeiter] = {m.id: m for m in mitarbeiter_liste}
     vertreter_paare: Set[tuple[UUID, UUID]] = set()
     for uid, konto in konten_by_user.items():
         if konto.vertreter_id:

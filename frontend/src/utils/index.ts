@@ -10,3 +10,5 @@ export * from './analytics';
 export * from './planung';
 export * from './meineTermine';
 export * from './gpsCapture';
+export * from './zeitraum';
+export * from './telemetry';

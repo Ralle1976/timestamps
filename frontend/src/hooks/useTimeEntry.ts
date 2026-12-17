@@ -38,9 +38,9 @@ export function useTimeEntry() {
     fetchTodayEntries();
   }, [fetchTodayEntries]);
 
-  const clockIn = async (data: ClockInRequest) => {
-    await performClockIn(data);
-  };
+  // Antwort des Servers (z. B. clock_drift_warnung); undefined, wenn der
+  // Stempel offline nur in der Outbox landet.
+  const clockIn = (data: ClockInRequest) => performClockIn(data);
 
   const refresh = async () => {
     await fetchTodayEntries();

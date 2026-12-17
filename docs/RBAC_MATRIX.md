@@ -1,6 +1,7 @@
 # RBAC-Matrix — Rollen, Rechte, Freigabekette
 
-> **Dokument:** Enterprise-RBAC-Zielspezifikation (TimeStamps; aktive Rollen siehe `docs/ROLLEN_MATRIX.md`)
+> **Zugehörig zu:** `docs/ENTERPRISE_BLUEPRINT.md`, Bausteine B, C, E
+> **Ist-Basis:** `main @ 9fc9a15` · **Stand:** 2026-12-09
 > **Pfade sind relativ zum Repository-Root.**
 
 ---
@@ -33,7 +34,8 @@ mit Stempel-Zugang ist (`app/models/rollen.py:33-36`).
 | `sachbearbeiter_lohn` | Lohn-Verantwortlicher | **nein** |
 | `kolonnenführer` | Feld-Rolle | **ja** |
 
-Der Lohn-Verantwortliche braucht expliziten Lese-/Exportzugriff, während Feldrollen gesperrt bleiben.
+Der Lohn-Verantwortliche darf nicht, die Feldrolle darf. Siehe
+`docs/GAP_AUDIT.md` P0-3.
 
 ### Fehler 3 — Backoffice-Rollen sind im Analytics-Scope blind
 
@@ -63,11 +65,13 @@ ist kein Prüfer.
 | `kolonnenfuehrer` | Feld | ja | Kolonnenleitung, eigene Stempelungen + Kolonnen-Übersicht |
 | `mitarbeiter` | Feld | ja | Stempeln, eigene Zeiten, eigene Anträge |
 
-**„optional":** Die Rolle blockiert das Selbst-Stempeln bei Backoffice-Schreibrollen
-nicht mehr. Maßgeblich ist `erfasst_eigene_zeit=true`; ein Konto kann sein eigenes
-Stempelrecht im Profil aktivieren (auditiert). `pruefer_readonly` (und `admin`)
-bleiben ausgeschlossen. Ersatzkontrollen erfolgen über Vier-Augen-Freigabe,
-Unveränderlichkeit und Endpunkt-Segregation.
+**„optional" (Stage-2-Patch 2026-12-10):** Die Rolle blockiert das
+Selbst-Stempeln nicht mehr. Maßgeblich ist `erfasst_eigene_zeit=true`; ein
+Konto kann sein eigenes Stempelrecht im Profil aktivieren (auditiert). Ein
+`pruefer_readonly` bleibt ausgeschlossen — Read-only ist eine Schreibgrenze.
+Die frühere Zwei-Konten-Regel ist aufgehoben; Ersatzkontrollen (Vier-Augen,
+Unveränderlichkeit, Endpunkt-Segregation) stehen in
+`docs/BLUEPRINT_REDESIGN_PATCH.md` §1.4.
 
 **Zur Benennung:** `kolonnenfuehrer` ohne Umlaut — der Datenbankwert bleibt
 `kolonnenführer` (Bestandsschutz), aber die Rolle wird im Code über das Enum
@@ -75,8 +79,9 @@ referenziert, nicht über String-Literale. Die Anzeige heißt „Kolonnenführun
 
 **Zur Außendarstellung:** Nach außen heißen die Verwaltungsrollen
 „Verwaltung", nicht „Admin". Die Rolle `admin` heißt in der Oberfläche
-„Verwaltung · Administration". Die konsistente Vereinheitlichung von
-Navigations-Label („Verwaltung") und technischer Rolle (`admin`) gehört zum Zielbild.
+„Verwaltung · Administration". Heute ist das halb umgesetzt — Navigation und
+Seiten sagen „Verwaltung", Rolle und URL sagen „admin"
+(`docs/GAP_AUDIT.md` P2-11).
 
 ### 1.2 Rollen- und Rechtetrennung
 
@@ -105,7 +110,8 @@ Person
    eigene Zeit nie selbst prüfen oder festschreiben (Vier-Augen), fremde
    Zeit nur mit Rollenrecht, Lohn nur mit Lohn-Rolle.
 
-**Begründung:** Klare Funktionstrennung zwischen Zeiterfassung, Freigabe, Lohnexport und Systemadministration (GoBD & Vier-Augen-Prinzip).
+**Begründung:** Siehe `ENTERPRISE_BLUEPRINT.md` C.2 und
+`docs/BLUEPRINT_REDESIGN_PATCH.md` §1.4.
 
 ---
 
@@ -245,7 +251,9 @@ Kette durchläuft. Das ist P4 (Rohdaten sind heilig).
 ⁶ Nur Lesen, kein Auslösen.
 
 **Die kritischste Zeile:** `DATEV-Lohnartenexport` ist für `mitarbeiter` und
-`kolonnenfuehrer` **○**. Lohnarten-Exporte sind strikt auf Lohn- und Admin-Rollen beschränkt.
+`kolonnenfuehrer` **○**. Heute ist es für beide ● — der `mitarbeiter` bekommt
+HTTP 200 mit einem Lohnarten-CSV seiner eigenen Daten
+(`docs/GAP_AUDIT.md` P0-1).
 
 **Wichtig:** „Eigener CSV/PDF-Export" bleibt für alle Rollen ●. Ein
 Mitarbeiter darf seine eigenen Zeiten als CSV oder PDF exportieren — das ist
@@ -329,7 +337,8 @@ ist gesperrt.
 | Archiv-Pipeline bedienen | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ● |
 
 **Fußnote:**
-¹⁰ Nur im Rahmen der gesetzlichen Aufbewahrungsfristen (GoBD/HGB § 257). Eine Löschanfrage wird geprüft, nicht blind ausgeführt.
+¹⁰ Nur im Rahmen der Aufbewahrungsfristen. Eine Löschanfrage wird geprüft, nicht
+  blind ausgeführt — siehe `ENTERPRISE_BLUEPRINT.md` B.3.
 
 ### 3.8 Konto- und Sicherheitsverwaltung
 
@@ -347,7 +356,9 @@ ist gesperrt.
 | **Letzten Admin sperren** | ○ | **○** | ◐¹¹ |
 
 **Fußnote:**
-¹¹ Nur über einen auditierten Notfallzugang mit Vier-Augen-Freigabe und Protokollierung.
+¹¹ Nur über einen Notfallzugang mit Vier-Augen und Protokollierung. Siehe
+  `ENTERPRISE_BLUEPRINT.md` §10.1, Frage 8 — das ist eine offene
+  Entscheidung.
 
 ---
 
@@ -372,11 +383,12 @@ Eine Rolle darf in der Oberfläche **nur** das sehen, was sie darf — und sie
 darf **nichts** sehen, was sie nicht darf. Der zweite Teil ist der wichtigere.
 
 Heute ist das verletzt:
-- `/auswertung` erfordert `requiredRole` für Lohn-/DATEV-Aktionen
-- `pruefer_readonly` erhält strikte Read-only-Durchsetzung im Frontend
-- Storno-Aktionen nur bei entsprechender Rollenberechtigung sichtbar
-  (`frontend/src/components/time/TimeEntryRow.tsx`)
-- `/cockpit` bleibt auf Backoffice-Rollen beschränkt
+- `/auswertung` hat kein `requiredRole` → ein `mitarbeiter` sieht den
+  DATEV-Button (`docs/GAP_AUDIT.md` P2-6)
+- `pruefer_readonly` hat im Frontend keine Read-only-Durchsetzung
+- Der Storno-Button ist für jeden sichtbar
+  (`frontend/src/components/time/TimeEntryRow.tsx:57-65`)
+- `/cockpit` ist per Direkt-URL für `mitarbeiter` erreichbar
 
 **Zielregel:** Die UI leitet ihre Sichtbarkeit aus **derselben**
 Rechtequelle ab wie die API. Nicht aus einer zweiten, gepflegten Liste.
@@ -394,7 +406,9 @@ Rechtequelle ab wie die API. Nicht aus einer zweiten, gepflegten Liste.
 | Modul-Aktivierung | Test: deaktiviertes Modul → `403`, nicht nur ausgeblendet |
 
 **Heute fehlt:** `tests/security/test_rls_isolation.py:27` ist komplett
-RBAC-Tests müssen neben `401` (ohne Token) stets gezielt `403` pro unberechtigter Rolle gegen alle geschützten Endpunkte absichern.
+geskippt, `tests/unit/test_analytics_rbac.py:285-304` prüft nur „401 ohne
+Token" statt der Rolle, und die CI-Security-Suite läuft mit
+`continue-on-error` (`docs/GAP_AUDIT.md` P0-5, P2-3).
 
 ---
 
@@ -425,9 +439,11 @@ entziehen — das ist ein Bruch, keine Migration.
 
 ---
 
-## 6. Entschiedene RBAC-Defaults
+## 6. Offene Fragen
 
-> Alle sechs Design-Fragen sind mit verbindlichen Defaults festgelegt:
+> **Stage-2-Nachtrag (2026-12-09):** Alle sechs Fragen sind entschieden. Die
+> Defaults gelten, solange der Auftraggeber nicht widerspricht. Vollständige
+> Begründungen: `docs/BLUEPRINT_EGM_VETO.md` §5.
 
 | # | Frage | Default-Empfehlung |
 |---|---|---|
@@ -447,9 +463,11 @@ hinzufügen.
 
 ---
 
-## 7. Ergänzung: `betriebsrat_readonly`
+## 7. Stage-2-Ergänzung: `betriebsrat_readonly`
 
-> Vorgesehene Lese-Rolle für Betriebe mit Betriebsrat (BetrVG § 87 Abs. 1 Nr. 6).
+> **Stage-2-Nachtrag (2026-12-09):** Diese Rolle fehlte in Stage 1. Sie ist
+> kein Komfortwunsch, sondern die Voraussetzung für jeden Kunden mit
+> Betriebsrat. Siehe `docs/BLUEPRINT_EGM_VETO.md` §2.3.
 
 **Warum:** Ein Betrieb mit Betriebsrat braucht einen lesenden Zugriff auf
 aggregierte Arbeitszeitdaten, **ohne** Einzelleistungsbezug. § 87 Abs. 1

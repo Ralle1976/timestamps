@@ -7,7 +7,7 @@ Datum+Slot. Die Planungstafel rendert daraus Zellen; Konflikte
 erkennt der Board-Service serverseitig.
 """
 from datetime import datetime, date, time
-from typing import Optional, List
+from typing import Optional
 from decimal import Decimal
 from uuid import UUID, uuid4
 
@@ -38,11 +38,18 @@ class Einsatz(Base):
         nullable=False,
         index=True
     )
-    mitarbeiter_id: Mapped[UUID] = mapped_column(
+    mitarbeiter_id: Mapped[Optional[UUID]] = mapped_column(
         PostgreSQL_UUID(as_uuid=True),
         ForeignKey("mitarbeiter.id", ondelete="CASCADE"),
-        nullable=False,
+        nullable=True,
         index=True
+    )
+    ressource_id: Mapped[Optional[UUID]] = mapped_column(
+        PostgreSQL_UUID(as_uuid=True),
+        ForeignKey("ressourcen.id", ondelete="CASCADE"),
+        nullable=True,
+        index=True,
+        comment="Main resource (fahrzeug/maschine) instead of an employee"
     )
     auftrag_id: Mapped[Optional[UUID]] = mapped_column(
         PostgreSQL_UUID(as_uuid=True),
@@ -101,10 +108,14 @@ class Einsatz(Base):
     )
 
     # Relationships
-    mitarbeiter: Mapped["Mitarbeiter"] = relationship(
+    # Niemals ueber die Relationship dissoziieren (delete-orphan auf
+    # Mitarbeiter.einsaetze wuerde den Einsatz loeschen): Haupt-Ressource
+    # immer nur ueber die Spalten mitarbeiter_id/ressource_id aendern.
+    mitarbeiter: Mapped[Optional["Mitarbeiter"]] = relationship(
         "Mitarbeiter",
         back_populates="einsaetze"
     )
+    ressource: Mapped[Optional["Ressource"]] = relationship("Ressource")
     auftrag: Mapped[Optional["Auftrag"]] = relationship(
         "Auftrag",
         back_populates="einsaetze"
@@ -115,6 +126,10 @@ class Einsatz(Base):
     )
 
     __table_args__ = (
+        CheckConstraint(
+            "(mitarbeiter_id IS NOT NULL) <> (ressource_id IS NOT NULL)",
+            name="check_einsatz_haupt_ressource",
+        ),
         CheckConstraint(
             "slot IN ('tag', 'frueh', 'spaet', 'nacht')",
             name="check_einsatz_slot_values"

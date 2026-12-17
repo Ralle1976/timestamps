@@ -26,6 +26,7 @@ import { getErrorMessage } from '../../services';
 import type { TimeEntryType } from '../../types';
 import { cn } from '../../utils';
 import { GpsConsentModal } from './GpsConsentModal';
+import { toastClockDriftWarnung } from './clockDriftToast';
 
 export type DialActionId =
   | 'kommen'
@@ -210,8 +211,9 @@ export const QuickStampDial: React.FC = () => {
   const runDirectStamp = async (typ: TimeEntryType, msg: string) => {
     try {
       const gpsFields = await resolveGpsCapture('Schnellwahl-Sternchen');
-      await clockIn({ typ, ...gpsFields });
+      const response = await clockIn({ typ, ...gpsFields });
       toast.success(msg);
+      toastClockDriftWarnung(response?.clock_drift_warnung);
       setOpen(false);
     } catch (err) {
       toast.error(getErrorMessage(err));

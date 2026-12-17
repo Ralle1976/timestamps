@@ -20,14 +20,14 @@ Bezug:
              wenn Ausgleich in 6 Monaten
 - ArbZG §4   Ruhepausen: 30 min bei MEHR ALS 6h, 45 min bei MEHR ALS 9h
 - ArbZG §5   Ruhezeit: mind. 11h zwischen zwei Schichten (nur bei
-             Arbeitsaufnahme relevant, nicht beim Ausstempeln/Pausieren)
+             Arbeitsaufnahme relevant, nicht beim Ausstempeln/Pause starten)
 
 Tagesgrenzen werden in der konfigurierten Ortszeit gezogen (Mandant/Auftrag,
 Default Europe/Berlin), nicht in UTC — sonst werden Nachtschichten und
 frühe Schichten falsch zerschnitten.
 """
 from datetime import datetime, timedelta, timezone
-from typing import List, Optional
+from typing import Iterable, List, Optional
 from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -35,6 +35,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.repositories.zeiteintrag_repo import ZeiteintragRepo
 from app.repositories.audit_repo import AuditRepo
 from app.utils.schichtpaarung import (  # noqa: F401 — LOKALE_ZEITZONE bleibt exportiert
+    ARBEITSAUFNAHME_TYPEN,
     LOKALE_ZEITZONE,
     lokales_datum_in_tz,
     merge_intervalle,
@@ -43,6 +44,8 @@ from app.utils.schichtpaarung import (  # noqa: F401 — LOKALE_ZEITZONE bleibt 
     paare_schichten,
     pausen_in_fenster,
     resolve_zeitzone,
+    SCHICHTBEGINN_TYPEN,
+    SCHICHTGRENZEN_TYPEN,
 )
 
 # ArbZG-Schwellwerte (in Sekunden / Stunden)
@@ -52,9 +55,6 @@ MIN_RUHEZEIT = 11 * 3600
 MIN_PAUSE_AB_6H = 30 * 60
 MIN_PAUSE_AB_9H = 45 * 60
 
-# Event-Typen, die eine Arbeitsaufnahme darstellen (§5-Ruhezeit gilt nur hier)
-ARBEITSAUFNAHME_TYPEN = ("kommen", "dienstgang")
-
 
 class ArbZGViolation(Exception):
     """Raised when a hard ArbZG constraint blocks the action (HTTP 422)."""
@@ -62,6 +62,34 @@ class ArbZGViolation(Exception):
     def __init__(self, message: str, *, regel: str):
         super().__init__(message)
         self.regel = regel
+
+
+def letztes_schichtende(eintraege: Iterable) -> Optional[datetime]:
+    """
+    Ende der letzten ABGESCHLOSSENEN Schicht = juengstes 'gehen', aber nur,
+    wenn seitdem keine Schicht begonnen wurde: Eine offene Schicht
+    (kommen/dienstgang nach dem gehen, auch in Pause) hat kein Ende und loest
+    keine §5-Pruefung aus. 'pause_ende' ist weder Schichtende noch
+    Schichtbeginn.
+
+    Es zaehlen die zwei neuesten Schichtgrenzen (neueste zuerst); die Aufrufer
+    lesen genau diese aus der DB. Ein 'gehen' im selben Augenblick wie ein
+    Schichtbeginn (Korrektur, Klon) zaehlt als Schichtende: Die Reihenfolge
+    gleichzeitiger Eintraege ist zufaellig.
+    """
+    grenzen = [e for e in eintraege if e.typ in SCHICHTGRENZEN_TYPEN]
+    if not grenzen:
+        return None
+    if grenzen[0].typ == "gehen":
+        return grenzen[0].timestamp
+    zweites = grenzen[1] if len(grenzen) > 1 else None
+    if (
+        zweites is not None
+        and zweites.typ == "gehen"
+        and zweites.timestamp == grenzen[0].timestamp
+    ):
+        return zweites.timestamp
+    return None
 
 
 class ArbZGService:
@@ -93,8 +121,9 @@ class ArbZGService:
 
         Args:
             typ: Event-Typ (kommen/gehen/pause_start/pause_ende/dienstgang).
-                §5 (Ruhezeit) blockiert NUR bei Arbeitsaufnahme — Ausstempeln
-                und Pausen dürfen nie an der Ruhezeit scheitern.
+                §5 (Ruhezeit) blockiert NUR bei Arbeitsaufnahme (kommen,
+                dienstgang, pause_ende nach einem Schichtende) — Ausstempeln
+                und Pause starten dürfen nie an der Ruhezeit scheitern.
             zeitzone: IANA-Name der Auswertungszeitzone (Mandant/Auftrag).
                 None/leer/ungültig = Europe/Berlin — ein kaputter Settings-Wert
                 darf das Stempeln nie blockieren.
@@ -110,9 +139,16 @@ class ArbZGService:
 
         # === BLOCK: ArbZG §5 — 11h-Ruhezeit (nur bei Arbeitsaufnahme) ===
         if typ in ARBEITSAUFNAHME_TYPEN:
-            letzte_schicht_ende = await self._finde_letztes_schichtende(
-                tenant_id=tenant_id, user_id=user_id
+            # Nur die zwei neuesten Schichtgrenzen: Ein Fenster ueber alle
+            # Eintraege liesse sich mit Pausen-Stempeln fuellen, bis das Gehen
+            # nicht mehr gelesen wuerde.
+            eintraege = await self.repo.list_for_user(
+                tenant_id=tenant_id,
+                user_id=user_id,
+                typen=SCHICHTGRENZEN_TYPEN,
+                limit=2,
             )
+            letzte_schicht_ende = letztes_schichtende(eintraege)
             if letzte_schicht_ende is not None:
                 ruhezeit = (clock_time - letzte_schicht_ende).total_seconds()
                 if ruhezeit < MIN_RUHEZEIT:
@@ -196,27 +232,6 @@ class ArbZGService:
         return lokal.replace(hour=0, minute=0, second=0, microsecond=0).astimezone(
             timezone.utc
         )
-
-    async def _finde_letztes_schichtende(
-        self, *, tenant_id: UUID, user_id: UUID
-    ) -> Optional[datetime]:
-        """
-        Ende der letzten ABGESCHLOSSENEN Schicht = letztes 'gehen'.
-
-        'pause_ende' ist KEIN Schichtende (sonst blockiert §5 das reguläre
-        Ausstempeln nach einer Pause). Eine offene Schicht (kommen ohne
-        gehen) hat kein Ende und löst keine §5-Prüfung aus.
-        """
-        eintraege = await self.repo.list_for_user(
-            tenant_id=tenant_id,
-            user_id=user_id,
-            limit=100,
-        )
-        # Neueste zuerst
-        for e in eintraege:
-            if e.typ == "gehen":
-                return e.timestamp
-        return None
 
     async def _berechne_tagesarbeitszeit(
         self,

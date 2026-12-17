@@ -17,22 +17,24 @@ export const ADMIN_USER = {
   tenant_id: TENANT,
 };
 
-const AUFTRAG_NORD = 'aaaaaaaa-0000-4000-8000-000000000001';
-const AUFTRAG_SUED = 'aaaaaaaa-0000-4000-8000-000000000002';
-const AUFTRAG_HALLE = 'aaaaaaaa-0000-4000-8000-000000000003';
-const MASCHINE_BAGGER = 'bbbbbbbb-0000-4000-8000-000000000001';
-const MASCHINE_RADLADER = 'bbbbbbbb-0000-4000-8000-000000000002';
-const KOLLONNE_A = 'cccccccc-0000-4000-8000-000000000001';
-const KOLLONNE_B = 'cccccccc-0000-4000-8000-000000000002';
-const QUALI_KRAN = 'dddddddd-0000-4000-8000-000000000001';
-const QUALI_ELEKTRO = 'dddddddd-0000-4000-8000-000000000002';
+export const AUFTRAG_NORD = 'aaaaaaaa-0000-4000-8000-000000000001';
+export const AUFTRAG_SUED = 'aaaaaaaa-0000-4000-8000-000000000002';
+export const AUFTRAG_HALLE = 'aaaaaaaa-0000-4000-8000-000000000003';
+export const MASCHINE_BAGGER = 'bbbbbbbb-0000-4000-8000-000000000001';
+export const MASCHINE_RADLADER = 'bbbbbbbb-0000-4000-8000-000000000002';
+export const KOLLONNE_A = 'cccccccc-0000-4000-8000-000000000001';
+export const KOLLONNE_B = 'cccccccc-0000-4000-8000-000000000002';
+export const QUALI_KRAN = 'dddddddd-0000-4000-8000-000000000001';
+export const QUALI_ELEKTRO = 'dddddddd-0000-4000-8000-000000000002';
 
-const ANNA = 'eeeeeeee-0000-4000-8000-000000000001';
-const BEN = 'eeeeeeee-0000-4000-8000-000000000002';
-const CEM = 'eeeeeeee-0000-4000-8000-000000000003';
-const DANA = 'eeeeeeee-0000-4000-8000-000000000004';
-const EMIL = 'eeeeeeee-0000-4000-8000-000000000005';
-const FRIDA = 'eeeeeeee-0000-4000-8000-000000000006';
+export const ANNA = 'eeeeeeee-0000-4000-8000-000000000001';
+export const BEN = 'eeeeeeee-0000-4000-8000-000000000002';
+export const CEM = 'eeeeeeee-0000-4000-8000-000000000003';
+export const DANA = 'eeeeeeee-0000-4000-8000-000000000004';
+export const EMIL = 'eeeeeeee-0000-4000-8000-000000000005';
+export const FRIDA = 'eeeeeeee-0000-4000-8000-000000000006';
+export const FAHRZEUG_SPRINTER = 'abababab-0000-4000-8000-000000000001';
+export const FAHRZEUG_KIPPER = 'abababab-0000-4000-8000-000000000002';
 
 interface Einsatz {
   id: string;
@@ -42,7 +44,9 @@ interface Einsatz {
   end_zeit: string | null;
   status: 'geplant' | 'bestaetigt' | 'abgesagt';
   notiz: string | null;
-  mitarbeiter_id: string;
+  mitarbeiter_id: string | null;
+  ressource_id: string | null;
+  ressource_name: string | null;
   auftrag_id: string | null;
   kolonne_id: string | null;
   maschine_id: string | null;
@@ -53,12 +57,13 @@ interface Einsatz {
 let zaehler = 0;
 
 function einsatz(
-  mitarbeiterId: string,
+  mitarbeiterId: string | null,
   datum: string,
   slot: Einsatz['slot'],
   opts: {
     auftrag?: [string, string];
     maschine?: [string, string];
+    ressource?: [string, string];
     status?: Einsatz['status'];
     start?: string;
     ende?: string;
@@ -74,6 +79,8 @@ function einsatz(
     status: opts.status ?? 'geplant',
     notiz: null,
     mitarbeiter_id: mitarbeiterId,
+    ressource_id: opts.ressource?.[0] ?? null,
+    ressource_name: opts.ressource?.[1] ?? null,
     auftrag_id: opts.auftrag?.[0] ?? null,
     kolonne_id: null,
     maschine_id: opts.maschine?.[0] ?? null,
@@ -88,9 +95,32 @@ const HALLE: [string, string] = [AUFTRAG_HALLE, 'Werkhalle 2'];
 const BAGGER: [string, string] = [MASCHINE_BAGGER, 'Bagger 1'];
 const RADLADER: [string, string] = [MASCHINE_RADLADER, 'Radlader'];
 
+/** Auftrags-Dock des Planers (Planer 2.0): erfundene Zahlen in der Form von AuftragDockOut. */
+export const AUFTRAGS_DOCK = [
+  {
+    id: AUFTRAG_NORD, nummer: 'B-2418', name: 'Baustelle Nord', ort: 'Hamburg', kunde: 'Hafenbau Nord GmbH',
+    status: 'aktiv', intern: false, start_datum: '2026-11-02', ende_datum: '2026-12-18',
+    soll_stunden: 120, ist_stunden: 48, plan_stunden: 32, rest_stunden: 72,
+    qualifikationen: ['Kranführer'], geraete: ['Bagger 1'], mitarbeiter_zaehler: 3,
+  },
+  {
+    id: AUFTRAG_SUED, nummer: 'B-2420', name: 'Baustelle Süd', ort: 'Lüneburg', kunde: 'Stadtwerke Lüneburg',
+    status: 'aktiv', intern: false, start_datum: '2026-12-01', ende_datum: '2027-01-15',
+    soll_stunden: 80, ist_stunden: 20, plan_stunden: 16, rest_stunden: 60,
+    qualifikationen: [], geraete: [], mitarbeiter_zaehler: 3,
+  },
+  {
+    id: AUFTRAG_HALLE, nummer: null, name: 'Werkhalle 2', ort: 'Betriebshof', kunde: null,
+    status: 'aktiv', intern: true, start_datum: null, ende_datum: null,
+    soll_stunden: null, ist_stunden: 24, plan_stunden: 16, rest_stunden: 12,
+    qualifikationen: [], geraete: [], mitarbeiter_zaehler: 1,
+  },
+];
+
 export const BOARD = {
   von: '2026-12-07',
   bis: '2026-12-13',
+  auftrags_dock: AUFTRAGS_DOCK,
   optionen: {
     abteilungen: ['Montage', 'Verwaltung'],
     kolonnen: [
@@ -113,7 +143,11 @@ export const BOARD = {
   },
   zeilen: [
     {
+      zeile_id: ANNA,
+      ressource_typ: 'mitarbeiter',
       mitarbeiter_id: ANNA,
+      kennzeichen: null,
+      kategorie: null,
       name: 'Anna Schmitt',
       abteilung: 'Montage',
       kolonne_id: KOLLONNE_A,
@@ -138,7 +172,11 @@ export const BOARD = {
       ],
     },
     {
+      zeile_id: BEN,
+      ressource_typ: 'mitarbeiter',
       mitarbeiter_id: BEN,
+      kennzeichen: null,
+      kategorie: null,
       name: 'Ben Weber',
       abteilung: 'Montage',
       kolonne_id: KOLLONNE_A,
@@ -157,7 +195,11 @@ export const BOARD = {
       konflikte: [],
     },
     {
+      zeile_id: CEM,
+      ressource_typ: 'mitarbeiter',
       mitarbeiter_id: CEM,
+      kennzeichen: null,
+      kategorie: null,
       name: 'Cem Yilmaz',
       abteilung: 'Montage',
       kolonne_id: KOLLONNE_B,
@@ -174,7 +216,11 @@ export const BOARD = {
       konflikte: [],
     },
     {
+      zeile_id: DANA,
+      ressource_typ: 'mitarbeiter',
       mitarbeiter_id: DANA,
+      kennzeichen: null,
+      kategorie: null,
       name: 'Dana Klein',
       abteilung: 'Verwaltung',
       kolonne_id: null,
@@ -192,7 +238,11 @@ export const BOARD = {
       konflikte: [],
     },
     {
+      zeile_id: EMIL,
+      ressource_typ: 'mitarbeiter',
       mitarbeiter_id: EMIL,
+      kennzeichen: null,
+      kategorie: null,
       name: 'Emil Fischer',
       abteilung: 'Montage',
       kolonne_id: KOLLONNE_B,
@@ -212,7 +262,11 @@ export const BOARD = {
       ],
     },
     {
+      zeile_id: FRIDA,
+      ressource_typ: 'mitarbeiter',
       mitarbeiter_id: FRIDA,
+      kennzeichen: null,
+      kategorie: null,
       name: 'Frida Wolf',
       abteilung: 'Verwaltung',
       kolonne_id: null,
@@ -221,6 +275,69 @@ export const BOARD = {
       qualifikation_name: null,
       abwesenheiten: [],
       einsaetze: [],
+      konflikte: [],
+    },
+  ],
+  ressourcen_zeilen: [
+    {
+      zeile_id: FAHRZEUG_SPRINTER,
+      ressource_typ: 'fahrzeug',
+      mitarbeiter_id: null,
+      kennzeichen: 'TS-BA 123',
+      kategorie: 'Transportfahrzeug',
+      name: 'Sprinter Kastenwagen',
+      abteilung: null,
+      kolonne_id: KOLLONNE_A,
+      kolonne_name: 'Kolonne A',
+      qualifikation_id: null,
+      qualifikation_name: null,
+      abwesenheiten: [],
+      einsaetze: [
+        einsatz(null, '2026-12-08', 'tag', { auftrag: NORD, ressource: [FAHRZEUG_SPRINTER, 'Sprinter Kastenwagen'], status: 'bestaetigt' }),
+        einsatz(null, '2026-12-09', 'tag', { auftrag: NORD, ressource: [FAHRZEUG_SPRINTER, 'Sprinter Kastenwagen'] }),
+      ],
+      konflikte: [],
+    },
+    {
+      zeile_id: FAHRZEUG_KIPPER,
+      ressource_typ: 'fahrzeug',
+      mitarbeiter_id: null,
+      kennzeichen: 'TS-BA 456',
+      kategorie: 'Kipper',
+      name: 'Kipper 7t',
+      abteilung: null,
+      kolonne_id: null,
+      kolonne_name: null,
+      qualifikation_id: null,
+      qualifikation_name: null,
+      abwesenheiten: [],
+      einsaetze: [
+        einsatz(null, '2026-12-08', 'tag', { auftrag: SUED, ressource: [FAHRZEUG_KIPPER, 'Kipper 7t'] }),
+        einsatz(null, '2026-12-08', 'tag', { auftrag: HALLE, ressource: [FAHRZEUG_KIPPER, 'Kipper 7t'] }),
+      ],
+      konflikte: [
+        {
+          typ: 'doppelbelegung', mitarbeiter_id: null, datum: '2026-12-08', slot: 'tag',
+          text: 'Ressource ist im selben Slot doppelt eingeteilt',
+        },
+      ],
+    },
+    {
+      zeile_id: MASCHINE_BAGGER,
+      ressource_typ: 'maschine',
+      mitarbeiter_id: null,
+      kennzeichen: 'BG-01',
+      kategorie: null,
+      name: 'Bagger 1',
+      abteilung: null,
+      kolonne_id: KOLLONNE_B,
+      kolonne_name: 'Kolonne B',
+      qualifikation_id: null,
+      qualifikation_name: null,
+      abwesenheiten: [],
+      einsaetze: [
+        einsatz(null, '2026-12-10', 'tag', { auftrag: HALLE, ressource: [MASCHINE_BAGGER, 'Bagger 1'] }),
+      ],
       konflikte: [],
     },
   ],

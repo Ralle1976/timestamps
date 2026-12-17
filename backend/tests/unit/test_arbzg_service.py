@@ -2,13 +2,14 @@
 Unit-Tests fuer die ArbZG-Compliance-Engine (app/services/arbzg_service.py).
 
 Deckt die P0-Fixes ab:
-- §5 blockiert NUR Arbeitsaufnahme (kommen/dienstgang), nie gehen/Pausen
-- pause_ende ist KEIN Schichtende
+- §5 blockiert NUR Arbeitsaufnahme (kommen/dienstgang/pause_ende nach einem
+  Schichtende), nie gehen/Pause starten; in offener Schicht nie (#38)
+- pause_ende ist weder Schichtende noch Schichtbeginn
 - §3 Tagesarbeitszeit wird NETTO (ohne Pausen) gerechnet
 - Tagesgrenze in Ortszeit (Europe/Berlin), nicht UTC
 - §4 Schwellen: MEHR ALS 6h/9h (nicht >=)
 """
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 from uuid import uuid4
@@ -16,7 +17,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from app.services.arbzg_service import ArbZGService, ArbZGViolation
+from app.services.arbzg_service import ArbZGService, ArbZGViolation, letztes_schichtende
 
 BERLIN = ZoneInfo("Europe/Berlin")
 TENANT = uuid4()
@@ -35,18 +36,20 @@ def eintrag(typ, ts):
 
 
 def service_mit_eintraegen(eintraege):
-    """ArbZGService mit gemocktem Repo, das Zeitfenster wie die DB filtert."""
+    """ArbZGService mit gemocktem Repo, das Zeitfenster, Typen und Limit wie die DB filtert."""
     svc = ArbZGService(session=None)
     svc.audit = SimpleNamespace(log=AsyncMock())
 
-    async def list_for_user(*, tenant_id, user_id, von_datum=None,
-                            bis_datum=None, limit=50, **kwargs):
+    async def list_for_user(*, tenant_id, user_id, von_datum=None, bis_datum=None,
+                            typ=None, typen=None, limit=50, **kwargs):
         gefiltert = [
             e for e in eintraege
             if (von_datum is None or e.timestamp >= von_datum)
             and (bis_datum is None or e.timestamp <= bis_datum)
+            and (typ is None or e.typ == typ)
+            and (typen is None or e.typ in typen)
         ]
-        return sorted(gefiltert, key=lambda e: e.timestamp, reverse=True)
+        return sorted(gefiltert, key=lambda e: e.timestamp, reverse=True)[:limit]
 
     svc.repo = SimpleNamespace(list_for_user=AsyncMock(side_effect=list_for_user))
     return svc
@@ -71,14 +74,120 @@ async def test_gehen_nach_pause_wird_nicht_blockiert():
     assert isinstance(warnings, list)
 
 
-async def test_pause_start_und_pause_ende_werden_nicht_blockiert():
+async def test_pause_start_wird_nie_blockiert():
     svc = service_mit_eintraegen([
         eintrag("kommen", zeit(2026, 1, 12, 6)),
         eintrag("gehen", zeit(2026, 1, 12, 16)),
     ])
-    # Nur 1h nach Schichtende: Pausen-Events duerfen nie an §5 scheitern
+    # Nur 1h nach Schichtende: Pause starten ist keine Arbeitsaufnahme
     await validate(svc, "pause_start", zeit(2026, 1, 12, 17))
-    await validate(svc, "pause_ende", zeit(2026, 1, 12, 17, 30))
+
+
+@pytest.mark.parametrize(
+    "aelteste_zuerst, schichtende_typ",
+    [
+        ([], None),
+        (["kommen"], None),
+        (["gehen"], "gehen"),
+        (["gehen", "pause_start"], "gehen"),  # #38: Pause nach Feierabend
+        (["gehen", "pause_start", "pause_ende"], "gehen"),  # Altlast aus der Luecke
+        (["kommen", "pause_start", "gehen", "pause_ende"], "gehen"),  # Automatik-Pause
+        (["gehen", "kommen", "pause_start"], None),  # offene Schicht, auch in Pause
+        (["gehen", "dienstgang"], None),  # auf Montage
+    ],
+)
+def test_letztes_schichtende(aelteste_zuerst, schichtende_typ):
+    base = datetime(2026, 1, 12, 18, tzinfo=timezone.utc)
+    eintraege = [
+        eintrag(typ, base + timedelta(minutes=30 * i))
+        for i, typ in enumerate(aelteste_zuerst)
+    ]
+    # list_for_user liefert neueste zuerst
+    assert letztes_schichtende(reversed(eintraege)) == next(
+        (e.timestamp for e in reversed(eintraege) if e.typ == schichtende_typ), None
+    )
+
+
+@pytest.mark.parametrize("typ", ["kommen", "dienstgang", "pause_ende"])
+async def test_arbeitsaufnahme_nach_gehen_vor_11h_blockiert(typ):
+    """Regression #38: Gehen -> Pause starten -> Pause beenden umging die Ruhezeit."""
+    svc = service_mit_eintraegen([
+        eintrag("gehen", zeit(2026, 1, 12, 18)),
+        eintrag("pause_start", zeit(2026, 1, 12, 19)),
+    ])
+    with pytest.raises(ArbZGViolation) as exc:
+        await validate(svc, typ, zeit(2026, 1, 13, 3))
+    assert exc.value.regel == "ArbZG_5_Ruhezeit"
+    # Ab 05:00 (11 h nach Schichtende) ist die Arbeitsaufnahme wieder frei
+    await validate(svc, typ, zeit(2026, 1, 13, 5))
+
+
+@pytest.mark.parametrize(
+    "eintraege",
+    [
+        # Altlast aus der Luecke: die Pause wurde nach dem Gehen beendet
+        [
+            eintrag("gehen", zeit(2026, 1, 12, 18)),
+            eintrag("pause_start", zeit(2026, 1, 12, 19)),
+            eintrag("pause_ende", zeit(2026, 1, 12, 19, 30)),
+        ],
+        # automatisch ergaenzte Pause, gerundet hinter das Schichtende
+        [
+            eintrag("kommen", zeit(2026, 1, 12, 8)),
+            eintrag("pause_start", zeit(2026, 1, 12, 12)),
+            eintrag("gehen", zeit(2026, 1, 12, 17, 3)),
+            eintrag("pause_ende", zeit(2026, 1, 12, 17, 5)),
+        ],
+    ],
+    ids=["altlast-pause-nach-gehen", "automatik-pause-nach-gehen"],
+)
+async def test_pause_nach_gehen_bleibt_ruhezeit(eintraege):
+    """Ein pause_ende nach dem Gehen beginnt keine Schicht: §5 zaehlt ab dem Gehen."""
+    svc = service_mit_eintraegen(eintraege)
+    with pytest.raises(ArbZGViolation) as exc:
+        await validate(svc, "kommen", zeit(2026, 1, 12, 22))
+    assert exc.value.regel == "ArbZG_5_Ruhezeit"
+    # Ausstempeln bleibt immer moeglich
+    await validate(svc, "gehen", zeit(2026, 1, 12, 22))
+
+
+async def test_pausen_stempel_verdecken_gehen_nicht():
+    """Regression: Das Gate liest begrenzt viele Zeilen. Mehr Pausen-Stempel
+    nach dem Gehen als Zeilen im Abfragefenster durften das Gehen nicht
+    verdecken."""
+    gehen = zeit(2026, 1, 12, 18)
+    svc = service_mit_eintraegen([
+        eintrag("gehen", gehen),
+        *[eintrag("pause_start", gehen + timedelta(minutes=i)) for i in range(1, 102)],
+    ])
+    with pytest.raises(ArbZGViolation) as exc:
+        await validate(svc, "kommen", zeit(2026, 1, 12, 22))
+    assert exc.value.regel == "ArbZG_5_Ruhezeit"
+
+
+@pytest.mark.parametrize("neuestester", ["gehen", "kommen"])
+async def test_gleichzeitiges_gehen_ist_schichtende(neuestester):
+    """Gleichzeitige Eintraege kommen in zufaelliger Reihenfolge (UUID): In
+    beiden Faellen endet die Schicht in diesem Augenblick."""
+    gehen = zeit(2026, 1, 12, 20)
+    zweiter = "kommen" if neuestester == "gehen" else "gehen"
+    svc = service_mit_eintraegen([eintrag(neuestester, gehen), eintrag(zweiter, gehen)])
+    with pytest.raises(ArbZGViolation) as exc:
+        await validate(svc, "dienstgang", zeit(2026, 1, 13, 2))
+    assert exc.value.regel == "ArbZG_5_Ruhezeit"
+
+
+@pytest.mark.parametrize("typ", ["kommen", "dienstgang", "pause_ende"])
+async def test_arbeitsaufnahme_in_offener_schicht_ok(typ):
+    """Innerhalb einer laufenden Schicht ist keine Arbeitsaufnahme ein neuer
+    Schichtbeginn - auch wenn die Schicht (per Korrektur) weniger als 11 h
+    nach dem letzten Gehen begann."""
+    svc = service_mit_eintraegen([
+        eintrag("gehen", zeit(2026, 1, 12, 22)),
+        eintrag("kommen", zeit(2026, 1, 13, 6)),
+        eintrag("pause_start", zeit(2026, 1, 13, 6, 30)),
+    ])
+    await validate(svc, typ, zeit(2026, 1, 13, 7))
 
 
 async def test_kommen_vor_11h_ruhezeit_blockiert():

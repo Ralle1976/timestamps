@@ -8,24 +8,43 @@
  *   - In Pause             -> "Pause beenden" & "Feierabend (Gehen)"
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, Briefcase, Clock, LogIn, LogOut, Coffee, Play, Minus, MapPin } from 'lucide-react';
-import { useGpsStamp, useTimeEntry } from '../../hooks';
+import { useGpsStamp, useMeineZeitStatus, useTimeEntry } from '../../hooks';
 import { useI18n } from '../../i18n';
 import { Button } from '../common';
 import { TimezoneSelector } from './TimezoneSelector';
+import { toastClockDriftWarnung } from './clockDriftToast';
 import { GpsConsentModal } from './GpsConsentModal';
 import { cn } from '../../utils';
-import { getErrorMessage, getMeineZeitStatus } from '../../services';
+import { getErrorMessage } from '../../services';
 import { formatGpsStatusLabel } from '../gps/osmUtils';
 import toast from 'react-hot-toast';
-import type { GpsCaptureFields, MeineZeitStatusResponse, TimeEntryType } from '../../types';
+import type { GpsCaptureFields, TimeEntryType } from '../../types';
 
 interface ClockInButtonProps {
   kolonneId?: string;
   auftragId?: string;
   className?: string;
+}
+
+function formatDateTimeInTz(iso: string | null | undefined, timeZone: string = 'Europe/Berlin'): string {
+  if (!iso) return '';
+  const dt = new Date(iso);
+  if (Number.isNaN(dt.getTime())) return '';
+  try {
+    return new Intl.DateTimeFormat('de-DE', {
+      timeZone,
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(dt);
+  } catch {
+    return dt.toLocaleString('de-DE');
+  }
 }
 
 export const ClockInButton: React.FC<ClockInButtonProps> = ({
@@ -53,29 +72,15 @@ export const ClockInButton: React.FC<ClockInButtonProps> = ({
     selectedTimezone,
     setSelectedTimezone,
   } = useTimeEntry();
+  const meineStatus = useMeineZeitStatus(currentStatus, isClockingIn);
   const [notiz, setNotiz] = useState('');
   const [lastGpsCapture, setLastGpsCapture] = useState<GpsCaptureFields | null>(null);
-  const [meineStatus, setMeineStatus] = useState<MeineZeitStatusResponse | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    void getMeineZeitStatus()
-      .then((res) => {
-        if (active) setMeineStatus(res);
-      })
-      .catch(() => {
-        /* Fallback ohne Zusatzinfo bei Offline/Mock */
-      });
-    return () => {
-      active = false;
-    };
-  }, [currentStatus, isClockingIn]);
 
   const handleClockAction = async (typ: TimeEntryType) => {
     try {
       const gpsFields = await resolveGpsCapture('Arbeitszeiterfassung');
       setLastGpsCapture(gpsFields);
-      await clockIn({
+      const response = await clockIn({
         typ,
         kolonne_id: kolonneId,
         auftrag_id: auftragId,
@@ -98,11 +103,26 @@ export const ClockInButton: React.FC<ClockInButtonProps> = ({
           ? 'Offline gespeichert — wird beim nächsten Sync übertragen'
           : messages[typ]
       );
+      toastClockDriftWarnung(response?.clock_drift_warnung);
       setNotiz('');
     } catch (error) {
       toast.error(getErrorMessage(error));
     }
   };
+
+  // Also while on break: after 'gehen' + 'pause_start' the server reports
+  // 'pause', and "Pause beenden" is then the start of work (#38).
+  const ruhezeitAktiv =
+    (currentStatus === 'checked_out' || currentStatus === 'on_break') &&
+    Boolean(meineStatus?.ruhezeit_aktiv);
+  const ruhezeitTz = meineStatus?.arbzg_zeitzone || selectedTimezone || 'Europe/Berlin';
+  const ruhezeitFreiAbLabel = formatDateTimeInTz(meineStatus?.ruhezeit_frei_ab, ruhezeitTz);
+  const letztesSchichtendeLabel = formatDateTimeInTz(meineStatus?.letztes_schichtende_am, ruhezeitTz);
+  // Disabled buttons are not focusable, so the reason is repeated as tooltip.
+  const ruhezeitTitle =
+    ruhezeitAktiv && ruhezeitFreiAbLabel
+      ? `ArbZG §5 Ruhezeit aktiv bis ${ruhezeitFreiAbLabel} Uhr`
+      : undefined;
 
   const statusMeta =
     currentStatus === 'checked_in'
@@ -112,19 +132,28 @@ export const ClockInButton: React.FC<ClockInButtonProps> = ({
           icon: Play,
           badgeClass: 'border-success-600/30 bg-success-50 text-success-600',
         }
+      : ruhezeitAktiv
+      ? {
+          badge: 'Gesetzliche Ruhezeit aktiv (ArbZG §5)',
+          hinweis: ruhezeitFreiAbLabel
+            ? `Zwischen zwei Schichten sind mindestens 11 Stunden Pause vorgeschrieben. Nächster Arbeitsbeginn ab ${ruhezeitFreiAbLabel} Uhr.`
+            : 'Zwischen zwei Schichten sind mindestens 11 Stunden Ruhezeit vorgeschrieben.',
+          icon: Clock,
+          badgeClass: 'border-warning-600/40 bg-warning-50 text-warning-600',
+        }
       : currentStatus === 'on_break'
-        ? {
-            badge: 'Aktuell in der Pause',
-            hinweis: 'Arbeitszeit ist pausiert. Beenden Sie die Pause, um weiterzuarbeiten, oder buchen Sie direkt Feierabend.',
-            icon: Coffee,
-            badgeClass: 'border-warning-600/30 bg-warning-50 text-warning-600',
-          }
-        : {
-            badge: 'Nicht eingestempelt',
-            hinweis: 'Starten Sie Ihren Arbeitstag mit einem Klick — serverseitige Uhrzeit wird revisionssicher erfasst.',
-            icon: Minus,
-            badgeClass: 'border-ink-border bg-surface-sunken text-ink-muted',
-          };
+      ? {
+          badge: 'Aktuell in der Pause',
+          hinweis: 'Arbeitszeit ist pausiert. Beenden Sie die Pause, um weiterzuarbeiten, oder buchen Sie direkt Feierabend.',
+          icon: Coffee,
+          badgeClass: 'border-warning-600/30 bg-warning-50 text-warning-600',
+        }
+      : {
+          badge: 'Nicht eingestempelt',
+          hinweis: 'Starten Sie Ihren Arbeitstag mit einem Klick — serverseitige Uhrzeit wird revisionssicher erfasst.',
+          icon: Minus,
+          badgeClass: 'border-ink-border bg-surface-sunken text-ink-muted',
+        };
 
   const StatusIcon = statusMeta.icon;
 
@@ -165,6 +194,32 @@ export const ClockInButton: React.FC<ClockInButtonProps> = ({
         </div>
       )}
 
+      {/* Hinweis bei aktiver 11-Stunden-Ruhezeit (ArbZG §5) */}
+      {ruhezeitAktiv && (
+        <div
+          role="status"
+          data-testid="arbzg-ruhezeit-banner"
+          className="mb-4 rounded-md border border-warning-600/40 bg-warning-50 p-3 text-xs text-ink"
+        >
+          <div className="flex items-start gap-2">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning-600" aria-hidden="true" />
+            <div className="space-y-1">
+              <p className="font-semibold text-ink">
+                11-Stunden-Ruhezeit noch nicht abgeschlossen (ArbZG §5)
+              </p>
+              <p className="text-ink-muted">
+                {letztesSchichtendeLabel
+                  ? `Letztes Schichtende (Gehen): ${letztesSchichtendeLabel} Uhr. `
+                  : ''}
+                {ruhezeitFreiAbLabel
+                  ? `Die Arbeit darf erst wieder ab ${ruhezeitFreiAbLabel} Uhr (${ruhezeitTz}) aufgenommen werden.`
+                  : 'Ein erneutes Einstempeln ist nach Ablauf der 11-Stunden-Ruhezeit wieder möglich.'}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Klarer Zustandskontext */}
       <div className="flex flex-col items-center text-center">
         <span
@@ -188,12 +243,17 @@ export const ClockInButton: React.FC<ClockInButtonProps> = ({
           <button
             type="button"
             onClick={() => void handleClockAction('kommen')}
-            disabled={isClockingIn}
+            disabled={isClockingIn || ruhezeitAktiv}
+            title={ruhezeitTitle}
             data-testid="stamp-btn-kommen"
             className="inline-flex min-h-[56px] w-full items-center justify-center gap-2.5 rounded-lg bg-primary-600 px-6 py-3.5 text-base font-semibold text-white transition-colors duration-150 hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:min-w-[260px]"
           >
             <LogIn className="h-5 w-5 shrink-0" aria-hidden="true" />
-            <span>Arbeit starten (Kommen)</span>
+            <span>
+              {ruhezeitAktiv && ruhezeitFreiAbLabel
+                ? `Ruhezeit bis ${ruhezeitFreiAbLabel}`
+                : 'Arbeit starten (Kommen)'}
+            </span>
           </button>
         )}
 
@@ -237,12 +297,17 @@ export const ClockInButton: React.FC<ClockInButtonProps> = ({
             <button
               type="button"
               onClick={() => void handleClockAction('pause_ende')}
-              disabled={isClockingIn}
+              disabled={isClockingIn || ruhezeitAktiv}
+              title={ruhezeitTitle}
               data-testid="stamp-btn-pause-ende"
               className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-lg bg-primary-600 px-5 py-3 text-base font-semibold text-white transition-colors duration-150 hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Play className="h-5 w-5 shrink-0" aria-hidden="true" />
-              <span>Pause beenden</span>
+              <span>
+                {ruhezeitAktiv && ruhezeitFreiAbLabel
+                  ? `Ruhezeit bis ${ruhezeitFreiAbLabel}`
+                  : 'Pause beenden'}
+              </span>
             </button>
             <Button
               type="button"

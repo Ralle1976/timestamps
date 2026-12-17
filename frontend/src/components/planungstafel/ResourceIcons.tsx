@@ -148,13 +148,14 @@ export const VrHeadsetIcon: React.FC<ResourceIconProps> = ({ className = 'h-4 w-
 );
 
 export const ResourceTypeIcon: React.FC<{
-  typ: 'mitarbeiter' | 'maschine' | 'extern' | 'kolonne' | 'auftrag';
+  typ: 'mitarbeiter' | 'fahrzeug' | 'maschine' | 'extern' | 'kolonne' | 'auftrag';
   name?: string;
   kennzeichen?: string | null;
   className?: string;
 }> = ({ typ, name = '', kennzeichen, className = 'h-4 w-4' }) => {
   if (typ === 'auftrag') return <OrderSiteIcon className={className} />;
   if (typ === 'kolonne') return <CrewIcon className={className} />;
+  if (typ === 'fahrzeug') return <VehicleIcon className={className} />;
   if (typ === 'maschine') {
     return isVehicleResource(name, kennzeichen) ? (
       <VehicleIcon className={className} />

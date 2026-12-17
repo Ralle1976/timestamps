@@ -3,50 +3,145 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#C2410C" />
+  <script>
+    // Set data-theme before first paint to avoid a flash (same rule as theme/context.ts).
+    (function () {
+      var stored = null;
+      try {
+        stored = window.localStorage.getItem('timestamps_color_mode');
+      } catch (err) {
+        /* storage blocked (privacy mode): the OS scheme decides */
+      }
+      var mode = 'light';
+      if (stored === 'light' || stored === 'dark') {
+        mode = stored;
+      } else if (
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-color-scheme: dark)').matches
+      ) {
+        mode = 'dark';
+      }
+      document.documentElement.setAttribute('data-theme', mode);
+      document.documentElement.style.colorScheme = mode;
+      var metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) {
+        metaTheme.setAttribute('content', mode === 'dark' ? '#14161A' : '#C2410C');
+      }
+    })();
+  </script>
   <title>TimeStamps REST-API-Sandbox</title>
+  <link rel="stylesheet" href="./theme.css" />
+  <link rel="stylesheet" href="./controls.css" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <header class="topbar">
     <div class="container topbar-inner">
       <div class="brand">
-        <span class="brand-badge">API</span>
+        <span class="brand-badge" aria-hidden="true">TS</span>
         <div>
           <div class="brand-title">TimeStamps REST-API-Sandbox</div>
           <div class="brand-sub">Eigenständiger Docker-Container · HTTP-only gegen Demo-Backend</div>
         </div>
       </div>
       <nav class="nav-links" aria-label="Navigation">
-        <a href="/landing">Produkt-Landingpage</a>
-        <a href="/login">Demo-Login</a>
+        <a href="/landing">Landingpage</a>
+        <a href="/landing?demo=admin&next=/planer">Im Planer ansehen</a>
         <a href="/rechtskompass">Rechtskompass</a>
       </nav>
+      <button
+        type="button"
+        id="theme-toggle"
+        class="theme-toggle"
+        aria-label="Hell / Dunkel"
+        aria-pressed="false"
+        title="Auf Nachtschicht-Dark-Mode wechseln"
+        data-testid="api-sandbox-theme-toggle"
+      >
+        <svg class="theme-toggle-sun" width="16" height="16" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+          aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2" />
+          <path d="M12 20v2" />
+          <path d="m4.93 4.93 1.41 1.41" />
+          <path d="m17.66 17.66 1.41 1.41" />
+          <path d="M2 12h2" />
+          <path d="M20 12h2" />
+          <path d="m6.34 17.66-1.41 1.41" />
+          <path d="m19.07 4.93-1.41 1.41" />
+        </svg>
+        <svg class="theme-toggle-moon" width="16" height="16" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+          aria-hidden="true" focusable="false">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+        </svg>
+        <span class="theme-toggle-label">
+          <span data-mode-label="light">Hell</span><span class="theme-toggle-sep" aria-hidden="true"> / </span><span data-mode-label="dark">Dunkel</span>
+        </span>
+      </button>
     </div>
   </header>
 
-  <div class="dsgvo-strip" role="status">
-    <div class="container">
+  <div class="container">
+    <div class="dsgvo-strip" role="status">
       <strong>DSGVO-Hinweis:</strong> Isolierte 60-Min.-Testdatenbank. Keine echten E-Mail-Adressen,
       IBANs oder Klarnamen eingeben (PII-Guard aktiv). Automatische Löschung nach 60 Min. oder sofort per Button.
     </div>
   </div>
+
+  <section class="guide-band" aria-label="Kurzeinstieg REST-API-Sandbox">
+    <div class="container guide-card">
+      <div class="guide-head">
+        <div>
+          <h1>So testen Sie die Schnittstelle in 30 Sekunden</h1>
+          <p class="muted guide-sub">
+            Diese Sandbox simuliert ein externes ERP- oder Lohnprogramm: Sie startet automatisch eine eigene Testfirma,
+            spielt Aufträge ein (inkl. Duplikatschutz) und holt echte Aufträge, Zeitbuchungen, Abwesenheiten &amp; Mitarbeiter als JSON oder CSV wieder ab.
+          </p>
+        </div>
+        <div class="guide-cta">
+          <button type="button" id="btn-run-guided-tour" class="btn btn-primary" data-testid="btn-run-guided-tour">
+            Komplett-Test jetzt durchspielen
+          </button>
+          <a href="/landing?demo=admin&next=/planer" class="btn btn-secondary">Zum Planer wechseln</a>
+        </div>
+      </div>
+      <div class="guide-steps">
+        <div class="guide-step">
+          <strong>1. Auto-Start aktiv</strong>
+          <span>Testmandant &amp; API-Schlüssel werden direkt beim Öffnen angelegt.</span>
+        </div>
+        <div class="guide-step">
+          <strong>2. Aufträge einspeisen (Push)</strong>
+          <span>SüdWerk-Praxisaufträge einzeln oder als 3er-Batch übertragen &amp; Duplikate prüfen.</span>
+        </div>
+        <div class="guide-step">
+          <strong>3. Daten abrufen (Pull)</strong>
+          <span>Aufträge, Zeiten, Krankmeldungen &amp; Mitarbeiter als Tabelle, JSON oder CSV prüfen.</span>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <main class="container main-grid">
     <section class="workbench" aria-label="Interaktive API-Schritte">
       <!-- Schritt 1 -->
       <article class="card">
         <div class="card-head">
-          <h2>1. 60-Min.-Sandbox &amp; X-API-Key erzeugen</h2>
-          <span id="session-badge" class="badge badge-idle" data-testid="api-session-badge">Nicht gestartet</span>
+          <h2>1. 60-Min.-Sandbox &amp; X-API-Key</h2>
+          <span id="session-badge" class="badge badge-idle" data-testid="api-session-badge">Wird initialisiert…</span>
         </div>
         <p class="muted">
-          Erstellt über <code>POST /auth/demo-sandbox</code> eine isolierte Demo-Umgebung und erzeugt dort
-          über <code>POST /integrations/api-keys</code> einen zeitlich begrenzten Schlüssel (<code>read_write</code>).
+          Erstellt automatisch über <code>POST /auth/demo-sandbox</code> eine isolierte Demo-Firma und einen
+          <code>X-API-Key</code> (<code>read_write</code>), damit alle Test-Buttons sofort einsatzbereit sind.
         </p>
         <div id="session-meta" class="meta-box" hidden></div>
         <div class="btn-row">
-          <button type="button" id="btn-start-session" class="btn btn-primary" data-testid="btn-start-session">
-            60-Min.-API-Sandbox starten
+          <button type="button" id="btn-start-session" class="btn btn-secondary" data-testid="btn-start-session">
+            Neue Sandbox + API-Key erzeugen
           </button>
           <button type="button" id="btn-delete-session" class="btn btn-danger" data-testid="btn-delete-session" disabled>
             DSGVO Sofort löschen
@@ -57,40 +152,50 @@
       <!-- Schritt 2 -->
       <article class="card">
         <div class="card-head">
-          <h2>2. Mock-Aufträge einspielen (Push + Idempotenz)</h2>
+          <h2>2. Praxis-Aufträge einspielen (Push + Idempotenz)</h2>
           <span class="badge badge-neutral">POST /integrations/orders/sync</span>
         </div>
         <p class="muted">
-          Spielt Testaufträge über die ERP-Inbound-Schnittstelle ein. Ein zweiter Versand derselben
+          Wählen Sie ein SüdWerk-Praxisbeispiel oder eigene Testwerte. Ein zweiter Versand derselben
           <code>extern_id</code> meldet automatisch <code>unveraendert</code> statt Duplikate anzulegen.
         </p>
+
+        <div class="preset-row" role="group" aria-label="SüdWerk Mock-Aufträge">
+          <span class="preset-label">Vorlagen:</span>
+          <button type="button" class="chip preset-btn chip-active" data-preset="halle">Hallenbau Nord</button>
+          <button type="button" class="chip preset-btn" data-preset="service">24/7 Anlagenservice</button>
+          <button type="button" class="chip preset-btn" data-preset="solar">PV-Anlage SolarPark</button>
+        </div>
 
         <div class="form-grid">
           <label>
             <span>Herkunftssystem (<code>extern_quelle</code>)</span>
-            <input id="input-quelle" type="text" value="api-showcase-erp" />
+            <input id="input-quelle" type="text" value="suedwerk-erp-demo" />
           </label>
           <label>
             <span>Externe ID (<code>extern_id</code>)</span>
-            <input id="input-ext-id" type="text" value="MOCK-BAU-2026-01" />
+            <input id="input-ext-id" type="text" value="SW-MOCK-2026-01" />
           </label>
           <label>
             <span>Auftragsnummer</span>
-            <input id="input-nummer" type="text" value="API-DEMO-101" />
+            <input id="input-nummer" type="text" value="SW-API-101" />
           </label>
           <label>
             <span>Auftragsname</span>
-            <input id="input-name" type="text" value="Bauhof Süd Sanierung" />
+            <input id="input-name" type="text" value="Logistikhalle Nord — Stahlbau" />
           </label>
           <label class="full-col">
             <span>Projektpartner / Kunde (nur fiktiv)</span>
-            <input id="input-kunde" type="text" value="Kommunaler Bauhof Beispielstadt" />
+            <input id="input-kunde" type="text" value="RheinCargo Logistik AG (Beispiel)" />
           </label>
         </div>
 
         <div class="btn-row">
           <button type="button" id="btn-push-orders" class="btn btn-primary" data-testid="btn-push-orders" disabled>
             Mock-Auftrag senden (Push)
+          </button>
+          <button type="button" id="btn-push-batch" class="btn btn-secondary" data-testid="btn-push-batch" disabled>
+            Alle 3 Vorlagen als Batch senden
           </button>
           <button type="button" id="btn-push-retry" class="btn btn-secondary" data-testid="btn-push-retry" disabled>
             Idempotenz prüfen (erneut senden)
@@ -104,15 +209,23 @@
       <!-- Schritt 3 -->
       <article class="card">
         <div class="card-head">
-          <h2>3. Demo-Daten per X-API-Key auslesen (Pull)</h2>
-          <div class="format-toggle" role="group" aria-label="Exportformat">
-            <button type="button" id="fmt-json" class="chip chip-active" data-format="json">JSON</button>
-            <button type="button" id="fmt-csv" class="chip" data-format="csv">CSV</button>
+          <h2>3. Firmendaten per X-API-Key auslesen (Pull)</h2>
+          <div class="pull-controls">
+            <div class="format-toggle" role="group" aria-label="Zeitraum">
+              <button type="button" class="chip days-chip" data-days="30">30 Tage</button>
+              <button type="button" class="chip days-chip chip-active" data-days="180">180 Tage</button>
+              <button type="button" class="chip days-chip" data-days="365">365 Tage</button>
+              <button type="button" class="chip days-chip" data-days="730">730 Tage (2 Jahre)</button>
+            </div>
+            <div class="format-toggle" role="group" aria-label="Exportformat">
+              <button type="button" id="fmt-json" class="chip chip-active" data-format="json">JSON</button>
+              <button type="button" id="fmt-csv" class="chip" data-format="csv">CSV</button>
+            </div>
           </div>
         </div>
         <p class="muted">
-          Liest aktuelle Demo-Datensätze über denselben API-Key direkt wieder aus — ideal, um
-          sofort zu prüfen, ob der Push in Schritt 2 angekommen ist.
+          Liest aktuelle Datensätze über Ihren <code>X-API-Key</code> direkt aus dem Demo-Mandanten aus —
+          inklusive sofortiger Klartext-Vorschau und technischem cURL/JSON-Protokoll rechts.
         </p>
         <div class="btn-row">
           <button type="button" class="btn btn-secondary pull-btn" data-resource="auftraege" data-testid="pull-auftraege" disabled>
@@ -134,13 +247,17 @@
     <aside class="inspector" aria-label="Live HTTP-Inspektor">
       <div class="card inspector-card">
         <div class="card-head">
-          <h2>Live HTTP-Inspektor</h2>
+          <h2>Live Ergebnis &amp; HTTP-Inspektor</h2>
           <span id="trace-status" class="badge badge-neutral" data-testid="trace-status">Bereit</span>
         </div>
-        <div id="trace-endpoint" class="mono-line">Wählen Sie links Schritt 1, um echte API-Calls zu verfolgen.</div>
+        <div id="trace-summary" class="summary-box" data-testid="trace-summary">
+          Verbindung zur Demo-Sandbox wird aufgebaut…
+        </div>
+        <div id="trace-preview" class="preview-wrap" hidden></div>
+        <div id="trace-endpoint" class="mono-line">Initialisierung läuft…</div>
 
         <h3 class="sub-label">cURL-Vorlage (Schlüssel über Umgebungsvariable)</h3>
-        <pre id="trace-curl" class="code-box"># Noch kein Aufruf ausgeführt</pre>
+        <pre id="trace-curl" class="code-box"># Wird nach dem ersten API-Aufruf gefüllt</pre>
 
         <h3 class="sub-label">Response / Payload</h3>
         <pre id="trace-body" class="code-box code-tall" data-testid="trace-body">{}</pre>
@@ -148,6 +265,7 @@
     </aside>
   </main>
 
+  <script src="./theme.js" defer></script>
   <script src="./app.js" defer></script>
 </body>
 </html>

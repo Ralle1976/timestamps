@@ -463,7 +463,7 @@ class ArchiveManager:
 
     def _save_results(self):
         """Speichere Ergebnisse als JSON"""
-        results_dir = Path('/var/log/timestamps/archive_results')
+        results_dir = Path('/var/log/archive_results')
         results_dir.mkdir(parents=True, exist_ok=True)
 
         timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')

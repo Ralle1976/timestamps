@@ -9,6 +9,7 @@ import React, { useState } from 'react';
 import { MainLayout } from '../layouts';
 import { BereichsHistorieButton } from '../components/audit';
 import { BereichsLeitfaden } from '../components/common';
+import { ScenarioPickerLauncher } from '../components/hilfe';
 import { AntragApprovalPanel, AntragCreateForm, AntragList } from '../components/antrag';
 import { NachbearbeitungCard } from '../components/antraege/NachbearbeitungCard';
 import { useAuth } from '../hooks';
@@ -20,13 +21,16 @@ export const AntraegePage: React.FC = () => {
   return (
     <MainLayout>
       <div className="space-y-6">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
-            Anträge &amp; Nachbearbeitung
-          </h1>
-          <p className="mt-1 text-sm text-ink-muted sm:text-base">
-            Urlaubsanträge, Krankmeldungen (§5 EFZG) und nachträgliche Zeit-/Pausenkorrekturen
-          </p>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+              Anträge &amp; Nachbearbeitung
+            </h1>
+            <p className="mt-1 text-sm text-ink-muted sm:text-base">
+              Urlaubsanträge, Krankmeldungen (§5 EFZG) und nachträgliche Zeit-/Pausenkorrekturen
+            </p>
+          </div>
+          <ScenarioPickerLauncher variant="compact" initialCategory="zeiterfassung" buttonLabel="Assistent" />
         </div>
 
         <div className="flex flex-wrap gap-2 border-b border-ink-border pb-2" role="tablist">

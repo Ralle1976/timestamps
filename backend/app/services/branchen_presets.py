@@ -6,7 +6,8 @@ tenant's overrides (tenant_settings.module_flags) and read/write access to
 those settings.
 
 Presets only steer the visible complexity of the UI - they are no security
-boundary: the routes of a hidden module stay reachable.
+boundary: the routes of a hidden module stay reachable. The one exception is
+the live stamp (POST /zeiterfassung/clockin), see app.core.stempel_gate.
 """
 from datetime import datetime, timezone
 from typing import Dict, Iterable, Mapping, Optional

@@ -7,6 +7,9 @@
 import { FAQ_ITEMS_MS13_A, MODULE_GUIDES_MS13_A, TOOLTIPS_MS13_A } from './helpContentMs13A';
 import { FAQ_ITEMS_MS13_B, MODULE_GUIDES_MS13_B, TOOLTIPS_MS13_B } from './helpContentMs13B';
 import { FAQ_ITEMS_MS13_C, MODULE_GUIDES_MS13_C, TOOLTIPS_MS13_C } from './helpContentMs13C';
+import { FAQ_ITEMS_WAVE10B, MODULE_GUIDES_WAVE10B, TOOLTIPS_WAVE10B } from './helpContentWave10b';
+import { FAQ_ITEMS_WAVE11, MODULE_GUIDES_WAVE11, TOOLTIPS_WAVE11 } from './helpContentWave11';
+import { MODULE_GUIDES_PLANER2 } from './helpContentPlaner2';
 import { ModuleFlag } from '../types';
 
 export const DOMAIN_TOOLTIPS = {
@@ -16,7 +19,7 @@ export const DOMAIN_TOOLTIPS = {
   },
   arbzgRuhezeit: {
     title: 'ArbZG §5 — 11 Stunden Ruhezeit',
-    text: 'Zwischen Arbeitsende (Gehen) und dem nächsten Arbeitsbeginn (Kommen) müssen mindestens 11 Stunden ununterbrochene Ruhezeit liegen. Das System warnt bei Unterschreitung.',
+    text: 'Zwischen Arbeitsende (Gehen) und dem nächsten Arbeitsbeginn (Kommen oder Pause beenden) müssen mindestens 11 Stunden ununterbrochene Ruhezeit liegen. Das System warnt bei Unterschreitung.',
   },
   jarbschg: {
     title: 'JArbSchG — Jugendarbeitsschutz',
@@ -65,6 +68,8 @@ export const DOMAIN_TOOLTIPS = {
   ...TOOLTIPS_MS13_A,
   ...TOOLTIPS_MS13_B,
   ...TOOLTIPS_MS13_C,
+  ...TOOLTIPS_WAVE10B,
+  ...TOOLTIPS_WAVE11,
 } as const;
 
 export interface RoleGuide {
@@ -194,19 +199,7 @@ export const MODULE_GUIDES: ModuleGuide[] = [
       'Bei „Kolonne / Multikolonne“ in der Auftragsbuchung werden alle aktiven Kolonnenmitglieder automatisch mitgebucht.',
     ],
   },
-  {
-    title: 'SOLL-Ressourcenplaner (Planungstafel)',
-    route: '/planer',
-    description: 'Vorausplanung von Einsätzen (SOLL) — getrennt vom IST-Kalender. Filter, gespeicherte Ansichten, Farbthemen, Zoom und Drucken.',
-    steps: [
-      'Aufziehen über mehrere Tage plant eine Serie; Samstag/Sonntag/Feiertage werden standardmäßig ausgespart (Regeln im Serie-Popover).',
-      'Blöcke verschieben: in eine andere Zeile oder ein anderes Datum ziehen; verlängern: nach rechts ziehen.',
-      'Beim Ziehen zeigt die Live-Vorschau Konflikte (Urlaub/Krank, Doppelbelegung, Maschine, Ruhezeit < 11 h) mit 1-Klick-Ersatzvorschlag.',
-      'Ansichten (Filter + Darstellung) speichern Sie per Name und laden sie über „Ansicht laden“.',
-      'Themen (Hell/Dunkel/Hochkontrast), Farbmodi und Zeilenhöhe sind barrierefrei — Farbe trägt nie allein Information (Symbol + Text).',
-      '„Drucken / PDF“ erzeugt A4/A3-Querformat: Wochen-Einsatzplan, Baustellen-Besetzung, Maschinen-Belegung, 4-Schicht-Plan — ohne Lohn-/Kostensätze.',
-    ],
-  },
+  ...MODULE_GUIDES_PLANER2,
   {
     title: 'Zweitmonitor (DSGVO-maskiert)',
     route: '/planer/monitor',
@@ -275,15 +268,14 @@ export const MODULE_GUIDES: ModuleGuide[] = [
     ],
   },
   {
-    title: 'Planer — SOLL (Grob & Fein)',
-    route: '/planer',
-    description: 'Kapazitäts- und Ressourcenplaner: Mitarbeiter, Maschinen und Externe in einer Tafel — mit Auslastungs-Ampel, Konflikt-Wächter, Bedienpflicht und Serienterminen.',
+    title: 'Ressourcen-Stammdaten',
+    route: '/planer/ressourcen',
+    description: 'Stammdaten des Planers: Mitarbeiter, Fahrzeuge, Maschinen und Externe mit Qualifikationen, Sätzen, Sperrzeiten und Bedienpflicht.',
     steps: [
-      'Grobplanung: Netto-Kapazität je Tag (brutto minus Urlaub/Krank/Feiertag) und Ampel prüfen; What-if-Zahlen zeigen X statt Y Mitarbeiter.',
-      'Feinplanung: Termin mit Doppelklick anlegen, per Ziehen verschieben (15-Minuten-Raster), an der Unterkante verlängern.',
-      'Blockierende Konflikte (Doppelbuchung, Sperrzeit, Abwesenheit, fehlender Bediener) verhindern das Speichern; „Trotzdem speichern“ wird auditiert.',
-      'Serien: RRULE, Feiertags-Regel (auslassen/verschieben/ignorieren), Vorschau prüfen und Termine erzeugen — nur Entwürfe werden ersetzt.',
-      'Ressourcen-Stammdaten unter „Planer → Ressourcen“: Qualifikationen mit Ablaufdatum, zeitlich gültige Sätze, Sperrzeiten und Pflicht-Qualifikation je Maschine.',
+      'Der Typfilter über der Tabelle blendet Alle, Mitarbeiter, Fahrzeuge, Maschinen oder Externe ein.',
+      '„Ressource anlegen“ öffnet das Formular mit Typwahl: Fahrzeuge mit Kennzeichen und Kategorie, Maschinen mit Kennzeichen/Inventar und Pflicht-Qualifikation.',
+      'Mitarbeiter-Ressourcen werden aus dem Mitarbeiterstamm übernommen — die Synchronisation im Formular legt fehlende an.',
+      'Je Ressource pflegen Sie Nachweise (Qualifikationen mit Ablaufdatum), zeitlich gültige Sätze und Sperrzeiten (Wartung, TÜV/UVV).',
     ],
   },
   {
@@ -407,6 +399,8 @@ export const MODULE_GUIDES: ModuleGuide[] = [
       'Melde-PDF: Als Beleg herunterladen; der Download hinterlegt das PDF revisionssicher beim Eintrag.',
     ],
   },
+  ...MODULE_GUIDES_WAVE10B,
+  ...MODULE_GUIDES_WAVE11,
 ];
 
 export interface FaqItem {
@@ -428,7 +422,12 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     question: 'Warum erscheint beim Stempeln ein Hinweis zur 11-Stunden-Ruhezeit?',
     answer:
-      'Nach §5 ArbZG müssen zwischen Arbeitsende („Gehen“) und dem nächsten Arbeitsbeginn („Kommen“) mindestens 11 Stunden Ruhezeit liegen. Das System prüft diesen Abstand automatisch.',
+      'Nach §5 ArbZG müssen zwischen Arbeitsende („Gehen“) und dem nächsten Arbeitsbeginn („Kommen“) mindestens 11 Stunden Ruhezeit liegen. Das System prüft diesen Abstand automatisch. Wird nach dem Feierabend eine Pause gestartet, gilt dasselbe für „Pause beenden“ – auch das ist ein Arbeitsbeginn.',
+  },
+  {
+    question: 'Warum erscheint beim Stempeln ein Hinweis zur Uhrzeit-Abweichung?',
+    answer:
+      'Ihre Geräteuhr weicht stärker von der Serverzeit ab, als die Verwaltung als Toleranz festgelegt hat. Der Stempel wird trotzdem mit der verlässlichen Serverzeit gespeichert – bitte synchronisieren Sie die Geräteuhr. Oberhalb der Block-Grenze wird das Stempeln abgelehnt.',
   },
   {
     question: 'Warum sehe ich den Menüpunkt „Kolonnen“ oder „Einstellungen“ nicht?',
@@ -478,7 +477,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     question: 'Wie passe ich die optischen Design-Varianten für meinen Betrieb an?',
     answer:
-      'Unter Einstellungen → Design & Kunden-Branding (/einstellungen) kombinieren Admins 4 strukturelle Oberflächen-Varianten (Werkbank Klar, Modernes SaaS-Studio, Leitstand Kompakt, Kontrast Plus für Baustelle/Barrierefreiheit) mit 5 Branchen-Farbwelten, Wunsch-Akzentfarbe (mit Live-WCAG-AA-Kontrastprüfung >= 4,5:1), Firmennamen und Hell/Dunkel-Modus — inklusive Live-Vorschau.',
+      'Unter Einstellungen → Design & Kunden-Branding (/einstellungen) kombinieren Admins 5 strukturelle Oberflächen-Varianten (Werkbank Klar, Modernes SaaS-Studio, Leitstand Kompakt, Kontrast Plus für Baustelle/Barrierefreiheit, Brushed Graphite als dunkler Studio-Look auf Probe) mit 5 Branchen-Farbwelten, Wunsch-Akzentfarbe (mit Live-WCAG-AA-Kontrastprüfung >= 4,5:1), Firmennamen und Hell/Dunkel-Modus — inklusive Live-Vorschau. Der Schalter „Hell / Dunkel" oben in jeder Kopfzeile (auch auf Landingpage, Login und API-Sandbox) wechselt das Farbschema für dieses Gerät, ohne die Einstellungen zu öffnen; solange dort niemand gewählt hat, folgt die Oberfläche dem Farbschema des Betriebssystems.',
   },
   {
     question: 'Welche Urteile und Gesetze erfüllt TimeStamps (EuGH / BAG / ArbZG / MiLoG / GoBD)?',
@@ -488,5 +487,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   ...FAQ_ITEMS_MS13_A,
   ...FAQ_ITEMS_MS13_B,
   ...FAQ_ITEMS_MS13_C,
+  ...FAQ_ITEMS_WAVE10B,
+  ...FAQ_ITEMS_WAVE11,
 ];
 

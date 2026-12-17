@@ -15,6 +15,8 @@ NUR auf die eigene JSONResponse. slowapis globales header_injection
 bleibt aus, weil _inject_headers bei Dict-Responses der Endpoints
 sonst einen 500 wirft (verlangt eine starlette.Response).
 """
+import ipaddress
+import os
 import time
 
 from slowapi import Limiter
@@ -26,10 +28,55 @@ from fastapi.responses import JSONResponse
 from app.core.config import settings
 
 
+def _default_trusted_proxy_nets() -> tuple[ipaddress.IPv4Network | ipaddress.IPv6Network, ...]:
+    """Standard RFC 1918/4193/loopback proxy CIDRs (overridable via TRUSTED_PROXY_CIDRS)."""
+    raw = (os.getenv("TRUSTED_PROXY_CIDRS") or "").strip()
+    if raw:
+        return tuple(
+            ipaddress.ip_network(part.strip(), strict=False)
+            for part in raw.split(",")
+            if part.strip()
+        )
+    return (
+        ipaddress.ip_network("127.0.0.0/8"),
+        ipaddress.IPv4Network(((10 << 24), 8)),
+        ipaddress.IPv4Network(((172 << 24) | (16 << 16), 12)),
+        ipaddress.IPv4Network(((192 << 24) | (168 << 16), 16)),
+        ipaddress.ip_network("::1/128"),
+        ipaddress.ip_network("fc00::/7"),
+    )
+
+
+_TRUSTED_PROXY_NETS = _default_trusted_proxy_nets()
+
+
+def client_ip_key(request: Request) -> str:
+    """Resolve client IP, trusting X-Forwarded-For/X-Real-IP only from local/private proxies or TRUSTED_PROXY_CIDRS."""
+    peer_ip = get_remote_address(request) or "127.0.0.1"
+    try:
+        ip_obj = ipaddress.ip_address(peer_ip)
+        is_trusted_proxy = ip_obj.is_loopback or ip_obj.is_private or any(
+            ip_obj in net for net in _trusted_proxy_nets()
+        )
+    except ValueError:
+        is_trusted_proxy = False
+
+    if is_trusted_proxy:
+        xff = request.headers.get("x-forwarded-for") or ""
+        if xff.strip():
+            candidate = xff.split(",", 1)[0].strip()
+            if candidate:
+                return candidate
+        x_real = (request.headers.get("x-real-ip") or "").strip()
+        if x_real:
+            return x_real
+    return peer_ip
+
+
 def build_limiter() -> Limiter:
     """Limiter mit Redis-Storage falls konfiguriert, sonst In-Memory."""
     return Limiter(
-        key_func=get_remote_address,
+        key_func=client_ip_key,
         storage_uri=settings.REDIS_URL,
     )
 

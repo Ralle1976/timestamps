@@ -14,7 +14,6 @@ from uuid import uuid4
 
 import pytest
 from fastapi import HTTPException
-from jose import jwt as jose_jwt
 from starlette.requests import Request
 
 import app.routers.auth as auth_router

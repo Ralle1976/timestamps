@@ -34,7 +34,7 @@ router = APIRouter(prefix="/gdpr", tags=["GDPR/DSGVO"])
 
 
 @router.get("/export-my-data")
-@limiter.limit(RATE_LIMITS["export"])  # Max 5 Requests/Minute
+@limiter.limit(RATE_LIMITS["export"])  # Max 30 Requests/Minute (app/core/rate_limits.py)
 async def export_my_data(
     request: Request,
     format: GDPRExportFormat = Query(
@@ -71,7 +71,7 @@ async def export_my_data(
     - CSV: Excel-kompatibel, vereinfachte Darstellung
     - PDF: Human-readable Report
 
-    **Rate Limiting**: 5 Requests/Minute (Export ist rechenintensiv)
+    **Rate Limiting**: 30 Requests/Minute (Export ist rechenintensiv)
 
     **Security**:
     - JWT Authentication erforderlich

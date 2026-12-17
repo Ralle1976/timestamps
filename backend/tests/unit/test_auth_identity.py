@@ -14,7 +14,7 @@ from uuid import uuid4
 import pytest
 from fastapi import HTTPException, Request
 from fastapi.responses import JSONResponse
-from jose import jwt
+import jwt
 
 from app.core.auth import (
     AuthError,

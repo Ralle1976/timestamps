@@ -10,6 +10,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { History } from 'lucide-react';
+import { ResizableMaximizeCanvas } from '../common';
 import { cn } from '../../utils';
 import { formatStunden } from '../../utils/kalender';
 import { StatusBadge } from './StatusBadge';
@@ -26,6 +27,10 @@ const TON_KLASSEN: Record<MatrixTon, string> = {
 
 interface TeamMatrixProps {
   matrix: TeamMatrixTyp;
+  /** Optionale Filter-/Diagnoseleiste direkt im Matrix-Arbeitsbereich (bleibt im Vollbild aktiv). */
+  topControls?: React.ReactNode;
+  headerActions?: React.ReactNode;
+  emptyText?: string;
 }
 
 function zellTitel(
@@ -43,18 +48,27 @@ function zellTitel(
   return teile.join(' | ');
 }
 
-export const TeamMatrix: React.FC<TeamMatrixProps> = ({ matrix }) => {
-  if (matrix.mitarbeiter.length === 0) {
-    return (
-      <p className="py-8 text-center text-sm text-ink-muted">
-        Keine aktiven Mitarbeiter im gewählten Zeitraum.
-      </p>
-    );
-  }
-
+export const TeamMatrix: React.FC<TeamMatrixProps> = ({
+  matrix,
+  topControls,
+  headerActions,
+  emptyText = 'Keine aktiven Mitarbeiter im gewählten Zeitraum.',
+}) => {
   return (
-    <div className="space-y-4">
-      <div className="overflow-x-auto rounded-lg border border-ink-border">
+    <ResizableMaximizeCanvas
+      storageKey="kalender-team-matrix"
+      title="Team-Matrix"
+      subtitle={`${matrix.mitarbeiter.length} Mitarbeiter · ${matrix.von_datum} bis ${matrix.bis_datum}`}
+      headerActions={headerActions}
+      isPrimary
+    >
+      <div className="space-y-4">
+        {topControls}
+        {matrix.mitarbeiter.length === 0 ? (
+          <p className="py-8 text-center text-sm text-ink-muted">{emptyText}</p>
+        ) : (
+          <>
+            <div className="overflow-x-auto rounded-lg border border-ink-border">
         <table className="min-w-full border-collapse text-sm">
           <caption className="sr-only">
             Team-Matrix: Status je Mitarbeiter und Tag von {matrix.von_datum} bis{' '}
@@ -180,6 +194,9 @@ export const TeamMatrix: React.FC<TeamMatrixProps> = ({ matrix }) => {
           </span>
         ))}
       </div>
-    </div>
+          </>
+        )}
+      </div>
+    </ResizableMaximizeCanvas>
   );
 };

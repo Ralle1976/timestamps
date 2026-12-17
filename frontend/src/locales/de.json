@@ -588,6 +588,8 @@
     "brandNameLabel": "Firmenname im Header (optional)",
     "brandNamePlaceholder": "z. B. Musterbau GmbH (leer = TimeStamps)",
     "colorModeLabel": "Darstellungsmodus",
+    "light": "Hell",
+    "dark": "Dunkel",
     "lightMode": "Hell (Tageslicht)",
     "darkMode": "Dunkel (Nachtschicht)",
     "previewActiveBadge": "Live-Vorschau aktiv (noch nicht gespeichert)",

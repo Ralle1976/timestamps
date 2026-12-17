@@ -88,7 +88,7 @@ export const RechtsKompassSection: React.FC<RechtsKompassSectionProps> = ({
               onClick={() => setStatusFilter(opt.id)}
               aria-pressed={statusFilter === opt.id}
               className={cn(
-                'min-h-[38px] rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors',
+                'min-h-[40px] rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors',
                 statusFilter === opt.id
                   ? 'border-primary-600 bg-primary-600 text-white'
                   : 'border-ink-border bg-surface-canvas text-ink hover:bg-surface-sunken'
@@ -103,9 +103,9 @@ export const RechtsKompassSection: React.FC<RechtsKompassSectionProps> = ({
       {/* Hervorgehobener Hinweis: Automatischer Pausenabzug nach BAG 5 AZR 51/24 */}
       <div
         data-testid="bag-pause-notice"
-        className="flex items-start gap-3 rounded-lg border border-amber-700/30 bg-amber-50/70 p-4 text-xs leading-relaxed text-ink"
+        className="flex items-start gap-3 rounded-lg border border-warning-600/30 bg-warning-50/70 p-4 text-xs leading-relaxed text-ink"
       >
-        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
+        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning-600" aria-hidden="true" />
         <div className="space-y-1">
           <p className="font-bold text-ink">
             Praxis-Hinweis Automatischer Pausenabzug (§ 4 ArbZG · BAG 5 AZR 51/24 vom 12.02.2025)
@@ -153,7 +153,7 @@ export const RechtsKompassSection: React.FC<RechtsKompassSectionProps> = ({
                   <div className="rounded border border-ink-border bg-surface p-2.5 text-xs">
                     <div className="font-semibold text-ink">
                       <ShieldCheck
-                        className="mr-1 inline h-3.5 w-3.5 text-emerald-700"
+                        className="mr-1 inline h-3.5 w-3.5 text-success-600"
                         aria-hidden="true"
                       />
                       Beleg im System:
@@ -162,7 +162,7 @@ export const RechtsKompassSection: React.FC<RechtsKompassSectionProps> = ({
                   </div>
                   <div className="rounded border border-ink-border bg-surface p-2.5 text-xs">
                     <div className="font-semibold text-ink">
-                      <Info className="mr-1 inline h-3.5 w-3.5 text-amber-700" aria-hidden="true" />
+                      <Info className="mr-1 inline h-3.5 w-3.5 text-warning-600" aria-hidden="true" />
                       Offene Grenze / Betriebliche Pflicht:
                     </div>
                     <p className="mt-0.5 text-ink-muted">{entry.offeneGrenze}</p>

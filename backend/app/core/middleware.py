@@ -18,15 +18,40 @@ from app.core.auth import AuthService, AuthError, TokenPayload
 logger = structlog.get_logger()
 
 
+def request_context_extras(request: Request) -> dict[str, str]:
+    """Extract non-PII tenant/user/role identifiers from request.state."""
+    state = getattr(request, "state", None)
+    if state is None:
+        return {}
+    extras: dict[str, str] = {}
+    tenant_id = getattr(state, "tenant_id", None)
+    user_id = getattr(state, "user_id", None)
+    state_user = getattr(state, "user", None)
+    role = (
+        getattr(getattr(state_user, "mitarbeiter", None), "rolle", None)
+        or getattr(state_user, "role", None)
+    )
+    if tenant_id is not None:
+        extras["tenant_id"] = str(tenant_id)
+    if user_id is not None:
+        extras["user_id"] = str(user_id)
+    if role is not None:
+        extras["role"] = str(role)
+    return extras
+
+
 async def log_requests_middleware(request: Request, call_next):
     """
     Request Logging Middleware
-    Logs all requests with timing information
+    Logs all requests with timing information and maintains request_id context.
     """
     request_id = str(uuid.uuid4())
     start_time = time.time()
 
-    # Add request ID to context
+    if hasattr(request, "state"):
+        request.state.request_id = request_id
+
+    # Add request ID to context for the entire request lifecycle
     structlog.contextvars.clear_contextvars()
     structlog.contextvars.bind_contextvars(request_id=request_id)
 
@@ -41,25 +66,38 @@ async def log_requests_middleware(request: Request, call_next):
         client=request.client.host if request.client else None,
     )
 
-    # Process Request
-    response = await call_next(request)
+    try:
+        response = await call_next(request)
+    except Exception:
+        duration = time.time() - start_time
+        logger.error(
+            "request_failed",
+            method=request.method,
+            path=sanitized_path,
+            duration_ms=round(duration * 1000, 2),
+            exc_info=True,
+            **request_context_extras(request),
+        )
+        raise
+    else:
+        # Calculate Duration
+        duration = time.time() - start_time
 
-    # Calculate Duration
-    duration = time.time() - start_time
+        # Log Response (include state-resolved tenant_id/user_id/role across BaseHTTPMiddleware task boundary)
+        logger.info(
+            "request_completed",
+            method=request.method,
+            path=sanitized_path,
+            status_code=response.status_code,
+            duration_ms=round(duration * 1000, 2),
+            **request_context_extras(request),
+        )
 
-    # Log Response
-    logger.info(
-        "request_completed",
-        method=request.method,
-        path=sanitized_path,
-        status_code=response.status_code,
-        duration_ms=round(duration * 1000, 2),
-    )
-
-    # Add Request ID to Response Headers
-    response.headers["X-Request-ID"] = request_id
-
-    return response
+        # Add Request ID to Response Headers
+        response.headers["X-Request-ID"] = request_id
+        return response
+    finally:
+        structlog.contextvars.clear_contextvars()
 
 
 def sanitize_log_path(path: str) -> str:
@@ -133,6 +171,8 @@ async def tenant_context_middleware(request: Request, call_next):
     overwrites request.state with the DB-resolved values.
     """
 
+    structlog.contextvars.unbind_contextvars("tenant_id", "user_id", "role")
+
     # CORS preflight (OPTIONS) travels without credentials per the fetch
     # spec; the CORSMiddleware answers it downstream. Blocking it here
     # yields a 401 without CORS headers, which browsers report as a CORS
@@ -179,11 +219,18 @@ async def tenant_context_middleware(request: Request, call_next):
         request.state.user_id = token_payload.user_id
         request.state.user = token_payload  # Full token payload
 
+        structlog.contextvars.bind_contextvars(
+            tenant_id=str(token_payload.tenant_id) if token_payload.tenant_id else None,
+            user_id=str(token_payload.user_id) if token_payload.user_id else None,
+            role=str(token_payload.role) if token_payload.role else None,
+        )
+
         logger.info(
             "auth_success",
             user_id=str(token_payload.user_id),
             tenant_id=str(token_payload.tenant_id),
-            path=request.url.path,
+            role=str(token_payload.role) if token_payload.role else None,
+            path=sanitize_log_path(request.url.path),
         )
 
     except AuthError as e:

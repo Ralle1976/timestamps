@@ -1,97 +1,63 @@
 /**
- * Visual-Proof MS10 (Leitstand): Planungstafel mit Filtern/Farbthemen/
- * Zoom, A4/A3-Druckseite und abkoppelbarer DSGVO-Zweitmonitor.
+ * Visual-Proof MS10 (Leitstand): Planer 2.0 mit Zeithorizonten, Filtern und
+ * Farbmodus, A4/A3-Druckseite und abkoppelbarem DSGVO-Zweitmonitor.
  *
- * Die App laeuft als Vite-Dev-Server; alle API-Antworten kommen aus
- * e2e-visual/ms10-fixtures.ts. Die Screenshots zeigen die echten
- * Komponenten mit realistischen Zustaenden — kein Mockup.
+ * Die App laeuft als Vite-Dev-Server; alle API-Antworten kommen aus dem
+ * zustandsbehafteten Mock (e2e-visual/ms14-api-fixtures.ts). Die
+ * Screenshots zeigen die echten Komponenten mit realistischen Zustaenden.
  */
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 import path from 'node:path';
-import { ADMIN_USER, ANSICHTEN, BOARD, MONITOR_BOARD } from './ms10-fixtures';
+import { mockApi, setupAuth } from './ms14-api-fixtures';
+import { ANNA, ANSICHTEN, MONITOR_BOARD } from './ms10-fixtures';
 
 const AUSGABE = path.join(process.cwd(), 'visual-proof');
 const MONITOR_TOKEN = 'a'.repeat(64);
 
-const CORS = {
-  'access-control-allow-origin': '*',
-  'access-control-allow-headers': '*',
-  'access-control-allow-methods': 'GET,POST,PUT,DELETE,OPTIONS',
-};
-
-async function apiBeantworten(page: Page): Promise<void> {
-  await page.route('**/api/v1/**', async (route) => {
-    const anfrage = route.request();
-    const pfad = new URL(anfrage.url()).pathname.replace('/api/v1', '');
-    const methode = anfrage.method();
-
-    const json = (daten: unknown, status = 200) =>
-      route.fulfill({
-        status,
-        headers: { ...CORS, 'content-type': 'application/json' },
-        body: JSON.stringify(daten),
-      });
-
-    if (methode === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
-    if (methode !== 'GET') {
-      if (pfad === '/planungstafel/monitor/pin/verify') return json({ status: 'ok' });
-      return json({});
-    }
-
-    if (pfad === '/auth/me') return json(ADMIN_USER);
-    if (pfad === '/planungstafel/board') return json(BOARD);
-    if (pfad === '/planungstafel/ansichten') return json(ANSICHTEN);
-    if (pfad === '/planungstafel/monitor/board') return json(MONITOR_BOARD);
-
-    return json({});
-  });
-}
-
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript((user) => {
-    localStorage.setItem('timestamps_access_token', 'visual-proof-token');
-    localStorage.setItem(
-      'auth-storage',
-      JSON.stringify({ state: { user, isAuthenticated: true }, version: 0 }),
-    );
-  }, ADMIN_USER);
-  await apiBeantworten(page);
+  await setupAuth(page);
+  await mockApi(page, { ansichten: ANSICHTEN, monitorBoard: MONITOR_BOARD });
 });
 
-test('Leitstand Wochenansicht mit Filtern, Farben und Konflikt', async ({ page }, testInfo) => {
+test('Leitstand Wochenansicht mit Auftrags-Dock, Auslastung und Konflikt', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'Desktop-Ansicht');
   await page.goto('/planer');
-  await expect(page.getByRole('heading', { name: /SOLL-Ressourcenplaner/ })).toBeVisible();
-  await page.getByLabel('Startdatum').fill('2026-12-07');
+  await expect(page.getByRole('heading', { name: /Ressourcenplaner/ })).toBeVisible();
   const tabelle = page.getByRole('table');
   await expect(tabelle.getByText('Anna Schmitt').first()).toBeVisible();
   await expect(tabelle.getByText('Kolonne A').first()).toBeVisible();
-  await expect(tabelle.getByText('Krankheit').first()).toBeVisible();
-  await expect(page.getByRole('checkbox', { name: 'Nur Konflikte' })).toBeVisible();
+  await expect(tabelle.getByText('Krank (LFZ)').first()).toBeVisible();
+  await expect(page.getByTestId('planer-dock').getByText('Hamburg')).toBeVisible();
+  await page.getByTestId('planer-filter').click();
+  await expect(page.getByRole('checkbox', { name: 'Nur Ressourcen mit Konflikten' })).toBeVisible();
   await page.screenshot({ path: path.join(AUSGABE, 'ms10-planer-woche.png'), fullPage: true });
 });
 
-test('Zoomstufe Stunde: 24 Stundenspalten', async ({ page }, testInfo) => {
+test('Zeithorizont zwei Wochen: Kalenderwochen-Spalten mit Wochensummen', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'Desktop-Ansicht');
   await page.goto('/planer');
-  await page.getByLabel('Startdatum').fill('2026-12-07');
-  await page.getByLabel('Zoomstufe').selectOption('stunde');
-  await expect(page.getByRole('columnheader', { name: '08', exact: true })).toBeVisible();
-  await expect(page.getByRole('columnheader', { name: '23', exact: true })).toBeVisible();
-  const spalten = await page.getByRole('columnheader').count();
-  expect(spalten).toBe(25); // Mitarbeiter + 24 Stunden
-  await page.screenshot({ path: path.join(AUSGABE, 'ms10-planer-stunde.png'), fullPage: true });
+  await page.getByTestId('planer-horizont-zweiwochen').click();
+    await expect(page.getByTitle('Kalenderwoche 50')).toBeVisible();
+    await expect(page.getByTitle('Kalenderwoche 51')).toBeVisible();
+  await expect(page.getByRole('img', { name: /^Team · KW 51: / })).toBeVisible();
+  await expect(page.getByRole('img', { name: /^Team · 2026-12-14: / })).toBeVisible();
+  await expect(page.locator(`[data-testid^="planer-zelle-${ANNA}-"]`)).toHaveCount(14);
+  await page.screenshot({ path: path.join(AUSGABE, 'ms10-planer-zweiwochen.png'), fullPage: true });
 });
 
-test('Hochkontrast-Thema mit Qualifikations-Farbmodus', async ({ page }, testInfo) => {
+test('Farbmodus Qualifikation und Konfliktfilter', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'Desktop-Ansicht');
   await page.goto('/planer');
-  await page.getByLabel('Startdatum').fill('2026-12-07');
-  await page.getByLabel('Farbthema').selectOption('kontrast');
+  await page.getByTestId('planer-filter').click();
   await page.getByLabel('Farbmodus').selectOption('qualifikation');
-  await page.getByLabel('Zeilenhöhe').selectOption('kompakt');
-  await expect(page.getByRole('table').getByText('Kranführer').first()).toBeVisible();
-  await page.screenshot({ path: path.join(AUSGABE, 'ms10-planer-kontrast.png'), fullPage: true });
+  // Die Tafel trägt die Farbe, die Legende nennt die Qualifikation dazu.
+  await expect(page.getByLabel('Legende').getByText('Kranführer').first()).toBeVisible();
+
+  await page.getByRole('checkbox', { name: 'Nur Ressourcen mit Konflikten' }).check();
+  await expect(page.getByRole('table').getByText('Frida Wolf')).toHaveCount(0);
+  await expect(page.getByRole('table').getByText('Anna Schmitt').first()).toBeVisible();
+  await expect(page.getByTestId('planer-aktionsleiste').getByRole('status')).toContainText('Konflikte im Zeitraum');
+  await page.screenshot({ path: path.join(AUSGABE, 'ms10-planer-konfliktfilter.png'), fullPage: true });
 });
 
 test('Druck A4/A3 Querformat: vier Dokumente ohne Lohn-/Kostensaetze', async ({ page }, testInfo) => {
@@ -131,12 +97,18 @@ test('Zweitmonitor: PIN-Sperre vor Daten, DSGVO-Maske im Live-Bild', async ({ pa
 
 test('Planungstafel mobil ohne seitlichen Seiten-Scroll', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'mobil', 'Mobile Ansicht');
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/planer');
   await expect(page.getByText('Anna Schmitt').first()).toBeVisible();
-  const seitenScroll = await page.evaluate(() => {
+  const seitenScroll = async () => page.evaluate(() => {
     window.scrollTo(9999, 0);
     return window.scrollX;
   });
-  expect(seitenScroll).toBe(0);
+  expect(await seitenScroll()).toBe(0);
   await page.screenshot({ path: path.join(AUSGABE, 'ms10-planer-mobil.png'), fullPage: true });
+
+  await page.getByTestId('planer-horizont-monat').click();
+  await expect(page.locator(`[data-testid^="planer-zelle-${ANNA}-"]`)).toHaveCount(31);
+  expect(await seitenScroll()).toBe(0);
+  await page.screenshot({ path: path.join(AUSGABE, 'ms10-planer-mobil-monat.png'), fullPage: true });
 });

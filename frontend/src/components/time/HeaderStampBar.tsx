@@ -5,23 +5,29 @@
  * Projektleiter, Kolonnenfuehrer, Mitarbeiter) direkt aus jeder Ansicht
  * heraus ein-/auszustempeln oder Pause zu buchen — ohne Zweit-Konto oder
  * Kiosk-Umweg. Status immer mit Icon + Text (nie nur Farbe), >= 44px Touch-Ziel.
+ *
+ * Gehoert zum Modul „Stempeluhr": hat der Mandant es abgeschaltet, erscheint
+ * die Leiste nicht (GitHub #43); der Server nimmt dann auch keine Stempel an.
  */
 import React from 'react';
-import { Coffee, LogIn, LogOut, Minus, Play } from 'lucide-react';
+import { Coffee, Clock, LogIn, LogOut, Minus, Play } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { useAuth, useGpsStamp, useTimeEntry } from '../../hooks';
+import { useAuth, useGpsStamp, useMeineZeitStatus, useModuleFlags, useTimeEntry } from '../../hooks';
 import { getErrorMessage } from '../../services';
 import type { TimeEntryType } from '../../types';
 import { cn } from '../../utils';
 import { GpsConsentModal } from './GpsConsentModal';
+import { toastClockDriftWarnung } from './clockDriftToast';
 
 export const HeaderStampBar: React.FC = () => {
   const { user, canStampTime, isAuthenticated, isAdmin } = useAuth();
+  const { geladen, istAktiv } = useModuleFlags();
 
   if (
     !isAuthenticated ||
     !canStampTime ||
     isAdmin ||
+    (geladen && !istAktiv('stempeluhr')) ||
     (user?.erfassungsmodus ?? 'kommen_gehen') !== 'kommen_gehen'
   ) {
     return null;
@@ -32,6 +38,7 @@ export const HeaderStampBar: React.FC = () => {
 
 const HeaderStampBarInner: React.FC = () => {
   const { currentStatus, isClockingIn, clockIn } = useTimeEntry();
+  const meineStatus = useMeineZeitStatus(currentStatus, isClockingIn);
   const {
     policy,
     platform,
@@ -42,10 +49,33 @@ const HeaderStampBarInner: React.FC = () => {
     cancelPrompt,
   } = useGpsStamp();
 
+  // Also while on break: after 'gehen' + 'pause_start' the server reports
+  // 'pause', and "Pause beenden" is then the start of work (#38).
+  const ruhezeitAktiv =
+    (currentStatus === 'checked_out' || currentStatus === 'on_break') &&
+    Boolean(meineStatus?.ruhezeit_aktiv);
+  const ruhezeitFreiAbText = (() => {
+    const iso = meineStatus?.ruhezeit_frei_ab;
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '';
+    try {
+      return new Intl.DateTimeFormat('de-DE', {
+        timeZone: meineStatus?.arbzg_zeitzone || 'Europe/Berlin',
+        day: '2-digit',
+        month: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+      }).format(d);
+    } catch {
+      return '';
+    }
+  })();
+
   const handleStamp = async (typ: TimeEntryType) => {
     try {
       const gpsFields = await resolveGpsCapture('Schnell-Stempeluhr Header');
-      await clockIn({ typ, ...gpsFields });
+      const response = await clockIn({ typ, ...gpsFields });
       const texte: Record<TimeEntryType, string> = {
         kommen: 'Eingestempelt — Arbeitszeit läuft',
         gehen: 'Ausgestempelt — Feierabend erfasst',
@@ -57,6 +87,7 @@ const HeaderStampBarInner: React.FC = () => {
       toast.success(
         offline ? 'Offline gespeichert — wird bei Verbindung übertragen' : texte[typ]
       );
+      toastClockDriftWarnung(response?.clock_drift_warnung);
     } catch (err) {
       toast.error(getErrorMessage(err));
     }
@@ -74,27 +105,53 @@ const HeaderStampBarInner: React.FC = () => {
           primaryIcon: LogOut,
           primaryClass: 'bg-danger-600 text-white hover:bg-red-800',
         }
+      : ruhezeitAktiv
+      ? {
+          label: 'Ruhezeit aktiv',
+          fullLabel: ruhezeitFreiAbText
+            ? `ArbZG §5 Ruhezeit bis ${ruhezeitFreiAbText} Uhr`
+            : 'ArbZG §5 11-Stunden-Ruhezeit aktiv',
+          icon: Clock,
+          chipClass: 'border-warning-600/40 bg-warning-50 text-warning-600',
+          primaryTyp: (currentStatus === 'on_break' ? 'pause_ende' : 'kommen') as TimeEntryType,
+          // Below sm the status chip is hidden and the row has room, so the
+          // button names the reason itself. From sm on the row is too tight
+          // (landscape phones): short label, the chip follows from md.
+          primaryLabel: ruhezeitFreiAbText ? (
+            <>
+              <span className="sm:hidden">Ruhezeit bis </span>
+              <span className="hidden sm:inline">Ab </span>
+              {ruhezeitFreiAbText}
+            </>
+          ) : (
+            'Ruhezeit'
+          ),
+          primaryIcon: Clock,
+          // Legible although disabled: on phones this is the only header statement of the deadline.
+          primaryClass:
+            'bg-surface-sunken text-ink border border-ink-border disabled:opacity-100',
+        }
       : currentStatus === 'on_break'
-        ? {
-            label: 'In Pause',
-            fullLabel: 'Aktuell in Pause',
-            icon: Coffee,
-            chipClass: 'border-warning-600/30 bg-warning-50 text-warning-600',
-            primaryTyp: 'pause_ende' as TimeEntryType,
-            primaryLabel: 'Pause beenden',
-            primaryIcon: Play,
-            primaryClass: 'bg-primary-600 text-white hover:bg-primary-700',
-          }
-        : {
-            label: 'Nicht gestempelt',
-            fullLabel: 'Aktuell nicht eingestempelt',
-            icon: Minus,
-            chipClass: 'border-ink-border bg-surface-sunken text-ink-muted',
-            primaryTyp: 'kommen' as TimeEntryType,
-            primaryLabel: 'Arbeit starten',
-            primaryIcon: LogIn,
-            primaryClass: 'bg-primary-600 text-white hover:bg-primary-700',
-          };
+      ? {
+          label: 'In Pause',
+          fullLabel: 'Aktuell in Pause',
+          icon: Coffee,
+          chipClass: 'border-warning-600/30 bg-warning-50 text-warning-600',
+          primaryTyp: 'pause_ende' as TimeEntryType,
+          primaryLabel: 'Pause beenden',
+          primaryIcon: Play,
+          primaryClass: 'bg-primary-600 text-white hover:bg-primary-700',
+        }
+      : {
+              label: 'Nicht gestempelt',
+              fullLabel: 'Aktuell nicht eingestempelt',
+              icon: Minus,
+              chipClass: 'border-ink-border bg-surface-sunken text-ink-muted',
+              primaryTyp: 'kommen' as TimeEntryType,
+              primaryLabel: 'Arbeit starten',
+              primaryIcon: LogIn,
+              primaryClass: 'bg-primary-600 text-white hover:bg-primary-700',
+            };
 
   const StatusIcon = statusMeta.icon;
   const PrimaryIcon = statusMeta.primaryIcon;
@@ -102,7 +159,7 @@ const HeaderStampBarInner: React.FC = () => {
   return (
     <div
       data-tour="header-stempeln"
-      className="flex shrink-0 items-center gap-1.5"
+      className="flex min-w-0 flex-wrap items-center gap-1.5"
       aria-label="Schnell-Stempeluhr"
       aria-live="polite"
     >
@@ -119,11 +176,14 @@ const HeaderStampBarInner: React.FC = () => {
 
       <button
         type="button"
-        disabled={isClockingIn}
+        disabled={isClockingIn || ruhezeitAktiv}
         onClick={() => void handleStamp(statusMeta.primaryTyp)}
+        title={ruhezeitAktiv ? statusMeta.fullLabel : undefined}
+        // Names the reason where the chip is hidden and the label stays short.
+        aria-label={ruhezeitAktiv ? statusMeta.fullLabel : undefined}
         data-testid="header-stamp-primary"
         className={cn(
-          'inline-flex min-h-[44px] items-center gap-1 rounded-md px-2 py-2 text-xs font-semibold transition-colors duration-150 disabled:opacity-50 sm:gap-1.5 sm:px-3 sm:text-sm',
+          'inline-flex min-h-[44px] items-center gap-1 rounded-md px-2 py-2 text-xs font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60 sm:gap-1.5 sm:px-3 sm:text-sm',
           statusMeta.primaryClass
         )}
       >

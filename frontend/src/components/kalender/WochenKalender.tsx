@@ -8,6 +8,7 @@
  */
 
 import React from 'react';
+import { ResizableMaximizeCanvas } from '../common';
 import { cn, formatTime } from '../../utils';
 import {
   bloeckeFuerTag,
@@ -50,7 +51,13 @@ export const WochenKalender: React.FC<WochenKalenderProps> = ({
 }) => {
   const heuteIso = toIsoDate(new Date());
   return (
-    <div className="overflow-x-auto">
+    <ResizableMaximizeCanvas
+      storageKey="kalender-wochenkalender"
+      title="Wochenkalender"
+      subtitle={`${von} bis ${bis}`}
+      isPrimary
+    >
+      <div className="overflow-x-auto">
       <div className="min-w-[720px]">
         {/* Kopfzeile */}
         <div className="grid grid-cols-[56px_repeat(7,minmax(0,1fr))] border-b border-ink-border">
@@ -171,6 +178,7 @@ export const WochenKalender: React.FC<WochenKalenderProps> = ({
           );
         })}
       </div>
-    </div>
+      </div>
+    </ResizableMaximizeCanvas>
   );
 };

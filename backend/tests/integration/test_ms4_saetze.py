@@ -6,6 +6,7 @@ vier_augen_erforderlich bei rueckwirkendem gueltig_von) und das
 Zeitraum-Update einer bestehenden Version.
 """
 from datetime import date, timedelta
+from uuid import UUID
 
 import pytest
 
@@ -207,6 +208,35 @@ def test_stundensatz_und_satztypen(client, admin_headers, qualifikation):
         assert resp.json()["versionen"], f"Liste {pfad} sollte gefuellt sein"
 
 
+async def test_satz_anlage_schreibt_audit_snapshot(
+    owner_db_connection, client, admin_headers
+):
+    """Regression: Decimal/date/UUID aus der ORM-Zeile machten den
+    audit_log-Insert unserialisierbar - die Anlage endete in einem 500."""
+    stunde = client.post(
+        "/api/v1/saetze/mitarbeiter-stundensaetze",
+        json={
+            "mitarbeiter_id": "12345678-1234-1234-1234-123456789012",
+            "lohnsatz_eur": "19.50",
+            "kostensatz_eur": "15.00",
+            "gueltig_von": MORGEN.isoformat(),
+            "gueltig_bis": None,
+            "grund": "Neueinstellung",
+        },
+        headers=admin_headers,
+    )
+    assert stunde.status_code == 201, stunde.text
+
+    eintrag = await owner_db_connection.fetchrow(
+        "SELECT neuer_wert FROM audit_log "
+        "WHERE entitaet_typ = 'mitarbeiter_stundensatz' AND entitaet_id = $1",
+        UUID(stunde.json()["id"]),
+    )
+    assert eintrag["neuer_wert"]["lohnsatz_eur"] == "19.50"
+    assert eintrag["neuer_wert"]["gueltig_von"] == MORGEN.isoformat()
+    assert eintrag["neuer_wert"]["mitarbeiter_id"] == "12345678-1234-1234-1234-123456789012"
+
+
 def test_satz_zeitraum_update(client, admin_headers, qualifikation):
     """gueltig_bis nachtraeglich setzen (Version schliessen) mit Grund."""
     erst = client.post(
@@ -243,7 +273,7 @@ def test_satz_zeitraum_update(client, admin_headers, qualifikation):
     assert falsch.status_code == 409
 
     unbekannt = client.put(
-        f"/api/v1/saetze/saetze/qualifikation_satz/00000000-0000-0000-0000-000000000002",
+        "/api/v1/saetze/saetze/qualifikation_satz/00000000-0000-0000-0000-000000000002",
         json={"gueltig_bis": None, "grund": "Fehlt"},
         headers=admin_headers,
     )

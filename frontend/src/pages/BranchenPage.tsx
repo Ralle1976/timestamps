@@ -439,7 +439,8 @@ export const BranchenPage: React.FC = () => {
                 <p className="mt-1 text-sm text-ink-muted">
                   Jedes Modul lässt sich unabhängig von der Branche zu- oder abschalten.
                   Abgeschaltete Module verschwinden aus Navigation und Hilfe (gesetzliche
-                  Pflichtbereiche bleiben davon unberührt).
+                  Pflichtbereiche bleiben davon unberührt). Bei ausgeschalteter
+                  „Stempeluhr“ nimmt der Server zusätzlich keine Stempelungen mehr an.
                 </p>
               </CardHeader>
               <CardContent>

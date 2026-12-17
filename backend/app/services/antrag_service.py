@@ -1,7 +1,7 @@
 """Fachlogik fuer Antraege: Feiertags-/Zeitmodell-Vorschau, Kontingent & Gegenvorschlag."""
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 from decimal import Decimal, ROUND_HALF_UP
 import re
 from typing import Any, Dict, List, Optional
@@ -122,7 +122,12 @@ def antrag_audit_dict(antrag: Antrag) -> dict:
     }
 
 
-def antrag_response(antrag: Antrag) -> AntragResponse:
+def antrag_response(
+    antrag: Antrag,
+    *,
+    warnungen: Optional[List[str]] = None,
+    efzg_hinweis: Optional[Dict[str, Any]] = None,
+) -> AntragResponse:
     return AntragResponse(
         id=antrag.id,
         typ=antrag.typ,
@@ -140,6 +145,8 @@ def antrag_response(antrag: Antrag) -> AntragResponse:
         gegenvorschlag_grund=getattr(antrag, "gegenvorschlag_grund", None),
         gegenvorschlag_von=getattr(antrag, "gegenvorschlag_von", None),
         gegenvorschlag_am=getattr(antrag, "gegenvorschlag_am", None),
+        warnungen=list(warnungen or []),
+        efzg_hinweis=efzg_hinweis,
         created_at=antrag.created_at,
     )
 

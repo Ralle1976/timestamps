@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from datetime import date
 from decimal import Decimal, ROUND_HALF_UP
-from typing import Dict, List, Mapping, Optional, Sequence, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple
 
 from app.domain.calc_engine.models import (
     AbsenceCode,
@@ -232,7 +232,6 @@ def evaluate_month_waterfall(
     )
 
     # Effective wage & MiLoG check (G10)
-    worked_hours = Decimal(total_worked_net_min) / Decimal("60")
     paid_non_overtime_min = max(0, total_credited_min - payout_added_min - absorbed_inclusive_min)
     payout_eur = ((Decimal(payout_added_min) / Decimal("60")) * snapshot.hourly_wage_eur).quantize(
         q, rounding=ROUND_HALF_UP

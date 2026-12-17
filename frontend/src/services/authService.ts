@@ -24,6 +24,8 @@ export type DemoRolle =
 export interface DemoStatus {
   demo_mode: boolean;
   reset_interval: string;
+  shared_tenant_slug?: string | null;
+  shared_tenant_name?: string | null;
   sandbox_active?: boolean;
   sandbox_slug?: string | null;
   sandbox_expires_at?: string | null;

@@ -9,7 +9,7 @@ from datetime import datetime, timedelta, timezone
 from uuid import UUID, uuid4
 
 import pytest
-from jose import jwt
+import jwt
 
 from app.core.config import settings
 from tests.integration.db_support import ADMIN_ID, TENANT_ID, USER_ID
@@ -118,8 +118,8 @@ async def test_workflow_sammel_storno(
             """
             INSERT INTO zeiteintrag (
                 id, tenant_id, user_id, typ, timestamp,
-                arbeitsbeginn, arbeitsende, created_at, updated_at
-            ) VALUES ($1, $2, $3, 'kommen', $4, $4, $5, $4, $4)
+                arbeitsbeginn, arbeitsende, created_at, updated_at, herkunft
+            ) VALUES ($1, $2, $3, 'kommen', $4, $4, $5, $4, $4, 'stempel')
             """,
             eintrag_id, TENANT_ID, USER_ID, alt, alt + timedelta(hours=8),
         )

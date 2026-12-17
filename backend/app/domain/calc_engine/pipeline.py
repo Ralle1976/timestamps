@@ -3,9 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
-from decimal import Decimal
-import math
-from typing import Dict, List, Mapping, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 from zoneinfo import ZoneInfo
 
 from app.domain.calc_engine.breaks import BERLIN_TZ, _minutes, evaluate_day_breaks
@@ -58,6 +56,123 @@ class PipelineResult:
     order_bookings: Tuple[AuftragsBuchung, ...]
     matrix_evaluation: MatrixEvaluationResult
     steps: Tuple[CalculationStep, ...]
+    rule_snapshot: Optional[RuleSnapshot] = None
+
+    def trace_summary(self) -> Dict[str, Any]:
+        """Pure, JSON-serializable summary of all calculation stages and decisions."""
+        stages_executed: List[str] = []
+        seen_stages = set()
+        for step in self.steps:
+            stage_name = step.stage.value
+            if stage_name not in seen_stages:
+                seen_stages.add(stage_name)
+                stages_executed.append(stage_name)
+
+        info_codes: List[str] = []
+        seen_info = set()
+        for day in self.day_results:
+            for code in day.info_codes:
+                if code not in seen_info:
+                    seen_info.add(code)
+                    info_codes.append(code)
+
+        blocking_codes: List[str] = []
+        seen_blockers = set()
+        for item in self.month_result.blocking_items:
+            b_code = item.code.value
+            if b_code not in seen_blockers:
+                seen_blockers.add(b_code)
+                blocking_codes.append(b_code)
+
+        qualifying_break_min = sum(d.qualifying_break_min for d in self.day_results)
+        unpaid_short_break_min = sum(d.unpaid_short_break_min for d in self.day_results)
+        auto_break_min = sum(d.auto_break_min for d in self.day_results)
+        paid_interruption_min = sum(d.paid_interruption_min for d in self.day_results)
+        snap = self.rule_snapshot
+
+        return {
+            "payroll_period_id": self.month_result.payroll_period_id,
+            "employee_id": self.month_result.employee_id,
+            "compliance_status": self.month_result.compliance_status.value,
+            "stages_executed": stages_executed,
+            "step_count": len(self.steps),
+            "steps": [
+                {
+                    "stage": s.stage.value,
+                    "code": s.code,
+                    "work_date": s.work_date.isoformat() if s.work_date else None,
+                    "raw_min": s.raw_min,
+                    "effective_min": s.effective_min,
+                    "metadata": dict(s.metadata),
+                }
+                for s in self.steps
+            ],
+            "rules_applied": {
+                "time_model_type": self.month_result.time_model_type.value,
+                "rule_model_id": snap.rule_model_id if snap else None,
+                "rule_snapshot_version": snap.rule_snapshot_version if snap else None,
+                "rounding_mode": snap.rounding_mode.value if snap else None,
+                "rounding_interval_min": snap.rounding_interval_min if snap else None,
+                "rounding_direction": snap.rounding_direction.value if snap else None,
+                "auto_break_enabled": snap.auto_break_enabled if snap else None,
+                "karenz_before_min": snap.karenz_before_min if snap else None,
+                "karenz_after_min": snap.karenz_after_min if snap else None,
+                "matrix_valid": self.matrix_evaluation.valid,
+                "active_features": [f.value for f in self.matrix_evaluation.active_features],
+                "matrix_warnings": [w.risk_key for w in self.matrix_evaluation.warnings],
+                "info_codes": info_codes,
+            },
+            "break_deductions": {
+                "qualifying_break_min": qualifying_break_min,
+                "unpaid_short_break_min": unpaid_short_break_min,
+                "auto_break_min": auto_break_min,
+                "paid_interruption_min": paid_interruption_min,
+                "total_deducted_min": qualifying_break_min + unpaid_short_break_min + auto_break_min,
+                "per_day": [
+                    {
+                        "work_date": d.work_date.isoformat(),
+                        "auto_break_state": d.auto_break_state.value,
+                        "qualifying_break_min": d.qualifying_break_min,
+                        "unpaid_short_break_min": d.unpaid_short_break_min,
+                        "auto_break_min": d.auto_break_min,
+                    }
+                    for d in self.day_results
+                ],
+            },
+            "sfn": {
+                "night_25_min": self.month_result.sfn_total.night_25_min,
+                "core_night_40_min": self.month_result.sfn_total.core_night_40_min,
+                "sunday_50_min": self.month_result.sfn_total.sunday_50_min,
+                "holiday_125_min": self.month_result.sfn_total.holiday_125_min,
+                "special_150_min": self.month_result.sfn_total.special_150_min,
+                "tax_free_bonus_eur": str(self.month_result.sfn_total.tax_free_bonus_eur),
+                "taxable_bonus_eur": str(self.month_result.sfn_total.taxable_bonus_eur),
+                "sv_free_bonus_eur": str(self.month_result.sfn_total.sv_free_bonus_eur),
+                "sv_liable_bonus_eur": str(self.month_result.sfn_total.sv_liable_bonus_eur),
+            },
+            "arbzg_decisions": {
+                "compliance_status": self.month_result.compliance_status.value,
+                "blocking_codes": blocking_codes,
+                "blocking_items": [
+                    {
+                        "code": b.code.value,
+                        "severity": b.severity.value,
+                        "work_date": b.work_date.isoformat() if b.work_date else None,
+                        "metadata": dict(b.metadata),
+                    }
+                    for b in self.month_result.blocking_items
+                ],
+                "milog_compliant": self.month_result.milog_compliant,
+                "minijob_compliant": self.month_result.minijob_compliant,
+            },
+            "totals": {
+                "raw_gross_min": sum(d.raw_gross_min for d in self.day_results),
+                "paid_net_min": self.month_result.total_net_min,
+                "target_min": self.month_result.total_target_min,
+                "delta_min": self.month_result.total_delta_min,
+                "karenz_clipped_min": sum(d.karenz_clipped_min for d in self.day_results),
+            },
+        }
 
 
 @dataclass
@@ -593,15 +708,38 @@ def run_calculation_pipeline(
                 metadata={"karenz_pinned": karenz_pinned_day, "clipped_min": karenz_clipped_total},
             ),
             CalculationStep(
+                stage=CalculationStageCode.STAGE_4_PER_PUNCH_ROUNDING,
+                code=rule_snapshot.rounding_mode.value,
+                work_date=wd,
+                raw_min=raw_presence_min,
+                effective_min=sum(_minutes(s, e) for s, e in effective_presence),
+                metadata={
+                    "interval_min": rule_snapshot.rounding_interval_min,
+                    "direction": rule_snapshot.rounding_direction.value,
+                    "skipped_for_karenz": karenz_pinned_day,
+                },
+            ),
+            CalculationStep(
                 stage=CalculationStageCode.STAGE_5_BREAKS_AND_AUTO_PAUSE,
                 code=break_eval.auto_break_state.value,
                 work_date=wd,
                 raw_min=sum(_minutes(s, e) for s, e in effective_presence),
-                effective_min=paid_net_min,
+                effective_min=break_eval.paid_net_min,
                 metadata={
                     "qualifying_break_min": break_eval.qualifying_break_min,
                     "unpaid_short_break_min": break_eval.unpaid_short_break_min,
                     "auto_break_min": break_eval.auto_break_min,
+                },
+            ),
+            CalculationStep(
+                stage=CalculationStageCode.STAGE_5_5_DAILY_NET_ROUNDING,
+                code=rule_snapshot.rounding_mode.value,
+                work_date=wd,
+                raw_min=break_eval.paid_net_min,
+                effective_min=paid_net_min,
+                metadata={
+                    "interval_min": rule_snapshot.rounding_interval_min,
+                    "applied": rule_snapshot.rounding_mode == RoundingMode.DAILY_NET_SUM,
                 },
             ),
             CalculationStep(
@@ -610,6 +748,39 @@ def run_calculation_pipeline(
                 work_date=wd,
                 raw_min=target_min,
                 effective_min=daily_delta_min,
+            ),
+            CalculationStep(
+                stage=CalculationStageCode.STAGE_7_SFN_3B,
+                code="SFN_3B_BREAKDOWN",
+                work_date=wd,
+                raw_min=raw_presence_min,
+                effective_min=(
+                    sfn.night_25_min
+                    + sfn.core_night_40_min
+                    + sfn.sunday_50_min
+                    + sfn.holiday_125_min
+                    + sfn.special_150_min
+                ),
+                metadata={
+                    "night_25_min": sfn.night_25_min,
+                    "core_night_40_min": sfn.core_night_40_min,
+                    "sunday_50_min": sfn.sunday_50_min,
+                    "holiday_125_min": sfn.holiday_125_min,
+                    "special_150_min": sfn.special_150_min,
+                    "tax_free_bonus_eur": str(sfn.tax_free_bonus_eur),
+                    "taxable_bonus_eur": str(sfn.taxable_bonus_eur),
+                },
+            ),
+            CalculationStep(
+                stage=CalculationStageCode.STAGE_10_COMPLIANCE_GATE,
+                code=day_status.value,
+                work_date=wd,
+                raw_min=raw_net_for_arbzg,
+                effective_min=paid_net_min,
+                metadata={
+                    "blocking_codes": [b.code.value for b in day_blockers],
+                    "is_minor": is_minor,
+                },
             ),
         )
         steps.extend(day_steps)
@@ -655,10 +826,43 @@ def run_calculation_pipeline(
         retro_adjustments=retro_adjustments,
     )
 
+    steps.append(
+        CalculationStep(
+            stage=CalculationStageCode.STAGE_8_MONTHLY_WATERFALL,
+            code=month_result.time_model_type.value,
+            raw_min=month_result.total_target_min,
+            effective_min=month_result.total_delta_min,
+            metadata={
+                "total_net_min": month_result.total_net_min,
+                "overtime_start_min": month_result.overtime_start_min,
+                "overtime_absorbed_inclusive_min": month_result.overtime_absorbed_inclusive_min,
+                "overtime_end_min": month_result.overtime_end_min,
+                "payout_added_min": month_result.payout_added_min,
+                "forfeited_min": month_result.forfeited_min,
+            },
+        )
+    )
+    steps.append(
+        CalculationStep(
+            stage=CalculationStageCode.STAGE_9_ABSENCES_AND_WAGE_TYPES,
+            code=month_result.compliance_status.value,
+            raw_min=sum(d.absence_credit_min for d in day_results),
+            effective_min=month_result.total_net_min,
+            metadata={
+                "vacation_days_deducted": str(month_result.vacation_days_deducted),
+                "rebooked_sick_vacation_days": str(month_result.rebooked_sick_vacation_days),
+                "milog_compliant": month_result.milog_compliant,
+                "minijob_compliant": month_result.minijob_compliant,
+                "effective_hourly_eur": str(month_result.effective_hourly_eur),
+            },
+        )
+    )
+
     return PipelineResult(
         day_results=tuple(day_results),
         month_result=month_result,
         order_bookings=tuple(final_orders),
         matrix_evaluation=matrix_eval,
         steps=tuple(steps),
+        rule_snapshot=rule_snapshot,
     )

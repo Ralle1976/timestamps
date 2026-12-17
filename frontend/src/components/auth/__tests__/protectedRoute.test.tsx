@@ -108,4 +108,21 @@ describe('ProtectedRoute', () => {
     authHook.user = { rolle: 'disponent' };
     expect(html({ allowedRoles: [...backoffice] })).toContain('Seiteninhalt');
   });
+
+  it('bietet Admin/Backoffice auf gesperrtem Stempelbereich Navigation zu Leitstelle und Planer', () => {
+    authHook.user = { rolle: 'admin' };
+    authHook.canStampTime = false;
+    const markup = html({ requiresStamp: true });
+    expect(markup).toContain('Zugriff verweigert');
+    expect(markup).toContain('href="/cockpit"');
+    expect(markup).toContain('href="/planer"');
+  });
+
+  it('führt Feldrollen ohne Stempel-Zugang aus dem gesperrten Stempelbereich zur eigenen Zeitkarte', () => {
+    authHook.user = { rolle: 'mitarbeiter' };
+    authHook.canStampTime = false;
+    const markup = html({ requiresStamp: true });
+    expect(markup).toContain('href="/zeitkarten"');
+    expect(markup).not.toContain('href="/dashboard"');
+  });
 });

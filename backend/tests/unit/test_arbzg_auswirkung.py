@@ -1,8 +1,12 @@
 """ArbZG-Auswirkung einer Nachkorrektur (§3/§4/§5)."""
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from types import SimpleNamespace
+from uuid import uuid4
 from zoneinfo import ZoneInfo
 
+import pytest
+
+from app.services import korrektur_service
 from app.services.arbzg_auswirkung import arbzg_auswirkung, tagessummen
 
 BERLIN = ZoneInfo("Europe/Berlin")
@@ -82,3 +86,62 @@ def test_ruhezeit_unterschreitung_ist_verstoss():
     )
     assert ergebnis["schweregrad"] == "verstoss"
     assert "ArbZG_5_Ruhezeit" in ergebnis["regeln"]
+
+
+@pytest.mark.asyncio
+async def test_vorschau_pause_ende_in_ruhezeit(monkeypatch):
+    """Korrektur auf 'pause_ende' innerhalb der Ruhezeit: Vorschau = Gate (#38)."""
+    entry = SimpleNamespace(
+        id=uuid4(), user_id=uuid4(), typ="gehen",
+        timestamp=datetime(2026, 1, 5, 6, 0, tzinfo=BERLIN),
+    )
+    antrag = SimpleNamespace(feld="typ", neu_wert={"wert": "pause_ende"}, tenant_id=uuid4())
+
+    async def keine_eintraege(*args, **kwargs):
+        return []
+
+    async def vortag_ende(*args, **kwargs):
+        return datetime(2026, 1, 4, 22, 0, tzinfo=BERLIN)
+
+    monkeypatch.setattr(korrektur_service, "_eintraege_des_tages", keine_eintraege)
+    monkeypatch.setattr(korrektur_service, "_letztes_schichtende_vortag", vortag_ende)
+
+    wirkung = await korrektur_service.arbzg_fuer_antrag(None, antrag=antrag, entry=entry)
+
+    assert wirkung.schweregrad == "verstoss"
+    assert "ArbZG_5_Ruhezeit" in wirkung.regeln
+
+
+@pytest.mark.asyncio
+async def test_vortag_schichtende_liest_nur_schichtgrenzen(monkeypatch):
+    """Wie das Gate: Pausen-Stempel vor Tagesbeginn verdraengen das Gehen nicht
+    aus dem Abfragefenster, eine offen uebernachtete Schicht hat kein Ende."""
+    gehen = datetime(2026, 1, 4, 22, 0, tzinfo=BERLIN)
+    # neueste zuerst, wie list_for_user
+    eintraege = [
+        SimpleNamespace(typ="pause_start", timestamp=gehen + timedelta(minutes=i))
+        for i in range(101, 0, -1)
+    ] + [SimpleNamespace(typ="gehen", timestamp=gehen)]
+
+    async def list_for_user(*, bis_datum=None, typen=None, limit=50, **kwargs):
+        return [
+            e
+            for e in eintraege
+            if (bis_datum is None or e.timestamp <= bis_datum)
+            and (typen is None or e.typ in typen)
+        ][:limit]
+
+    monkeypatch.setattr(
+        korrektur_service,
+        "ZeiteintragRepo",
+        lambda db: SimpleNamespace(list_for_user=list_for_user),
+    )
+
+    args = {"tenant_id": uuid4(), "user_id": uuid4(), "tag": TAG}
+    assert await korrektur_service._letztes_schichtende_vortag(None, **args) == gehen
+
+    # Schichtbeginn noch am Vortag: offen uebernachtet, hat kein Ende
+    eintraege.insert(
+        0, SimpleNamespace(typ="kommen", timestamp=gehen + timedelta(minutes=30))
+    )
+    assert await korrektur_service._letztes_schichtende_vortag(None, **args) is None

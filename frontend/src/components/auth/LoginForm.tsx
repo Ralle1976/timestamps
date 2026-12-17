@@ -5,23 +5,24 @@
  */
 
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   LogIn,
   Building2,
-  AlertCircle,
   Shield,
   Fingerprint,
 } from 'lucide-react';
 import { useAuth } from '../../hooks';
 import { useAuthStore, MfaChallengeRequired } from '../../store';
-import { startrouteFor, type MfaLoginChallenge } from '../../types';
+import { type MfaLoginChallenge } from '../../types';
+import { resolvePostLoginRoute } from '../layout/demoUtils';
 import { Button, Card, CardHeader, CardTitle, CardContent } from '../common';
-import { getErrorMessage, getErrorStatus } from '../../services';
+import { getErrorMessage, getErrorStatus, getPortalWechsel } from '../../services';
 import { MfaGate } from './MfaGate';
 import { isWebAuthnSupported } from '../../utils/webauthn';
 
-import { isAdminPortalHost } from '../../utils/adminPortal';
+import { getEmployeePortalHref, getLoginPath, isAdminPortalHost } from '../../utils/adminPortal';
+import { LoginFehler, PortalLink } from './LoginFehler';
 
 export interface LoginFormProps {
   portal?: 'employee' | 'admin';
@@ -29,6 +30,7 @@ export interface LoginFormProps {
 
 export const LoginForm: React.FC<LoginFormProps> = ({ portal }) => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { login, adminLogin, loginWithPasskey, isLoading } = useAuth();
   const isAdminPortal = (portal ?? (isAdminPortalHost() ? 'admin' : 'employee')) === 'admin';
   const supportsPasskey = isWebAuthnSupported();
@@ -36,14 +38,24 @@ export const LoginForm: React.FC<LoginFormProps> = ({ portal }) => {
   const [password, setPassword] = useState('');
   const [tenantSlug, setTenantSlug] = useState('');
   const [needsTenantSlug, setNeedsTenantSlug] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  // wechsel: Weg ins andere Portal, wenn das Konto dort hingehoert (403).
+  const [error, setError] = useState<{ meldung: string; wechsel: string | null } | null>(null);
   const [challenge, setChallenge] = useState<MfaLoginChallenge | null>(null);
+  // Auf einem Admin-Host ist /login schon das Admin-Portal - dort gibt es kein internes Gegenstueck.
+  const adminHost = isAdminPortalHost();
+  const wechselZiel = adminHost ? null : getLoginPath(!isAdminPortal);
+  const externalEmployeeHref =
+    adminHost && isAdminPortal ? getEmployeePortalHref() : null;
+
+  const zeigeFehler = (err: unknown) =>
+    setError({ meldung: getErrorMessage(err), wechsel: getPortalWechsel(err) ? wechselZiel : null });
 
   // Startroute nach Login je Rolle (v2 MS 1): Backoffice → Cockpit,
-  // Stempel-Rollen → "Meine Zeit". getState(), weil der Hook-Closure-User
+  // Stempel-Rollen → "Meine Zeit", ohne Stempel-Zugang → Zeitkarte.
+  // getState(), weil der Hook-Closure-User
   // nach dem await veraltet wäre.
   const navigateStartroute = () => {
-    navigate(startrouteFor(useAuthStore.getState().user));
+    navigate(resolvePostLoginRoute(location.state, useAuthStore.getState().user));
   };
 
   // 2FA-Challenge (MS 7): Backend liefert statt Token-Pair einen
@@ -68,7 +80,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ portal }) => {
       await loginWithPasskey(isAdminPortal ? 'admin' : 'employee', email.trim() || undefined, slug);
       navigateStartroute();
     } catch (err) {
-      setError(getErrorMessage(err));
+      zeigeFehler(err);
     }
   };
 
@@ -76,11 +88,11 @@ export const LoginForm: React.FC<LoginFormProps> = ({ portal }) => {
     e.preventDefault();
 
     if (!email || !password) {
-      setError('Bitte E-Mail und Passwort eingeben');
+      setError({ meldung: 'Bitte E-Mail und Passwort eingeben', wechsel: null });
       return;
     }
     if (needsTenantSlug && !tenantSlug.trim()) {
-      setError('Bitte den Mandant (Kurzname) angeben');
+      setError({ meldung: 'Bitte den Mandant (Kurzname) angeben', wechsel: null });
       return;
     }
 
@@ -102,7 +114,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ portal }) => {
         // Mehrdeutige E-Mail über Mandanten hinweg → Mandant-Feld anzeigen
         setNeedsTenantSlug(true);
       }
-      setError(getErrorMessage(err));
+      zeigeFehler(err);
     }
   };
 
@@ -190,15 +202,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ portal }) => {
           )}
 
           {/* Fehleranzeige */}
-          {error && (
-            <div
-              role="alert"
-              className="zr-schichtkante-blockiert flex items-start gap-2 rounded-lg border border-danger-600/30 bg-danger-50 px-4 py-3 text-sm text-danger-600"
-            >
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{error}</span>
-            </div>
-          )}
+          {error && <LoginFehler meldung={error.meldung} wechsel={error.wechsel} state={location.state} />}
 
           {/* Submit Button */}
           <Button
@@ -237,9 +241,27 @@ export const LoginForm: React.FC<LoginFormProps> = ({ portal }) => {
 
         <p className="mt-5 border-t border-ink-border pt-4 text-center text-xs text-ink-muted">
           {isAdminPortal
-            ? 'Mitarbeiter nutzen bitte das reguläre Mitarbeiter-Portal unter /login.'
+            ? adminHost
+              ? 'Mitarbeiter nutzen bitte das reguläre Mitarbeiter-Portal.'
+              : 'Mitarbeiter nutzen bitte das reguläre Mitarbeiter-Portal unter /login.'
             : 'Zugang: Ihre Anmeldedaten erhalten Sie von Ihrem Mandanten-Administrator.'}
         </p>
+        {/* Steht der Weg schon im Fehlerhinweis, darf er nicht doppelt stehen. */}
+        {wechselZiel && !error?.wechsel && (
+          <PortalLink
+            ziel={wechselZiel}
+            state={location.state}
+            className="flex min-h-[44px] items-center justify-center text-sm font-medium text-primary-700 hover:underline"
+          />
+        )}
+        {externalEmployeeHref && !error?.wechsel && (
+          <a
+            href={externalEmployeeHref}
+            className="flex min-h-[44px] items-center justify-center text-sm font-medium text-primary-700 hover:underline"
+          >
+            Zum Mitarbeiter-Portal
+          </a>
+        )}
       </CardContent>
     </Card>
   );

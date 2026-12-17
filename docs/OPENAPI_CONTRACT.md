@@ -1,6 +1,7 @@
 # OpenAPI-Vertrag — Enterprise-API
 
-> **Dokument:** Technische OpenAPI-Spezifikation (TimeStamps)
+> **Zugehörig zu:** `docs/ENTERPRISE_BLUEPRINT.md`, Baustein D
+> **Ist-Basis:** `main @ 9fc9a15` · **Stand:** 2026-12-09
 > **Pfade sind relativ zum Repository-Root.**
 > **Status:** Zielvertrag. Die mit „IST" markierten Endpunkte existieren.
 
@@ -15,7 +16,8 @@ Es gibt **zwei Wege zum selben Lohnformat**, und nur einer ist abgesichert:
 | `/lohn-export/*` → DATEV LODAS/LUG/INI | `require_admin` | abgesichert |
 | `/analytics/export/datev` → DATEV-Lohnarten | nur `get_current_user` | **offen** |
 
-Konsequenz für den Vertrag:
+Das ist die Ursache von P0-1 (`docs/GAP_AUDIT.md`). Die Konsequenz für den
+Vertrag:
 
 > **Jede fachliche Fähigkeit hat genau einen Endpunkt. Es gibt keine
 > parallelen Wege.**
@@ -74,8 +76,9 @@ Für **alle Rollen** sichtbar, auf jeder Seite:
 TimeStamps 1.4.2 · API 2026-12-09 · Build a3f9c2e
 ```
 
-**Ausgangslage:** Versions- und Build-Metadaten sollten explizit über `vite.config.ts`
-(`VITE_BUILD_SHA` / `VITE_BUILD_DATE`) in Build und Health-Antworten sichtbar bleiben.
+**Heute:** Nicht vorhanden. Ein toter `Footer.tsx` wird nirgends importiert,
+`vite.config.ts` hat kein `define`, `package.json:3` hat `version: "1.0.0"`,
+das nicht ins Bundle injiziert wird (`docs/GAP_AUDIT.md` P2-8).
 
 **Warum das Betriebsinfrastruktur ist, nicht Kosmetik:** Ohne
 Versionsreferenz in einem Support-Ticket kann niemand sagen, welcher Stand
@@ -201,7 +204,7 @@ still und unumkehrbar.
 **Heute:** `getErrorMessage` im Frontend parst drei verschiedene
 FastAPI-Formen (`string`, `{message, regel}`, Pydantic-Liste) — ein Hinweis
 darauf, dass die Fehlerformate nicht einheitlich sind
-(`frontend/src/services/api.ts`). Das Frontend ist robust
+(`frontend/src/services/api.ts:166-236`). Das Frontend ist robust
 dagegen, aber ein ERP-System kann das nicht sein. **Ein einheitliches
 Fehlerformat ist Voraussetzung für die Enterprise-API.**
 
@@ -223,9 +226,10 @@ Code-Pfad hat, entstehen zwei Wahrheiten über dieselben Regeln. Jede
 Geschäftsregel muss dann zweimal implementiert und zweimal getestet werden.
 
 **Heute:** Es gibt **keinen** `MitarbeiterService`, kein `MitarbeiterRepo` und
-**keine** vollständige Mitarbeiter-Sync-API. Mitarbeiter werden per Skript oder in Routern
-verwaltet (`backend/scripts/seed_admin.py`, `backend/scripts/e2e_user.py`). Der Enterprise-Sync ist daher
-als eigenständiger Service-Vertrag zu bauen.
+**keine** Mitarbeiter-CRUD-API. Mitarbeiter werden nur per Skript angelegt
+(`scripts/seed_admin.py:72`, `scripts/e2e_user.py:63`) und in Routern direkt
+per ORM angefasst (`docs/GAP_AUDIT.md` P1-2). Der Sync ist also nicht
+erweiterbar, sondern **neu zu bauen**.
 
 ### 3.2 Aufträge
 
@@ -340,7 +344,8 @@ If-Match: "a3f9c2e"     ← veraltet
 gewinnt der Letzte — und der Verlust ist still. Mit ETag wird der Konflikt
 sichtbar und der Aufrufer kann entscheiden.
 
-**Ausgangslage:** Optimistisches Locking via `ETag` / `If-Match` ist Teil des Enterprise-Zielvertrags.
+**Heute:** Kein ETag, kein If-Match. Die Suche danach ist leer
+(`docs/GAP_AUDIT.md` P1-7).
 
 #### Cursor-Pagination
 
@@ -495,9 +500,11 @@ P0-4 heute erzeugt.
 
 ### 4.5 Lohnarten-Mapping
 
-> Ohne mandantenkonfigurierbares Lohnarten-Mapping bleibt eine Lohn-Pull-API
-> eine reine Dateiauslieferung — Lexware, Addison, Agenda, Sage und SAP nutzen
-> unterschiedliche Lohnartennummernkreise.
+> **Stage-2-Nachtrag (2026-12-09):** Dieser Abschnitt fehlte in Stage 1. Ohne
+> ihn ist die Lohn-Pull-API eine Dateiauslieferung, kein Lohn-Interface —
+> Lexware, Addison, Agenda, Sage und SAP haben unterschiedliche
+> Lohnartennummernkreise, also braucht jeder Kunde ohne Mapping einen
+> Sonder-Connector. Siehe `docs/BLUEPRINT_EGM_VETO.md` §2.1.
 
 **Endpunkte:**
 
@@ -536,8 +543,10 @@ GET /api/v1/payroll/lohnarten/datev
 
 ### 4.6 Delta-Semantik für Korrekturen nach Monatsfreigabe
 
-> Festgeschriebene Monate sind gesperrt; für Vier-Augen-Wiedereröffnungen
-> liefert die Pull-API explizite Korrektur-Deltas für nachgelagerte Lohnläufe.
+> **Stage-2-Nachtrag (2026-12-09):** `ENTERPRISE_BLUEPRINT.md` E.3 sperrt
+> festgeschriebene Monate, aber die Vier-Augen-Wiedereröffnung hat keinen
+> Konsumenten (`docs/GAP_AUDIT.md` P1-6). Ohne die Semantik hier versagt die
+> Pull-API beim ersten Korrekturfall nach dem Lohnlauf.
 
 **Der Ablauf:**
 
@@ -722,7 +731,7 @@ stornierten Datensatz gibt `200` mit dem bestehenden Zustand zurück — nicht
 | OpenAPI als Vertrag im Repo | fehlt | — |
 | Doku in Produktion | **abgeschaltet** | `app/main.py:46-54` |
 | `llms.txt` | fehlt | — |
-| Versions-Footer | geplant | Build-Metadaten via `VITE_BUILD_SHA` |
+| Versions-Footer | fehlt | `docs/GAP_AUDIT.md` P2-8 |
 | `external_id` für Mitarbeiter/Artikel/Abteilung | fehlt | Suche leer |
 | Idempotency-Key | fehlt | Suche leer |
 | ETag / If-Match | fehlt | Suche leer |
@@ -733,7 +742,7 @@ stornierten Datensatz gibt `200` mit dem bestehenden Zustand zurück — nicht
 | Lohn-Pull-API | fehlt | — |
 | Format-Adapter (CSV/XML/JSON/DATEV) | fehlt | formatgebunden |
 | Bulk-Import Mitarbeiter/Artikel/Abteilung | fehlt | nur Aufträge und Feiertage |
-| `MitarbeiterService` / `MitarbeiterRepo` | geplant | Service-Layer-Ausbau |
+| `MitarbeiterService` / `MitarbeiterRepo` | fehlt | `docs/GAP_AUDIT.md` P1-2 |
 | Einheitliches Fehlerformat | fehlt | drei Formen im Frontend |
 | `Retry-After` bei `429` | teilweise | Frontend wertet aus, Backend setzt? |
 | Rate-Limit-Middleware registriert | **nein** | `app/core/middleware.py:220-229` |

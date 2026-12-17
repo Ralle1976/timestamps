@@ -50,6 +50,8 @@ services:
       - JWT_SECRET=${DEMO_JWT_SECRET}
       - ENVIRONMENT=demo
       - DEMO_MODE=true
+      - DEMO_DEFAULT_TENANT_SLUG=${DEMO_DEFAULT_TENANT_SLUG:-mustermann-bau}
+      - DEMO_AUTO_SANDBOX_ON_LOGIN=${DEMO_AUTO_SANDBOX_ON_LOGIN:-true}
       - BACKEND_CORS_ORIGINS=["${DEMO_FRONTEND_URL:-http://127.0.0.1:5175}"]
       - REDIS_URL=redis://demo-redis:6379/0
       - EXPORT_DIR=/app/data/exports

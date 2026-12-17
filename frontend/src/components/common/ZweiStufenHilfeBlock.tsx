@@ -218,12 +218,12 @@ export const ZweiStufenHilfeBlock: React.FC = () => {
             <div className="rounded-lg border border-ink-border bg-surface p-3.5 text-xs leading-relaxed text-ink">
               <div className="mb-1.5 flex items-center gap-1.5 text-sm font-semibold">
                 <Palette className="h-4 w-4 text-primary-600" aria-hidden="true" />
-                4 Optische Design-Varianten &amp; optionales Mitarbeiterfoto
+                5 Optische Design-Varianten &amp; optionales Mitarbeiterfoto
               </div>
               <p>
                 Unter <Link to="/einstellungen" className="font-semibold underline">Einstellungen → Design &amp; Branding</Link>{' '}
-                kombinieren Sie 4 Stil-Varianten (<em>Werkbank Klar</em>, <em>Modernes SaaS-Studio</em>,{' '}
-                <em>Leitstand Kompakt</em>, <em>Kontrast Plus</em>) mit 5 Branchen-Farbwelten &amp; Hell/Dunkel.
+                kombinieren Sie 5 Stil-Varianten (<em>Werkbank Klar</em>, <em>Modernes SaaS-Studio</em>,{' '}
+                <em>Leitstand Kompakt</em>, <em>Kontrast Plus</em>, <em>Brushed Graphite</em>) mit 5 Branchen-Farbwelten &amp; Hell/Dunkel.
                 Unter <Link to="/mitarbeiter" className="font-semibold underline">Mitarbeiter</Link> lässt sich optional ein{' '}
                 <strong>Profilfoto</strong> hinterlegen (freiwillige DSGVO-Einwilligung, automatische EXIF-Bereinigung,
                 Anzeige in Liste &amp; nach Terminal-PIN — keine Biometrie).

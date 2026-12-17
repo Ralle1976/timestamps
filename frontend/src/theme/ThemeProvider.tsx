@@ -18,8 +18,8 @@ import {
   writeStoredColorMode,
   type TenantThemeContextValue,
 } from './context';
+import { applyTenantThemeToDom } from './domTheme';
 import {
-  applyTenantThemeToDom,
   DEFAULT_BRANDING,
   isSameBranding,
   resolveBrandName,

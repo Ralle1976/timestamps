@@ -3,14 +3,14 @@
 Ausgelagert aus tests/conftest.py, damit dort nur die Fixtures stehen.
 Die Token-Fixtures dort sind duenn, die Payloads hier an einer Stelle.
 
-Wichtig: exp/iat sind Epoch-Sekunden (int). python-jose erwartet das -
-ein datetime-Objekt im Payload ergibt ein kaputtes Token.
+Wichtig: exp/iat sind Epoch-Sekunden (int); PyJWT akzeptiert int-Timestamps
+ebenso wie timezone-aware UTC-datetimes.
 """
 from datetime import datetime, timedelta, timezone
 from typing import Dict, Optional
 from uuid import UUID
 
-from jose import jwt
+import jwt
 
 DEFAULT_EMAIL = "test@example.com"
 AUDIENCE = "authenticated"

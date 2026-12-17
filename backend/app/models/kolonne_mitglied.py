@@ -115,7 +115,7 @@ class KolonneMitglied(Base):
             'uq_kolonne_mitglied_haupt',
             'user_id',
             unique=True,
-            postgresql_where=Text("ist_haupt"),
+            postgresql_where=text("ist_haupt"),
         ),
         CheckConstraint(
             "gueltig_von IS NULL OR gueltig_bis IS NULL OR gueltig_von <= gueltig_bis",

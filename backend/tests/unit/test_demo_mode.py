@@ -107,3 +107,69 @@ async def test_demo_status_reflects_setting(monkeypatch):
     monkeypatch.setattr(settings, "DEMO_MODE", True)
     on_resp = await demo_status(request=req)
     assert on_resp.demo_mode is True
+    assert on_resp.shared_tenant_slug == settings.DEMO_DEFAULT_TENANT_SLUG
+
+
+@pytest.mark.asyncio
+async def test_demo_login_shared_tenant_skips_sandbox_when_configured(monkeypatch):
+    from types import SimpleNamespace
+    from app.routers.auth import demo_login
+
+    monkeypatch.setattr(settings, "DEMO_MODE", True)
+    monkeypatch.setattr(settings, "ENVIRONMENT", "demo")
+    monkeypatch.setattr(settings, "DEMO_DEFAULT_TENANT_SLUG", "suedwerk-technik-bau")
+    monkeypatch.setattr(settings, "DEMO_AUTO_SANDBOX_ON_LOGIN", False)
+
+    fake_emp = SimpleNamespace(
+        id=uuid.uuid4(),
+        email="admin@suedwerk.demo.timestamps.local",
+        vorname="Ralf",
+        nachname="Mustermann",
+        rolle="admin",
+        tenant_id=uuid.uuid4(),
+        kolonne_id=None,
+        kolonne_mitgliedschaften=[],
+        erfasst_eigene_zeit=False,
+        erfassungsmodus="kommen_gehen",
+        preferred_locale="de",
+        token_version=1,
+    )
+
+    clone_mock = AsyncMock()
+    find_mock = AsyncMock(return_value=fake_emp)
+    monkeypatch.setattr("app.routers.auth.resolve_active_sandbox", AsyncMock(return_value=None))
+    monkeypatch.setattr("app.routers.auth.clone_sandbox_from_template", clone_mock)
+    monkeypatch.setattr("app.routers.auth._find_demo_mitarbeiter", find_mock)
+
+    req = _dummy_request()
+    resp = await demo_login(request=req, response=Response(), data=DemoLoginRequest(rolle="admin"), db=AsyncMock())
+    clone_mock.assert_not_awaited()
+    find_mock.assert_awaited_once()
+    assert find_mock.await_args.kwargs["tenant_slug"] == "suedwerk-technik-bau"
+    assert resp.user.email == "admin@suedwerk.demo.timestamps.local"
+
+
+def test_client_ip_key_uses_forwarded_only_from_trusted_proxy():
+    from app.core.limiter import client_ip_key
+
+    proxied_req = Request(
+        {
+            "type": "http",
+            "method": "POST",
+            "path": "/api/v1/auth/demo-sandbox",
+            "client": ("172.18.0.5", 12345),
+            "headers": [(b"x-forwarded-for", b"198.51.100.42, 172.18.0.5")],
+        }
+    )
+    assert client_ip_key(proxied_req) == "198.51.100.42"
+
+    untrusted_req = Request(
+        {
+            "type": "http",
+            "method": "POST",
+            "path": "/api/v1/auth/demo-sandbox",
+            "client": ("203.0.113.9", 12345),
+            "headers": [(b"x-forwarded-for", b"198.51.100.42")],
+        }
+    )
+    assert client_ip_key(untrusted_req) == "203.0.113.9"

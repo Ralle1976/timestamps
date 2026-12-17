@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 from decimal import Decimal
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 from uuid import UUID
 
 from sqlalchemy import func, select, text
@@ -20,8 +20,8 @@ from app.core.config import settings
 from app.models.arbeitszeitkalender import Arbeitszeitkalender
 from app.models.mitarbeiter import Mitarbeiter
 from app.models.tenant import Tenant, TenantSettings
+from app.services.bmf_sync import aktualitaet_pruefen
 from app.services.milog_service import pruefe_mindestlohn_aktualitaet
-from app.services.vma import pruefe_bmf_aktualitaet
 
 OPEN_SOURCE_CONTRIBUTION_URL = "https://github.com/Ralle1976/timestamps"
 
@@ -40,6 +40,20 @@ def _fmt_time(val: Any) -> str:
         return "12:30"
     fmt = getattr(val, "strftime", None)
     return fmt("%H:%M") if callable(fmt) else str(val)
+
+
+def _fmt_bmf_stand(bmf: Dict[str, Any]) -> str:
+    """Tabellenstand mit Zustand; ist keiner geladen, bleibt nur der Hinweis."""
+    if not bmf["stand_jahr"]:
+        return f"kein Tabellenstand geladen - {bmf['hinweis']}"
+    text = (
+        f"Stand vom {bmf['bmf_schreiben_datum']} (gültig ab {bmf['gueltig_ab']}), "
+        f"Zustand `{bmf['status']}` - {bmf['hinweis']}"
+    )
+    if bmf.get("fallback"):
+        # fuer den Pruefer kein gewoehlicher unbestaetigter Stand: die Bestaetigungen waren nicht lesbar
+        text += " Registry nicht lesbar - Bestätigungen konnten nicht geprüft werden."
+    return text
 
 
 async def _audit_health_snapshot(db: AsyncSession, tenant_id: UUID) -> Dict[str, Any]:
@@ -104,7 +118,7 @@ async def erstelle_verfahrensdokumentation(
         else settings.DEFAULT_MINDESTLOHN_EUR
     )
     milog_check = pruefe_mindestlohn_aktualitaet(Decimal(str(mindestlohn_wert)))
-    bmf_check = pruefe_bmf_aktualitaet()
+    bmf_check = await aktualitaet_pruefen(db, tenant_id)
 
     pause_auto = bool(ts.pause_automatisch) if ts is not None else False
     rundung = ts.rundung if ts is not None else "5_min"
@@ -231,7 +245,7 @@ def rendere_markdown(doku: Dict[str, Any]) -> str:
         f"- **Clock-Drift-Policy:** Warnung ab `{arb['clock_drift_policy']['warn_sekunden']}` s, Block ab `{arb['clock_drift_policy']['block_sekunden']}` s",
         f"- **MiLoG-Prüfschwelle:** {arb['milog_schwelle']['konfiguriert_eur']} EUR/h "
         f"(DE-Referenz {arb['milog_schwelle']['gesetzliche_referenz_de_eur']} EUR/h)",
-        f"- **BMF-VMA-Tabellenstand:** {arb['bmf_vma_stand']['stand_jahr']} (Schreiben vom {arb['bmf_vma_stand']['bmf_schreiben_datum']})",
+        f"- **BMF-VMA-Tabellenstand:** {_fmt_bmf_stand(arb['bmf_vma_stand'])}",
         "",
         "## 3. Datenschutz (DSGVO) & Mitbestimmung (BetrVG § 87)",
         f"- **Kiosk / Biometrie:** {dsgvo['biometrie_kiosk']}",

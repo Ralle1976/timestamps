@@ -24,7 +24,7 @@ from urllib.parse import urlsplit
 
 import httpx
 from fastapi import FastAPI, HTTPException, Query, Request, Response, status
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -37,6 +37,29 @@ _IBAN_RE = re.compile(r"\bDE\d{2}[0-9\s]{16,24}\b", re.IGNORECASE)
 _PHONE_RE = re.compile(r"(?:\+49|0049|\+\d{1,3})[\s\-/()]*\d[\d\s\-/()]{6,}")
 
 HttpClientFactory = Callable[[], httpx.AsyncClient]
+
+
+def _forward_ip_headers(request: Request) -> Dict[str, str]:
+    """Leitet die reale Besucher-IP ueber interne Docker-Netze an das Demo-Backend weiter."""
+    headers: Dict[str, str] = {}
+    xff = (request.headers.get("x-forwarded-for") or "").strip()
+    x_real = (request.headers.get("x-real-ip") or "").strip()
+    peer = request.client.host if request.client else ""
+    if xff:
+        headers["X-Forwarded-For"] = xff
+    elif x_real:
+        headers["X-Forwarded-For"] = x_real
+    elif peer:
+        headers["X-Forwarded-For"] = peer
+    if x_real:
+        headers["X-Real-IP"] = x_real
+    elif headers.get("X-Forwarded-For"):
+        headers["X-Real-IP"] = headers["X-Forwarded-For"].split(",", 1)[0].strip()
+    return headers
+
+
+class SessionStartRequest(BaseModel):
+    force_new: bool = False
 
 
 class MockOrderItem(BaseModel):
@@ -115,7 +138,7 @@ def create_app(
     def _make_client() -> httpx.AsyncClient:
         if http_client_factory is not None:
             return http_client_factory()
-        return httpx.AsyncClient(timeout=15.0)
+        return httpx.AsyncClient(timeout=30.0)
 
     sessions: Dict[str, Dict[str, Any]] = {}
     lock = asyncio.Lock()
@@ -170,6 +193,18 @@ def create_app(
     async def styles_css() -> FileResponse:
         return FileResponse(STATIC_DIR / "styles.css", media_type="text/css")
 
+    @app.get("/theme.css")
+    async def theme_css() -> FileResponse:
+        return FileResponse(STATIC_DIR / "theme.css", media_type="text/css")
+
+    @app.get("/controls.css")
+    async def controls_css() -> FileResponse:
+        return FileResponse(STATIC_DIR / "controls.css", media_type="text/css")
+
+    @app.get("/theme.js")
+    async def theme_js() -> FileResponse:
+        return FileResponse(STATIC_DIR / "theme.js", media_type="application/javascript")
+
     @app.get("/app.js")
     async def app_js() -> FileResponse:
         return FileResponse(STATIC_DIR / "app.js", media_type="application/javascript")
@@ -187,6 +222,7 @@ def create_app(
             "active": True,
             "sandbox_id": sess["sandbox_id"],
             "sandbox_slug": sess["sandbox_slug"],
+            "sandbox_name": sess.get("sandbox_name"),
             "ttl_sec": ttl_sec,
             "api_key_prefix": sess["api_key_prefix"],
             "api_key_masked": _mask_api_key(sess["api_key"]),
@@ -195,13 +231,52 @@ def create_app(
         }
 
     @app.post("/api/session/start")
-    async def session_start(response: Response) -> Dict[str, Any]:
+    async def session_start(
+        request: Request,
+        response: Response,
+        body: Optional[SessionStartRequest] = None,
+    ) -> Dict[str, Any]:
+        force_new = bool(body.force_new) if body is not None else False
+        existing_sid = request.cookies.get(SHOWCASE_COOKIE_NAME)
+        if not force_new and existing_sid:
+            async with lock:
+                _evict_expired_locked()
+                existing_sess = sessions.get(existing_sid)
+                if existing_sess is not None:
+                    ttl_sec = max(
+                        0,
+                        int((existing_sess["expires_at"] - datetime.now(timezone.utc)).total_seconds()),
+                    )
+                    return {
+                        "active": True,
+                        "reused": True,
+                        "sandbox_id": existing_sess["sandbox_id"],
+                        "sandbox_slug": existing_sess["sandbox_slug"],
+                        "sandbox_name": existing_sess.get("sandbox_name"),
+                        "ttl_sec": ttl_sec,
+                        "api_key_prefix": existing_sess["api_key_prefix"],
+                        "api_key_masked": _mask_api_key(existing_sess["api_key"]),
+                        "scope": existing_sess["scope"],
+                        "privacy_notice": existing_sess["privacy_notice"],
+                        "traces": [
+                            {
+                                "step": "1. Aktive 60-Min.-Sandbox wiederverwendet",
+                                "method": "POST",
+                                "path": "/api/session/start",
+                                "status": 200,
+                                "duration_ms": 0.1,
+                            }
+                        ],
+                    }
+
+        ip_headers = _forward_ip_headers(request)
         traces: List[Dict[str, Any]] = []
         async with _make_client() as client:
             t0 = time.perf_counter()
             r_sb = await client.post(
                 f"{base_url}/auth/demo-sandbox",
                 json={"rolle": "admin"},
+                headers=ip_headers,
             )
             ms_sb = round((time.perf_counter() - t0) * 1000, 1)
             if r_sb.status_code >= 400:
@@ -227,6 +302,7 @@ def create_app(
                     "response_excerpt": {
                         "sandbox_id": sb_data.get("sandbox_id"),
                         "sandbox_slug": sb_data.get("sandbox_slug"),
+                        "sandbox_name": sb_data.get("sandbox_name"),
                         "sandbox_ttl_sec": sb_data.get("sandbox_ttl_sec"),
                     },
                 }
@@ -239,6 +315,7 @@ def create_app(
                 json=key_req,
                 headers={
                     "Authorization": f"Bearer {access_token}",
+                    **ip_headers,
                     **_cookie_headers(cookies),
                 },
             )
@@ -274,6 +351,7 @@ def create_app(
             sessions[sid] = {
                 "sandbox_id": str(sb_data.get("sandbox_id")),
                 "sandbox_slug": str(sb_data.get("sandbox_slug")),
+                "sandbox_name": sb_data.get("sandbox_name"),
                 "expires_at": expires_at,
                 "privacy_notice": sb_data.get("privacy_notice")
                 or "Automatische Loeschung nach 60 Min. — keine echten Personendaten eingeben.",
@@ -295,6 +373,7 @@ def create_app(
             "active": True,
             "sandbox_id": str(sb_data.get("sandbox_id")),
             "sandbox_slug": str(sb_data.get("sandbox_slug")),
+            "sandbox_name": sb_data.get("sandbox_name"),
             "ttl_sec": ttl_sec,
             "api_key_prefix": key_data.get("prefix") or raw_key[:12],
             "api_key_masked": _mask_api_key(raw_key),
@@ -309,6 +388,7 @@ def create_app(
         _, sess = await _require_session(request)
 
         body = payload.model_dump(exclude_none=True)
+        ip_headers = _forward_ip_headers(request)
         async with _make_client() as client:
             t0 = time.perf_counter()
             res = await client.post(
@@ -316,6 +396,7 @@ def create_app(
                 json=body,
                 headers={
                     "X-API-Key": sess["api_key"],
+                    **ip_headers,
                     **_cookie_headers(sess["sandbox_cookies"]),
                 },
             )
@@ -348,28 +429,41 @@ def create_app(
         resource: Literal["auftraege", "zeitbuchungen", "abwesenheiten", "mitarbeiter"],
         request: Request,
         format: Literal["json", "csv"] = Query("json"),
+        days: int = Query(180, ge=1, le=732),
+        limit: Optional[int] = Query(None, ge=1, le=50000),
         von_datum: Optional[date] = Query(None),
         bis_datum: Optional[date] = Query(None),
     ) -> Dict[str, Any]:
         _, sess = await _require_session(request)
         today = date.today()
-        d_from = von_datum or (today - timedelta(days=14))
+        d_from = von_datum or (today - timedelta(days=days))
         d_to = bis_datum or today
 
         if resource == "auftraege":
             upstream_rel = "/auftraege"
             params: Dict[str, str] = {}
-        elif resource in ("zeitbuchungen", "abwesenheiten"):
-            upstream_rel = f"/integrations/{resource}/export"
+        elif resource == "zeitbuchungen":
+            upstream_rel = "/integrations/zeitbuchungen/export"
             params = {
                 "von_datum": d_from.isoformat(),
                 "bis_datum": d_to.isoformat(),
                 "format": format,
             }
+            if limit is not None:
+                params["limit"] = str(limit)
+        elif resource == "abwesenheiten":
+            upstream_rel = "/integrations/abwesenheiten/export"
+            params = {
+                "von_datum": d_from.isoformat(),
+                "bis_datum": d_to.isoformat(),
+            }
+            if limit is not None:
+                params["limit"] = str(limit)
         else:
             upstream_rel = "/integrations/mitarbeiter/export"
-            params = {"format": format}
+            params = {}
 
+        ip_headers = _forward_ip_headers(request)
         async with _make_client() as client:
             t0 = time.perf_counter()
             res = await client.get(
@@ -377,6 +471,7 @@ def create_app(
                 params=params,
                 headers={
                     "X-API-Key": sess["api_key"],
+                    **ip_headers,
                     **_cookie_headers(sess["sandbox_cookies"]),
                 },
             )
@@ -404,6 +499,50 @@ def create_app(
                 payload_out: Any = buf.getvalue()
             else:
                 payload_out = items
+        elif resource == "abwesenheiten" and format == "csv":
+            data_json = res.json()
+            items = data_json.get("abwesenheiten", []) if isinstance(data_json, dict) else []
+            buf = io.StringIO()
+            writer = csv.writer(buf, delimiter=";")
+            writer.writerow([
+                "id", "mitarbeiter_id", "personalnummer", "mitarbeiter_name",
+                "abteilung", "typ", "status", "von_datum", "bis_datum", "dauer_stunden",
+            ])
+            for row in items:
+                writer.writerow([
+                    row.get("id", ""),
+                    row.get("mitarbeiter_id", ""),
+                    row.get("personalnummer", ""),
+                    row.get("mitarbeiter_name", ""),
+                    row.get("abteilung", ""),
+                    row.get("typ", ""),
+                    row.get("status", ""),
+                    row.get("von_datum", ""),
+                    row.get("bis_datum", ""),
+                    row.get("dauer_stunden", ""),
+                ])
+            payload_out = buf.getvalue()
+        elif resource == "mitarbeiter" and format == "csv":
+            data_json = res.json()
+            items = data_json.get("mitarbeiter", []) if isinstance(data_json, dict) else []
+            buf = io.StringIO()
+            writer = csv.writer(buf, delimiter=";")
+            writer.writerow([
+                "id", "personalnummer", "name", "email", "rolle",
+                "abteilung", "employment_type", "is_active",
+            ])
+            for row in items:
+                writer.writerow([
+                    row.get("id", ""),
+                    row.get("personalnummer", ""),
+                    row.get("name", ""),
+                    row.get("email", ""),
+                    row.get("rolle", ""),
+                    row.get("abteilung", ""),
+                    row.get("employment_type", ""),
+                    row.get("is_active", ""),
+                ])
+            payload_out = buf.getvalue()
         else:
             payload_out = res.text if format == "csv" else res.json()
 
@@ -436,11 +575,12 @@ def create_app(
                 "message": "Keine aktive Sandbox-Sitzung vorhanden — Cookie bereinigt.",
             }
 
+        ip_headers = _forward_ip_headers(request)
         async with _make_client() as client:
             t0 = time.perf_counter()
             res = await client.delete(
                 f"{base_url}/auth/demo-sandbox",
-                headers=_cookie_headers(sess["sandbox_cookies"]),
+                headers={**ip_headers, **_cookie_headers(sess["sandbox_cookies"])},
             )
             ms = round((time.perf_counter() - t0) * 1000, 1)
 

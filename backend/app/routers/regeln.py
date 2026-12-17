@@ -7,10 +7,11 @@ from typing import Any, Dict, List, Optional
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+import structlog
 
 from app.core.auth import TokenPayload, require_backoffice, require_tenant_admin
 from app.core.limiter import limiter
@@ -45,6 +46,7 @@ from app.models.zeitmodell import Zeitmodell
 
 router = APIRouter(prefix="/regeln", tags=["Regeln & Simulator (D2)"])
 BERLIN_TZ = ZoneInfo("Europe/Berlin")
+logger = structlog.get_logger()
 
 
 ONBOARDING_TEMPLATES: List[Dict[str, Any]] = [
@@ -302,6 +304,10 @@ async def list_rule_templates(
 async def simulate_rule_pipeline(
     request: Request,
     data: SimulateRuleRequest,
+    include_trace: bool = Query(
+        default=False,
+        description="Optional pure calculation trace summary (authenticated backoffice/admin only).",
+    ),
     current_user: TokenPayload = Depends(require_backoffice),
 ):
     """D2 Live Simulator calling pure Wave-1 calc_engine (raises 422 RULE_CONFLICT on invalid pair)."""
@@ -341,7 +347,17 @@ async def simulate_rule_pipeline(
 
     day = result.day_results[0]
     raw_order_min = sum(o.raw_order_min for o in day.order_bookings)
-    return {
+    log_fn = logger.info if day.compliance_status.value != "GREEN" or day.blocking_items else logger.debug
+    log_fn(
+        "rule_simulation_evaluated",
+        preset_id=data.preset_id,
+        work_date=day.work_date.isoformat(),
+        compliance_status=day.compliance_status.value,
+        include_trace=include_trace,
+        tenant_id=str(current_user.tenant_id),
+        user_id=str(current_user.user_id),
+    )
+    payload: Dict[str, Any] = {
         "compliance_status": day.compliance_status.value,
         "blocking_items": [
             {"code": b.code.value, "severity": b.severity.value, "metadata": dict(b.metadata)}
@@ -390,6 +406,9 @@ async def simulate_rule_pipeline(
             for s in day.steps
         ],
     }
+    if include_trace:
+        payload["trace"] = result.trace_summary()
+    return payload
 
 
 @router.post("/zeitmodelle/{modell_id}/versionen")
@@ -398,6 +417,10 @@ async def save_zeitmodell_rule_version(
     request: Request,
     modell_id: UUID,
     data: SaveRuleVersionRequest,
+    include_trace: bool = Query(
+        default=False,
+        description="Optional matrix evaluation trace summary (tenant admin only).",
+    ),
     current_user: TokenPayload = Depends(require_tenant_admin),
     db: AsyncSession = Depends(get_db),
 ):
@@ -432,7 +455,7 @@ async def save_zeitmodell_rule_version(
 
     domain_snap = _to_domain_snapshot(data.snapshot)
     try:
-        evaluate_exclusion_matrix(
+        eval_res = evaluate_exclusion_matrix(
             domain_snap,
             requested_rounding_modes=data.snapshot.requested_rounding_modes or (domain_snap.rounding_mode,),
             requested_pause_rounding_modes=data.snapshot.requested_pause_rounding_modes
@@ -500,9 +523,32 @@ async def save_zeitmodell_rule_version(
         )
     )
     await db.commit()
-    return {
+    logger.info(
+        "rule_version_saved",
+        modell_id=str(modell.id),
+        version=modell.version,
+        effective_from=str(modell.effective_from),
+        tenant_id=str(current_user.tenant_id),
+        user_id=str(current_user.user_id),
+    )
+    response: Dict[str, Any] = {
         "id": str(modell.id),
         "version": modell.version,
         "effective_from": str(modell.effective_from),
         "regelwerk": modell.regelwerk,
     }
+    if include_trace:
+        response["trace"] = {
+            "matrix_valid": eval_res.valid,
+            "active_features": [f.value for f in eval_res.active_features],
+            "warnings": [
+                {
+                    "risk_key": w.risk_key,
+                    "action": w.action.value,
+                    "legal_ref": w.legal_ref,
+                }
+                for w in eval_res.warnings
+            ],
+            "acknowledged_risks": list(data.snapshot.acknowledged_risks),
+        }
+    return response

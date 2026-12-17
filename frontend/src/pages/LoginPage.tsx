@@ -14,6 +14,7 @@ import { useIsDemoMode } from '../components/layout/demoUtils';
 import { isAdminPortalHost } from '../utils/adminPortal';
 import { BUILD_LABEL } from '../utils/buildInfo';
 import { AdminLoginPage } from './AdminLoginPage';
+import { PublicHeader } from '../components/layout/PublicHeader';
 
 export const LoginPage: React.FC = () => {
   const demoMode = useIsDemoMode();
@@ -25,6 +26,7 @@ export const LoginPage: React.FC = () => {
   return (
     <div className="flex min-h-screen flex-col bg-surface-canvas">
       <DemoBanner />
+      <PublicHeader tagline="Open-Source Zeiterfassung" />
       <main className="flex-1 px-4 py-6 sm:py-10">
         {demoMode ? (
           <div className="mx-auto w-full max-w-5xl space-y-6">

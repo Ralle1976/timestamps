@@ -4,18 +4,13 @@
  * wird zusaetzlich serverseitig beim Speichern. Regeln: Abwesenheit
  * (Urlaub/Krank), Doppelbelegung, Maschinen-Doppelbelegung,
  * Maschinenschein-Heuristik (kein Qualifikationsprofil) und
- * Ruhezeit < 11 h (echte Zeiten oder Slot-Standard-Heuristik).
+ * Ruhezeit < 11 h ab Vortagsende (echte Zeiten oder Slot-Standardzeiten).
  */
-import type { ZeileOut } from '../../services/planungstafelService';
+import type { Slot, ZeileOut } from '../../services/planungstafelService';
 import { feiertageFuer, istSonntag, type Bundesland } from './feiertage';
+import { RUHEZEIT_MIN_STUNDEN, SLOT_STD, zeitBereich, zeitKonflikte } from './workbench/schichtZeiten';
 
 export interface VorschauKonflikt { regel: string; text: string; hart: boolean; }
-
-const SLOT_STD_START: Record<string, number> = { frueh: 6, spaet: 14, nacht: 22, tag: 8 };
-/** Slot-Heuristik: Slots am Folgetag, die Ruhezeit <11h verletzen. */
-const RUHE_VERBOT_FOLGETAG: Record<string, string[]> = {
-  frueh: ['nacht'], spaet: ['frueh'], nacht: ['frueh', 'spaet', 'tag'], tag: ['nacht'],
-};
 
 export function addTageIso(iso: string, n: number): string {
   const d = new Date(`${iso}T00:00:00Z`);
@@ -23,42 +18,38 @@ export function addTageIso(iso: string, n: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-function stunde(s: string): number {
-  return Number(s.slice(0, 2)) + Number(s.slice(3, 5)) / 60;
-}
-
-function ruhzeitVerletzungen(zeile: ZeileOut, datum: string, slot: string): boolean {
-  const vortag = addTageIso(datum, -1);
-  const vorher = zeile.einsaetze.filter(
-    (e) => e.datum === vortag && e.status !== 'abgesagt',
+/** Spiegel von ruhezeit_verletzt() im Backend: Ende am Vortag, Start am Zieltag. */
+function ruhzeitVerletzt(zeile: ZeileOut, datum: string, slot: string): boolean {
+  // vortag_einsaetze: Einsaetze vor dem Sichtfenster, damit auch der erste
+  // Sichttag auf Ruhezeit geprueft wird.
+  const vorher = [...(zeile.vortag_einsaetze ?? []), ...zeile.einsaetze].filter(
+    (e) => e.datum === addTageIso(datum, -1) && e.status !== 'abgesagt',
   );
-  const zielStart = SLOT_STD_START[slot] ?? 8;
-  for (const v of vorher) {
-    if (v.end_zeit) {
-      const ende = stunde(v.end_zeit) + (stunde(v.end_zeit) < 12 ? 24 : 0);
-      if (ende > zielStart && ende - zielStart < 11) return true;
-    } else if ((RUHE_VERBOT_FOLGETAG[v.slot] ?? []).includes(slot)) {
-      return true;
-    }
-  }
-  return false;
+  const zielStart = (SLOT_STD[slot as Slot] ?? SLOT_STD.tag)[0];
+  return vorher.some((v) => zielStart + 24 - zeitBereich(v)[1] < RUHEZEIT_MIN_STUNDEN);
 }
 
-/** Konflikt-Vorschau fuer (Mitarbeiter, Zeitraum, Slot, Maschine). */
+/** Konflikt-Vorschau fuer (Zeile, Zeitraum, Slot, Maschine) — mit Auftrag auch Wegezeit. */
 export function vorschauKonflikte(
   zeile: ZeileOut,
   alleZeilen: ZeileOut[],
   vonDatum: string, bisDatum: string, slot: string, maschineId: string | null,
   land: Bundesland = 'DE',
+  auftragId: string | null = null,
 ): VorschauKonflikt[] {
   const out: VorschauKonflikt[] = [];
   const feiertage = feiertageFuer(vonDatum, bisDatum, land);
+  // Abwesenheit/Ruhezeit/Maschinenschein sind Mitarbeiter-Regeln —
+  // Fahrzeug-/Maschinen-Zeilen kennen nur Doppelbelegung.
+  const istMitarbeiter = zeile.ressource_typ === 'mitarbeiter';
   for (const abw of zeile.abwesenheiten) {
-    if (abw.bis_datum >= vonDatum && abw.von_datum <= bisDatum) {
+    if (istMitarbeiter && abw.bis_datum >= vonDatum && abw.von_datum <= bisDatum) {
+      // "angezeigt" ist beantragt, nicht genehmigt — der Server legt trotzdem an: Hinweis statt Sperre.
+      const offen = abw.genehmigt === false;
       out.push({
         regel: 'Abwesenheit',
-        text: `${abw.typ_label} ${abw.von_datum}–${abw.bis_datum}`,
-        hart: true,
+        text: `${abw.typ_label} ${abw.von_datum}–${abw.bis_datum}${offen ? ' (noch nicht genehmigt)' : ''}`,
+        hart: !offen,
       });
     }
   }
@@ -69,13 +60,18 @@ export function vorschauKonflikte(
     if (doppel) out.push({ regel: 'Doppelbelegung', text: `${d} (${slot})`, hart: true });
     if (feiertage[d]) out.push({ regel: 'Feiertag', text: `${d}: ${feiertage[d]}`, hart: false });
     if (istSonntag(d)) out.push({ regel: 'Sonntag', text: d, hart: false });
-    if (ruhzeitVerletzungen(zeile, d, slot)) {
+    if (istMitarbeiter && ruhzeitVerletzt(zeile, d, slot)) {
       out.push({ regel: 'Ruhezeit', text: `${d}: Ruhezeit < 11 h (Folgetag ${slot})`, hart: true });
     }
+    for (const k of zeitKonflikte([...(zeile.vortag_einsaetze ?? []), ...zeile.einsaetze], {
+      datum: d, slot: slot as Slot, start_zeit: null, end_zeit: null, auftrag_id: auftragId,
+    })) {
+      out.push({ regel: k.hart ? 'Überlappung' : 'Wegezeit', text: `${d}: ${k.text}`, hart: k.hart });
+    }
   }
-  if (maschineId) {
+  if (istMitarbeiter && maschineId) {
     for (const andere of alleZeilen) {
-      if (andere.mitarbeiter_id === zeile.mitarbeiter_id) continue;
+      if (andere.zeile_id === zeile.zeile_id) continue;
       const belegt = andere.einsaetze.find(
         (e) => e.maschine_id === maschineId && e.datum >= vonDatum
           && e.datum <= bisDatum && e.slot === slot && e.status !== 'abgesagt',
@@ -118,7 +114,7 @@ export function ersatzvorschlag(
     const d0 = addTageIso(start, i);
     const dN = addTageIso(d0, laenge - 1);
     const kandidat = vorschauKonflikte(zeile, alleZeilen, d0, dN, slot, maschineId, land)
-      .every((k) => !['Abwesenheit', 'Doppelbelegung', 'Maschinenkonflikt', 'Ruhezeit'].includes(k.regel))
+      .every((k) => !['Abwesenheit', 'Doppelbelegung', 'Maschinenkonflikt', 'Ruhezeit', 'Überlappung'].includes(k.regel))
       && Object.keys(feiertage).filter((f) => f >= d0 && f <= dN).length === 0
       && [d0, dN].every((d) => !istSonntag(d));
     if (kandidat) return { von: d0, bis: dN };

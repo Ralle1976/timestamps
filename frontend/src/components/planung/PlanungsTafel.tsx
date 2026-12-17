@@ -9,6 +9,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { addMinutes, startOfDay } from 'date-fns';
 import { format } from 'date-fns';
 import { de } from 'date-fns/locale';
+import { ResizableMaximizeCanvas } from '../common';
 import type { Konflikt, KonfliktGrad, Ressource, Termin } from '../../types';
 import { formatDate } from '../../utils';
 import { TerminKarte } from './TerminKarte';
@@ -200,83 +201,90 @@ export const PlanungsTafel: React.FC<PlanungsTafelProps> = ({
   };
 
   return (
-    <section className="overflow-hidden rounded-lg border border-ink-border bg-surface" aria-label="Feinplanung Tafel">
-      <div className="overflow-x-auto">
-        <div className="min-w-[820px]">
-          <div className="flex border-b border-ink-border bg-surface-sunken">
-            <div className="w-44 shrink-0 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-ink-muted">
-              Ressource
-            </div>
-            {tage.map((tag) => (
-              <div key={tag.toISOString()} className="flex-1 border-l border-ink-border px-2 py-2 text-center">
-                <p className="text-xs font-semibold text-ink">{format(tag, 'EEE', { locale: de })}</p>
-                <p className="text-[11px] text-ink-muted tabular-nums">{format(tag, 'dd.MM.')}</p>
+    <ResizableMaximizeCanvas
+      storageKey="feinplanung-tafel"
+      title="Feinplanung · Ressourcentafel"
+      subtitle={`${zeilen.length} Ressourcen · ${tage.length} Tage`}
+      bodyClassName="p-0 sm:p-0"
+    >
+      <section className="overflow-hidden bg-surface" aria-label="Feinplanung Tafel">
+        <div className="overflow-x-auto">
+          <div className="min-w-[820px]">
+            <div className="flex border-b border-ink-border bg-surface-sunken">
+              <div className="w-44 shrink-0 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                Ressource
               </div>
-            ))}
-          </div>
-
-          {zeilen.map((zeile) => (
-            <div key={zeile.key} className="flex border-b border-ink-border/70 last:border-b-0">
-              <div className="w-44 shrink-0 px-3 py-2">
-                <p className="truncate text-sm font-medium text-ink">{zeile.name}</p>
-                <p className="text-[11px] text-ink-muted">
-                  {zeile.typ === 'mitarbeiter' ? 'Mitarbeiter' : zeile.typ === 'maschine' ? 'Maschine' : zeile.typ === 'extern' ? 'Extern' : '—'}
-                </p>
-              </div>
-              {tage.map((tag, spalte) => (
-                <div
-                  key={`${zeile.key}-${spalte}`}
-                  ref={(element) => {
-                    spaltenRefs.current[spalte] = element;
-                  }}
-                  onDoubleClick={(event) => neuAmTag(event, tag)}
-                  className="relative flex-1 border-l border-ink-border/70"
-                  style={{
-                    height: (FENSTER_MINUTEN / 60) * PX_STUNDE,
-                    backgroundImage:
-                      'repeating-linear-gradient(to bottom, #f3f4f6 0 1px, transparent 1px 44px)',
-                  }}
-                >
-                  {zeile.termine.map((termin) => {
-                    const start = new Date(termin.start);
-                    const ende = new Date(termin.ende);
-                    if (formatDate(start) !== formatDate(tag) && formatDate(ende) !== formatDate(tag)) {
-                      return null;
-                    }
-                    const startMin = Math.max(minutenImTag(start) - START_STUNDE * 60, 0);
-                    const dauer = Math.max(Math.round((ende.getTime() - start.getTime()) / 60000), 15);
-                    const verschiebung =
-                      drag?.termin.id === termin.id && vorschau && vorschau.spalte === spalte ? vorschau : null;
-                    return (
-                      <TerminKarte
-                        key={`${termin.id}-${zeile.key}`}
-                        termin={termin}
-                        top={((verschiebung?.startMin ?? startMin) / 60) * PX_STUNDE}
-                        height={Math.max(((verschiebung?.dauerMin ?? dauer) / 60) * PX_STUNDE, 18)}
-                        grad={gradFuer(termin, zeile.ressourceId, tag)}
-                        onPointerDown={(event) => startDrag(event, termin, 'move', spalte)}
-                        onResizePointerDown={(event) => startDrag(event, termin, 'resize', spalte)}
-                        onClick={() => {
-                          if (!bewegungRef.current) onTerminClick(termin);
-                        }}
-                      />
-                    );
-                  })}
+              {tage.map((tag) => (
+                <div key={tag.toISOString()} className="flex-1 border-l border-ink-border px-2 py-2 text-center">
+                  <p className="text-xs font-semibold text-ink">{format(tag, 'EEE', { locale: de })}</p>
+                  <p className="text-[11px] text-ink-muted tabular-nums">{format(tag, 'dd.MM.')}</p>
                 </div>
               ))}
             </div>
-          ))}
 
-          {zeilen.length === 0 && (
-            <p className="px-3 py-6 text-sm text-ink-muted">
-              Keine Ressourcen — bitte zuerst unter „Ressourcen“ anlegen.
-            </p>
-          )}
+            {zeilen.map((zeile) => (
+              <div key={zeile.key} className="flex border-b border-ink-border/70 last:border-b-0">
+                <div className="w-44 shrink-0 px-3 py-2">
+                  <p className="truncate text-sm font-medium text-ink">{zeile.name}</p>
+                  <p className="text-[11px] text-ink-muted">
+                    {zeile.typ === 'mitarbeiter' ? 'Mitarbeiter' : zeile.typ === 'fahrzeug' ? 'Fahrzeug' : zeile.typ === 'maschine' ? 'Maschine' : zeile.typ === 'extern' ? 'Extern' : '—'}
+                  </p>
+                </div>
+                {tage.map((tag, spalte) => (
+                  <div
+                    key={`${zeile.key}-${spalte}`}
+                    ref={(element) => {
+                      spaltenRefs.current[spalte] = element;
+                    }}
+                    onDoubleClick={(event) => neuAmTag(event, tag)}
+                    className="relative flex-1 border-l border-ink-border/70"
+                    style={{
+                      height: (FENSTER_MINUTEN / 60) * PX_STUNDE,
+                      backgroundImage:
+                        'repeating-linear-gradient(to bottom, #f3f4f6 0 1px, transparent 1px 44px)',
+                    }}
+                  >
+                    {zeile.termine.map((termin) => {
+                      const start = new Date(termin.start);
+                      const ende = new Date(termin.ende);
+                      if (formatDate(start) !== formatDate(tag) && formatDate(ende) !== formatDate(tag)) {
+                        return null;
+                      }
+                      const startMin = Math.max(minutenImTag(start) - START_STUNDE * 60, 0);
+                      const dauer = Math.max(Math.round((ende.getTime() - start.getTime()) / 60000), 15);
+                      const verschiebung =
+                        drag?.termin.id === termin.id && vorschau && vorschau.spalte === spalte ? vorschau : null;
+                      return (
+                        <TerminKarte
+                          key={`${termin.id}-${zeile.key}`}
+                          termin={termin}
+                          top={((verschiebung?.startMin ?? startMin) / 60) * PX_STUNDE}
+                          height={Math.max(((verschiebung?.dauerMin ?? dauer) / 60) * PX_STUNDE, 18)}
+                          grad={gradFuer(termin, zeile.ressourceId, tag)}
+                          onPointerDown={(event) => startDrag(event, termin, 'move', spalte)}
+                          onResizePointerDown={(event) => startDrag(event, termin, 'resize', spalte)}
+                          onClick={() => {
+                            if (!bewegungRef.current) onTerminClick(termin);
+                          }}
+                        />
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+            ))}
+
+            {zeilen.length === 0 && (
+              <p className="px-3 py-6 text-sm text-ink-muted">
+                Keine Ressourcen — bitte zuerst unter „Ressourcen“ anlegen.
+              </p>
+            )}
+          </div>
         </div>
-      </div>
-      <p className="border-t border-ink-border/70 bg-surface-sunken px-3 py-1.5 text-[11px] text-ink-muted">
-        Ziehen verschiebt im 15-Minuten-Raster · Unterkante zieht die Dauer · Doppelklick legt einen Termin an
-      </p>
-    </section>
+        <p className="border-t border-ink-border/70 bg-surface-sunken px-3 py-1.5 text-[11px] text-ink-muted">
+          Ziehen verschiebt im 15-Minuten-Raster · Unterkante zieht die Dauer · Doppelklick legt einen Termin an
+        </p>
+      </section>
+    </ResizableMaximizeCanvas>
   );
 };

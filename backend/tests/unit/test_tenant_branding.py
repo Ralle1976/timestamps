@@ -407,7 +407,18 @@ def test_admin_put_branding_accepts_ui_variants_and_rejects_unknown(branding_har
         "saas_modern",
         "leitstand_kompakt",
         "kontrast_barrierefrei",
+        "brushed_graphite",
     }
+
+    # 5th variant passes validation and is written to the row (repo is mocked here;
+    # enum, catalogue and CHECK constraint are kept in sync by test_ui_variant_guard.py)
+    graphite = branding_harness.admin_client.put(
+        "/api/v1/settings/branding",
+        json={"theme_preset": "bau_orange", "ui_variant": "brushed_graphite"},
+    )
+    assert graphite.status_code == 200
+    assert graphite.json()["ui_variant"] == "brushed_graphite"
+    assert branding_harness.row.ui_variant == "brushed_graphite"
 
 
 def test_tenant_settings_model_columns_and_constraints():

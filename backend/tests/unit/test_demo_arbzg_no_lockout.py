@@ -287,7 +287,8 @@ async def test_seed_demo_to_sandbox_clone_to_clock_in_no_arbzg_422(
         # Echte ArbZGService.validate_clock_in Pruefung ohne HTTP 422!
         latest_gehen = max((e for e in emp_entries if e.typ == "gehen"), key=lambda e: e.timestamp)
 
-        async def _fake_list_for_user(*, tenant_id, user_id, von_datum=None, bis_datum=None, limit=100):
+        async def _fake_list_for_user(*, tenant_id, user_id, von_datum=None, bis_datum=None,
+                                      typ=None, typen=None, limit=100):
             items = [
                 e for e in emp_entries if e.tenant_id == tenant_id and e.user_id == user_id
             ]
@@ -295,6 +296,10 @@ async def test_seed_demo_to_sandbox_clone_to_clock_in_no_arbzg_422(
                 items = [e for e in items if e.timestamp >= von_datum]
             if bis_datum is not None:
                 items = [e for e in items if e.timestamp <= bis_datum]
+            if typ is not None:
+                items = [e for e in items if e.typ == typ]
+            if typen is not None:
+                items = [e for e in items if e.typ in typen]
             items.sort(key=lambda e: e.timestamp, reverse=True)
             return items[:limit]
 

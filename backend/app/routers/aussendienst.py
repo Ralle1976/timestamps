@@ -10,7 +10,7 @@ from datetime import date
 import uuid
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 import structlog
 
@@ -33,12 +33,8 @@ from app.services.aussendienst_service import (
     pruefe_zeitbuchung_zugriff,
     sicherstelle_aktiv,
 )
-from app.services.vma import (
-    AUSLANDS_PAUSCHALEN_BMF,
-    VMA_8H_EUR,
-    VMA_24H_EUR,
-    pruefe_bmf_aktualitaet,
-)
+from app.services.bmf_sync import pauschalen_stand
+from app.services.vma import VMA_8H_EUR, VMA_24H_EUR
 
 logger = structlog.get_logger()
 
@@ -76,23 +72,11 @@ async def vma_pauschalen_tabelle(
     request: Request,
     bezugsdatum: Optional[date] = Query(None, description="Bezugsdatum fuer BMF-Aktualitaetspruefung"),
     current_user: TokenPayload = Depends(get_current_user),
+    tenant_id: uuid.UUID = Depends(get_current_tenant_id),
+    db: AsyncSession = Depends(get_db),
 ):
     """Offizielle BMF-Verpflegungs- und Uebernachtungspauschalen (Inland & Ausland) inkl. Aktualitaetswarnung."""
-    return {
-        "bmf_aktualitaet": pruefe_bmf_aktualitaet(bezugsdatum),
-        "pauschalen": [
-            {
-                "code": p.code,
-                "land": p.land,
-                "stadt": p.stadt,
-                "vma_24h_eur": f"{p.vma_24h_eur:.2f}",
-                "vma_8h_eur": f"{p.vma_8h_eur:.2f}",
-                "uebernachtung_eur": f"{p.uebernachtung_eur:.2f}",
-                "waehrung": p.waehrung,
-            }
-            for p in AUSLANDS_PAUSCHALEN_BMF
-        ],
-    }
+    return await pauschalen_stand(db, tenant_id, bezugsdatum=bezugsdatum)
 
 
 @router.get("/dreimonatsfrist", response_model=DreimonatsfristResponse)

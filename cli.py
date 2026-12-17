@@ -58,7 +58,7 @@ def init_db():
     c.execute("SELECT COUNT(*) FROM employees")
     if c.fetchone()[0] == 0:
         c.execute("INSERT INTO employees (name, email, hourly_rate) VALUES (?, ?, ?)", 
-                  ("Demo Mitarbeiter", "demo@timestamps.local", 25.0))
+                  ("Demo Mitarbeiter", "demo@example.com", 25.0))
         c.execute("INSERT INTO projects (name, client) VALUES (?, ?)", 
                   ("Allgemeine Arbeiten", "Intern"))
         conn.commit()
@@ -207,11 +207,11 @@ Commands:
   help                       Show this help
 
 Examples:
-  python3 cli.py start
-  python3 cli.py stop
-  python3 cli.py status
-  python3 cli.py entries 20
-  python3 cli.py antrag urlaub 2024-12-24 2024-12-31
+  python3 timestamps_cli.py start
+  python3 timestamps_cli.py stop
+  python3 timestamps_cli.py status
+  python3 timestamps_cli.py entries 20
+  python3 timestamps_cli.py antrag urlaub 2024-12-24 2024-12-31
     """)
 
 if __name__ == "__main__":

@@ -14,7 +14,6 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.abteilung_rbac import (
-    READONLY_ROLES,
     is_within_department_scope,
     load_user_kolonne_ids,
     resolve_department_scope,

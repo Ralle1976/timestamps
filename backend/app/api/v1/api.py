@@ -55,11 +55,14 @@ from app.routers import (
     planung_einstellungen,
     planungstafel,
     planungstafel_monitor,
+    planungstafel_assistent,
     mfa,
     passkey,
     zeitmodelle,
     aussendienst,
     regieberichte,
+    # Wave 10B
+    vma,
     # MS 15
     arbeitsunfaelle,
     arbeitsunfall_meldung,
@@ -88,6 +91,18 @@ from app.routers import (
     gps,
     # Tenant Branding / UI-Theme
     branding,
+    # Wave 11: Forensik-Zeitachse und Wunschbericht
+    audit_forensik,
+    analytics_enterprise,
+    analytics_wunschbericht,
+    # Pillar 3: Frontend Client Error Telemetry
+    telemetry,
+    # Pillar 4: DB-gestuetzte Hilfe-Szenarien & Spotlight-Wizards
+    help_scenarios,
+    # Mobile Wrapper / Client Crash Telemetry
+    client_errors,
+    # Checklisten & Prüfprotokolle
+    pruefprotokolle,
 )
 
 
@@ -187,6 +202,12 @@ api_router.include_router(
     tags=["Planungstafel"]
 )
 
+# Planer 2.0: Woche kopieren, Ersatz-Vorschlag und Hinweise (gleicher Prefix, eigene Datei)
+api_router.include_router(
+    planungstafel_assistent.router,
+    tags=["Planungstafel"]
+)
+
 # GPS & OpenStreetMap VOR auftraege.router einhaengen, damit
 # GET /auftraege/geocode nicht als /auftraege/{auftrag_id} geparst wird.
 api_router.include_router(
@@ -226,6 +247,12 @@ api_router.include_router(
 
 api_router.include_router(
     audit_objekt.router,
+    tags=["Audit Log"]
+)
+
+# Wave 11: read-only forensik timeline on the same audit prefix
+api_router.include_router(
+    audit_forensik.router,
     tags=["Audit Log"]
 )
 
@@ -279,6 +306,15 @@ api_router.include_router(
 
 api_router.include_router(
     analytics_export.router
+)
+
+# Wave 11: typed wish report (JSON + CSV/XLSX/PDF export)
+api_router.include_router(
+    analytics_wunschbericht.router
+)
+
+api_router.include_router(
+    analytics_enterprise.router
 )
 
 # MS 5: Lohn-Exporte (Festschreibung/Delta) und Auftrags-Inbound
@@ -347,6 +383,13 @@ api_router.include_router(
     tags=["Regieberichte (MS 14)"]
 )
 
+# Wave 10B: BMF-Auslandspauschalen - Aktualitaet vor Auswertung und Export,
+# Import/Abruf und Jahres-Bestaetigung durch den Mandant-Admin.
+api_router.include_router(
+    vma.router,
+    tags=["BMF-Pauschalen"]
+)
+
 # MS 15: Arbeitsunfall-Dokumentation (SGB VII §193) mit BG-Meldung,
 # Melde-PDF und Storno statt Loeschung (GoBD).
 api_router.include_router(
@@ -412,6 +455,18 @@ api_router.include_router(arbeitsplaene.router)
 
 # Wave 5
 api_router.include_router(merkmale.router)
+
+# Pillar 3: Frontend Client Error Telemetry
+api_router.include_router(telemetry.router)
+
+# Pillar 4: DB-gestuetzte Hilfe-Szenarien & Spotlight-Wizards
+api_router.include_router(help_scenarios.router)
+
+# Client Error / Crash Telemetry
+api_router.include_router(client_errors.router)
+
+# Handwerker-Checklisten & Prüfprotokolle
+api_router.include_router(pruefprotokolle.router)
 
 # Health check endpoint (included in API v1)
 @api_router.get("/ping", tags=["Health"])

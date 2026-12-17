@@ -9,7 +9,7 @@ require_admin liest die Rolle aus der mitarbeiter-Tabelle).
 import pytest
 from datetime import date, datetime, timedelta, timezone
 
-from jose import jwt
+import jwt
 
 from app.core.config import settings
 from app.main import app

@@ -5,8 +5,8 @@ Pydantic-Request/-Response-Modelle fuer den /schichtplan-Router.
 Eigene Datei statt app/models/schemas.py: die Stammdaten-Datei liegt an
 der 500-Zeilen-Grenze der File-Size-Governance (Prezedenz auth_schemas).
 """
-from datetime import date, datetime, time
-from typing import Any, Dict, List, Optional
+from datetime import date, time
+from typing import List, Optional
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field

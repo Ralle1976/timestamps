@@ -2,6 +2,9 @@
 
 interface ImportMetaEnv {
   readonly VITE_API_BASE_URL: string;
+  readonly VITE_ADMIN_HOSTS?: string;
+  readonly VITE_EMPLOYEE_APP_URL?: string;
+  readonly VITE_DEMO_MODE?: string;
 }
 
 interface ImportMeta {

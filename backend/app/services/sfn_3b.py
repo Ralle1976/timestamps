@@ -22,7 +22,7 @@ Alle Ueberlappungen werden in UTC gerechnet: bei gleicher tzinfo waere
 die Differenz Wandzeit und wuerde an Sommerzeit-Wechseln eine Stunde
 falsch zaehlen (siehe tests/unit/test_arbzg_nachtfenster.py).
 """
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta, timezone
 from typing import Any, List, Optional, Sequence, Set, Tuple
 from zoneinfo import ZoneInfo
@@ -45,11 +45,9 @@ FEIERTAG_ZUSCHLAG_PCT = 50
 SAMSTAG_ZUSCHLAG_PCT = 25
 WECHSELSCHICHT_ZUSCHLAG_PCT = 25
 
-_BEWUSST = lambda dt: dt.replace(tzinfo=timezone.utc) if dt.tzinfo is None else dt
-
-
 def _bewusst(dt):
-    return _BEWUSST(dt)
+    """Naive Zeitstempel als UTC lesen, bewusste unveraendert lassen."""
+    return dt.replace(tzinfo=timezone.utc) if dt.tzinfo is None else dt
 
 
 def _sekunden(start, ende):

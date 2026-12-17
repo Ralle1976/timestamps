@@ -105,8 +105,14 @@ export function darfStempeln(
   return rolle !== 'admin' && rolle !== 'pruefer_readonly';
 }
 
+/**
+ * Startroute: Verwaltungsrollen → Cockpit, Stempel-Konten → "Meine Zeit",
+ * Feldrollen ohne Stempel-Zugang → eigene Zeitkarte (auch ihr Rückweg aus
+ * gesperrten Seiten, dort würde /dashboard nur "Zugriff verweigert" zeigen).
+ */
 export function startrouteFor(user: AuthUser | null): string {
-  return isBackofficeRolle(user?.rolle) ? '/cockpit' : '/dashboard';
+  if (isBackofficeRolle(user?.rolle)) return '/cockpit';
+  return darfStempeln(user?.rolle, user?.erfasst_eigene_zeit) ? '/dashboard' : '/zeitkarten';
 }
 
 export interface MeineStempelEinstellungenResponse {
@@ -126,6 +132,27 @@ export interface MeineZeitStatusResponse {
   offener_vortag_eintrag_id?: string | null;
   offener_vortag_am?: string | null;
   rundung_einstellung?: string;
+  ruhezeit_aktiv?: boolean;
+  letztes_schichtende_am?: string | null;
+  ruhezeit_frei_ab?: string | null;
+  arbzg_zeitzone?: string;
+}
+
+export interface ServerZeitInfo {
+  server_utc: string;
+  zeitzone: string;
+  lokale_zeit: string;
+  wochentag: string;
+  sommerzeit: boolean;
+  zeitzonen_kuerzel: string;
+  jahreszeit_label: string;
+  utc_offset_minuten: number;
+  zeitquelle_modus: 'system_ntp' | 'ntp_abgleich';
+  zeitserver: string;
+  abgleich_ok?: boolean | null;
+  abgleich_quelle?: string | null;
+  abgleich_drift_ms?: number | null;
+  abgleich_fehler?: string | null;
 }
 
 export interface KolonneStempelRequest {
@@ -435,65 +462,6 @@ export interface MindestlohnSettings {
 /** Body für PUT /settings/mindestlohn (null = Server-Voreinstellung verwenden). */
 export interface MindestlohnRequest {
   mindestlohn_eur: string | null;
-}
-
-// ===== Tenant Branding & Theme (Contract: /branding, /settings/branding) =====
-export type ThemePresetKey =
-  | 'bau_orange'
-  | 'industrie_blau'
-  | 'buero_smaragd'
-  | 'obsidian_gold'
-  | 'alpin_graphit';
-
-export type UiVariantKey =
-  | 'werkbank_klar'
-  | 'saas_modern'
-  | 'leitstand_kompakt'
-  | 'kontrast_barrierefrei';
-
-export interface UiVariantMeta {
-  key: UiVariantKey;
-  label: string;
-  description: string;
-  badge: string;
-  radiusLabel: string;
-  densityLabel: string;
-}
-
-export interface BrandingPaletteTokens {
-  canvas: string;
-  surface: string;
-  surfaceSunken: string;
-  border: string;
-  borderStrong: string;
-  text: string;
-  textMuted: string;
-  accent: string;
-  accentHover: string;
-  accentSubtle: string;
-}
-
-export interface BrandingPresetMeta {
-  key: ThemePresetKey;
-  label: string;
-  description: string;
-  light: BrandingPaletteTokens;
-  dark: BrandingPaletteTokens;
-}
-
-export interface BrandingSettings {
-  theme_preset: ThemePresetKey;
-  brand_accent_hex: string | null;
-  brand_name_override: string | null;
-  ui_variant?: UiVariantKey;
-  updated_at?: string | null;
-}
-
-export interface BrandingSettingsRequest {
-  theme_preset: ThemePresetKey;
-  brand_accent_hex: string | null;
-  brand_name_override: string | null;
-  ui_variant?: UiVariantKey;
 }
 
 // ===== Error Response =====

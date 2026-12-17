@@ -6,14 +6,13 @@ ausfuehren. Nur Mandanten-Admins: alle vier Aktionen betreffen GoBD-
 kritische oder personenbezogene Daten.
 """
 import uuid
-from typing import List, Optional
+from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth import (
-    get_current_tenant_id,
     require_admin_oder_pruefer,
     require_tenant_admin,
     TokenPayload,
@@ -28,7 +27,6 @@ from app.schemas.vier_augen import (
     FreigabeEntscheidung,
     FreigabeListeResponse,
     FreigabeResponse,
-    VierAugenStatus,
 )
 from app.services import vier_augen_service
 from app.services.vier_augen_service import (

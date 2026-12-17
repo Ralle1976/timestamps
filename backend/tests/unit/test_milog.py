@@ -19,7 +19,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 from fastapi.testclient import TestClient
-from jose import jwt
+import jwt
 
 from app.main import app
 from app.core.auth import get_current_user, get_current_tenant_id, TokenPayload
@@ -343,6 +343,7 @@ def _auth_setup(rolle: str = "mitarbeiter"):
             "sub": str(USER),
             "tenant_id": str(TENANT),
             "email": "test@example.com",
+            "aud": "authenticated",
             "exp": int((datetime.now(timezone.utc) + timedelta(hours=1)).timestamp()),
             "iat": int(datetime.now(timezone.utc).timestamp()),
         },

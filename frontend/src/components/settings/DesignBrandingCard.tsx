@@ -14,13 +14,13 @@ import {
   Check,
   CheckCircle2,
   Eye,
-  Moon,
   Palette,
   RotateCcw,
   Save,
-  Sun,
 } from 'lucide-react';
 import { Button, Card, CardContent, CardHeader, CardTitle } from '../common';
+import { ColorModeSwitch } from './ColorModeSwitch';
+import { UiVariantSelector } from './UiVariantSelector';
 import { useI18n } from '../../i18n';
 import { getErrorMessage } from '../../services';
 import {
@@ -28,9 +28,9 @@ import {
   deriveAccentScale,
   isSameBranding,
   normalizeHex,
+  resolveSurfaces,
   THEME_PRESET_LIST,
   THEME_PRESETS,
-  UI_VARIANT_LIST,
   DEFAULT_UI_VARIANT,
   useTenantTheme,
 } from '../../theme';
@@ -207,6 +207,12 @@ export const DesignBrandingCard: React.FC = () => {
     }
   };
 
+  // Graphite always renders dark, so the same switch picks the depth there. Those
+  // labels are not translated yet: like the variant names, graphite is an opt-in prototype.
+  const graphite = activeBranding.ui_variant === 'brushed_graphite';
+  const lightLabel = graphite ? 'Satin (heller)' : tr('theme.lightMode', 'Hell (Tageslicht)');
+  const darkLabel = graphite ? 'Graphit (tiefer)' : tr('theme.darkMode', 'Dunkel (Nachtschicht)');
+
   return (
     <Card variant="bordered" data-testid="design-branding-card">
       <CardHeader>
@@ -235,48 +241,20 @@ export const DesignBrandingCard: React.FC = () => {
 
       <CardContent className="space-y-6">
         {/* Light / Dark Mode Quick Preview Toggle */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-ink-border bg-surface-sunken px-3.5 py-3">
-          <div>
-            <p className="text-sm font-medium text-ink">
-              {tr('theme.colorModeLabel', 'Darstellungsmodus')}
-            </p>
-            <p className="text-xs text-ink-muted">
-              {colorMode === 'dark'
-                ? tr('theme.darkMode', 'Dunkel (Nachtschicht)')
-                : tr('theme.lightMode', 'Hell (Tageslicht)')}
-            </p>
-          </div>
-          <div className="inline-flex rounded-md border border-ink-strong bg-surface p-1">
-            <button
-              type="button"
-              data-testid="theme-mode-light"
-              aria-pressed={colorMode === 'light'}
-              onClick={() => setColorMode('light')}
-              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded px-3 text-xs font-medium transition-colors duration-150 ${
-                colorMode === 'light'
-                  ? 'bg-primary-600 text-white'
-                  : 'text-ink hover:bg-surface-sunken'
-              }`}
-            >
-              <Sun className="h-4 w-4" aria-hidden="true" />
-              <span>{tr('theme.lightMode', 'Hell (Tageslicht)')}</span>
-            </button>
-            <button
-              type="button"
-              data-testid="theme-mode-dark"
-              aria-pressed={colorMode === 'dark'}
-              onClick={() => setColorMode('dark')}
-              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded px-3 text-xs font-medium transition-colors duration-150 ${
-                colorMode === 'dark'
-                  ? 'bg-primary-600 text-white'
-                  : 'text-ink hover:bg-surface-sunken'
-              }`}
-            >
-              <Moon className="h-4 w-4" aria-hidden="true" />
-              <span>{tr('theme.darkMode', 'Dunkel (Nachtschicht)')}</span>
-            </button>
-          </div>
-        </div>
+        <ColorModeSwitch
+          colorMode={colorMode}
+          onChange={setColorMode}
+          label={graphite ? 'Tiefe' : tr('theme.colorModeLabel', 'Darstellungsmodus')}
+          lightLabel={lightLabel}
+          darkLabel={darkLabel}
+          hint={
+            graphite
+              ? 'Die Fläche bleibt dunkel — gewählt wird nur die Tiefe.'
+              : colorMode === 'dark'
+                ? darkLabel
+                : lightLabel
+          }
+        />
 
         {/* 5-Preset Visual Grid */}
         <div className="space-y-2.5">
@@ -286,7 +264,12 @@ export const DesignBrandingCard: React.FC = () => {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {THEME_PRESET_LIST.map((preset) => {
               const isSelected = activeBranding.theme_preset === preset.key;
-              const swatchPalette = colorMode === 'dark' ? preset.dark : preset.light;
+              // Swatches show the surface the page shows: graphite brings its own base
+              const { base, palette } = resolveSurfaces(
+                activeBranding.ui_variant ?? DEFAULT_UI_VARIANT,
+                preset.key,
+                colorMode
+              );
               const presetName = tr(`theme.presets.${preset.key}.name`, preset.label);
               const presetDesc = tr(`theme.presets.${preset.key}.desc`, preset.description);
 
@@ -305,18 +288,22 @@ export const DesignBrandingCard: React.FC = () => {
                 >
                   <div className="flex w-full items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="inline-flex items-center gap-1" aria-hidden="true">
+                      <span
+                        className="inline-flex items-center gap-1"
+                        aria-hidden="true"
+                        data-preset-swatch
+                      >
                         <span
                           className="h-4 w-4 rounded border border-ink-strong"
-                          style={{ backgroundColor: swatchPalette.canvas }}
+                          style={{ backgroundColor: base.canvas }}
                         />
                         <span
                           className="h-4 w-4 rounded border border-ink-strong"
-                          style={{ backgroundColor: swatchPalette.surface }}
+                          style={{ backgroundColor: base.surface }}
                         />
                         <span
                           className="h-4 w-4 rounded border border-ink-strong"
-                          style={{ backgroundColor: swatchPalette.accent }}
+                          style={{ backgroundColor: palette.accent }}
                         />
                       </span>
                       <span className="text-sm font-semibold text-ink">{presetName}</span>
@@ -335,53 +322,12 @@ export const DesignBrandingCard: React.FC = () => {
           </div>
         </div>
 
-        {/* 4 Optische UI-Stil-Varianten (Form, Dichte, Kontrast) */}
-        <div className="space-y-2.5" data-testid="ui-variant-selector">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <p className="text-sm font-semibold text-ink">
-              Optische Oberflächen-Variante (Form, Dichte &amp; Kontrast)
-            </p>
-            <span className="text-xs text-ink-muted">
-              Frei mit jedem Farbschema &amp; Hell/Dunkel kombinierbar
-            </span>
-          </div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {UI_VARIANT_LIST.map((variantMeta) => {
-              const activeVar = (activeBranding.ui_variant ?? DEFAULT_UI_VARIANT) === variantMeta.key;
-              return (
-                <button
-                  key={variantMeta.key}
-                  type="button"
-                  data-testid={`ui-variant-${variantMeta.key}`}
-                  aria-pressed={activeVar}
-                  onClick={() => handleSelectVariant(variantMeta.key)}
-                  className={`flex min-h-[84px] w-full flex-col justify-between gap-2 rounded-lg p-3.5 text-left transition-colors duration-150 ${
-                    activeVar
-                      ? 'border-2 border-primary-600 bg-primary-50'
-                      : 'border border-ink-border bg-surface hover:border-ink-strong'
-                  }`}
-                >
-                  <div className="flex w-full items-center justify-between gap-2">
-                    <span className="text-sm font-semibold text-ink">{variantMeta.label}</span>
-                    <span className="inline-flex items-center gap-1 rounded border border-ink-border bg-surface-sunken px-2 py-0.5 text-[11px] font-medium text-ink">
-                      {activeVar && <Check className="h-3 w-3 text-primary-700" aria-hidden="true" />}
-                      {variantMeta.badge}
-                    </span>
-                  </div>
-                  <p className="text-xs leading-relaxed text-ink-muted">{variantMeta.description}</p>
-                  <div className="flex items-center gap-2 text-[11px] font-medium text-ink-muted">
-                    <span className="rounded bg-surface-canvas px-1.5 py-0.5 border border-ink-border">
-                      Ecken: {variantMeta.radiusLabel}
-                    </span>
-                    <span className="rounded bg-surface-canvas px-1.5 py-0.5 border border-ink-border">
-                      Dichte: {variantMeta.densityLabel}
-                    </span>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
+        {/* 5 optische UI-Stil-Varianten (Form, Dichte, Kontrast) inkl. Brushed Graphite (Opt-in) */}
+        <UiVariantSelector
+          value={activeBranding.ui_variant ?? DEFAULT_UI_VARIANT}
+          colorMode={colorMode}
+          onSelect={handleSelectVariant}
+        />
 
         {/* Custom Accent Hex + Live WCAG AA Contrast Badge */}
         <div className="space-y-3 rounded-lg border border-ink-border bg-surface-sunken p-4">

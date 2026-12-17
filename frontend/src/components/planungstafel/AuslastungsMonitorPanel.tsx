@@ -9,6 +9,7 @@ import React, { useMemo, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Clock, Search, Sliders } from 'lucide-react';
 import type { BoardResponse, EinsatzOut } from '../../services/planungstafelService';
 import { ZOOM_TAGE, type Zoom } from './boardStyles';
+import { tageZwischen } from './workbench/kalenderRaster';
 import {
   MachineIcon,
   VehicleIcon,
@@ -93,7 +94,8 @@ export const AuslastungsMonitorPanel: React.FC<Props> = ({ board, startDatum, zo
   const [search, setSearch] = useState('');
 
   const { rows, kpis } = useMemo(() => {
-    const totalDays = Math.max(1, ZOOM_TAGE[zoom]);
+    // Ein Monat hat 28–31 Tage: Arbeitstage nicht über das geladene Board hinaus zählen.
+    const totalDays = Math.max(1, Math.min(ZOOM_TAGE[zoom], tageZwischen(startDatum, board.bis).length));
     const dateList = Array.from({ length: totalDays }, (_, i) => addDaysIso(startDatum, i));
     const dateIdx = new Map(dateList.map((d, idx) => [d, idx]));
     const workDaysCount = Math.max(1, dateList.filter((d) => !isWeekend(d)).length);

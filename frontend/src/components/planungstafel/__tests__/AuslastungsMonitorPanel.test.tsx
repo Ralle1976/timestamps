@@ -19,7 +19,11 @@ const MOCK_BOARD: BoardResponse = {
   },
   zeilen: [
     {
+      zeile_id: 'u-1',
+      ressource_typ: 'mitarbeiter',
       mitarbeiter_id: 'u-1',
+      kennzeichen: null,
+      kategorie: null,
       name: 'Lukas Becker',
       abteilung: 'Tiefbau',
       kolonne_id: 'k-1',
@@ -40,6 +44,8 @@ const MOCK_BOARD: BoardResponse = {
           status: 'bestaetigt',
           notiz: null,
           mitarbeiter_id: 'u-1',
+          ressource_id: null,
+          ressource_name: null,
           auftrag_id: 'a-1',
           kolonne_id: 'k-1',
           maschine_id: 'm-1',
@@ -49,6 +55,7 @@ const MOCK_BOARD: BoardResponse = {
       ],
     },
   ],
+  ressourcen_zeilen: [],
 };
 
 describe('AuslastungsMonitorPanel (Wave 8A)', () => {

@@ -8,7 +8,7 @@ from uuid import UUID, uuid4
 
 from sqlalchemy import (
     text,
-    Boolean, Integer, Text, DateTime, ForeignKey
+    Boolean, Integer, Text, DateTime
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.dialects.postgresql import UUID as PostgreSQL_UUID

@@ -25,6 +25,7 @@ import { displayName, type TimeEntryType } from '../../types';
 import { cn, formatHours } from '../../utils';
 import { Button } from '../common';
 import { GpsConsentModal } from '../time/GpsConsentModal';
+import { toastClockDriftWarnung } from '../time/clockDriftToast';
 
 export const MeineZeitPanel: React.FC = () => {
   const { user, isBackoffice, isReadOnly, canStampTime, canToggleOwnStamping, setUser } = useAuth();
@@ -43,7 +44,7 @@ export const MeineZeitPanel: React.FC = () => {
   const handleStamp = async (typ: TimeEntryType) => {
     try {
       const gpsFields = await resolveGpsCapture('Cockpit Arbeitszeit');
-      await clockIn({ typ, ...gpsFields });
+      const response = await clockIn({ typ, ...gpsFields });
       const meldungen: Record<TimeEntryType, string> = {
         kommen: 'Eingestempelt — Ihre Arbeitszeit läuft',
         gehen: 'Ausgestempelt — Schicht beendet',
@@ -55,6 +56,7 @@ export const MeineZeitPanel: React.FC = () => {
       toast.success(
         offline ? 'Offline gespeichert — wird automatisch synchronisiert' : meldungen[typ]
       );
+      toastClockDriftWarnung(response?.clock_drift_warnung);
     } catch (err) {
       toast.error(getErrorMessage(err));
     }

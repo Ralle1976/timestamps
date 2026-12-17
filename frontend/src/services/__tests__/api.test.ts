@@ -1,18 +1,21 @@
-import { describe, it, expect } from 'vitest';
-import axios from 'axios';
-import { getErrorMessage } from '../api';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import axios, { type AxiosAdapter, type InternalAxiosRequestConfig } from 'axios';
+import { apiClient, authClient, getErrorMessage, getPortalWechsel } from '../api';
 
-function axiosFehler(antwort?: { status: number; data?: unknown; headers?: unknown }) {
+function axiosFehler(
+  antwort?: { status: number; data?: unknown; headers?: unknown },
+  config?: InternalAxiosRequestConfig
+) {
   if (antwort) {
     return new axios.AxiosError(
       'Request failed with status code ' + antwort.status,
       'ERR_BAD_RESPONSE',
-      undefined,
+      config,
       undefined,
       { status: antwort.status, data: antwort.data, headers: antwort.headers } as never
     );
   }
-  return new axios.AxiosError('Network Error', 'ERR_NETWORK', undefined, undefined, undefined);
+  return new axios.AxiosError('Network Error', 'ERR_NETWORK', config, undefined, undefined);
 }
 
 describe('getErrorMessage', () => {
@@ -55,5 +58,82 @@ describe('getErrorMessage', () => {
   it('faellt auf einen deutschen Text zurueck', () => {
     expect(getErrorMessage(new Error('Etwas stimmt nicht'))).toBe('Etwas stimmt nicht');
     expect(getErrorMessage('unbekannt')).toBe('Ein unbekannter Fehler ist aufgetreten');
+  });
+});
+
+describe('getPortalWechsel', () => {
+  it('erkennt am 403-Code, dass das Konto ins andere Portal gehoert', () => {
+    const adminPortal = axiosFehler({
+      status: 403,
+      data: { detail: { message: 'Administratoren melden sich im Admin-Portal an.', code: 'admin_portal_required' } },
+    });
+    const mitarbeiterPortal = axiosFehler({ status: 403, data: { detail: { code: 'admin_role_required' } } });
+    expect(getPortalWechsel(adminPortal)).toBe('admin');
+    expect(getPortalWechsel(mitarbeiterPortal)).toBe('employee');
+  });
+
+  it('nimmt nur diese beiden Codes, nicht jeden Fehler', () => {
+    expect(getPortalWechsel(axiosFehler({ status: 401, data: { detail: 'Ungültige Anmeldedaten' } }))).toBeNull();
+    expect(getPortalWechsel(axiosFehler({ status: 403, data: { detail: 'Zugriff verweigert' } }))).toBeNull();
+    expect(getPortalWechsel(axiosFehler())).toBeNull();
+    expect(getPortalWechsel(new Error('unbekannt'))).toBeNull();
+  });
+});
+
+describe('forceLogout (401 ohne gueltigen Refresh)', () => {
+  const location = { pathname: '/mitarbeiter', hostname: 'zeit.example.com', href: '' };
+  const store = new Map<string, string>();
+  const originalAdapter = apiClient.defaults.adapter;
+  const originalAuthAdapter = authClient.defaults.adapter;
+  // Jeder Request antwortet mit 401, wie nach Ablauf der Session.
+  const adapter: AxiosAdapter = (config) => Promise.reject(axiosFehler({ status: 401, data: {} }, config));
+
+  beforeEach(() => {
+    apiClient.defaults.adapter = adapter;
+    authClient.defaults.adapter = adapter;
+    location.href = '';
+    store.clear();
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        store.set(key, value);
+      },
+      removeItem: (key: string) => {
+        store.delete(key);
+      },
+    });
+    vi.stubGlobal('window', { location });
+  });
+
+  afterEach(() => {
+    apiClient.defaults.adapter = originalAdapter;
+    authClient.defaults.adapter = originalAuthAdapter;
+    vi.unstubAllGlobals();
+  });
+
+  const session = (rolle: string) =>
+    store.set('auth-storage', JSON.stringify({ state: { user: { rolle }, isAuthenticated: true }, version: 0 }));
+
+  it.each([
+    ['admin', '/admin/login'],
+    ['disponent', '/login'],
+    ['pruefer_readonly', '/login'],
+  ])('schickt die abgelaufene Session eines %s nach %s', async (rolle, ziel) => {
+    session(rolle);
+    await apiClient.get('/auth/me').catch(() => undefined);
+    expect(location.href).toBe(ziel);
+  });
+
+  it('zieht die Rolle auch nach einem gescheiterten Refresh-Versuch', async () => {
+    session('admin');
+    store.set('timestamps_refresh_token', 'abgelaufen');
+    await apiClient.get('/auth/me').catch(() => undefined);
+    expect(location.href).toBe('/admin/login');
+    expect(store.has('timestamps_refresh_token')).toBe(false);
+  });
+
+  it('faellt ohne bekannte Rolle auf das Mitarbeiter-Portal zurueck', async () => {
+    await apiClient.get('/auth/me').catch(() => undefined);
+    expect(location.href).toBe('/login');
   });
 });

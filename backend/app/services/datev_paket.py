@@ -15,7 +15,7 @@ import io
 import zipfile
 import xml.etree.ElementTree as ET
 from datetime import date
-from typing import List, Optional
+from typing import List
 
 # DATEV hr:files nimmt grosse Dateien via 3-MiB-Chunks; das Paket selbst
 # bleibt hier gedeckelt, damit ein Irrtum nicht 250 MB hochschiebt.

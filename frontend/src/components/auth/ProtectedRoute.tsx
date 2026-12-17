@@ -4,10 +4,11 @@
  */
 
 import React, { useEffect } from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
+import { ArrowLeft, Compass, ShieldAlert } from 'lucide-react';
 import { useAuth, useModuleFlags } from '../../hooks';
-import { ModuleFlag, UserRole } from '../../types';
-import { getLoginPath } from '../../utils/adminPortal';
+import { ModuleFlag, startrouteFor, UserRole } from '../../types';
+import { getLoginPathForRoute } from '../../utils/adminPortal';
 import { Spinner } from '../common';
 
 interface ProtectedRouteProps {
@@ -23,12 +24,37 @@ interface ProtectedRouteProps {
   ausweichRoute?: string;
 }
 
-/** Zugriff verweigert — gemeinsame visuelle Sprache aller gesperrten Routen. */
-const ZugriffVerweigert: React.FC<{ hinweis: string }> = ({ hinweis }) => (
-  <div className="flex h-screen items-center justify-center">
-    <div className="text-center">
+/** Zugriff verweigert — gemeinsame visuelle Sprache aller gesperrten Routen mit Rückweg. */
+const ZugriffVerweigert: React.FC<{ hinweis: string; hauptZiel: string; istBackoffice: boolean }> = ({
+  hinweis,
+  hauptZiel,
+  istBackoffice,
+}) => (
+  <div className="flex min-h-screen items-center justify-center bg-canvas px-4 py-10 text-ink">
+    <div className="w-full max-w-md rounded-xl border border-ink-border bg-surface p-6 text-center shadow-sm">
+      <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">
+        <ShieldAlert className="h-6 w-6" aria-hidden="true" />
+      </div>
       <h1 className="text-2xl font-bold text-ink">Zugriff verweigert</h1>
-      <p className="mt-2 text-ink-muted">{hinweis}</p>
+      <p className="mt-2 text-sm text-ink-muted">{hinweis}</p>
+      <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+        <Link
+          to={hauptZiel}
+          className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary-700"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          <span>{istBackoffice ? 'Zur Leitstelle (/cockpit)' : 'Zurück zu meinem Bereich'}</span>
+        </Link>
+        {istBackoffice && (
+          <Link
+            to="/planer"
+            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-ink-border bg-canvas px-4 py-2 text-sm font-medium text-ink transition hover:bg-surface-sunken"
+          >
+            <Compass className="h-4 w-4" aria-hidden="true" />
+            <span>Planer öffnen</span>
+          </Link>
+        )}
+      </div>
     </div>
   </div>
 );
@@ -60,26 +86,45 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   if (!isAuthenticated) {
     return (
       <Navigate
-        to={getLoginPath(requiredRole === 'admin')}
+        to={getLoginPathForRoute(requiredRole, allowedRoles)}
         state={{ from: location }}
         replace
       />
     );
   }
 
+  const hauptZiel = startrouteFor(user);
+  const istBackoffice = hauptZiel === '/cockpit';
+
   // Check role if required
   if (requiredRole && user?.rolle !== requiredRole && user?.rolle !== 'admin') {
-    return <ZugriffVerweigert hinweis="Sie haben keine Berechtigung für diese Seite." />;
+    return (
+      <ZugriffVerweigert
+        hinweis="Sie haben keine Berechtigung für diese Seite."
+        hauptZiel={hauptZiel}
+        istBackoffice={istBackoffice}
+      />
+    );
   }
   if (allowedRoles && (!user?.rolle || !allowedRoles.includes(user.rolle))) {
-    return <ZugriffVerweigert hinweis="Sie haben keine Berechtigung für diese Seite." />;
+    return (
+      <ZugriffVerweigert
+        hinweis="Sie haben keine Berechtigung für diese Seite."
+        hauptZiel={hauptZiel}
+        istBackoffice={istBackoffice}
+      />
+    );
   }
 
   // Der Stempelbereich ist exklusiv für Stempel-Konten: Verwaltungsrollen
   // und Konten ohne Flag bekommen die Seite auch per Direkt-URL nicht.
   if (requiresStamp && !canStampTime) {
     return (
-      <ZugriffVerweigert hinweis="Diese Seite benötigt den Stempel-Zugang (Meine Zeit)." />
+      <ZugriffVerweigert
+        hinweis="Diese Seite benötigt den Stempel-Zugang (Meine Zeit). Verwaltungs- und Dispositionskonten arbeiten über Leitstelle und Planer."
+        hauptZiel={hauptZiel}
+        istBackoffice={istBackoffice}
+      />
     );
   }
 

@@ -58,5 +58,10 @@ PUBLIC_PATHS = frozenset(
         API + "/kiosk/auftraege",
         API + "/kiosk/stempeln",
         API + "/kiosk/mitarbeiter/foto",
+        # Frontend crash telemetry must also work before login or on expired sessions;
+        # protected by strict Pydantic bounds, sanitization, and rate limiting.
+        API + "/telemetry/client-errors",
+        # Mobile-Wrapper / Client crash telemetry (may fire pre-login or offline flush)
+        API + "/client-errors",
     }
 )

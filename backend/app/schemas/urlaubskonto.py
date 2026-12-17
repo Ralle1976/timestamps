@@ -4,7 +4,7 @@ TimeStamps Backend - Urlaubskonto Schemas (MS 12)
 Pydantic-Schemas für Jahres-Urlaubskonten (Anspruch, anteilige Kürzung,
 Resturlaub mit Verfall) und die Team-Kollisionswarnung.
 """
-from datetime import datetime, date
+from datetime import date
 from decimal import Decimal
 from typing import List, Literal, Optional
 from uuid import UUID

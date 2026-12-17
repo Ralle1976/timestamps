@@ -327,7 +327,7 @@ def test_token_with_wrong_audience_is_rejected(client: TestClient):
 
     Validates: JWT audience validation
     """
-    from jose import jwt
+    import jwt
     from datetime import datetime, timezone, timedelta
     from app.core.config import settings
 

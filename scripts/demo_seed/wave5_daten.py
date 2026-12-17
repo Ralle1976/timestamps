@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 from decimal import Decimal
-from typing import Any, Dict, List
+from typing import Dict, List
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -48,7 +48,10 @@ async def seed_wave5_daten(
         if hasattr(Mitarbeiter, "telefon"):
             emp.telefon = f"+49 30 5550{10 + idx:02d}"
         if hasattr(Mitarbeiter, "eintrittsdatum"):
-            emp.eintrittsdatum = date(2024, 1, 15) + timedelta(days=idx * 30)
+            if emp.eintrittsdatum is None or emp.eintrittsdatum > today:
+                anchor_start = date(2024, 1, 15)
+                span_days = max(60, (today - anchor_start).days - 14)
+                emp.eintrittsdatum = anchor_start + timedelta(days=(idx * 30) % span_days)
         if hasattr(Mitarbeiter, "email_privat"):
             emp.email_privat = f"{vor.lower()}.{nach.lower()}@privat-demo.example"
         if hasattr(Mitarbeiter, "telefon_privat"):

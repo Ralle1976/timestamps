@@ -94,6 +94,8 @@ class Settings(BaseSettings):
     # FEATURE FLAGS
     # =============================================================================
     DEMO_MODE: bool = False
+    DEMO_DEFAULT_TENANT_SLUG: str = "mustermann-bau"
+    DEMO_AUTO_SANDBOX_ON_LOGIN: bool = True
     ENABLE_OFFLINE_MODE: bool = True
     ENABLE_CSV_EXPORT: bool = True
     ENABLE_ANALYTICS: bool = False
@@ -119,6 +121,10 @@ class Settings(BaseSettings):
     # als Orientierung — KEINE Gesetzeswahrheit: Stand bitte prüfen und
     # jährlich anpassen (Umgebungsvariable DEFAULT_MINDESTLOHN_EUR).
     DEFAULT_MINDESTLOHN_EUR: Decimal = Decimal("13.90")
+    # BMF-Auslandspauschalen (Wave 10B): optionale JSON-Quelle fuer den Abruf
+    # unter Einstellungen -> BMF-Pauschalen. Nur serverseitig gesetzt und nie
+    # vom Client uebergebbar (kein SSRF). Ohne Angabe bleibt der JSON-Import.
+    BMF_PAUSCHALEN_QUELLE_URL: Optional[str] = None
 
     class Config:
         env_file = ".env"

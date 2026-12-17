@@ -16,7 +16,7 @@ Token -> SchichtDefinition.code des Mandanten.
 """
 import re
 from dataclasses import dataclass
-from datetime import date, datetime, time, timedelta
+from datetime import date, time, timedelta
 from typing import Dict, List, Mapping, Optional, Sequence, Tuple
 from uuid import UUID
 

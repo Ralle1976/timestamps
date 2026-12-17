@@ -6,11 +6,10 @@ Melde-PDF und Storno statt Loeschung (GoBD). Lesen: Backoffice-Rollen
 oder die betroffene Person; Schreiben: admin/kolonnenfuehrer.
 Gesundheitsdaten (Hergang, Verletzungsart) gehen NIE in Audit oder Logs.
 """
-import hashlib
 import uuid
 from typing import List
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 import structlog
@@ -25,19 +24,15 @@ from app.core.limiter import limiter
 from app.core.rate_limits import RATE_LIMITS
 from app.db.database import get_db
 from app.models.arbeitsunfall import ARBEITSUNFALL_STATUS, Arbeitsunfall
-from app.models.tenant import Tenant
 from app.repositories.audit_repo import AuditRepo
 from app.schemas.arbeitsunfall import (
     ArbeitsunfallCreateRequest,
-    ArbeitsunfallMeldungRequest,
     ArbeitsunfallResponse,
     ArbeitsunfallUpdateRequest,
     arbeitsunfall_response,
 )
-from app.services.arbeitsunfall_pdf import arbeitsunfall_pdf
 from app.services.arbeitsunfall_regeln import ist_meldepflichtig
 from app.services.arbeitsunfall_service import ArbeitsunfallError, ArbeitsunfallService
-from app.utils.download_headers import content_disposition
 
 logger = structlog.get_logger()
 

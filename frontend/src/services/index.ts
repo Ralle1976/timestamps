@@ -42,3 +42,7 @@ export * from './mitarbeiterService';
 
 export * from './merkmaleService';
 export * from './kontoBewegungService';
+export * from './bmfService';
+export * from './helpScenarioService';
+export * from './pruefprotokollService';
+export * from './enterpriseAnalyticsService';

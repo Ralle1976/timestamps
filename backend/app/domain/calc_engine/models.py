@@ -6,7 +6,6 @@ from datetime import date, datetime, time
 from decimal import Decimal
 from enum import Enum
 from typing import Any, Mapping, Optional, Tuple
-from uuid import UUID
 
 
 class RoundingMode(str, Enum):

@@ -1,7 +1,7 @@
 """
 Integrationstests fuer die Pseudonymisierung (Art. 17 DSGVO + HGB §257),
-die DSGVO-Compliance (SLA, Benachrichtigungen) und den Befund, dass die
-HTTP-Endpunkte des Löschprozesses fehlen.
+die DSGVO-Compliance (SLA, Benachrichtigungen) und den Vertrag, dass die
+RPC-Endpunkte des Löschprozesses nicht registriert sind.
 
 Siehe tests/integration/gdpr_fixtures.py fuer die gemeinsamen Fixtures.
 """
@@ -39,10 +39,12 @@ async def test_pseudonymization_preserves_timestamps(db, deletion_service, other
             """
             INSERT INTO zeiteintrag
                 (id, tenant_id, user_id, typ, timestamp, timestamp_gerundet,
-                 notiz, gps_lat, gps_lng, device_info, gps_consent, gps_zweck)
+                 notiz, gps_lat, gps_lng, device_info, gps_consent, gps_zweck,
+                 herkunft)
             VALUES
                 (:id, :tenant_id, :user_id, 'kommen', :ts, :ts,
-                 'Persönliche Notiz', 47.3769, 8.5417, 'Testgerät', true, 'Testzweck')
+                 'Persönliche Notiz', 47.3769, 8.5417, 'Testgerät', true, 'Testzweck',
+                 'stempel')
             """
         ),
         {
@@ -269,17 +271,17 @@ async def test_user_informed_about_rejection(monkeypatch, db, deletion_service, 
 
 
 # =============================================================================
-# BEFUND: Die HTTP-Endpunkte des Löschprozesses fehlen
+# VERTRAG: Loeschprozess ueber Ressourcen-Routen, nicht ueber RPC-Pfade
 # =============================================================================
 
 
-def test_deletion_http_endpoints_are_missing(client, user_token):
+def test_gdpr_rpc_paths_absent(client, user_token):
     """
-    BEFUND: Die in docs/compliance/GDPR_DELETION_PROCESS.md beschriebenen
-    HTTP-Endpunkte des Löschprozesses sind nicht registriert.
-
-    Erwartet ist hier 404 - der Test schlägt fehl, sobald der Router
-    nachgezogen ist. Dann gehören die HTTP-Tests aus dem Dokument hierher.
+    The RPC-style paths from docs/compliance/GDPR_DELETION_PROCESS.md were
+    never registered; the process runs over the resource routes of
+    app/routers/gdpr_deletion.py instead (covered in
+    test_gdpr_deletion_requests.py). This pins the contract so the old
+    paths do not come back as a second, parallel API.
     """
     token, _ = user_token
     headers = {"Authorization": f"Bearer {token}"}
@@ -302,6 +304,7 @@ def test_deletion_http_endpoints_are_missing(client, user_token):
         json={"approved": False, "reason": "Aufbewahrungspflicht"},
     ).status_code == 404
 
+    # The resource route is registered and admin-only: 403, not 404.
     assert client.get(
         "/api/v1/gdpr/deletion-requests", headers=headers
-    ).status_code == 404
+    ).status_code == 403

@@ -1,17 +1,21 @@
 /**
  * EinstellungenPage
  * Admin-Einstellungen des Mandanten: SMTP-Mailversand, Mindestlohn und 2FA
- * (GET /settings/mail, GET /settings/mindestlohn beim Laden).
+ * (GET /settings/mail, GET /settings/mindestlohn beim Laden), dazu die
+ * BMF-Reisepauschalen (eigener Datenzugang in der Karte).
  */
 
 import React, { useCallback, useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { AlertCircle } from 'lucide-react';
 import { MainLayout } from '../layouts';
 import { AuditChangeHistoryPanel, BereichsHistorieButton } from '../components/audit';
 import { BereichsLeitfaden, Button, Spinner } from '../components/common';
+import { ScenarioPickerLauncher } from '../components/hilfe';
 import {
   ArbzgDriftSettingsCard,
   AussendienstCard,
+  BmfPauschalenCard,
   DesignBrandingCard,
   GpsSettingsCard,
   HorizontCard,
@@ -30,6 +34,7 @@ export const EinstellungenPage: React.FC = () => {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [mailSettings, setMailSettings] = useState<MailSettings | null>(null);
   const [mindestlohnSettings, setMindestlohnSettings] = useState<MindestlohnSettings | null>(null);
+  const { hash } = useLocation();
 
   const loadSettings = useCallback(async () => {
     setIsLoading(true);
@@ -49,6 +54,12 @@ export const EinstellungenPage: React.FC = () => {
     void loadSettings();
   }, [loadSettings]);
 
+  // Sprunganker wie #bmf-pauschalen (aus der Auswertung): die Karten stehen erst nach dem Laden
+  useEffect(() => {
+    if (!hash) return;
+    document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' });
+  }, [hash, isLoading]);
+
   return (
     <MainLayout>
       <div className="mx-auto max-w-2xl space-y-8">
@@ -56,7 +67,8 @@ export const EinstellungenPage: React.FC = () => {
           <h1 className="text-3xl font-bold text-ink">Einstellungen</h1>
           <p className="mt-1 text-ink-muted">
             Hier verwalten Sie mandantenbezogene Einstellungen für Design &amp; Kunden-Branding,
-            den E-Mail-Versand, den Mindestlohn, Branche &amp; Module sowie die Pausenautomatik.
+            den E-Mail-Versand, den Mindestlohn, die BMF-Reisepauschalen, Branche &amp; Module
+            sowie die Pausenautomatik.
           </p>
         </div>
 
@@ -67,10 +79,14 @@ export const EinstellungenPage: React.FC = () => {
             'Unter „Branche & Module“ passen Sie die sichtbare Oberfläche an Ihren Betriebstyp an (mit Vorschau und Rückgängig-Funktion).',
             'Aktivieren Sie die 2FA-Pflicht für Administratoren; Admins melden sich getrennt über /admin/login an.',
             'SMTP-Mailversand und Mindestlohn (MiLoG) gelten mandantenweit für Hinweise, Passwort-Resets und Auswertungen.',
+            'Unter „BMF-Reisepauschalen“ bestätigen Sie den Tabellenstand eines Jahres oder laden einen neuen Stand, bevor Auswertung und Export darauf aufbauen.',
           ]}
         />
 
-        <BereichsHistorieButton bereich="einstellungen" label="Änderungshistorie Einstellungen & Sicherheit" />
+        <div className="flex flex-wrap items-center gap-2">
+          <BereichsHistorieButton bereich="einstellungen" label="Änderungshistorie Einstellungen & Sicherheit" />
+          <ScenarioPickerLauncher variant="compact" initialCategory="admin" buttonLabel="Assistent" />
+        </div>
 
         <Ms13EinstellungenLinks />
 
@@ -104,6 +120,16 @@ export const EinstellungenPage: React.FC = () => {
             <PasskeyStatusCard />
             <MfaPolicyCard />
             <AussendienstCard />
+          </>
+        )}
+
+        {/* laedt ihre eigenen Daten (siehe Dateikopf) und steht deshalb ausserhalb
+            des Blocks: der Anker #bmf-pauschalen springt auch an, wenn GET
+            /settings/mail oder /settings/mindestlohn scheitert */}
+        <BmfPauschalenCard />
+
+        {!isLoading && !loadError && mailSettings && mindestlohnSettings && (
+          <>
             <GpsSettingsCard />
             <ArbzgDriftSettingsCard />
             <AuditChangeHistoryPanel title="Einstellungen & Stammdaten Historie" />

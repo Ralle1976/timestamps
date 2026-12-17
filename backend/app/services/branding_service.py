@@ -189,6 +189,16 @@ UI_VARIANTS: Dict[str, BrandingVariantInfo] = {
         radius_px=6,
         density="barrierefrei",
     ),
+    UiVariant.BRUSHED_GRAPHITE.value: BrandingVariantInfo(
+        key=UiVariant.BRUSHED_GRAPHITE,
+        label="Brushed Graphite (Studio, Opt-in)",
+        description=(
+            "Dunkler Graphit-Grund mit Chrom-Lichtkanten und Terrakotta/Cyan-Statusakzenten; "
+            "die Akzentfarbe des Farbschemas bleibt erhalten."
+        ),
+        radius_px=8,
+        density="studio",
+    ),
 }
 
 

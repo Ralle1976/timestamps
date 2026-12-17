@@ -177,7 +177,8 @@ class TenantSettings(Base):
 
     # MS 13 Branchen-Presets. Steuern nur die sichtbare Komplexitaet der
     # Oberflaeche (Navigation, Felder) - keine Sicherheitsgrenze: die
-    # Backend-Routen der ausgeblendeten Module bleiben erreichbar.
+    # Backend-Routen der ausgeblendeten Module bleiben erreichbar. Einzige
+    # Ausnahme: der Live-Stempel (POST /zeiterfassung/clockin), siehe stempel_gate.
     branche_preset: Mapped[str] = mapped_column(
         Text,
         default="bau_handwerk",
@@ -250,6 +251,21 @@ class TenantSettings(Base):
         nullable=True,
         server_default="600",
         comment="Ab |drift| >= Schwellwert: Hard-Block + Audit (NULL = aus)",
+    )
+    # Konfigurierbare Zeitquelle (OS/NTP vs. oeffentlicher Zeitserver-Abgleich)
+    zeitquelle_modus: Mapped[str] = mapped_column(
+        Text,
+        nullable=False,
+        default="system_ntp",
+        server_default=text("'system_ntp'"),
+        comment="system_ntp oder ntp_abgleich",
+    )
+    zeitserver_hosts: Mapped[Optional[str]] = mapped_column(
+        Text,
+        nullable=True,
+        default="ptbtime1.ptb.de, ptbtime2.ptb.de, de.pool.ntp.org",
+        server_default=text("'ptbtime1.ptb.de, ptbtime2.ptb.de, de.pool.ntp.org'"),
+        comment="Kommagetrennte NTP-Hostnamen fuer den Zeitabgleich",
     )
 
     # GPS & OpenStreetMap Add-on (opt-in, modular)
@@ -378,7 +394,8 @@ class TenantSettings(Base):
             name="check_theme_preset_values"
         ),
         CheckConstraint(
-            "ui_variant IN ('werkbank_klar', 'saas_modern', 'leitstand_kompakt', 'kontrast_barrierefrei')",
+            "ui_variant IN ('werkbank_klar', 'saas_modern', 'leitstand_kompakt', 'kontrast_barrierefrei', "
+            "'brushed_graphite')",
             name="check_ui_variant_values"
         ),
         CheckConstraint(
@@ -401,6 +418,10 @@ class TenantSettings(Base):
             "clock_drift_warn_sec IS NULL OR clock_drift_block_sec IS NULL "
             "OR clock_drift_warn_sec < clock_drift_block_sec",
             name="check_clock_drift_warn_lt_block"
+        ),
+        CheckConstraint(
+            "zeitquelle_modus IN ('system_ntp', 'ntp_abgleich')",
+            name="check_zeitquelle_modus_values"
         ),
     )
 

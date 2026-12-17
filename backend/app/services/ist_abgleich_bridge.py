@@ -13,11 +13,14 @@ from decimal import Decimal
 from types import SimpleNamespace
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
+import structlog
+
 from app.domain.calc_engine.models import (
     AbsenceCode,
     ApprovedAbsence,
     AutoBreakOverride,
     ClockEventType,
+    ComplianceStatus,
     DayResult,
     HolidayCalendarSpec,
     RawClockEvent,
@@ -31,11 +34,8 @@ from app.domain.calc_engine.models import (
 from app.domain.calc_engine.pipeline import PipelineResult, run_calculation_pipeline
 from app.utils.schichtpaarung import (
     aware,
-    lokales_datum,
-    lokales_datum_in_tz,
     merge_intervalle,
     paare_pausen,
-    paare_schichten,
     pausen_in_fenster,
     schichten_nach_tag,
 )
@@ -78,6 +78,8 @@ _RUNDUNG_MAP: Dict[str, Tuple[RoundingMode, int]] = {
     "15_min": (RoundingMode.DAILY_NET_SUM, 15),
     "30_min": (RoundingMode.DAILY_NET_SUM, 30),
 }
+
+logger = structlog.get_logger()
 
 
 @dataclass(frozen=True)
@@ -237,6 +239,7 @@ def berechne_tag_10_stufen(
     scheduled_start_local: Optional[time] = None,
     scheduled_end_local: Optional[time] = None,
     auto_break_overrides: Sequence[AutoBreakOverride] = (),
+    tenant_id: Optional[Any] = None,
 ) -> IstAbgleichBridgeResult:
     """Run the 10-stage calc_engine pipeline for ``tag`` and map into TagErgebnis."""
     raw_events = [
@@ -276,6 +279,32 @@ def berechne_tag_10_stufen(
     )
     day_result = next(d for d in pipeline_res.day_results if d.work_date == tag)
     statutory = statutory_params_by_year(tag.year)
+
+    resolved_tenant_id = (
+        tenant_id
+        if tenant_id is not None
+        else getattr(tenant_settings, "tenant_id", None)
+    )
+    has_arbzg_warning = (
+        day_result.compliance_status != ComplianceStatus.GREEN
+        or bool(day_result.blocking_items)
+        or pipeline_res.month_result.compliance_status != ComplianceStatus.GREEN
+    )
+    log_payload: Dict[str, Any] = {
+        "employee_id": str(employee_id),
+        "work_date": tag.isoformat(),
+        "compliance_status": day_result.compliance_status.value,
+        "blocking_codes": [b.code.value for b in day_result.blocking_items],
+        "paid_net_min": day_result.paid_net_min,
+        "target_min": day_result.target_min,
+        "trace_summary": pipeline_res.trace_summary(),
+    }
+    if resolved_tenant_id is not None:
+        log_payload["tenant_id"] = str(resolved_tenant_id)
+    if has_arbzg_warning:
+        logger.info("calc_engine_evaluated", **log_payload)
+    else:
+        logger.debug("calc_engine_evaluated", **log_payload)
 
     day_shifts, pausen_fenster = _extract_day_windows(raw_events, tag)
 

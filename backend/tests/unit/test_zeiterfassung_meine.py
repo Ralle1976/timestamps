@@ -1,5 +1,5 @@
 """Unit-Tests fuer /zeiterfassung/meine/* (D-R1/K-3/K-6)."""
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 from uuid import uuid4
@@ -37,6 +37,53 @@ def mitarbeiter_obj(**overrides):
     )
     base.update(overrides)
     return SimpleNamespace(**base)
+
+
+BERLIN = meine_mod.LOKALE_ZEITZONE
+
+
+class _Uhr(datetime):
+    """Eingefrorene Uhr (Do 17.12.2026, 06:30 Berlin) fuer den Router.
+
+    Eintraege der Tests mit _Uhr bauen: der Router prueft isinstance(ts, datetime)
+    gegen seinen eigenen Modulnamen.
+    """
+
+    jetzt = datetime(2026, 12, 17, 6, 30, tzinfo=BERLIN)
+
+    @classmethod
+    def now(cls, tz=None):
+        return cls.jetzt.astimezone(tz) if tz else cls.jetzt.replace(tzinfo=None)
+
+
+def stempel_repo(*eintraege):
+    """Repo-Fake wie list_for_user: liefert nur Eintraege im angefragten Zeitfenster."""
+
+    async def list_for_user(*, von_datum=None, bis_datum=None, typen=None, **_):
+        res = list(eintraege)
+        if von_datum is not None and bis_datum is not None:
+            res = [e for e in res if von_datum <= e.timestamp <= bis_datum]
+        if typen is not None:
+            res = [e for e in res if e.typ in typen]
+        return res
+
+    return lambda db: SimpleNamespace(list_for_user=list_for_user)
+
+
+def repo_mock(heute=(), vortag=()):
+    """ZeiteintragRepo-Ersatz: antwortet je Abfrage mit ihrem Fenster (heute,
+    Vortage, Schichtgrenzen) statt nach der Reihenfolge der Aufrufe."""
+    fenster = {"heute": list(heute), "vortag": list(vortag)}
+    fenster["grenzen"] = fenster["heute"] + fenster["vortag"]
+
+    async def list_for_user(*, von_datum=None, bis_datum=None, typen=None, limit=50, **kwargs):
+        if typen is not None:
+            return [e for e in fenster["grenzen"] if e.typ in typen][:limit]
+        # das Tagesfenster ist einen Tag lang, das Vortage-Fenster sieben
+        name = "heute" if bis_datum - von_datum <= timedelta(days=1) else "vortag"
+        return fenster[name][:limit]
+
+    return SimpleNamespace(list_for_user=AsyncMock(side_effect=list_for_user))
 
 
 @pytest.mark.asyncio
@@ -115,3 +162,217 @@ async def test_meine_einstellungen_blockiert_pruefer_readonly(monkeypatch):
     assert exc.value.status_code == 403
     assert exc.value.detail["fehler_code"] == "SELBST_STEMPELN_NICHT_FREIGEGEBEN"
     db.commit.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_meine_status_meldet_aktive_11h_ruhezeit_nach_gehen(monkeypatch):
+    from datetime import timedelta
+
+    m = mitarbeiter_obj(rolle="mitarbeiter", erfasst_eigene_zeit=True)
+    vor_2h = datetime.now(timezone.utc) - timedelta(hours=2)
+    gehen = SimpleNamespace(typ="gehen", timestamp=vor_2h)
+    monkeypatch.setattr(
+        meine_mod,
+        "ZeiteintragRepo",
+        lambda db: SimpleNamespace(list_for_user=AsyncMock(return_value=[gehen])),
+    )
+    monkeypatch.setattr(meine_mod, "lade_arbzg_zeitzone", AsyncMock(return_value="Europe/Berlin"))
+    payload = SimpleNamespace(user_id=m.id, tenant_id=TENANT, mitarbeiter=m)
+
+    res = await meine_mod.meine_zeit_status(
+        make_request("GET"), current_user=payload, tenant_id=TENANT, db=AsyncMock()
+    )
+    assert res.status == "ruht"
+    assert res.ruhezeit_aktiv is True
+    assert res.letztes_schichtende_am is not None
+    assert res.ruhezeit_frei_ab is not None
+    assert round((res.ruhezeit_frei_ab - res.letztes_schichtende_am).total_seconds()) == 11 * 3600
+
+
+@pytest.mark.asyncio
+async def test_meine_status_keine_ruhezeit_wenn_schichtende_ueber_11h_her(monkeypatch):
+    from datetime import timedelta
+
+    m = mitarbeiter_obj(rolle="mitarbeiter", erfasst_eigene_zeit=True)
+    vor_14h = datetime.now(timezone.utc) - timedelta(hours=14)
+    gehen = SimpleNamespace(typ="gehen", timestamp=vor_14h)
+    monkeypatch.setattr(
+        meine_mod,
+        "ZeiteintragRepo",
+        lambda db: SimpleNamespace(list_for_user=AsyncMock(return_value=[gehen])),
+    )
+    monkeypatch.setattr(meine_mod, "lade_arbzg_zeitzone", AsyncMock(return_value="Europe/Berlin"))
+    payload = SimpleNamespace(user_id=m.id, tenant_id=TENANT, mitarbeiter=m)
+
+    res = await meine_mod.meine_zeit_status(
+        make_request("GET"), current_user=payload, tenant_id=TENANT, db=AsyncMock()
+    )
+    assert res.status == "ruht"
+    assert res.ruhezeit_aktiv is False
+    assert res.ruhezeit_frei_ab is None
+
+
+@pytest.mark.asyncio
+async def test_meine_status_ruhezeit_aus_gehen_gestern(monkeypatch):
+    monkeypatch.setattr(meine_mod, "datetime", _Uhr)
+    m = mitarbeiter_obj(rolle="mitarbeiter", erfasst_eigene_zeit=True)
+    gehen_gestern = _Uhr(2026, 12, 16, 22, 30, tzinfo=BERLIN)
+    monkeypatch.setattr(
+        meine_mod,
+        "ZeiteintragRepo",
+        stempel_repo(SimpleNamespace(typ="gehen", timestamp=gehen_gestern)),
+    )
+    monkeypatch.setattr(meine_mod, "lade_arbzg_zeitzone", AsyncMock(return_value="Europe/Berlin"))
+    payload = SimpleNamespace(user_id=m.id, tenant_id=TENANT, mitarbeiter=m)
+
+    res = await meine_mod.meine_zeit_status(
+        make_request("GET"), current_user=payload, tenant_id=TENANT, db=AsyncMock()
+    )
+    assert res.status == "ruht"
+    assert res.heute_eintraege == 0
+    assert res.ruhezeit_aktiv is True
+    assert res.letztes_schichtende_am == datetime(2026, 12, 16, 22, 30, tzinfo=BERLIN)
+    assert res.ruhezeit_frei_ab == datetime(2026, 12, 17, 9, 30, tzinfo=BERLIN)
+    assert str(res.ruhezeit_frei_ab.tzinfo) == "Europe/Berlin"
+
+
+@pytest.mark.asyncio
+async def test_meine_status_ruhezeit_bevorzugt_gehen_von_heute(monkeypatch):
+    monkeypatch.setattr(meine_mod, "datetime", _Uhr)
+    m = mitarbeiter_obj(rolle="mitarbeiter", erfasst_eigene_zeit=True)
+    gehen_heute = _Uhr(2026, 12, 17, 6, 0, tzinfo=BERLIN)
+    gehen_gestern = _Uhr(2026, 12, 16, 22, 30, tzinfo=BERLIN)
+    monkeypatch.setattr(
+        meine_mod,
+        "ZeiteintragRepo",
+        stempel_repo(
+            SimpleNamespace(typ="gehen", timestamp=gehen_heute),
+            SimpleNamespace(typ="gehen", timestamp=gehen_gestern),
+        ),
+    )
+    monkeypatch.setattr(meine_mod, "lade_arbzg_zeitzone", AsyncMock(return_value="Europe/Berlin"))
+    payload = SimpleNamespace(user_id=m.id, tenant_id=TENANT, mitarbeiter=m)
+
+    res = await meine_mod.meine_zeit_status(
+        make_request("GET"), current_user=payload, tenant_id=TENANT, db=AsyncMock()
+    )
+    assert res.heute_eintraege == 1
+    assert res.ruhezeit_aktiv is True
+    assert res.letztes_schichtende_am == datetime(2026, 12, 17, 6, 0, tzinfo=BERLIN)
+    assert res.ruhezeit_frei_ab == datetime(2026, 12, 17, 17, 0, tzinfo=BERLIN)
+
+
+@pytest.mark.asyncio
+async def test_meine_status_ruhezeit_trotz_pause_status(monkeypatch):
+    """Regression #38: Status 'pause' nach 'Gehen' darf die Ruhezeit nicht ausblenden."""
+    from datetime import timedelta
+
+    m = mitarbeiter_obj(rolle="mitarbeiter", erfasst_eigene_zeit=True)
+    vor_1h = datetime.now(timezone.utc) - timedelta(hours=1)
+    vor_2h = datetime.now(timezone.utc) - timedelta(hours=2)
+    eintraege = [
+        SimpleNamespace(typ="pause_start", timestamp=vor_1h),
+        SimpleNamespace(typ="gehen", timestamp=vor_2h),
+    ]
+    monkeypatch.setattr(
+        meine_mod,
+        "ZeiteintragRepo",
+        lambda db: SimpleNamespace(list_for_user=AsyncMock(return_value=eintraege)),
+    )
+    monkeypatch.setattr(meine_mod, "lade_arbzg_zeitzone", AsyncMock(return_value="Europe/Berlin"))
+    payload = SimpleNamespace(user_id=m.id, tenant_id=TENANT, mitarbeiter=m)
+
+    res = await meine_mod.meine_zeit_status(
+        make_request("GET"), current_user=payload, tenant_id=TENANT, db=AsyncMock()
+    )
+    assert res.status == "pause"
+    assert res.ruhezeit_aktiv is True
+    assert res.ruhezeit_frei_ab is not None
+
+
+@pytest.mark.asyncio
+async def test_meine_status_keine_ruhezeit_in_offener_schicht(monkeypatch):
+    from datetime import timedelta
+
+    m = mitarbeiter_obj(rolle="mitarbeiter", erfasst_eigene_zeit=True)
+    jetzt = datetime.now(timezone.utc)
+    # Schicht vor 5 h aufgenommen, obwohl das letzte Gehen erst 10 h her ist
+    eintraege = [
+        SimpleNamespace(typ="pause_start", timestamp=jetzt - timedelta(minutes=30)),
+        SimpleNamespace(typ="kommen", timestamp=jetzt - timedelta(hours=5)),
+        SimpleNamespace(typ="gehen", timestamp=jetzt - timedelta(hours=10)),
+    ]
+    monkeypatch.setattr(
+        meine_mod,
+        "ZeiteintragRepo",
+        lambda db: SimpleNamespace(list_for_user=AsyncMock(return_value=eintraege)),
+    )
+    monkeypatch.setattr(meine_mod, "lade_arbzg_zeitzone", AsyncMock(return_value="Europe/Berlin"))
+    payload = SimpleNamespace(user_id=m.id, tenant_id=TENANT, mitarbeiter=m)
+
+    res = await meine_mod.meine_zeit_status(
+        make_request("GET"), current_user=payload, tenant_id=TENANT, db=AsyncMock()
+    )
+    assert res.status == "pause"
+    assert res.ruhezeit_aktiv is False
+    assert res.ruhezeit_frei_ab is None
+
+
+@pytest.mark.asyncio
+async def test_meine_status_ruhezeit_vom_vortag(monkeypatch):
+    """Gehen gestern Abend, heute noch kein Eintrag: der uebliche Feierabend."""
+    m = mitarbeiter_obj(rolle="mitarbeiter", erfasst_eigene_zeit=True)
+    gehen = SimpleNamespace(
+        typ="gehen", timestamp=datetime.now(timezone.utc) - timedelta(hours=2)
+    )
+    monkeypatch.setattr(meine_mod, "ZeiteintragRepo", lambda db: repo_mock(vortag=[gehen]))
+    monkeypatch.setattr(meine_mod, "lade_arbzg_zeitzone", AsyncMock(return_value="Europe/Berlin"))
+    payload = SimpleNamespace(user_id=m.id, tenant_id=TENANT, mitarbeiter=m)
+
+    res = await meine_mod.meine_zeit_status(
+        make_request("GET"), current_user=payload, tenant_id=TENANT, db=AsyncMock()
+    )
+    assert res.status == "ruht"
+    assert res.heute_eintraege == 0
+    assert res.ruhezeit_aktiv is True
+    assert res.ruhezeit_frei_ab is not None
+
+
+@pytest.mark.asyncio
+async def test_meine_status_vortag_gehen_ueber_11h(monkeypatch):
+    """Gegenfall: das Gehen vom Vortag liegt bereits ueber 11 h zurueck."""
+    m = mitarbeiter_obj(rolle="mitarbeiter", erfasst_eigene_zeit=True)
+    gehen = SimpleNamespace(
+        typ="gehen", timestamp=datetime.now(timezone.utc) - timedelta(hours=14)
+    )
+    monkeypatch.setattr(meine_mod, "ZeiteintragRepo", lambda db: repo_mock(vortag=[gehen]))
+    monkeypatch.setattr(meine_mod, "lade_arbzg_zeitzone", AsyncMock(return_value="Europe/Berlin"))
+    payload = SimpleNamespace(user_id=m.id, tenant_id=TENANT, mitarbeiter=m)
+
+    res = await meine_mod.meine_zeit_status(
+        make_request("GET"), current_user=payload, tenant_id=TENANT, db=AsyncMock()
+    )
+    assert res.ruhezeit_aktiv is False
+    assert res.ruhezeit_frei_ab is None
+
+
+@pytest.mark.asyncio
+async def test_meine_status_ruhezeit_trotz_pausenstempeln(monkeypatch):
+    """Das Gehen darf nicht aus dem Tagesfenster rutschen, wenn danach mehr
+    Pause-Stempel stehen als Zeilen gelesen werden."""
+    m = mitarbeiter_obj(rolle="mitarbeiter", erfasst_eigene_zeit=True)
+    jetzt = datetime.now(timezone.utc)
+    gehen = SimpleNamespace(typ="gehen", timestamp=jetzt - timedelta(hours=2))
+    pauk = [
+        SimpleNamespace(typ="pause_start", timestamp=jetzt - timedelta(minutes=1) - timedelta(seconds=i))
+        for i in range(101)
+    ]
+    monkeypatch.setattr(meine_mod, "ZeiteintragRepo", lambda db: repo_mock(heute=pauk + [gehen]))
+    monkeypatch.setattr(meine_mod, "lade_arbzg_zeitzone", AsyncMock(return_value="Europe/Berlin"))
+    payload = SimpleNamespace(user_id=m.id, tenant_id=TENANT, mitarbeiter=m)
+
+    res = await meine_mod.meine_zeit_status(
+        make_request("GET"), current_user=payload, tenant_id=TENANT, db=AsyncMock()
+    )
+    assert res.ruhezeit_aktiv is True
+    assert res.ruhezeit_frei_ab is not None

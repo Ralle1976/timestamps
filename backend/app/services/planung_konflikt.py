@@ -152,7 +152,7 @@ def pruefe_eintrag(
                         r.ressource_id, r.name, None, None, None, None, max(von, tage[0]),
                     ))
 
-    konflikte.extend(_bediener_pruefen(ressourcen, tage[0]))
+    konflikte.extend(bediener_pruefen(ressourcen, tage[0]))
 
     for r in ressourcen:
         for tag in tage:
@@ -173,9 +173,10 @@ def pruefe_eintrag(
     return konflikte
 
 
-def _bediener_pruefen(ressourcen: Iterable[RessourcePruefung], stichtag: date) -> List[Konflikt]:
+def bediener_pruefen(ressourcen: Iterable[RessourcePruefung], stichtag: date) -> List[Konflikt]:
     """A machine with a required qualification needs an assigned operator
-    whose ticket is still valid on the first day of the entry."""
+    whose ticket is still valid on the first day of the entry. The board
+    (Planungstafel) reuses the rule through planungstafel_bedienpflicht."""
     pruefungen = list(ressourcen)
     bediener = [r for r in pruefungen if r.typ in BEDIENER_TYPEN]
     konflikte: List[Konflikt] = []

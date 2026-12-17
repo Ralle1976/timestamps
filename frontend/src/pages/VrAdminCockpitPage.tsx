@@ -19,6 +19,8 @@ import {
   renderLeftRadarTexture,
   renderPortalTileTexture,
 } from '../components/cockpit/vrCanvasPanels';
+import { VrQuickPortals } from '../components/cockpit/VrQuickPortals';
+import { VrStage } from '../components/cockpit/VrStage';
 import { useCockpitKpi } from '../hooks';
 import { getBoard, type BoardResponse } from '../services/planungstafelService';
 
@@ -452,6 +454,8 @@ export const VrAdminCockpitPage: React.FC = () => {
             <Button
               size="sm"
               data-testid="enter-vr-btn"
+              variant={vrSupported ? 'primary' : 'secondary'}
+              className="disabled:opacity-70"
               disabled={!vrSupported || xrMode !== 'desktop'}
               onClick={() => void startXrSession('immersive-vr')}
             >
@@ -462,6 +466,7 @@ export const VrAdminCockpitPage: React.FC = () => {
               size="sm"
               variant="secondary"
               data-testid="enter-ar-btn"
+              className="disabled:opacity-70"
               disabled={!arSupported || xrMode !== 'desktop'}
               onClick={() => void startXrSession('immersive-ar')}
             >
@@ -473,38 +478,17 @@ export const VrAdminCockpitPage: React.FC = () => {
 
         {(fehler || xrError) && <ErrorBanner message={fehler || xrError} />}
 
-        {/* 3D / WebXR Canvas */}
-        <div className="relative overflow-hidden rounded-xl border border-ink-border bg-[#0B1120] shadow-sm">
-          <div
-            ref={mountRef}
-            data-testid="vr-cockpit-canvas-host"
-            className="h-[520px] w-full"
-          />
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 bg-slate-950/90 px-4 py-2 text-xs text-slate-300">
-            <span>
-              Steuerung: Ziehen = Drehen · Mausrad = Zoom · Klick auf rechtes 3D-Portal (oder
-              VR-Trigger) = Modul öffnen
-              {activeHover ? ` · Ziel: ${activeHover}` : ''}
-            </span>
-            <span className="font-mono text-[11px] text-amber-300">
-              Modus: {xrMode.toUpperCase()} · Sculta GLB: {loadedModelsCount}/5
-            </span>
-          </div>
-        </div>
+        {/* 3D / WebXR canvas: the only dark room stage (see VrStage). */}
+        <VrStage
+          mountRef={mountRef}
+          hint={`Steuerung: Ziehen = Drehen · Mausrad = Zoom · Klick auf rechtes 3D-Portal (oder VR-Trigger) = Modul öffnen${
+            activeHover ? ` · Ziel: ${activeHover}` : ''
+          }`}
+          status={`Modus: ${xrMode.toUpperCase()} · Sculta GLB: ${loadedModelsCount}/5`}
+        />
 
         {/* Direkte 2D-Schnellportale neben/unter der VR-Bühne (Barrierefreiheit) */}
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
-          {VR_QUICK_PORTALS.map((portal) => (
-            <Link
-              key={portal.id}
-              to={portal.route}
-              className="rounded-lg border border-ink-border bg-surface p-3 text-xs transition-colors hover:border-primary-600 hover:bg-primary-50/40"
-            >
-              <div className="font-bold text-ink">{portal.label}</div>
-              <div className="mt-0.5 text-[11px] text-ink-muted">{portal.sublabel}</div>
-            </Link>
-          ))}
-        </div>
+        <VrQuickPortals />
       </div>
     </MainLayout>
   );

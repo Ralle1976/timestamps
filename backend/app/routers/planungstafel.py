@@ -4,6 +4,7 @@ TimeStamps Backend - Planungstafel Router (MS 10 Leitstand)
 Endpunkte (Planer-Sicht, admin/kolonnenfuehrer):
 - GET  /planungstafel/board             Tafel + freie Filter
 - POST/PUT /planungstafel/einsaetze     Einsatz pflegen (Storno statt Delete)
+- POST /planungstafel/ressourcen        Fahrzeug/Maschine-Ressource schnell anlegen
 - CRUD /planungstafel/maschinen         Maschinen (soft-delete)
 - CRUD /planungstafel/ansichten         gespeicherte Filter-Ansichten (pro Nutzer)
 
@@ -26,12 +27,17 @@ from app.core.limiter import limiter
 from app.core.rate_limits import RATE_LIMITS
 from app.db.database import get_db
 from app.models.planungstafel_schemas import (
-    AnsichtRequest, BoardResponse, EinsatzRequest, MaschineRequest,
+    AnsichtRequest, BoardResponse, EinsatzRequest, EinsaetzeBestaetigenRequest,
+    EinsaetzeBestaetigenResponse, MaschineRequest,
+    PlanerRessourceOut, PlanerRessourceRequest, ZuweisungRequest,
+    ZuweisungResponse,
 )
 from app.repositories.audit_repo import AuditRepo
+from app.repositories.planungstafel_repo import PlanungstafelRepo
 from app.services.planungstafel_service import (
     BoardFilter, PlanungstafelFehler, PlanungstafelService,
 )
+from app.services.planungstafel_zuweisung import einsaetze_bestaetigen, zuweisung_anlegen
 
 logger = structlog.get_logger()
 
@@ -56,7 +62,7 @@ async def get_board(
     auftrag_id: Optional[uuid.UUID] = Query(None),
     fstatus: Optional[str] = Query(
         None, alias="status",
-        pattern="^(geplant|bestaetigt|abgesagt|abwesend)$",
+        pattern="^(geplant|bestaetigt|abgesagt)$",
     ),
     nur_konflikte: bool = Query(False),
     current_user: TokenPayload = Depends(require_planer),
@@ -169,6 +175,118 @@ async def storno_einsatz(
         )
         await db.commit()
         return einsatz
+    except PlanungstafelFehler as exc:
+        await db.rollback()
+        raise HTTPException(exc.status_code, detail=exc.text)
+
+
+# =============================================================================
+# BATCH-ZUWEISUNG (Planer 2.0: Auftrag ueber Zeitraum an Ziele)
+# =============================================================================
+
+
+@router.post("/zuweisung", response_model=ZuweisungResponse, status_code=status.HTTP_201_CREATED)
+@limiter.limit(RATE_LIMITS["create"])
+async def create_zuweisung(
+    request: Request,
+    data: ZuweisungRequest,
+    current_user: TokenPayload = Depends(require_planer),
+    tenant_id: uuid.UUID = Depends(get_current_tenant_id),
+    db: AsyncSession = Depends(get_db),
+):
+    """Ein atomarer Batch: validiert alle Ziele vor dem ersten Einsatz;
+    AuditLog zuweisung_einsaetze in derselben Transaktion."""
+    try:
+        antwort = await zuweisung_anlegen(
+            db, PlanungstafelRepo(db), tenant_id=tenant_id, data=data,
+        )
+        await AuditRepo(db).log(
+            tenant_id=tenant_id,
+            user_id=current_user.user_id,
+            aktion="zuweisung_einsaetze",
+            entitaet_typ="auftrag",
+            entitaet_id=data.auftrag_id,
+            neuer_wert={
+                **data.model_dump(mode="json"),
+                "erstellt": antwort.erstellt,
+                "uebersprungen": [
+                    u.model_dump(mode="json") for u in antwort.uebersprungen
+                ],
+            },
+            ip_adresse=request.client.host if request.client else None,
+            user_agent=request.headers.get("User-Agent"),
+        )
+        await db.commit()
+        return antwort
+    except PlanungstafelFehler as exc:
+        await db.rollback()
+        raise HTTPException(exc.status_code, detail=exc.text)
+
+
+@router.post("/einsaetze/bestaetigen", response_model=EinsaetzeBestaetigenResponse)
+@limiter.limit(RATE_LIMITS["update"])
+async def create_einsaetze_bestaetigen(
+    request: Request,
+    data: EinsaetzeBestaetigenRequest,
+    current_user: TokenPayload = Depends(require_planer),
+    tenant_id: uuid.UUID = Depends(get_current_tenant_id),
+    db: AsyncSession = Depends(get_db),
+):
+    """Entwuerfe der Tafel in einem Schritt: geplant -> bestaetigt."""
+    try:
+        bestaetigt = await einsaetze_bestaetigen(
+            db, PlanungstafelRepo(db), tenant_id=tenant_id, ids=data.ids,
+        )
+        await AuditRepo(db).log(
+            tenant_id=tenant_id,
+            user_id=current_user.user_id,
+            aktion="einsaetze_bestaetigt",
+            entitaet_typ="einsatz",
+            entitaet_id=data.ids[0],  # erster Einsatz des Batches — alle IDs stehen im neuen Wert
+            neuer_wert={"ids": [str(i) for i in data.ids], "bestaetigt": bestaetigt},
+            ip_adresse=request.client.host if request.client else None,
+            user_agent=request.headers.get("User-Agent"),
+        )
+        await db.commit()
+        return EinsaetzeBestaetigenResponse(bestaetigt=bestaetigt)
+    except PlanungstafelFehler as exc:
+        await db.rollback()
+        raise HTTPException(exc.status_code, detail=exc.text)
+
+
+# =============================================================================
+# RESSOURCEN-SCHNELLANLAGE (Fahrzeug/Maschine aus der Tafel)
+# =============================================================================
+
+
+@router.post("/ressourcen", response_model=PlanerRessourceOut, status_code=status.HTTP_201_CREATED)
+@limiter.limit(RATE_LIMITS["create"])
+async def create_ressource(
+    request: Request,
+    data: PlanerRessourceRequest,
+    current_user: TokenPayload = Depends(require_planer),
+    tenant_id: uuid.UUID = Depends(get_current_tenant_id),
+    db: AsyncSession = Depends(get_db),
+):
+    """Fahrzeug-/Maschinen-Ressource fuer Planer ohne Admin-Rechte; das
+    AuditLog schreibt der Stammdaten-Service in derselben Transaktion."""
+    service = PlanungstafelService(db)
+    try:
+        ressource = await service.create_ressource(
+            tenant_id=tenant_id,
+            user_id=current_user.user_id,
+            data=data,
+            ip_adresse=request.client.host if request.client else None,
+            user_agent=request.headers.get("User-Agent"),
+        )
+        await db.commit()
+        return PlanerRessourceOut(
+            id=ressource.id,
+            typ=ressource.typ,
+            name=ressource.anzeigename,
+            kennzeichen=ressource.kennzeichen,
+            kategorie=ressource.kategorie,
+        )
     except PlanungstafelFehler as exc:
         await db.rollback()
         raise HTTPException(exc.status_code, detail=exc.text)

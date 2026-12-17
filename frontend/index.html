@@ -8,6 +8,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="TimeStamps - Multi-Tenant Zeiterfassungssystem" />
     <meta name="theme-color" content="#C2410C" />
+    <script>
+      // Pre-paint theme, same precedence as readStoredColorMode() in src/theme/context.ts.
+      (() => {
+        let stored = null;
+        try {
+          stored = localStorage.getItem('timestamps_color_mode');
+        } catch {
+          /* storage blocked (privacy mode): the OS scheme decides */
+        }
+        let mode = 'light';
+        if (stored === 'light' || stored === 'dark') {
+          mode = stored;
+        } else if (typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches) {
+          mode = 'dark';
+        }
+        document.documentElement.setAttribute('data-theme', mode);
+        // Dark canvas until applyTenantThemeToDom() takes over; light keeps the meta default.
+        if (mode === 'dark') {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#14161A');
+        }
+      })();
+    </script>
 
     <!-- PWA Meta Tags -->
     <meta name="mobile-web-app-capable" content="yes" />

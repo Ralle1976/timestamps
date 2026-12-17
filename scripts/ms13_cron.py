@@ -2,7 +2,7 @@
 """
 MS 13 Cron: Pausenautomatik und Hinweis-Tagesdigest.
 
-Aufruf (Arbeitsverzeichnis Repository-Root oder backend/):
+Aufruf (Arbeitsverzeichnis  oder backend/):
     python -m scripts.ms13_cron pausen
         Pausenautomatik fuer alle Mandanten mit pause_automatisch, gestern..heute.
     python -m scripts.ms13_cron hinweise

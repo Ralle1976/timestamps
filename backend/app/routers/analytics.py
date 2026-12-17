@@ -18,7 +18,6 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response,
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth import TokenPayload, get_current_tenant_id, get_current_user
-from app.core.berechtigungen import has_override, resolve_berechtigungen
 from app.core.limiter import limiter
 from app.core.rate_limits import RATE_LIMITS
 from app.db.database import get_db
@@ -42,7 +41,11 @@ from app.services.auswertung_portfolio_service import (
 )
 from app.services.zeitkarte_pdf import zeitkarte_pdf
 from app.services.zeitkarte_service import lade_zeitkarte
-from app.routers.analytics_common import lade_bericht
+from app.routers.analytics_common import (
+    check_analytics_permission as _check_analytics_permission,
+    lade_bericht,
+    portfolio_export_response as _portfolio_export_response,
+)
 from app.utils.download_headers import content_disposition
 
 router = APIRouter(prefix="/analytics", tags=["Analytics"])
@@ -50,17 +53,6 @@ router = APIRouter(prefix="/analytics", tags=["Analytics"])
 
 def get_analytics_service(db: AsyncSession = Depends(get_db)) -> AnalyticsService:
     return AnalyticsService(db)
-
-
-def _check_analytics_permission(current_user: TokenPayload, *, need_export: bool = False) -> None:
-    actor = getattr(current_user, "mitarbeiter", None)
-    if actor is None:
-        return
-    perms = resolve_berechtigungen(actor)
-    if has_override(actor, "auswertung_sichtbarkeit") and perms.auswertung_sichtbarkeit == "keine":
-        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Keine Auswertungs-Berechtigung")
-    if need_export and has_override(actor, "auswertung_export") and not perms.auswertung_export:
-        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Keine Export-Berechtigung")
 
 
 @router.get("/uebersicht", response_model=AnalyticsUebersichtResponse)
@@ -200,25 +192,6 @@ async def get_zeitkarte_pdf(
     )
 
 
-def _portfolio_export_response(
-    inhalt: bytes, fmt: str, prefix: str, von: str, bis: str
-) -> Response:
-    media = {
-        "csv": "text/csv; charset=utf-8",
-        "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        "pdf": "application/pdf",
-    }[fmt]
-    return Response(
-        content=inhalt,
-        media_type=media,
-        headers={
-            "Content-Disposition": content_disposition(f"{prefix}_{von}_{bis}.{fmt}"),
-            "X-Content-Type-Options": "nosniff",
-            "Cache-Control": "no-store, private",
-        },
-    )
-
-
 @router.get("/arbeitsnachweis")
 @limiter.limit(RATE_LIMITS["history"])
 async def get_arbeitsnachweis(
@@ -278,12 +251,13 @@ async def get_leistungsnachweis(
     kolonne_id: Optional[UUID] = Query(None),
     user_id: Optional[UUID] = Query(None),
     modus: Literal["kompakt", "detail"] = Query("detail"),
+    perspektive: Literal["auftrag", "mitarbeiter"] = Query("auftrag"),
     format: Literal["json", "csv", "xlsx", "pdf"] = Query("json"),
     current_user: TokenPayload = Depends(get_current_user),
     tenant_id: UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):
-    """Auftragsbezogener Leistungsnachweis (Kompakt/Detail) inkl. Budget-Ist, Bautagesberichten & VMA."""
+    """Auftrags- oder mitarbeiterbezogener Leistungsnachweis (Kompakt/Detail) inkl. VMA & Export."""
     _check_analytics_permission(current_user, need_export=(format != "json"))
     try:
         daten = await lade_leistungsnachweis(
@@ -297,6 +271,7 @@ async def get_leistungsnachweis(
             kolonne_id=kolonne_id,
             user_id=user_id,
             modus=modus,
+            perspektive=perspektive,
         )
     except LookupError as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc))
@@ -313,7 +288,7 @@ async def get_leistungsnachweis(
         aktion="leistungsnachweis_export",
         entitaet_typ="auftrag",
         entitaet_id=auftrag_id or current_user.user_id,
-        neuer_wert={"format": format, "bereich": bereich, **daten["zeitraum"]},
+        neuer_wert={"format": format, "bereich": bereich, "perspektive": perspektive, **daten["zeitraum"]},
     )
     await db.commit()
     return _portfolio_export_response(

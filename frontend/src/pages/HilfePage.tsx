@@ -23,6 +23,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '../components/common';
 import { VideoGuidesSection } from '../components/common/VideoGuidesSection';
 import { ZweiStufenHilfeBlock } from '../components/common/ZweiStufenHilfeBlock';
 import { RechtsKompassSection } from '../components/hilfe/RechtsKompassSection';
+import { ScenarioPickerLauncher } from '../components/hilfe/ScenarioPickerLauncher';
 import {
   DOMAIN_TOOLTIPS,
   FAQ_ITEMS,
@@ -92,6 +93,9 @@ export const HilfePage: React.FC = () => {
             />
           </div>
         </div>
+
+        {/* Interaktiver DB-Szenario-Assistent */}
+        <ScenarioPickerLauncher variant="panel" />
 
         {/* Rollen-Übersicht */}
         <section aria-labelledby="rollen-heading" className="space-y-3">

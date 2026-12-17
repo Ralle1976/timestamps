@@ -1,7 +1,7 @@
 /**
  * Planung-API: Stammdaten (MS 9) — Qualifikationskatalog, Ressourcen
  * (Mitarbeiter, Maschinen, Externe) samt Qualifikationen, Stundensätzen und
- * Sperrzeiten. Vertragsdokument: timestamps/docs/features/ms9-ressourcenplaner.md,
+ * Sperrzeiten. Vertragsdokument: docs/features/ms9-ressourcenplaner.md,
  * Abschnitt 5. Ressourcen und Qualifikationen werden nicht gelöscht, sondern
  * über ist_aktiv deaktiviert — deshalb gibt es hier keinen DELETE dafür.
  */

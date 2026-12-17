@@ -4,12 +4,18 @@ Pydantic schemas for /api/v1/settings
 """
 from decimal import Decimal
 from enum import Enum
-from typing import List, Optional
+from typing import List, Literal, Optional
 
 from pydantic import BaseModel, EmailStr, Field, SecretStr, field_validator, model_validator
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from app.core.config import settings
+from app.services.zeitserver_service import (
+    DEFAULT_ZEITQUELLE_MODUS,
+    DEFAULT_ZEITSERVER_HOSTS,
+    parse_zeitserver_hosts,
+    validate_zeitserver_hosts,
+)
 
 
 class SmtpSecurity(str, Enum):
@@ -141,6 +147,7 @@ class UiVariant(str, Enum):
     SAAS_MODERN = "saas_modern"
     LEITSTAND_KOMPAKT = "leitstand_kompakt"
     KONTRAST_BARRIEREFREI = "kontrast_barrierefrei"
+    BRUSHED_GRAPHITE = "brushed_graphite"
 
 
 class BrandingPresetInfo(BaseModel):
@@ -235,4 +242,45 @@ class ClockDriftPolicyPutRequest(BaseModel):
 class ClockDriftPolicyResponse(BaseModel):
     clock_drift_warn_sec: Optional[int] = None
     clock_drift_block_sec: Optional[int] = None
+
+
+class ZeitquelleSettingsPutRequest(BaseModel):
+    """Konfigurierbare Zeitquelle + oeffentliche NTP-Server des Mandanten."""
+
+    zeitquelle_modus: Literal["system_ntp", "ntp_abgleich"] = DEFAULT_ZEITQUELLE_MODUS
+    zeitserver_hosts: Optional[str] = Field(
+        default=", ".join(DEFAULT_ZEITSERVER_HOSTS), max_length=255
+    )
+
+    @field_validator("zeitserver_hosts")
+    @classmethod
+    def _validate_hosts(cls, v: Optional[str]) -> str:
+        return validate_zeitserver_hosts(v)
+
+
+class ZeitquelleSettingsResponse(BaseModel):
+    zeitquelle_modus: str = DEFAULT_ZEITQUELLE_MODUS
+    zeitserver_hosts: str
+    hosts_liste: List[str] = Field(default_factory=list)
+
+
+class ZeitquelleTestRequest(BaseModel):
+    zeitserver_hosts: Optional[str] = Field(default=None, max_length=255)
+
+    @field_validator("zeitserver_hosts")
+    @classmethod
+    def _validate_optional_hosts(cls, v: Optional[str]) -> Optional[str]:
+        if v is None or not v.strip():
+            return None
+        return validate_zeitserver_hosts(v)
+
+
+class ZeitquelleTestResponse(BaseModel):
+    erreichbar: bool
+    abgleich_quelle: Optional[str] = None
+    drift_ms: Optional[int] = None
+    ntp_utc: Optional[str] = None
+    server_utc: str
+    fehler: Optional[str] = None
+    gepruefte_hosts: List[str] = Field(default_factory=lambda: parse_zeitserver_hosts(None))
 

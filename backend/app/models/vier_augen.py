@@ -19,7 +19,7 @@ from uuid import UUID, uuid4
 
 from sqlalchemy import (
     text,
-    DateTime, Numeric, Text, ForeignKey,
+    DateTime, Text, ForeignKey,
     CheckConstraint, Index
 )
 from sqlalchemy.orm import Mapped, mapped_column

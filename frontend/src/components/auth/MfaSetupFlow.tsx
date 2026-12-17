@@ -77,7 +77,7 @@ export const MfaSetupFlow: React.FC<MfaSetupFlowProps> = ({
       <Card variant="elevated" className="w-full max-w-md">
         <CardHeader>
           <div className="flex items-center justify-center gap-2">
-            <ShieldAlert className="h-6 w-6 text-amber-600" />
+            <ShieldAlert className="h-6 w-6 text-warning-600" />
             <CardTitle>Recovery-Codes sichern</CardTitle>
           </div>
         </CardHeader>
@@ -118,7 +118,7 @@ export const MfaSetupFlow: React.FC<MfaSetupFlowProps> = ({
               <code className="min-w-0 flex-1 break-all font-mono text-sm text-ink">{setup.secret}</code>
               <button type="button" onClick={() => void kopieren()} aria-label="Schlüssel kopieren"
                 className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-ink-border text-ink-muted hover:bg-surface-sunken">
-                {kopiert ? <Check className="h-4 w-4 text-green-600" /> : <Copy className="h-4 w-4" />}
+                {kopiert ? <Check className="h-4 w-4 text-success-600" /> : <Copy className="h-4 w-4" />}
               </button>
             </div>
             <p className="break-all text-xs text-ink-muted">{setup.otpauth_uri}</p>
@@ -128,7 +128,7 @@ export const MfaSetupFlow: React.FC<MfaSetupFlowProps> = ({
         )}
 
         {error && setup && (
-          <div role="alert" className="mb-3 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+          <div role="alert" className="mb-3 flex items-start gap-2 rounded-lg border border-danger-600/30 bg-danger-50/70 px-3 py-2 text-sm text-danger-600">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>

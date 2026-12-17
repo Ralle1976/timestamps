@@ -7,3 +7,7 @@
 # name) is a false positive there.
 [lint.per-file-ignores]
 "app/models/*.py" = ["F821"]
+# The GDPR test modules import their fixtures from gdpr_fixtures so pytest
+# finds them in the module namespace; the fixture parameters of the tests
+# then shadow those imports, which is an F811 false positive.
+"tests/integration/test_gdpr_*.py" = ["F811"]

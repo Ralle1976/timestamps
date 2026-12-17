@@ -179,21 +179,24 @@ class PlanungStammdatenService:
             typ=data.typ.value,
             mitarbeiter_id=data.mitarbeiter_id if data.typ == "mitarbeiter" else None,
             name=name,
-            kennzeichen=data.kennzeichen if data.typ == "maschine" else None,
+            kennzeichen=data.kennzeichen if data.typ in ("maschine", "fahrzeug") else None,
+            kategorie=data.kategorie if data.typ == "fahrzeug" else None,
             kolonne_id=kolonne_id,
             benoetigte_qualifikation_id=qualifikation_id,
             arbeitstage=arbeitstage_text(data.arbeitstage),
             tages_soll_stunden=data.tages_soll_stunden,
             ist_aktiv=data.ist_aktiv,
         )
-        self.repo.add_ressource(ressource)
-        await self.session.flush()
         # the response names the employee and the required ticket, so the
-        # relationships are filled instead of leaving lazy loads behind
+        # relationships are filled instead of leaving lazy loads behind. This has
+        # to happen before the flush: a collection set on a persisted row makes
+        # SQLAlchemy load the stored state, which needs an await it cannot give.
         if data.typ == "mitarbeiter":
             ressource.mitarbeiter = mitarbeiter
         ressource.benoetigte_qualifikation = qualifikation
         ressource.qualifikationen = []
+        self.repo.add_ressource(ressource)
+        await self.session.flush()
         await self.audit.log(
             tenant_id=tenant_id,
             user_id=user_id,
@@ -224,8 +227,10 @@ class PlanungStammdatenService:
             if not name:
                 raise Ungueltig("name ist bei Maschinen und externen Ressourcen erforderlich")
             ressource.name = name
-        if "kennzeichen" in aenderungen and ressource.typ == "maschine":
+        if "kennzeichen" in aenderungen and ressource.typ in ("maschine", "fahrzeug"):
             ressource.kennzeichen = aenderungen["kennzeichen"]
+        if "kategorie" in aenderungen and ressource.typ == "fahrzeug":
+            ressource.kategorie = aenderungen["kategorie"]
         if "kolonne_id" in aenderungen:
             if ressource.typ == "mitarbeiter":
                 if aenderungen["kolonne_id"] is not None:

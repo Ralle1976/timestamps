@@ -5,6 +5,7 @@
  */
 
 import React from 'react';
+import { ResizableMaximizeCanvas } from '../common';
 import { ComplianceBadge } from './ComplianceBadge';
 import { formatSaldo, formatStunden } from '../../utils/analytics';
 import { cn } from '../../utils';
@@ -50,7 +51,11 @@ export const MitarbeiterTabelle: React.FC<MitarbeiterTabelleProps> = ({ kennzahl
   }
 
   return (
-    <>
+    <ResizableMaximizeCanvas
+      storageKey="analytics-mitarbeiter"
+      title="Leistungsnachweis · Mitarbeitertabelle"
+      subtitle={`${kennzahlen.length} Mitarbeiter`}
+    >
       {/* Desktop */}
       <div className="hidden overflow-x-auto md:block">
         <table className="min-w-full divide-y divide-gray-200 text-sm">
@@ -188,6 +193,6 @@ export const MitarbeiterTabelle: React.FC<MitarbeiterTabelleProps> = ({ kennzahl
           </li>
         ))}
       </ul>
-    </>
+    </ResizableMaximizeCanvas>
   );
 };

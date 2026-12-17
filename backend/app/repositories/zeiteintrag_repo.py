@@ -9,7 +9,7 @@ Multi-Tenancy: Jede Query erzwingt `tenant_id`-Filterung aus dem JWT, nie
 aus Request-Body oder Query-Parametern.
 """
 from datetime import datetime
-from typing import List, Optional
+from typing import List, Optional, Sequence
 from uuid import UUID
 
 from sqlalchemy import select
@@ -105,6 +105,7 @@ class ZeiteintragRepo:
         von_datum: Optional[datetime] = None,
         bis_datum: Optional[datetime] = None,
         typ: Optional[str] = None,
+        typen: Optional[Sequence[str]] = None,
         limit: int = 50,
         offset: int = 0,
         include_stornierte: bool = False,
@@ -125,6 +126,8 @@ class ZeiteintragRepo:
             stmt = stmt.where(Zeiteintrag.timestamp <= bis_datum)
         if typ is not None:
             stmt = stmt.where(Zeiteintrag.typ == typ)
+        if typen is not None:
+            stmt = stmt.where(Zeiteintrag.typ.in_(typen))
         # Sekundaerschluessel: gleiche Timestamps kommen vor (Stempel im
         # selben Sekundenbruchteil); ohne stabile Ordnung wuerden
         # Offset-Paginationen Zeilen doppeln oder auslassen.

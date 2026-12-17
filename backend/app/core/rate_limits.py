@@ -36,7 +36,7 @@ RATE_LIMITS: Dict[str, str] = {
     "delete": "10/minute",            # Max 10 Deletes/min (kritisch)
 
     # === Rechenintensive Operations ===
-    "export": "5/minute",             # Max 5 Exports/min (Excel, PDF generierung)
+    "export": "30/minute",            # Max 30 Exports/min (API-Pulls + PDF/Excel)
     "export_large": "2/minute",       # Max 2 große Exports/min (>1000 Zeilen)
     "report_generate": "10/minute",   # Max 10 Report-Generierungen/min
 
@@ -55,7 +55,8 @@ RATE_LIMITS: Dict[str, str] = {
 
     # === Authentication ===
     "login": "5/minute",              # Max 5 Login-Versuche/min (Brute-Force Schutz)
-    "demo_sandbox": "5/hour",         # Max 5 isolierte Demo-Sandboxes/Stunde/IP (§ 10.4)
+    "demo_login": "30/minute",        # Max 30 1-Klick-Demo-Rollenwechsel/min je Besucher-IP
+    "demo_sandbox": "25/hour",        # Max 25 isolierte Demo-Sandboxes/Stunde/IP (§ 10.4)
     "register": "3/minute",           # Max 3 Registrierungen/min
     "password_reset": "3/minute",     # Max 3 Password-Resets/min
     "token_refresh": "20/minute",     # Max 20 Token-Refreshs/min (Anti-Abuse Auth Limit)
@@ -63,6 +64,7 @@ RATE_LIMITS: Dict[str, str] = {
     # === Public/Health Endpoints ===
     "public": "300/minute",           # Public Endpoints (z.B. Demo-Status Polling)
     "health": "200/minute",           # Health-Checks (sehr großzügig für Monitoring)
+    "telemetry": "30/minute",         # Frontend Client-Error Telemetrie (Missbrauchsschutz)
 
     # MS 13: Kiosk-Terminal. Limits sitzen an der IP - und ein Terminal teilt
     # sich eine IP mit allen Mitarbeitern, die dort stempeln.
@@ -153,6 +155,9 @@ ENDPOINT_LIMITS: Dict[str, str] = {
 
     # Data Breach (DSGVO Art. 33/34)
     "/api/v1/data-breach/report": RATE_LIMITS["data_breach"],
+
+    # Client Error Telemetry
+    "/api/v1/telemetry/client-errors": RATE_LIMITS["telemetry"],
 
     # JArbSchG
     "/api/v1/jarbschg/validate": RATE_LIMITS["jarbschg"],

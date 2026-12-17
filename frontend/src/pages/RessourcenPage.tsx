@@ -1,7 +1,7 @@
 /**
  * RessourcenPage
  * Stammdaten des Planers: Qualifikationskatalog, Ressourcen (Mitarbeiter,
- * Maschinen, Externe) und je Ressource Nachweise, Sätze und Sperrzeiten.
+ * Fahrzeuge, Maschinen, Externe) und je Ressource Nachweise, Sätze und Sperrzeiten.
  */
 
 import React, { useCallback, useEffect, useState } from 'react';
@@ -82,7 +82,7 @@ export const RessourcenPage: React.FC = () => {
             </Link>
             <h1 className="mt-1 text-3xl font-bold tracking-tight text-ink">Ressourcen</h1>
             <p className="mt-1 text-sm text-ink-muted">
-              Mitarbeiter, Maschinen und Externe mit Qualifikationen, Sätzen, Sperrzeiten und Bedienpflicht.
+              Mitarbeiter, Fahrzeuge, Maschinen und Externe mit Qualifikationen, Sätzen, Sperrzeiten und Bedienpflicht.
             </p>
           </div>
         </div>

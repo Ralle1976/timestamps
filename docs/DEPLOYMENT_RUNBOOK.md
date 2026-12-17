@@ -1,6 +1,6 @@
 # TimeStamps — Deployment-, Migrations- & Backup-Runbook
 
-Technisches Betriebs-Runbook für den Betrieb von **TimeStamps** auf einem eigenen Linux-VPS mit **Docker Compose v2**, **PostgreSQL 16**, **Redis 7** und **Nginx** (bzw. Caddy aus [`../SELF_HOSTING.md`](../SELF_HOSTING.md)).
+Technisches Betriebs-Runbook für den Betrieb von **TimeStamps** auf einem eigenen Linux-VPS mit **Docker Compose v2**, **PostgreSQL 16**, **Redis 7** und **Nginx** (bzw. Caddy aus [`../SELF_HOSTING.md`](../SELF_HOSTING.md)). Alle Compose-, Nginx- und Betriebs-Skripte liegen im Unterverzeichnis ``.
 
 ---
 
@@ -17,10 +17,12 @@ Technisches Betriebs-Runbook für den Betrieb von **TimeStamps** auf einem eigen
 
 ## 2. Host-Nginx & TLS (`docker-compose.server.yml`)
 
+*(Befehle ab `` ausführen: `cd timestamps`)*
+
 1. Vorlage [`../nginx/timestamps.example.conf`](../nginx/timestamps.example.conf) nach `/etc/nginx/sites-available/timestamps` kopieren und `zeit.example.com` durch die eigene Domain ersetzen.
 2. `client_max_body_size 15m;` beibehalten, damit Bauakten-Belege bis 10 MB sauber hochgeladen werden können.
 3. TLS-Zertifikat per Certbot (`certbot --nginx -d <IHRE-DOMAIN>`) einrichten und `nginx -t && systemctl reload nginx` ausführen.
-4. Umgebungsdatei aus [`.env.example`](../.env.example) erstellen (`chmod 600`, niemals committen) und Stack starten:
+4. Umgebungsdatei aus [`../.env.example`](../.env.example) erstellen (`chmod 600`, niemals committen) und Stack starten:
 
 ```sh
 docker compose --env-file ./data/deploy.env -f docker-compose.server.yml up -d --build
@@ -35,11 +37,11 @@ docker compose --env-file ./data/deploy.env -f docker-compose.server.yml up -d -
 - **Schema-Migrationen (`Alembic`):** Migrationen laufen immer als DB-Owner (nie als `timestamps_app`):
 
 ```sh
-# Gegen den laufenden Stack (oder via scripts/run_migration.sh)
+# Gegen den laufenden Stack (aus , oder via scripts/run_migration.sh)
 docker compose -f docker-compose.server.yml exec backend alembic upgrade head
 ```
 
-Vor produktiven Migrationen empfiehlt sich eine Generalprobe gegen eine Dump-Kopie (`scripts/rehearsal_db.sh` -> `REHEARSAL_DB=zeiterfassung-rehearsal-db sh scripts/run_migration.sh` -> Smoke-Check `scripts/e2e_smoke.py`).
+Vor produktiven Migrationen empfiehlt sich eine Generalprobe gegen eine Dump-Kopie (`scripts/rehearsal_db.sh` -> `REHEARSAL_DB=zeiterfassung-rehearsal-db sh scripts/run_migration.sh` -> Smoke-Check `scripts/e2e_smoke.py`). Siehe ergänzend [`../docs/deployment/RELEASE.md`](../docs/deployment/RELEASE.md).
 
 ---
 
@@ -47,13 +49,13 @@ Vor produktiven Migrationen empfiehlt sich eine Generalprobe gegen eine Dump-Kop
 
 ### 4.1 Self-Hosting-Stack (`docker-compose.selfhost.yml`)
 - Der `backup`-Service erstellt täglich AES-256-verschlüsselte Dumps unter `./data/backups/timestamps_YYYYmmdd_HHMM.dump.enc` (14 Tage Rotation).
-- Wiederherstellungsprüfung in eine temporäre Datenbank:
+- Wiederherstellungsprüfung in eine temporäre Datenbank (aus ``):
 
 ```sh
 ./scripts/test-backup-restore.sh
 ```
 
-### 4.2 Produktions-Host (`scripts/server_backup.sh` & `scripts/server_restore_test.sh`)
+### 4.2 Produktions-Host (`scripts/server_backup.sh` & `server_restore_test.sh`)
 - `scripts/server_backup.sh` erzeugt tägliche Custom-Format-Dumps (`pg_dump -Fc`), rotiert nach Großvater-Vater-Sohn (14 täglich / 8 wöchentlich / 12 monatlich) und archiviert Monatsstände unverändert für die 10-jährige Aufbewahrungsfrist (HGB § 257).
 - `scripts/server_restore_test.sh` prüft den neuesten Dump in einem Wegwerf-Container (`pg_restore --disable-triggers` zum byte-exakten Erhalt der gespeicherten Audit-Hashes) und verifiziert Tabellenzeilenzahlen sowie die SHA-256-Hash-Chain.
 - Für 3-2-1-1-0 Offsite-Backups stehen `scripts/offsite_backup.sh` (verschlüsseltes `restic` über SFTP/S3) und `scripts/offsite_restore_test.sh` bereit.

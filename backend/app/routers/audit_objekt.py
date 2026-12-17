@@ -24,7 +24,6 @@ from app.core.auth import (
     TokenPayload,
     get_current_user,
     require_audit_leser,
-    require_tenant_admin,
 )
 from app.core.limiter import limiter
 from app.core.rate_limits import RATE_LIMITS

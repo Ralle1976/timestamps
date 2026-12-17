@@ -5,7 +5,9 @@
  * der Dateiname wird daraus gelesen (kein Client-Raten).
  */
 
-import { apiClient } from './api';
+import { apiClient, detailToMessage } from './api';
+import type { BmfAktualitaetZeitraum } from './bmfService';
+import type { EfzgUeberwachungBlock } from './enterpriseAnalyticsService';
 import type {
   AnalyticsQuery,
   AnalyticsUebersicht,
@@ -14,6 +16,86 @@ import type {
   ZeitkarteDaten,
   ZeitraumTyp,
 } from '../types/analytics';
+
+export type WunschberichtQuelle = 'buchungen' | 'stempelungen';
+export type WunschberichtOperator = 'eq' | 'ne' | 'in' | 'not_in' | 'lt' | 'le' | 'gt' | 'ge' | 'between' | 'contains' | 'ist_null' | 'nicht_null';
+export type WunschberichtFormat = 'csv' | 'xlsx' | 'pdf';
+
+export interface WunschberichtFilter {
+  spalte: string;
+  operator: WunschberichtOperator;
+  wert?: string | number | boolean | (string | number | boolean)[] | null;
+  wert_2?: string | number | null;
+}
+
+export interface WunschberichtSpec {
+  quelle: WunschberichtQuelle;
+  spalten: string[];
+  filter: WunschberichtFilter[];
+  gruppiere_nach: string[];
+  von: string;
+  bis: string;
+}
+
+export interface WunschberichtExport extends WunschberichtSpec {
+  format: WunschberichtFormat;
+}
+
+export interface WunschberichtSpalteInfo {
+  key: string;
+  label: string;
+  art: string;
+  quellen: string[];
+  aggregate: boolean;
+}
+
+export interface WunschberichtOperatorInfo {
+  key: string;
+  label: string;
+  werte: number;
+}
+
+export interface WunschberichtKatalog {
+  spalten: WunschberichtSpalteInfo[];
+  operatoren: WunschberichtOperatorInfo[];
+  operatoren_je_art: Record<string, string[]>;
+  max_zeitraum_tage: number;
+  max_zeilen: number;
+}
+
+export interface WunschberichtAntwort {
+  spalten: string[];
+  zeilen: (string | null)[][];
+  zeilen_anzahl: number;
+  zeitraum: string;
+  gruppiert_nach: string[];
+}
+
+export async function fetchWunschberichtKatalog(): Promise<WunschberichtKatalog> {
+  const { data } = await apiClient.get<WunschberichtKatalog>('/analytics/wunschbericht/spalten');
+  return data;
+}
+
+export async function postWunschbericht(spec: WunschberichtSpec): Promise<WunschberichtAntwort> {
+  const { data } = await apiClient.post<WunschberichtAntwort>('/analytics/wunschbericht', spec);
+  return data;
+}
+
+export async function downloadWunschberichtExport(spec: WunschberichtExport): Promise<{ blob: Blob; filename: string }> {
+  const response = await apiClient.post<Blob>('/analytics/wunschbericht/export', spec, {
+    responseType: 'blob',
+    timeout: 60000,
+  });
+  const header = response.headers?.['content-disposition'] as string | undefined;
+  const filename = parseContentDisposition(header) ?? `TimeStamps_Wunschbericht.${spec.format}`;
+  return { blob: response.data as Blob, filename };
+}
+
+export async function saveWunschberichtExport(spec: WunschberichtExport): Promise<string> {
+  const { blob, filename } = await downloadWunschberichtExport(spec);
+  triggerBlobDownload(blob, filename);
+  return filename;
+}
 
 export async function fetchUebersicht(
   query: AnalyticsQuery
@@ -46,13 +128,18 @@ export function parseContentDisposition(header?: string | null): string | null {
   const utf8 = /filename\*=UTF-8''([^;]+)/i.exec(header);
   if (utf8?.[1]) {
     try {
-      return decodeURIComponent(utf8[1].trim());
+      return ohnePfadanteile(decodeURIComponent(utf8[1].trim()));
     } catch {
       // Defekte Prozentkodierung: ASCII-Fallback unten versuchen
     }
   }
-  const ascii = /filename="?([^";]+)"?/i.exec(header);
-  return ascii?.[1]?.trim() ?? null;
+  const name = /filename="?([^";]+)"?/i.exec(header)?.[1]?.trim();
+  return name ? ohnePfadanteile(name) : null;
+}
+
+/** Keine Pfade vom Server-Header ins Download-Attribut: uebrig bleibt nur das letzte Segment. */
+function ohnePfadanteile(name: string): string | null {
+  return name.split(/[\\/]+/).filter(Boolean).pop() ?? null;
 }
 
 function fallbackDateiname(art: ExportArt, query: AnalyticsQuery): string {
@@ -140,6 +227,7 @@ export interface PortfolioExportQuery {
   auftrag_id?: string;
   bereich?: 'laufend' | 'abgeschlossen' | 'alle';
   modus?: 'kompakt' | 'detail';
+  perspektive?: 'auftrag' | 'mitarbeiter';
   kategorie?: 'alle' | 'urlaub' | 'krank' | 'ausgleich' | 'sonstige';
 }
 
@@ -172,21 +260,12 @@ export interface LeistungsnachweisOrderItem {
   bautagesberichte?: { nummer: string; titel: string | null; status: string }[];
 }
 
-export interface BmfAktualitaetInfo {
-  stand_jahr: number;
-  bmf_schreiben_datum: string;
-  gueltig_ab: string;
-  quelle_url: string;
-  veraltet: boolean;
-  warnung: string;
-}
-
 export interface LeistungsnachweisResponse {
   zeitraum: { von: string; bis: string };
   bereich: string;
   modus: string;
   finanzen_sichtbar: boolean;
-  bmf_aktualitaet: BmfAktualitaetInfo;
+  bmf_aktualitaet: BmfAktualitaetZeitraum;
   auswaehlbare_mitarbeiter: { user_id: string; name: string; personalnummer: string | null }[];
   auftraege: LeistungsnachweisOrderItem[];
   summe: {
@@ -237,6 +316,7 @@ export interface FehlzeitenResponse {
     fza_tage: number;
     sonstige_tage: number;
   }[];
+  efzg_ueberwachung?: EfzgUeberwachungBlock | null;
   summe: {
     mitarbeiter: number;
     urlaub_tage: number;
@@ -250,14 +330,63 @@ export interface FehlzeitenResponse {
   };
 }
 
-export interface VmaPauschaleLand {
-  code: string;
-  land: string;
-  stadt: string | null;
-  vma_24h_eur: string;
-  vma_8h_eur: string;
-  uebernachtung_eur: string;
-  waehrung: string;
+export interface ArbeitsnachweisMitarbeiter {
+  user_id: string;
+  name: string;
+  personalnummer: string | null;
+  kolonne_id: string | null;
+  tage: number;
+  soll_stunden: number;
+  ist_stunden: number;
+  saldo_stunden: number;
+  pause_minuten: number;
+  urlaub_stunden: number;
+  krank_stunden: number;
+  nacht_stunden: number;
+  sonntag_stunden: number;
+  feiertag_stunden: number;
+  pausen_verstoesse: number;
+  tages_verstoesse: number;
+  ruhezeit_verstoesse: number;
+  compliance_status: string;
+}
+
+export interface EfzgHinweisItem {
+  user_id: string;
+  name: string;
+  krank_kalendertage: number;
+  ueber_42_tage: boolean;
+  hinweis?: string | null;
+}
+
+export interface ArbeitsnachweisResponse {
+  zeitraum: { von: string; bis: string };
+  rolle_hinweis?: string | null;
+  auswaehlbare_mitarbeiter: { user_id: string; name: string; personalnummer: string | null }[];
+  mitarbeiter: ArbeitsnachweisMitarbeiter[];
+  summe: {
+    mitarbeiter: number;
+    soll_stunden: number;
+    ist_stunden: number;
+    saldo_stunden: number;
+    urlaub_stunden: number;
+    krank_stunden: number;
+    nacht_stunden: number;
+    sonntag_stunden: number;
+    feiertag_stunden: number;
+    arbzg_verstoesse: number;
+    compliance_status: string;
+  };
+  efzg_hinweise?: EfzgHinweisItem[];
+}
+
+export async function fetchArbeitsnachweis(
+  query: PortfolioExportQuery
+): Promise<ArbeitsnachweisResponse> {
+  const { data } = await apiClient.get<ArbeitsnachweisResponse>('/analytics/arbeitsnachweis', {
+    params: { ...query, format: 'json' },
+  });
+  return data;
 }
 
 export async function fetchLeistungsnachweis(
@@ -278,12 +407,17 @@ export async function fetchFehlzeitenstatistik(
   return data;
 }
 
-export async function fetchVmaPauschalen(): Promise<{
-  bmf_aktualitaet: BmfAktualitaetInfo;
-  pauschalen: VmaPauschaleLand[];
-}> {
-  const { data } = await apiClient.get('/aussendienst/vma-pauschalen');
-  return data;
+/** Auch 4xx kommen als Blob (responseType 'blob'): detail bliebe unsichtbar, der Nutzer saehe "Request failed with status code 422". */
+async function leseBlobDetail(error: unknown): Promise<unknown> {
+  const daten = (error as { response?: { data?: unknown } } | null)?.response?.data;
+  if (!(daten instanceof Blob)) return error;
+  try {
+    const text = detailToMessage((JSON.parse(await daten.text()) as { detail?: unknown }).detail);
+    if (text) return new Error(text);
+  } catch {
+    // Blob ohne lesbares JSON: Original-Fehler weiterreichen
+  }
+  return error;
 }
 
 export async function savePortfolioExport(
@@ -291,14 +425,18 @@ export async function savePortfolioExport(
   fmt: 'csv' | 'xlsx' | 'pdf',
   query: PortfolioExportQuery
 ): Promise<string> {
-  const response = await apiClient.get(endpoint, {
-    params: { ...query, format: fmt },
-    responseType: 'blob',
-    timeout: 60000,
-  });
-  const header = response.headers?.['content-disposition'] as string | undefined;
-  const fallback = `TimeStamps_Bericht.${fmt}`;
-  const filename = parseContentDisposition(header) ?? fallback;
-  triggerBlobDownload(response.data as Blob, filename);
-  return filename;
+  try {
+    const response = await apiClient.get(endpoint, {
+      params: { ...query, format: fmt },
+      responseType: 'blob',
+      timeout: 60000,
+    });
+    const header = response.headers?.['content-disposition'] as string | undefined;
+    const fallback = `TimeStamps_Bericht.${fmt}`;
+    const filename = parseContentDisposition(header) ?? fallback;
+    triggerBlobDownload(response.data as Blob, filename);
+    return filename;
+  } catch (error) {
+    throw await leseBlobDetail(error);
+  }
 }

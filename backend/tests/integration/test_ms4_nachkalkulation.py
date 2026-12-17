@@ -4,9 +4,8 @@ Kernversprechen: die Saetze werden HISTORISCH zum Buchungstag aufgeloest
 (Satzwechsel zwischen zwei Buchungstagen), Zuschlaege greifen nur in ihre
 Fenster (Nacht 22-06, Feiertag), fehlende Saetze warnen statt zu raten.
 """
-from datetime import date, datetime, timedelta, timezone
-from decimal import Decimal
-from uuid import UUID, uuid4
+from datetime import datetime, timedelta, timezone
+from uuid import uuid4
 
 import pytest
 
@@ -99,8 +98,8 @@ async def _eintrag(owner_db_connection, user_id, tag, beginn_utc, ende_utc):
             """
             INSERT INTO zeiteintrag (
                 id, tenant_id, user_id, auftrag_id, typ, timestamp,
-                arbeitsbeginn, arbeitsende, created_at, updated_at
-            ) VALUES ($1, $2, $3, $4, 'kommen', $5, $5, $6, $5, $5)
+                arbeitsbeginn, arbeitsende, created_at, updated_at, herkunft
+            ) VALUES ($1, $2, $3, $4, 'kommen', $5, $5, $6, $5, $5, 'stempel')
             """,
             eintrag_id, TENANT_ID, user_id, AUFTRAG_ID,
             beginn_utc, ende_utc,

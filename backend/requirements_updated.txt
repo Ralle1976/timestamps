@@ -21,7 +21,7 @@ uvicorn[standard]==0.38.0  # 0.25.0 → 0.38.0
 
 # BREAKING: Minor changes in serialize_as_any, model validators
 pydantic==2.12.4  # 2.5.3 → 2.12.4
-pydantic-settings==2.12.0  # 2.1.0 → 2.12.0
+pydantic-settings>=2.14.2  # 2.1.0 → >=2.14.2
 
 # Database
 # NO BREAKING CHANGES - Safe to update
@@ -33,8 +33,8 @@ asyncpg==0.30.0  # 0.29.0 → 0.30.0
 # (Self-hosted PostgreSQL 16 — no external BaaS dependencies)
 
 # Authentication & Security
-# SECURITY: CVE-2024-33663, CVE-2024-33664
-python-jose[cryptography]==3.5.0  # 3.3.0 → 3.5.0 (CRITICAL UPDATE)
+# SECURITY: Migrated from python-jose (CVE-2026-85394) & ecdsa (CVE-2024-23342)
+PyJWT[crypto]>=2.15.1  # replaced python-jose[cryptography] & ecdsa
 passlib[bcrypt]==1.7.4  # 1.7.4 (already latest)
 
 # SECURITY: CVE-2024-24762, CVE-2024-53981 (CRITICAL)
@@ -95,7 +95,7 @@ mypy==1.18.2  # 1.7.1 → 1.18.2
 # fastapi==0.109.1
 # aiohttp==3.9.5
 # python-multipart==0.0.31
-# python-jose==3.5.0
+# PyJWT[crypto]>=2.15.1
 #
 # PHASE 2 (nach Tests): Kompatible Updates
 # -----------------------------------------

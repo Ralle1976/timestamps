@@ -588,6 +588,8 @@
     "brandNameLabel": "Üst Bilgide Firma Adı (isteğe bağlı)",
     "brandNamePlaceholder": "ör. Örnek Yapı A.Ş. (boş = TimeStamps)",
     "colorModeLabel": "Görünüm Modu",
+    "light": "Açık",
+    "dark": "Koyu",
     "lightMode": "Açık Mod",
     "darkMode": "Karanlık Mod",
     "previewActiveBadge": "Canlı önizleme aktif (henüz kaydedilmedi)",

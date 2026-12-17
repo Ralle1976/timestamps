@@ -21,7 +21,6 @@ from app.services.vma import (
     BMF_STAND_JAHR,
     kuerze_verpflegung,
     pauschale_fuer_land,
-    pruefe_bmf_aktualitaet,
 )
 
 
@@ -51,16 +50,6 @@ def test_bmf_mahlzeiten_kuerzung_20_40_40():
         Decimal("50.00"), Decimal("50.00"), fruehstueck=True, mittag=True, abend=True
     )
     assert null_rest == Decimal("0.00")
-
-
-def test_bmf_aktualitaets_pruefung():
-    aktuell = pruefe_bmf_aktualitaet(date(2026, 6, 15))
-    assert aktuell["veraltet"] is False
-    assert aktuell["stand_jahr"] == 2026
-
-    alt = pruefe_bmf_aktualitaet(date(2027, 1, 10))
-    assert alt["veraltet"] is True
-    assert "2027" in str(alt["warnung"])
 
 
 def test_default_zeitraum_validation():

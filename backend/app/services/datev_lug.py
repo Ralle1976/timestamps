@@ -21,7 +21,6 @@ Satzarten (alle 80 Zeichen, Rest mit Leerzeichen gefuellt):
 Betraege sind ganzzahlige Cent (zwei implizite Nachkommastellen) mit
 Vorzeichen; negative Werte (Storno/Korrektur) bleiben negativ.
 """
-import io
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal

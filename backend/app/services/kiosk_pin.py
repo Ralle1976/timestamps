@@ -26,7 +26,7 @@ from uuid import UUID
 
 from app.core.config import settings
 
-PIN_KEY_INFO = b"timestamps/kiosk-pin/v1"
+PIN_KEY_INFO = b"kiosk-pin/v1"
 BADGE_QR_PREFIX = "ZR1:"
 
 MAX_FEHLVERSUCHE = 5

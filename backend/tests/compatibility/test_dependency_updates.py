@@ -18,8 +18,8 @@ from pydantic import BaseModel, Field, validator
 from sqlalchemy import create_engine, Column, Integer, String, select
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
-# The app signs and verifies with python-jose; PyJWT is not a dependency.
-from jose import jwt
+# The app signs and verifies with PyJWT.
+import jwt
 from datetime import datetime, timedelta
 from passlib.context import CryptContext
 import httpx
@@ -263,16 +263,12 @@ class TestSQLAlchemyCompatibility:
 
 
 # =============================================================================
-# 4. JWT (python-jose) Compatibility Tests
+# 4. JWT (PyJWT) Compatibility Tests
 # =============================================================================
 
 class TestJWTCompatibility:
     """
-    Test python-jose 3.3.0 → 3.5.0 compatibility
-
-    SECURITY FIXES:
-    - CVE-2024-33663: Algorithm Confusion
-    - CVE-2024-33664: JWT Bomb DoS
+    Test PyJWT[crypto]>=2.10.1 compatibility (replaced python-jose / ecdsa)
     """
 
     SECRET_KEY = "test_secret_key_do_not_use_in_production"

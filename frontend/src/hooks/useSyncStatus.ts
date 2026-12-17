@@ -10,6 +10,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { drainOutbox } from '../offline/syncEngine';
 import { zaehleKonflikte, zaehlePending } from '../offline/outbox';
 import { useTimeEntryStore } from '../store/timeEntryStore';
+import { toastClockDriftWarnung } from '../components/time/clockDriftToast';
 import type { SyncStatus } from '../components/sync/SyncStatusIndicator';
 
 const LAST_SYNC_KEY = 'timestamps:lastSyncAt';
@@ -51,6 +52,15 @@ export function useSyncStatus(): SyncStatusState {
     setLaeuft(true);
     try {
       const ergebnis = await drainOutbox();
+      ergebnis.warnungen?.forEach(toastClockDriftWarnung);
+      // Nachgespielte Ops sind jetzt serverseitig daheim, abgelehnte nie
+      // angekommen: Seiten-Daten nachziehen, damit Liste/Statistiken und der
+      // Stempel-Status nicht den Offline-Stand zeigen.
+      if (ergebnis.gesendet > 0 || ergebnis.konflikte > 0) {
+        const store = useTimeEntryStore.getState();
+        await store.fetchTodayEntries();
+        await store.setHistoryRange(store.historyVon, store.historyBis);
+      }
       if (ergebnis.gesendet > 0) {
         const jetzt = new Date().toISOString();
         try {
@@ -59,11 +69,6 @@ export function useSyncStatus(): SyncStatusState {
           // localStorage voll/deaktiviert: Anzeige bleibt einfach alt.
         }
         setLastSyncAt(jetzt);
-        // Nachgespielte Ops sind jetzt serverseitig daheim: Seiten-Daten
-        // nachziehen, damit Liste/Statistiken nicht den Offline-Stand zeigen.
-        const store = useTimeEntryStore.getState();
-        await store.fetchTodayEntries();
-        await store.setHistoryRange(store.historyVon, store.historyBis);
         if (typeof window !== 'undefined' && typeof CustomEvent !== 'undefined') {
           window.dispatchEvent(new CustomEvent('timestamps:auftrag-synced'));
         }

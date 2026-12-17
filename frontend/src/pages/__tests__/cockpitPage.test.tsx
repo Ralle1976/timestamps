@@ -197,6 +197,24 @@ describe('CockpitPage', () => {
     expect(roMarkup).not.toContain('Eigene Zeiterfassung aktivieren');
   });
 
+  it('rendert ruhig mit Fallback wenn kpi.stand fehlt oder ungueltig ist', () => {
+    cockpit.laedt = false;
+
+    cockpit.kpi = { ...KPI, stand: '' };
+    const emptyStandMarkup = html();
+    expect(emptyStandMarkup).toContain('Stand: —');
+
+    cockpit.kpi = { ...KPI, stand: undefined as unknown as string };
+    const missingStandMarkup = html();
+    expect(missingStandMarkup).toContain('Stand: —');
+
+    cockpit.kpi = { ...KPI, stand: 'ungueltiger-zeitstempel' };
+    cockpit.veraltet = true;
+    const invalidStandMarkup = html();
+    expect(invalidStandMarkup).toContain('Stand: —');
+    expect(invalidStandMarkup).toContain('veraltet');
+  });
+
   it('rendert alle Cockpit-Ueberschriften und KPI-Kacheln unter Locale ar auf Arabisch mit logischem me-1.5 Abstand', () => {
     cockpit.kpi = KPI;
     cockpit.laedt = false;

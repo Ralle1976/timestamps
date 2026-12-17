@@ -46,8 +46,8 @@ import {
 } from '../../theme';
 
 describe('Wave 7 UI: 4 Optische Varianten, Mitarbeiterfoto & DACH-Rechtssicherheit', () => {
-  it('bietet alle 4 strukturellen UI-Varianten inkl. sanitizeBranding Default-Fallback', () => {
-    expect(UI_VARIANT_LIST).toHaveLength(4);
+  it('bietet alle 5 strukturellen UI-Varianten inkl. sanitizeBranding Default-Fallback', () => {
+    expect(UI_VARIANT_LIST).toHaveLength(5);
     expect(THEME_PRESET_LIST).toHaveLength(5);
     expect(sanitizeBranding({ theme_preset: 'bau_orange' }).ui_variant).toBe('werkbank_klar');
     expect(
@@ -84,7 +84,7 @@ describe('Wave 7 UI: 4 Optische Varianten, Mitarbeiterfoto & DACH-Rechtssicherhe
     }
   });
 
-  it('rendert alle 4 optischen Stil-Varianten in DesignBrandingCard', () => {
+  it('rendert alle 5 optischen Stil-Varianten in DesignBrandingCard', () => {
     const html = renderToStaticMarkup(
       <I18nProvider initialLocale="de">
         <DesignBrandingCard />
@@ -152,13 +152,15 @@ describe('Wave 7 UI: 4 Optische Varianten, Mitarbeiterfoto & DACH-Rechtssicherhe
   });
 
   it('ordent jedem Video-Guide eine gueltige demoRolle zu und erkennt Demo-Direktsprung ohne Login', () => {
-    expect(DEMO_STEP_VIDEOS).toHaveLength(15);
+    expect(DEMO_STEP_VIDEOS).toHaveLength(17);
     expect(DEMO_STEP_VIDEOS.find((v) => v.id === '01')?.demoRolle).toBe('mitarbeiter');
     expect(DEMO_STEP_VIDEOS.find((v) => v.id === '02')?.demoRolle).toBe('mitarbeiter_auftrag');
     expect(DEMO_STEP_VIDEOS.find((v) => v.id === '03')?.demoRolle).toBe('kolonnenfuehrer');
     expect(DEMO_STEP_VIDEOS.find((v) => v.id === '13')?.demoRolle).toBe('admin');
     expect(DEMO_STEP_VIDEOS.find((v) => v.id === '14')?.demoRolle).toBe('admin');
     expect(DEMO_STEP_VIDEOS.find((v) => v.id === '15')?.demoRolle).toBe('admin');
+    expect(DEMO_STEP_VIDEOS.find((v) => v.id === '16')?.file).toBe('/videos/planer-wochenplan.webm');
+    expect(DEMO_STEP_VIDEOS.find((v) => v.id === '17')?.file).toBe('/videos/planer-serien-phasen.webm');
 
     expect(needsDemoRoleSwitch(null, false, 'admin')).toBe(true);
     expect(needsDemoRoleSwitch({ rolle: 'mitarbeiter', erfassungsmodus: 'kommen_gehen' }, true, 'admin')).toBe(true);

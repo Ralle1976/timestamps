@@ -10,16 +10,17 @@ app/core/limiter.py):
   in die Test-DB seedet.
 - /api/v1/gdpr/health ist KEIN oeffentlicher Endpunkt (nicht in
   app/core/public_paths.py) - auch der Health-Check braucht ein Token.
-- Der Export ist mit 5 Requests/Minute limitiert. Der Limiter ist ein
-  Prozess-Singleton mit MemoryStorage; ohne Reset wuerde der Zaehler die
-  Requests aller Tests dieser Datei zusammenzaehlen.
+- Das Export-Limit steht in RATE_LIMITS["export"] (app/core/rate_limits.py);
+  der Limit-Test liest es von dort. Der Limiter ist ein Prozess-Singleton
+  mit MemoryStorage; ohne Reset wuerde der Zaehler die Requests aller
+  Tests dieser Datei zusammenzaehlen.
 """
 import json
-from datetime import datetime, timedelta, timezone
 
 import pytest
 
 from app.core.limiter import limiter
+from app.core.rate_limits import RATE_LIMITS
 
 from tests.integration.gdpr_export_fixtures import (  # noqa: F401 — Fixtures
     _token,
@@ -38,7 +39,7 @@ def reset_rate_limiter():
     """Rate-Limiter-Zähler vor und nach jedem Test leeren.
 
     Der Limiter hängt an app.state und zählt pro IP und Endpunkt. Ohne
-    Reset würde der Export (5/min) die Requests aller Tests dieser Datei
+    Reset würde das Export-Limit die Requests aller Tests dieser Datei
     zusammenzählen - der Limit-Test wäre dann von der Testreihenfolge
     abhängig.
     """
@@ -264,16 +265,21 @@ def test_gdpr_export_custom_invalid_category(client, auth_headers):
 
 def test_gdpr_export_rate_limiting(client, auth_headers):
     """
-    Test: Rate Limiting für GDPR Export (5/minute)
+    Test: Rate Limiting für GDPR Export
 
     Should:
-    - Allow 5 requests
-    - Block 6th request with 429 Too Many Requests
+    - Allow as many requests as RATE_LIMITS["export"] permits
+    - Block the next request with 429 Too Many Requests
     """
     endpoint = EXPORT_ENDPOINT
 
-    # Make 5 requests (should all succeed)
-    for i in range(5):
+    # Grenzwert aus dem Kontrakt lesen - eine feste Zahl hier rottet, sobald
+    # app/core/rate_limits.py geaendert wird (5 -> 30 blieb hier unbeachtet).
+    limit_str = RATE_LIMITS["export"]
+    limit_num = int(limit_str.split("/")[0])
+
+    # Make requests up to limit (should all succeed)
+    for i in range(limit_num):
         response = client.get(
             endpoint,
             params={"format": "json"},
@@ -282,7 +288,7 @@ def test_gdpr_export_rate_limiting(client, auth_headers):
         # Should NOT be rate limited
         assert response.status_code != 429, f"Request {i+1} was rate limited"
 
-    # 6th request should be rate limited
+    # Next request should be rate limited
     response = client.get(
         endpoint,
         params={"format": "json"},

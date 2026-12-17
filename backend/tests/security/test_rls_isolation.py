@@ -42,7 +42,7 @@ def test_user_cannot_see_other_users_data_same_tenant(
     - User A queries /history
     - Should only see their own entries, not User B's
     """
-    from jose import jwt
+    import jwt
     from datetime import datetime, timezone, timedelta
     from app.core.config import settings
 
@@ -86,7 +86,7 @@ def test_user_cannot_update_other_users_data_same_tenant(
 
     Validates: RLS prevents unauthorized updates
     """
-    from jose import jwt
+    import jwt
     from datetime import datetime, timezone, timedelta
     from app.core.config import settings
 
@@ -145,7 +145,7 @@ def test_tenant_cannot_see_other_tenants_data(
     - User queries /history
     - Should only see entries from Tenant A, never Tenant B
     """
-    from jose import jwt
+    import jwt
     from datetime import datetime, timezone, timedelta
     from app.core.config import settings
 
@@ -192,7 +192,7 @@ def test_tenant_cannot_access_other_tenants_resources_by_id(
     This tests the critical vulnerability: if User A knows the UUID
     of a resource in Tenant B, they should still not be able to access it.
     """
-    from jose import jwt
+    import jwt
     from datetime import datetime, timezone, timedelta
     from app.core.config import settings
 
@@ -350,7 +350,7 @@ def test_admin_users_cannot_bypass_rls(
 
     Only service_role (backend system user) can bypass RLS.
     """
-    from jose import jwt
+    import jwt
     from datetime import datetime, timezone, timedelta
     from app.core.config import settings
 

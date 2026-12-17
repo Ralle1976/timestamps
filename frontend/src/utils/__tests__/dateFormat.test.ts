@@ -1,5 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { formatHours, formatDuration } from '../dateFormat';
+import {
+  formatHours,
+  formatDuration,
+  formatDate,
+  formatTime,
+  formatDateTime,
+} from '../dateFormat';
 
 describe('formatHours', () => {
   it('rundet auf volle Stunden ohne Rest', () => {
@@ -39,5 +45,22 @@ describe('formatDuration', () => {
 
   it('klemmt negative Werte auf 0', () => {
     expect(formatDuration(-10)).toBe('0 Min');
+  });
+});
+
+describe('formatDate / formatTime / formatDateTime Guards', () => {
+  it('formatiert gueltige ISO-Zeitstempel korrekt', () => {
+    expect(formatDate('2026-12-09T12:34:00')).toBe('09.12.2026');
+    expect(formatTime('2026-12-09T12:34:00')).toBe('12:34');
+    expect(formatDateTime('2026-12-09T12:34:00')).toBe('09.12.2026 12:34');
+  });
+
+  it('wirft bei fehlendem oder ungueltigem Wert keinen RangeError sondern liefert ruhigen Fallback', () => {
+    for (const bad of [undefined, null, '', 'not-a-date', new Date('invalid')]) {
+      expect(formatDateTime(bad)).toBe('—');
+      expect(formatDate(bad)).toBe('—');
+      expect(formatTime(bad)).toBe('—');
+    }
+    expect(formatDateTime('ungueltig', 'dd.MM.yyyy HH:mm', 'unbekannt')).toBe('unbekannt');
   });
 });

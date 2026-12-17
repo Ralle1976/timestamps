@@ -271,4 +271,54 @@ describe('Navigation (Wave 2A Device-Adaptive & Role Parity)', () => {
     expect(disponentHtml).toContain('Team-Termine');
     expect(disponentHtml).not.toContain('Meine Termine');
   });
+
+  it('macht /stundenzettel fuer Mitarbeiter und Kolonnenfuehrer ueber Preset und Vollausbau erreichbar (#41)', () => {
+    const mitarbeiterAllCtx: NavFilterContext = {
+      role: 'mitarbeiter',
+      isAdmin: false,
+      isKolonnenführer: false,
+      isBackoffice: false,
+      canStampTime: true,
+      istAktiv: () => true,
+    };
+    const mitarbeiterSheetCtx: NavFilterContext = {
+      ...mitarbeiterAllCtx,
+      istAktiv: (flag) => flag !== 'stempeluhr',
+    };
+
+    const allAccessible = navItems.filter((item) => canAccessNavItem(item, mitarbeiterAllCtx));
+    const sheetAccessible = navItems.filter((item) => canAccessNavItem(item, mitarbeiterSheetCtx));
+
+    const stundenzettelItem = navItems.find((i) => i.path === '/stundenzettel')!;
+    expect(stundenzettelItem.tablet).toBe(true);
+
+    expect(sheetAccessible.filter((i) => i.tablet).slice(0, 6).map((i) => i.path)).toContain('/stundenzettel');
+    expect(allAccessible.filter((i) => i.tablet).slice(0, 6).map((i) => i.path)).toContain('/stundenzettel');
+
+    const sheetMobilePaths = buildMobileBottomTabs(sheetAccessible, mitarbeiterSheetCtx).map((i) => i.path);
+    expect(sheetMobilePaths).toContain('/stundenzettel');
+
+    // Preset „Stundenzettel“ (stempeluhr aus, stundenzettel an): Desktop, Tablet und Mobile enthalten /stundenzettel
+    flagsHook.istAktiv = (flag) => flag !== 'stempeluhr';
+    Object.assign(authHook, {
+      user: { rolle: 'mitarbeiter' },
+      isAdmin: false,
+      isKolonnenführer: false,
+      isBackoffice: false,
+      canStampTime: true,
+    });
+    const employeeSheetHtml = html('/stundenzettel');
+    expect(employeeSheetHtml).toContain('href="/stundenzettel"');
+
+    const kolonneSheetCtx: NavFilterContext = {
+      role: 'kolonnenführer',
+      isAdmin: false,
+      isKolonnenführer: true,
+      isBackoffice: false,
+      canStampTime: true,
+      istAktiv: (flag) => flag !== 'stempeluhr',
+    };
+    const kolonneAccessible = navItems.filter((item) => canAccessNavItem(item, kolonneSheetCtx));
+    expect(buildMobileBottomTabs(kolonneAccessible, kolonneSheetCtx).map((i) => i.path)).toContain('/stundenzettel');
+  });
 });

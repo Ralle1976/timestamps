@@ -1,9 +1,9 @@
 # DESIGN.md — TimeStamps
 
-> **Fassung 3 (Multi-Tenant Theme & Branding).** Verbindlicher Design-Vertrag
-> für **TimeStamps** mit dynamischen Mandanten-Themes (`--zr-*`), 5
-> Branchen-Presets, optionaler Markenfarbe + Header-Namen sowie hellem
-> Tageslicht- und Nachtschicht-Dunkelmodus.
+> **Fassung 3 (Multi-Tenant Theme & Branding Update 2026-12-12).** Verbindlicher
+> Design-Vertrag für **TimeStamps** (ehemals TimeStamps) mit dynamischen
+> Mandanten-Themes (`--zr-*`), 5 Branchen-Presets, optionaler Markenfarbe +
+> Header-Namen sowie hellem Tageslicht- und Nachtschicht-Dunkelmodus.
 
 ## Aesthetic Direction
 - **Domain & Visual Reference:** Handwerk-, Bau- und Betriebs-Cockpit für
@@ -15,9 +15,9 @@
 
 ## Dynamic Theme Tokens & 5 Presets
 Alle Primärfarben (`primary.50`…`primary.900`) sowie Oberflächen-Tokens in
-`frontend/tailwind.config.js` und `frontend/src/index.css` werden dynamisch
-über `--zr-*` und `--zr-*-rgb` CSS Custom Properties gespeist (Fallback-Defaults
-für JS-freie Render in `:root` und `[data-theme="dark"]`).
+`frontend/tailwind.config.js` und `frontend/src/index.css`
+werden dynamisch über `--zr-*` und `--zr-*-rgb` CSS Custom Properties gespeist
+(Fallback-Defaults für JS-freie Render in `:root` und `[data-theme="dark"]`).
 
 | Preset-Key | Name | Light (Canvas / Surface / Accent) | Dark (Canvas / Surface / Accent) |
 |---|---|---|---|
@@ -49,9 +49,137 @@ für JS-freie Render in `:root` und `[data-theme="dark"]`).
 - Mandanten-Branding wird unter `GET /api/v1/branding` für alle Rollen geladen
   und per `tenant_id` lokal zwischengespeichert, um Reload-Flackern zu vermeiden.
 
+## Hell/Dunkel: eine Regel, ein Schalter (Wave 10A)
+- **Rangfolge** — an vier Stellen identisch (`readStoredColorMode()` in
+  `frontend/src/theme/context.ts`, Pre-Paint-Skript in
+  `frontend/index.html`, Pre-Paint-Skript in
+  `api-showcase/static/index.html`, `getStoredColorMode()` in
+  `api-showcase/static/theme.js`): gespeicherter Wert
+  `timestamps_color_mode` (`light` | `dark`) → `prefers-color-scheme` →
+  `light`. Ist der Speicherzugriff gesperrt, entscheidet weiterhin das
+  Betriebssystem. Das Skript setzt `data-theme` vor dem ersten Farbauftrag
+  und im Dunkelmodus auch `meta[name="theme-color"]` auf `#14161A`, React
+  liest denselben Wert. Guard:
+  `frontend/src/theme/__tests__/lightDarkMode.test.tsx`.
+- **Schalter:** `ThemeModeToggle` (Icon + „Hell / Dunkel"), ein fester
+  `aria-label`, `aria-pressed` = Dunkel aktiv, `title` nennt die Aktion,
+  44×44, aktives Wort fett und mit Kante darunter (wie ein Tab; in der Sandbox
+  auf allen drei Theme-Pfaden), inaktives `text-ink-muted` (≥ 4,5:1 in beiden
+  Modi). Unter 640 px bleibt das Label nur dort sichtbar, wo die Kopfzeile
+  Raum hat: Der `PublicHeader` (Login, Admin-Login, Rechtskompass,
+  Demo-Videos) setzt `showLabelOnMobile`; Landingpage, Hauptnavigation und
+  API-Sandbox sind auf dem Handy voll und zeigen nur das Icon. Die
+  Hinweis-Glocke der Hauptnavigation nennt die Zahl der offenen (und darin
+  kritischen) Hinweise in `aria-label` und `title`, nicht nur im Zähler.
+- **Statische Blöcke = Default-Preset:** `:root` und `[data-theme="dark"]` in
+  `index.css` spiegeln `bau_orange` genau (Dunkel: Canvas `#14161A`, Surface
+  `#1B1E23`, Sunken `#101216`, Text `#ECEBE6`, Muted `#A8A69E`, Akzent
+  `#FB923C`, Border `#2E333A` / `#6B7484`, Fokus `#ECEBE6`). Sie gelten vor
+  dem React-Mount und tragen verschachtelte dunkle Inseln. Guard:
+  `frontend/src/theme/__tests__/themeParity.test.tsx`.
+- **Dunkle Insel:** Nur was eine dunkle Bühne braucht (3D-Canvas im
+  VR-Cockpit, `frontend/src/components/cockpit/VrStage.tsx`), trägt
+  selbst `data-theme="dark"` und ist mit „3D-Bühne" beschriftet. Die
+  Dunkel-Tokens des aktiven Mandanten stehen inline auf demselben Element
+  (`buildThemeVariables(branding, 'dark')` in
+  `frontend/src/theme/domTheme.ts`); ohne sie würde der statische
+  Block ein anderes Preset oder eine eigene Akzentfarbe in der Insel
+  überschreiben. Kopfzeile, Infobalken und Quick-Portals folgen dem aktiven
+  Modus. Ohne erkanntes Headset sind VR- und AR-Button sekundäre Buttons und
+  grauen auf 70 % ab (bei 50 % läge der Text im Hellmodus bei 3,3:1). Keine
+  `slate-*`/`gray-*`-Umwege.
+- **Seitenaufbau:** Die vier Module der Landingpage liegen in einem
+  asymmetrischen Raster (7/5 und 5/7 von 12 Spalten), nicht in vier gleichen
+  Kästen; der Abschnitt ist
+  `frontend/src/components/landing/LandingPillars.tsx`, die
+  Demo-Szenarien liegen in `landingScenarios.ts`. Die Schnellstart-Schritte
+  der API-Sandbox sitzen auf einer gemeinsamen Linie mit kurzem
+  Akzent-Segment (eine Folge: senden, abrufen); Micro-Labels stehen in
+  Normalschreibung. Jedes Band der Landingpage beginnt auf derselben linken
+  Kante wie die Marke: Das Seitenpolster liegt immer am zentrierten Container
+  (`max-w-6xl px-4`), nie am randvollen Abschnitt — sonst rückt der Inhalt am
+  Desktop um 16 px nach links.
+- **Video-Anleitungen:** Bis zum Klick steht eine getheme Startfläche
+  („Video abspielen"), der Player wird erst dann gemountet. Fehlt die Datei,
+  erscheint ein Hinweis — ein fehlgeschlagenes `<source>`-Element erreicht
+  den `onError` des `<video>` nie, deshalb liegt `src` direkt am Video. Die
+  Anzahl im Titel zählt aus den Daten. Filter-Chips (Videos, Rechtskompass)
+  sind 40 px hoch; das Suchfeld des Rechtskompass füllt am Handy die Zeile.
+  Guard für Aufbau, Video-Fläche und ein Erscheinungsbild von Sandbox und App:
+  `frontend/src/theme/__tests__/wave10aVisualGuards.test.tsx`.
+- **Scrim:** Overlays nutzen `bg-scrim` (`--zr-scrim`: Hell
+  `rgb(28 27 24 / 0.5)`, Dunkel `rgb(0 0 0 / 0.66)`) statt `bg-black/60`.
+  Tailwind 3.3 kompiliert `bg-[var(--zr-x)]/NN` nicht — Alpha braucht die
+  `--zr-*-rgb`-Kanäle oder einen eigenen Token.
+- **API-Sandbox** (`/api-sandbox/`, ohne Build-Step): dieselben `--zr-*`-Werte
+  in `theme.css` (`:root`, `[data-theme="dark"]` und ohne JS über
+  `prefers-color-scheme`), derselbe Speicherschlüssel, derselbe Schalter;
+  dessen Logik liegt in `theme.js`, nicht im API-Skript `app.js`. Sekundäre
+  Buttons ruhen auf `--zr-sunken` und heben beim Hover auf den eigenen Token
+  `--surface-hover` ab (Hell `#E5DFD3`, Dunkel `#1A1D23`). Sie soll wie die App
+  aussehen, nicht wie eine Fremd-Site: derselbe Schrift-Stack
+  (`Barlow → Segoe UI → system-ui`, `--font-sans`), dieselbe „TS"-Kachel wie
+  `BrandMark` und der Haupt-Header, Radien 6 px an Bedienelementen und 8 px an
+  Karten, DSGVO-Hinweis als eingezogener Kasten mit Warnkante statt
+  Vollbreite-Streifen, Nav am Handy in drei Spalten. Das Stylesheet ist nach
+  Verantwortung geteilt: `theme.css` (Tokens), `controls.css` (Bedienelemente,
+  Schalter), `styles.css` (Seite).
+- **Nicht enthalten:** ein Live-Listener auf `prefers-color-scheme` während
+  der laufenden Sitzung (Neuladen genügt).
+
+## Opt-in: 5. Oberflächen-Variante `brushed_graphite` (Studio-Prototyp)
+Schaltbare Variante im bestehenden Design-Umschalter
+(Einstellungen → Design & Kunden-Branding → Optische Oberflächen-Variante), als
+fünfter Wert neben `werkbank_klar`, `saas_modern`, `leitstand_kompakt` und
+`kontrast_barrierefrei`. Standard bleibt `werkbank_klar`; `index.css` und die
+vier bestehenden Varianten sind unverändert (Guard-Tests in
+`src/theme/__tests__/brushedGraphite.test.tsx`).
+
+- **Kein heller Grund:** Graphite rendert immer auf der Dunkelbasis
+  (`data-theme="dark"`, siehe `isDarkBase` in `theme/presets.ts`). Hell/Dunkel
+  wechselt nur die Tiefe: Hell = *Satin* (angehoben), Dunkel = *Graphit*.
+  Das gewählte Farbschema bleibt erhalten. Auf der Design-Karte heißt der
+  Schalter in diesem Zustand „Tiefe" (Satin heller / Graphit tiefer), und die
+  Swatches der Farbschemata zeigen die Graphit-Fläche statt ihrer Dunkeltöne.
+  Diese Graphit-Texte sind noch nicht übersetzt (Prototyp).
+- **Material statt Dekoration** (`theme/brushedGraphite.css`, jede Regel an
+  `[data-ui-variant="brushed_graphite"]` gebunden, nach `index.css` geladen):
+  feine Bürstung auf dem Canvas (SVG-Turbulence, einmal gerastert und gekachelt,
+  Alpha 0,012: nahe Schwarz ist eine 8-Bit-Stufe schon rund 12 % Helligkeit,
+  stärker geputzt bandet die Fläche), Satin-Schimmer auf Flächen, eine
+  Chrom-Lichtkante oben (`border-top-color`), versenkte Eingabefelder. Kein Glow,
+  keine Animation, keine `box-shadow`-Überschreibungen — Fokus-Ringe bleiben
+  unangetastet.
+
+| Token | Satin (Hell) | Graphit (Dunkel) |
+|---|---|---|
+| Canvas / Surface / Sunken | `#10141B` / `#171C25` / `#0B0E13` | `#0B0E13` / `#10141B` / `#07090D` |
+| Border / Border Strong | `#2A3342` / `#7D8A9E` | `#2A3342` / `#7D8A9E` |
+| Text Primary / Muted | `#EEF1F5` / `#A7B0BF` | `#EEF1F5` / `#A7B0BF` |
+| Success / Warning / Danger | `#67D6E6` / `#F0C75E` / `#EE8470` | identisch |
+
+- **Kontrast:** Text ≈ 16:1, Muted 8,8:1; Signale, Subtle-Flächen und die
+  Akzente aller fünf Presets ≥ 4,5:1 auf Graphit — per Test für beide Tiefen
+  abgesichert. Gefüllte Status-Buttons tragen dunkle Tinte
+  (`--zr-graphite-ink`), ihre Hover-Töne für Success und Danger kommen aus der
+  CSS und werden mitgeprüft. Chips und Badges mit rohen Tailwind-Paaren
+  (`bg-green-100 text-green-800`) folgen auf Graphit den Signal-Token — Fläche
+  und Text gemeinsam, nur am selben Element. Im Dunkelmodus der vier
+  bestehenden Varianten bleibt dieses Paar unbehandelt (heller Text auf blassem
+  Grund, `index.css`); dort bewusst nicht geändert.
+- **Betrieb:** Das Backend kennt den Wert erst nach Migration `c8d9e0f1a2b3`
+  (CHECK-Constraint `check_ui_variant_values`). Ohne Migration akzeptiert der
+  Parser den Wert, das Speichern endet mit 500 — erst migrieren, dann das
+  Frontend ausrollen. Ältere Bundles fallen auf `werkbank_klar` zurück.
+- **Visual Proof:** `node scripts/visual-proof-graphite.mjs [baseUrl]` gegen
+  `npm run preview`; PNGs in `frontend/visual-proof/graphite-*.png` für
+  1440×900 und 390×844. Bricht bei Seitenfehler, nicht angewandter Variante
+  oder horizontalem Überlauf ab.
+
 ## Typography
 - **Familie:** Barlow (DIN-1451-nah, OFL), self-hosted variable WOFF2
   (400/500/600/700), Fallback `"Segoe UI", system-ui, sans-serif`.
+  Kein Inter/Poppins als Monokultur.
 - **Display:** 32/36, 600, `-0.02em`; **H2:** 24/30, 600; **H3:** 18/24, 600.
 - **Body:** 16/24, 400; **Dense:** 14/20; **Label:** 13/18, 500.
 - **Zahlen:** `font-variant-numeric: tabular-nums`, 600, rechtsbündig;
@@ -61,7 +189,7 @@ für JS-freie Render in `:root` und `[data-theme="dark"]`).
 
 ## Layout & Elevation
 - **Grid:** Desktop Rail 232 + Haupt max. 1120 + Kontext 320; Seite
-  16/24/32; max. 1440. Mobil: Header 56, Bottom-Nav <= 5, Inhalt einspaltig.
+  16/24/32; max. 1440. Mobil: Header 56, Bottom-Nav ≤ 5, Inhalt einspaltig.
 - **Dichte:** Tabellenzeile 40 Desktop / 48 Mobil; Karten nur zur Gruppe,
   keine gleichförmigen 3er-Grids; asymmetrische Splits 2:1.
 - **Radien:** 4 Inputs/Chips, 6 Buttons, 8 Panels, 12 nur Dialog.
@@ -69,9 +197,39 @@ für JS-freie Render in `:root` und `[data-theme="dark"]`).
   größeren Schatten. Kein `shadow-xl`/`shadow-2xl`.
 - **Bewegung:** 150ms `color`/`transform`, 200ms Overlay; nie
   `transition: all`; `prefers-reduced-motion` ist Pflicht.
-- **Touch:** Primäraktion 48x48 (Mobil 56 hoch), Sekundär 44x44, 8–12 Abstand.
+- **Touch:** Primäraktion 48×48 (Mobil 56 hoch), Sekundär 44×44, 8–12 Abstand.
 - **Signatur:** die **Schichtkante** — 3px links an Zeilen, Karten und
   Schichtblöcken, Träger des Status, immer mit Icon + Text gepaart.
+
+## Multi-Device-Planer- & Arbeitsflächen-Standard (`<ResizableMaximizeCanvas>`)
+- **Verbindliches Prinzip:** Jede komplexe Planungs-, Schicht-, Kalender-,
+  Auswertungs- und Tabellen-Arbeitsfläche nutzt `<ResizableMaximizeCanvas>`
+  (`frontend/src/components/common/ResizableMaximizeCanvas.tsx`), damit weder
+  Container-Breiten (`max-w-[1440px]`, `max-w-5xl`) noch statische Höhen
+  Inhalte abschneiden oder Doppel-Scrollbars erzeugen.
+- **Desktop (`>= 1024 px`):**
+  - Kopfzeile mit Titel, kompakten Arbeitsflächen-Steuerelementen und
+    **Maximieren / Vollbild**-Schalter; **Doppelklick auf die Kopfzeile** oder
+    Klick auf den Button öffnet ein fokus-sicheres Vollbild-Overlay
+    (`fixed inset-3 z-40`), das sauber aus `MainLayout` ausbricht.
+  - Schließen jederzeit per `Escape`, sichtbarem `Zurück / Schließen`-Button
+    (`>= 44×44 px`) oder erneuten Doppelklick auf die Kopfzeile.
+  - Ziehbare Höhen-Anfasser am unteren Rand (mit `localStorage`-Persistenz je
+    `storageKey`) plus `Auto-Höhe`-Zurücksetzen-Button; optionaler
+    `?fullscreen=1`-Popout-Knopf für dedizierte Vollbild-Tabs / Zweitmonitor.
+- **Tablet (`768–1023 px`):**
+  - Volle Container-Breite, saubere horizontale Scrollführung innerhalb der
+    Arbeitsfläche mit festem (`sticky`) linkem Ressourcen-/Mitarbeiter-Kopf,
+    mindestens `44×44 px` Touch-Zielen und optionalem Kompakt-Vollbild.
+- **Smartphone (`< 768 px`):**
+  - Keine abgeschnittenen Ränder und keine erzwungene Min-Höhe (`h-auto`);
+    wo Tageskarten vorgesehen sind (z. B. Planer-Tageskarten,
+    Mitarbeiter-Karten), bleiben diese primär, während Tabellen-/Matrix-Ansichten
+    mit horizontalem Touch-Scroll und responsivem Vollbild (`fixed inset-3 z-40`)
+    bedienbar sind.
+- **A11y & Anti-Slop:** Alle Canvas-Steuerungen nutzen `--zr-*`-Tokens,
+  `1 px`-Kanten ohne `shadow-xl`/`shadow-2xl`, `150–200 ms`-Übergänge ohne
+  `transition-all` sowie `aria-expanded` / `role="dialog"` im Vollbild.
 
 ## Status-Rhythmik
 | Zustand | Farbe | Textbeispiel |
@@ -84,18 +242,25 @@ für JS-freie Render in `:root` und `[data-theme="dark"]`).
 Status steht überall an derselben Stelle, immer mit Icon **und** Text —
 nie nur Farbe. Keine dekorativen Punkte, keine pulsierenden Elemente.
 
-## Verbindliche Design-Invarianten
-- Keine Blau-/Lila-/Indigo-Verläufe, keine Glow-Effekte, kein Glassmorphism,
-  kein Gradient-Text.
-- Keine Emojis als UI-Icons, keine dekorativen Feature-3er-Grids.
-- Kein `rounded-2xl` auf verschachtelten Containern, kein `shadow-xl`/`shadow-2xl`,
-  kein `transition: all`.
-- Keine hartkodierten Primär-Hexwerte in `tailwind.config.js`, keine Icon-Buttons
-  ohne zugängliches Label, kein Nur-Farbe-Status, kein Placeholder-als-Label.
-- Keine gesperrten Großbuchstaben-Eyebrows, keine dekorativen Scheinkennzahlen.
+## Forbidden in This Repo (Anti-Slop Invariants)
+- Zero blue/purple/indigo gradients, zero glow orbs, zero glass stacks,
+  zero gradient text.
+- Zero emoji-as-icon, zero `✨`-badges, zero Sparkle-Hero, zero
+  three-equal-card feature grids.
+- Zero `rounded-2xl` on nested containers, zero `shadow-xl`/`shadow-2xl`
+  mush, zero `transition: all`.
+- Zero hardcoded `primary.*` orange hexes in `tailwind.config.js`, zero
+  icon-only buttons without accessible label, zero color-only status, zero
+  placeholder-as-label.
+- Zero uppercase tracked labels/eyebrows, zero decorative KPI counters or
+  fake charts.
 
-## Visuelle Qualitätssicherung
-UI-Änderungen werden bei `1440x900` (Desktop) und `390x844` (Mobil) für
-Cockpit, Zeiterfassung, Schichtplan, Einstellungen (Hell & Dunkel), Fehler-
-und Leerzustand per Playwright-Screenshots gegen WCAG-AA-Kontrast (`>= 4.5:1`)
-und Mindest-Touchflächen (`>= 44x44 px`) geprüft.
+## Visual Proof (Merge-Gate)
+Screenshots bei 1440×900 und 390×844 für Cockpit, Zeiterfassung,
+Schichtplan, Einstellungen (Design & Kunden-Branding, Hell & Dunkel), Fehler-
+und Leerzustand. Zero-Context-Kritiker (Goldfish) sieht nur die PNGs;
+`REJECT: AI-SLOP` bei ≥ 2 Veto-Punkten. Kontrast- und 44px-Prüfung laufen
+zusätzlich in CI.
+Wave 10A: `frontend/visual-proof/wave10a-*.png` — Landingpage,
+Login, Rechtskompass, Demo-Videos, API-Sandbox und VR-Cockpit (Bühne separat)
+je Hell und Dunkel, 1440×900 und 390×844.

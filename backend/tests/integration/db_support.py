@@ -150,6 +150,8 @@ def seed_identities(cur) -> None:
         """,
         (str(OTHER_TENANT_ID),),
     )
+    # erfasst_eigene_zeit follows the role (check_admin_readonly_kein_stempel):
+    # field roles stamp their own time, the admin account never does.
     for user_id, email, rolle in (
         (USER_ID, "test.user@testbetrieb.de", "mitarbeiter"),
         (ADMIN_ID, "test.admin@testbetrieb.de", "admin"),
@@ -158,12 +160,15 @@ def seed_identities(cur) -> None:
         cur.execute(
             """
             INSERT INTO mitarbeiter
-                (id, tenant_id, auth_user_id, email, name, rolle, is_active)
-            VALUES (%s, %s, %s, %s, 'Testperson', %s, true)
+                (id, tenant_id, auth_user_id, email, name, rolle,
+                 erfasst_eigene_zeit, is_active)
+            VALUES (%s, %s, %s, %s, 'Testperson', %s, %s, true)
             ON CONFLICT (id) DO UPDATE
                 SET auth_user_id = EXCLUDED.auth_user_id,
                     rolle = EXCLUDED.rolle,
+                    erfasst_eigene_zeit = EXCLUDED.erfasst_eigene_zeit,
                     is_active = true
             """,
-            (str(user_id), str(TENANT_ID), str(user_id), email, rolle),
+            (str(user_id), str(TENANT_ID), str(user_id), email, rolle,
+             rolle != "admin"),
         )

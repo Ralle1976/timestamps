@@ -6,3 +6,4 @@ export * from './ObjektHistorieAnsicht';
 export * from './ObjektHistorieLink';
 export * from './AuditSuchePanel';
 export * from './VerfahrensdokuKarte';
+export * from './ForensikTimeline';

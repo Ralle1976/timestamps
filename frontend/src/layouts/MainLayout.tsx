@@ -7,6 +7,7 @@
 
 import React from 'react';
 import { Header } from './Header';
+import { HinweisToaster } from './HinweisToaster';
 import { Navigation } from './Navigation';
 import { DemoBanner } from '../components/layout/DemoBanner';
 import { DemoScenarioGuide } from '../components/layout/DemoScenarioGuide';
@@ -42,6 +43,7 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
       </a>
       <DemoBanner />
       <Header />
+      <HinweisToaster />
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         <Navigation />
         <div className="flex min-w-0 flex-1 flex-col">

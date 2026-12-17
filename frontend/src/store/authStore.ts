@@ -170,7 +170,7 @@ export const useAuthStore = create<AuthState>()(
           set({ user, isAuthenticated: true, isLoading: false });
         } catch {
           // /me endete trotz Refresh-Versuch in 401 — api.ts hat bereits
-          // Tokens gelöscht und zu /login redirected; hier nur Zustand leeren.
+          // Tokens gelöscht und zum Login-Portal des Kontos redirected; hier nur Zustand leeren.
           authValidated = false;
           set({ user: null, isAuthenticated: false, isLoading: false });
         }

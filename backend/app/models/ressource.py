@@ -14,7 +14,7 @@ from uuid import UUID, uuid4
 
 from sqlalchemy import (
     text,
-    Boolean, Text, DateTime, Numeric, ForeignKey,
+    Boolean, String, Text, DateTime, Numeric, ForeignKey,
     CheckConstraint, UniqueConstraint
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -22,7 +22,7 @@ from sqlalchemy.dialects.postgresql import UUID as PostgreSQL_UUID
 
 from app.db.database import Base
 
-RESSOURCE_TYPEN = ("mitarbeiter", "maschine", "extern")
+RESSOURCE_TYPEN = ("mitarbeiter", "maschine", "extern", "fahrzeug")
 
 # Same format as arbeitszeitkalender.arbeitstage; kept as its own constant
 # so this model does not depend on a file other milestones edit.
@@ -54,7 +54,7 @@ class Ressource(Base):
     typ: Mapped[str] = mapped_column(
         Text,
         nullable=False,
-        comment="mitarbeiter | maschine | extern"
+        comment="mitarbeiter | maschine | extern | fahrzeug"
     )
     mitarbeiter_id: Mapped[Optional[UUID]] = mapped_column(
         PostgreSQL_UUID(as_uuid=True),
@@ -66,7 +66,12 @@ class Ressource(Base):
     kennzeichen: Mapped[Optional[str]] = mapped_column(
         Text,
         nullable=True,
-        comment="Inventory number or licence plate of a machine"
+        comment="Inventory number or licence plate of a machine or vehicle"
+    )
+    kategorie: Mapped[Optional[str]] = mapped_column(
+        String(100),
+        nullable=True,
+        comment="Vehicle category; only for typ = fahrzeug"
     )
     kolonne_id: Mapped[Optional[UUID]] = mapped_column(
         PostgreSQL_UUID(as_uuid=True),
@@ -128,11 +133,18 @@ class Ressource(Base):
     )
 
     __table_args__ = (
-        CheckConstraint("typ IN ('mitarbeiter', 'maschine', 'extern')", name="check_ressource_typ"),
+        CheckConstraint(
+            "typ IN ('mitarbeiter', 'maschine', 'extern', 'fahrzeug')",
+            name="check_ressource_typ",
+        ),
         CheckConstraint(
             "(typ = 'mitarbeiter' AND mitarbeiter_id IS NOT NULL) OR "
             "(typ <> 'mitarbeiter' AND mitarbeiter_id IS NULL AND name IS NOT NULL)",
             name="check_ressource_identitaet"
+        ),
+        CheckConstraint(
+            "kategorie IS NULL OR typ = 'fahrzeug'",
+            name="check_ressource_kategorie"
         ),
         CheckConstraint(
             "benoetigte_qualifikation_id IS NULL OR typ = 'maschine'",

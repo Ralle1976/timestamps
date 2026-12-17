@@ -287,7 +287,7 @@ export const KioskVerwaltungPage: React.FC = () => {
       </div>
 
       {pinFuer && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-4">
           <div role="dialog" aria-modal="true" className="w-full max-w-sm rounded-lg bg-surface p-6">
             <h2 className="text-lg font-semibold text-ink">
               PIN für {pinFuer.vorname} {pinFuer.nachname}

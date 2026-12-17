@@ -224,11 +224,17 @@ async def orders_import_vorlage(
     )
 
 
+MAX_EXPORT_RANGE_DAYS = 732
+
+
 def _validate_export_range(von_datum: date, bis_datum: date) -> None:
     if von_datum > bis_datum:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "von_datum muss <= bis_datum sein")
-    if (bis_datum - von_datum).days > 366:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Maximaler Zeitraum ist 366 Tage")
+    if (bis_datum - von_datum).days > MAX_EXPORT_RANGE_DAYS:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            f"Maximaler Zeitraum ist {MAX_EXPORT_RANGE_DAYS} Tage",
+        )
 
 
 def _matches_abteilung_filter(emp_abteilung: Optional[str], abteilung_filter: Optional[str]) -> bool:
@@ -287,6 +293,7 @@ async def export_zeitbuchungen(
     bis_datum: date = Query(...),
     abteilung: Optional[str] = Query(None),
     format: Literal["json", "csv"] = Query("json"),
+    limit: Optional[int] = Query(None, ge=1, le=50000),
     current_user: TokenPayload = Depends(require_backoffice),
     tenant_id: UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
@@ -301,35 +308,37 @@ async def export_zeitbuchungen(
     win_start = lokale_mitternacht(von_datum)
     win_end = lokale_mitternacht(bis_datum + timedelta(days=1))
 
-    buchung_rows = (
-        await db.execute(
-            select(Zeitbuchung, Mitarbeiter, Auftrag)
-            .join(Mitarbeiter, Zeitbuchung.user_id == Mitarbeiter.id)
-            .outerjoin(Auftrag, Zeitbuchung.auftrag_id == Auftrag.id)
-            .where(
-                Zeitbuchung.tenant_id == tenant_id,
-                Zeitbuchung.is_storniert.is_(False),
-                Zeitbuchung.start_zeit >= win_start,
-                Zeitbuchung.start_zeit < win_end,
-            )
-            .order_by(Zeitbuchung.start_zeit)
+    buchung_stmt = (
+        select(Zeitbuchung, Mitarbeiter, Auftrag)
+        .join(Mitarbeiter, Zeitbuchung.user_id == Mitarbeiter.id)
+        .outerjoin(Auftrag, Zeitbuchung.auftrag_id == Auftrag.id)
+        .where(
+            Zeitbuchung.tenant_id == tenant_id,
+            Zeitbuchung.is_storniert.is_(False),
+            Zeitbuchung.start_zeit >= win_start,
+            Zeitbuchung.start_zeit < win_end,
         )
-    ).all()
+        .order_by(Zeitbuchung.start_zeit)
+    )
+    if limit is not None:
+        buchung_stmt = buchung_stmt.limit(limit)
+    buchung_rows = (await db.execute(buchung_stmt)).all()
 
-    eintrag_rows = (
-        await db.execute(
-            select(Zeiteintrag, Mitarbeiter, Auftrag)
-            .join(Mitarbeiter, Zeiteintrag.user_id == Mitarbeiter.id)
-            .outerjoin(Auftrag, Zeiteintrag.auftrag_id == Auftrag.id)
-            .where(
-                Zeiteintrag.tenant_id == tenant_id,
-                Zeiteintrag.is_storniert.is_(False),
-                Zeiteintrag.timestamp >= win_start,
-                Zeiteintrag.timestamp < win_end,
-            )
-            .order_by(Zeiteintrag.timestamp)
+    eintrag_stmt = (
+        select(Zeiteintrag, Mitarbeiter, Auftrag)
+        .join(Mitarbeiter, Zeiteintrag.user_id == Mitarbeiter.id)
+        .outerjoin(Auftrag, Zeiteintrag.auftrag_id == Auftrag.id)
+        .where(
+            Zeiteintrag.tenant_id == tenant_id,
+            Zeiteintrag.is_storniert.is_(False),
+            Zeiteintrag.timestamp >= win_start,
+            Zeiteintrag.timestamp < win_end,
         )
-    ).all()
+        .order_by(Zeiteintrag.timestamp)
+    )
+    if limit is not None:
+        eintrag_stmt = eintrag_stmt.limit(limit)
+    eintrag_rows = (await db.execute(eintrag_stmt)).all()
 
     zeitbuchungen: List[Dict[str, Any]] = []
     for zb, emp, auftrag in buchung_rows:
@@ -366,6 +375,10 @@ async def export_zeitbuchungen(
             "auftrag_nummer": auftrag.nummer if auftrag else None, "herkunft": ze.herkunft,
         })
 
+    if limit is not None:
+        zeitbuchungen = zeitbuchungen[:limit]
+        zeiteintraege = zeiteintraege[:limit]
+
     if format == "csv":
         buf = io.StringIO(newline="")
         writer = csv.writer(buf, delimiter=";", quoting=csv.QUOTE_MINIMAL, lineterminator="\r\n")
@@ -391,7 +404,7 @@ async def export_zeitbuchungen(
             headers={"Content-Disposition": content_disposition(filename), "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store, private"},
         )
 
-    return {
+    payload: Dict[str, Any] = {
         "api_version": "v1",
         "von_datum": von_datum.isoformat(),
         "bis_datum": bis_datum.isoformat(),
@@ -400,6 +413,9 @@ async def export_zeitbuchungen(
         "zeitbuchungen": zeitbuchungen,
         "zeiteintraege": zeiteintraege,
     }
+    if limit is not None:
+        payload["limit"] = limit
+    return payload
 
 
 @router.get("/abwesenheiten/export")
@@ -409,6 +425,7 @@ async def export_abwesenheiten(
     von_datum: date = Query(...),
     bis_datum: date = Query(...),
     abteilung: Optional[str] = Query(None),
+    limit: Optional[int] = Query(None, ge=1, le=50000),
     current_user: TokenPayload = Depends(require_backoffice),
     tenant_id: UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
@@ -420,25 +437,26 @@ async def export_abwesenheiten(
         assert_department_access(scope, target_abteilung=abteilung, for_write=False)
 
     kol_map = await _load_kolonne_map(db, tenant_id, scope)
-    rows = (
-        await db.execute(
-            select(Antrag, Mitarbeiter)
-            .join(Mitarbeiter, Antrag.user_id == Mitarbeiter.id)
-            .where(
-                Antrag.tenant_id == tenant_id,
-                Antrag.von_datum <= bis_datum,
-                Antrag.bis_datum >= von_datum,
-                or_(
-                    Antrag.status == "genehmigt",
-                    and_(
-                        Antrag.typ.in_(("krank", "krank_ohne_lfz")),
-                        Antrag.status.in_(("genehmigt", "angezeigt")),
-                    ),
+    abw_stmt = (
+        select(Antrag, Mitarbeiter)
+        .join(Mitarbeiter, Antrag.user_id == Mitarbeiter.id)
+        .where(
+            Antrag.tenant_id == tenant_id,
+            Antrag.von_datum <= bis_datum,
+            Antrag.bis_datum >= von_datum,
+            or_(
+                Antrag.status == "genehmigt",
+                and_(
+                    Antrag.typ.in_(("krank", "krank_ohne_lfz")),
+                    Antrag.status.in_(("genehmigt", "angezeigt")),
                 ),
-            )
-            .order_by(Antrag.von_datum, Antrag.user_id)
+            ),
         )
-    ).all()
+        .order_by(Antrag.von_datum, Antrag.user_id)
+    )
+    if limit is not None:
+        abw_stmt = abw_stmt.limit(limit)
+    rows = (await db.execute(abw_stmt)).all()
 
     items: List[Dict[str, Any]] = []
     for antrag, emp in rows:
@@ -453,7 +471,10 @@ async def export_abwesenheiten(
             "dauer_stunden": str(Decimal(antrag.dauer_stunden).quantize(Decimal("0.01"))) if antrag.dauer_stunden is not None else None,
         })
 
-    return {
+    if limit is not None:
+        items = items[:limit]
+
+    abw_payload: Dict[str, Any] = {
         "api_version": "v1",
         "von_datum": von_datum.isoformat(),
         "bis_datum": bis_datum.isoformat(),
@@ -461,6 +482,9 @@ async def export_abwesenheiten(
         "anzahl": len(items),
         "abwesenheiten": items,
     }
+    if limit is not None:
+        abw_payload["limit"] = limit
+    return abw_payload
 
 
 @router.get("/mitarbeiter/export")

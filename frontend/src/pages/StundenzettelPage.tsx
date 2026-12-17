@@ -88,6 +88,7 @@ export const StundenzettelPage: React.FC = () => {
   const [fehler, setFehler] = useState<string | null>(null);
   const [stempelTage, setStempelTage] = useState<string[]>([]);
   const [meldung, setMeldung] = useState<string | null>(null);
+  const [matrixDirty, setMatrixDirty] = useState(false);
 
   const laden = useCallback(async () => {
     setIsLoading(true);
@@ -112,10 +113,19 @@ export const StundenzettelPage: React.FC = () => {
   }, [laden]);
 
   const oeffnen = async (id: string) => {
+    if (
+      matrixDirty &&
+      detail?.id !== id &&
+      typeof window !== 'undefined' &&
+      !window.confirm('Sie haben ungespeicherte Änderungen im aktuellen Entwurf. Wirklich wechseln und verwerfen?')
+    ) {
+      return;
+    }
     setFehler(null);
     setStempelTage([]);
     try {
       setDetail(await fetchStundenzettelDetail(id));
+      setMatrixDirty(false);
     } catch (err) {
       setFehler(getErrorMessage(err));
     }
@@ -132,6 +142,7 @@ export const StundenzettelPage: React.FC = () => {
     try {
       const neu = await createStundenzettel({ kw_start: kwStart });
       setDetail(neu);
+      setMatrixDirty(false);
       setMeldung('Woche angelegt.');
       await laden();
     } catch (err) {
@@ -148,6 +159,7 @@ export const StundenzettelPage: React.FC = () => {
     setMeldung(null);
     try {
       setDetail(await setStundenzettelPositionen(detail.id, { positionen }));
+      setMatrixDirty(false);
       setMeldung('Entwurf gespeichert.');
       await laden();
     } catch (err) {
@@ -159,6 +171,10 @@ export const StundenzettelPage: React.FC = () => {
 
   const aktion = async (art: Aktion, wert: { notiz?: string; grund?: string }) => {
     if (!detail) return;
+    if (art === 'abgeben' && matrixDirty) {
+      setFehler('Bitte speichern Sie zuerst Ihre ungespeicherten Änderungen im Entwurf, bevor Sie den Stundenzettel abgeben.');
+      return;
+    }
     setBusy(true);
     setFehler(null);
     setStempelTage([]);
@@ -303,6 +319,7 @@ export const StundenzettelPage: React.FC = () => {
                     editierbar={bearbeitbar}
                     speichert={busy}
                     onSpeichern={(positionen) => void speichern(positionen)}
+                    onDirtyChange={setMatrixDirty}
                   />
                 </CardContent>
               </Card>

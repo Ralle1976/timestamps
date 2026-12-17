@@ -192,7 +192,14 @@ async def test_admin_can_approve_deletion(db, deletion_service, admin_token, oth
 
     assert result["user_id"] == str(other_user_id)
     assert result["pseudonymized_at"]
-    assert set(result["tables_affected"]) == {"mitarbeiter", "zeiteintrag", "antrag"}
+    # Every table the pseudonymization touches is reported, rowcount aside.
+    assert set(result["tables_affected"]) == {
+        "mitarbeiter",
+        "merkmal_werte",
+        "zeiteintrag",
+        "zeiteintrag_leistungen",
+        "antrag",
+    }
     assert result["records_modified"]["mitarbeiter"] == 1
 
     # Der Antrag ist genehmigt und ausgeführt

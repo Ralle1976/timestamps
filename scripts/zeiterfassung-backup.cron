@@ -1,7 +1,7 @@
 # TimeStamps Zeiterfassung - backup jobs.
 # Repo file; install WITHOUT the ".cron" extension (cron.d ignores dotted
 # filenames) as /etc/cron.d/zeiterfassung-backup - see
-# docs/DEPLOYMENT_RUNBOOK.md
+# docs/deployment/BACKUP_RUNBOOK.md
 SHELL=/bin/sh
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 

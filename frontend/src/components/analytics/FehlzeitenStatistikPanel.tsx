@@ -2,12 +2,14 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Activity, Download, FileSpreadsheet, Printer, Users } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Card, CardContent, CardHeader, CardTitle, ErrorBanner, Spinner } from '../common';
+import { EfzgHinweisSlot } from './EfzgHinweisSlot';
 import {
   fetchFehlzeitenstatistik,
   getErrorMessage,
   savePortfolioExport,
   type FehlzeitenResponse,
 } from '../../services';
+import { EfzgUeberwachungBanner } from './EfzgUeberwachungBanner';
 
 interface Props {
   canExport?: boolean;
@@ -235,6 +237,8 @@ export const FehlzeitenStatistikPanel: React.FC<Props> = ({ canExport = true }) 
             </Card>
           </div>
 
+          <EfzgUeberwachungBanner ueberwachung={daten.efzg_ueberwachung} />
+
           {/* Aussagekräftige SVG-Diagramme: Monatsverlauf + Mitarbeiter-Ausfallquoten */}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <Card variant="elevated">
@@ -320,33 +324,41 @@ export const FehlzeitenStatistikPanel: React.FC<Props> = ({ canExport = true }) 
             </Card>
           </div>
 
+          <EfzgHinweisSlot
+            krankOhneLfzTage={daten.summe.krank_ohne_lfz_tage}
+            betroffeneNamen={daten.mitarbeiter
+              .filter((m) => m.krank_ohne_lfz_tage > 0)
+              .map((m) => m.name)}
+            zeitraumLabel={`${von} bis ${bis}`}
+          />
+
           {/* Detailtabelle */}
           <Card variant="bordered">
             <CardContent className="overflow-x-auto py-3">
               <table className="min-w-full text-xs">
                 <thead className="bg-surface-sunken text-[11px] uppercase text-ink-muted">
                   <tr>
-                    <th className="px-2 py-2 text-left">Mitarbeiter</th>
-                    <th className="px-2 py-2 text-right">Urlaub (T)</th>
-                    <th className="px-2 py-2 text-right">Krank LFZ (T)</th>
-                    <th className="px-2 py-2 text-right">Krank o. LFZ (T)</th>
-                    <th className="px-2 py-2 text-right">ÜA / FZA (T)</th>
-                    <th className="px-2 py-2 text-right">Krank %</th>
-                    <th className="px-2 py-2 text-right">Ausfall %</th>
-                    <th className="px-2 py-2 text-right" title="Bradford-Faktor (Episoden² × Krankheitstage)">Bradford</th>
+                    <th className="px-2 py-2 text-left whitespace-nowrap">Mitarbeiter</th>
+                    <th className="px-2 py-2 text-right whitespace-nowrap">Urlaub (T)</th>
+                    <th className="px-2 py-2 text-right whitespace-nowrap">Krank LFZ (T)</th>
+                    <th className="px-2 py-2 text-right whitespace-nowrap">Krank o. LFZ (T)</th>
+                    <th className="px-2 py-2 text-right whitespace-nowrap">ÜA / FZA (T)</th>
+                    <th className="px-2 py-2 text-right whitespace-nowrap">Krank %</th>
+                    <th className="px-2 py-2 text-right whitespace-nowrap">Ausfall %</th>
+                    <th className="px-2 py-2 text-right whitespace-nowrap" title="Bradford-Faktor (Episoden² × Krankheitstage)">Bradford</th>
                   </tr>
                 </thead>
                 <tbody>
                   {daten.mitarbeiter.map((m) => (
                     <tr key={m.user_id} className="border-t border-ink-border/70">
-                      <td className="px-2 py-1.5 font-medium text-ink">{m.name}</td>
-                      <td className="px-2 py-1.5 text-right tabular-nums">{m.urlaub_tage}</td>
-                      <td className="px-2 py-1.5 text-right tabular-nums text-danger-600">{m.krank_lfz_tage}</td>
-                      <td className="px-2 py-1.5 text-right tabular-nums">{m.krank_ohne_lfz_tage}</td>
-                      <td className="px-2 py-1.5 text-right tabular-nums">{m.fza_tage}</td>
-                      <td className="px-2 py-1.5 text-right font-semibold tabular-nums">{m.krank_quote_prozent} %</td>
-                      <td className="px-2 py-1.5 text-right tabular-nums">{m.ausfall_quote_prozent} %</td>
-                      <td className="px-2 py-1.5 text-right tabular-nums">{m.bradford_faktor}</td>
+                      <td className="px-2 py-1.5 font-medium text-ink whitespace-nowrap">{m.name}</td>
+                      <td className="px-2 py-1.5 text-right tabular-nums whitespace-nowrap">{m.urlaub_tage}</td>
+                      <td className="px-2 py-1.5 text-right tabular-nums text-danger-600 whitespace-nowrap">{m.krank_lfz_tage}</td>
+                      <td className="px-2 py-1.5 text-right tabular-nums whitespace-nowrap">{m.krank_ohne_lfz_tage}</td>
+                      <td className="px-2 py-1.5 text-right tabular-nums whitespace-nowrap">{m.fza_tage}</td>
+                      <td className="px-2 py-1.5 text-right font-semibold tabular-nums whitespace-nowrap">{m.krank_quote_prozent} %</td>
+                      <td className="px-2 py-1.5 text-right tabular-nums whitespace-nowrap">{m.ausfall_quote_prozent} %</td>
+                      <td className="px-2 py-1.5 text-right tabular-nums whitespace-nowrap">{m.bradford_faktor}</td>
                     </tr>
                   ))}
                 </tbody>

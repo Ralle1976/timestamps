@@ -36,7 +36,6 @@ from app.schemas.arbeitszeitkalender import (
 from app.services.feiertagskalender import (
     feiertage_fuer_jahr,
     region_gueltig,
-    regionen,
 )
 from app.services.soll_arbeitszeit_service import SollArbeitszeitService
 import structlog

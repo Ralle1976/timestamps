@@ -7,7 +7,7 @@ herunterladen und stornieren (GoBD, Grund-Pflicht). Alles hinter dem
 Feature-Flag-Gate (403 wenn Modul aus).
 """
 import uuid
-from typing import List, Optional
+from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession

@@ -588,6 +588,8 @@
     "brandNameLabel": "Header Brand Name (optional)",
     "brandNamePlaceholder": "e.g. Acme Construction Ltd. (blank = TimeStamps)",
     "colorModeLabel": "Color Mode",
+    "light": "Light",
+    "dark": "Dark",
     "lightMode": "Light Mode",
     "darkMode": "Dark Mode",
     "previewActiveBadge": "Live preview active (unsaved changes)",

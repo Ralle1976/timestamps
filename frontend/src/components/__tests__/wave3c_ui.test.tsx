@@ -480,11 +480,34 @@ describe('Wave 3C UI, API Contracts, Stage 3 Anti-Slop & 6-Language i18n/RTL', (
 
     const einsatzHtml = renderToStaticMarkup(
       <EinsatzDialog
-        zelle={{ zeile: { mitarbeiter_id: 'm1', name: 'Max', konflikte: [], abwesenheiten: [] } as never, datum: '2026-12-12', slot: 'tag', einsatz: null }}
+        zelle={{
+          zeile: {
+            zeile_id: 'm1',
+            ressource_typ: 'mitarbeiter',
+            mitarbeiter_id: 'm1',
+            kennzeichen: null,
+            kategorie: null,
+            name: 'Max',
+            abteilung: null,
+            kolonne_id: null,
+            kolonne_name: null,
+            qualifikation_id: null,
+            qualifikation_name: null,
+            abwesenheiten: [],
+            einsaetze: [],
+            konflikte: [],
+          },
+          datum: '2026-12-12',
+          slot: 'tag',
+          einsatz: null,
+        }}
         optionen={{ abteilungen: [], kolonnen: [], auftraege: [], maschinen: [], qualifikationen: [] }}
         alleZeilen={null}
+        ressourcenZeilen={[]}
+        defaultTyp="mitarbeiter"
         land="DE"
         range={null}
+        onRessourceAnlegen={vi.fn()}
         onSpeichern={vi.fn()}
         onStorno={vi.fn()}
         onClose={vi.fn()}

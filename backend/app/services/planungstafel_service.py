@@ -5,11 +5,16 @@ Board-Assembly fuer Planer-Sicht und DSGVO-maskierte Monitor-Sicht.
 Das Masking ist eine WHITELIST im Monitor-Pfad: der Monitor-Builder
 kennt keine Grund-/Typ-/Lohnfelder und schreibt Abwesenheiten immer
 als 'Abwesend'. Konflikte (Doppelbelegung, Abwesenheit,
-Maschinen-Kollision, inaktiver Auftrag) werden serverseitig erkannt.
+Maschinen-Kollision, inaktiver Auftrag, Wegezeit) werden serverseitig
+erkannt. Die Zeilen-Assembler (Mitarbeiter + Fahrzeug-/Maschinen-
+Ressourcen) und der Domain-Fehler liegen in planungstafel_ressourcen.py,
+die Tafel-Filter in planungstafel_regeln.py.
+
+Sick-Guard: Ein Einsatz auf einen Tag mit genehmigter oder angezeigter
+Abwesenheit (Krankmeldung, § 5 EFZG) wird beim Anlegen, Verschieben und
+Umplanen abgelehnt - ausser er ist oder wird abgesagt.
 """
-from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
-from decimal import Decimal
 from typing import Dict, List, Optional
 from uuid import UUID, uuid4
 
@@ -20,69 +25,30 @@ import structlog
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import (
-    Einsatz, Maschine, PlanungsAnsicht, MonitorGeraet, Mitarbeiter, Antrag,
+    Einsatz, Maschine, PlanungsAnsicht, MonitorGeraet,
 )
 from app.models.planungstafel_schemas import (
     BOARD_LIMIT_DAYS,
-    AbwesenheitOut, BoardOptionen, BoardResponse, EinsatzOut, KonfliktOut,
-    MonitorAbwesenheitOut, MonitorBoardResponse, MonitorEinsatzOut, MonitorZeileOut,
-    EinsatzRequest, MaschineRequest, AnsichtRequest,
-    ZeileOut,
+    BoardResponse, EinsatzRequest, MaschineRequest,
+    MonitorAbwesenheitOut, MonitorBoardResponse, MonitorEinsatzOut,
+    MonitorZeileOut, PlanerRessourceRequest, AnsichtRequest,
 )
 from app.repositories.planungstafel_repo import PlanungstafelRepo
+from app.services.planungstafel_dock import lade_auftrags_dock
+from app.services.planungstafel_regeln import BoardFilter, apply_filter
+from app.services.planungstafel_ressourcen import (
+    PlanungstafelFehler,  # noqa: F401 - Re-Export fuer Router und Tests
+    TYP_LABELS,  # noqa: F401 - Re-Export
+    baue_mitarbeiter_zeilen,
+    baue_ressourcen_zeilen,
+    board_optionen,
+    create_ressource as create_planer_ressource,
+    pruefe_haupt_ressource,
+)
 
 logger = structlog.get_logger()
 
 ABWESEND_LABEL = "Abwesend"
-
-TYP_LABELS = {
-    "urlaub": "Urlaub",
-    "krank": "Krank mit LFZ",
-    "krank_ohne_lfz": "Krank ohne LFZ (> 6 W.)",
-    "fza": "Überstundenabbau",
-    "gleitzeit": "Gleitzeit",
-    "sonderurlaub": "Sonderurlaub",
-    "unbezahlt": "Sonstige Fehlzeit (unbezahlt)",
-    "kind_krank": "Kind-Krank",
-    "berufsschule": "Berufsschule",
-    "fortbildung": "Fortbildung",
-    "mutterschutz": "Mutterschutz",
-    "elternzeit": "Elternzeit",
-    "kurzarbeit": "Kurzarbeit",
-    "saison_kug": "Saison-KUG",
-}
-
-SLOT_STUNDEN = {
-    "tag": Decimal(8),
-    "frueh": Decimal(8),
-    "spaet": Decimal(8),
-    "nacht": Decimal(8),
-}
-
-
-@dataclass
-class BoardFilter:
-    abteilung: Optional[str] = None
-    kolonne_id: Optional[UUID] = None
-    qualifikation_id: Optional[UUID] = None
-    maschine_id: Optional[UUID] = None
-    auftrag_id: Optional[UUID] = None
-    status: Optional[str] = None
-    nur_konflikte: bool = False
-
-    def is_empty(self) -> bool:
-        return all(
-            getattr(self, f) is None or getattr(self, f) is False
-            for f in ("abteilung", "kolonne_id", "qualifikation_id", "maschine_id", "auftrag_id", "status", "nur_konflikte")
-        )
-
-
-class PlanungstafelFehler(Exception):
-    """Domain-Fehler mit HTTP-Mapping im Router."""
-    def __init__(self, text: str, status_code: int = 400):
-        self.text = text
-        self.status_code = status_code
-        super().__init__(text)
 
 
 class PlanungstafelService:
@@ -108,6 +74,10 @@ class PlanungstafelService:
         einsaetze = await self.repo.list_einsaetze(
             tenant_id=tenant_id, von=von, bis=bis,
         )
+        vortag = von - timedelta(days=1)
+        vortag_einsaetze = await self.repo.list_einsaetze(
+            tenant_id=tenant_id, von=vortag, bis=vortag,
+        )
         abwesenheiten = await self.repo.list_abwesenheiten(
             tenant_id=tenant_id, von=von, bis=bis,
         )
@@ -115,26 +85,30 @@ class PlanungstafelService:
         auftraege = await self.repo.list_auftraege(tenant_id=tenant_id)
         maschinen = await self.repo.list_maschinen(tenant_id=tenant_id)
         qualifikationen = await self.repo.list_qualifikationen(tenant_id=tenant_id)
+        ressourcen = await self.repo.list_planbare_ressourcen(tenant_id=tenant_id)
+        # Standort-Pins nur der Auftraege, deren Einsaetze die Wegezeit-Regel vergleicht
+        gepruefte_auftraege = dict.fromkeys(
+            e.auftrag_id for e in [*einsaetze, *vortag_einsaetze] if e.auftrag_id
+        )
+        standorte_fn = getattr(self.repo, "list_primare_standorte", None)
+        standorte = (
+            await standorte_fn(tenant_id=tenant_id, auftrag_ids=list(gepruefte_auftraege))
+            if callable(standorte_fn) else {}
+        )
 
         soll_map: Dict[UUID, float] = {}
         feiertage_map: Dict[str, str] = {}
+        soll_pro_tag: Dict[UUID, Dict[str, float]] = {}
         soll_fn = getattr(self.repo, "soll_stunden_und_feiertage", None)
         if callable(soll_fn):
-            soll_map, feiertage_map = await soll_fn(
-                tenant_id=tenant_id,
+            soll_map, feiertage_map, soll_pro_tag = await soll_fn(
+                tenant_id=tenant_id, von=von, bis=bis,
                 mitarbeiter_ids=[m.id for m in mitarbeiter_liste],
-                von=von,
-                bis=bis,
             )
 
-        optionen = BoardOptionen(
-            abteilungen=sorted({
-                m.abteilung for m in mitarbeiter_liste if m.abteilung
-            }),
-            kolonnen=[{"id": str(k.id), "name": k.name} for k in kolonnen],
-            auftraege=[{"id": str(a.id), "name": a.name, "status": a.status} for a in auftraege],
-            maschinen=[{"id": str(m.id), "name": m.name, "nummer": m.nummer} for m in maschinen],
-            qualifikationen=[{"id": str(q.id), "name": q.name} for q in qualifikationen],
+        optionen = await board_optionen(
+            self.repo, tenant_id=tenant_id, mitarbeiter=mitarbeiter_liste, kolonnen=kolonnen,
+            auftraege=auftraege, maschinen=maschinen, qualifikationen=qualifikationen,
         )
 
         # Lookup-Maps
@@ -144,130 +118,42 @@ class PlanungstafelService:
         kolonne_name = {k.id: k.name for k in kolonnen}
         qualifikation_name = {q.id: q.name for q in qualifikationen}
 
-        # Konflikt-Index: (mitarbeiter_id, datum, slot) -> Anzahl aktiver Einsaetze
-        slot_count: Dict[tuple, int] = {}
-        for e in einsaetze:
-            key = (e.mitarbeiter_id, e.datum, e.slot)
-            slot_count[key] = slot_count.get(key, 0) + 1
-        maschine_slot_count: Dict[tuple, int] = {}
-        for e in einsaetze:
-            if e.maschine_id:
-                mkey = (e.maschine_id, e.datum, e.slot)
-                maschine_slot_count[mkey] = maschine_slot_count.get(mkey, 0) + 1
-
-        # Abwesenheits-Index je Mitarbeiter: Liste (von, bis)
-        abw_index: Dict[UUID, list] = {}
-        for a in abwesenheiten:
-            abw_index.setdefault(a.user_id, []).append((a.von_datum, a.bis_datum))
-
-        einsaetze_je_ma: Dict[UUID, List[Einsatz]] = {}
-        for e in einsaetze:
-            einsaetze_je_ma.setdefault(e.mitarbeiter_id, []).append(e)
-
-        zeilen: List[ZeileOut] = []
-        for m in mitarbeiter_liste:
-            meine = einsaetze_je_ma.get(m.id, [])
-            konflikte: List[KonfliktOut] = []
-            for e in meine:
-                if slot_count[(e.mitarbeiter_id, e.datum, e.slot)] > 1:
-                    konflikte.append(KonfliktOut(
-                        typ="doppelbelegung",
-                        mitarbeiter_id=m.id,
-                        datum=e.datum,
-                        slot=e.slot,
-                        text="Mitarbeiter ist im selben Slot doppelt eingeteilt",
-                    ))
-                if e.maschine_id and maschine_slot_count[(e.maschine_id, e.datum, e.slot)] > 1:
-                    konflikte.append(KonfliktOut(
-                        typ="maschinenkonflikt",
-                        mitarbeiter_id=m.id,
-                        datum=e.datum,
-                        slot=e.slot,
-                        text="Maschine ist im selben Slot doppelt belegt",
-                    ))
-                if e.auftrag_id and auftrag_aktiv.get(e.auftrag_id) is False:
-                    konflikte.append(KonfliktOut(
-                        typ="auftrag_inaktiv",
-                        mitarbeiter_id=m.id,
-                        datum=e.datum,
-                        slot=e.slot,
-                        text="Einsatz auf pausiertem/abgeschlossenem Auftrag",
-                    ))
-                for (avon, abis) in abw_index.get(m.id, []):
-                    if avon <= e.datum <= abis:
-                        konflikte.append(KonfliktOut(
-                            typ="abwesenheit",
-                            mitarbeiter_id=m.id,
-                            datum=e.datum,
-                            slot=e.slot,
-                            text="Einsatz überschneidet sich mit genehmigter Abwesenheit",
-                        ))
-                        break
-
-            # ArbZG § 5 Ruhezeit (< 11h): Nachtschicht am Tag D -> Früh-/Tagschicht am Tag D+1
-            nacht_daten = {e.datum for e in meine if e.slot == "nacht" and e.status != "abgesagt"}
-            for e in meine:
-                if e.status != "abgesagt" and e.slot in ("frueh", "tag"):
-                    prev_day = e.datum - timedelta(days=1)
-                    if prev_day in nacht_daten:
-                        konflikte.append(KonfliktOut(
-                            typ="ruhezeit",
-                            mitarbeiter_id=m.id,
-                            datum=e.datum,
-                            slot=e.slot,
-                            text="Ruhezeit-Verstoß (§ 5 ArbZG): Weniger als 11 h zwischen Nacht- und Folgeschicht",
-                        ))
-
-            plan_sum = sum(
-                _einsatz_dauer_stunden(e) for e in meine if e.status != "abgesagt"
-            )
-
-            zeile = ZeileOut(
-                mitarbeiter_id=m.id,
-                name=m.name,
-                abteilung=m.abteilung,
-                kolonne_id=m.kolonne_id,
-                kolonne_name=kolonne_name.get(m.kolonne_id) if m.kolonne_id else None,
-                qualifikation_id=m.qualifikation_id,
-                qualifikation_name=(
-                    qualifikation_name.get(m.qualifikation_id)
-                    if m.qualifikation_id else None
-                ),
-                soll_stunden=round(soll_map.get(m.id, 0.0), 2),
-                plan_stunden=round(plan_sum, 2),
-                abwesenheiten=[
-                    AbwesenheitOut(
-                        von_datum=a.von_datum,
-                        bis_datum=a.bis_datum,
-                        typ=a.typ,
-                        typ_label=TYP_LABELS.get(a.typ, a.typ.title()),
-                    )
-                    for a in abwesenheiten if a.user_id == m.id
-                ],
-                einsaetze=[
-                    EinsatzOut(
-                        id=e.id,
-                        mitarbeiter_id=e.mitarbeiter_id,
-                        datum=e.datum,
-                        slot=e.slot,
-                        start_zeit=e.start_zeit,
-                        end_zeit=e.end_zeit,
-                        status=e.status,
-                        notiz=e.notiz,
-                        auftrag_id=e.auftrag_id,
-                        kolonne_id=e.kolonne_id,
-                        maschine_id=e.maschine_id,
-                        maschine_name=(maschine_name.get(e.maschine_id) if e.maschine_id else None),
-                        auftrag_name=(auftrag_name.get(e.auftrag_id) if e.auftrag_id else None),
-                    )
-                    for e in meine
-                ],
-                konflikte=konflikte,
-            )
-            zeilen.append(zeile)
-
+        zeilen = baue_mitarbeiter_zeilen(
+            mitarbeiter_liste=mitarbeiter_liste,
+            einsaetze=einsaetze,
+            abwesenheiten=abwesenheiten,
+            soll_map=soll_map,
+            kolonne_name=kolonne_name,
+            auftrag_name=auftrag_name,
+            auftrag_aktiv=auftrag_aktiv,
+            maschine_name=maschine_name,
+            qualifikation_name=qualifikation_name,
+            soll_pro_tag=soll_pro_tag,
+            vortag_einsaetze=vortag_einsaetze,
+            standorte=standorte,
+        )
         zeilen = apply_filter(zeilen, filter)
-        return BoardResponse(von=von, bis=bis, feiertage=feiertage_map, optionen=optionen, zeilen=zeilen)
+
+        ressourcen_zeilen = baue_ressourcen_zeilen(
+            ressourcen=ressourcen,
+            einsaetze=einsaetze,
+            kolonne_name=kolonne_name,
+            auftrag_name=auftrag_name,
+            maschine_name=maschine_name,
+            vortag_einsaetze=vortag_einsaetze,
+            standorte=standorte,
+        )
+
+        auftrags_dock = await lade_auftrags_dock(
+            self.repo, tenant_id=tenant_id, auftraege=auftraege,
+            maschinen=maschinen, qualifikationen=qualifikationen,
+            mitarbeiter=mitarbeiter_liste, ressourcen=ressourcen,
+        )
+        return BoardResponse(
+            von=von, bis=bis, feiertage=feiertage_map, optionen=optionen,
+            zeilen=zeilen, ressourcen_zeilen=ressourcen_zeilen,
+            auftrags_dock=auftrags_dock,
+        )
 
     # --- Monitor (DSGVO-Whitelist) ----------------------------------------
 
@@ -292,6 +178,8 @@ class PlanungstafelService:
         maschine_name = {m.id: m.name for m in maschinen}
         kolonne_name = {k.id: k.name for k in kolonnen}
 
+        # Ressourcen-gefuehrte Einsaetze (mitarbeiter_id NULL) landen unter
+        # dem Schluessel None und treffen keine Mitarbeiter-Zeile.
         einsaetze_je_ma: Dict[UUID, List[Einsatz]] = {}
         for e in einsaetze:
             einsaetze_je_ma.setdefault(e.mitarbeiter_id, []).append(e)
@@ -300,50 +188,82 @@ class PlanungstafelService:
         for a in abwesenheiten:
             abw_index.setdefault(a.user_id, []).append((a.von_datum, a.bis_datum))
 
-        zeilen: List[MonitorZeileOut] = []
+        zeilen = []
         for m in mitarbeiter_liste:
-            zeilen.append(MonitorZeileOut(
-                name=m.name,
-                kolonne_name=(kolonne_name.get(m.kolonne_id) if m.kolonne_id else None),
-                abteilung=m.abteilung,
-                einsaetze=[
-                    MonitorEinsatzOut(
-                        datum=e.datum,
-                        slot=e.slot,
-                        status=e.status,
-                        auftrag_name=(auftrag_name.get(e.auftrag_id) if e.auftrag_id else None),
-                        maschine_name=(maschine_name.get(e.maschine_id) if e.maschine_id else None),
-                    )
-                    for e in einsaetze_je_ma.get(m.id, [])
-                ],
-                abwesenheiten=[
-                    MonitorAbwesenheitOut(von_datum=avon, bis_datum=abis, label=ABWESEND_LABEL)
-                    for (avon, abis) in abw_index.get(m.id, [])
-                ],
+            zeilen.append(_monitor_zeile(
+                m,
+                einsaetze=einsaetze_je_ma.get(m.id, []),
+                abwesenheiten=abw_index.get(m.id, []),
+                kolonne_name=kolonne_name,
+                auftrag_name=auftrag_name,
+                maschine_name=maschine_name,
             ))
         return MonitorBoardResponse(von=von, bis=bis, generiert_am=datetime.utcnow(), zeilen=zeilen)
 
     # --- Einsatz-CRUD -------------------------------------------------------
 
+    async def _blockiere_bei_abwesenheit(
+        self, *, tenant_id: UUID, mitarbeiter, datum: date,
+    ) -> None:
+        """Tag mit genehmigter oder angezeigter Abwesenheit (§ 5 EFZG): fuer
+        diesen Mitarbeiter wird kein Einsatz geplant oder verschoben."""
+        abw_fn = getattr(self.repo, "has_approved_absence", None)
+        abw = (
+            await abw_fn(tenant_id=tenant_id, mitarbeiter_id=mitarbeiter.id, datum=datum)
+            if callable(abw_fn) else None
+        )
+        if abw is None:
+            return
+        art = (
+            "eine angezeigte Abwesenheit" if abw.status == "angezeigt"
+            else "eine genehmigte Abwesenheit"
+        )
+        raise PlanungstafelFehler(
+            f"Einsatz blockiert: Für {mitarbeiter.name} liegt am {datum.isoformat()} "
+            f"{art} ({TYP_LABELS.get(abw.typ, abw.typ)}) vor.",
+            422,
+        )
+
     async def create_einsatz(self, *, tenant_id: UUID, user_id: UUID, data: EinsatzRequest) -> Einsatz:
-        if data.mitarbeiter_id is None:
-            raise PlanungstafelFehler("mitarbeiter_id erforderlich", 422)
+        if data.mitarbeiter_id is not None and data.ressource_id is not None:
+            raise PlanungstafelFehler(
+                "genau eine Haupt-Ressource angeben: mitarbeiter_id oder ressource_id", 422,
+            )
+        if data.mitarbeiter_id is None and data.ressource_id is None:
+            raise PlanungstafelFehler("mitarbeiter_id oder ressource_id erforderlich", 422)
+
+        if data.ressource_id is not None:
+            await pruefe_haupt_ressource(
+                self.repo, tenant_id=tenant_id, ressource_id=data.ressource_id,
+            )
+            einsatz = Einsatz(
+                tenant_id=tenant_id,
+                mitarbeiter_id=None,
+                ressource_id=data.ressource_id,
+                auftrag_id=data.auftrag_id,
+                kolonne_id=data.kolonne_id,
+                maschine_id=None,
+                datum=data.datum,
+                slot=data.slot,
+                start_zeit=data.start_zeit,
+                end_zeit=data.end_zeit,
+                status=data.status,
+                notiz=data.notiz,
+            )
+            self.session.add(einsatz)
+            await self.session.flush()
+            await self.session.refresh(einsatz)
+            return einsatz
+
         mitarbeiter = await self.repo.get_mitarbeiter(tenant_id=tenant_id, mitarbeiter_id=data.mitarbeiter_id)
         if mitarbeiter is None:
             raise PlanungstafelFehler("Mitarbeiter existiert nicht im Mandanten", 404)
         if not mitarbeiter.is_active:
             raise PlanungstafelFehler("Mitarbeiter ist deaktiviert", 422)
-        abw_fn = getattr(self.repo, "has_approved_absence", None)
-        if callable(abw_fn):
-            abw = await abw_fn(
-                tenant_id=tenant_id, mitarbeiter_id=data.mitarbeiter_id, datum=data.datum,
+        if data.status != "abgesagt":
+            await self._blockiere_bei_abwesenheit(
+                tenant_id=tenant_id, mitarbeiter=mitarbeiter, datum=data.datum,
             )
-            if abw is not None:
-                raise PlanungstafelFehler(
-                    f"Einsatz blockiert: Für {mitarbeiter.name} liegt am {data.datum.isoformat()} "
-                    f"eine genehmigte Abwesenheit ({TYP_LABELS.get(abw.typ, abw.typ)}) vor.",
-                    422,
-                )
         einsatz = Einsatz(
             tenant_id=tenant_id,
             mitarbeiter_id=data.mitarbeiter_id,
@@ -368,26 +288,17 @@ class PlanungstafelService:
         einsatz = await self.repo.get_einsatz(tenant_id=tenant_id, einsatz_id=einsatz_id)
         if einsatz is None or einsatz.is_storniert:
             raise PlanungstafelFehler("Einsatz nicht gefunden", 404)
-        if data.mitarbeiter_id:
-            mitarbeiter = await self.repo.get_mitarbeiter(
-                tenant_id=tenant_id, mitarbeiter_id=data.mitarbeiter_id,
+        if data.mitarbeiter_id is not None and data.ressource_id is not None:
+            raise PlanungstafelFehler(
+                "genau eine Haupt-Ressource angeben: mitarbeiter_id oder ressource_id", 422,
             )
-            if mitarbeiter is None:
-                raise PlanungstafelFehler("Mitarbeiter existiert nicht im Mandanten", 404)
-            ziel_datum = data.datum or einsatz.datum
-            abw_fn = getattr(self.repo, "has_approved_absence", None)
-            if callable(abw_fn):
-                abw = await abw_fn(
-                    tenant_id=tenant_id, mitarbeiter_id=data.mitarbeiter_id, datum=ziel_datum,
-                )
-                if abw is not None:
-                    raise PlanungstafelFehler(
-                        f"Einsatz blockiert: Für {mitarbeiter.name} liegt am {ziel_datum.isoformat()} "
-                        f"eine genehmigte Abwesenheit ({TYP_LABELS.get(abw.typ, abw.typ)}) vor.",
-                        422,
-                    )
-        fields = {
-            "mitarbeiter_id": data.mitarbeiter_id,
+
+        # Status nur anfassen, wenn der Client ihn nennt: ein reines Verschieben
+        # darf einen abgesagten Einsatz nicht still reaktivieren.
+        status_gesendet = "status" in data.model_fields_set
+        status = data.status if status_gesendet else einsatz.status
+
+        felder = {
             "auftrag_id": data.auftrag_id,
             "kolonne_id": data.kolonne_id,
             "maschine_id": data.maschine_id,
@@ -395,10 +306,45 @@ class PlanungstafelService:
             "slot": data.slot,
             "start_zeit": data.start_zeit,
             "end_zeit": data.end_zeit,
-            "status": data.status,
         }
-        fields = {k: v for k, v in fields.items() if v is not None}
-        einsatz = await self.repo.update_einsatz(einsatz, fields=fields)
+        felder = {k: v for k, v in felder.items() if v is not None}
+        if status_gesendet:
+            felder["status"] = data.status
+
+        if data.ressource_id is not None:
+            await pruefe_haupt_ressource(
+                self.repo, tenant_id=tenant_id, ressource_id=data.ressource_id,
+            )
+            felder.update({
+                "ressource_id": data.ressource_id,
+                "mitarbeiter_id": None,
+                "maschine_id": data.maschine_id,
+            })
+        else:
+            # Ohne neue ID zaehlt der gespeicherte Mitarbeiter: auch ein neues
+            # Datum allein kann den Einsatz auf einen Abwesenheitstag schieben.
+            mitarbeiter_id = data.mitarbeiter_id or einsatz.mitarbeiter_id
+            if mitarbeiter_id is not None:
+                mitarbeiter = await self.repo.get_mitarbeiter(
+                    tenant_id=tenant_id, mitarbeiter_id=mitarbeiter_id,
+                )
+                if mitarbeiter is None:
+                    raise PlanungstafelFehler("Mitarbeiter existiert nicht im Mandanten", 404)
+                if data.mitarbeiter_id is not None and not mitarbeiter.is_active:
+                    raise PlanungstafelFehler("Mitarbeiter ist deaktiviert", 422)
+                if status != "abgesagt":
+                    await self._blockiere_bei_abwesenheit(
+                        tenant_id=tenant_id, mitarbeiter=mitarbeiter,
+                        datum=data.datum or einsatz.datum,
+                    )
+                if data.mitarbeiter_id is not None:
+                    felder.update({
+                        "mitarbeiter_id": data.mitarbeiter_id,
+                        "ressource_id": None,
+                    })
+        # Weder noch: Haupt-Ressource unangetastet lassen (aeltere Caller).
+
+        einsatz = await self.repo.update_einsatz(einsatz, fields=felder)
         return einsatz
 
     async def storno_einsatz(self, *, tenant_id: UUID, einsatz_id: UUID) -> Einsatz:
@@ -406,6 +352,18 @@ class PlanungstafelService:
         if einsatz is None:
             raise PlanungstafelFehler("Einsatz nicht gefunden", 404)
         return await self.repo.storno_einsatz(einsatz)
+
+    # --- Ressourcen-Schnellanlage (Planer) ---------------------------------
+
+    async def create_ressource(
+        self, *, tenant_id: UUID, user_id: UUID, data: PlanerRessourceRequest,
+        ip_adresse: Optional[str] = None, user_agent: Optional[str] = None,
+    ):
+        return await create_planer_ressource(
+            self.session,
+            tenant_id=tenant_id, user_id=user_id, data=data,
+            ip_adresse=ip_adresse, user_agent=user_agent,
+        )
 
     # --- Maschinen-CRUD -----------------------------------------------------
 
@@ -509,36 +467,26 @@ class PlanungstafelService:
         return bcrypt.checkpw(pin.encode("utf-8"), settings_row.monitor_pin_hash.encode("utf-8"))
 
 
-def apply_filter(zeilen, filter: "BoardFilter"):
-    """Filtert Board-Zeilen nach den Tafel-Filtern (OR-Logik je Kategorie)."""
-    out = list(zeilen)
-    if filter.abteilung:
-        out = [z for z in out if z.abteilung == filter.abteilung]
-    if filter.kolonne_id:
-        out = [z for z in out if z.kolonne_id == filter.kolonne_id]
-    if filter.qualifikation_id:
-        out = [z for z in out if z.qualifikation_id == filter.qualifikation_id]
-    if filter.maschine_id:
-        out = [z for z in out if any(e.maschine_id == filter.maschine_id for e in z.einsaetze)]
-    if filter.auftrag_id:
-        out = [z for z in out if any(e.auftrag_id == filter.auftrag_id for e in z.einsaetze)]
-    if filter.status:
-        if filter.status == "abwesend":
-            out = [z for z in out if z.abwesenheiten]
-        else:
-            out = [z for z in out if any(e.status == filter.status for e in z.einsaetze)]
-    if filter.nur_konflikte:
-        out = [z for z in out if z.konflikte]
-    return out
-
-
-def _einsatz_dauer_stunden(e: Einsatz) -> float:
-    if getattr(e, "start_zeit", None) and getattr(e, "end_zeit", None):
-        sh = e.start_zeit.hour + e.start_zeit.minute / 60.0
-        eh = e.end_zeit.hour + e.end_zeit.minute / 60.0
-        diff = eh - sh if eh > sh else (eh + 24.0) - sh
-        return round(diff, 2)
-    return float(SLOT_STUNDEN.get(e.slot, Decimal(8)))
+def _monitor_zeile(m, *, einsaetze, abwesenheiten, kolonne_name, auftrag_name, maschine_name):
+    return MonitorZeileOut(
+        name=m.name,
+        kolonne_name=(kolonne_name.get(m.kolonne_id) if m.kolonne_id else None),
+        abteilung=m.abteilung,
+        einsaetze=[
+            MonitorEinsatzOut(
+                datum=e.datum,
+                slot=e.slot,
+                status=e.status,
+                auftrag_name=(auftrag_name.get(e.auftrag_id) if e.auftrag_id else None),
+                maschine_name=(maschine_name.get(e.maschine_id) if e.maschine_id else None),
+            )
+            for e in einsaetze
+        ],
+        abwesenheiten=[
+            MonitorAbwesenheitOut(von_datum=avon, bis_datum=abis, label=ABWESEND_LABEL)
+            for (avon, abis) in abwesenheiten
+        ],
+    )
 
 
 def _hash_token(token: str) -> str:

@@ -93,7 +93,7 @@ async def list_leistungen(
     leistungen = await AuftragsLeistungRepo(db).list(
         tenant_id=tenant_id, auftrag_id=auftrag_id, nur_aktive=nur_aktive
     )
-    return [_leistung_response(l) for l in leistungen]
+    return [_leistung_response(leistung) for leistung in leistungen]
 
 
 # =============================================================================

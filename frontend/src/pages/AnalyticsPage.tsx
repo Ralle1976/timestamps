@@ -13,16 +13,13 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import {
   BarChart3,
-  Briefcase,
   CalendarDays,
-  ClipboardList,
   Clock,
-  HeartPulse,
   Info,
-  MapPin,
   ShieldCheck,
   TrendingUp,
 } from 'lucide-react';
+import { AnalyticsTabBar, type AuswertungTab, WunschberichtBuilder } from '../components/analytics';
 import toast from 'react-hot-toast';
 import { MainLayout } from '../layouts';
 import { BereichsHistorieButton } from '../components/audit';
@@ -40,15 +37,18 @@ import {
 import { DOMAIN_TOOLTIPS } from '../data/helpContent';
 import {
   AnalyticsToolbar,
+  ArbeitsnachweisPanel,
   BalkenDiagramm,
+  BetriebsstatistikPanel,
   ComplianceBadge,
+  DsgvoKonformitaetPanel,
   FehlzeitenStatistikPanel,
+  FeldzeitStatistikPanel,
   KpiKarte,
   LeistungsnachweisPanel,
   MitarbeiterTabelle,
   OsmRouteTimelineViewer,
   ZeitkartePanel,
-  ZielgruppenPortfolioCard,
 } from '../components/analytics';
 import { useAuth } from '../hooks';
 import { useI18n } from '../i18n';
@@ -78,8 +78,6 @@ const COMPLIANCE_TON: Record<ComplianceStatus, KpiTone> = {
 };
 
 const SEITENGROESSE = 100;
-
-type AuswertungTab = 'zeitkarte' | 'leistungsnachweis' | 'fehlzeiten' | 'uebersicht' | 'gps';
 
 export const AnalyticsPage: React.FC = () => {
   const { employeeId, period } = useParams<{ employeeId?: string; period?: string }>();
@@ -175,87 +173,15 @@ export const AnalyticsPage: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div
-              role="tablist"
-              aria-label="Auswertungsansicht"
-              className="inline-flex overflow-hidden rounded-md border border-ink-strong bg-surface"
-            >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={tab === 'zeitkarte'}
-                onClick={() => setTab('zeitkarte')}
-                className={
-                  tab === 'zeitkarte'
-                    ? 'inline-flex min-h-[44px] items-center gap-1.5 bg-primary-600 px-3.5 py-2 text-xs font-semibold text-white transition-colors duration-150'
-                    : 'inline-flex min-h-[44px] items-center gap-1.5 bg-surface px-3.5 py-2 text-xs font-medium text-ink transition-colors duration-150 hover:bg-surface-sunken'
-                }
-              >
-                <ClipboardList className="h-4 w-4" aria-hidden="true" />
-                Zeitkarte (Woche / Monat)
-              </button>
-              <button
-                type="button"
-                role="tab"
-                data-testid="analytics-tab-leistungsnachweis"
-                aria-selected={tab === 'leistungsnachweis'}
-                onClick={() => setTab('leistungsnachweis')}
-                className={
-                  tab === 'leistungsnachweis'
-                    ? 'inline-flex min-h-[44px] items-center gap-1.5 bg-primary-600 px-3.5 py-2 text-xs font-semibold text-white transition-colors duration-150'
-                    : 'inline-flex min-h-[44px] items-center gap-1.5 bg-surface px-3.5 py-2 text-xs font-medium text-ink transition-colors duration-150 hover:bg-surface-sunken'
-                }
-              >
-                <Briefcase className="h-4 w-4" aria-hidden="true" />
-                Leistungsnachweis
-              </button>
-              <button
-                type="button"
-                role="tab"
-                data-testid="analytics-tab-fehlzeiten"
-                aria-selected={tab === 'fehlzeiten'}
-                onClick={() => setTab('fehlzeiten')}
-                className={
-                  tab === 'fehlzeiten'
-                    ? 'inline-flex min-h-[44px] items-center gap-1.5 bg-primary-600 px-3.5 py-2 text-xs font-semibold text-white transition-colors duration-150'
-                    : 'inline-flex min-h-[44px] items-center gap-1.5 bg-surface px-3.5 py-2 text-xs font-medium text-ink transition-colors duration-150 hover:bg-surface-sunken'
-                }
-              >
-                <HeartPulse className="h-4 w-4" aria-hidden="true" />
-                Fehlzeiten
-              </button>
-              {(canViewTeamAnalytics || isKolonnenführer) && (
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={tab === 'uebersicht'}
-                  onClick={() => setTab('uebersicht')}
-                  className={
-                    tab === 'uebersicht'
-                      ? 'inline-flex min-h-[44px] items-center gap-1.5 bg-primary-600 px-3.5 py-2 text-xs font-semibold text-white transition-colors duration-150'
-                      : 'inline-flex min-h-[44px] items-center gap-1.5 bg-surface px-3.5 py-2 text-xs font-medium text-ink transition-colors duration-150 hover:bg-surface-sunken'
-                  }
-                >
-                  <BarChart3 className="h-4 w-4" aria-hidden="true" />
-                  Gesamtübersicht
-                </button>
-              )}
-              <button
-                type="button"
-                role="tab"
-                data-testid="analytics-tab-gps"
-                aria-selected={tab === 'gps'}
-                onClick={() => setTab('gps')}
-                className={
-                  tab === 'gps'
-                    ? 'inline-flex min-h-[44px] items-center gap-1.5 bg-primary-600 px-3.5 py-2 text-xs font-semibold text-white transition-colors duration-150'
-                    : 'inline-flex min-h-[44px] items-center gap-1.5 bg-surface px-3.5 py-2 text-xs font-medium text-ink transition-colors duration-150 hover:bg-surface-sunken'
-                }
-              >
-                <MapPin className="h-4 w-4" aria-hidden="true" />
-                {t('gps.analytics.tabLabel')}
-              </button>
-            </div>
+            <AnalyticsTabBar
+              tab={tab}
+              onSelect={setTab}
+              canViewTeamAnalytics={canViewTeamAnalytics}
+              isKolonnenfuehrer={isKolonnenführer}
+              isAdmin={isAdmin}
+              isPruefer={user?.rolle === 'pruefer_readonly'}
+              gpsLabel={t('gps.analytics.tabLabel')}
+            />
             <BereichsHistorieButton bereich="auswertung" label="Historie" />
           </div>
         </div>
@@ -271,12 +197,25 @@ export const AnalyticsPage: React.FC = () => {
             onExport={(art, userId) => void handleExport(art, userId)}
             initialUserId={employeeId}
           />
+        ) : tab === 'arbeitsnachweis' ? (
+          <ArbeitsnachweisPanel
+            canExport={canViewTeamAnalytics || isKolonnenführer}
+            initialUserId={employeeId}
+          />
         ) : tab === 'leistungsnachweis' ? (
           <LeistungsnachweisPanel canExport={canViewTeamAnalytics || isKolonnenführer} />
         ) : tab === 'fehlzeiten' ? (
           <FehlzeitenStatistikPanel canExport={canViewTeamAnalytics || isKolonnenführer} />
+        ) : tab === 'feldzeit' ? (
+          <FeldzeitStatistikPanel canExport={canViewTeamAnalytics || isKolonnenführer} />
+        ) : tab === 'betriebsstatistik' ? (
+          <BetriebsstatistikPanel canExport={canViewTeamAnalytics || isKolonnenführer} />
+        ) : tab === 'dsgvo' ? (
+          <DsgvoKonformitaetPanel canExport={isAdmin || user?.rolle === 'pruefer_readonly'} />
         ) : tab === 'gps' ? (
           <OsmRouteTimelineViewer initialUserId={employeeId} />
+        ) : tab === 'wunschbericht' ? (
+          <WunschberichtBuilder />
         ) : (
           <div className="space-y-5">
             <AnalyticsToolbar
@@ -454,8 +393,6 @@ export const AnalyticsPage: React.FC = () => {
                     <MitarbeiterTabelle kennzahlen={daten.kennzahlen} />
                   </CardContent>
                 </Card>
-
-                <ZielgruppenPortfolioCard />
               </>
             ) : (
               <EmptyState

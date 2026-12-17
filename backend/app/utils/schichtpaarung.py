@@ -23,6 +23,16 @@ LOKALE_ZEITZONE = ZoneInfo("Europe/Berlin")
 
 Schicht = Tuple[datetime, Optional[datetime]]
 
+# Gemeinsam fuer ArbZG-Gate und Korrektur-Vorschau: pause_ende ist eine
+# Arbeitsaufnahme, beginnt aber keine Schicht - auch wenn es nach dem Gehen
+# liegt (gerundete Automatik-Pause); sonst waere es ein Weg um die Ruhezeit (#38).
+SCHICHTBEGINN_TYPEN = ("kommen", "dienstgang")
+ARBEITSAUFNAHME_TYPEN = SCHICHTBEGINN_TYPEN + ("pause_ende",)
+# Eintraege, die eine Schicht beginnen oder beenden: Ruhezeit-Gate und
+# /meine/status lesen nur die zwei neuesten davon, damit Pausen-Stempel das
+# letzte Gehen nicht aus einem begrenzten Abfragefenster draengen koennen.
+SCHICHTGRENZEN_TYPEN = ("gehen",) + SCHICHTBEGINN_TYPEN
+
 
 def aware(ts: datetime) -> datetime:
     """DB/asyncpg liefert aware timestamps; naive (Tests) gelten als UTC."""

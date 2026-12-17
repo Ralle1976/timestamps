@@ -7,7 +7,7 @@ Zeitstempel und Hash-Nachweis. Kein Cloud-Dienst, keine externen Assets.
 """
 import base64
 import io
-from datetime import datetime, timezone
+from datetime import datetime
 from decimal import Decimal
 from typing import Optional
 

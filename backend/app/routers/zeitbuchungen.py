@@ -11,7 +11,6 @@ from fastapi import APIRouter, Depends, HTTPException, status, Request, Query
 from app.core.limiter import limiter
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from types import SimpleNamespace
 from typing import Dict, List, Optional, Tuple
 import uuid
 

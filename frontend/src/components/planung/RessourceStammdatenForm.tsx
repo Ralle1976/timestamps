@@ -72,10 +72,18 @@ export const RessourceStammdatenForm: React.FC<RessourceStammdatenFormProps> = (
             <input value={form.name} onChange={(event) => setzen('name', event.target.value)} className={EINGABE} />
           </label>
         )}
-        {detail.typ === 'maschine' && (
+        {(detail.typ === 'maschine' || detail.typ === 'fahrzeug') && (
           <label>
-            <span className="text-xs font-medium text-ink">Kennzeichen / Inventar</span>
+            <span className="text-xs font-medium text-ink">
+              {detail.typ === 'maschine' ? 'Kennzeichen / Inventar' : 'Kennzeichen'}
+            </span>
             <input value={form.kennzeichen} onChange={(event) => setzen('kennzeichen', event.target.value)} className={EINGABE} />
+          </label>
+        )}
+        {detail.typ === 'fahrzeug' && (
+          <label>
+            <span className="text-xs font-medium text-ink">Kategorie</span>
+            <input value={form.kategorie} onChange={(event) => setzen('kategorie', event.target.value)} className={EINGABE} />
           </label>
         )}
         {detail.typ === 'maschine' && (

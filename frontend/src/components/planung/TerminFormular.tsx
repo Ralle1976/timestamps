@@ -49,7 +49,7 @@ export const TerminFormular: React.FC<TerminFormularProps> = ({
   gesperrt,
 }) => {
   const nachTyp = useMemo(() => {
-    const gruppen: Record<string, Ressource[]> = { mitarbeiter: [], maschine: [], extern: [] };
+    const gruppen: Record<string, Ressource[]> = { mitarbeiter: [], fahrzeug: [], maschine: [], extern: [] };
     ressourcen.filter((ressource) => ressource.ist_aktiv).forEach((ressource) => {
       gruppen[ressource.typ].push(ressource);
     });
@@ -165,10 +165,10 @@ export const TerminFormular: React.FC<TerminFormularProps> = ({
       <fieldset className="sm:col-span-2">
         <legend className="text-xs font-medium text-ink">Ressourcen</legend>
         <div className="mt-1 max-h-40 space-y-2 overflow-y-auto rounded-md border border-ink-border p-2">
-          {(['mitarbeiter', 'maschine', 'extern'] as const).map((typ) => (
+          {(['mitarbeiter', 'fahrzeug', 'maschine', 'extern'] as const).map((typ) => (
             <div key={typ}>
               <p className="text-[11px] uppercase tracking-wide text-ink-muted">
-                {typ === 'mitarbeiter' ? 'Mitarbeiter' : typ === 'maschine' ? 'Maschinen' : 'Externe'}
+                {typ === 'mitarbeiter' ? 'Mitarbeiter' : typ === 'fahrzeug' ? 'Fahrzeuge' : typ === 'maschine' ? 'Maschinen' : 'Externe'}
               </p>
               {nachTyp[typ].length === 0 && <p className="text-xs text-ink-muted">keine</p>}
               {nachTyp[typ].map((ressource) => (

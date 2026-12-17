@@ -6,6 +6,7 @@
  */
 
 import React from 'react';
+import { ResizableMaximizeCanvas } from '../common';
 import type { PlanResponse, SchichtDefinition } from '../../services/schichtplanService';
 import { cn } from '../../utils';
 
@@ -62,8 +63,14 @@ export const PlanGrid: React.FC<PlanGridProps> = ({ plan, definitionen }) => {
   }
 
   return (
-    <div className="space-y-3">
-      {/* Legende: immer Code + Text + Zeit (nie Farbe allein) */}
+    <ResizableMaximizeCanvas
+      storageKey="schichtplan-grid"
+      title="Schichtplan-Raster"
+      subtitle={`${plan.tage.length} Tage · ${gruppen.length} Gruppen`}
+      isPrimary
+    >
+      <div className="space-y-3">
+        {/* Legende: immer Code + Text + Zeit (nie Farbe allein) */}
       <div
         className="flex flex-wrap items-center gap-2 rounded-lg border border-ink-border bg-surface px-3 py-2 text-xs"
         aria-label="Schichtlegende"
@@ -227,6 +234,7 @@ export const PlanGrid: React.FC<PlanGridProps> = ({ plan, definitionen }) => {
           </tbody>
         </table>
       </div>
-    </div>
+      </div>
+    </ResizableMaximizeCanvas>
   );
 };

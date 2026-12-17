@@ -6,7 +6,7 @@ refresh rotation, logout, password management). Kept separate from
 schemas.py (file-size governance).
 """
 from datetime import datetime
-from typing import List, Literal, Optional
+from typing import List, Optional
 from uuid import UUID
 
 from pydantic import BaseModel, Field
@@ -89,6 +89,8 @@ class PasswordResetResponse(BaseModel):
 class DemoStatusResponse(BaseModel):
     demo_mode: bool
     reset_interval: str = "stündlich"
+    shared_tenant_slug: Optional[str] = None
+    shared_tenant_name: Optional[str] = None
     sandbox_active: bool = False
     sandbox_slug: Optional[str] = None
     sandbox_expires_at: Optional[datetime] = None
@@ -112,6 +114,7 @@ class DemoSandboxResponse(BaseModel):
     sandbox_active: bool = True
     sandbox_id: UUID
     sandbox_slug: str
+    sandbox_name: Optional[str] = None
     sandbox_expires_at: datetime
     sandbox_ttl_sec: int = 3600
     clone_duration_ms: float = 0.0
@@ -124,3 +127,4 @@ class DemoLoginRequest(BaseModel):
         pattern=r"^(admin|kolonnenführer|kolonnenfuehrer|kolonnenfuehrer_multi|mitarbeiter|mitarbeiter_auftrag|"
         r"disponent|projektleiter|sachbearbeiter_lohn|pruefer_readonly)$"
     )
+    sandbox: Optional[bool] = None

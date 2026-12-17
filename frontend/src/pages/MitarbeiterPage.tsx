@@ -26,7 +26,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { MainLayout } from '../layouts';
-import { Button, Card, CardContent, CardHeader, CardTitle, EmployeeAvatar, Spinner } from '../components/common';
+import { Button, Card, CardContent, CardHeader, CardTitle, EmployeeAvatar, ResizableMaximizeCanvas, Spinner } from '../components/common';
 import {
   MitarbeiterDetailDrawer,
   type DrawerTab,
@@ -987,7 +987,13 @@ export const MitarbeiterPage: React.FC = () => {
             <Spinner />
           </div>
         ) : ansicht === 'tabelle' ? (
-          <div className="overflow-x-auto rounded-lg border border-ink-border bg-surface">
+          <ResizableMaximizeCanvas
+            storageKey="mitarbeiter-tabelle"
+            title="Mitarbeitertabelle"
+            subtitle={`${gefilterteRows.length} Mitarbeiter`}
+            isPrimary
+          >
+            <div className="overflow-x-auto rounded-lg border border-ink-border bg-surface">
             <table className="min-w-full divide-y divide-ink-border text-sm">
               <thead className="bg-surface-sunken text-left text-xs font-semibold text-ink-muted">
                 <tr>
@@ -1089,7 +1095,8 @@ export const MitarbeiterPage: React.FC = () => {
                 })}
               </tbody>
             </table>
-          </div>
+            </div>
+          </ResizableMaximizeCanvas>
         ) : (
           <div className="grid grid-cols-1 gap-3">
             {gefilterteRows.map((emp) => {

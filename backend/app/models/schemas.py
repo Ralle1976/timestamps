@@ -2,10 +2,9 @@
 TimeStamps Backend - Pydantic Schemas
 Secure input validation models for all API endpoints
 """
-from pydantic import AliasChoices, BaseModel, Field, field_validator, model_validator, EmailStr, ConfigDict, ValidationInfo
-from typing import Optional, List, TYPE_CHECKING
+from pydantic import BaseModel, Field, field_validator, model_validator, EmailStr, ConfigDict, ValidationInfo
+from typing import Any, Dict, List, Optional
 from datetime import datetime, date, time, timedelta
-from enum import Enum
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 import uuid
 import re
@@ -13,9 +12,6 @@ import re
 from app.schemas.gps import (
     AuftragStandortCreateRequest,
     AuftragStandortResponse,
-    GpsPlatform,
-    GpsSourceHint,
-    GpsStatus,
 )
 
 
@@ -89,6 +85,8 @@ class AntragResponse(BaseModel):
     gegenvorschlag_grund: Optional[str] = None
     gegenvorschlag_von: Optional[uuid.UUID] = None
     gegenvorschlag_am: Optional[datetime] = None
+    warnungen: List[str] = Field(default_factory=list)
+    efzg_hinweis: Optional[Dict[str, Any]] = None
     created_at: datetime
 
     class Config:

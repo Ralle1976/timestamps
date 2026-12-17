@@ -15,7 +15,6 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 import structlog
 
-from app.core.abteilung_rbac import resolve_department_scope
 from app.core.auth import (
     TokenPayload,
     get_current_tenant_id,
@@ -48,6 +47,7 @@ from app.services.antrag_service import (
     pruefe_urlaubskontingent,
 )
 from app.services.audit_history_helper import actor_role_for, record_change_history
+from app.services.efzg_ueberwachung import pruefe_efzg_bei_antrag
 
 logger = structlog.get_logger()
 
@@ -114,6 +114,19 @@ async def create_antrag(
     is_anzeige = data.typ in (AntragTyp.KRANK.value, AntragTyp.KRANK_OHNE_LFZ.value)
     antrag_status = AntragStatus.ANGEZEIGT.value if is_anzeige else AntragStatus.OFFEN.value
     anzeige_zeitpunkt = datetime.now(timezone.utc) if is_anzeige else None
+    efzg_hinweis = (
+        await pruefe_efzg_bei_antrag(
+            db,
+            tenant_id=tenant_id,
+            user_id=ziel_user_id,
+            typ=data.typ,
+            von_datum=data.von_datum,
+            bis_datum=data.bis_datum,
+        )
+        if is_anzeige
+        else None
+    )
+    warnungen = [efzg_hinweis["meldung"]] if efzg_hinweis else []
 
     try:
         antrag = await antrag_repo.create(
@@ -166,7 +179,7 @@ async def create_antrag(
         logger.error("create_antrag_persist_failed", tenant_id=str(tenant_id), user_id=str(ziel_user_id))
         raise
 
-    return antrag_response(antrag)
+    return antrag_response(antrag, warnungen=warnungen, efzg_hinweis=efzg_hinweis)
 
 
 @router.get("", response_model=List[AntragResponse])

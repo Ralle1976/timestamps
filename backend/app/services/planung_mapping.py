@@ -50,6 +50,7 @@ def ressource_out(ressource: Ressource) -> Dict:
         "name": ressource.anzeigename,
         "mitarbeiter_id": ressource.mitarbeiter_id,
         "kennzeichen": ressource.kennzeichen,
+        "kategorie": ressource.kategorie,
         "kolonne_id": ressource.plan_kolonne_id,
         "benoetigte_qualifikation": qualifikation_kurz(ressource.benoetigte_qualifikation),
         "arbeitstage": ressource.arbeitstage_liste,

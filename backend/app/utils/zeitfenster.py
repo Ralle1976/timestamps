@@ -8,6 +8,8 @@ Diese Helfer uebersetzen Kalendertage in ein inklusives UTC-Fenster.
 from datetime import date, datetime, timedelta, timezone
 from typing import Optional, Tuple
 
+from sqlalchemy import Date, ColumnElement, func
+
 from app.utils.schichtpaarung import LOKALE_ZEITZONE
 
 
@@ -29,6 +31,35 @@ def tageszeitraum(
         else None
     )
     return start, ende
+
+
+# Ausserhalb dieses Bereichs scheitert die Fensterrechnung (Jahr 0, nach dem
+# letzten Datum) - und keine Zeitwirtschaft hat Daten von vor 1900.
+_FRUEHESTENS = date(1900, 1, 1)
+_SPAETESTENS = date(9999, 12, 30)
+
+
+def pruefe_zeitraum(von: date, bis: date, max_tage: int = 366) -> None:
+    """Wirft ValueError, wenn Von nach Bis liegt oder der Zeitraum zu lang ist."""
+    if von > bis:
+        raise ValueError("Das Von-Datum liegt nach dem Bis-Datum.")
+    if (bis - von).days + 1 > max_tage:
+        raise ValueError(f"Der Zeitraum darf höchstens {max_tage} Tage umfassen.")
+    if von < _FRUEHESTENS or bis > _SPAETESTENS:
+        raise ValueError(
+            f"Das Datum liegt außerhalb des unterstützten Bereichs "
+            f"({_FRUEHESTENS:%d.%m.%Y} bis {_SPAETESTENS:%d.%m.%Y})."
+        )
+
+
+def berlin(spalte: ColumnElement) -> ColumnElement:
+    """Zeitstempel in Ortszeit (Europe/Berlin), in SQL gerechnet."""
+    return func.timezone(LOKALE_ZEITZONE.key, spalte)
+
+
+def lokaler_tag(spalte: ColumnElement) -> ColumnElement:
+    """Kalendertag (Europe/Berlin) einer Zeitzonen-Spalte, in SQL gerechnet."""
+    return berlin(spalte).cast(Date)
 
 
 def ist_reiner_tag(ts: datetime) -> bool:

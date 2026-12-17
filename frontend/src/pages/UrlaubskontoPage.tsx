@@ -10,6 +10,7 @@ import { Link } from 'react-router-dom';
 import { CalendarDays, Plus, Search, Wallet } from 'lucide-react';
 import { MainLayout } from '../layouts';
 import { Button, ErrorBanner } from '../components/common';
+import { ScenarioPickerLauncher } from '../components/hilfe';
 import { AbwesenheitsMatrix } from '../components/urlaub/AbwesenheitsMatrix';
 import { UrlaubBewegungenSection } from '../components/urlaub/UrlaubBewegungenSection';
 import { useAuth } from '../hooks';
@@ -166,6 +167,7 @@ export const UrlaubskontoPage: React.FC = () => {
                 aria-label="Jahr"
               />
             </label>
+            <ScenarioPickerLauncher variant="compact" initialCategory="zeiterfassung" buttonLabel="Assistent" />
           </div>
         </div>
 

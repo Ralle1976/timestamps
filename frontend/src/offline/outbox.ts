@@ -3,8 +3,8 @@
  *
  * Stempeln/Notiz/Storno ohne Netz landen hier statt im Nirgendwo; der
  * Sync-Engine (syncEngine.ts) spielt sie FIFO nach, sobald wieder online.
- * Konflikt-Operationen (409/422 beim Nachspielen) bleiben sichtbar, bis
- * der Nutzer sie verwirft — Daten werden nie still verworfen.
+ * Konflikt-Operationen (403/409/422 beim Nachspielen) bleiben sichtbar und
+ * blockieren die Queue nicht — Daten werden nie still verworfen.
  *
  * Quota-Schutz (Wave 6): meldet IndexedDB einen vollen Gerätespeicher
  * (QuotaExceededError / NS_ERROR_DOM_QUOTA_REACHED / code 22), landen Ops
@@ -36,7 +36,7 @@ export interface OutboxOp {
   payload: Record<string, unknown>;
   createdAt: string;
   status: OutboxStatus;
-  /** Konflikt-Grund vom Backend (409/422), nur bei status='conflict'. */
+  /** Konflikt-Grund vom Backend (403/409/422), nur bei status='conflict'. */
   meldung?: string;
 }
 
@@ -152,7 +152,7 @@ export async function zaehleKonflikte(): Promise<number> {
   return ops.filter((op) => op.status === 'conflict').length;
 }
 
-/** 409/422 beim Nachspielen: Op als Konflikt markieren, nicht löschen. */
+/** 403/409/422 beim Nachspielen: Op als Konflikt markieren, nicht löschen. */
 export async function markiereKonflikt(id: string, meldung: string): Promise<void> {
   const fb = fallbackQueue.find((op) => op.id === id);
   if (fb) {

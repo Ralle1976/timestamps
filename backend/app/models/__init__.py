@@ -121,6 +121,10 @@ from app.models.wave5 import (
     MerkmalWert,
     MitarbeiterHistorie,
 )
+# Wave 10B: versionierte BMF-Auslandspauschalen (Registry + Jahres-Bestaetigung)
+from app.models.bmf import BmfAktualitaetBestaetigung, BmfPauschalenVersion
+# Pillar 4: DB-gestuetzte Szenario-Hilfe & Spotlight-Wizards
+from app.models.help_scenario import HelpScenario, HelpWizardStep
 
 # Export all models
 __all__ = [
@@ -157,6 +161,8 @@ __all__ = [
     "SchichtZyklus",
     "SchichtGruppe",
     "SchichtZuordnung",
+    "SCHICHTARTEN",
+    "ZUORDNUNG_TYPEN",
     "JugendschutzProfil",
     "JugendschutzRestriktion", 
     "JugendschutzVerstoss",
@@ -224,4 +230,8 @@ __all__ = [
     "MerkmalDefinition",
     "MerkmalWert",
     "ApiToken",
+    "BmfPauschalenVersion",
+    "BmfAktualitaetBestaetigung",
+    "HelpScenario",
+    "HelpWizardStep",
 ]

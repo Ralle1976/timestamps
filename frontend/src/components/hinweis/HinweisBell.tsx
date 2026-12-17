@@ -40,13 +40,14 @@ export const HinweisBell: React.FC = () => {
 
   const gesamt = zaehler ? zaehler.warnung + zaehler.kritisch : 0;
   const kritisch = (zaehler?.kritisch ?? 0) > 0;
+  const linkLabel =
+    gesamt > 0 ? `Hinweise: ${gesamt} offen (${zaehler?.kritisch ?? 0} kritisch)` : 'Hinweise';
 
   return (
     <Link
       to="/hinweise"
-      aria-label={
-        gesamt > 0 ? `Hinweise: ${gesamt} offen (${zaehler?.kritisch ?? 0} kritisch)` : 'Hinweise'
-      }
+      aria-label={linkLabel}
+      title={linkLabel}
       className="relative rounded-lg p-2 text-ink-muted transition-colors hover:bg-surface-sunken"
     >
       <Bell className="h-5 w-5" />

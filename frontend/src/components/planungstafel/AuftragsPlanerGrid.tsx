@@ -5,9 +5,13 @@
  * sowie aufsummierte Planstunden.
  */
 import React, { useMemo } from 'react';
+import { ResizableMaximizeCanvas } from '../common';
 import type { BoardResponse, EinsatzOut, ZeileOut } from '../../services/planungstafelService';
-import type { DatumSlotZelle } from './BoardGrid';
+import type { DatumSlotZelle } from './datumSlotZelle';
 import { ZOOM_TAGE, type Thema, THEMEN, type Zoom } from './boardStyles';
+import { tageZwischen } from './workbench/kalenderRaster';
+import { KEINE_BADGE_KARTE, type TafelBadge as BadgeWert } from './workbench/hinweise';
+import TafelBadge from './workbench/TafelBadge';
 import {
   MachineIcon,
   OrderSiteIcon,
@@ -16,12 +20,25 @@ import {
 } from './ResourceIcons';
 import { isVehicleResource } from './resourceIconUtils';
 
+/** Typ-Icon einer Zeile (Mitarbeiter/Fahrzeug/Maschine). */
+function ZeilenTypIcon({ zeile }: { zeile: ZeileOut }) {
+  if (zeile.ressource_typ === 'fahrzeug') {
+    return <VehicleIcon className="h-3 w-3 shrink-0 text-primary-700" />;
+  }
+  if (zeile.ressource_typ === 'maschine') {
+    return <MachineIcon className="h-3 w-3 shrink-0 text-primary-700" />;
+  }
+  return <WorkerIcon className="h-3 w-3 shrink-0 text-primary-700" />;
+}
+
 interface Props {
   board: BoardResponse;
   startDatum: string;
   zoom: Zoom;
   thema: Thema;
   onZellClick: (zelle: DatumSlotZelle) => void;
+  /** Badges je Einsatz (Hinweise, Slice 2) — unter dem Eintrag; ab dem Monat nur Symbol und Icon. */
+  badges?: Map<string, BadgeWert[]>;
 }
 
 interface OrderRow {
@@ -54,12 +71,16 @@ export const AuftragsPlanerGrid: React.FC<Props> = ({
   zoom,
   thema,
   onZellClick,
+  badges = KEINE_BADGE_KARTE,
 }) => {
   const t = THEMEN[thema];
+  // Wie die Tafel (BAENDER): nur Woche und zwei Wochen haben Platz für den Badge-Text.
+  const badgeMitText = zoom === 'woche' || zoom === 'zweiwochen';
   const days = useMemo(() => {
-    const count = Math.max(1, ZOOM_TAGE[zoom]);
+    // Ein Monat hat 28–31 Tage: keine leeren Spalten über das geladene Board hinaus.
+    const count = Math.max(1, Math.min(ZOOM_TAGE[zoom], tageZwischen(startDatum, board.bis).length));
     return Array.from({ length: count }, (_, idx) => addDaysIso(startDatum, idx));
-  }, [startDatum, zoom]);
+  }, [startDatum, zoom, board.bis]);
 
   const rows = useMemo<OrderRow[]>(() => {
     const map = new Map<string, OrderRow>();
@@ -87,7 +108,7 @@ export const AuftragsPlanerGrid: React.FC<Props> = ({
       return created;
     };
 
-    for (const zeile of board.zeilen) {
+    for (const zeile of [...board.zeilen, ...board.ressourcen_zeilen]) {
       for (const e of zeile.einsaetze) {
         if (e.status === 'abgesagt') continue;
         const row = ensureRow(e.auftrag_id, e.auftrag_name);
@@ -102,14 +123,20 @@ export const AuftragsPlanerGrid: React.FC<Props> = ({
   }, [board]);
 
   return (
-    <div
-      data-testid="auftragsplaner-grid"
-      className={`overflow-x-auto rounded-lg border ${t.tabelle}`}
+    <ResizableMaximizeCanvas
+      storageKey="planer-auftraege"
+      title="Auftragsplaner"
+      subtitle={`${rows.length} Aufträge · ${days.length} Tage`}
     >
+      <div
+        data-testid="auftragsplaner-grid"
+        className={`overflow-x-auto rounded-lg border ${t.tabelle}`}
+      >
       <table className="w-full border-collapse text-left">
         <thead>
           <tr className={t.kopf}>
-            <th className="sticky left-0 z-10 min-w-[14rem] border-b border-r px-3 py-2 text-xs font-semibold">
+            {/* Eigene Fläche wie die Zeile: Als klebende Zelle liegt sie beim seitlichen Scroll über den Tagen. */}
+            <th className={`sticky left-0 z-10 min-w-[14rem] border-b border-r px-3 py-2 text-xs font-semibold ${t.kopf}`}>
               Auftrag / Baustelle
             </th>
             {days.map((d) => (
@@ -158,37 +185,51 @@ export const AuftragsPlanerGrid: React.FC<Props> = ({
                         <span className="block text-center text-ink-muted/40">—</span>
                       ) : (
                         <div className="space-y-1">
-                          {items.map(({ einsatz, zeile, stunden }) => (
-                            <button
-                              key={einsatz.id}
-                              type="button"
-                              onClick={() =>
-                                onZellClick({
-                                  zeile,
-                                  datum: einsatz.datum,
-                                  slot: einsatz.slot,
-                                  einsatz,
-                                })
-                              }
-                              className="flex w-full items-center justify-between gap-1 rounded border border-primary-600/30 bg-primary-50/70 px-1.5 py-1 text-left text-[11px] font-medium text-ink hover:bg-primary-100"
-                              title={`${zeile.name}${einsatz.maschine_name ? ` · ${einsatz.maschine_name}` : ''} (${stunden}h)`}
-                            >
-                              <span className="inline-flex min-w-0 items-center gap-1">
-                                <WorkerIcon className="h-3 w-3 shrink-0 text-primary-700" />
-                                <span className="truncate">{zeile.name.split(' ')[0]}</span>
-                                {einsatz.maschine_name && (
-                                  isVehicleResource(einsatz.maschine_name) ? (
-                                    <VehicleIcon className="h-3 w-3 shrink-0 text-amber-700" />
-                                  ) : (
-                                    <MachineIcon className="h-3 w-3 shrink-0 text-amber-700" />
-                                  )
+                          {items.map(({ einsatz, zeile, stunden }) => {
+                            const liste = badges.get(einsatz.id) ?? [];
+                            return (
+                              <button
+                                key={einsatz.id}
+                                type="button"
+                                onClick={() =>
+                                  onZellClick({
+                                    zeile,
+                                    datum: einsatz.datum,
+                                    slot: einsatz.slot,
+                                    einsatz,
+                                  })
+                                }
+                                className="flex w-full flex-col gap-px rounded border border-primary-600/30 bg-primary-50/70 px-1.5 py-1 text-left text-[11px] font-medium text-ink hover:bg-primary-100"
+                                title={`${zeile.name}${einsatz.maschine_name ? ` · ${einsatz.maschine_name}` : ''} (${stunden}h)`}
+                              >
+                                <span className="flex w-full items-center justify-between gap-1">
+                                  <span className="inline-flex min-w-0 items-center gap-1">
+                                    <ZeilenTypIcon zeile={zeile} />
+                                    <span className="truncate">
+                                      {zeile.ressource_typ === 'mitarbeiter' ? zeile.name.split(' ')[0] : zeile.name}
+                                    </span>
+                                    {einsatz.maschine_name && (
+                                      isVehicleResource(einsatz.maschine_name) ? (
+                                        <VehicleIcon className="h-3 w-3 shrink-0 text-amber-700" />
+                                      ) : (
+                                        <MachineIcon className="h-3 w-3 shrink-0 text-amber-700" />
+                                      )
+                                    )}
+                                  </span>
+                                  <span className="shrink-0 tabular-nums text-ink-muted">
+                                    {stunden}h
+                                  </span>
+                                </span>
+                                {liste.length > 0 && (
+                                  <span className="flex w-full flex-wrap gap-1">
+                                    {liste.map((b) => (
+                                      <TafelBadge key={b.typ} badge={b} mitText={badgeMitText} />
+                                    ))}
+                                  </span>
                                 )}
-                              </span>
-                              <span className="shrink-0 tabular-nums text-ink-muted">
-                                {stunden}h
-                              </span>
-                            </button>
-                          ))}
+                              </button>
+                            );
+                          })}
                         </div>
                       )}
                     </td>
@@ -199,6 +240,7 @@ export const AuftragsPlanerGrid: React.FC<Props> = ({
           )}
         </tbody>
       </table>
-    </div>
+      </div>
+    </ResizableMaximizeCanvas>
   );
 };

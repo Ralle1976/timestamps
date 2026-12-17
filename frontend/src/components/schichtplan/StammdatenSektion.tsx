@@ -4,6 +4,7 @@
  */
 
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import type { AxiosError } from 'axios';
 import { AlertTriangle, CheckCircle2, Eye, Plus, Sparkles } from 'lucide-react';
 import {
@@ -63,6 +64,7 @@ interface Props {
   definitionen: SchichtDefinition[];
   zyklen: SchichtZyklus[];
   gruppen: SchichtGruppe[];
+  kolonnen?: { id: string; name: string }[];
   isAdmin: boolean;
   onStammdatenChanged: () => void;
 }
@@ -71,6 +73,7 @@ export const StammdatenSektion: React.FC<Props> = ({
   definitionen,
   zyklen,
   gruppen,
+  kolonnen = [],
   isAdmin,
   onStammdatenChanged,
 }) => {
@@ -80,6 +83,8 @@ export const StammdatenSektion: React.FC<Props> = ({
   const [gruppenName, setGruppenName] = useState('A');
   const [gruppenOffset, setGruppenOffset] = useState(0);
   const [zyklusFuerGruppe, setZyklusFuerGruppe] = useState('');
+  const [kolonneFuerGruppe, setKolonneFuerGruppe] = useState('');
+  const [kolonneAuswahlBeruehrt, setKolonneAuswahlBeruehrt] = useState(false);
   const [fehler, setFehler] = useState('');
   const [erfolg, setErfolg] = useState('');
   const [prueft, setPrueft] = useState(false);
@@ -126,6 +131,10 @@ export const StammdatenSektion: React.FC<Props> = ({
     }
   }
 
+  const effectiveKolonneId = kolonneAuswahlBeruehrt
+    ? kolonneFuerGruppe
+    : kolonneFuerGruppe || kolonnen[0]?.id || '';
+
   async function anlegenGruppe() {
     setFehler('');
     setErfolg('');
@@ -139,7 +148,7 @@ export const StammdatenSektion: React.FC<Props> = ({
         name: gruppenName,
         zyklus_id: effectiveZyklus,
         gruppen_offset: gruppenOffset,
-        kolonne_id: null,
+        kolonne_id: effectiveKolonneId || null,
       });
       setErfolg(`Schichtgruppe „${gruppenName}“ angelegt.`);
       onStammdatenChanged();
@@ -370,7 +379,7 @@ export const StammdatenSektion: React.FC<Props> = ({
           {zyklen.length > 0 && (
             <div className="rounded-lg border border-ink-border bg-surface p-4">
               <h3 className="mb-3 text-base font-semibold text-ink">Schichtgruppe anlegen</h3>
-              <div className="grid items-end gap-3 sm:grid-cols-4">
+              <div className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-5">
                 <label className="text-sm">
                   <span className="mb-1 block font-medium text-ink">Gruppenname</span>
                   <input
@@ -397,6 +406,26 @@ export const StammdatenSektion: React.FC<Props> = ({
                   </select>
                 </label>
                 <label className="text-sm">
+                  <span className="mb-1 block font-medium text-ink">Kolonne</span>
+                  <select
+                    aria-label="Kolonne"
+                    data-testid="schichtgruppe-kolonne-select"
+                    value={effectiveKolonneId}
+                    onChange={(e) => {
+                      setKolonneAuswahlBeruehrt(true);
+                      setKolonneFuerGruppe(e.target.value);
+                    }}
+                    className="min-h-[44px] w-full rounded-md border border-ink-strong bg-surface px-3 py-2 text-sm text-ink"
+                  >
+                    <option value="">Keine Kolonne (nur Platzhalter)</option>
+                    {kolonnen.map((k) => (
+                      <option key={k.id} value={k.id}>
+                        {k.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="text-sm">
                   <span className="mb-1 block font-medium text-ink">Tages-Offset</span>
                   <input
                     type="number"
@@ -411,6 +440,14 @@ export const StammdatenSektion: React.FC<Props> = ({
                   Gruppe anlegen
                 </Button>
               </div>
+              {!effectiveKolonneId && (
+                <p className="mt-2 text-xs text-warning-600">
+                  Hinweis: Ohne ausgewählte Kolonne wirkt der Schichtzyklus auf keinen Mitarbeiter.{' '}
+                  <Link to="/teams" className="font-semibold text-primary-700 underline">
+                    Kolonnen unter Teams verwalten
+                  </Link>
+                </p>
+              )}
             </div>
           )}
         </section>
@@ -426,6 +463,7 @@ export const StammdatenSektion: React.FC<Props> = ({
           <ul className="flex flex-wrap gap-2">
             {gruppen.map((g) => {
               const zyklus = zyklen.find((z) => z.id === g.zyklus_id);
+              const kolonneName = kolonnen.find((k) => k.id === g.kolonne_id)?.name;
               return (
                 <li
                   key={g.id}
@@ -434,6 +472,16 @@ export const StammdatenSektion: React.FC<Props> = ({
                   <span className="font-semibold text-ink">Gruppe {g.name}</span>
                   <span className="ml-2 font-mono text-xs text-ink-muted">
                     {zyklus?.muster ?? '?'} · Offset +{g.gruppen_offset}
+                  </span>
+                  <span
+                    className={cn(
+                      'ml-2 rounded border px-1.5 py-0.5 text-xs font-medium',
+                      g.kolonne_id
+                        ? 'border-ink-border bg-surface-sunken text-ink'
+                        : 'border-warning-600/40 bg-warning-50 text-warning-600',
+                    )}
+                  >
+                    {kolonneName ? `Kolonne: ${kolonneName}` : g.kolonne_id ? 'Kolonne verknüpft' : 'Ohne Kolonne'}
                   </span>
                 </li>
               );

@@ -6,8 +6,8 @@
 
 ## Lizenz- & Support-Abgrenzung (Bitte vorab lesen)
 
-- **Lizenz (`Elastic License 2.0`):** TimeStamps steht unter der Elastic License 2.0 (siehe [`LICENSE`](LICENSE)) — für den eigenen internen Betrieb in Ihrem Unternehmen kostenfrei nutzbar; kein Weiterverkauf als gehosteter SaaS-Dienst für Dritte ohne gesonderte Lizenzvereinbarung.
-- **Community-Support:** Hilfe bei Fragen oder Fehlermeldungen erhalten Sie über öffentliche GitHub Issues / Discussions — es besteht kein Anspruch auf kostenlosen 1:1-Einrichtungs- oder Bereitschaftssupport.
+- **Lizenzstatus:** Die öffentliche Clean-Room-Distribution (`Ralle1976/timestamps`) steht unter der **Elastic License 2.0 (ELv2)** — für den eigenen internen Betrieb in Ihrem Unternehmen kostenfrei nutzbar; kein Weiterverkauf als gehosteter SaaS-Dienst für Dritte ohne gesonderte Lizenzvereinbarung.
+- **Community-Support:** Hilfe bei Fragen oder Fehlermeldungen erhalten Sie über GitHub Issues / Discussions — es besteht kein Anspruch auf kostenlosen 1:1-Einrichtungs- oder Bereitschaftssupport.
 - **Rechtlicher Hinweis:** Die Software unterstützt GoBD-konforme Protokollierung, ArbZG-Warnungen und DATEV-Exporte, ersetzt jedoch keine individuelle Rechts- oder Steuerberatung.
 
 ---
@@ -23,8 +23,8 @@
 
 ### 1. Projekt herunterladen
 ```sh
-git clone <REPOSITORY-URL> timestamps
-cd timestamps
+git clone <REPOSITORY-URL> zeiterfassung
+cd zeiterfassung/timestamps
 ```
 
 ### 2. Passwörter, Verschlüsselung & Domain automatisch einrichten

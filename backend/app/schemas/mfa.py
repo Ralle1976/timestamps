@@ -4,7 +4,6 @@ Requests/Responses fuer /api/v1/auth/mfa/*: Setup (Secret + otpauth-URI),
 Bestaetigung (Recovery-Codes EINMALIG), Login-Verifikation und Status.
 """
 from typing import List, Optional, Literal
-from uuid import UUID
 
 from pydantic import BaseModel, Field
 

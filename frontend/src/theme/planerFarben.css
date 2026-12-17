@@ -1,0 +1,26 @@
+/*
+ * Planer 2.0 — Zeitplan-Farben. Die Auftragspalette unterscheidet Aufträge
+ * und Qualifikationen in der Tafel; sie ist bewusst nicht mandantenabhängig,
+ * damit ein Auftrag in jedem Theme dieselbe Kante hat. --zr-plan-under ist
+ * der Text für Unterlast: das Signal-Gelb der hellen Themes reicht auf
+ * getönten Wochenende-Zellen nicht für 4,5:1.
+ */
+:root {
+  --zr-plan-1-rgb: 29 78 216;
+  --zr-plan-2-rgb: 109 40 217;
+  --zr-plan-3-rgb: 14 116 144;
+  --zr-plan-4-rgb: 162 28 175;
+  --zr-plan-5-rgb: 77 124 15;
+  --zr-plan-6-rgb: 180 83 9;
+  --zr-plan-under-rgb: 122 79 4;
+}
+
+[data-theme="dark"] {
+  --zr-plan-1-rgb: 96 165 250;
+  --zr-plan-2-rgb: 167 139 250;
+  --zr-plan-3-rgb: 34 211 238;
+  --zr-plan-4-rgb: 232 121 249;
+  --zr-plan-5-rgb: 163 230 53;
+  --zr-plan-6-rgb: 252 211 77;
+  --zr-plan-under-rgb: 252 211 77;
+}

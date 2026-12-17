@@ -2,7 +2,7 @@
 TimeStamps Backend - Buchungs-Schemas (MS 2, Schicht B)
 Request/Response-Schemas fuer Leistungs-CRUD und Auftrags-/Leistungsbuchung.
 """
-from datetime import datetime, date
+from datetime import datetime
 import re
 from typing import List, Literal, Optional
 import uuid

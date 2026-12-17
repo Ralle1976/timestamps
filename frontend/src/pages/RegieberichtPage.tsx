@@ -11,6 +11,7 @@ import { Plus } from 'lucide-react';
 
 import { MainLayout } from '../layouts';
 import { Button, Card, CardContent, CardHeader, CardTitle, EmptyState, InlineAlert, Spinner } from '../components/common';
+import { ScenarioPickerLauncher } from '../components/hilfe';
 import { useAuth } from '../hooks';
 import { RegieberichtDetail } from '../components/aussendienst/RegieberichtDetail';
 import {
@@ -119,14 +120,17 @@ export const RegieberichtPage: React.FC = () => {
   return (
     <MainLayout>
       <div className="mx-auto max-w-3xl space-y-6">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 className="text-2xl font-semibold text-ink sm:text-3xl">Regieberichte</h1>
-          {!isReadonly && !erstellOffen && ausgewaehlt === null && (
-            <Button onClick={() => setErstellOffen(true)}>
-              <Plus className="me-1 h-4 w-4" aria-hidden="true" />
-              Neuer Bericht
-            </Button>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            <ScenarioPickerLauncher variant="compact" initialCategory="auftraege" buttonLabel="Assistent" />
+            {!isReadonly && !erstellOffen && ausgewaehlt === null && (
+              <Button onClick={() => setErstellOffen(true)}>
+                <Plus className="me-1 h-4 w-4" aria-hidden="true" />
+                Neuer Bericht
+              </Button>
+            )}
+          </div>
         </div>
 
         {fehler && <InlineAlert variant="danger">{fehler}</InlineAlert>}

@@ -31,7 +31,6 @@ from app.models.zeitbuchung import Zeitbuchung
 from app.models.tenant import TenantSettings
 from app.core.auth import TokenPayload
 from app.repositories.zeitbuchung_repo import ZeitbuchungRepo
-from app.utils.schichtpaarung import lokales_datum
 
 logger = structlog.get_logger()
 

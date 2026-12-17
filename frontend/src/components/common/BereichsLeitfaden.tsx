@@ -16,6 +16,10 @@ export interface BereichsLeitfadenProps {
   schritte: string[];
   defaultOffen?: boolean;
   hilfeAnchor?: string;
+  /** Eigener Inhalt unter den Schritten, z. B. eine Funktionsliste mit Sprüngen. */
+  children?: React.ReactNode;
+  /** Merkt den Zustand im Browser; ohne Schlüssel gilt bei jedem Laden defaultOffen. */
+  speicherSchluessel?: string;
   className?: string;
 }
 
@@ -25,11 +29,41 @@ export const BereichsLeitfaden: React.FC<BereichsLeitfadenProps> = ({
   schritte,
   defaultOffen = false,
   hilfeAnchor,
+  children,
+  speicherSchluessel,
   className,
 }) => {
-  const [offen, setOffen] = useState(defaultOffen);
+  const [offen, setOffen] = useState(() => {
+    try {
+      if (speicherSchluessel) {
+        const gespeichert = localStorage.getItem(speicherSchluessel);
+        if (gespeichert === 'zu') return false;
+        if (gespeichert === 'offen') return true;
+        if (
+          typeof window !== 'undefined' &&
+          typeof window.matchMedia === 'function' &&
+          window.matchMedia('(max-width: 767px)').matches
+        ) {
+          return false;
+        }
+        return true;
+      }
+      return defaultOffen;
+    } catch {
+      return defaultOffen;
+    }
+  });
   const { t } = useI18n();
   const resolvedTitle = titel ?? t('cockpit.guide.title');
+  const klappen = () => {
+    const neu = !offen;
+    setOffen(neu);
+    try {
+      if (speicherSchluessel) localStorage.setItem(speicherSchluessel, neu ? 'offen' : 'zu');
+    } catch {
+      // Speicher gesperrt — die Einstellung gilt nur für diese Sitzung
+    }
+  };
 
   return (
     <div
@@ -40,7 +74,7 @@ export const BereichsLeitfaden: React.FC<BereichsLeitfadenProps> = ({
     >
       <button
         type="button"
-        onClick={() => setOffen((prev) => !prev)}
+        onClick={klappen}
         aria-expanded={offen}
         className="flex w-full items-center justify-between gap-3 text-start font-medium text-ink hover:text-primary-700"
       >
@@ -63,6 +97,7 @@ export const BereichsLeitfaden: React.FC<BereichsLeitfadenProps> = ({
               <li key={schritt}>{schritt}</li>
             ))}
           </ol>
+          {children}
           <div>
             <Link
               to={hilfeAnchor ? `/hilfe#${encodeURIComponent(hilfeAnchor)}` : '/hilfe'}

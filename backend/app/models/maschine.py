@@ -11,8 +11,7 @@ from uuid import UUID, uuid4
 
 from sqlalchemy import (
     text,
-    Boolean, Text, DateTime, ForeignKey, String,
-    UniqueConstraint
+    Boolean, Text, DateTime, ForeignKey, UniqueConstraint
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.dialects.postgresql import UUID as PostgreSQL_UUID

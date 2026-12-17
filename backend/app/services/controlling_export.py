@@ -11,7 +11,6 @@ import csv
 import io
 from decimal import Decimal
 
-from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.pdfgen import canvas
 

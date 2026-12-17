@@ -14,7 +14,6 @@ was passiert ist - und damit ein Webhook-Retry kein Audit-Rauschen erzeugt.
 import logging
 from dataclasses import dataclass, field
 from datetime import date
-from decimal import Decimal
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 from uuid import UUID
 

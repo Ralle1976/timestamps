@@ -12,6 +12,7 @@ import { AlertCircle, CalendarCheck2, CalendarClock, ChevronLeft, ChevronRight, 
 import { MainLayout } from '../layouts';
 import { Button, Spinner } from '../components/common';
 import { StatusBadge } from '../components/planung';
+import { toastClockDriftWarnung } from '../components/time/clockDriftToast';
 import { bestaetigeTermin, getErrorMessage, getHorizont, getMeineTermine } from '../services';
 import { useAuth, useTimeEntry } from '../hooks';
 import { useI18n } from '../i18n';
@@ -82,8 +83,9 @@ export const MeineTerminePage: React.FC = () => {
     setStartet(termin.id);
     clearError();
     try {
-      await clockIn(stempelAusTermin(termin));
+      const response = await clockIn(stempelAusTermin(termin));
       toast.success('Zeiterfassung gestartet');
+      toastClockDriftWarnung(response?.clock_drift_warnung);
       await ladenDaten();
     } catch (error) {
       toast.error(getErrorMessage(error));

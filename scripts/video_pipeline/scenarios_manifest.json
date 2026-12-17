@@ -1,0 +1,435 @@
+{
+  "version": 1,
+  "masterViewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "outputFormat": {
+    "width": 1280,
+    "height": 720,
+    "fps": 25,
+    "videoCodec": "libvpx-vp9",
+    "audioCodec": "libopus"
+  },
+  "scenarios": [
+    {
+      "id": "planer-wochenplan",
+      "catalogId": "16",
+      "dbSeedSlugs": ["planer-wochenplaner"],
+      "title": "Planer 2.0: Wochenplaner & Auftragszuweisung (Fokus-Zoom)",
+      "role": "admin",
+      "demoRolle": "admin",
+      "category": "planung_lohn",
+      "categoryLabel": "Planung, Aufträge & Lohn",
+      "route": "/planer",
+      "outputFile": "frontend/public/videos/planer-wochenplan.webm",
+      "voice": "Orus",
+      "voiceStyle": "ruhig, klar, freundlich, wie ein professioneller deutscher Software-Erklaerer",
+      "summary": "Fokus-Walkthrough im Planer 2.0: Zeithorizont wechseln, Auftrag im Dock wählen, Tage auf Ressourcen-Spuren markieren und Einsätze nach Live-Konfliktprüfung bestätigen.",
+      "steps": [
+        {
+          "stepOrder": 1,
+          "id": "zeithorizont",
+          "title": "Zeithorizont & Planungszeitraum wählen",
+          "route": "/planer",
+          "bboxSelector": "[data-testid='planer-horizont-zweiwochen']",
+          "focusScopeSelector": "[aria-label='Zeithorizont']",
+          "arrowTargetSelector": "[data-testid='planer-horizont-zweiwochen']",
+          "arrowPlacement": "bottom",
+          "minCropWidth": 860,
+          "padX": 220,
+          "padY": 130,
+          "narration": "Im Planer zwei Punkt null wählen Sie oben zwischen Woche, zwei Wochen, Monat und Quartal. Ein Klick auf zwei Wochen erweitert den Blick sofort, Heute springt wieder zur aktuellen Woche.",
+          "prepareActions": [],
+          "actions": [
+            { "type": "hover", "selector": "[data-testid='planer-horizont-woche']", "waitMs": 220 },
+            { "type": "click", "selector": "[data-testid='planer-horizont-zweiwochen']", "waitMs": 600 },
+            { "type": "click", "selector": "[data-testid='planer-horizont-woche']", "waitMs": 300 }
+          ]
+        },
+        {
+          "stepOrder": 2,
+          "id": "auftrags-dock",
+          "title": "Auftrag im Auftrags-Dock auswählen",
+          "route": "/planer",
+          "bboxSelector": "[data-testid='planer-auftrag-auf-1']",
+          "focusScopeSelector": "[data-testid='planer-dock']",
+          "arrowTargetSelector": "[data-testid='planer-auftrag-zuweisen-auf-1']",
+          "arrowPlacement": "right",
+          "minCropWidth": 900,
+          "padX": 140,
+          "padY": 110,
+          "narration": "Im linken Auftrags-Dock sehen Sie Soll-, Ist- und Reststunden je Baustelle. Klicken Sie auf Zuweisen oder ziehen Sie die Auftragskarte direkt auf die Tafel.",
+          "prepareActions": [],
+          "actions": [
+            { "type": "hover", "selector": "[data-testid='planer-auftrag-zuweisen-auf-1']", "waitMs": 280 },
+            { "type": "click", "selector": "[data-testid='planer-auftrag-zuweisen-auf-1']", "waitMs": 450 }
+          ]
+        },
+        {
+          "stepOrder": 3,
+          "id": "tafel-zellen",
+          "title": "Tage auf den Ressourcen-Spuren markieren",
+          "route": "/planer",
+          "bboxSelector": "[data-testid='planer-zelle-ma-1-__DAY2__']",
+          "focusScopeSelector": "[data-testid='planer-tafel']",
+          "arrowTargetSelector": "[data-testid='planer-zelle-ma-1-__DAY2__']",
+          "arrowPlacement": "top",
+          "minCropWidth": 1060,
+          "padX": 180,
+          "padY": 130,
+          "narration": "Markieren Sie nun freie Tageszellen für Mitarbeiter, Kolonnen, Fahrzeuge oder Maschinen. Urlaub und Krankheit bleiben sofort als Sperre erkennbar.",
+          "prepareActions": [],
+          "actions": [
+            { "type": "click", "selector": "[data-testid='planer-zelle-ma-1-__DAY1__']", "waitMs": 280 },
+            { "type": "click", "selector": "[data-testid='planer-zelle-ma-1-__DAY2__']", "waitMs": 420 }
+          ]
+        },
+        {
+          "stepOrder": 4,
+          "id": "aktionsleiste-bestaetigen",
+          "title": "Live-Konflikte prüfen & Einsätze bestätigen",
+          "route": "/planer",
+          "bboxSelector": "[data-testid='planer-bestaetigen']",
+          "focusScopeSelector": "[data-testid='planer-aktionsleiste']",
+          "arrowTargetSelector": "[data-testid='planer-bestaetigen']",
+          "arrowPlacement": "bottom",
+          "minCropWidth": 960,
+          "padX": 160,
+          "padY": 110,
+          "measureBeforeAction": true,
+          "narration": "Die Aktionsleiste prüft automatisch Doppelbelegung, Abwesenheit und Ruhezeit. Mit Bestätigen buchen Sie die markierten Einsätze verbindlich in den Plan.",
+          "prepareActions": [],
+          "actions": [
+            { "type": "hover", "selector": "[data-testid='planer-bestaetigen']", "waitMs": 360 },
+            { "type": "click", "selector": "[data-testid='planer-bestaetigen']", "waitMs": 550 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "planer-serien-phasen",
+      "catalogId": "17",
+      "dbSeedSlugs": ["planer-phasenplanung", "planer-serientermine"],
+      "title": "Planer 2.0: Projektphasen, Meilensteine & Serientermine",
+      "role": "admin",
+      "demoRolle": "admin",
+      "category": "planung_lohn",
+      "categoryLabel": "Planung, Aufträge & Lohn",
+      "route": "/planer",
+      "outputFile": "frontend/public/videos/planer-serien-phasen.webm",
+      "voice": "Orus",
+      "voiceStyle": "ruhig, klar, freundlich, wie ein professioneller deutscher Software-Erklaerer",
+      "summary": "Fokus-Walkthrough für Bauabschnitte & Serien: Projektphase mit Meilenstein definieren, Vorschau prüfen, bestätigen und Serientermine mit Feiertagsregeln planen.",
+      "steps": [
+        {
+          "stepOrder": 1,
+          "id": "phase-oeffnen",
+          "title": "Dialog „+ Projektphase planen“ öffnen",
+          "route": "/planer",
+          "bboxSelector": "[data-testid='planer-phase-oeffnen']",
+          "focusScopeSelector": "[data-testid='planer-schnellaktionen']",
+          "arrowTargetSelector": "[data-testid='planer-phase-oeffnen']",
+          "arrowPlacement": "bottom",
+          "minCropWidth": 900,
+          "padX": 180,
+          "padY": 110,
+          "measureBeforeAction": true,
+          "narration": "Für mehrwöchige Bauabschnitte klicken Sie in den Schnellaktionen auf plus Projektphase planen. Kolonnen werden dabei automatisch als Standard-Ressourcen vorausgewählt.",
+          "prepareActions": [],
+          "actions": [
+            { "type": "hover", "selector": "[data-testid='planer-phase-oeffnen']", "waitMs": 320 },
+            { "type": "click", "selector": "[data-testid='planer-phase-oeffnen']", "waitMs": 420 }
+          ]
+        },
+        {
+          "stepOrder": 2,
+          "id": "phase-meilenstein",
+          "title": "Auftrag, Phasenname & Meilenstein setzen",
+          "route": "/planer",
+          "bboxSelector": "[data-testid='serie-phase']",
+          "focusScopeSelector": "[data-testid='serien-dialog']",
+          "arrowTargetSelector": "[data-testid='serie-phase']",
+          "arrowPlacement": "bottom",
+          "minCropWidth": 980,
+          "padX": 140,
+          "padY": 110,
+          "narration": "Hinterlegen Sie im Dialog den Auftrag, den Phasennamen wie Rohbau Erdgeschoss sowie ein optionales Meilensteindatum samt Beschriftung.",
+          "prepareActions": [],
+          "actions": [
+            { "type": "select", "selector": "[data-testid='serie-auftrag']", "value": "auf-1", "waitMs": 180 },
+            { "type": "fill", "selector": "[data-testid='serie-phase']", "value": "Rohbau Erdgeschoss", "waitMs": 180 },
+            { "type": "fill", "selector": "[data-testid='serie-von']", "value": "__DAY1__", "waitMs": 160 },
+            { "type": "fill", "selector": "[data-testid='serie-bis']", "value": "__DAY3__", "waitMs": 160 },
+            { "type": "fill", "selector": "[data-testid='serie-meilenstein-datum']", "value": "__DAY3__", "waitMs": 180 },
+            { "type": "fill", "selector": "[data-testid='serie-meilenstein-text']", "value": "Dach dicht", "waitMs": 300 }
+          ]
+        },
+        {
+          "stepOrder": 3,
+          "id": "phase-uebernehmen",
+          "title": "Phase in die Tafel übernehmen & bestätigen",
+          "route": "/planer",
+          "bboxSelector": "[data-testid='serie-uebernehmen']",
+          "focusScopeSelector": "[data-testid='serien-dialog']",
+          "arrowTargetSelector": "[data-testid='serie-uebernehmen']",
+          "arrowPlacement": "top",
+          "minCropWidth": 960,
+          "padX": 150,
+          "padY": 100,
+          "measureBeforeAction": true,
+          "narration": "Mit Phase in die Tafel übernehmen landen alle Tage als Vorschau in der Aktionsleiste. Nach der Konfliktprüfung bestätigen Sie den Bauabschnitt.",
+          "prepareActions": [],
+          "actions": [
+            { "type": "hover", "selector": "[data-testid='serie-uebernehmen']", "waitMs": 320 },
+            { "type": "click", "selector": "[data-testid='serie-uebernehmen']", "waitMs": 450 },
+            { "type": "click", "selector": "[data-testid='planer-bestaetigen']", "waitMs": 450 }
+          ]
+        },
+        {
+          "stepOrder": 4,
+          "id": "serie-feiertagsregel",
+          "title": "Serientermine & Feiertagsautomatik nutzen",
+          "route": "/planer",
+          "bboxSelector": "#serie-feiertag",
+          "focusScopeSelector": "[data-testid='serien-dialog']",
+          "arrowTargetSelector": "#serie-feiertag",
+          "arrowPlacement": "left",
+          "minCropWidth": 980,
+          "padX": 160,
+          "padY": 120,
+          "narration": "Im Serientermin-Dialog legen Sie Wochentage, Ausnahmetage und die Feiertagsautomatik fest, etwa ob Feiertage ausgelassen oder auf den nächsten Werktag geschoben werden.",
+          "prepareActions": [
+            { "type": "click", "selector": "[data-testid='planer-serie-oeffnen']", "waitMs": 350 }
+          ],
+          "actions": [
+            { "type": "hover", "selector": "#serie-feiertag", "waitMs": 280 },
+            { "type": "select", "selector": "#serie-feiertag", "value": "naechster_werktag", "waitMs": 480 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ersatz-assistent",
+      "catalogId": null,
+      "dbSeedSlugs": ["planer-wochenplaner"],
+      "title": "Ersatz- & Szenario-Assistent mit Spotlight",
+      "role": "admin",
+      "demoRolle": "admin",
+      "category": "planung_lohn",
+      "categoryLabel": "Planung, Aufträge & Lohn",
+      "route": "/planer",
+      "outputFile": "frontend/public/videos/ersatz-assistent.webm",
+      "voice": "Orus",
+      "voiceStyle": "ruhig, klar, freundlich, wie ein professioneller deutscher Software-Erklaerer",
+      "summary": "Szenario-Assistent mit interaktivem SVG-Spotlight und 1-Klick-Ersatzvorschlag im Einsatz-Dialog.",
+      "steps": [
+        {
+          "stepOrder": 1,
+          "id": "assistent-button",
+          "title": "Szenario-Assistenten direkt im Planer öffnen",
+          "route": "/planer",
+          "bboxSelector": "[data-testid='scenario-picker-trigger']",
+          "focusScopeSelector": "header",
+          "arrowTargetSelector": "[data-testid='scenario-picker-trigger']",
+          "arrowPlacement": "bottom",
+          "minCropWidth": 900,
+          "padX": 180,
+          "padY": 110,
+          "measureBeforeAction": true,
+          "narration": "Über den Assistent-Knopf in der Werkzeugleiste öffnen Sie jederzeit die geführten Schritt-für-Schritt-Szenarien direkt an Ihrer aktuellen Arbeitsfläche.",
+          "prepareActions": [],
+          "actions": [
+            { "type": "hover", "selector": "[data-testid='scenario-picker-trigger']", "waitMs": 300 },
+            { "type": "click", "selector": "[data-testid='scenario-picker-trigger']", "waitMs": 400 }
+          ]
+        },
+        {
+          "stepOrder": 2,
+          "id": "wizard-spotlight",
+          "title": "Spotlight- & SVG-Pfeil-Führung folgen",
+          "route": "/planer",
+          "bboxSelector": "[data-testid='help-wizard-card']",
+          "focusScopeSelector": "[data-testid='help-wizard-overlay']",
+          "arrowTargetSelector": "[data-testid='help-wizard-next-btn']",
+          "arrowPlacement": "top",
+          "minCropWidth": 1120,
+          "padX": 160,
+          "padY": 120,
+          "narration": "Der Szenario-Assistent hebt das passende Bedienelement per Spotlight hervor, zeigt mit einem animierten Pfeil genau darauf und führt Schritt für Schritt weiter.",
+          "prepareActions": [
+            { "type": "click", "selector": "[data-testid='scenario-launch-planer-wochenplaner']", "waitMs": 550 }
+          ],
+          "actions": [
+            { "type": "hover", "selector": "[data-testid='help-wizard-next-btn']", "waitMs": 350 },
+            { "type": "click", "selector": "[data-testid='help-wizard-close-btn']", "waitMs": 350 }
+          ]
+        },
+        {
+          "stepOrder": 3,
+          "id": "ersatzvorschlag-dialog",
+          "title": "Einzel-Einsatz & Ersatzvorschlag bei Konflikt",
+          "route": "/planer",
+          "bboxSelector": "[data-testid='einsatz-dialog']",
+          "focusScopeSelector": "[data-testid='einsatz-dialog']",
+          "arrowTargetSelector": "[data-testid='einsatz-speichern']",
+          "arrowPlacement": "top",
+          "minCropWidth": 980,
+          "padX": 140,
+          "padY": 100,
+          "narration": "Im Einsatz-Dialog legen Sie Einzeleinsätze oder Ersatzressourcen direkt an, prüfen Verfügbarkeit und sichern Änderungen ohne Umwege.",
+          "prepareActions": [
+            { "type": "click", "selector": "[data-testid='planer-neuer-einsatz']", "waitMs": 400 }
+          ],
+          "actions": [
+            { "type": "hover", "selector": "[data-testid='einsatz-speichern']", "waitMs": 450 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mitarbeiter-stempeln",
+      "catalogId": null,
+      "dbSeedSlugs": ["mitarbeiter-stempeln"],
+      "title": "Mitarbeiter: Einstempeln, Pause, Dienstgang & Schnellwahl",
+      "role": "mitarbeiter",
+      "demoRolle": "mitarbeiter",
+      "category": "einstieg",
+      "categoryLabel": "Ersteinweisung & Feld",
+      "route": "/dashboard",
+      "outputFile": "frontend/public/videos/mitarbeiter-stempeln.webm",
+      "voice": "Orus",
+      "voiceStyle": "ruhig, klar, freundlich, wie ein professioneller deutscher Software-Erklaerer",
+      "summary": "Zugewiesenen Erfassungsmodus prüfen, Kommen/Pause/Feierabend stempeln und das ★-Schnellwahl-Rad nutzen.",
+      "steps": [
+        {
+          "stepOrder": 1,
+          "id": "erfassungsmodus-banner",
+          "title": "Zugewiesenen Erfassungsmodus prüfen",
+          "route": "/dashboard",
+          "bboxSelector": "[data-testid='assigned-erfassungsmodus-banner']",
+          "focusScopeSelector": "[data-testid='assigned-erfassungsmodus-banner']",
+          "arrowTargetSelector": "[data-testid='assigned-erfassungsmodus-banner']",
+          "arrowPlacement": "bottom",
+          "minCropWidth": 920,
+          "padX": 180,
+          "padY": 130,
+          "narration": "Das Banner oben zeigt Ihren aktiven Erfassungsmodus, also Kommen und Gehen, Auftragsbezogen oder Kolonne. So bleibt jede Buchung eindeutig getrennt.",
+          "prepareActions": [],
+          "actions": [
+            { "type": "hover", "selector": "[data-testid='assigned-erfassungsmodus-banner']", "waitMs": 450 }
+          ]
+        },
+        {
+          "stepOrder": 2,
+          "id": "stempeluhr-aktion",
+          "title": "Kommen, Pause, Dienstgang & Feierabend buchen",
+          "route": "/dashboard",
+          "bboxSelector": "[data-testid='stamp-btn-kommen']",
+          "focusScopeSelector": "[data-tour='stamp-panel']",
+          "arrowTargetSelector": "[data-testid='stamp-btn-kommen']",
+          "arrowPlacement": "top",
+          "minCropWidth": 960,
+          "padX": 160,
+          "padY": 120,
+          "measureBeforeAction": true,
+          "narration": "Tippen Sie auf Arbeit starten Kommen. Während der Schicht stehen danach Pause starten, Dienstgang und Feierabend direkt bereit.",
+          "prepareActions": [],
+          "actions": [
+            { "type": "hover", "selector": "[data-testid='stamp-btn-kommen']", "waitMs": 350 },
+            { "type": "click", "selector": "[data-testid='stamp-btn-kommen']", "waitMs": 500 }
+          ]
+        },
+        {
+          "stepOrder": 3,
+          "id": "schnellwahl-stern",
+          "title": "Schnellwahl-Sternchen für unterwegs",
+          "route": "/dashboard",
+          "bboxSelector": "[data-testid='quick-stamp-dial-trigger']",
+          "focusScopeSelector": "[data-testid='quick-stamp-dial-trigger']",
+          "arrowTargetSelector": "[data-testid='quick-stamp-dial-trigger']",
+          "arrowPlacement": "left",
+          "minCropWidth": 880,
+          "padX": 200,
+          "padY": 150,
+          "narration": "Über das schwebende Sternchen-Symbol unten rechts erreichen Sie Ihre wichtigsten Stempel-Aktionen auf jeder Seite in Daumenreichweite.",
+          "prepareActions": [],
+          "actions": [
+            { "type": "click", "selector": "[data-testid='quick-stamp-dial-trigger']", "waitMs": 500 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "schichten-auswertung",
+      "catalogId": null,
+      "dbSeedSlugs": ["datev-monatsabschluss"],
+      "title": "Schichtplan, Auswertung & Monatsabschluss",
+      "role": "admin",
+      "demoRolle": "admin",
+      "category": "planung_lohn",
+      "categoryLabel": "Planung, Aufträge & Lohn",
+      "route": "/schichtplan",
+      "outputFile": "frontend/public/videos/schichten-auswertung.webm",
+      "voice": "Orus",
+      "voiceStyle": "ruhig, klar, freundlich, wie ein professioneller deutscher Software-Erklaerer",
+      "summary": "Schichtplan-Raster mit ArbZG-Prüfung, Wochen-/Monatszeitkarten, Leistungsnachweis sowie Monatsabschluss mit GoBD-Export.",
+      "steps": [
+        {
+          "stepOrder": 1,
+          "id": "schichtplan-tabs",
+          "title": "Schichtplan-Raster & ArbZG-Prüfung",
+          "route": "/schichtplan",
+          "bboxSelector": "[aria-label='Schichtplan-Bereiche']",
+          "focusScopeSelector": "[aria-label='Schichtplan-Bereiche']",
+          "arrowTargetSelector": "[aria-label='Schichtplan-Bereiche']",
+          "arrowPlacement": "bottom",
+          "minCropWidth": 1080,
+          "padX": 180,
+          "padY": 130,
+          "narration": "Im Schichtplan steuern Sie Schichtraster, manuelle Zuordnung mit Arbeitszeitgesetz-Prüfung, Zyklus-Vorlagen und minutengenaue Steuerzuschläge.",
+          "prepareActions": [],
+          "actions": [
+            { "type": "hover", "selector": "[aria-label='Schichtplan-Bereiche']", "waitMs": 450 }
+          ]
+        },
+        {
+          "stepOrder": 2,
+          "id": "auswertung-zeitkarte",
+          "title": "Zeitkarten, Leistungsnachweis & Fehlzeiten",
+          "route": "/auswertung",
+          "bboxSelector": "[data-testid='analytics-tab-leistungsnachweis']",
+          "focusScopeSelector": "[aria-label='Auswertungsansicht']",
+          "arrowTargetSelector": "[data-testid='analytics-tab-leistungsnachweis']",
+          "arrowPlacement": "bottom",
+          "minCropWidth": 1080,
+          "padX": 180,
+          "padY": 130,
+          "narration": "In der Auswertung wechseln Sie nahtlos zwischen Wochen- und Monatszeitkarte, Auftrags-Leistungsnachweis und Fehlzeiten-Statistik.",
+          "prepareActions": [],
+          "actions": [
+            { "type": "click", "selector": "[data-testid='analytics-tab-leistungsnachweis']", "waitMs": 450 }
+          ]
+        },
+        {
+          "stepOrder": 3,
+          "id": "monatsabschluss-datev",
+          "title": "3-Stufen-Monatsabschluss & GoBD-Prüfpaket",
+          "route": "/monatsabschluss",
+          "bboxSelector": "[data-testid='d6-gobd-zip-btn']",
+          "focusScopeSelector": "[data-testid='d6-stepper']",
+          "arrowTargetSelector": "[data-testid='d6-gobd-zip-btn']",
+          "arrowPlacement": "top",
+          "minCropWidth": 1040,
+          "padX": 180,
+          "padY": 130,
+          "narration": "Im Monatsabschluss schließt der dreistufige Ablauf nach Prüfung aller Blocker mit der DATEV-Übergabe und dem signierten GoBD-Prüfpaket ab.",
+          "prepareActions": [],
+          "actions": [
+            { "type": "hover", "selector": "[data-testid='d6-gobd-zip-btn']", "waitMs": 450 }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -24,7 +24,7 @@ Run: pytest tests/integration/test_rate_limiting.py -v
 from datetime import datetime, timedelta, timezone
 
 import pytest
-from jose import jwt
+import jwt
 
 
 from app.core.config import settings

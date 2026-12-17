@@ -2,7 +2,7 @@
 # Loops back only (127.0.0.1) - Host-nginx does TLS+Routing
 #
 # Layout on server:
-#   /opt/zeiterfassung/          # git repo (Repository-Root)
+#   /opt/zeiterfassung/          # git repo (this file: )
 #   /opt/zeiterfassung/data/     # persistent volume
 #     ├── deploy.env             # secrets & domain config (not in git): DB_PASSWORD, JWT_SECRET, FRONTEND_URL, BACKEND_CORS_ORIGINS
 #     ├── pgdata/                # postgres 16 data
@@ -58,7 +58,7 @@ services:
       # App-Verbindung ohne Superuser-Rechte: Rolle timestamps_app (angelegt von
       # scripts/harden_db_role.sh, Passwort in .env). Ohne APP_DB_* faellt die
       # URL auf den Owner zurueck. Migrationen laufen IMMER als Owner, siehe
-      # docs/DEPLOYMENT_RUNBOOK.md.
+      # docs/deployment/PHASE3_DEPLOY.md.
       - DATABASE_URL=postgresql+asyncpg://${APP_DB_USER:-zeiterfassung}:${APP_DB_PASSWORD:-${DB_PASSWORD}}@db:5432/zeiterfassung
       - JWT_SECRET=${JWT_SECRET}
       - ENVIRONMENT=production
@@ -85,6 +85,9 @@ services:
       - RESET_PASSWORD_PATH=${RESET_PASSWORD_PATH:-/passwort-reset}
       - PASSWORD_RESET_TOKEN_EXPIRE_MINUTES=${PASSWORD_RESET_TOKEN_EXPIRE_MINUTES:-60}
       - DEFAULT_MINDESTLOHN_EUR=${DEFAULT_MINDESTLOHN_EUR:-13.90}
+      # BMF-Auslandspauschalen (Wave 10B): optionale JSON-Quelle fuer "Aus Quelle
+      # laden", nur https://. Leer = nur JSON-Import.
+      - BMF_PAUSCHALEN_QUELLE_URL=${BMF_PAUSCHALEN_QUELLE_URL:-}
       - VAPID_PUBLIC_KEY=${VAPID_PUBLIC_KEY:-}
       - VAPID_PRIVATE_KEY=${VAPID_PRIVATE_KEY:-}
       - VAPID_SUBJECT=${VAPID_SUBJECT:-mailto:admin@example.com}

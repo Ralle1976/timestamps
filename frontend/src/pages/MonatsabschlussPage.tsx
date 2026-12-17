@@ -26,6 +26,7 @@ import {
   CardHeader,
   CardTitle,
   ErrorBanner,
+  ResizableMaximizeCanvas,
 } from '../components/common';
 import { useAuth } from '../hooks';
 import { getErrorMessage, saveAnalyticsExport } from '../services';
@@ -108,7 +109,7 @@ function monatsgrenzenIso(jahr: number, monat: number): { von: string; bis: stri
 }
 
 export const MonatsabschlussPage: React.FC = () => {
-  const { user } = useAuth();
+  const { user, canStampTime } = useAuth();
   const canViewCockpit = ['admin', 'sachbearbeiter_lohn', 'pruefer_readonly'].includes(
     user?.rolle ?? ''
   );
@@ -119,8 +120,10 @@ export const MonatsabschlussPage: React.FC = () => {
   const [status, setStatus] = useState<MonatsStatus | null>(null);
   const [cockpit, setCockpit] = useState<PeriodenCockpit | null>(null);
   const [checkliste, setCheckliste] = useState<Checkliste | null>(null);
+  const [checklisteUserId, setChecklisteUserId] = useState<string | null>(null);
   const [checklisteName, setChecklisteName] = useState<string>('');
   const [vorschau, setVorschau] = useState<LohnExportVorschau | null>(null);
+  const [vorschauAlle, setVorschauAlle] = useState(false);
   const [arbzgOk, setArbzgOk] = useState(false);
   const [kommentar, setKommentar] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
@@ -200,10 +203,17 @@ export const MonatsabschlussPage: React.FC = () => {
 
   const checklisteZeigen = useCallback(
     async (zeile: PeriodenCockpitZeile) => {
+      if (checklisteUserId === zeile.user_id && checkliste) {
+        setChecklisteUserId(null);
+        setCheckliste(null);
+        return;
+      }
       setBusy(`checkliste-${zeile.user_id}`);
       setError('');
       try {
-        setCheckliste(await getCheckliste(zeile.user_id, jahr, monat));
+        const cl = await getCheckliste(zeile.user_id, jahr, monat);
+        setChecklisteUserId(zeile.user_id);
+        setCheckliste(cl);
         setChecklisteName(zeile.name);
         setArbzgOk(false);
       } catch (e) {
@@ -212,7 +222,7 @@ export const MonatsabschlussPage: React.FC = () => {
         setBusy(null);
       }
     },
-    [jahr, monat]
+    [checklisteUserId, checkliste, jahr, monat]
   );
 
   const pruefen = useCallback(
@@ -221,8 +231,26 @@ export const MonatsabschlussPage: React.FC = () => {
       setError('');
       setInfo('');
       try {
+        const aktiveCl =
+          checklisteUserId === zeile.user_id && checkliste
+            ? checkliste
+            : await getCheckliste(zeile.user_id, jahr, monat);
+        if (checklisteUserId !== zeile.user_id || !checkliste) {
+          setChecklisteUserId(zeile.user_id);
+          setCheckliste(aktiveCl);
+          setChecklisteName(zeile.name);
+          setArbzgOk(false);
+        }
+        if (!aktiveCl.ok || (aktiveCl.arbzg_anzahl > 0 && !arbzg)) {
+          toast('Bitte prüfen und bestätigen Sie die offenen Hinweise direkt unter der Zeile.', {
+            icon: 'ℹ️',
+          });
+          return;
+        }
         await postPruefung(zeile.user_id, jahr, monat, arbzg);
         setInfo(`Vorgesetzten-Prüfung für ${zeile.name} abgeschlossen.`);
+        setChecklisteUserId(null);
+        setCheckliste(null);
         await laden();
       } catch (e) {
         setError(getErrorMessage(e));
@@ -230,7 +258,7 @@ export const MonatsabschlussPage: React.FC = () => {
         setBusy(null);
       }
     },
-    [jahr, monat, laden]
+    [checklisteUserId, checkliste, jahr, monat, laden]
   );
 
   const festschreiben = useCallback(
@@ -282,6 +310,7 @@ export const MonatsabschlussPage: React.FC = () => {
         modus: 'DELTA',
         mit_abwesenheiten: true,
       });
+      setVorschauAlle(false);
       setVorschau(res);
       toast.success(`Vorschau ${profil} geladen (${res.positionen.length} Positionen).`);
     } catch (e) {
@@ -364,6 +393,172 @@ export const MonatsabschlussPage: React.FC = () => {
     } finally {
       setBusy(null);
     }
+  };
+
+  const renderFestgehaltToggle = (z: PeriodenCockpitZeile) => (
+    <button
+      type="button"
+      disabled={!canWriteLohn || busy === `festgehalt-${z.user_id}`}
+      onClick={() => void toggleFestgehalt(z)}
+      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors ${
+        z.ist_festgehalt
+          ? 'border-[#1E3A8A]/40 bg-[#EFF6FF] text-[#1E3A8A]'
+          : 'border-ink-border bg-surface text-ink-muted hover:bg-surface-canvas'
+      } disabled:opacity-60`}
+    >
+      <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+      {z.ist_festgehalt ? 'Festgehalt-Schutz aktiv' : 'Stundenlohn'}
+    </button>
+  );
+
+  const renderBlockerInfo = (z: PeriodenCockpitZeile) =>
+    z.r8_blocker_count === 0 ? (
+      <span className="text-xs font-medium text-success-600">0 Blocker</span>
+    ) : (
+      <div className="space-y-1">
+        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#B91C1C]">
+          <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
+          {z.r8_blocker_count} offen
+        </span>
+        <div className="flex flex-wrap gap-1">
+          {z.r8_blocker_codes.map((code) => {
+            const target = BLOCKER_LINK[code];
+            return target ? (
+              <Link
+                key={code}
+                to={target.to}
+                className="rounded bg-danger-50 px-1.5 py-0.5 text-[11px] font-medium text-[#B91C1C] underline"
+              >
+                {target.label}
+              </Link>
+            ) : null;
+          })}
+        </div>
+      </div>
+    );
+
+  const renderRowActions = (z: PeriodenCockpitZeile, alignEnd = true) => {
+    const inlineOffen = checklisteUserId === z.user_id && checkliste !== null;
+    const lockBlocked = z.r8_blocker_count > 0 || z.stufe !== 'vorgesetzt' || !canWriteLohn;
+    return (
+      <div className={`inline-flex flex-wrap gap-1.5 ${alignEnd ? 'justify-end' : 'justify-start'}`}>
+        {canWriteLohn && (
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-expanded={inlineOffen}
+            disabled={busy === `checkliste-${z.user_id}`}
+            onClick={() => void checklisteZeigen(z)}
+          >
+            {inlineOffen ? 'Checkliste schließen' : 'Checkliste'}
+          </Button>
+        )}
+        {canWriteLohn && z.stufe === 'mitarbeiter' && (
+          <Button
+            variant="secondary"
+            size="sm"
+            disabled={busy === `pruefung-${z.user_id}`}
+            onClick={() => void pruefen(z, arbzgOk)}
+          >
+            Prüfen
+          </Button>
+        )}
+        {z.stufe !== 'lohn' && (
+          <Button
+            variant="success"
+            size="sm"
+            disabled={lockBlocked || busy === `fest-${z.user_id}`}
+            title={
+              z.r8_blocker_count > 0
+                ? 'Blocker müssen zuerst geklärt werden'
+                : z.stufe !== 'vorgesetzt'
+                  ? 'Erfordert Mitarbeiter-Freigabe & Vorgesetzten-Prüfung'
+                  : 'Monat GoBD-festschreiben'
+            }
+            onClick={() => void festschreiben(z)}
+          >
+            Monat GoBD-festschreiben
+          </Button>
+        )}
+      </div>
+    );
+  };
+
+  const renderInlineCheckliste = (z: PeriodenCockpitZeile, testId: string) => {
+    if (!(checklisteUserId === z.user_id && checkliste !== null)) return null;
+    return (
+      <div
+        data-testid={testId}
+        className="rounded border border-ink-border bg-surface p-3 text-sm"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="flex flex-wrap items-center gap-2 font-semibold text-ink">
+            {checkliste.ok ? (
+              <>
+                <CheckCircle2 className="h-5 w-5 shrink-0 text-success-600" />
+                <span>Keine Blocker für {checklisteName}</span>
+              </>
+            ) : (
+              <>
+                <AlertTriangle className="h-5 w-5 shrink-0 text-[#B91C1C]" />
+                <span>Offene Blocker für {checklisteName}</span>
+              </>
+            )}
+            <span className="text-xs font-normal text-ink-muted">
+              · ArbZG-Warnungen: {checkliste.arbzg_anzahl}
+            </span>
+          </p>
+          {canWriteLohn && z.stufe === 'mitarbeiter' && (
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={
+                busy === `pruefung-${z.user_id}` ||
+                !checkliste.ok ||
+                (checkliste.arbzg_anzahl > 0 && !arbzgOk)
+              }
+              onClick={() => void pruefen(z, arbzgOk)}
+            >
+              Stufe 2 abschließen
+            </Button>
+          )}
+        </div>
+        {checkliste.blocker.length > 0 && (
+          <ul className="mt-2 list-disc space-y-1 ps-5 text-xs text-[#B91C1C]">
+            {checkliste.blocker.map((b) => {
+              const jump = BLOCKER_LINK[b.code];
+              return (
+                <li key={b.code}>
+                  <span>{b.text}</span>
+                  {b.details.length > 0 && (
+                    <span className="text-ink-muted"> ({b.details.join('; ')})</span>
+                  )}
+                  {jump && (
+                    <Link
+                      to={jump.to}
+                      className="ms-2 font-semibold text-[#1E3A8A] underline"
+                    >
+                      → {jump.label}
+                    </Link>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {checkliste.arbzg_anzahl > 0 && (
+          <label className="mt-2 flex min-h-[36px] items-center gap-2 text-xs text-ink">
+            <input
+              type="checkbox"
+              checked={arbzgOk}
+              onChange={(e) => setArbzgOk(e.target.checked)}
+              className="h-4 w-4 accent-primary-600"
+            />
+            ArbZG-Hinweise zur Kenntnis genommen (Voraussetzung für Stufe 2)
+          </label>
+        )}
+      </div>
+    );
   };
 
   return (
@@ -578,31 +773,57 @@ export const MonatsabschlussPage: React.FC = () => {
                       </ul>
                     )}
                     {vorschau.positionen.length > 0 && (
-                      <div className="overflow-x-auto rounded border border-ink-border bg-surface">
-                        <table className="min-w-full text-xs">
-                          <thead>
-                            <tr className="border-b bg-surface-sunken text-left">
-                              <th className="px-2.5 py-1.5">PNr</th>
-                              <th className="px-2.5 py-1.5">Mitarbeiter</th>
-                              <th className="px-2.5 py-1.5">Lohnart</th>
-                              <th className="px-2.5 py-1.5">Bezeichnung</th>
-                              <th className="px-2.5 py-1.5 text-right">Wert</th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y">
-                            {vorschau.positionen.slice(0, 20).map((p, idx) => (
-                              <tr key={`${p.personalnummer}-${p.lohnart}-${idx}`}>
-                                <td className="px-2.5 py-1.5 tabular-nums">{p.personalnummer}</td>
-                                <td className="px-2.5 py-1.5 font-medium">{p.name}</td>
-                                <td className="px-2.5 py-1.5 tabular-nums">{p.lohnart}</td>
-                                <td className="px-2.5 py-1.5">{p.bezeichnung}</td>
-                                <td className="px-2.5 py-1.5 text-right font-semibold tabular-nums">
-                                  {p.wert}
-                                </td>
+                      <div className="space-y-2">
+                        <div className="overflow-x-auto rounded border border-ink-border bg-surface">
+                          <table className="min-w-full text-xs">
+                            <thead>
+                              <tr className="border-b bg-surface-sunken text-left">
+                                <th className="px-2.5 py-1.5">PNr</th>
+                                <th className="px-2.5 py-1.5">Mitarbeiter</th>
+                                <th className="px-2.5 py-1.5">Lohnart</th>
+                                <th className="px-2.5 py-1.5">Bezeichnung</th>
+                                <th className="px-2.5 py-1.5 text-right">Wert</th>
                               </tr>
-                            ))}
-                          </tbody>
-                        </table>
+                            </thead>
+                            <tbody className="divide-y">
+                              {(vorschauAlle
+                                ? vorschau.positionen
+                                : vorschau.positionen.slice(0, 20)
+                              ).map((p, idx) => (
+                                <tr key={`${p.personalnummer}-${p.lohnart}-${idx}`}>
+                                  <td className="px-2.5 py-1.5 tabular-nums">{p.personalnummer}</td>
+                                  <td className="px-2.5 py-1.5 font-medium">{p.name}</td>
+                                  <td className="px-2.5 py-1.5 tabular-nums">{p.lohnart}</td>
+                                  <td className="px-2.5 py-1.5">{p.bezeichnung}</td>
+                                  <td className="px-2.5 py-1.5 text-right font-semibold tabular-nums">
+                                    {p.wert}
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                        {vorschau.positionen.length > 20 && (
+                          <div
+                            data-testid="d6-vorschau-limit-hinweis"
+                            className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted"
+                          >
+                            <span>
+                              {vorschauAlle
+                                ? `Alle ${vorschau.positionen.length} Positionen angezeigt.`
+                                : `Vorschau zeigt die ersten 20 von ${vorschau.positionen.length} Positionen — der Export enthält alle Positionen.`}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setVorschauAlle((v) => !v)}
+                              className="font-semibold text-primary-700 hover:underline"
+                            >
+                              {vorschauAlle
+                                ? 'Auf 20 Zeilen kürzen'
+                                : `Alle ${vorschau.positionen.length} Positionen anzeigen`}
+                            </button>
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>
@@ -611,14 +832,54 @@ export const MonatsabschlussPage: React.FC = () => {
             </Card>
 
             {/* Mitarbeiter-Perioden-Cockpit */}
-            <Card>
-              <CardHeader>
-                <CardTitle>
-                  Mitarbeiter-Abschlussstatus ({MONAT_NAMEN[monat - 1]} {jahr})
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="overflow-x-auto">
+            <ResizableMaximizeCanvas
+              storageKey="monatsabschluss-cockpit"
+              title={`Mitarbeiter-Abschlussstatus (${MONAT_NAMEN[monat - 1]} ${jahr})`}
+              subtitle={`${cockpit.zeilen.length} Mitarbeiter`}
+              isPrimary
+            >
+              <div className="space-y-4">
+                {/* Mobile Kartenansicht (kein horizontaler Tabellen-Overflow) */}
+                <div className="space-y-3 md:hidden" data-testid="d6-cockpit-mobil">
+                  {cockpit.zeilen.map((z) => {
+                    const pBadge = PERIODE_BADGE[z.periode_status];
+                    return (
+                      <div
+                        key={z.user_id}
+                        className="space-y-2.5 rounded-lg border border-ink-border bg-surface p-3"
+                      >
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <div>
+                            <div className="font-semibold text-ink">{z.name}</div>
+                            <Link
+                              to={`/zeitkarten/${z.user_id}/${jahr}-${String(monat).padStart(2, '0')}`}
+                              className="text-xs text-[#1E3A8A] hover:underline"
+                            >
+                              Zeitkarte öffnen
+                            </Link>
+                          </div>
+                          <span
+                            className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 text-xs font-semibold ${pBadge.cls}`}
+                          >
+                            {z.periode_status === 'CLOSED_GOBD' && (
+                              <Lock className="h-3 w-3" aria-hidden="true" />
+                            )}
+                            {pBadge.label}
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          {renderFestgehaltToggle(z)}
+                          {renderBlockerInfo(z)}
+                        </div>
+                        <div>{renderRowActions(z, false)}</div>
+                        {renderInlineCheckliste(z, 'd6-inline-checkliste-mobil')}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Desktop-Tabelle */}
+                <div className="hidden overflow-x-auto md:block">
                   <table className="min-w-full text-sm">
                     <thead>
                       <tr className="border-b text-left text-xs font-semibold text-ink-muted">
@@ -632,169 +893,48 @@ export const MonatsabschlussPage: React.FC = () => {
                     <tbody className="divide-y">
                       {cockpit.zeilen.map((z) => {
                         const pBadge = PERIODE_BADGE[z.periode_status];
-                        const lockBlocked = z.r8_blocker_count > 0 || z.stufe !== 'vorgesetzt' || !canWriteLohn;
+                        const inlineOffen = checklisteUserId === z.user_id && checkliste !== null;
                         return (
-                          <tr key={z.user_id} className="align-middle">
-                            <td className="py-2.5 pe-3">
-                              <div className="font-medium text-ink">{z.name}</div>
-                              <Link
-                                to={`/zeitkarten/${z.user_id}/${jahr}-${String(monat).padStart(2, '0')}`}
-                                className="text-xs text-[#1E3A8A] hover:underline"
-                              >
-                                Zeitkarte öffnen
-                              </Link>
-                            </td>
-                            <td className="py-2.5 pe-3">
-                              <button
-                                type="button"
-                                disabled={!canWriteLohn || busy === `festgehalt-${z.user_id}`}
-                                onClick={() => void toggleFestgehalt(z)}
-                                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors ${
-                                  z.ist_festgehalt
-                                    ? 'border-[#1E3A8A]/40 bg-[#EFF6FF] text-[#1E3A8A]'
-                                    : 'border-ink-border bg-surface text-ink-muted hover:bg-surface-canvas'
-                                } disabled:opacity-60`}
-                              >
-                                <ShieldCheck className="h-3 w-3" aria-hidden="true" />
-                                {z.ist_festgehalt ? 'Festgehalt-Schutz aktiv' : 'Stundenlohn'}
-                              </button>
-                            </td>
-                            <td className="py-2.5 pe-3">
-                              <span
-                                className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 text-xs font-semibold ${pBadge.cls}`}
-                              >
-                                {z.periode_status === 'CLOSED_GOBD' && (
-                                  <Lock className="h-3 w-3" aria-hidden="true" />
-                                )}
-                                {pBadge.label}
-                              </span>
-                            </td>
-                            <td className="py-2.5 pe-3">
-                              {z.r8_blocker_count === 0 ? (
-                                <span className="text-xs font-medium text-success-600">0 Blocker</span>
-                              ) : (
-                                <div className="space-y-1">
-                                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#B91C1C]">
-                                    <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
-                                    {z.r8_blocker_count} offen
-                                  </span>
-                                  <div className="flex flex-wrap gap-1">
-                                    {z.r8_blocker_codes.map((code) => {
-                                      const target = BLOCKER_LINK[code];
-                                      return target ? (
-                                        <Link
-                                          key={code}
-                                          to={target.to}
-                                          className="rounded bg-danger-50 px-1.5 py-0.5 text-[11px] font-medium text-[#B91C1C] underline"
-                                        >
-                                          {target.label}
-                                        </Link>
-                                      ) : null;
-                                    })}
-                                  </div>
-                                </div>
-                              )}
-                            </td>
-                            <td className="py-2.5 text-right">
-                              <div className="inline-flex flex-wrap justify-end gap-1.5">
-                                {canWriteLohn && (
-                                  <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    disabled={busy === `checkliste-${z.user_id}`}
-                                    onClick={() => void checklisteZeigen(z)}
-                                  >
-                                    Checkliste
-                                  </Button>
-                                )}
-                                {canWriteLohn && z.stufe === 'mitarbeiter' && (
-                                  <Button
-                                    variant="secondary"
-                                    size="sm"
-                                    disabled={busy === `pruefung-${z.user_id}`}
-                                    onClick={() => void pruefen(z, arbzgOk)}
-                                  >
-                                    Prüfen
-                                  </Button>
-                                )}
-                                {z.stufe !== 'lohn' && (
-                                  <Button
-                                    variant="success"
-                                    size="sm"
-                                    disabled={lockBlocked || busy === `fest-${z.user_id}`}
-                                    title={
-                                      z.r8_blocker_count > 0
-                                        ? 'Blocker müssen zuerst geklärt werden'
-                                        : z.stufe !== 'vorgesetzt'
-                                          ? 'Erfordert Mitarbeiter-Freigabe & Vorgesetzten-Prüfung'
-                                          : 'Monat GoBD-festschreiben'
-                                    }
-                                    onClick={() => void festschreiben(z)}
-                                  >
-                                    Monat GoBD-festschreiben
-                                  </Button>
-                                )}
-                              </div>
-                            </td>
-                          </tr>
+                          <React.Fragment key={z.user_id}>
+                            <tr className="align-middle">
+                              <td className="py-2.5 pe-3">
+                                <div className="font-medium text-ink">{z.name}</div>
+                                <Link
+                                  to={`/zeitkarten/${z.user_id}/${jahr}-${String(monat).padStart(2, '0')}`}
+                                  className="text-xs text-[#1E3A8A] hover:underline"
+                                >
+                                  Zeitkarte öffnen
+                                </Link>
+                              </td>
+                              <td className="py-2.5 pe-3">{renderFestgehaltToggle(z)}</td>
+                              <td className="py-2.5 pe-3">
+                                <span
+                                  className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 text-xs font-semibold ${pBadge.cls}`}
+                                >
+                                  {z.periode_status === 'CLOSED_GOBD' && (
+                                    <Lock className="h-3 w-3" aria-hidden="true" />
+                                  )}
+                                  {pBadge.label}
+                                </span>
+                              </td>
+                              <td className="py-2.5 pe-3">{renderBlockerInfo(z)}</td>
+                              <td className="py-2.5 text-right">{renderRowActions(z, true)}</td>
+                            </tr>
+                            {inlineOffen && checkliste && (
+                              <tr className="bg-surface-canvas/70">
+                                <td colSpan={5} className="p-3">
+                                  {renderInlineCheckliste(z, 'd6-inline-checkliste')}
+                                </td>
+                              </tr>
+                            )}
+                          </React.Fragment>
                         );
                       })}
                     </tbody>
                   </table>
                 </div>
-
-                {checkliste && (
-                  <div className="rounded border border-ink-border bg-surface-canvas p-3 text-sm">
-                    <p className="flex items-center gap-2 font-semibold text-ink">
-                      {checkliste.ok ? (
-                        <>
-                          <CheckCircle2 className="h-5 w-5 text-success-600" />
-                          Keine Blocker für {checklisteName}
-                        </>
-                      ) : (
-                        <>
-                          <AlertTriangle className="h-5 w-5 text-[#B91C1C]" />
-                          Offene Blocker für {checklisteName}
-                        </>
-                      )}
-                      <span className="text-xs font-normal text-ink-muted">
-                        · ArbZG-Warnungen: {checkliste.arbzg_anzahl}
-                      </span>
-                    </p>
-                    {checkliste.blocker.length > 0 && (
-                      <ul className="mt-2 list-disc ps-5 text-xs text-[#B91C1C] space-y-1">
-                        {checkliste.blocker.map((b) => {
-                          const jump = BLOCKER_LINK[b.code];
-                          return (
-                            <li key={b.code}>
-                              <span>{b.text}</span>
-                              {b.details.length > 0 && (
-                                <span className="text-ink-muted"> ({b.details.join('; ')})</span>
-                              )}
-                              {jump && (
-                                <Link to={jump.to} className="ms-2 font-semibold text-[#1E3A8A] underline">
-                                  → {jump.label}
-                                </Link>
-                              )}
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    )}
-                    {checkliste.arbzg_anzahl > 0 && (
-                      <label className="mt-2 flex items-center gap-2 text-xs">
-                        <input
-                          type="checkbox"
-                          checked={arbzgOk}
-                          onChange={(e) => setArbzgOk(e.target.checked)}
-                        />
-                        ArbZG-Hinweise zur Kenntnis genommen (Voraussetzung für Stufe 2)
-                      </label>
-                    )}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
+              </div>
+            </ResizableMaximizeCanvas>
 
             {/* Nachberechnungs-Deltas aus bereits festgeschriebenen Vormonaten */}
             <Card>
@@ -911,8 +1051,13 @@ export const MonatsabschlussPage: React.FC = () => {
                     Keine Nachberechnungs-Deltas für {MONAT_NAMEN[monat - 1]} {jahr}.
                   </p>
                 ) : (
-                  <div className="overflow-x-auto">
-                    <table className="min-w-full text-sm">
+                  <ResizableMaximizeCanvas
+                    storageKey="monatsabschluss-retro"
+                    title="Nachberechnungs-Deltas"
+                    subtitle={`${cockpit.retro_deltas.length} Einträge`}
+                  >
+                    <div className="overflow-x-auto">
+                      <table className="min-w-full text-sm">
                       <thead>
                         <tr className="border-b text-left text-xs font-semibold text-ink-muted">
                           <th className="py-2 pe-3">Mitarbeiter</th>
@@ -942,59 +1087,62 @@ export const MonatsabschlussPage: React.FC = () => {
                         ))}
                       </tbody>
                     </table>
-                  </div>
+                    </div>
+                  </ResizableMaximizeCanvas>
                 )}
               </CardContent>
             </Card>
           </>
         )}
 
-        {/* Persönliche 12-Monats-Freigabe */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Meine Monate {jahr}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b text-left text-ink-muted">
-                  <th className="py-2">Monat</th>
-                  <th className="py-2">Status</th>
-                  <th className="py-2 text-right">Aktion</th>
-                </tr>
-              </thead>
-              <tbody>
-                {(status?.monate ?? []).map((z) => (
-                  <tr key={z.monat} className="border-b last:border-0">
-                    <td className="py-2">{MONAT_NAMEN[z.monat - 1]}</td>
-                    <td className={`py-2 ${z.festgeschrieben ? 'text-green-700' : ''}`}>
-                      {z.festgeschrieben && <Lock className="me-1 inline h-4 w-4" />}
-                      {STUFE_LABEL[z.stufe] ?? z.stufe}
-                    </td>
-                    <td className="py-2 text-right">
-                      {z.stufe === 'keine' && (
-                        <Button
-                          variant="secondary"
-                          disabled={busy === `freigabe-${z.monat}`}
-                          onClick={() => void freigeben(z.monat)}
-                        >
-                          Freigeben
-                        </Button>
-                      )}
-                    </td>
+        {/* Persönliche 12-Monats-Freigabe — nur für stempelberechtigte Konten */}
+        {canStampTime && (
+          <Card data-testid="d6-meine-monate">
+            <CardHeader>
+              <CardTitle>Meine Monate {jahr}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b text-left text-ink-muted">
+                    <th className="py-2">Monat</th>
+                    <th className="py-2">Status</th>
+                    <th className="py-2 text-right">Aktion</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-            <input
-              type="text"
-              placeholder="Optionaler Kommentar zur Freigabe"
-              value={kommentar}
-              onChange={(e) => setKommentar(e.target.value)}
-              className="mt-3 w-full rounded border border-ink-border px-3 py-2 text-sm"
-            />
-          </CardContent>
-        </Card>
+                </thead>
+                <tbody>
+                  {(status?.monate ?? []).map((z) => (
+                    <tr key={z.monat} className="border-b last:border-0">
+                      <td className="py-2">{MONAT_NAMEN[z.monat - 1]}</td>
+                      <td className={`py-2 ${z.festgeschrieben ? 'text-green-700' : ''}`}>
+                        {z.festgeschrieben && <Lock className="me-1 inline h-4 w-4" />}
+                        {STUFE_LABEL[z.stufe] ?? z.stufe}
+                      </td>
+                      <td className="py-2 text-right">
+                        {z.stufe === 'keine' && (
+                          <Button
+                            variant="secondary"
+                            disabled={busy === `freigabe-${z.monat}`}
+                            onClick={() => void freigeben(z.monat)}
+                          >
+                            Freigeben
+                          </Button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <input
+                type="text"
+                placeholder="Optionaler Kommentar zur Freigabe"
+                value={kommentar}
+                onChange={(e) => setKommentar(e.target.value)}
+                className="mt-3 w-full rounded border border-ink-border px-3 py-2 text-sm"
+              />
+            </CardContent>
+          </Card>
+        )}
       </div>
     </MainLayout>
   );

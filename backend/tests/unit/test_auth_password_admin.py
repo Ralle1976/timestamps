@@ -13,7 +13,7 @@ from uuid import uuid4
 
 import pytest
 from fastapi import HTTPException
-from jose import jwt as jose_jwt
+import jwt as pyjwt
 from starlette.requests import Request
 
 import app.routers.auth as auth_router
@@ -231,8 +231,14 @@ def test_verify_token_typ_trennung_s7():
 
 
 def test_verify_token_fremder_iss_abgelehnt():
-    token = jose_jwt.encode(
-        {"sub": str(uuid4()), "exp": 9999999999, "type": "access", "iss": "evil"},
+    token = pyjwt.encode(
+        {
+            "sub": str(uuid4()),
+            "exp": 9999999999,
+            "aud": "authenticated",
+            "type": "access",
+            "iss": "evil",
+        },
         settings.JWT_SECRET,
         algorithm=settings.JWT_ALGORITHM,
     )
@@ -240,7 +246,7 @@ def test_verify_token_fremder_iss_abgelehnt():
 
 
 def test_decode_token_fremder_iss_401():
-    token = jose_jwt.encode(
+    token = pyjwt.encode(
         {
             "sub": str(uuid4()),
             "exp": 9999999999,

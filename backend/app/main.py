@@ -13,14 +13,19 @@ from datetime import datetime
 
 from app.core.client_ip import ForwardedClientIpMiddleware
 from app.core.config import settings
+from app.core.logging import configure_logging
 from app.core.limiter import limiter, rate_limit_exceeded_handler
 from app.core.middleware import (
     log_requests_middleware,
     add_security_headers,
+    request_context_extras,
+    sanitize_log_path,
     tenant_context_middleware
 )
 from app.db import init_db, close_db, check_db_connection
 from app.models import *  # noqa: F403 — Import all models to register them with SQLAlchemy
+
+configure_logging()
 
 try:
     from app.api.v1.api import api_router
@@ -28,7 +33,8 @@ except ImportError as _api_import_err:
     # Fail loudly: a missing dependency must never silently kill the API.
     # The error is not swallowed: without the router the app would answer
     # health checks only and every real request would end as a 502.
-    import logging, sys
+    import logging
+    import sys
     logging.getLogger(__name__).critical(
         "API router import FAILED — serving without API routes! Error: %s", _api_import_err
     )
@@ -69,16 +75,18 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
-    expose_headers=["X-Total-Count", "X-Tenant-ID"]
+    expose_headers=["X-Total-Count", "X-Tenant-ID", "X-Request-ID"],
 )
 
 # GZip Compression
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 
-# Custom Middleware
-app.middleware("http")(log_requests_middleware)
+# Custom Middleware (LIFO: last registered runs outermost!)
+# Execution order on incoming request:
+# ForwardedClientIpMiddleware -> log_requests_middleware -> tenant_context_middleware -> add_security_headers -> GZip -> CORS
 app.middleware("http")(add_security_headers)
 app.middleware("http")(tenant_context_middleware)
+app.middleware("http")(log_requests_middleware)
 
 # Registered last, so it is the outermost: the address has to be corrected
 # before the middlewares above log it (rate limits and audit log depend on it)
@@ -149,18 +157,29 @@ async def api_health():
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
     """Global Exception Handler"""
+    state = getattr(request, "state", None)
+    request_id = (
+        getattr(state, "request_id", None)
+        or structlog.contextvars.get_contextvars().get("request_id")
+    )
     logger.error(
         "unhandled_exception",
-        path=request.url.path,
+        path=sanitize_log_path(request.url.path),
         method=request.method,
-        error=str(exc)
+        error=str(exc),
+        request_id=request_id,
+        exc_info=True,
+        **request_context_extras(request),
     )
+    headers = {"X-Request-ID": str(request_id)} if request_id else None
     return JSONResponse(
         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
         content={
             "detail": "Internal Server Error",
-            "error": str(exc) if settings.ENVIRONMENT == "development" else None
-        }
+            "error": str(exc) if settings.ENVIRONMENT == "development" else None,
+            "request_id": request_id,
+        },
+        headers=headers,
     )
 
 # =============================================================================
@@ -170,10 +189,12 @@ async def global_exception_handler(request: Request, exc: Exception):
 @app.on_event("startup")
 async def startup_event():
     """Initialisierung beim Start"""
+    configure_logging()
     logger.info(
         "timestamps_starting",
         environment=settings.ENVIRONMENT,
-        version=settings.VERSION
+        version=settings.VERSION,
+        log_level=settings.LOG_LEVEL,
     )
 
     # Ohne passenden Schluessel nimmt die API kein SMTP-Passwort an und liest
@@ -219,5 +240,5 @@ if __name__ == "__main__":
         host="0.0.0.0",
         port=8000,
         reload=settings.ENVIRONMENT == "development",
-        log_level="info"
+        log_level=settings.LOG_LEVEL.lower(),
     )

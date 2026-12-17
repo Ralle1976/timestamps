@@ -10,7 +10,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { CalendarRange, Users } from 'lucide-react';
 import { MainLayout } from '../layouts';
-import { Card, CardContent, CardHeader, ErrorBanner, InfoTooltip, Spinner } from '../components/common';
+import { Card, CardContent, CardHeader, ErrorBanner, InfoTooltip, LogikCheckBanner, Spinner } from '../components/common';
+import { auditTeamMatrix } from '../utils/logikAudit';
 import {
   AnsichtUmschalter,
   ListeAnsicht,
@@ -22,15 +23,22 @@ import {
   ZeitraumWaehler,
 } from '../components/kalender';
 import {
+  LEERER_MATRIX_FILTER,
+  collectMatrixFilterOptions,
+  filterTeamMatrix,
+  hatAktivenMatrixFilter,
   scopeKolonneId,
   scopeOptionen,
   type MatrixScope,
+  type MitarbeiterMetaInfo,
   type ScopeOption,
+  type TeamMatrixFilter,
 } from '../components/kalender/scope';
 import { useAuth } from '../hooks';
 import {
   getActiveTeams,
   getErrorMessage,
+  getMitarbeiterListe,
   getMitarbeiterOptionen,
   getTeamMatrix,
   getTimeEntries,
@@ -69,6 +77,11 @@ export const KalenderPage: React.FC = () => {
   );
   const [scope, setScope] = useState<MatrixScope>({ art: 'alle' });
   const [scopeAuswahl, setScopeAuswahl] = useState<ScopeOption[]>([]);
+  const [matrixFilter, setMatrixFilter] = useState<TeamMatrixFilter>(LEERER_MATRIX_FILTER);
+  const [mitarbeiterMeta, setMitarbeiterMeta] = useState<Map<string, MitarbeiterMetaInfo>>(
+    () => new Map(),
+  );
+  const [alleKolonnen, setAlleKolonnen] = useState<{ id: string; name: string }[]>([]);
   const [entries, setEntries] = useState<ZeitEntry[]>([]);
   const [matrix, setMatrix] = useState<TeamMatrixTyp | null>(null);
   const [laedt, setLaedt] = useState(false);
@@ -112,10 +125,28 @@ export const KalenderPage: React.FC = () => {
     setScopeFehler(null);
     // Die Kolonnennamen sind optional: ohne sie bleibt die Kolonne ueber ihre
     // Mitarbeiterzahl benannt — die Auswahl selbst funktioniert trotzdem.
-    Promise.all([getMitarbeiterOptionen(), getActiveTeams().catch(() => [])])
-      .then(([mitarbeiter, kolonnen]) => {
+    const ladeMeta =
+      isAdmin && typeof getMitarbeiterListe === 'function'
+        ? getMitarbeiterListe(false).catch(() => [])
+        : Promise.resolve([]);
+    Promise.all([getMitarbeiterOptionen(), getActiveTeams().catch(() => []), ladeMeta])
+      .then(([mitarbeiter, kolonnen, vollListe]) => {
         if (!aktiv) return;
         setScopeAuswahl(scopeOptionen(mitarbeiter, kolonnen));
+        setAlleKolonnen(kolonnen.map((k) => ({ id: k.id, name: k.name })));
+        const meta = new Map<string, MitarbeiterMetaInfo>();
+        for (const m of mitarbeiter) {
+          meta.set(m.id, { id: m.id, name: m.name, kolonne_id: m.kolonne_id ?? null });
+        }
+        for (const emp of vollListe) {
+          meta.set(emp.id, {
+            id: emp.id,
+            name: emp.name,
+            kolonne_id: emp.kolonne_id ?? null,
+            abteilung: emp.abteilung ?? null,
+          });
+        }
+        setMitarbeiterMeta(meta);
         setScopeGeladen(true);
       })
       .catch((error) => {
@@ -127,7 +158,7 @@ export const KalenderPage: React.FC = () => {
     return () => {
       aktiv = false;
     };
-  }, [teamErlaubt, scopeGeladen]);
+  }, [teamErlaubt, scopeGeladen, isAdmin]);
 
   useEffect(() => {
     if (ansicht !== 'team' || !teamErlaubt || !zeitraumGueltig) return;
@@ -169,6 +200,43 @@ export const KalenderPage: React.FC = () => {
     () => (zeitraumGueltig ? monthsInRange(parseLocalDate(von), parseLocalDate(bis)) : []),
     [von, bis, zeitraumGueltig]
   );
+
+  const gefilterteMatrix = useMemo(
+    () => (matrix ? filterTeamMatrix(matrix, matrixFilter, mitarbeiterMeta) : null),
+    [matrix, matrixFilter, mitarbeiterMeta],
+  );
+  const matrixOptionen = useMemo(
+    () => collectMatrixFilterOptions(matrix, mitarbeiterMeta),
+    [matrix, mitarbeiterMeta],
+  );
+  const verfuegbareKolonnen = useMemo(() => {
+    const merged = new Map<string, string>();
+    for (const k of alleKolonnen) merged.set(k.id, k.name);
+    for (const k of matrixOptionen.kolonnen) merged.set(k.id, k.name);
+    return Array.from(merged.entries())
+      .map(([id, name]) => ({ id, name }))
+      .sort((a, b) => a.name.localeCompare(b.name, 'de'));
+  }, [alleKolonnen, matrixOptionen.kolonnen]);
+  const teamFindings = useMemo(
+    () =>
+      auditTeamMatrix({
+        gesamtMitarbeiter: matrix?.mitarbeiter.length ?? 0,
+        sichtbareMitarbeiter: gefilterteMatrix?.mitarbeiter.length ?? 0,
+        kolonneFilter: matrixFilter.kolonneFilter,
+        abteilungFilter: matrixFilter.abteilungFilter,
+        mitarbeiterFilter: matrixFilter.mitarbeiterId,
+        suchtext: matrixFilter.suchtext,
+        mitarbeiterOhneKolonneAnzahl: matrixOptionen.ohneKolonneCount,
+        eintraegeAnzahl: entries.length,
+        maxEintraege: MAX_EINTRAEGE,
+      }),
+    [matrix, gefilterteMatrix, matrixFilter, matrixOptionen.ohneKolonneCount, entries.length],
+  );
+
+  const resetMatrixFilter = () => {
+    setMatrixFilter(LEERER_MATRIX_FILTER);
+    setScope({ art: 'alle' });
+  };
 
   return (
     <MainLayout>
@@ -227,21 +295,151 @@ export const KalenderPage: React.FC = () => {
                     <ScopeAuswahl
                       scope={scope}
                       optionen={scopeAuswahl}
-                      onChange={setScope}
+                      onChange={(naechsterScope) => {
+                        setScope(naechsterScope);
+                        setMatrixFilter((prev) => ({
+                          ...prev,
+                          kolonneFilter:
+                            naechsterScope.art === 'kolonne' ? naechsterScope.kolonneId : '',
+                        }));
+                      }}
                       disabled={scopeLaedt}
                     />
-                    <p className="text-xs text-ink-muted">
-                      Die Matrix filtert nach Kolonne — einzelne Mitarbeiter kann
-                      das Backend nicht filtern.
-                    </p>
+                    {hatAktivenMatrixFilter(matrixFilter) && (
+                      <button
+                        type="button"
+                        onClick={resetMatrixFilter}
+                        className="min-h-[44px] rounded-md border border-ink-border bg-surface px-3 text-xs font-semibold text-ink hover:bg-surface-sunken"
+                      >
+                        Matrix-Filter zurücksetzen
+                      </button>
+                    )}
                   </div>
                   <ErrorBanner message={scopeFehler} />
                   {matrixLaedt ? (
                     <Spinner size="md" />
                   ) : matrixFehler ? (
                     <ErrorBanner message={matrixFehler} />
-                  ) : matrix ? (
-                    <TeamMatrix matrix={matrix} />
+                  ) : gefilterteMatrix ? (
+                    <TeamMatrix
+                      matrix={gefilterteMatrix}
+                      emptyText={
+                        matrix && matrix.mitarbeiter.length > 0
+                          ? '0 Treffer mit den gewählten Matrix-Filtern.'
+                          : undefined
+                      }
+                      topControls={
+                        <div className="space-y-3">
+                          <div
+                            className="grid grid-cols-1 gap-2 rounded-lg border border-ink-border bg-surface-sunken p-3 sm:grid-cols-2 lg:grid-cols-4"
+                            aria-label="Team-Matrix-Filter"
+                            data-testid="team-matrix-filter-bar"
+                          >
+                            <label className="flex flex-col gap-1 text-xs font-medium text-ink">
+                              <span>Kolonne / Ohne Kolonne</span>
+                              <select
+                                aria-label="Kolonne oder Ohne Kolonne"
+                                data-testid="team-matrix-kolonne-filter"
+                                value={matrixFilter.kolonneFilter}
+                                onChange={(e) => {
+                                  const val = e.target.value;
+                                  setMatrixFilter((prev) => ({ ...prev, kolonneFilter: val }));
+                                  if (!val || val === '__ohne__') {
+                                    setScope({ art: 'alle' });
+                                  } else {
+                                    setScope({ art: 'kolonne', kolonneId: val });
+                                  }
+                                }}
+                                className="min-h-[44px] rounded-md border border-ink-border bg-surface px-2.5 text-sm text-ink"
+                              >
+                                <option value="">Alle Kolonnen</option>
+                                <option value="__ohne__">
+                                  Ohne Kolonne ({matrixOptionen.ohneKolonneCount})
+                                </option>
+                                {verfuegbareKolonnen.map((k) => (
+                                  <option key={k.id} value={k.id}>
+                                    {k.name}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+
+                            <label className="flex flex-col gap-1 text-xs font-medium text-ink">
+                              <span>Abteilung</span>
+                              <select
+                                aria-label="Abteilung filtern"
+                                data-testid="team-matrix-abteilung-filter"
+                                value={matrixFilter.abteilungFilter}
+                                onChange={(e) =>
+                                  setMatrixFilter((prev) => ({
+                                    ...prev,
+                                    abteilungFilter: e.target.value,
+                                  }))
+                                }
+                                className="min-h-[44px] rounded-md border border-ink-border bg-surface px-2.5 text-sm text-ink"
+                              >
+                                <option value="">
+                                  {matrixOptionen.abteilungen.length > 0
+                                    ? 'Alle Abteilungen'
+                                    : 'Keine Abteilung gepflegt'}
+                                </option>
+                                {matrixOptionen.abteilungen.map((abt) => (
+                                  <option key={abt} value={abt}>
+                                    {abt}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+
+                            <label className="flex flex-col gap-1 text-xs font-medium text-ink">
+                              <span>Einzelner Mitarbeiter</span>
+                              <select
+                                aria-label="Mitarbeiter filtern"
+                                data-testid="team-matrix-mitarbeiter-filter"
+                                value={matrixFilter.mitarbeiterId}
+                                onChange={(e) =>
+                                  setMatrixFilter((prev) => ({
+                                    ...prev,
+                                    mitarbeiterId: e.target.value,
+                                  }))
+                                }
+                                className="min-h-[44px] rounded-md border border-ink-border bg-surface px-2.5 text-sm text-ink"
+                              >
+                                <option value="">Alle Mitarbeiter ({matrixOptionen.mitarbeiter.length})</option>
+                                {matrixOptionen.mitarbeiter.map((m) => (
+                                  <option key={m.id} value={m.id}>
+                                    {m.name}
+                                    {m.kolonne_name ? ` (${m.kolonne_name})` : ' (ohne Kolonne)'}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+
+                            <label className="flex flex-col gap-1 text-xs font-medium text-ink">
+                              <span>Schnellsuche</span>
+                              <input
+                                type="search"
+                                value={matrixFilter.suchtext}
+                                onChange={(e) =>
+                                  setMatrixFilter((prev) => ({ ...prev, suchtext: e.target.value }))
+                                }
+                                placeholder="Name oder Kolonne…"
+                                aria-label="Mitarbeiter suchen"
+                                data-testid="team-matrix-search"
+                                className="min-h-[44px] rounded-md border border-ink-border bg-surface px-2.5 text-sm text-ink"
+                              />
+                            </label>
+                          </div>
+
+                          <LogikCheckBanner
+                            findings={teamFindings}
+                            onAction={(actionId) => {
+                              if (actionId === 'reset-matrix-filter') resetMatrixFilter();
+                            }}
+                          />
+                        </div>
+                      }
+                    />
                   ) : (
                     <p className="py-6 text-center text-sm text-ink-muted">
                       Keine Matrix-Daten verfügbar.

@@ -10,7 +10,6 @@ from datetime import timedelta
 from typing import Optional
 from uuid import UUID
 
-from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -23,7 +22,7 @@ from app.core.public_paths import PUBLIC_TAG
 from app.core.rate_limits import RATE_LIMITS
 from app.core.security import create_access_token, verify_token
 from app.db.database import get_db
-from app.models.auth_schemas import AuthUserResponse, TokenPairResponse
+from app.models.auth_schemas import AuthUserResponse
 from app.models.mitarbeiter import Mitarbeiter
 from app.models.tenant import Tenant, TenantSettings
 from app.schemas.mfa import (

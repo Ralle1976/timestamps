@@ -10,7 +10,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 from cryptography.fernet import Fernet
-from jose import jwt
+import jwt
 from psycopg2.extras import Json
 
 from app.core import settings_crypto
