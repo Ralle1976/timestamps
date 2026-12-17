@@ -28,7 +28,7 @@
   }
 
   // Canvas color in dark mode, accent color in light mode (same as the main app).
-  const THEME_META_COLORS = { dark: '#14161A', light: '#C2410C' };
+  const THEME_META_COLORS = { dark: '#111513', light: '#047857' };
   const THEME_TOGGLE_TITLES = {
     light: 'Auf Nachtschicht-Dark-Mode wechseln',
     dark: 'Auf helles Design wechseln',

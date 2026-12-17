@@ -44,7 +44,7 @@ const storage = (pref: Preference) => ({
 /** What a pre-paint script sets on <html> and on the theme-color meta. */
 function paintedTheme(script: string, pref: Preference): { theme: string | undefined; meta: string } {
   const attrs: Record<string, string> = {};
-  let metaContent = '#C2410C';
+  let metaContent = '#047857';
   const meta = {
     setAttribute(name: string, value: string) {
       if (name === 'content') metaContent = value;
@@ -153,8 +153,8 @@ describe('Light/Dark mode — storage, OS scheme and pre-paint', () => {
   it('pre-paint scripts move the theme-color meta with the mode', () => {
     const metas = (stored: ColorMode) =>
       Object.values(scripts).map((script) => paintedTheme(script, { stored, osDark: false }).meta);
-    expect(metas('dark')).toEqual(['#14161A', '#14161A']);
-    expect(metas('light')).toEqual(['#C2410C', '#C2410C']);
+    expect(metas('dark')).toEqual(['#111513', '#111513']);
+    expect(metas('light')).toEqual(['#047857', '#047857']);
   });
 
   it('falls back to light without matchMedia or without a window', () => {

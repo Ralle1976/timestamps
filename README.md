@@ -31,7 +31,7 @@
 - **Digitale Handwerker-Prüfprotokolle (`/auftraege`, `/api/v1/pruefprotokolle/*`):** Vorlagen für `TRBS 2121` (Gerüstbau), Baustellen-Brandschutz/Heißarbeiten, `BGB/VOB`-Abnahmeprotokoll und `DGUV V3` mit automatischem Sperrvermerk und PDF-Export.
 - **Compliance, Rechtskompass, Exporte & REST-API (`X-API-Key`):** ArbZG §§ 3/4/5/6/9-11, JArbSchG inkl. Feiertage, VMA 3-Monats-Frist (28-Tage-Reset), MiLoG-Aktualitätsprüfung (`13,90 EUR` / `14,60 EUR`), öffentlicher EU/DACH-Rechtskompass (`/rechtskompass`) mit transparenter Abgrenzung offener Rechtsfragen (u. a. `BAG 5 AZR 51/24`), GoBD-Verfahrensdokumentation (`GET /audit/verfahrensdokumentation`), DATEV-Export (LODAS/LuG), SOKA-BAU-/Winterbau- & Bautagebuch-Services sowie eigenständiger Docker-**API-Sandbox-Container** (`api-showcase/`, `docker-compose.api-showcase.yml`).
 - **Sicherheit & Rollenmodell (RBAC):** 7 Rollen (`mitarbeiter`, `kolonnenführer`, `disponent`, `projektleiter`, `sachbearbeiter_lohn`, `pruefer_readonly`, `admin`) mit strikter Admin-/Prüfer-Trennung, sauber getrenntem Original-Login vs. Demo-Schnellstart (`/landing`, `/login`), Abteilungs-/Team-RBAC, WebAuthn-Passkeys, TOTP-2FA, Vier-Augen-Prinzip, `PyJWT`-Auth, NTP-DNS-SSRF-/SNTP-Validierung und Redis-Rate-Limiting.
-- **Schulung, Hilfe-Hub, Mobile-Wrapper & Design:** 2-stufige modulare Hilfe (`/hilfe`, 13 interaktive Hilfe-Wizards), 17 Praxis-Walkthrough-Videos in der App (`01–17` unter [`frontend/public/videos/`](frontend/public/videos); `01–15` direkt im **[GitHub-Pages-Player](https://ralle1976.github.io/timestamps/)**), optionale Capacitor-Mobile-Shell (`mobile-wrapper/`), 4 Standard-UI-Varianten plus Opt-in-Prototyp `brushed_graphite` × 5 Theme-Presets mit OS-folgendem `Hell/Dunkel`-Schalter (`DESIGN.md`) sowie 5 Branchen-Profilen.
+- **Schulung, Hilfe-Hub, Mobile-Wrapper & Design:** 2-stufige modulare Hilfe (`/hilfe`, 13 interaktive Hilfe-Wizards), 19 Praxis-Walkthrough-Videos in der App (`01–19` unter [`frontend/public/videos/`](frontend/public/videos), davon `01, 13, 16–19` frisch im Standard-Design *Modernes Glas-Studio + Büro-Smaragd* mit UI-Stand-Auszeichnung; `01–15` direkt im **[GitHub-Pages-Player](https://ralle1976.github.io/timestamps/)**), optionale Capacitor-Mobile-Shell (`mobile-wrapper/`), 4 Standard-UI-Varianten plus Opt-in-Prototyp `brushed_graphite` × 5 Theme-Presets mit OS-folgendem `Hell/Dunkel`-Schalter (`DESIGN.md`) sowie 5 Branchen-Profilen.
 
 ---
 
@@ -81,7 +81,7 @@ Das vollständige, bebilderte Benutzer-, Rollen-, Admin- und API-Handbuch liegt 
 | Thema | Dokument |
 |---|---|
 | Vollständiges Handbuch & Durchläufe | [GitHub Wiki](https://github.com/Ralle1976/timestamps/wiki) |
-| Walkthrough-Videos (`01–17` App / `01–15` Player) | [GitHub Pages Video-Player](https://ralle1976.github.io/timestamps/) |
+| Walkthrough-Videos (`01–19` App / `01–15` Player) | [GitHub Pages Video-Player](https://ralle1976.github.io/timestamps/) |
 | Produkt-Roadmap (`v1.4.0` & Ausblick) | [`ROADMAP.md`](ROADMAP.md) |
 | EU/DACH-Rechtsgrundlagen & offene Grenzen | [`docs/compliance/LEGAL_BASIS_AND_LIMITATIONS.md`](docs/compliance/LEGAL_BASIS_AND_LIMITATIONS.md) |
 | Planer 2.0 Arbeitsplatz-Spezifikation | [`docs/features/planer-2-arbeitsplatz-spec.md`](docs/features/planer-2-arbeitsplatz-spec.md) |

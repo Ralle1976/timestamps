@@ -13,7 +13,7 @@ from app.core.limiter import limiter
 from app.db.database import get_db
 from app.main import app
 from app.models.tenant import TenantSettings
-from app.schemas.settings import BrandingSettingsPutRequest, ThemePreset
+from app.schemas.settings import BrandingSettingsPutRequest, ThemePreset, UiVariant
 from app.services import branding_service
 from app.services.auth_service import build_token_pair
 from app.services.branding_service import (
@@ -73,7 +73,7 @@ def branding_harness(monkeypatch):
     row = TenantSettings(
         id=uuid.uuid4(),
         tenant_id=TENANT,
-        theme_preset="bau_orange",
+        theme_preset="buero_smaragd",
         brand_accent_hex=None,
         brand_name_override=None,
     )
@@ -260,10 +260,11 @@ async def test_lese_branding_without_settings_row_returns_defaults(branding_harn
 
     view = await lese_branding(branding_harness.session, TENANT)
 
-    assert view.theme_preset == ThemePreset.BAU_ORANGE
+    assert view.theme_preset == ThemePreset.BUERO_SMARAGD
     assert view.brand_accent_hex is None
     assert view.brand_name_override is None
-    assert view.effective_accent_hex == "#C2410C"
+    assert view.effective_accent_hex == "#047857"
+    assert view.ui_variant == UiVariant.SAAS_MODERN
     assert view.effective_brand_name == "TimeStamps"
     assert view.contrast_on_white >= 4.5
     assert len(view.presets) == 5
@@ -295,7 +296,7 @@ def test_get_branding_accessible_by_all_authenticated_roles(branding_harness, ko
 
     assert resp.status_code == 200
     body = resp.json()
-    assert body["theme_preset"] == "bau_orange"
+    assert body["theme_preset"] == "buero_smaragd"
     assert body["effective_brand_name"] == "TimeStamps"
     assert body["contrast_on_white"] >= 4.5
     assert len(body["presets"]) == 5
@@ -323,8 +324,8 @@ def test_admin_get_settings_branding_returns_200(branding_harness):
 
     assert resp.status_code == 200
     body = resp.json()
-    assert body["theme_preset"] == "bau_orange"
-    assert body["effective_accent_hex"] == "#C2410C"
+    assert body["theme_preset"] == "buero_smaragd"
+    assert body["effective_accent_hex"] == "#047857"
     assert body["effective_brand_name"] == DEFAULT_BRAND_NAME
     assert body["contrast_on_white"] >= MIN_CONTRAST_AA
     assert len(body["presets"]) == 5
@@ -343,7 +344,7 @@ def test_admin_put_branding_succeeds_and_writes_audit_log(branding_harness):
     resp = branding_harness.admin_client.put(
         "/api/v1/settings/branding",
         json={
-            "theme_preset": "buero_smaragd",
+            "theme_preset": "industrie_blau",
             "brand_accent_hex": "  #0f766e ",
             "brand_name_override": "  Müller Bau GmbH  ",
         },
@@ -351,14 +352,14 @@ def test_admin_put_branding_succeeds_and_writes_audit_log(branding_harness):
 
     assert resp.status_code == 200
     body = resp.json()
-    assert body["theme_preset"] == "buero_smaragd"
+    assert body["theme_preset"] == "industrie_blau"
     assert body["brand_accent_hex"] == "#0F766E"
     assert body["brand_name_override"] == "Müller Bau GmbH"
     assert body["effective_accent_hex"] == "#0F766E"
     assert body["effective_brand_name"] == "Müller Bau GmbH"
     assert body["contrast_on_white"] >= 4.5
 
-    assert branding_harness.row.theme_preset == "buero_smaragd"
+    assert branding_harness.row.theme_preset == "industrie_blau"
     assert branding_harness.row.brand_accent_hex == "#0F766E"
     assert branding_harness.row.brand_name_override == "Müller Bau GmbH"
 
@@ -373,16 +374,16 @@ def test_admin_put_branding_succeeds_and_writes_audit_log(branding_harness):
     assert audit_kwargs["entitaet_typ"] == "tenant_settings"
     assert audit_kwargs["entitaet_id"] == TENANT
     assert audit_kwargs["alt_wert"] == {
-        "theme_preset": "bau_orange",
+        "theme_preset": "buero_smaragd",
         "brand_accent_hex": None,
         "brand_name_override": None,
-        "ui_variant": "werkbank_klar",
+        "ui_variant": "saas_modern",
     }
     assert audit_kwargs["neuer_wert"] == {
-        "theme_preset": "buero_smaragd",
+        "theme_preset": "industrie_blau",
         "brand_accent_hex": "#0F766E",
         "brand_name_override": "Müller Bau GmbH",
-        "ui_variant": "werkbank_klar",
+        "ui_variant": "saas_modern",
     }
     assert audit_kwargs["ip_adresse"] == "testclient"
     assert audit_kwargs["user_agent"]

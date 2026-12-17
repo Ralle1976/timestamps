@@ -451,8 +451,8 @@ def render_focus_video(
         e = float(st["endSec"])
         step_overlays.append((png_path, s, e))
 
-        # Keyframes: vor Klick (nach Zoom-In, mit Spotlight & Pfeil) und vor/bei Aktion
-        kf_in = round(min(e - 0.5, s + 0.85), 3)
+        # Keyframes: vor Klick (nach Zoom-In & kurzem Settling-Puffer, mit Spotlight & Pfeil) und vor/bei Aktion
+        kf_in = round(min(e - 0.6, s + 1.35), 3)
         first_click = next(
             (a for a in st.get("actions", []) if a.get("type") == "click"),
             None,

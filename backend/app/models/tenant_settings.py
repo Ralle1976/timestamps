@@ -306,8 +306,8 @@ class TenantSettings(Base):
     theme_preset: Mapped[str] = mapped_column(
         Text,
         nullable=False,
-        default="bau_orange",
-        server_default=text("'bau_orange'"),
+        default="buero_smaragd",
+        server_default=text("'buero_smaragd'"),
     )
     brand_accent_hex: Mapped[Optional[str]] = mapped_column(
         Text,
@@ -322,8 +322,8 @@ class TenantSettings(Base):
     ui_variant: Mapped[str] = mapped_column(
         Text,
         nullable=False,
-        default="werkbank_klar",
-        server_default=text("'werkbank_klar'"),
+        default="saas_modern",
+        server_default=text("'saas_modern'"),
     )
 
     # Timestamps

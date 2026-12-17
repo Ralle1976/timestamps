@@ -1,7 +1,7 @@
 /**
  * Global Styles — DESIGN.md v3 (TimeStamps Dynamic Tenant Themes)
- * Default Light (bau_orange): Warmes Papier (#F7F5F0), Graphit (#1C1B18), Safety-Orange (#C2410C).
- * Default Dark (Nachtschicht): Mattes Graphit (#14161A / #1B1E23), Orange (#FB923C).
+ * Default Light (buero_smaragd / saas_modern Glas-Studio): Salbei-Canvas (#F4F8F6), Wald-Tinte (#111C17), Smaragd (#047857).
+ * Default Dark (Nachtschicht): Tiefes Schiefer-Wald (#111513 / #171D1A), Mint-Smaragd (#2EC492).
  * ThemeProvider/applyTenantThemeToDom keeps the live --zr-* properties in sync.
  * The static :root / [data-theme="dark"] blocks mirror the default preset: they
  * paint before React mounts and back nested dark islands (see themeParity.test.tsx).
@@ -13,18 +13,18 @@
 
 :root {
   color-scheme: light;
-  --zr-canvas: #F7F5F0;
+  --zr-canvas: #F4F8F6;
   --zr-surface: #FFFFFF;
-  --zr-surface-sunken: #EFEBE3;
-  --zr-border: #D8D2C6;
-  --zr-border-strong: #8A8375;
-  --zr-text: #1C1B18;
-  --zr-text-muted: #5E5A50;
-  --zr-accent: #C2410C;
-  --zr-accent-hover: #9A3412;
-  --zr-accent-subtle: #FDF0E7;
+  --zr-surface-sunken: #E6EFEA;
+  --zr-border: #C7DBD0;
+  --zr-border-strong: #6B8577;
+  --zr-text: #111C17;
+  --zr-text-muted: #445B50;
+  --zr-accent: #047857;
+  --zr-accent-hover: #065F46;
+  --zr-accent-subtle: #ECFDF5;
   --zr-accent-contrast: #FFFFFF;
-  --zr-accent-text: #AB390B;
+  --zr-accent-text: #03664A;
   --zr-success: #15803D;
   --zr-warning: #A16207;
   --zr-danger: #B91C1C;
@@ -35,29 +35,29 @@
   --zr-success-contrast: #FFFFFF;
   --zr-warning-contrast: #FFFFFF;
   --zr-danger-contrast: #FFFFFF;
-  --zr-focus: #1C1B18;
-  --zr-scrim: rgb(28 27 24 / 0.5);
+  --zr-focus: #111C17;
+  --zr-scrim: rgb(17 28 23 / 0.5);
 
   /* RGB Channels for Tailwind alpha-modifier compatibility */
-  --zr-canvas-rgb: 247 245 240;
+  --zr-canvas-rgb: 244 248 246;
   --zr-surface-rgb: 255 255 255;
-  --zr-surface-sunken-rgb: 239 235 227;
-  --zr-border-rgb: 216 210 198;
-  --zr-border-strong-rgb: 138 131 117;
-  --zr-text-rgb: 28 27 24;
-  --zr-text-muted-rgb: 94 90 80;
-  --zr-accent-rgb: 194 65 12;
-  --zr-accent-hover-rgb: 154 52 18;
-  --zr-accent-subtle-rgb: 253 240 231;
+  --zr-surface-sunken-rgb: 230 239 234;
+  --zr-border-rgb: 199 219 208;
+  --zr-border-strong-rgb: 107 133 119;
+  --zr-text-rgb: 17 28 23;
+  --zr-text-muted-rgb: 68 91 80;
+  --zr-accent-rgb: 4 120 87;
+  --zr-accent-hover-rgb: 6 95 70;
+  --zr-accent-subtle-rgb: 236 253 245;
   --zr-accent-contrast-rgb: 255 255 255;
-  --zr-accent-text-rgb: 171 57 11;
-  --zr-accent-100-rgb: 243 217 206;
-  --zr-accent-200-rgb: 232 183 163;
-  --zr-accent-300-rgb: 220 145 114;
-  --zr-accent-400-rgb: 207 107 65;
-  --zr-accent-500-rgb: 199 80 31;
-  --zr-accent-800-rgb: 120 40 7;
-  --zr-accent-900-rgb: 81 27 5;
+  --zr-accent-text-rgb: 3 102 74;
+  --zr-accent-100-rgb: 205 228 221;
+  --zr-accent-200-rgb: 160 204 191;
+  --zr-accent-300-rgb: 109 177 158;
+  --zr-accent-400-rgb: 59 150 124;
+  --zr-accent-500-rgb: 24 131 100;
+  --zr-accent-800-rgb: 2 74 54;
+  --zr-accent-900-rgb: 2 50 37;
   --zr-success-rgb: 21 128 61;
   --zr-success-subtle-rgb: 240 253 244;
   --zr-success-contrast-rgb: 255 255 255;
@@ -75,18 +75,18 @@
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --zr-canvas: #14161A;
-  --zr-surface: #1B1E23;
-  --zr-surface-sunken: #101216;
-  --zr-border: #2E333A;
-  --zr-border-strong: #6B7484;
-  --zr-text: #ECEBE6;
-  --zr-text-muted: #A8A69E;
-  --zr-accent: #FB923C;
-  --zr-accent-hover: #F97316;
-  --zr-accent-subtle: #2A1B12;
+  --zr-canvas: #111513;
+  --zr-surface: #171D1A;
+  --zr-surface-sunken: #0B0E0D;
+  --zr-border: #27352F;
+  --zr-border-strong: #637A70;
+  --zr-text: #EBF0EE;
+  --zr-text-muted: #9FB0A8;
+  --zr-accent: #2EC492;
+  --zr-accent-hover: #22A87B;
+  --zr-accent-subtle: #13261F;
   --zr-accent-contrast: #111215;
-  --zr-accent-text: #FB9D50;
+  --zr-accent-text: #43CA9D;
   --zr-success: #86EFAC;
   --zr-warning: #FCD34D;
   --zr-danger: #FCA5A5;
@@ -97,28 +97,28 @@
   --zr-success-contrast: #0C0D10;
   --zr-warning-contrast: #0C0D10;
   --zr-danger-contrast: #0C0D10;
-  --zr-focus: #ECEBE6;
+  --zr-focus: #EBF0EE;
   --zr-scrim: rgb(0 0 0 / 0.66);
 
-  --zr-canvas-rgb: 20 22 26;
-  --zr-surface-rgb: 27 30 35;
-  --zr-surface-sunken-rgb: 16 18 22;
-  --zr-border-rgb: 46 51 58;
-  --zr-border-strong-rgb: 107 116 132;
-  --zr-text-rgb: 236 235 230;
-  --zr-text-muted-rgb: 168 166 158;
-  --zr-accent-rgb: 251 146 60;
-  --zr-accent-hover-rgb: 249 115 22;
-  --zr-accent-subtle-rgb: 42 27 18;
+  --zr-canvas-rgb: 17 21 19;
+  --zr-surface-rgb: 23 29 26;
+  --zr-surface-sunken-rgb: 11 14 13;
+  --zr-border-rgb: 39 53 47;
+  --zr-border-strong-rgb: 99 122 112;
+  --zr-text-rgb: 235 240 238;
+  --zr-text-muted-rgb: 159 176 168;
+  --zr-accent-rgb: 46 196 146;
+  --zr-accent-hover-rgb: 34 168 123;
+  --zr-accent-subtle-rgb: 19 38 31;
   --zr-accent-contrast-rgb: 17 18 21;
-  --zr-accent-text-rgb: 251 157 80;
-  --zr-accent-100-rgb: 75 52 34;
-  --zr-accent-200-rgb: 108 69 39;
-  --zr-accent-300-rgb: 147 90 45;
-  --zr-accent-400-rgb: 252 163 91;
-  --zr-accent-500-rgb: 251 155 76;
-  --zr-accent-800-rgb: 252 181 122;
-  --zr-accent-900-rgb: 253 201 158;
+  --zr-accent-text-rgb: 67 202 157;
+  --zr-accent-100-rgb: 26 64 55;
+  --zr-accent-200-rgb: 30 88 72;
+  --zr-accent-300-rgb: 34 118 92;
+  --zr-accent-400-rgb: 79 205 163;
+  --zr-accent-500-rgb: 63 201 155;
+  --zr-accent-800-rgb: 113 215 181;
+  --zr-accent-900-rgb: 151 226 201;
   --zr-success-rgb: 134 239 172;
   --zr-success-subtle-rgb: 18 38 26;
   --zr-success-contrast-rgb: 12 13 16;

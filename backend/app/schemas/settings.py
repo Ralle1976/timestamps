@@ -173,12 +173,12 @@ class BrandingVariantInfo(BaseModel):
 
 
 class BrandingSettingsPutRequest(BaseModel):
-    """Mandanten-Branding aktualisieren. theme_preset ist Pflichtfeld; ui_variant optional (Default werkbank_klar)."""
+    """Mandanten-Branding aktualisieren. theme_preset ist Pflichtfeld; ui_variant optional (Default saas_modern)."""
 
     theme_preset: ThemePreset
     brand_accent_hex: Optional[str] = None
     brand_name_override: Optional[str] = Field(default=None, max_length=64)
-    ui_variant: UiVariant = UiVariant.WERKBANK_KLAR
+    ui_variant: UiVariant = UiVariant.SAAS_MODERN
 
 
 class BrandingSettingsResponse(BaseModel):
@@ -187,7 +187,7 @@ class BrandingSettingsResponse(BaseModel):
     theme_preset: ThemePreset
     brand_accent_hex: Optional[str] = None
     brand_name_override: Optional[str] = None
-    ui_variant: UiVariant = UiVariant.WERKBANK_KLAR
+    ui_variant: UiVariant = UiVariant.SAAS_MODERN
     effective_accent_hex: str
     effective_brand_name: str
     contrast_on_white: float

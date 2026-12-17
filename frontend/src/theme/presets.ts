@@ -18,8 +18,8 @@ import type {
 
 export type ColorMode = 'light' | 'dark';
 
-export const DEFAULT_THEME_PRESET: ThemePresetKey = 'bau_orange';
-export const DEFAULT_UI_VARIANT: UiVariantKey = 'werkbank_klar';
+export const DEFAULT_THEME_PRESET: ThemePresetKey = 'buero_smaragd';
+export const DEFAULT_UI_VARIANT: UiVariantKey = 'saas_modern';
 export const DEFAULT_BRAND_NAME = 'TimeStamps';
 
 export const DEFAULT_BRANDING: BrandingSettings = {
@@ -34,7 +34,7 @@ export const UI_VARIANTS: Record<UiVariantKey, UiVariantMeta> = {
     key: 'werkbank_klar',
     label: 'Werkbank Klar',
     description: 'Präzise 8px-Kanten, ruhige Papier-Flächen und ausgewogene Touch-Polsterung.',
-    badge: 'Standard',
+    badge: 'Klassisch',
     radiusLabel: '8px Klassisch',
     densityLabel: 'Ausgewogen',
   },
@@ -42,7 +42,7 @@ export const UI_VARIANTS: Record<UiVariantKey, UiVariantMeta> = {
     key: 'saas_modern',
     label: 'Modernes Glas-Studio',
     description: 'Weiche 14px-Radien, Apple/Google-Frost-Glas-Ebenen und feine Tiefenstaffelung.',
-    badge: 'Glas-Studio',
+    badge: 'Standard · Glas-Studio',
     radiusLabel: '14px Weich',
     densityLabel: 'Luftig',
   },

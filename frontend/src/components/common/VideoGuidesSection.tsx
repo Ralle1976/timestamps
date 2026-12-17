@@ -85,6 +85,18 @@ export const VideoGuidesSection: React.FC = () => {
         </div>
       </div>
 
+      <div
+        data-testid="video-guides-status-notice"
+        className="rounded-lg border border-ink-border bg-surface-sunken px-3.5 py-2.5 text-xs text-ink-muted"
+      >
+        <strong className="font-semibold text-ink">Hinweis zum Oberflächenstand:</strong> Alle Videos zeigen
+        die realen Kernfunktionen. Clips mit{' '}
+        <span className="font-semibold text-primary-ink">Planer 2.0 · Glas-Studio</span> bilden bereits das
+        aktuelle Standard-Design ab; ältere Nummern (insbesondere rund um den früheren Einsatzplaner) zeigen die
+        identischen Funktionen noch in der vorherigen Optik und werden nach dem finalen Feature-Freeze komplett neu
+        aufgezeichnet.
+      </div>
+
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {visibleVideos.map((v) => (
           <article
@@ -94,10 +106,21 @@ export const VideoGuidesSection: React.FC = () => {
           >
             <div className="space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="inline-flex items-center gap-1 rounded bg-primary-50 px-2 py-0.5 font-semibold text-primary-ink">
-                  <PlayCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                  {v.role}
-                </span>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="inline-flex items-center gap-1 rounded bg-primary-50 px-2 py-0.5 font-semibold text-primary-ink">
+                    <PlayCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                    {v.role}
+                  </span>
+                  {v.uiStand === 'aktuell' ? (
+                    <span className="rounded bg-primary-50 px-2 py-0.5 text-[11px] font-semibold text-primary-ink">
+                      Planer 2.0 · Glas-Studio
+                    </span>
+                  ) : (
+                    <span className="rounded border border-ink-border bg-surface-sunken px-2 py-0.5 text-[11px] font-medium text-ink-muted">
+                      Kernfunktion · älterer UI-Stand
+                    </span>
+                  )}
+                </div>
                 <span className="text-ink-muted">
                   {v.categoryLabel} · {v.duration}
                 </span>

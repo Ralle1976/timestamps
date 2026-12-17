@@ -7,7 +7,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="TimeStamps - Multi-Tenant Zeiterfassungssystem" />
-    <meta name="theme-color" content="#C2410C" />
+    <meta name="theme-color" content="#047857" />
     <script>
       // Pre-paint theme, same precedence as readStoredColorMode() in src/theme/context.ts.
       (() => {
@@ -24,9 +24,10 @@
           mode = 'dark';
         }
         document.documentElement.setAttribute('data-theme', mode);
+        document.documentElement.setAttribute('data-ui-variant', 'saas_modern');
         // Dark canvas until applyTenantThemeToDom() takes over; light keeps the meta default.
         if (mode === 'dark') {
-          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#14161A');
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#111513');
         }
       })();
     </script>

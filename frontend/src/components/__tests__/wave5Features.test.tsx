@@ -64,8 +64,8 @@ describe('Wave 5 UI: Zwei-Stufen-Hilfe, 13 Videos & API-Schluessel', () => {
     expect(html).toContain('Bidirektionaler ERP-Abgleich');
   });
 
-  it('bietet alle kategorisierten Studio-Videos (01-17) in VideoGuidesSection und auf /hilfe', () => {
-    expect(DEMO_STEP_VIDEOS).toHaveLength(17);
+  it('bietet alle kategorisierten Studio-Videos (01-19) in VideoGuidesSection und auf /hilfe', () => {
+    expect(DEMO_STEP_VIDEOS).toHaveLength(19);
     const html = renderToStaticMarkup(
       <MemoryRouter>
         <I18nProvider initialLocale="de">

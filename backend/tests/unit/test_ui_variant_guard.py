@@ -37,8 +37,8 @@ def test_enum_matches_catalogue():
     assert {v.value for v in UiVariant} == set(UI_VARIANTS)
 
 
-def test_default_is_werkbank_klar():
-    assert DEFAULT_UI_VARIANT is UiVariant.WERKBANK_KLAR
+def test_default_is_saas_modern():
+    assert DEFAULT_UI_VARIANT is UiVariant.SAAS_MODERN
 
 
 def test_migration_statements():

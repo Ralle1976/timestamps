@@ -38,8 +38,8 @@ class TenantSettingsRepo:
             zeitserver_hosts="ptbtime1.ptb.de, ptbtime2.ptb.de, de.pool.ntp.org",
             beginntag_prinzip="schichtbeginn",
             aussendienst_pro_aktiv=False,
-            theme_preset="bau_orange",
-            ui_variant="werkbank_klar",
+            theme_preset="buero_smaragd",
+            ui_variant="saas_modern",
         )
         try:
             # savepoint: when a parallel first access wins the unique index,

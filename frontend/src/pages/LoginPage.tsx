@@ -15,6 +15,7 @@ import { isAdminPortalHost } from '../utils/adminPortal';
 import { BUILD_LABEL } from '../utils/buildInfo';
 import { AdminLoginPage } from './AdminLoginPage';
 import { PublicHeader } from '../components/layout/PublicHeader';
+import { DEMO_STEP_VIDEOS } from '../data/videoGuides';
 
 export const LoginPage: React.FC = () => {
   const demoMode = useIsDemoMode();
@@ -52,7 +53,7 @@ export const LoginPage: React.FC = () => {
                   className="inline-flex items-center gap-1 hover:text-ink hover:underline"
                 >
                   <PlayCircle className="h-3.5 w-3.5 text-primary-ink" aria-hidden="true" />
-                  <span>15 Erklärvideos</span>
+                  <span>{DEMO_STEP_VIDEOS.length} Erklärvideos</span>
                 </Link>
                 <a
                   href="/api-sandbox/"

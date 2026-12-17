@@ -21,20 +21,20 @@ werden dynamisch über `--zr-*` und `--zr-*-rgb` CSS Custom Properties gespeist
 
 | Preset-Key | Name | Light (Canvas / Surface / Accent) | Dark (Canvas / Surface / Accent) |
 |---|---|---|---|
-| `bau_orange` *(Default)* | Bau-Orange | `#F7F5F0` / `#FFFFFF` / `#C2410C` | `#14161A` / `#1B1E23` / `#FB923C` |
+| `bau_orange` | Bau-Orange | `#F7F5F0` / `#FFFFFF` / `#C2410C` | `#14161A` / `#1B1E23` / `#FB923C` |
 | `industrie_blau` | Industrie-Blau | `#F4F7FA` / `#FFFFFF` / `#1D4ED8` | `#151619` / `#1D1F24` / `#60A5FA` |
-| `buero_smaragd` | Büro-Smaragd | `#F4F8F6` / `#FFFFFF` / `#047857` | `#111513` / `#171D1A` / `#2EC492` |
+| `buero_smaragd` *(Default)* | Büro-Smaragd | `#F4F8F6` / `#FFFFFF` / `#047857` | `#111513` / `#171D1A` / `#2EC492` |
 | `obsidian_gold` | Obsidian-Gold | `#F9F7F2` / `#FFFFFF` / `#92600A` | `#141311` / `#1D1B18` / `#EAB308` |
 | `alpin_graphit` | Alpin-Graphit | `#F6F7F9` / `#FFFFFF` / `#334155` | `#161617` / `#1F1F21` / `#A1A8B3` |
 
-### Default-Tokens (`bau_orange` Licht)
-- **Canvas / Surface / Sunken:** `#F7F5F0` / `#FFFFFF` / `#EFEBE3`
-- **Border / Border Strong:** `#D8D2C6` (dekorativ) / `#8A8375` (3,76:1, interaktiv)
-- **Text Primary / Muted:** `#1C1B18` (17,22:1 auf Weiß) / `#5E5A50` (6,31:1 auf Canvas)
-- **Einziger Akzent (`--zr-accent`):** `#C2410C` Safety-Orange (5,18:1 mit Weiß) — nur
-  Primäraktion, aktiver Zustand, Fokusnähe. Hover `#9A3412`, Subtle `#FDF0E7`,
-  Text-Ink `--zr-accent-text` (`primary.ink`, `>= 5.5:1` auf Subtle & Surface;
-  Dark `#FB9D50` `>= 5.5:1` auch auf `bg-primary-100`).
+### Default-Tokens (`buero_smaragd` Licht)
+- **Canvas / Surface / Sunken:** `#F4F8F6` / `#FFFFFF` / `#E6EFEA`
+- **Border / Border Strong:** `#C7DBD0` (dekorativ) / `#6B8577` (interaktiv)
+- **Text Primary / Muted:** `#111C17` / `#445B50`
+- **Einziger Akzent (`--zr-accent`):** `#047857` Smaragd (5,48:1 mit Weiß) — nur
+  Primäraktion, aktiver Zustand, Fokusnähe. Hover `#065F46`, Subtle `#ECFDF5`,
+  Text-Ink `--zr-accent-text` (`#03664A`, `primary.ink`, `>= 5.5:1` auf Subtle & Surface;
+  Dark `#43CA9D` `>= 5.5:1` auch auf `bg-primary-100`).
 - **Custom Hex & WCAG-Schutz:** Eigene Mandanten-Akzentfarben (`brand_accent_hex`)
   müssen auf Weiß mindestens **WCAG AA `4.5:1`** erreichen; im Dark-Mode leitet
   `deriveAccentScale(hex, true)` automatisch eine kontraststarke helle
@@ -63,7 +63,7 @@ werden dynamisch über `--zr-*` und `--zr-*-rgb` CSS Custom Properties gespeist
   `timestamps_color_mode` (`light` | `dark`) → `prefers-color-scheme` →
   `light`. Ist der Speicherzugriff gesperrt, entscheidet weiterhin das
   Betriebssystem. Das Skript setzt `data-theme` vor dem ersten Farbauftrag
-  und im Dunkelmodus auch `meta[name="theme-color"]` auf `#14161A`, React
+  und im Dunkelmodus auch `meta[name="theme-color"]` auf `#111513`, React
   liest denselben Wert. Guard:
   `frontend/src/theme/__tests__/lightDarkMode.test.tsx`.
 - **Schalter:** `ThemeModeToggle` (Icon + „Hell / Dunkel"), ein fester
@@ -77,9 +77,9 @@ werden dynamisch über `--zr-*` und `--zr-*-rgb` CSS Custom Properties gespeist
   Hinweis-Glocke der Hauptnavigation nennt die Zahl der offenen (und darin
   kritischen) Hinweise in `aria-label` und `title`, nicht nur im Zähler.
 - **Statische Blöcke = Default-Preset:** `:root` und `[data-theme="dark"]` in
-  `index.css` spiegeln `bau_orange` genau (Dunkel: Canvas `#14161A`, Surface
-  `#1B1E23`, Sunken `#101216`, Text `#ECEBE6`, Muted `#A8A69E`, Akzent
-  `#FB923C`, Border `#2E333A` / `#6B7484`, Fokus `#ECEBE6`). Sie gelten vor
+  `index.css` spiegeln `buero_smaragd` genau (Dunkel: Canvas `#111513`, Surface
+  `#171D1A`, Sunken `#0B0E0D`, Text `#EBF0EE`, Muted `#9FB0A8`, Akzent
+  `#2EC492`, Border `#27352F` / `#637A70`, Fokus `#EBF0EE`). Sie gelten vor
   dem React-Mount und tragen verschachtelte dunkle Inseln. Guard:
   `frontend/src/theme/__tests__/themeParity.test.tsx`.
 - **Dunkle Insel:** Nur was eine dunkle Bühne braucht (3D-Canvas im
@@ -135,8 +135,8 @@ werden dynamisch über `--zr-*` und `--zr-*-rgb` CSS Custom Properties gespeist
 ## Optische UI-Varianten & 5. Variante `brushed_graphite`
 Schaltbare Varianten im bestehenden Design-Umschalter
 (Einstellungen → Design & Kunden-Branding → Optische Oberflächen-Variante):
-- `werkbank_klar` *(Standard)*: 8px-Kanten, ruhige Papier-/Graphit-Flächen, ausgewogene Dichte.
-- `saas_modern` *(Modernes Glas-Studio)*: präzise 14px/10px-Radien, dezenter getönter Ambient-Canvas und Apple/Google-inspirierte Frost-Glas-Ebenen (`blur(14px) saturate(140%)`, `0.84` Opazität, 1px-Lichtkante in Light & Dark) ohne Neon- oder Glow-Slop.
+- `werkbank_klar` *(Klassisch)*: 8px-Kanten, ruhige Papier-/Graphit-Flächen, ausgewogene Dichte.
+- `saas_modern` *(Standard · Modernes Glas-Studio)*: präzise 14px/10px-Radien, dezenter getönter Ambient-Canvas und Apple/Google-inspirierte Frost-Glas-Ebenen (`blur(14px) saturate(140%)`, `0.84` Opazität, 1px-Lichtkante in Light & Dark) ohne Neon- oder Glow-Slop.
 - `leitstand_kompakt`: 4px-Radien, verdichtete Kartenabstände (`0.75rem`/`1rem`), kompaktere `space-y-4`-Abstände und `@media (pointer: fine)` 38px-Desktop-Inputs bei >= 44px Touch.
 - `kontrast_barrierefrei` *(Kontrast Plus)*: `17px`-Root-Schrift auf `:root`, 6px-Radien, 2px-Rahmen, verstärkte Fokus-Ringe und automatischer `textMuted`/`border`-Kontrast-Boost.
 - `brushed_graphite` *(Brushed Graphite Satin-Chrom, Opt-in)*: Guard-Tests in `src/theme/__tests__/brushedGraphite.test.tsx`.

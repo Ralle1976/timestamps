@@ -25,8 +25,8 @@ from app.schemas.settings import (
 )
 
 ENTITAET = "tenant_settings"
-DEFAULT_THEME_PRESET = ThemePreset.BAU_ORANGE
-DEFAULT_UI_VARIANT = UiVariant.WERKBANK_KLAR
+DEFAULT_THEME_PRESET = ThemePreset.BUERO_SMARAGD
+DEFAULT_UI_VARIANT = UiVariant.SAAS_MODERN
 DEFAULT_BRAND_NAME = "TimeStamps"
 MIN_CONTRAST_AA = 4.5
 _HEX_PATTERN = re.compile(r"^#[0-9A-Fa-f]{6}$")
@@ -254,7 +254,7 @@ def _build_response(
 
 
 async def lese_branding(db: AsyncSession, tenant_id: UUID) -> BrandingSettingsResponse:
-    """Liest das Mandanten-Branding; ohne Zeile greift sauber der Standard (bau_orange / TimeStamps)."""
+    """Liest das Mandanten-Branding; ohne Zeile greift sauber der Standard (buero_smaragd / saas_modern / TimeStamps)."""
     row = await TenantSettingsRepo(db).get(tenant_id=tenant_id)
     snap = _branding_snapshot(row)
     return _build_response(

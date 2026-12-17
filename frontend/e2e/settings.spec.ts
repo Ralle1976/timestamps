@@ -72,7 +72,7 @@ test.describe('Einstellungen (Admin)', () => {
     await expect(card).toBeVisible();
     await expect(card.getByText('Design & Kunden-Branding')).toBeVisible();
 
-    const bauPreset = page.getByTestId('theme-preset-bau_orange');
+    const smaragdPreset = page.getByTestId('theme-preset-buero_smaragd');
     const industriePreset = page.getByTestId('theme-preset-industrie_blau');
     const saveBtn = page.getByTestId('theme-save-btn');
 
@@ -81,8 +81,8 @@ test.describe('Einstellungen (Admin)', () => {
         getComputedStyle(document.documentElement).getPropertyValue('--zr-accent').trim().toUpperCase(),
       );
 
-    if ((await bauPreset.getAttribute('aria-pressed')) !== 'true') {
-      await bauPreset.click();
+    if ((await smaragdPreset.getAttribute('aria-pressed')) !== 'true') {
+      await smaragdPreset.click();
       await saveBtn.click();
       await expect(page.getByTestId('theme-preview-active-badge')).toHaveCount(0);
     }
@@ -98,11 +98,11 @@ test.describe('Einstellungen (Admin)', () => {
       await expect(page.getByTestId('theme-preview-active-badge')).toHaveCount(0);
       await expect.poll(readAccent).toMatch(/^#(1D4ED8|60A5FA)$/);
     } finally {
-      await bauPreset.click();
-      await expect(bauPreset).toHaveAttribute('aria-pressed', 'true');
+      await smaragdPreset.click();
+      await expect(smaragdPreset).toHaveAttribute('aria-pressed', 'true');
       await saveBtn.click();
       await expect(page.getByTestId('theme-preview-active-badge')).toHaveCount(0);
-      await expect.poll(readAccent).toMatch(/^#(C2410C|FB923C)$/);
+      await expect.poll(readAccent).toMatch(/^#(047857|2EC492)$/);
     }
   });
 });

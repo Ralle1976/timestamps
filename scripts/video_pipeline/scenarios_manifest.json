@@ -262,7 +262,7 @@
           ],
           "actions": [
             { "type": "hover", "selector": "[data-testid='help-wizard-next-btn']", "waitMs": 350 },
-            { "type": "click", "selector": "[data-testid='help-wizard-close-btn']", "waitMs": 350 }
+            { "type": "click", "selector": "[data-testid='help-wizard-next-btn']", "waitMs": 450 }
           ]
         },
         {
@@ -270,19 +270,20 @@
           "id": "ersatzvorschlag-dialog",
           "title": "Einzel-Einsatz & Ersatzvorschlag bei Konflikt",
           "route": "/planer",
-          "bboxSelector": "[data-testid='einsatz-dialog']",
+          "bboxSelector": "[data-testid='einsatz-speichern']",
           "focusScopeSelector": "[data-testid='einsatz-dialog']",
           "arrowTargetSelector": "[data-testid='einsatz-speichern']",
           "arrowPlacement": "top",
-          "minCropWidth": 980,
-          "padX": 140,
-          "padY": 100,
+          "minCropWidth": 1020,
+          "padX": 180,
+          "padY": 120,
           "narration": "Im Einsatz-Dialog legen Sie Einzeleinsätze oder Ersatzressourcen direkt an, prüfen Verfügbarkeit und sichern Änderungen ohne Umwege.",
           "prepareActions": [
+            { "type": "click", "selector": "[data-testid='help-wizard-close-btn']", "waitMs": 300 },
             { "type": "click", "selector": "[data-testid='planer-neuer-einsatz']", "waitMs": 400 }
           ],
           "actions": [
-            { "type": "hover", "selector": "[data-testid='einsatz-speichern']", "waitMs": 450 }
+            { "type": "hover", "selector": "[data-testid='einsatz-speichern']", "waitMs": 480 }
           ]
         }
       ]
@@ -297,7 +298,7 @@
       "category": "einstieg",
       "categoryLabel": "Ersteinweisung & Feld",
       "route": "/dashboard",
-      "outputFile": "frontend/public/videos/mitarbeiter-stempeln.webm",
+      "outputFile": "frontend/public/videos/01-mitarbeiter-stempeln.webm",
       "voice": "Orus",
       "voiceStyle": "ruhig, klar, freundlich, wie ein professioneller deutscher Software-Erklaerer",
       "summary": "Zugewiesenen Erfassungsmodus prüfen, Kommen/Pause/Feierabend stempeln und das ★-Schnellwahl-Rad nutzen.",
@@ -427,6 +428,83 @@
           "prepareActions": [],
           "actions": [
             { "type": "hover", "selector": "[data-testid='d6-gobd-zip-btn']", "waitMs": 450 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "design-varianten-glas-studio",
+      "catalogId": null,
+      "dbSeedSlugs": [],
+      "title": "Design-Varianten: Modernes Glas-Studio, Brushed Graphite & Büro-Smaragd",
+      "role": "admin",
+      "demoRolle": "admin",
+      "category": "admin_sicherheit",
+      "categoryLabel": "Admin, API & Sicherheit",
+      "route": "/einstellungen",
+      "outputFile": "frontend/public/videos/13-design-varianten-mitarbeiterfoto-rechtssicherheit.webm",
+      "voice": "Orus",
+      "voiceStyle": "ruhig, klar, freundlich, wie ein professioneller deutscher Software-Erklaerer",
+      "summary": "Farbschema-Vorlagen wie Büro-Smaragd, optische Varianten Modernes Glas-Studio und Brushed Graphite, Hell-/Dunkel-Schalter sowie Live-WCAG-Prüfung.",
+      "steps": [
+        {
+          "stepOrder": 1,
+          "id": "farbschema-vorlage",
+          "title": "Farbschema-Vorlage (Büro-Smaragd) wählen",
+          "route": "/einstellungen",
+          "bboxSelector": "[data-testid='theme-preset-buero_smaragd']",
+          "focusScopeSelector": "[data-testid='design-branding-card']",
+          "arrowTargetSelector": "[data-testid='theme-preset-buero_smaragd']",
+          "arrowPlacement": "bottom",
+          "minCropWidth": 1120,
+          "padX": 180,
+          "padY": 120,
+          "narration": "In den Mandanten-Einstellungen wählen Sie unter Design und Kunden-Branding eine Farbschema-Vorlage wie Büro-Smaragd oder Bau-Orange.",
+          "prepareActions": [],
+          "actions": [
+            { "type": "hover", "selector": "[data-testid='theme-preset-bau_orange']", "waitMs": 280 },
+            { "type": "click", "selector": "[data-testid='theme-preset-buero_smaragd']", "waitMs": 380 }
+          ]
+        },
+        {
+          "stepOrder": 2,
+          "id": "ui-variante-umschalten",
+          "title": "Modernes Glas-Studio & Brushed Graphite testen",
+          "route": "/einstellungen",
+          "bboxSelector": "[data-testid='ui-variant-saas_modern']",
+          "focusScopeSelector": "[data-testid='ui-variant-selector']",
+          "arrowTargetSelector": "[data-testid='ui-variant-saas_modern']",
+          "arrowPlacement": "top",
+          "minCropWidth": 1160,
+          "padX": 180,
+          "padY": 120,
+          "narration": "Danach schalten Sie zwischen Modernem Glas-Studio, Brushed Graphite Satin-Chrom und weiteren Oberflächen-Varianten um.",
+          "prepareActions": [],
+          "actions": [
+            { "type": "click", "selector": "[data-testid='ui-variant-brushed_graphite']", "waitMs": 520 },
+            { "type": "click", "selector": "[data-testid='ui-variant-saas_modern']", "waitMs": 420 }
+          ]
+        },
+        {
+          "stepOrder": 3,
+          "id": "hell-dunkel-wcag-speichern",
+          "title": "Hell-/Dunkel-Modus & WCAG AA Kontrast prüfen",
+          "route": "/einstellungen",
+          "bboxSelector": "[data-testid='theme-contrast-badge']",
+          "focusScopeSelector": "[data-testid='design-branding-card']",
+          "arrowTargetSelector": "[data-testid='theme-contrast-badge']",
+          "arrowPlacement": "top",
+          "minCropWidth": 1120,
+          "padX": 180,
+          "padY": 160,
+          "narration": "Der Hell-Dunkel-Schalter und die Live-Kontrastanzeige garantieren Barrierefreiheit nach WCAG AA, bevor Sie mandantenweit speichern.",
+          "prepareActions": [
+            { "type": "click", "selector": "[data-testid='theme-mode-dark']", "waitMs": 420 },
+            { "type": "click", "selector": "[data-testid='theme-mode-light']", "waitMs": 320 },
+            { "type": "hover", "selector": "[data-testid='theme-save-btn']", "waitMs": 200 }
+          ],
+          "actions": [
+            { "type": "hover", "selector": "[data-testid='theme-contrast-badge']", "waitMs": 500 }
           ]
         }
       ]

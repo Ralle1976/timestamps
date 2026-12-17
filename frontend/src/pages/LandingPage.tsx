@@ -237,7 +237,7 @@ export const LandingPage: React.FC = () => {
                   <div className="flex items-center justify-between font-bold text-ink">
                     <span className="inline-flex items-center gap-1.5">
                       <PlayCircle className="h-4 w-4 text-primary-ink" aria-hidden="true" />
-                      15 Kurzanleitungen mit Ton (ohne Login)
+                      {DEMO_STEP_VIDEOS.length} Kurzanleitungen mit Ton (ohne Login)
                     </span>
                     {demoMode && (
                       <Link to="/demo-videos" className="text-primary-ink hover:underline">

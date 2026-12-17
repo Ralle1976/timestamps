@@ -18,10 +18,11 @@ export interface StepVideoGuide {
   file: string;
   targetRoute: string;
   summary: string;
+  uiStand?: 'aktuell' | 'aeltere_optik';
 }
 
 export const VIDEO_KATEGORIEN: { id: VideoKategorie; label: string }[] = [
-  { id: 'alle', label: 'Alle Videos (17)' },
+  { id: 'alle', label: 'Alle Videos (19)' },
   { id: 'einstieg', label: '1. Ersteinweisung & Feld' },
   { id: 'stammdaten', label: '2. Personal, Rechte & Modelle' },
   { id: 'planung_lohn', label: '3. Planung, Aufträge & Lohn' },
@@ -36,9 +37,10 @@ export const DEMO_STEP_VIDEOS: StepVideoGuide[] = [
     demoRolle: 'mitarbeiter',
     category: 'einstieg',
     categoryLabel: 'Ersteinweisung & Feld',
-    duration: 'ca. 45 Sek.',
+    duration: 'ca. 40 Sek.',
     file: '/videos/01-mitarbeiter-stempeln.webm',
     targetRoute: '/dashboard',
+    uiStand: 'aktuell',
     summary:
       'Anwesenheit starten, Pflichtpause stempeln, schnell per Sternchen (★) wechseln und Feierabend sauber abschließen.',
   },
@@ -187,16 +189,17 @@ export const DEMO_STEP_VIDEOS: StepVideoGuide[] = [
   },
   {
     id: '13',
-    title: '13 · 4 Optische Varianten, Mitarbeiterfoto & Rechtssicherheit (EuGH/BAG/DSGVO)',
+    title: '13 · 5 Optische Varianten (Glas-Studio, Satin-Chrom) & WCAG-Branding',
     role: 'Admin / Datenschutz & Branding',
     demoRolle: 'admin',
     category: 'stammdaten',
     categoryLabel: 'Personal, Rechte & Modelle',
-    duration: 'ca. 45 Sek.',
+    duration: 'ca. 40 Sek.',
     file: '/videos/13-design-varianten-mitarbeiterfoto-rechtssicherheit.webm',
     targetRoute: '/einstellungen',
+    uiStand: 'aktuell',
     summary:
-      'Zwischen 4 Oberflächen-Varianten (Werkbank Klar, SaaS-Studio, Leitstand Kompakt, Kontrast Plus) und 5 Farbwelten wählen, optionale Mitarbeiterfotos DSGVO-konform ohne Biometrie pflegen und Rechtsstandards abdecken.',
+      'Zwischen 5 Oberflächen-Varianten (Modernes Glas-Studio, Brushed Graphite Satin-Chrom, Werkbank Klar, Leitstand Kompakt, Kontrast Plus) und 5 Farbwelten inkl. Büro-Smaragd mit Live-WCAG-AA-Prüfung wählen.',
   },
   {
     id: '14',
@@ -234,6 +237,7 @@ export const DEMO_STEP_VIDEOS: StepVideoGuide[] = [
     duration: 'ca. 50 Sek.',
     file: '/videos/planer-wochenplan.webm',
     targetRoute: '/planer',
+    uiStand: 'aktuell',
     summary:
       'Automatisch gezoomter 720p-Fokus-Walkthrough: Zeithorizont wählen, Auftrag aus dem Dock zuweisen, Zellen markieren, Live-Konflikte prüfen und Einsätze bestätigen.',
   },
@@ -247,7 +251,36 @@ export const DEMO_STEP_VIDEOS: StepVideoGuide[] = [
     duration: 'ca. 50 Sek.',
     file: '/videos/planer-serien-phasen.webm',
     targetRoute: '/planer',
+    uiStand: 'aktuell',
     summary:
       'Fokus-Walkthrough für Bauabschnitte & Serien: Projektphase mit Meilenstein definieren, Vorschau prüfen, bestätigen und Serientermine mit Feiertagsautomatik planen.',
+  },
+  {
+    id: '18',
+    title: '18 · Ersatz-Assistent bei Krankheit, Urlaub & Kolonnen-Konflikten (Fokus-Zoom)',
+    role: 'Disponent / Bauleitung',
+    demoRolle: 'admin',
+    category: 'planung_lohn',
+    categoryLabel: 'Planung, Aufträge & Lohn',
+    duration: 'ca. 35 Sek.',
+    file: '/videos/ersatz-assistent.webm',
+    targetRoute: '/planer',
+    uiStand: 'aktuell',
+    summary:
+      'Konfliktprüfung im Planer 2.0: Erkannten Abwesenheits-Konflikt per Ersatz-Assistent öffnen, geeigneten Ersatz wählen und den Einsatz direkt umbuchen.',
+  },
+  {
+    id: '19',
+    title: '19 · Schichtplan, Auswertung & GoBD-Monatsabschluss (Fokus-Zoom)',
+    role: 'Admin / Lohnbuchhaltung',
+    demoRolle: 'admin',
+    category: 'planung_lohn',
+    categoryLabel: 'Planung, Aufträge & Lohn',
+    duration: 'ca. 36 Sek.',
+    file: '/videos/schichten-auswertung.webm',
+    targetRoute: '/auswertung',
+    uiStand: 'aktuell',
+    summary:
+      'Durchgängiger Ablauf vom Schichtraster mit ArbZG-Prüfung über Zeitkarte und Auftrags-Leistungsnachweis bis zum 3-Stufen-Monatsabschluss inkl. GoBD-Zip.',
   },
 ];

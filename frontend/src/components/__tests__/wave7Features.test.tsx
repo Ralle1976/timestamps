@@ -49,7 +49,7 @@ describe('Wave 7 UI: 4 Optische Varianten, Mitarbeiterfoto & DACH-Rechtssicherhe
   it('bietet alle 5 strukturellen UI-Varianten inkl. sanitizeBranding Default-Fallback', () => {
     expect(UI_VARIANT_LIST).toHaveLength(5);
     expect(THEME_PRESET_LIST).toHaveLength(5);
-    expect(sanitizeBranding({ theme_preset: 'bau_orange' }).ui_variant).toBe('werkbank_klar');
+    expect(sanitizeBranding({ theme_preset: 'bau_orange' }).ui_variant).toBe('saas_modern');
     expect(
       sanitizeBranding({ theme_preset: 'industrie_blau', ui_variant: 'saas_modern' }).ui_variant
     ).toBe('saas_modern');
@@ -152,7 +152,7 @@ describe('Wave 7 UI: 4 Optische Varianten, Mitarbeiterfoto & DACH-Rechtssicherhe
   });
 
   it('ordent jedem Video-Guide eine gueltige demoRolle zu und erkennt Demo-Direktsprung ohne Login', () => {
-    expect(DEMO_STEP_VIDEOS).toHaveLength(17);
+    expect(DEMO_STEP_VIDEOS).toHaveLength(19);
     expect(DEMO_STEP_VIDEOS.find((v) => v.id === '01')?.demoRolle).toBe('mitarbeiter');
     expect(DEMO_STEP_VIDEOS.find((v) => v.id === '02')?.demoRolle).toBe('mitarbeiter_auftrag');
     expect(DEMO_STEP_VIDEOS.find((v) => v.id === '03')?.demoRolle).toBe('kolonnenfuehrer');
@@ -161,6 +161,8 @@ describe('Wave 7 UI: 4 Optische Varianten, Mitarbeiterfoto & DACH-Rechtssicherhe
     expect(DEMO_STEP_VIDEOS.find((v) => v.id === '15')?.demoRolle).toBe('admin');
     expect(DEMO_STEP_VIDEOS.find((v) => v.id === '16')?.file).toBe('/videos/planer-wochenplan.webm');
     expect(DEMO_STEP_VIDEOS.find((v) => v.id === '17')?.file).toBe('/videos/planer-serien-phasen.webm');
+    expect(DEMO_STEP_VIDEOS.find((v) => v.id === '18')?.file).toBe('/videos/ersatz-assistent.webm');
+    expect(DEMO_STEP_VIDEOS.find((v) => v.id === '19')?.file).toBe('/videos/schichten-auswertung.webm');
 
     expect(needsDemoRoleSwitch(null, false, 'admin')).toBe(true);
     expect(needsDemoRoleSwitch({ rolle: 'mitarbeiter', erfassungsmodus: 'kommen_gehen' }, true, 'admin')).toBe(true);

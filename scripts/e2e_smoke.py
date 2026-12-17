@@ -33,7 +33,7 @@ import e2e_settings
 BASE = os.environ.get("E2E_BASE", "http://localhost:8000")
 API = BASE + "/api/v1"
 CREDS_FILE = os.environ.get("E2E_CREDS", "/app/data/initial-admin.txt")
-ALEMBIC_HEAD = "d1e2f3a4b5c6"
+ALEMBIC_HEAD = "e2f3a4b5c6d7"
 # response bodies end up in check details - a token never does
 TOKEN = re.compile(r"((?:access|refresh)_token': )[^,}]+")
 

@@ -402,7 +402,7 @@ async function setupMockApi(page, state, days) {
     route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({ preset: 'bau_orange', ui_variant: 'werkbank_klar' }),
+      body: JSON.stringify({ theme_preset: 'buero_smaragd', preset: 'buero_smaragd', ui_variant: 'saas_modern' }),
     })
   );
   await page.route('**/api/v1/branchen/einstellungen', (route) =>
@@ -566,6 +566,315 @@ async function setupMockApi(page, state, days) {
   );
   await page.route('**/api/v1/planung/qualifikationen*', (route) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([]) })
+  );
+  await page.route('**/api/v1/branding', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ theme_preset: 'buero_smaragd', brand_accent_hex: null, brand_name_override: null, ui_variant: 'saas_modern' }) })
+  );
+  await page.route('**/api/v1/settings/branding', (route) => {
+    if (route.request().method() === 'PUT') {
+      const body = route.request().postDataJSON?.() || {};
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          theme_preset: body.theme_preset || 'buero_smaragd',
+          brand_accent_hex: body.brand_accent_hex || null,
+          brand_name_override: body.brand_name_override || null,
+          ui_variant: body.ui_variant || 'saas_modern',
+          effective_accent_hex: '#047857',
+          effective_brand_name: 'TimeStamps',
+          contrast_on_white: 5.48,
+          presets: [],
+          variants: [],
+        }),
+      });
+    }
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        theme_preset: 'buero_smaragd',
+        brand_accent_hex: null,
+        brand_name_override: null,
+        ui_variant: 'saas_modern',
+        effective_accent_hex: '#047857',
+        effective_brand_name: 'TimeStamps',
+        contrast_on_white: 5.48,
+        presets: [],
+        variants: [],
+      }),
+    });
+  });
+  await page.route('**/api/v1/settings/mail', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ quelle: 'mandant', smtp_host: 'mail.firma.de', smtp_port: 587, smtp_user: 'noreply@firma.de', smtp_from: 'noreply@firma.de', smtp_security: 'starttls', passwort_gesetzt: true, updated_at: null, unverschluesselt_erlaubt: false }) })
+  );
+  await page.route('**/api/v1/settings/mindestlohn', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ mindestlohn_eur: '13.90', wirksam_eur: '13.90', quelle: 'mandant' }) })
+  );
+  await page.route('**/api/v1/settings/horizont', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ horizont_tage: 28, sichtbarkeits_horizont_tage: 28, kolonne_id: null }) })
+  );
+  await page.route('**/api/v1/settings/mfa-policy', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ mfa_pflicht_aktiv: false, mfa_pflicht_alle_rollen: false, mfa_pflicht_rollen: [] }) })
+  );
+  await page.route('**/api/v1/auth/mfa/status', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ enabled: true, pflicht: false, pflicht_rollen: [] }) })
+  );
+  await page.route('**/api/v1/auth/passkeys', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([]) })
+  );
+  await page.route('**/api/v1/settings/aussendienst', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ aussendienst_pro_aktiv: true, presets: [] }) })
+  );
+  await page.route('**/api/v1/settings/gps', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ gps_addon_aktiv: true, gps_modus: 'optional', gps_default_radius_green_m: 100, gps_default_radius_yellow_m: 300, gps_max_accuracy_m: 150, gps_retention_days: 90, gps_sichtbar_admin: true, gps_sichtbar_zentral_hr: true, gps_sichtbar_abteilungsleiter: true, gps_sichtbar_mitarbeiter_eigene: true }) })
+  );
+  await page.route('**/api/v1/settings/arbzg', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ arbzg_zeitzone: 'Europe/Berlin' }) })
+  );
+  await page.route('**/api/v1/settings/clock-drift', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ clock_drift_warn_sec: 120, clock_drift_block_sec: 600 }) })
+  );
+  await page.route('**/api/v1/settings/zeitquelle', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ zeitquelle_modus: 'system', ntp_hosts: ['pool.ntp.org'] }) })
+  );
+  await page.route('**/api/v1/vma/aktualitaet*', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'bestaetigt', bezugsdatum: days[0], bezugsjahr: 2026, bestaetigt: true, geladen: true, veraltet: false, warnung: '', hinweis: 'BMF-Stand 2026 bestätigt', stand_jahr: 2026, bmf_schreiben_datum: '2025-12-05', stand_datum: '2026-01-01', gueltig_ab: '2026-01-01', quelle_url: null, quelle_hinweis: 'Standard', quelle_typ: 'fixture', kennung: '2026-01', pruefsumme: 'abc123', bestaetigt_am: '2026-01-02T10:00:00Z', bestaetigt_von: 'Admin', jahre: [], abschnitte: [], fallback: false }) })
+  );
+  await page.route('**/api/v1/aussendienst/vma-pauschalen*', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ bmf_aktualitaet: { status: 'bestaetigt', bezugsdatum: days[0], bezugsjahr: 2026, bestaetigt: true, geladen: true, veraltet: false, warnung: '', hinweis: 'BMF-Stand 2026 bestätigt', stand_jahr: 2026, bmf_schreiben_datum: '2025-12-05', stand_datum: '2026-01-01', gueltig_ab: '2026-01-01', quelle_url: null, quelle_hinweis: 'Standard', quelle_typ: 'fixture', kennung: '2026-01', pruefsumme: 'abc123', bestaetigt_am: '2026-01-02T10:00:00Z', bestaetigt_von: 'Admin', jahre: [], abschnitte: [], fallback: false }, version: { kennung: '2026-01', gueltig_ab: '2026-01-01', stand_datum: '2026-01-01', quelle_hinweis: 'Standard', quelle_url: null, quelle_typ: 'fixture', pruefsumme: 'abc123', importiert_am: null, ist_standard: true }, pauschalen: [], versionen: [], bestaetigungen: [], quelle_konfiguriert: false }) })
+  );
+  await page.route('**/api/v1/schichtplan/plan*', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        von: days[0],
+        bis: days[6],
+        beginntag_prinzip: 'montag',
+        status: 'ok',
+        blocker: [],
+        definitionen: [
+          { id: 'sd-1', code: 'F', name: 'Frühschicht', schichtart: 'frueh', start_zeit: '06:00', ende_zeit: '14:30', uebergabe_min: 10, kurzpausen_bezahlt_min: 0, kurzpausen_unbezahlt_min: 30, mindestbesetzung: 2, pflicht_qualifikation: null, ist_wechselschicht: true, ist_aktiv: true },
+          { id: 'sd-2', code: 'S', name: 'Spätschicht', schichtart: 'spaet', start_zeit: '14:00', ende_zeit: '22:30', uebergabe_min: 10, kurzpausen_bezahlt_min: 0, kurzpausen_unbezahlt_min: 30, mindestbesetzung: 2, pflicht_qualifikation: null, ist_wechselschicht: true, ist_aktiv: true },
+        ],
+        zuordnungen: [],
+        tage: days.map((d) => ({ datum: d, zellen: [{ datum: d, gruppe: 'Kolonne Nord', code: 'F', quelle: 'zyklus' }, { datum: d, gruppe: 'Kolonne Süd', code: 'S', quelle: 'zyklus' }] })),
+      }),
+    })
+  );
+  await page.route('**/api/v1/schichtplan/definitionen*', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([]) })
+  );
+  await page.route('**/api/v1/schichtplan/zyklen*', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([]) })
+  );
+  await page.route('**/api/v1/schichtplan/gruppen*', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([]) })
+  );
+  await page.route('**/api/v1/mitarbeiter*', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify([
+        { id: 'ma-1', name: 'Max Mustermann', personalnummer: '1001', kolonne_id: 'kol-1', rolle: 'mitarbeiter', is_active: true },
+        { id: 'ma-2', name: 'Lena Becker', personalnummer: '1002', kolonne_id: 'kol-1', rolle: 'mitarbeiter', is_active: true },
+      ]),
+    })
+  );
+  await page.route('**/api/v1/analytics/uebersicht*', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        zeitraum: { typ: 'monat', label: 'Dezember 2026', von: days[0], bis: days[6] },
+        summen: { ist_stunden: 112.5, soll_stunden: 120, saldo_stunden: -7.5, mitarbeiter_anzahl: 2 },
+        mitarbeiter: [],
+      }),
+    })
+  );
+  await page.route('**/api/v1/analytics/zeitkarte*', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        zeitraum: { typ: 'monat', label: 'Dezember 2026', von: days[0], bis: days[6] },
+        mitarbeiter: { user_id: 'ma-1', name: 'Max Mustermann', personalnummer: '1001' },
+        auswaehlbare_mitarbeiter: [{ user_id: 'ma-1', name: 'Max Mustermann', personalnummer: '1001' }],
+        zusammenfassung: { soll_stunden: 40, ist_stunden: 38.5, saldo_stunden: -1.5, pause_minuten: 150, urlaub_tage: 0, krank_tage: 0 },
+        tage: [],
+      }),
+    })
+  );
+  await page.route('**/api/v1/analytics/arbeitsnachweis*', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        zeitraum: { von: days[0], bis: days[6] },
+        auftraege: [],
+        efzg_hinweise: [],
+        summe: {
+          mitarbeiter: 2,
+          soll_stunden: 120,
+          ist_stunden: 112.5,
+          saldo_stunden: -7.5,
+          krank_stunden: 0,
+          arbzg_verstoesse: 0,
+        },
+      }),
+    })
+  );
+  await page.route('**/api/v1/analytics/leistungsnachweis*', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        zeitraum: { von: days[0], bis: days[6] },
+        bereich: 'laufend',
+        modus: 'detail',
+        finanzen_sichtbar: true,
+        bmf_aktualitaet: {
+          status: 'bestaetigt',
+          bezugsdatum: days[0],
+          bezugsjahr: 2026,
+          bestaetigt: true,
+          geladen: true,
+          veraltet: false,
+          warnung: '',
+          hinweis: 'BMF-Stand 2026 bestätigt',
+          stand_jahr: 2026,
+          bmf_schreiben_datum: '2025-12-01',
+          stand_datum: '2026-01-01',
+          gueltig_ab: '2026-01-01',
+          quelle_url: null,
+          quelle_hinweis: null,
+          quelle_typ: 'fixture',
+          kennung: 'bmf-2026',
+          pruefsumme: 'ok',
+          bestaetigt_am: '2026-01-15T10:00:00Z',
+          bestaetigt_von: 'Sabine Mustermann',
+          jahre: [{ status: 'bestaetigt', bezugsdatum: days[0], bezugsjahr: 2026, bestaetigt: true, geladen: true, veraltet: false, warnung: '', hinweis: 'BMF-Stand 2026 bestätigt', stand_jahr: 2026, bmf_schreiben_datum: '2025-12-01', stand_datum: '2026-01-01', gueltig_ab: '2026-01-01', quelle_url: null, quelle_hinweis: null, quelle_typ: 'fixture', kennung: 'bmf-2026', pruefsumme: 'ok', bestaetigt_am: '2026-01-15T10:00:00Z', bestaetigt_von: 'Sabine Mustermann' }],
+          abschnitte: [],
+          fallback: false,
+        },
+        auswaehlbare_mitarbeiter: [{ user_id: 'ma-1', name: 'Max Mustermann', personalnummer: '1001' }],
+        auftraege: [
+          {
+            auftrag_id: 'auf-1',
+            nummer: 'A-2026-01',
+            name: 'Kita Sonnenblume',
+            kunde: 'Stadt Musterstadt',
+            status: 'aktiv',
+            typ: 'bauprojekt',
+            kolonne_name: 'Kolonne Nord',
+            budget_stunden: 120,
+            ist_stunden: 68.5,
+            produktiv_stunden: 62.0,
+            unproduktiv_stunden: 6.5,
+            produktivitaet_prozent: 90.5,
+            rest_stunden: 51.5,
+            auslastung_prozent: 57,
+            soll_ist_status: 'im_plan',
+            buchungen_anzahl: 14,
+            regieberichte_gesamt: 3,
+            regieberichte_signiert: 2,
+            vma_eur: 140,
+            uebernachtungen: 0,
+            uebernachtung_eur: 0,
+            kilometer: 180,
+            leistungen: [{ bezeichnung: 'Rohbau / Schalung', ist_stunden: 62.0, produktiv_stunden: 62.0, buchungen: 12 }],
+            mitarbeiter: [{ name: 'Max Mustermann', ist_stunden: 40.0, buchungen: 8 }],
+          },
+          {
+            auftrag_id: 'auf-2',
+            nummer: 'A-2026-02',
+            name: 'Wohnpark Lindenallee',
+            kunde: 'Bauherr GmbH',
+            status: 'aktiv',
+            typ: 'bauprojekt',
+            kolonne_name: 'Kolonne Süd',
+            budget_stunden: 90,
+            ist_stunden: 44.0,
+            produktiv_stunden: 40.5,
+            unproduktiv_stunden: 3.5,
+            produktivitaet_prozent: 92.0,
+            rest_stunden: 46.0,
+            auslastung_prozent: 49,
+            soll_ist_status: 'im_plan',
+            buchungen_anzahl: 9,
+            regieberichte_gesamt: 2,
+            regieberichte_signiert: 2,
+            vma_eur: 56,
+            uebernachtungen: 0,
+            uebernachtung_eur: 0,
+            kilometer: 95,
+            leistungen: [{ bezeichnung: 'Dachstuhl & Abdichtung', ist_stunden: 40.5, produktiv_stunden: 40.5, buchungen: 8 }],
+            mitarbeiter: [{ name: 'Lena Becker', ist_stunden: 44.0, buchungen: 9 }],
+          },
+        ],
+        summe: {
+          auftraege: 2,
+          budget_stunden: 210,
+          ist_stunden: 112.5,
+          produktiv_stunden: 102.5,
+          unproduktiv_stunden: 10.0,
+          produktivitaet_prozent: 91.1,
+          vma_eur: 196,
+          uebernachtung_eur: 0,
+          lohnkosten_eur: null,
+        },
+      }),
+    })
+  );
+  await page.route('**/api/v1/analytics/leistungsnachweis/mitarbeiter*', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        zeitraum: { von: days[0], bis: days[6] },
+        auswaehlbare_mitarbeiter: [{ user_id: 'ma-1', name: 'Max Mustermann', personalnummer: '1001' }],
+        mitarbeiter: [],
+      }),
+    })
+  );
+  await page.route('**/api/v1/monatsabschluesse/uebersicht*', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify([
+        { user_id: 'ma-1', name: 'Max Mustermann', stufe: 'vorgesetzt', festgeschrieben: false, arbzg_bestaetigt: true },
+        { user_id: 'ma-2', name: 'Lena Becker', stufe: 'lohn', festgeschrieben: true, arbzg_bestaetigt: true },
+      ]),
+    })
+  );
+  await page.route('**/api/v1/monatsabschluesse/periode-cockpit*', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        jahr: 2026,
+        monat: 12,
+        festgehalt_schutz_anzahl: 0,
+        retro_deltas: [],
+        zeilen: [
+          { user_id: 'ma-1', name: 'Max Mustermann', personalnummer: '1001', stufe: 'vorgesetzt', periode_status: 'REVIEW_LOCKED', ist_festgehalt: false, employment_type: 'vollzeit', arbzg_bestaetigt: true, r8_blocker_count: 0, r8_blocker_codes: [] },
+          { user_id: 'ma-2', name: 'Lena Becker', personalnummer: '1002', stufe: 'lohn', periode_status: 'CLOSED_GOBD', ist_festgehalt: false, employment_type: 'vollzeit', arbzg_bestaetigt: true, r8_blocker_count: 0, r8_blocker_codes: [] },
+        ],
+      }),
+    })
+  );
+  await page.route('**/api/v1/teams*', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([]) })
+  );
+  await page.route('**/api/v1/kolonnen*', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([]) })
+  );
+  await page.route('**/api/v1/help/scenarios*', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([]) })
+  );
+  await page.route('**/api/v1/help/scenarios/*', (route) =>
+    route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ detail: 'offline_fallback' }) })
   );
 }
 
@@ -924,6 +1233,7 @@ async function main() {
         ({ spot, arr }) => window.__zrRegieSetFocus?.({ spot, arrow: arr }),
         { spot: bbox, arr: arrow }
       );
+      await page.waitForTimeout(250);
 
       const actualStartSec = Number(elapsedSec().toFixed(3));
       const audioDur = Number(audioStep.audioDurationSec || 5.0);

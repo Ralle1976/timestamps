@@ -192,17 +192,17 @@ describe('Tenant Theme Presets, Color Math & WCAG AA Compliance', () => {
       'light'
     ).variables;
     expect(hcLight['--zr-text-muted']).toBe('#3F3C35');
-    expect(hcLight['--zr-border']).toBe(THEME_PRESETS.bau_orange.light.borderStrong);
+    expect(hcLight['--zr-border']).toBe(THEME_PRESETS.buero_smaragd.light.borderStrong);
 
     const hcDark = buildThemeVariables(
       { ...DEFAULT_BRANDING, ui_variant: 'kontrast_barrierefrei' },
       'dark'
     ).variables;
     expect(hcDark['--zr-text-muted']).toBe('#D4D3CC');
-    expect(hcDark['--zr-border']).toBe(THEME_PRESETS.bau_orange.dark.borderStrong);
+    expect(hcDark['--zr-border']).toBe(THEME_PRESETS.buero_smaragd.dark.borderStrong);
 
     expect(UI_VARIANTS.saas_modern.label).toBe('Modernes Glas-Studio');
-    expect(UI_VARIANTS.saas_modern.badge).toBe('Glas-Studio');
+    expect(UI_VARIANTS.saas_modern.badge).toBe('Standard · Glas-Studio');
   });
 
   it('implements hex normalization, RGB tuple conversion, relative luminance and contrast ratio', () => {
@@ -346,7 +346,7 @@ describe('Branding Services, Storage Cache & Dynamic Tailwind/CSS Config', () =>
       theme_preset: 'alpin_graphit',
       brand_accent_hex: '#334155',
       brand_name_override: 'Alpin Bau',
-      ui_variant: 'werkbank_klar',
+      ui_variant: 'saas_modern',
     });
     expect(resolveBrandName('  ')).toBe('TimeStamps');
     expect(resolveBrandName('Musterbau GmbH')).toBe('Musterbau GmbH');
@@ -400,7 +400,7 @@ describe('DesignBrandingCard, Header Integration & EinstellungenPage', () => {
     expect(html).toContain('data-testid="theme-accent-hex-input"');
     expect(html).toContain('data-testid="theme-brand-name-input"');
     expect(html).toContain('data-testid="theme-contrast-badge"');
-    expect(html).toContain('WCAG AA 5.18:1');
+    expect(html).toContain('WCAG AA 5.48:1');
     expect(html).not.toContain('data-testid="theme-preview-active-badge"');
   });
 

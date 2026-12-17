@@ -90,8 +90,8 @@ describe('Brushed Graphite (5th optical variant, opt-in)', () => {
       'brushed_graphite',
     ]);
     expect(isUiVariantKey('brushed_graphite')).toBe(true);
-    expect(DEFAULT_UI_VARIANT).toBe('werkbank_klar');
-    expect(sanitizeBranding({ theme_preset: 'bau_orange' }).ui_variant).toBe('werkbank_klar');
+    expect(DEFAULT_UI_VARIANT).toBe('saas_modern');
+    expect(sanitizeBranding({ theme_preset: 'bau_orange' }).ui_variant).toBe('saas_modern');
     expect(
       sanitizeBranding({ theme_preset: 'bau_orange', ui_variant: 'brushed_graphite' }).ui_variant
     ).toBe('brushed_graphite');
