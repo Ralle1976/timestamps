@@ -2,6 +2,34 @@
 
 Alle wesentlichen Änderungen an **TimeStamps** werden in dieser Datei dokumentiert.
 
+## [1.4.0] — 2026-12-17
+
+### Sicherheit & Compliance-Härtung (Benannte & geschlossene Befunde)
+- **NTP DNS-SSRF & DNS-Rebinding-Schutz (`#52`):** `zeitserver_service.py` löst NTP-Hostnamen vor jedem UDP-Versand per DNS auf, lehnt nicht-öffentliche sowie Multicast-Adressen (`127.0.0.1.nip.io`, RFC1918-`nip.io`-Ziele, `localtest.me`) ab und sendet ausschließlich an die geprüfte Ziel-IP.
+- **SNTP-Protokoll- & Zeitstempel-Validierung (`#48`, `#49`):** Ablehnung von Kiss-o'-Death (Stratum 0), Stratum > 15, Leap Indicator 3, Nicht-Server-Modus (`mode != 4`), abweichendem Originate-Timestamp und unautorisiertem Absender; `server_utc` wird erst nach dem NTP-Abgleich (mit RTT/2-Kompensation) erfasst.
+- **JWT- & Abhängigkeits-Updates (Dependabot `#12–#15`, `#18–#19`, `#21–#22`):** Migration von `python-jose` / `ecdsa` auf `PyJWT[crypto] >= 2.15.1`, `pydantic-settings >= 2.14.2` sowie npm-Overrides für `minimatch` (`^11.0.8`) und `glob` (`^14.0.6`).
+- **ArbZG-§5-Ruhezeit- & Modul-Flag-Durchsetzung (`#38`, `#42`, `#43`):** Ruhezeit-Sperre greift auch bei `pause_ende` nach einer Pause sowie mit automatischer Ablauf-Entsperrung; bei deaktivierter Stempeluhr entfernt der Header die Stempelleiste und `POST /api/v1/zeiterfassung/clockin` antwortet strikt mit `403 MODUL_STEMPELUHR_AUS`.
+- **Einstellungen-, Kalender- & Navigationsschutz (`#24`, `#27`, `#31`, `#39–#41`, `#45–#51`, `#53`):** Kein stiller Mandanten-Reset bei `GET /api/v1/settings/zeitquelle`-Fehler; NTP-Cache-Invalidierung und Live-Clock-Reload nach Modus-/Zeitzonenwechsel; NTP-Fallback-Warnzustand; WCAG-1.4.4-Header-Wrapping bis 200 % Schriftgröße; getrennter Mitarbeiter-Portal-Zurücklink am Admin-Host; konsistente Geräte-Navigation für `/stundenzettel` und `404`-Rückweg.
+- **Wave 3/4-Konsolidierung (`Wave 3/4 (#56–#72)` — Final-Sync vorbehalten):** Platzhalter für die abschließenden Wave-3/4-Fixes (`#56–#72`), die nach dem finalen Private→Public-Sync ergänzt werden.
+
+### Wave 2, Wave 3 & Wave 10A: SüdWerk-2Y-Demo, Enterprise Analytics, Prüfprotokolle, Mobile-Wrapper & Video-Pipeline
+- **PostgreSQL-Migrationen `b9c0d1e2f3a4`, `c0d1e2f3a4b5` & `a8b9c0d1e2f3` (Head `c0d1e2f3a4b5`, 54 Migrationen):** Mandanten-Zeitquelle (`tenant_zeitquelle`), persistente DB-Hilfe-Szenarien (`help_scenarios`, `help_wizard_steps`) und Fahrzeug-/Maschinen-Hauptressourcen im Planer.
+- **SüdWerk 2-Jahres-Simulation (105 Mitarbeitende):** Vollständiger Planer-2.0- und Schichtplan-Seed (`scripts/seed_suedwerk.py`), schneller PostgreSQL-Sandbox-Klon (`clone_sandbox_from_template`) und 730-Tage-Export in `api-showcase/`.
+- **Enterprise Analytics & Digitale Prüfprotokolle (`/auftraege`, `/api/v1/pruefprotokolle/*`):** Neue Analytics-Tabs für *Feldzeit*, *Betriebsstatistik*, *DSGVO-Audit*, *Leistungsnachweis* sowie *Arbeitsnachweis* inkl. `EFZG > 42 Tage`-Hinweis; typisierte Handwerker-Prüfprotokolle (`TRBS 2121`, `Brandschutz/Heißarbeiten`, `BGB/VOB-Abnahme`, `DGUV V3`) mit Sperrvermerk-Automatik und PDF-Export.
+- **Capacitor Mobile-Wrapper (`mobile-wrapper/`):** Optionale iOS-/Android-Shell mit Biometrie-Sperre, Keychain/Keystore-Persistenz, Foreground-Only-GPS und doppelt redigiertem Crash-Reporting (`POST /api/v1/client-errors`).
+- **Wave 10A Hell/Dunkel-Konsistenz, Fullscreen Canvas & Video-Pipeline (`scripts/video_pipeline/`):** Einheitliche Theme-Rangfolge (`timestamps_color_mode` → `prefers-color-scheme` → `light`), Pre-Paint-`theme-color`, `ResizableMaximizeCanvas`, `logikAudit.ts`, 13 geführte Hilfe-Wizards sowie automatisierte 1080p→720p-Fokus-Zoom-Video-Pipeline (Videos `16–17` für Planer 2.0).
+
+## [1.3.1] — 2026-12-16
+
+### Wave 9, Wave 10B, Wave 11, Planer 2.0 & Governance-Abgleich
+- **Wave 9 — Opt-in Oberflächen-Variante `brushed_graphite` (Prototyp):** Schaltbare 5. UI-Variante unter *Einstellungen → Design & Kunden-Branding* (`frontend/src/theme/brushedGraphite.ts` + `.css`, Migration `c8d9e0f1a2b3` für den `ui_variant`-CHECK-Constraint, `DESIGN.md`).
+- **Wave 10B — BMF-Reisepauschalen-Registry & Export-Prüfung:** Stichtagsversionierte Registry für Verpflegungs- und Übernachtungspauschalen (`backend/app/routers/vma.py`: `GET /vma/aktualitaet`, `POST /vma/sync`, `POST /vma/aktualitaet/bestaetigen`; `GET /aussendienst/vma-pauschalen`; Migration `d9e0f1a2b3c4`), Admin-Jahresbestätigung (`BmfPauschalenCard.tsx`) und automatischer Hinweis im Leistungsnachweis und vor Exporten.
+- **Wave 11 — Audit-Forensik & Wunschbericht-Builder:**
+  - **Audit-Forensik (`/audit`, `GET /api/v1/audit/forensik`):** Zeitstempel-korrelierte Zeitachse über Buchungen, Stornos, Korrekturen, 4-Augen-Freigaben, Sätze, Zeitmodelle, Stammdaten, Konten und Abschlüsse inkl. 8 deterministischer Anomalie-Marker für `admin` und `pruefer_readonly`.
+  - **Wunschbericht-Builder (`/auswertung`, `/api/v1/analytics/wunschbericht/*`):** Vollständig typisierter Berichts-Builder mit whitelisted Spalten, Filtern und Gruppierungen (max. 366 Tage, 0 Roh-SQL, strikte `tenant_id`-Isolation) sowie CSV-/XLSX-/PDF-Export mit GoBD-Hinweiskopf.
+- **Planer 2.0 (`/planer` — Dispositions-Arbeitsplatz & Assistent):** Einheitliche Tafel mit Horizont-Umschalter (*Woche / 2 Wochen / Monat*, ISO-KW, Sa/So & Feiertage), einklappbarem Auftrags-Dock, Ressourcen-Spuren (*Mitarbeiter / Kolonne / Fahrzeug / Maschine*), Bestätigen-vor-Speichern-Aktionsleiste, 1-Klick-Ersatz-Assistent, Woche-kopieren-Dialog, atomarem Batch `POST /api/v1/planungstafel/zuweisung`, 11h-Ruhezeitprüfung inkl. Vortag und weicher Wegezeit-Warnung (`< 30 min`).
+- **AI-PR-Gate & Wiki-Abgleich:** `.github/workflows/ai-pr-gate.yml` (`needs-ai-audit`) und 11-Seiten-Wiki mit 34 Screenshots.
+
 ## [1.3.0] — 2026-12-14
 
 ### Wave 8A & 8B: Rechtskompass, Ressourcenplaner Pro, VR/AR-Cockpit, API-Sandbox & Bau-Services

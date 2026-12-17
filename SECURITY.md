@@ -16,5 +16,5 @@ Bitte geben Sie bei Ihrer Meldung nach Möglichkeit an:
 - **Mandanten-Isolation:** Serverseitige `tenant_id`-Filterung in allen Datenbankzugriffen.
 - **Rollen- & Admin-Trennung:** DB-gestützte Rollenauflösung (`MitarbeiterRolle`), Trennung von Admin- und Mitarbeiter-Login sowie Read-Only-Prüferrolle.
 - **GoBD-Audit-Integrität:** Verkettete Hash-Chain (`audit_log`) und Storno-statt-Löschung.
-- **E-Mail & SSRF-Schutz:** Validierung externer SMTP-Ziele, Verschlüsselung gespeicherter Mandanten-Credentials (`SETTINGS_ENCRYPTION_KEY`), generische Passwort-Reset-Antworten.
-- **Zero-Leak-CI:** Jeder Commit und Pull Request wird automatisiert auf Secrets, interne Hosts und lokale Pfade geprüft.
+- **E-Mail-, NTP- & SSRF-Schutz:** Validierung externer SMTP-Ziele, NTP-DNS-SSRF- & SNTP-Validierung, Verschlüsselung gespeicherter Mandanten-Credentials (`SETTINGS_ENCRYPTION_KEY`), generische Passwort-Reset-Antworten.
+- **Zero-Leak-CI & AI-PR-Gate:** Jeder Commit und Pull Request wird automatisiert auf Secrets, interne Hosts und lokale Pfade geprüft sowie bei externen oder sicherheitsrelevanten PRs über `needs-ai-audit` abgesichert.

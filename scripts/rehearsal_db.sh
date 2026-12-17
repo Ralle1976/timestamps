@@ -7,18 +7,18 @@
 # The container carries throwaway passwords only and publishes no port:
 #   owner zeiterfassung / rehearsal_only
 #   app role timestamps_app: created by harden_db_role.sh with
-#     REHEARSAL=1 DB_CONTAINER=zeiterfassung-rehearsal-db
+#     REHEARSAL=1 DB_CONTAINER=timestamps-rehearsal-db
 #
 # Run via (the host path MUST be mounted at the same path, see
 # server_backup.sh):
 #   docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
 #     -v /opt/zeiterfassung:/opt/zeiterfassung docker:cli \
 #     sh /opt/zeiterfassung/scripts/rehearsal_db.sh [dump-file]
-# Remove it afterwards: docker rm -f -v zeiterfassung-rehearsal-db
+# Remove it afterwards: docker rm -f -v timestamps-rehearsal-db
 
 set -u
 
-REHEARSAL_CONTAINER="zeiterfassung-rehearsal-db"
+REHEARSAL_CONTAINER="timestamps-rehearsal-db"
 COMPOSE_NETWORK="timestamps_default"
 DB_USER="zeiterfassung"
 DB_NAME="zeiterfassung"

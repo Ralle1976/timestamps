@@ -52,6 +52,7 @@ SKIP_DIR_NAMES = frozenset({
 # Default public governance / workflow files that must NOT be overwritten blindly.
 PRESERVED_PUBLIC_FILES = frozenset({
     "README.md",
+    "ROADMAP.md",
     "CONTRIBUTING.md",
     "SECURITY.md",
     "LICENSE",
@@ -121,13 +122,33 @@ def _dir_mappings(app_dir: str) -> Tuple[Tuple[str, str], ...]:
         (f"{app_dir}/scripts", "scripts"),
         (f"{app_dir}/nginx", "nginx"),
         (f"{app_dir}/api-showcase", "api-showcase"),
+        (f"{app_dir}/mobile-wrapper", "mobile-wrapper"),
         ("docs", "docs"),
         ("security", "security"),
     )
 
 
+SELECTIVE_APP_DOCS: Tuple[str, ...] = (
+    "SYSTEM_CHECKLIST_UND_ABDECKUNG.md",
+    "ARCHITECTURE_MOBILE_WRAPPER_FLUTTER_VS_PWA.md",
+    "BENCHMARK_CREWMEISTER_DACH.md",
+    "BLUEPRINT_V3_AUSWERTUNG_VMA_AUDIT.md",
+    "DACH_EU_FUTURE_LISTE.md",
+    "DEPLOYMENT.md",
+    "SCHULUNGSKURS_CURRICULUM_UND_API.md",
+    "VPS_DEPLOYMENT.md",
+    "api/GDPR_ENDPOINTS.md",
+    "compliance/LEGAL_BASIS_AND_LIMITATIONS.md",
+    "deployment/BACKUP_RUNBOOK.md",
+    "deployment/RELEASE.md",
+    "features/BAUTAGEBUCH_UND_SOKABAU.md",
+    "features/PRUEFPROTOKOLLE_CHECKLISTEN_SPEC.md",
+    "features/planer-2-arbeitsplatz-spec.md",
+)
+
+
 def _file_mappings(app_dir: str) -> Dict[str, str]:
-    return {
+    mappings: Dict[str, str] = {
         f"{app_dir}/.env.example": ".env.example",
         f"{app_dir}/Caddyfile.selfhost": "Caddyfile.selfhost",
         f"{app_dir}/SELF_HOSTING.md": "SELF_HOSTING.md",
@@ -140,6 +161,9 @@ def _file_mappings(app_dir: str) -> Dict[str, str]:
         "DESIGN.md": "DESIGN.md",
         ".github/workflows/ai-pr-gate.yml": ".github/workflows/ai-pr-gate.yml",
     }
+    for doc_rel in SELECTIVE_APP_DOCS:
+        mappings[f"{app_dir}/docs/{doc_rel}"] = f"docs/{doc_rel}"
+    return mappings
 
 
 def _excluded_prefixes(app_dir: str) -> Tuple[str, ...]:
@@ -152,6 +176,10 @@ def _excluded_prefixes(app_dir: str) -> Tuple[str, ...]:
         f"{app_dir}/frontend/dist/",
         f"{app_dir}/frontend/test-results/",
         f"{app_dir}/frontend/playwright-report/",
+        f"{app_dir}/mobile-wrapper/node_modules/",
+        f"{app_dir}/mobile-wrapper/dist/",
+        f"{app_dir}/mobile-wrapper/android/",
+        f"{app_dir}/mobile-wrapper/ios/",
         f"{app_dir}/backend/.pytest_cache/",
         f"{app_dir}/backend/__pycache__/",
         f"{app_dir}/backend/var/",
@@ -190,6 +218,8 @@ def map_public_relpath(pub_rel: str, *, scrub_public: bool, app_dir: str = DEFAU
 
 def _scrub_limiter_py(text: str) -> str:
     """Replace hardcoded RFC1918 proxy CIDR literals with stdlib ipaddress + env override."""
+    if "def _default_trusted_proxy_nets" in text:
+        return text
     if "import os" not in text and "from os import" not in text:
         text = text.replace("import ipaddress\n", "import ipaddress\nimport os\n", 1)
     helper_block = (
@@ -226,7 +256,28 @@ def scrub_public_content(
     norm = rel_path.replace("\\", "/")
 
     # 1. Rewrite nested monorepo paths to flat public layout first.
-    for sub in ("backend", "frontend", "scripts", "nginx", "api-showcase", "docs", "security"):
+    text = text.replace(
+        f"im Unterverzeichnis `{app_dir}/`.",
+        "im Repository-Root.",
+    )
+    text = text.replace(
+        f"(Befehle ab `{app_dir}/` ausführen: `cd {app_dir}`)",
+        "(Befehle ab Repository-Root ausführen: `cd timestamps`)",
+    )
+    text = text.replace(
+        f"(aus {app_dir}/, oder via",
+        "(aus dem Repository-Root, oder via",
+    )
+    text = text.replace(
+        f"(aus `{app_dir}/`, oder via",
+        "(aus dem Repository-Root, oder via",
+    )
+    text = text.replace(
+        f"(aus `{app_dir}/`):",
+        "(aus dem Repository-Root):",
+    )
+    text = text.replace("zeiterfassung-rehearsal-db", "timestamps-rehearsal-db")
+    for sub in ("backend", "frontend", "scripts", "nginx", "api-showcase", "mobile-wrapper", "docs", "security"):
         text = text.replace(f"{app_dir}/{sub}", sub)
     for root_file in ("SELF_HOSTING.md", "Caddyfile.selfhost", "cli.py", ".env.example", "docker-compose"):
         text = text.replace(f"{app_dir}/{root_file}", root_file)
@@ -274,6 +325,23 @@ def scrub_public_content(
     return text
 
 
+PRUNABLE_PUBLIC_SUBTREES = (
+    "backend/app",
+    "backend/migrations",
+    "backend/tests",
+    "backend/scripts",
+    "frontend/src",
+    "frontend/e2e",
+    "frontend/e2e-visual",
+    "frontend/scripts",
+    "scripts",
+    "nginx",
+    "api-showcase",
+    "mobile-wrapper",
+    "security",
+)
+
+
 def build_sync_plan(
     private_root: Path,
     public_root: Path,
@@ -281,16 +349,21 @@ def build_sync_plan(
     app_dir: str = DEFAULT_PRIVATE_SUBDIR,
     scrub_public: bool = False,
 ) -> Dict[str, List[Tuple[str, str]]]:
-    """Compute files to add/update/skip without mutating either repository."""
+    """Compute files to add/update/skip/delete without mutating either repository."""
     to_copy: List[Tuple[str, str]] = []
     unchanged: List[Tuple[str, str]] = []
     preserved: List[Tuple[str, str]] = []
     excluded: List[Tuple[str, str]] = []
+    to_delete: List[Tuple[str, str]] = []
 
     candidates: List[Tuple[str, str]] = []
+    seen_pub: set[str] = set()
     for priv_rel, pub_rel in _file_mappings(app_dir).items():
         if (private_root / priv_rel).is_file():
-            candidates.append((priv_rel, map_public_relpath(pub_rel, scrub_public=scrub_public, app_dir=app_dir)))
+            mapped_pub = map_public_relpath(pub_rel, scrub_public=scrub_public, app_dir=app_dir)
+            if mapped_pub not in seen_pub:
+                candidates.append((priv_rel, mapped_pub))
+                seen_pub.add(mapped_pub)
 
     for priv_dir, pub_dir in _dir_mappings(app_dir):
         src_base = private_root / priv_dir
@@ -304,7 +377,10 @@ def build_sync_plan(
                 priv_rel = item.relative_to(private_root).as_posix()
                 sub = item.relative_to(src_base).as_posix()
                 pub_rel = map_public_relpath(f"{pub_dir}/{sub}", scrub_public=scrub_public, app_dir=app_dir)
+                if pub_rel in seen_pub:
+                    continue
                 candidates.append((priv_rel, pub_rel))
+                seen_pub.add(pub_rel)
 
     for priv_rel, pub_rel in candidates:
         if _is_excluded(priv_rel, app_dir):
@@ -316,9 +392,17 @@ def build_sync_plan(
         src = private_root / priv_rel
         dst = public_root / pub_rel
         src_bytes = src.read_bytes()
+        is_utf8_text = False
+        utf8_text = ""
         if scrub_public and not check_zero_leak._should_skip_binary(pub_rel, src_bytes):
+            try:
+                utf8_text = src_bytes.decode("utf-8")
+                is_utf8_text = True
+            except UnicodeDecodeError:
+                is_utf8_text = False
+        if scrub_public and is_utf8_text:
             scrubbed = scrub_public_content(
-                src_bytes.decode("utf-8", errors="replace"),
+                utf8_text,
                 pub_rel,
                 app_dir=app_dir,
             )
@@ -330,11 +414,25 @@ def build_sync_plan(
         else:
             to_copy.append((priv_rel, pub_rel))
 
+    expected_pub = {pub_rel for _, pub_rel in (to_copy + unchanged + preserved)} | PRESERVED_PUBLIC_FILES
+    for subtree in PRUNABLE_PUBLIC_SUBTREES:
+        sub_path = public_root / subtree
+        if not sub_path.is_dir():
+            continue
+        for root_str, dirnames, filenames in os.walk(sub_path):
+            dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIR_NAMES)
+            root_path = Path(root_str)
+            for fname in sorted(filenames):
+                pub_rel = (root_path / fname).relative_to(public_root).as_posix()
+                if pub_rel not in expected_pub:
+                    to_delete.append((pub_rel, pub_rel))
+
     return {
         "to_copy": to_copy,
         "unchanged": unchanged,
         "preserved": preserved,
         "excluded": excluded,
+        "to_delete": to_delete,
     }
 
 
@@ -374,9 +472,17 @@ def apply_sync(
         dst = public_root / pub_rel
         dst.parent.mkdir(parents=True, exist_ok=True)
         raw = src.read_bytes()
+        is_utf8_text = False
+        utf8_text = ""
         if scrub_public and not check_zero_leak._should_skip_binary(pub_rel, raw):
+            try:
+                utf8_text = raw.decode("utf-8")
+                is_utf8_text = True
+            except UnicodeDecodeError:
+                is_utf8_text = False
+        if scrub_public and is_utf8_text:
             scrubbed = scrub_public_content(
-                raw.decode("utf-8", errors="replace"),
+                utf8_text,
                 pub_rel,
                 app_dir=app_dir,
             )
@@ -421,7 +527,8 @@ def main(argv: List[str] | None = None) -> int:
         f"Sync plan (scrub_public={args.scrub_public}): {len(plan['to_copy'])} add/update, "
         f"{len(plan['unchanged'])} unchanged, "
         f"{len(plan['preserved'])} preserved governance, "
-        f"{len(plan['excluded'])} excluded"
+        f"{len(plan['excluded'])} excluded, "
+        f"{len(plan['to_delete'])} delete"
     )
     candidate_leaks = scan_candidate_leaks(
         priv_root,
@@ -447,7 +554,13 @@ def main(argv: List[str] | None = None) -> int:
             scrub_public=args.scrub_public,
             app_dir=args.private_subdir,
         )
-        print(f"Applied {written} file updates to {pub_root}.")
+        deleted = 0
+        for _, pub_rel in plan["to_delete"]:
+            orphan = pub_root / pub_rel
+            if orphan.is_file():
+                orphan.unlink()
+                deleted += 1
+        print(f"Applied {written} file updates and pruned {deleted} orphaned file(s) in {pub_root}.")
     return 0
 
 

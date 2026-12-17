@@ -37,8 +37,20 @@ npm run build
 ## Code- & Dokumentationsstil
 
 - **Backend:** Python 3.12, klare Typannotationen, SQLAlchemy 2.0 async, strikte `tenant_id`-Isolation bei jeder Query, GoBD-Prinzip (Storno + Audit-Log statt physischem `DELETE`).
-- **Frontend:** TypeScript strict, Tailwind CSS, keine ungetesteten UI-Änderungen.
+- **Frontend:** TypeScript strict, Tailwind CSS, semantische `--zr-*` Theme-Tokens (`DESIGN.md`), keine ungetesteten UI-Änderungen.
 - **Sicherheit:** Gefundene Sicherheitslücken niemals als öffentliches Issue melden — siehe [`SECURITY.md`](SECURITY.md).
+
+## AI-PR-Gate & Review-Schutz (`.github/workflows/ai-pr-gate.yml`)
+
+Jeder eingehende Pull Request durchläuft automatisch den Workflow **`.github/workflows/ai-pr-gate.yml`**, damit weder externe noch interne Beiträge ungeprüft übernommen werden:
+
+1. **`zero-leak`:** Führt `python scripts/check_zero_leak.py --mode tree --fail-on-findings`, die Scanner-Unit-Tests (`test_zero_leak_scanner.py`) und den statischen Router/Service/Repo-Vertragscheck (`python -m tests.contract_check`) aus.
+2. **`unit-tests`:** Führt die Backend Unit- & Compatibility-Suite (`pytest tests/unit/ tests/compatibility/`) sowie den Frontend-Check (`lint`, `tsc`, `vitest`, `build`) als hartes Gate aus.
+3. **`security-tests`:** Führt `pytest tests/security/` gegen PostgreSQL 15 aus, dokumentiert das Ergebnis transparent im Job-Summary und blockiert bei Regressionen gegenüber der Baseline.
+4. **`ai-diff-audit` (Label-Gate `needs-ai-audit`):**
+   - Analysiert jeden PR-Diff auf sicherheitskritische Pfade (`auth`, `alembic/versions`, `.github/workflows`, `security`, `export`, `gdpr`), Diff-Größe und Herkunft (externer Fork / Community-PR vs. Maintainer).
+   - Markiert externe bzw. sicherheitsrelevante PRs automatisch mit dem Label **`needs-ai-audit`** (bzw. meldet die Prüfpflicht im Step-Summary, sofern ein Fork-Token keine Label-Schreibrechte besitzt) und erfordert vor dem Merge sowohl ein explizites Audit-Sign-off (`ai-audit-approved` bzw. Maintainer-Review durch `@Ralle1976`) als auch (falls im Repository konfiguriert) den optionalen AI-Diff-Reviewer-Hook (`vars.AI_PR_REVIEW_WEBHOOK_URL`).
+   - Fremde Public-PRs werden **niemals** ohne bestandenes CI-Gate und abgeschlossenes Diff-Audit gemergt.
 
 ## Fachliche & rechtliche Mitwirkung (EU / DACH-Rechtskompass)
 

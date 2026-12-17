@@ -16,7 +16,7 @@
 #   docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
 #     -v /opt/zeiterfassung:/opt/zeiterfassung docker:cli \
 #     sh /opt/zeiterfassung/scripts/run_migration.sh
-# Rehearsal: add -e REHEARSAL_DB=zeiterfassung-rehearsal-db
+# Rehearsal: add -e REHEARSAL_DB=timestamps-rehearsal-db
 #
 # Order for a release with a migration: server_backup.sh -> rehearsal_db.sh
 # -> this script against the rehearsal -> e2e_smoke.py against the rehearsal

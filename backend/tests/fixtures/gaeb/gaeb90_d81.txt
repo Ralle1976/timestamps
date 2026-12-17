@@ -3,7 +3,7 @@
 12Allgemeine Angaben und Baustelleneinrichtung                                  
 21 01.001                   150500m3                                            
 25Aushub fuer Streifenfundamente                                                
-26inkl. Abtransport des Aushubs und WiederverfÔøΩllung                            
+26inkl. Abtransport des Aushubs und WiederverfÅllung                            
 23 01.001  1850 278425                                                          
 21 01.002                     1000psch                                          
 25Baustelleneinrichtung pauschal                                                

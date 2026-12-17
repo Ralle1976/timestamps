@@ -51,8 +51,8 @@ Ein nativer App-Wrapper bietet **echten technischen Mehrwert bei GPS-Berechtigun
 
 ## 5. Konkrete Empfehlung: Capacitor vs. Flutter (Was passt besser zu diesem Stack?)
 
-- **Option A — Capacitor-Shell um `frontend/` *(Empfehlung für schnellen Store-Einstieg)*:**
-  - Nutzt unsere fertige React/Tailwind-Oberfläche inklusive aller **4 optischen Varianten** und **Offline-Tests** ohne Neuschreiben einer zweiten UI.
+- **Option A — Capacitor-Shell um `frontend` *(Empfehlung für schnellen Store-Einstieg)*:**
+  - Nutzt unsere fertige React/Tailwind-Oberfläche inklusive aller **5 optischen Varianten** und **Offline-Tests** ohne Neuschreiben einer zweiten UI.
   - Native Plugins ergänzen gezielt: `@capacitor-community/sqlite` (SQLCipher), `capacitor-secure-storage-plugin` (Keychain/Keystore), `@capacitor/geolocation` (OS-Permission + Settings-Jump), `@capacitor/camera` / MLKit (QR-Badge & Baustellenfoto), Biometric Auth.
   - **Self-Hosted-URL-Onboarding:** Erste App-Ansicht fragt Server-Domain ab (oder scannt Setup-QR aus der Web-App → merkt sich den Server sicher im Keystore).
 - **Option B — Flutter Companion App *(Empfehlung nur falls gezielt schlanke Feld-/Kiosk-App gewünscht)*:**

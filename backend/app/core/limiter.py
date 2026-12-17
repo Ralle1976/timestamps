@@ -51,13 +51,11 @@ _TRUSTED_PROXY_NETS = _default_trusted_proxy_nets()
 
 
 def client_ip_key(request: Request) -> str:
-    """Resolve client IP, trusting X-Forwarded-For/X-Real-IP only from local/private proxies or TRUSTED_PROXY_CIDRS."""
+    """Resolve client IP, trusting X-Forwarded-For/X-Real-IP only from local/RFC1918 proxies."""
     peer_ip = get_remote_address(request) or "127.0.0.1"
     try:
         ip_obj = ipaddress.ip_address(peer_ip)
-        is_trusted_proxy = ip_obj.is_loopback or ip_obj.is_private or any(
-            ip_obj in net for net in _trusted_proxy_nets()
-        )
+        is_trusted_proxy = any(ip_obj in net for net in _TRUSTED_PROXY_NETS)
     except ValueError:
         is_trusted_proxy = False
 

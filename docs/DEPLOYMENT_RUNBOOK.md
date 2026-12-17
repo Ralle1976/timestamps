@@ -1,6 +1,6 @@
 # TimeStamps — Deployment-, Migrations- & Backup-Runbook
 
-Technisches Betriebs-Runbook für den Betrieb von **TimeStamps** auf einem eigenen Linux-VPS mit **Docker Compose v2**, **PostgreSQL 16**, **Redis 7** und **Nginx** (bzw. Caddy aus [`../SELF_HOSTING.md`](../SELF_HOSTING.md)). Alle Compose-, Nginx- und Betriebs-Skripte liegen im Unterverzeichnis ``.
+Technisches Betriebs-Runbook für den Betrieb von **TimeStamps** auf einem eigenen Linux-VPS mit **Docker Compose v2**, **PostgreSQL 16**, **Redis 7** und **Nginx** (bzw. Caddy aus [`../SELF_HOSTING.md`](../SELF_HOSTING.md)). Alle Compose-, Nginx- und Betriebs-Skripte liegen im Repository-Root.
 
 ---
 
@@ -17,7 +17,7 @@ Technisches Betriebs-Runbook für den Betrieb von **TimeStamps** auf einem eigen
 
 ## 2. Host-Nginx & TLS (`docker-compose.server.yml`)
 
-*(Befehle ab `` ausführen: `cd timestamps`)*
+*(Befehle ab Repository-Root ausführen: `cd timestamps`)*
 
 1. Vorlage [`../nginx/timestamps.example.conf`](../nginx/timestamps.example.conf) nach `/etc/nginx/sites-available/timestamps` kopieren und `zeit.example.com` durch die eigene Domain ersetzen.
 2. `client_max_body_size 15m;` beibehalten, damit Bauakten-Belege bis 10 MB sauber hochgeladen werden können.
@@ -37,11 +37,11 @@ docker compose --env-file ./data/deploy.env -f docker-compose.server.yml up -d -
 - **Schema-Migrationen (`Alembic`):** Migrationen laufen immer als DB-Owner (nie als `timestamps_app`):
 
 ```sh
-# Gegen den laufenden Stack (aus , oder via scripts/run_migration.sh)
+# Gegen den laufenden Stack (aus dem Repository-Root, oder via scripts/run_migration.sh)
 docker compose -f docker-compose.server.yml exec backend alembic upgrade head
 ```
 
-Vor produktiven Migrationen empfiehlt sich eine Generalprobe gegen eine Dump-Kopie (`scripts/rehearsal_db.sh` -> `REHEARSAL_DB=zeiterfassung-rehearsal-db sh scripts/run_migration.sh` -> Smoke-Check `scripts/e2e_smoke.py`). Siehe ergänzend [`../docs/deployment/RELEASE.md`](../docs/deployment/RELEASE.md).
+Vor produktiven Migrationen empfiehlt sich eine Generalprobe gegen eine Dump-Kopie (`scripts/rehearsal_db.sh` -> `REHEARSAL_DB=timestamps-rehearsal-db sh scripts/run_migration.sh` -> Smoke-Check `scripts/e2e_smoke.py`). Siehe ergänzend [`../docs/deployment/RELEASE.md`](../docs/deployment/RELEASE.md).
 
 ---
 
@@ -49,7 +49,7 @@ Vor produktiven Migrationen empfiehlt sich eine Generalprobe gegen eine Dump-Kop
 
 ### 4.1 Self-Hosting-Stack (`docker-compose.selfhost.yml`)
 - Der `backup`-Service erstellt täglich AES-256-verschlüsselte Dumps unter `./data/backups/timestamps_YYYYmmdd_HHMM.dump.enc` (14 Tage Rotation).
-- Wiederherstellungsprüfung in eine temporäre Datenbank (aus ``):
+- Wiederherstellungsprüfung in eine temporäre Datenbank (aus dem Repository-Root):
 
 ```sh
 ./scripts/test-backup-restore.sh

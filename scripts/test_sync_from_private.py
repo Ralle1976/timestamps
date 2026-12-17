@@ -143,3 +143,121 @@ def test_apply_scrub_public_produces_zero_findings_on_target_repo(tmp_path: Path
 
     _git(pub, "add", "-A")
     assert zl.main(["--root", str(pub), "--mode", "tree", "--fail-on-findings"]) == 0
+
+
+def test_scrub_deployment_runbook_phrases() -> None:
+    runbook_in = (
+        f"Alle Compose-, Nginx- und Betriebs-Skripte liegen im Unterverzeichnis `{_BRAND_LOW}/`.\n"
+        f"*(Befehle ab `{_BRAND_LOW}/` ausführen: `cd {_BRAND_LOW}`)*\n"
+        f"# Gegen den laufenden Stack (aus {_BRAND_LOW}/, oder via scripts/run_migration.sh)\n"
+        f"REHEARSAL_DB=zeiterfassung-rehearsal-db sh scripts/run_migration.sh\n"
+        f"Siehe [`../{_BRAND_LOW}/docs/deployment/RELEASE.md`](../{_BRAND_LOW}/docs/deployment/RELEASE.md).\n"
+        f"- Wiederherstellungsprüfung in eine temporäre Datenbank (aus `{_BRAND_LOW}/`):\n"
+    )
+    out = sync_mod.scrub_public_content(runbook_in, "docs/DEPLOYMENT_RUNBOOK.md")
+    assert "``" not in out
+    assert f"{_BRAND_LOW}/" not in out
+    assert "im Repository-Root." in out
+    assert "*(Befehle ab Repository-Root ausführen: `cd timestamps`)*" in out
+    assert "# Gegen den laufenden Stack (aus dem Repository-Root, oder via scripts/run_migration.sh)" in out
+    assert "REHEARSAL_DB=timestamps-rehearsal-db" in out
+    assert "(../docs/deployment/RELEASE.md)" in out
+    assert "- Wiederherstellungsprüfung in eine temporäre Datenbank (aus dem Repository-Root):" in out
+    assert zl.scan_text(out, path="docs/DEPLOYMENT_RUNBOOK.md") == []
+
+
+def test_selective_app_docs_and_mobile_wrapper_sync(tmp_path: Path) -> None:
+    priv = tmp_path / "private"
+    pub = tmp_path / "public"
+    (priv / _BRAND_LOW / "docs" / "features").mkdir(parents=True)
+    (priv / _BRAND_LOW / "docs" / "api").mkdir(parents=True)
+    (priv / _BRAND_LOW / "docs" / "deployment").mkdir(parents=True)
+    (priv / _BRAND_LOW / "docs" / "planning").mkdir(parents=True)
+    (priv / _BRAND_LOW / "mobile-wrapper" / "src").mkdir(parents=True)
+    (priv / _BRAND_LOW / "mobile-wrapper" / "android" / "app").mkdir(parents=True)
+    (priv / _BRAND_LOW / "mobile-wrapper" / "ios" / "App").mkdir(parents=True)
+    (priv / _BRAND_LOW / "mobile-wrapper" / "dist").mkdir(parents=True)
+    (priv / _BRAND_LOW / "mobile-wrapper" / "node_modules" / "pkg").mkdir(parents=True)
+
+    (priv / _BRAND_LOW / "docs" / "SYSTEM_CHECKLIST_UND_ABDECKUNG.md").write_text(
+        f"# System-Checkliste {_BRAND_TITLE}\n", encoding="utf-8"
+    )
+    (priv / _BRAND_LOW / "docs" / "features" / "planer-2-arbeitsplatz-spec.md").write_text(
+        "# Planer 2.0\n", encoding="utf-8"
+    )
+    (priv / _BRAND_LOW / "docs" / "api" / "GDPR_ENDPOINTS.md").write_text(
+        "# GDPR Endpoints\n", encoding="utf-8"
+    )
+    (priv / _BRAND_LOW / "docs" / "deployment" / "RELEASE.md").write_text(
+        "# Release\n", encoding="utf-8"
+    )
+    (priv / _BRAND_LOW / "docs" / "deployment" / "BACKUP_RUNBOOK.md").write_text(
+        "# Backup Runbook\n", encoding="utf-8"
+    )
+    (priv / _BRAND_LOW / "docs" / "planning" / "phase1_tasks.md").write_text(
+        "# Old 2025 planning\n", encoding="utf-8"
+    )
+    (priv / _BRAND_LOW / "docs" / "status_aktuell.md").write_text(
+        "# Old status\n", encoding="utf-8"
+    )
+    (priv / _BRAND_LOW / "docs" / "DEPLOYMENT_STATUS.md").write_text(
+        "# Internal status\n", encoding="utf-8"
+    )
+
+    (priv / _BRAND_LOW / "mobile-wrapper" / "capacitor.config.ts").write_text(
+        f"appId: 'com.example.{_BRAND_LOW}', appName: '{_BRAND_TITLE}'\n",
+        encoding="utf-8",
+    )
+    (priv / _BRAND_LOW / "mobile-wrapper" / "README.md").write_text(
+        f"cd {_BRAND_LOW}/mobile-wrapper\n",
+        encoding="utf-8",
+    )
+    (priv / _BRAND_LOW / "mobile-wrapper" / "src" / "index.ts").write_text(
+        "export const ok = true;\n", encoding="utf-8"
+    )
+    (priv / _BRAND_LOW / "mobile-wrapper" / "android" / "app" / "build.gradle").write_text(
+        "ignored\n", encoding="utf-8"
+    )
+    (priv / _BRAND_LOW / "mobile-wrapper" / "ios" / "App" / "Info.plist").write_text(
+        "ignored\n", encoding="utf-8"
+    )
+    (priv / _BRAND_LOW / "mobile-wrapper" / "dist" / "bundle.js").write_text(
+        "ignored\n", encoding="utf-8"
+    )
+    (priv / _BRAND_LOW / "mobile-wrapper" / "node_modules" / "pkg" / "index.js").write_text(
+        "ignored\n", encoding="utf-8"
+    )
+
+    pub.mkdir(parents=True)
+    _git(pub, "init")
+    _git(pub, "config", "user.name", "Test User")
+    _git(pub, "config", "user.email", "test@example.com")
+
+    plan = sync_mod.build_sync_plan(priv, pub, scrub_public=True)
+    assert sync_mod.scan_candidate_leaks(priv, plan["to_copy"], scrub_public=True) == []
+    sync_mod.apply_sync(priv, pub, plan["to_copy"], scrub_public=True)
+
+    assert (pub / "docs" / "SYSTEM_CHECKLIST_UND_ABDECKUNG.md").is_file()
+    assert (pub / "docs" / "features" / "planer-2-arbeitsplatz-spec.md").is_file()
+    assert (pub / "docs" / "api" / "GDPR_ENDPOINTS.md").is_file()
+    assert (pub / "docs" / "deployment" / "RELEASE.md").is_file()
+    assert (pub / "docs" / "deployment" / "BACKUP_RUNBOOK.md").is_file()
+    assert not (pub / "docs" / "planning" / "phase1_tasks.md").exists()
+    assert not (pub / "docs" / "status_aktuell.md").exists()
+    assert not (pub / "docs" / "DEPLOYMENT_STATUS.md").exists()
+
+    cap_cfg = (pub / "mobile-wrapper" / "capacitor.config.ts").read_text(encoding="utf-8")
+    assert "com.example.timestamps" in cap_cfg
+    assert "TimeStamps" in cap_cfg
+    assert _BRAND_LOW not in cap_cfg.lower()
+    mw_readme = (pub / "mobile-wrapper" / "README.md").read_text(encoding="utf-8")
+    assert "cd mobile-wrapper" in mw_readme
+    assert (pub / "mobile-wrapper" / "src" / "index.ts").is_file()
+    assert not (pub / "mobile-wrapper" / "android").exists()
+    assert not (pub / "mobile-wrapper" / "ios").exists()
+    assert not (pub / "mobile-wrapper" / "dist").exists()
+    assert not (pub / "mobile-wrapper" / "node_modules").exists()
+
+    _git(pub, "add", "-A")
+    assert zl.main(["--root", str(pub), "--mode", "tree", "--fail-on-findings"]) == 0
+

@@ -10,3 +10,4 @@ Closes #
 - [ ] Backend Contract-Check & Unit-Tests grün (`cd backend && python -m tests.contract_check && pytest tests/unit/ tests/compatibility/ tests/security/ -o addopts= -p no:cacheprovider -q`)
 - [ ] Frontend Lint, Type-Check, Tests & Build grün (`cd frontend && npm run lint && npx tsc --noEmit && npm run test:run && npm run build`)
 - [ ] Keine Secrets, interne Hostnamen, private IPs oder absoluten Rechnerpfade enthalten
+- [ ] AI-PR-Gate & Diff-Audit (`ai-pr-gate.yml` / Label `needs-ai-audit` bei externen oder sicherheitsrelevanten PRs geprüft)
