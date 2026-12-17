@@ -25,7 +25,9 @@ function formatOffsetLabel(date: Date, timeZone: string): string {
         timeZoneName: 'short',
       }).formatToParts(date);
       const shortName = shortNameParts.find((p) => p.type === 'timeZoneName')?.value ?? 'MEZ';
-      return offset ? `${shortName} · ${offset}` : shortName;
+      // Geschuetzte Leerzeichen: das Label bleibt zusammen, die Zeile bricht vor der
+      // Klammer statt mitten im Label ("(MEZ ·" / "GMT+1)").
+      return offset ? `${shortName}\u00A0·\u00A0${offset}` : shortName;
     }
     return offset || timeZone;
   } catch {
@@ -111,10 +113,10 @@ export const TimezoneSelector: React.FC<TimezoneSelectorProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-ink-border bg-surface-sunken/70 px-3 py-2 text-xs">
         <span
           data-testid="timezone-readonly-chip"
-          className="inline-flex min-w-0 items-center gap-1.5 font-medium text-ink"
+          className="inline-flex min-w-0 basis-full items-center gap-1.5 font-medium text-ink sm:basis-auto"
         >
           <Globe className="h-3.5 w-3.5 shrink-0 text-primary-ink" aria-hidden="true" />
-          <span className="truncate">
+          <span className="break-words">
             {isAbroad || differsFromDevice
               ? t('timezone.selectedZone', { tz: effectiveValue, offset: offsetLabel })
               : t('timezone.autoDetected', { tz: effectiveValue, offset: offsetLabel })}

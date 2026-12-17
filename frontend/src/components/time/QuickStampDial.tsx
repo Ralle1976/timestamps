@@ -4,133 +4,38 @@
  * Ein Tipp auf die schwebende Sternchen-Taste oeffnet die persoenlich definierten
  * Aktionen (Kommen, Pause, Auftrag wechseln, Dienstgang, Fahrt, Gehen, Kolonne,
  * Vortag nachholen) im radialen Kreisbogen in Daumen-Reichweite.
+ *
+ * Geboten werden nur Stempel, die das Stempel-Gate im aktuellen Zustand annimmt
+ * (#90 Stempelfolge, ArbZG §5) - siehe quickStampDialConfig.ts.
  */
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  Briefcase,
-  Coffee,
-  History,
-  LogIn,
-  LogOut,
-  MapPin,
-  Navigation,
-  Settings2,
-  Star,
-  Users,
-  X,
-} from 'lucide-react';
+import { Settings2, Star, X } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { useAuth, useGpsStamp, useModuleFlags, useTimeEntry } from '../../hooks';
+import { useAuth, useGpsStamp, useMeineZeitStatus, useModuleFlags, useTimeEntry } from '../../hooks';
 import { getErrorMessage } from '../../services';
 import type { TimeEntryType } from '../../types';
 import { cn } from '../../utils';
 import { GpsConsentModal } from './GpsConsentModal';
 import { toastClockDriftWarnung } from './clockDriftToast';
-
-export type DialActionId =
-  | 'kommen'
-  | 'pause'
-  | 'auftrag'
-  | 'dienstgang'
-  | 'fahrt'
-  | 'gehen'
-  | 'vortag'
-  | 'kolonne';
-
-interface DialActionDef {
-  id: DialActionId;
-  label: string;
-  shortLabel: string;
-  icon: React.ComponentType<{ className?: string }>;
-  colorClass: string;
-  kolonneOnly?: boolean;
-  allowedModi: ('kommen_gehen' | 'auftragsbezogen' | 'kolonne' | 'multikolonne')[];
-}
-
-const ALL_ACTIONS: DialActionDef[] = [
-  {
-    id: 'kommen',
-    label: 'Arbeit starten (Kommen)',
-    shortLabel: 'Kommen',
-    icon: LogIn,
-    colorClass: 'bg-primary-600 text-primary-contrast hover:bg-primary-700',
-    allowedModi: ['kommen_gehen'],
-  },
-  {
-    id: 'pause',
-    label: 'Pause starten / beenden',
-    shortLabel: 'Pause',
-    icon: Coffee,
-    colorClass: 'bg-warning-600 text-[var(--zr-warning-contrast)] hover:opacity-90',
-    allowedModi: ['kommen_gehen'],
-  },
-  {
-    id: 'auftrag',
-    label: 'Auftrag wählen / Umstempeln',
-    shortLabel: 'Auftrag',
-    icon: Briefcase,
-    colorClass: 'bg-sky-700 text-white hover:bg-sky-800',
-    allowedModi: ['auftragsbezogen', 'kolonne', 'multikolonne'],
-  },
-  {
-    id: 'dienstgang',
-    label: 'Dienstgang stempeln',
-    shortLabel: 'Dienstgang',
-    icon: Navigation,
-    colorClass: 'bg-emerald-700 text-white hover:bg-emerald-800',
-    allowedModi: ['kommen_gehen'],
-  },
-  {
-    id: 'fahrt',
-    label: 'Fahrt / Außendienst',
-    shortLabel: 'Fahrt',
-    icon: MapPin,
-    colorClass: 'bg-indigo-700 text-white hover:bg-indigo-800',
-    allowedModi: ['auftragsbezogen', 'kolonne', 'multikolonne'],
-  },
-  {
-    id: 'gehen',
-    label: 'Feierabend (Gehen)',
-    shortLabel: 'Feierabend',
-    icon: LogOut,
-    colorClass: 'bg-danger-600 text-[var(--zr-danger-contrast)] hover:opacity-90',
-    allowedModi: ['kommen_gehen'],
-  },
-  {
-    id: 'vortag',
-    label: 'Vortag nachholen',
-    shortLabel: 'Vortag',
-    icon: History,
-    colorClass: 'bg-amber-700 text-white hover:bg-amber-800',
-    allowedModi: ['kommen_gehen', 'auftragsbezogen', 'kolonne', 'multikolonne'],
-  },
-  {
-    id: 'kolonne',
-    label: 'Kolonne stempeln',
-    shortLabel: 'Kolonne',
-    icon: Users,
-    colorClass: 'bg-slate-800 text-white hover:bg-slate-900',
-    kolonneOnly: true,
-    allowedModi: ['kolonne', 'multikolonne'],
-  },
-];
-
-const DEFAULT_ACTIONS_BY_MODUS: Record<string, DialActionId[]> = {
-  kommen_gehen: ['kommen', 'pause', 'dienstgang', 'gehen', 'vortag'],
-  auftragsbezogen: ['auftrag', 'fahrt', 'vortag'],
-  kolonne: ['auftrag', 'fahrt', 'kolonne', 'vortag'],
-  multikolonne: ['auftrag', 'fahrt', 'kolonne', 'vortag'],
-};
-
-function storageKey(userId?: string): string {
-  return `timestamps_quick_dial_${userId ?? 'anon'}_v1`;
-}
+import {
+  ALL_ACTIONS,
+  DEFAULT_ACTIONS_BY_MODUS,
+  STAMP_SUCCESS_TEXT,
+  dialStamp,
+  ruhezeitHinweis,
+  storageKey,
+  visibleDialActions,
+} from './quickStampDialConfig';
+import type { DialActionId } from './quickStampDialConfig';
+import { arcOffsets, captionBottom, gearOffset } from './quickStampDialLayout';
+import { useQuickStampDialDock } from './useQuickStampDialDock';
 
 export const QuickStampDial: React.FC = () => {
   const { user, canStampTime, isAdmin, isKolonnenführer } = useAuth();
   const { istAktiv } = useModuleFlags();
   const { currentStatus, isClockingIn, clockIn } = useTimeEntry();
+  const meineStatus = useMeineZeitStatus(currentStatus, isClockingIn);
   const {
     policy,
     platform,
@@ -144,10 +49,6 @@ export const QuickStampDial: React.FC = () => {
 
   const [open, setOpen] = useState(false);
   const [customizing, setCustomizing] = useState(false);
-  const [dockSide, setDockSide] = useState<'end' | 'start'>('end');
-  const [isLandscapeCompact, setIsLandscapeCompact] = useState(false);
-  const [canvasMaximized, setCanvasMaximized] = useState(false);
-  const rafRef = useRef<number | null>(null);
   const effectiveModus = user?.erfassungsmodus ?? (isKolonnenführer ? 'kolonne' : 'kommen_gehen');
   const [selectedIds, setSelectedIds] = useState<DialActionId[]>(() => {
     const defaults = DEFAULT_ACTIONS_BY_MODUS[effectiveModus] ?? DEFAULT_ACTIONS_BY_MODUS.kommen_gehen;
@@ -188,106 +89,16 @@ export const QuickStampDial: React.FC = () => {
   const stempeluhrAktiv = istAktiv('stempeluhr');
   const sichtbar = canStampTime && !isAdmin && stempeluhrAktiv;
 
-  const evaluatePosition = useCallback(() => {
-    if (typeof window === 'undefined' || typeof document === 'undefined') return;
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const landscapeCompact = vh <= 500;
-    setIsLandscapeCompact(landscapeCompact);
-
-    const maxCanvasOpen = Boolean(
-      document.querySelector('[data-canvas-id][data-maximized="true"]'),
-    );
-    setCanvasMaximized(maxCanvasOpen);
-    if (maxCanvasOpen) {
-      setOpen(false);
-      setCustomizing(false);
-      return;
-    }
-
-    const size = landscapeCompact ? 44 : vw >= 640 ? 54 : 48;
-    const bottomGap = landscapeCompact ? (vw >= 768 ? 12 : 56) : vw >= 768 ? 24 : 80;
-    const sideGap = landscapeCompact ? 12 : vw >= 768 ? 24 : 16;
-
-    const endRect = {
-      left: vw - sideGap - size,
-      right: vw - sideGap,
-      top: vh - bottomGap - size,
-      bottom: vh - bottomGap,
-    };
-    const startRect = {
-      left: sideGap,
-      right: sideGap + size,
-      top: vh - bottomGap - size,
-      bottom: vh - bottomGap,
-    };
-
-    const targets = document.querySelectorAll<HTMLElement>(
-      'main button, main a[href], main [role="button"], main input, main select',
-    );
-    const pad = 6;
-    let endHits = 0;
-    let startHits = 0;
-    for (const el of targets) {
-      const r = el.getBoundingClientRect();
-      if (r.width <= 0 || r.height <= 0) continue;
-      if (r.bottom < 0 || r.top > vh || r.right < 0 || r.left > vw) continue;
-      if (
-        !(
-          endRect.right + pad < r.left ||
-          endRect.left - pad > r.right ||
-          endRect.bottom + pad < r.top ||
-          endRect.top - pad > r.bottom
-        )
-      ) {
-        endHits += 1;
-      }
-      if (
-        !(
-          startRect.right + pad < r.left ||
-          startRect.left - pad > r.right ||
-          startRect.bottom + pad < r.top ||
-          startRect.top - pad > r.bottom
-        )
-      ) {
-        startHits += 1;
-      }
-    }
-    setDockSide(endHits > 0 && startHits < endHits ? 'start' : 'end');
-  }, []);
-
+  const {
+    side: dockSide,
+    landscapeCompact: isLandscapeCompact,
+    canvasMaximized,
+  } = useQuickStampDialDock(sichtbar);
   useEffect(() => {
-    if (!sichtbar || typeof window === 'undefined') return;
-    const scheduleEval = () => {
-      if (rafRef.current !== null) return;
-      rafRef.current = window.requestAnimationFrame(() => {
-        rafRef.current = null;
-        evaluatePosition();
-      });
-    };
-
-    evaluatePosition();
-    window.addEventListener('resize', scheduleEval);
-    window.addEventListener('scroll', scheduleEval, true);
-    window.addEventListener('zr:canvas-maximized', scheduleEval);
-    const mainEl = document.querySelector('main');
-    const observer =
-      typeof MutationObserver !== 'undefined' && mainEl
-        ? new MutationObserver(scheduleEval)
-        : null;
-    observer?.observe(mainEl!, { childList: true, subtree: true, attributes: true });
-
-    return () => {
-      if (rafRef.current !== null) {
-        window.cancelAnimationFrame(rafRef.current);
-        rafRef.current = null;
-      }
-      window.removeEventListener('resize', scheduleEval);
-      window.removeEventListener('scroll', scheduleEval, true);
-      window.removeEventListener('zr:canvas-maximized', scheduleEval);
-      observer?.disconnect();
-    };
-  }, [sichtbar, evaluatePosition]);
+    if (!canvasMaximized) return;
+    setOpen(false);
+    setCustomizing(false);
+  }, [canvasMaximized]);
 
   const availableActions = useMemo(
     () =>
@@ -297,10 +108,14 @@ export const QuickStampDial: React.FC = () => {
     [effectiveModus, isKolonnenführer]
   );
 
-  const visibleActions = useMemo(() => {
-    const filtered = availableActions.filter((a) => selectedIds.includes(a.id)).slice(0, 6);
-    return filtered.length > 0 ? filtered : availableActions.slice(0, 6);
-  }, [availableActions, selectedIds]);
+  const ruhezeitAktiv = Boolean(meineStatus?.ruhezeit_aktiv);
+  const visibleActions = useMemo(
+    () => visibleDialActions(availableActions, selectedIds, currentStatus, ruhezeitAktiv),
+    [availableActions, selectedIds, currentStatus, ruhezeitAktiv]
+  );
+  const ruhezeitText = ruhezeitAktiv
+    ? ruhezeitHinweis(meineStatus?.ruhezeit_frei_ab, meineStatus?.arbzg_zeitzone)
+    : null;
 
   if (!sichtbar || canvasMaximized) return null;
 
@@ -330,23 +145,12 @@ export const QuickStampDial: React.FC = () => {
   };
 
   const handleAction = async (id: DialActionId) => {
+    const typ = dialStamp(id, currentStatus);
+    if (typ) {
+      await runDirectStamp(typ, STAMP_SUCCESS_TEXT[typ]);
+      return;
+    }
     switch (id) {
-      case 'kommen':
-        await runDirectStamp('kommen', 'Eingestempelt — Arbeitszeit läuft');
-        break;
-      case 'pause':
-        if (currentStatus === 'on_break') {
-          await runDirectStamp('pause_ende', 'Pause beendet — Arbeitszeit läuft weiter');
-        } else {
-          await runDirectStamp('pause_start', 'Pause gestartet');
-        }
-        break;
-      case 'dienstgang':
-        await runDirectStamp('dienstgang', 'Dienstgang erfasst');
-        break;
-      case 'gehen':
-        await runDirectStamp('gehen', 'Ausgestempelt — Feierabend erfasst');
-        break;
       case 'auftrag':
       case 'fahrt':
         setOpen(false);
@@ -363,9 +167,31 @@ export const QuickStampDial: React.FC = () => {
     }
   };
 
-  // Kreisbogen im Viertelkreis (-178° links bis -96° oben bzw. gespiegelt bei dockSide='start')
-  const count = visibleActions.length;
-  const radius = count >= 5 ? 186 : 150;
+  // Kreisbogen um die Stern-Taste (Geometrie in quickStampDialLayout.ts)
+  const punkte = arcOffsets(visibleActions.length, dockSide);
+  const gear = gearOffset(dockSide);
+
+  // Überzeile über dem Menü: sagt, warum die Ruhezeit jedes Stempeln sperrt (#94)
+  const hinweis =
+    open && !customizing && ruhezeitText ? (
+      <p
+        role="note"
+        data-testid="dial-ruhezeit-hinweis"
+        style={
+          isLandscapeCompact
+            ? undefined
+            : { bottom: `calc(100% + ${captionBottom(punkte, gear)}px)` }
+        }
+        className={cn(
+          'absolute z-10 w-max max-w-[calc(100vw-7rem)] rounded-lg border border-ink-strong bg-surface px-3 py-2 text-xs font-semibold text-ink shadow-md',
+          dockSide === 'start' ? 'start-0 text-start' : 'end-0 text-end',
+          isLandscapeCompact && 'bottom-full mb-2'
+        )}
+      >
+        {ruhezeitText}
+      </p>
+    ) : null;
+
   const dockPositionClass = isLandscapeCompact
     ? dockSide === 'start'
       ? 'bottom-14 start-3 md:bottom-3 md:start-3'
@@ -392,50 +218,55 @@ export const QuickStampDial: React.FC = () => {
         {/* Kompaktes Querformat-Dock bei sehr kleiner Viewport-Höhe (<= 500px) */}
         {open && !customizing && isLandscapeCompact && (
           <div
-            role="menu"
-            aria-label="Schnellwahl-Aktionen"
-            data-testid="quick-stamp-landscape-dock"
             className={cn(
-              'absolute bottom-14 flex max-w-[calc(100vw-24px)] flex-wrap items-center gap-1.5 rounded-xl border border-ink-strong bg-surface p-2 shadow-xl',
+              'absolute bottom-14 max-w-[calc(100vw-24px)]',
               dockSide === 'start' ? 'start-0' : 'end-0',
             )}
           >
-            {visibleActions.map((act) => {
-              const Icon = act.icon;
-              const dynamicLabel =
-                act.id === 'pause' && currentStatus === 'on_break'
-                  ? 'Pause Ende'
-                  : act.shortLabel;
-              return (
-                <button
-                  key={act.id}
-                  type="button"
-                  role="menuitem"
-                  disabled={isClockingIn}
-                  onClick={() => void handleAction(act.id)}
-                  data-testid={`dial-action-${act.id}`}
-                  title={act.label}
-                  aria-label={act.label}
-                  className={cn(
-                    'inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold shadow-sm',
-                    act.colorClass,
-                  )}
-                >
-                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>{dynamicLabel}</span>
-                </button>
-              );
-            })}
-            <button
-              type="button"
-              onClick={() => setCustomizing(true)}
-              data-testid="dial-customize-btn"
-              aria-label="Schnellwahl anpassen"
-              title="Eigene Schnellwahl-Tasten wählen"
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-ink-strong bg-surface text-ink hover:bg-surface-sunken"
+            {hinweis}
+            <div
+              role="menu"
+              aria-label="Schnellwahl-Aktionen"
+              data-testid="quick-stamp-landscape-dock"
+              className="flex flex-wrap items-center gap-1.5 rounded-xl border border-ink-strong bg-surface p-2 shadow-xl"
             >
-              <Settings2 className="h-4 w-4" aria-hidden="true" />
-            </button>
+              {visibleActions.map((act) => {
+                const Icon = act.icon;
+                const dynamicLabel =
+                  act.id === 'pause' && currentStatus === 'on_break'
+                    ? 'Pause Ende'
+                    : act.shortLabel;
+                return (
+                  <button
+                    key={act.id}
+                    type="button"
+                    role="menuitem"
+                    disabled={isClockingIn}
+                    onClick={() => void handleAction(act.id)}
+                    data-testid={`dial-action-${act.id}`}
+                    title={act.label}
+                    aria-label={act.label}
+                    className={cn(
+                      'inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold shadow-sm',
+                      act.colorClass,
+                    )}
+                  >
+                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{dynamicLabel}</span>
+                  </button>
+                );
+              })}
+              <button
+                type="button"
+                onClick={() => setCustomizing(true)}
+                data-testid="dial-customize-btn"
+                aria-label="Schnellwahl anpassen"
+                title="Eigene Schnellwahl-Tasten wählen"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-ink-strong bg-surface text-ink hover:bg-surface-sunken"
+              >
+                <Settings2 className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
           </div>
         )}
 
@@ -443,12 +274,7 @@ export const QuickStampDial: React.FC = () => {
         {open && !customizing && !isLandscapeCompact && (
           <div className="relative" role="menu" aria-label="Schnellwahl-Aktionen">
             {visibleActions.map((act, idx) => {
-              const frac = count === 1 ? 0.5 : idx / (count - 1);
-              // Breiter 82°-Bogen (-178°..-96° rechts unten, -84°..-2° links unten)
-              const angleDeg = dockSide === 'start' ? -84 + frac * 82 : -178 + frac * 82;
-              const rad = (angleDeg * Math.PI) / 180;
-              const dx = Math.round(Math.cos(rad) * radius);
-              const dy = Math.round(Math.sin(rad) * radius);
+              const { x: dx, y: dy } = punkte[idx];
               const Icon = act.icon;
               const dynamicLabel =
                 act.id === 'pause' && currentStatus === 'on_break'
@@ -487,9 +313,7 @@ export const QuickStampDial: React.FC = () => {
               data-testid="dial-customize-btn"
               aria-label="Schnellwahl anpassen"
               title="Eigene Schnellwahl-Tasten wählen"
-              style={{
-                transform: dockSide === 'start' ? 'translate(82px, -22px)' : 'translate(-82px, -22px)',
-              }}
+              style={{ transform: `translate(${gear.x}px, ${gear.y}px)` }}
               className={cn(
                 'absolute bottom-0 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-ink-strong bg-surface text-ink shadow-md hover:bg-surface-sunken',
                 dockSide === 'start' ? 'start-0' : 'end-0',
@@ -549,6 +373,8 @@ export const QuickStampDial: React.FC = () => {
           </div>
         </div>
       )}
+
+      {!isLandscapeCompact && hinweis}
 
       {/* Sternchen-Hauptbutton */}
       <button

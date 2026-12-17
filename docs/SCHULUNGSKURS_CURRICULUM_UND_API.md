@@ -13,7 +13,7 @@ Dieses Handbuch bildet den vollständigen **2-stufigen Schulungs- und Einführun
   2. `auftragsbezogen`: Direkte Einzelbuchung auf Aufträge und 4-Quadranten-Tätigkeiten.
   3. `kolonne` / `multikolonne`: Kollektives Team-Stempeln inkl. individueller Abwahl einzelner Kollegen.
   - Diese Modi schließen sich auf der Benutzeroberfläche strikt aus (`erfassungsmodus`), sodass niemand versehentlich zwei widersprüchliche Abläufe gleichzeitig bedient.
-- **Stern-Schnellwahl (`★` `QuickStampDial`):** Schwebender Schnellzugriff (unten rechts) für alle stempelnden Rollen — angepasst an den aktiven Erfassungsmodus.
+- **Stern-Schnellwahl (`★` `QuickStampDial`):** Schwebender Schnellzugriff (unten rechts) für alle stempelnden Rollen — angepasst an den aktiven Erfassungsmodus und an den aktuellen Stempelzustand: Der Kreis zeigt nur Stempel, die das Server-Gate annimmt (Stempelfolge `#90`, ArbZG-§5-Ruhezeit), also z. B. vor dem Einstempeln kein Feierabend und in der Ruhezeit kein Kommen; „Vortag nachholen“ bleibt immer erreichbar.
 - **Kiosk (`/kiosk`) & Zweitmonitor (`/planer/monitor`):** Stationäre Endgeräte ohne Nutzer-Login (Kiosk per Mandanten-UUID + PIN/Badge; Zweitmonitor per Monitor-Token + PIN, DSGVO-maskiert).
 
 ### 1.2 Verbindliche Einrichtungs-Reihenfolge (Abhängigkeiten)

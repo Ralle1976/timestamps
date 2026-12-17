@@ -77,7 +77,42 @@ npx playwright show-report                        # HTML-Report nach Lauf
 | `zugriff.spec.ts` | Mitarbeiter: kein „Einstellungen"-Link, `/einstellungen` → „Zugriff verweigert" |
 
 Selektoren sind gegen die echten Komponenten verifiziert (Labels,
-`aria-label`, Rollen) — im Frontend gibt es (noch) keine `data-testid`.
+`aria-label`, Rollen); die visuellen Specs unten nutzen zusätzlich `data-testid`.
+
+### Visuelle Specs (Mock-API, ohne Backend)
+
+`e2e/visual/*.visual.spec.ts` laufen mit eigener Config gegen einen lokal
+gestarteten Dev-Server. Alle API-Antworten werden im Browser-Kontext gemockt —
+kein Login, kein Rate-Limit-Budget, keine Testdaten, kein Produktivsystem:
+
+```bash
+VISUAL_PORT=5211 npx playwright test -c playwright.visual.config.ts \
+  e2e/visual/quick-stamp-dial-gate.visual.spec.ts --project=desktop
+```
+
+| Spec | Deckt ab |
+|---|---|---|
+| `quick-stamp-dial-gate.visual.spec.ts` | Schnellwahl-Kreis folgt dem Stempel-Gate (#94). Geführter Tagesablauf Kommen → Pause → Pause Ende → Dienstgang → Feierabend ohne einen einzigen `422`; ArbZG-§5-Ruhezeit (keine Arbeitsaufnahme, Feierabend bleibt, Überzeile nennt den Grund); Landscape-Dock. Die Mock-API in `fixtures/quickStampDial.ts` bildet beide Server-Gates nach (`_ERLAUBTE_FOLGETYPEN`, Ruhezeit) und protokolliert gesendete wie abgelehnte Stempel. `fixtures/quickStampDialGeometry.ts` liest die Boxen des geöffneten Kreises (Punkte, Zahnrad, Labels, Überzeile) und prüft Tippfläche (≥ 44 px), Viewport-Kontainment und Paar-Überlappung — auf Desktop, Smartphone und Landscape. |
+
+Die Beweisbilder landen standardmäßig in `test-results/visual/` (gitignored,
+wird bei jedem Lauf geleert). Mit `QA94_SHOT_DIR=visual-proof/qa-94-schnellwahl-stempelfolge`
+schreibt die Spec direkt in den versionierten Nachweis-Ordner.
+
+## Visuelle Beweise (`e2e-visual/`)
+
+Die Specs unter `e2e-visual/` laufen gegen den Vite-Dev-Server mit gemockter
+API (Projekte `desktop` und `mobil`, `playwright.visual.config.ts`) und legen
+ihre Fotos nach `visual-proof/`. Wo eine Änderung Layout berührt, misst ein
+Helfer die Geometrie der Seite (Überlappung, Clipping, Knopfhöhe).
+
+```bash
+VISUAL_PORT=5292 npx playwright test -c playwright.visual.config.ts \
+  e2e-visual/fix-92-stempelfolge-fenster.spec.ts --reporter=list
+```
+
+| Spec | Deckt ab |
+|---|---|
+| `fix-92-stempelfolge-fenster.spec.ts` | #92: Stempelkarte, Kopfleiste und Cockpit zeigen den Status des Stempelfolge-Gates; geführter Stempelweg (Arbeit starten → Pause → Feierabend) trotz altem offenem Stempel, Nachtschicht über Mitternacht; Geometrie der Stempelkarte auf Desktop und Smartphone |
 
 ## Test-Daten & Cleanup (wichtig)
 

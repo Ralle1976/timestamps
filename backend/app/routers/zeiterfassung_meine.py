@@ -27,6 +27,7 @@ from app.repositories.audit_repo import AuditRepo
 from app.repositories.zeiteintrag_repo import ZeiteintragRepo
 from app.services.arbzg_kontext import lade_arbzg_zeitzone
 from app.services.arbzg_service import MIN_RUHEZEIT, letztes_schichtende
+from app.services.clockin_service import letzter_stempel_im_fenster
 from app.services.ist_abgleich_tag import tageszeitraum
 from app.services.tenant_rundung import lade_mandanten_rundung
 from app.utils.schichtpaarung import (
@@ -38,6 +39,10 @@ from app.utils.schichtpaarung import (
 logger = structlog.get_logger()
 
 router = APIRouter(prefix="/zeiterfassung/meine", tags=["Zeiterfassung"])
+
+
+# Stempel, die eine Arbeitszeit oder Pause oeffnen; ohne folgenden Schluss bleibt der Tag offen.
+_OFFENE_TYPEN = ("kommen", "pause_start", "pause_ende", "dienstgang")
 
 
 class MeineStempelEinstellungenRequest(BaseModel):
@@ -104,36 +109,30 @@ async def meine_zeit_status(
         bis_datum=bis_utc,
         limit=100,
     )
-    # list_for_user liefert absteigend (neuester Eintrag zuerst)
-    letzter = eintraege[0] if eintraege else None
+    # Der Stempel-Status ist der Blick des Stempelfolge-Gates (#92): letzter
+    # Stempel seit gestern, nicht nur die Eintraege von heute. Die Karte
+    # spiegelt ihn und bietet damit genau die Knöpfe, die das Gate annimmt.
+    letzter = await letzter_stempel_im_fenster(
+        repo, heute=heute_lokal, tenant_id=tenant_id, user_id=current_user.user_id
+    )
     aktueller_status = _status_aus_letztem_typ(letzter.typ if letzter else None)
 
-    # Pruefen, ob an einem Vortag der letzten 7 Tage ein "kommen" ohne "gehen"
-    # offen geblieben ist (vergessenes Ausstempeln -> Selbst-Erklaerendes Nachhol-Banner).
+    # Letzter Stempel vor heute, egal wie alt: ist er offen (vergessenes
+    # Ausstempeln -> Selbst-Erklaerendes Nachhol-Banner), bleibt der Hinweis bis
+    # zur Korrektur (#92: vorher sieben Tage, aeltere Stempel blieben unsichtbar).
     offener_vortag_id: Optional[uuid.UUID] = None
     offener_vortag_am: Optional[datetime] = None
-    vortag_von, vortag_bis = tageszeitraum(
-        heute_lokal - timedelta(days=7), heute_lokal - timedelta(days=1)
-    )
-    vortag_eintraege = await repo.list_for_user(
+    _, vortag_bis = tageszeitraum(None, heute_lokal - timedelta(days=1))
+    vor_heute = await repo.list_for_user(
         tenant_id=tenant_id,
         user_id=current_user.user_id,
-        von_datum=vortag_von,
         bis_datum=vortag_bis,
-        limit=100,
+        limit=1,
     )
-    if vortag_eintraege:
-        juengster_vortag = vortag_eintraege[0]
-        vortag_ts = getattr(juengster_vortag, "timestamp", None)
-        vortag_id = getattr(juengster_vortag, "id", None)
-        if (
-            getattr(juengster_vortag, "typ", None) in ("kommen", "pause_start", "pause_ende", "dienstgang")
-            and vortag_id is not None
-            and vortag_ts is not None
-            and (vortag_ts.replace(tzinfo=timezone.utc) if vortag_ts.tzinfo is None else vortag_ts) < von_utc
-        ):
-            offener_vortag_id = vortag_id
-            offener_vortag_am = vortag_ts
+    offener = vor_heute[0] if vor_heute else None
+    if offener is not None and getattr(offener, "typ", None) in _OFFENE_TYPEN:
+        offener_vortag_id = getattr(offener, "id", None)
+        offener_vortag_am = getattr(offener, "timestamp", None)
 
     raw_rundung = await lade_mandanten_rundung(db, tenant_id)
     rundung_einstellung = str(getattr(raw_rundung, "value", raw_rundung))

@@ -133,7 +133,7 @@ async function setupMockSession(page: Page, opts: MockOptions = {}): Promise<voi
         erfasst_eigene_zeit: true,
         darf_stempeln: true,
         ist_readonly: false,
-        status: checkedIn ? 'arbeitet' : 'ruht',
+        status: checkedIn ? 'laeuft' : 'ruht',
         letzter_eintrag_typ: checkedIn ? 'kommen' : null,
         letzter_eintrag_am: checkedIn ? new Date(Date.now() - 3600_000).toISOString() : null,
         heute_eintraege: checkedIn ? 1 : 0,

@@ -6,7 +6,7 @@ Unit-Tests fuer Wave A–Z Features:
 - Offener Vortag (vergessenes Ausstempeln) & Rundung in /zeiterfassung/meine/status
 - Kolonnen-Sammelstempeln & Demo-Vortag-Simulation Guardrails
 """
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 import uuid
@@ -147,20 +147,35 @@ async def test_meine_zeit_status_detects_open_yesterday_shift():
     token = SimpleNamespace(user_id=uid, mitarbeiter=actor)
 
     yesterday_id = uuid.uuid4()
-    yesterday_ts = datetime.now(timezone.utc) - timedelta(days=1, hours=2)
+    yesterday_ts = datetime(2026, 12, 16, 12, 0, tzinfo=meine_mod.LOKALE_ZEITZONE)
     yesterday_entry = SimpleNamespace(id=yesterday_id, typ="kommen", timestamp=yesterday_ts)
 
-    mock_repo = MagicMock()
-    tagesfenster = iter([[], [yesterday_entry]])
+    class Uhr(datetime):
+        """Do 17.12.2026, 06:30 Berlin - feste Uhr statt Laufzeit-abhaengigem Gestern."""
 
-    # Schichtgrenzen (Ruhezeit) werden separat gefragt und haben kein Gehen
-    async def list_for_user(*, typen=None, **kwargs):
-        return [] if typen is not None else next(tagesfenster)
+        jetzt = datetime(2026, 12, 17, 6, 30, tzinfo=meine_mod.LOKALE_ZEITZONE)
+
+        @classmethod
+        def now(cls, tz=None):
+            return cls.jetzt.astimezone(tz) if tz else cls.jetzt.replace(tzinfo=None)
+
+    mock_repo = MagicMock()
+
+    # Fenster wie das echte Repo; Schichtgrenzen (Ruhezeit) haben kein Gehen
+    async def list_for_user(*, von_datum=None, bis_datum=None, typen=None, limit=50, **kwargs):
+        if typen is not None:
+            return []
+        if von_datum is not None and yesterday_ts < von_datum:
+            return []
+        if bis_datum is not None and yesterday_ts > bis_datum:
+            return []
+        return [yesterday_entry]
 
     mock_repo.list_for_user = AsyncMock(side_effect=list_for_user)
 
     with (
         patch.object(meine_mod, "ZeiteintragRepo", return_value=mock_repo),
+        patch.object(meine_mod, "datetime", new=Uhr),
         patch.object(meine_mod, "lade_mandanten_rundung", new=AsyncMock(return_value="5_min")),
     ):
         res = await meine_mod.meine_zeit_status(
@@ -170,7 +185,10 @@ async def test_meine_zeit_status_detects_open_yesterday_shift():
             db=AsyncMock(),
         )
 
-    assert res.status == "ruht"
+    # Der Status folgt dem Stempel wie das Gate (#92): "ruht" bot "Arbeit
+    # starten" an, den das Gate ablehnte.
+    assert res.status == "laeuft"
+    assert res.letzter_eintrag_typ == "kommen"
     assert res.offener_vortag_eintrag_id == yesterday_id
     assert res.offener_vortag_am == yesterday_ts
     assert res.rundung_einstellung == "5_min"

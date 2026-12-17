@@ -80,6 +80,7 @@ ein eigenes Netz mit internem Relay gedacht.
 | `test_migration_chain` | Backend-Suite | zwei Alembic-Köpfe / fehlender Vorfahre |
 | `check_schema_drift.py` | Smoke (und Schritt 7) | Modellspalte fehlt in der DB |
 | `check_sql_objects.py` | Smoke (und Schritt 7) | Roh-SQL nennt Relation/Funktion, die nie angelegt wurde |
+| `check_lock.py` | CI („Backend Lock File Installable“) | Pin-Sync macht `requirements.lock` unaufösbar (`#98`) |
 | OpenAPI-Sweep | Smoke | 5xx auf einer der gemounteten Routen |
 | `scripts/check-css.mjs` | `npm run build` | Stylesheet ohne Tailwind-Utilities |
 | Design-Test | Playwright | ungestylte Auslieferung |

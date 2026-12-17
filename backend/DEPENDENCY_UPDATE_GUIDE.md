@@ -276,7 +276,11 @@ python scripts/check_updates.py
 # 4. Run tests
 pytest tests/compatibility/
 
-# 5. Deploy to staging
+# 5. Check the lock file (#98): resolvable, every package pip
+#    installs along the way is pinned
+python scripts/check_lock.py
+
+# 6. Deploy to staging
 # Test & Deploy to production
 ```
 
@@ -348,6 +352,10 @@ pip check
 # 3. Resolve manually
 # Edit requirements_updated.txt
 # Pin conflicting versions
+
+# 4. Check the lock file (#98) - same rule as the CI job
+#    "Backend Lock File Installable"
+python scripts/check_lock.py
 ```
 
 ---

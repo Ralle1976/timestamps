@@ -9,14 +9,24 @@ import {
   clockIn,
   getTodayEntries,
   getTimeEntries,
+  getMeineZeitStatus,
   updateTimeEntry,
   deleteTimeEntry,
   getErrorMessage,
+  getErrorStatus,
 } from '../services';
 import { enqueueOp } from '../offline/outbox';
 import { toDateString, computeDashboardStats, statistik_fenster } from '../utils';
 import type { ClockStatus } from '../utils';
-import type { ZeitEntry, DashboardStats, ClockInRequest, ClockInResponse, HistoryParams, TimeEntryType } from '../types';
+import type {
+  ZeitEntry,
+  DashboardStats,
+  ClockInRequest,
+  ClockInResponse,
+  HistoryParams,
+  TimeEntryType,
+  MeineZeitStatusResponse,
+} from '../types';
 
 const HISTORY_PAGE_SIZE = 50;
 
@@ -71,6 +81,19 @@ function statusAusTyp(typ: TimeEntryType): ClockStatus {
   return 'checked_in';
 }
 
+/**
+ * Server-Status (GET /zeiterfassung/meine/status) auf den Status der Karte.
+ * Ein unbekannter Status ist null, nicht "ruht" - der Ruhezustand versteckt Knöpfe.
+ */
+function statusAusServer(
+  status: MeineZeitStatusResponse['status'] | undefined
+): ClockStatus | null {
+  if (status === 'laeuft') return 'checked_in';
+  if (status === 'pause') return 'on_break';
+  if (status === 'ruht') return 'checked_out';
+  return null;
+}
+
 interface TimeEntryState {
   // Dashboard-Daten (heute + abgeleitete Statistiken aus dem Monatsfenster)
   todayEntries: ZeitEntry[];
@@ -117,6 +140,49 @@ function replaceEntry(entries: ZeitEntry[], updated: Partial<ZeitEntry>): ZeitEn
   return entries.map((entry) => (entry.id === updated.id ? { ...entry, ...updated } : entry));
 }
 
+/**
+ * Zählt die Läufe des Tages-Ladens: Überholt ein jüngeres Laden ein älteres
+ * (z. B. das Nachziehen nach einem abgelehnten Stempel einen noch laufenden
+ * Seitenaufruf), setzt das ältere nichts mehr - seine Antwort wäre älter als
+ * der schon angezeigte Stand.
+ */
+let ladeLauf = 0;
+
+/** Tagesliste + Statistikfenster laden, ohne die Lade-Sperre des Stores. */
+async function ladeTagesStand(set: (teil: Partial<TimeEntryState>) => void): Promise<void> {
+  const lauf = ++ladeLauf;
+  set({ isLoadingEntries: true, error: null });
+  try {
+    // Ein Fenster-Monitor: Tagesliste + History fuer die Statistiken.
+    // Der Ladebereich beginnt am frueheren von Monats- und Wochenanfang -
+    // am Monatsanfang beginnt die Woche vorher, sonst fehlen ihre Tage
+    // in der Wochenstatistik.
+    const fenster = statistik_fenster();
+
+    // Der Stempel-Status kommt vom Server: er liest die Stempel seit gestern
+    // wie das Stempelfolge-Gate (#92). Die Ableitung aus dem Statistikfenster
+    // sah einen alten offenen Stempel als "ruht" oder als laufend - und bot
+    // damit Knöpfe, die das Gate ablehnt. Sie bleibt nur als Notloesung.
+    const [todayList, history, stempelStatus] = await Promise.all([
+      getTodayEntries(),
+      getTimeEntries({ von_datum: fenster.von, limit: 1000 }),
+      getMeineZeitStatus().catch(() => null),
+    ]);
+    if (lauf !== ladeLauf) return;
+
+    const stats = computeDashboardStats(history);
+    set({
+      todayEntries: todayList,
+      dashboardStats: stats,
+      currentStatus: statusAusServer(stempelStatus?.status) ?? stats.current_status,
+      isLoadingEntries: false,
+    });
+  } catch (error) {
+    if (lauf !== ladeLauf) return;
+    set({ isLoadingEntries: false, error: getErrorMessage(error) });
+  }
+}
+
 export const useTimeEntryStore = create<TimeEntryState>((set, get) => ({
   // Initial state
   todayEntries: [],
@@ -159,7 +225,9 @@ export const useTimeEntryStore = create<TimeEntryState>((set, get) => ({
     try {
       const response = await clockIn(payload);
       set({ currentStatus: statusAusTyp(data.typ) });
-      await get().fetchTodayEntries();
+      // Frisch und ueberholend: ein noch laufendes Laden (z. B. das Nachziehen
+      // nach einem abgelehnten Stempel) kennt diesen Stempel noch nicht.
+      await ladeTagesStand(set);
       set({ isClockingIn: false });
       return response;
     } catch (error) {
@@ -169,7 +237,21 @@ export const useTimeEntryStore = create<TimeEntryState>((set, get) => ({
         set({ isClockingIn: false, currentStatus: statusAusTyp(data.typ) });
         return;
       }
-      set({ isClockingIn: false, error: getErrorMessage(error) });
+      const meldung = getErrorMessage(error);
+      const status = getErrorStatus(error);
+      set({ isClockingIn: false });
+      // 409/422: Der Server hat nach seinem Stand entschieden (z. B. ein
+      // zweites Gerät hat inzwischen gestempelt, #93) - Karte, Liste und
+      // Statistiken auf seinen Stand bringen wie nach dem Outbox-Drain. Das
+      // Laden läuft an der Sperre vorbei, sonst schluckt es ein noch laufender
+      // Seitenaufruf. Beide Laden löschen `error` beim Start, die Meldung
+      // steht deshalb erst danach.
+      if (status === 409 || status === 422) {
+        const { setHistoryRange, historyVon, historyBis } = get();
+        void ladeTagesStand(set);
+        void setHistoryRange(historyVon, historyBis);
+      }
+      set({ error: meldung });
       throw error;
     }
   },
@@ -177,29 +259,7 @@ export const useTimeEntryStore = create<TimeEntryState>((set, get) => ({
   fetchTodayEntries: async () => {
     if (get().isLoadingEntries) return;
     if (istOffline()) return; // Offline: kein Fehlerbanner, Outbox holt nach.
-    set({ isLoadingEntries: true, error: null });
-    try {
-      // Ein Fenster-Monitor: Tagesliste + History fuer die Statistiken.
-      // Der Ladebereich beginnt am frueheren von Monats- und Wochenanfang -
-      // am Monatsanfang beginnt die Woche vorher, sonst fehlen ihre Tage
-      // in der Wochenstatistik.
-      const fenster = statistik_fenster();
-
-      const [todayList, history] = await Promise.all([
-        getTodayEntries(),
-        getTimeEntries({ von_datum: fenster.von, limit: 1000 }),
-      ]);
-
-      const stats = computeDashboardStats(history);
-      set({
-        todayEntries: todayList,
-        dashboardStats: stats,
-        currentStatus: stats.current_status,
-        isLoadingEntries: false,
-      });
-    } catch (error) {
-      set({ isLoadingEntries: false, error: getErrorMessage(error) });
-    }
+    await ladeTagesStand(set);
   },
 
   setHistoryRange: async (von: string, bis: string) => {

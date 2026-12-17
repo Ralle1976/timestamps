@@ -166,7 +166,7 @@ export const ClockInButton: React.FC<ClockInButtonProps> = ({
       )}
       aria-live="polite"
     >
-      {/* Warnung bei vergessenem Ausstempeln vom Vortag */}
+      {/* Offener Stempel vor heute, auch Wochen alt (#92) - bis zum Abschluss der Schicht sichtbar */}
       {meineStatus?.offener_vortag_am && (
         <div
           role="alert"
@@ -177,10 +177,10 @@ export const ClockInButton: React.FC<ClockInButtonProps> = ({
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning-600" aria-hidden="true" />
             <div>
               <p className="font-semibold text-ink">
-                Offener Vortag vom {new Date(meineStatus.offener_vortag_am).toLocaleDateString('de-DE')}
+                Offener Stempel vom {new Date(meineStatus.offener_vortag_am).toLocaleDateString('de-DE')}
               </p>
               <p className="text-ink-muted">
-                Das Ausstempeln fehlt noch. Bitte holen Sie den Feierabend als Zeitkorrektur nach, damit die Stunden korrekt gezählt werden.
+                Diese Schicht ist noch nicht abgeschlossen. Stempeln Sie zum Schichtende Feierabend oder holen Sie das Ausstempeln als Zeitkorrektur nach.
               </p>
             </div>
           </div>
@@ -238,7 +238,7 @@ export const ClockInButton: React.FC<ClockInButtonProps> = ({
       </div>
 
       {/* Eindeutige Aktions-Buttons (>= 44px Touch-Fläche) */}
-      <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:justify-center">
+      <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-2">
         {currentStatus === 'checked_out' && (
           <button
             type="button"
@@ -264,30 +264,30 @@ export const ClockInButton: React.FC<ClockInButtonProps> = ({
               onClick={() => void handleClockAction('pause_start')}
               disabled={isClockingIn}
               data-testid="stamp-btn-pause-start"
-              className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-lg border border-ink-strong bg-surface px-4 py-3 text-base font-semibold text-ink transition-colors duration-150 hover:bg-surface-sunken disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-[52px] sm:flex-auto items-center justify-center gap-2 rounded-lg border border-ink-strong bg-surface px-3 py-3 text-base font-semibold text-ink transition-colors duration-150 hover:bg-surface-sunken disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Coffee className="h-5 w-5 shrink-0 text-warning-600" aria-hidden="true" />
-              <span>Pause starten</span>
+              <span className="whitespace-nowrap">Pause starten</span>
             </button>
             <button
               type="button"
               onClick={() => void handleClockAction('dienstgang')}
               disabled={isClockingIn}
               data-testid="stamp-btn-dienstgang"
-              className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-lg border border-ink-strong bg-surface px-4 py-3 text-base font-semibold text-ink transition-colors duration-150 hover:bg-surface-sunken disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-[52px] sm:flex-auto items-center justify-center gap-2 rounded-lg border border-ink-strong bg-surface px-3 py-3 text-base font-semibold text-ink transition-colors duration-150 hover:bg-surface-sunken disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Briefcase className="h-5 w-5 shrink-0 text-primary-600" aria-hidden="true" />
-              <span>Dienstgang</span>
+              <span className="whitespace-nowrap">Dienstgang</span>
             </button>
             <button
               type="button"
               onClick={() => void handleClockAction('gehen')}
               disabled={isClockingIn}
               data-testid="stamp-btn-gehen"
-              className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-lg bg-danger-600 px-4 py-3 text-base font-semibold text-[var(--zr-danger-contrast)] transition-colors duration-150 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-[52px] sm:flex-auto items-center justify-center gap-2 rounded-lg bg-danger-600 px-3 py-3 text-base font-semibold text-[var(--zr-danger-contrast)] transition-colors duration-150 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <LogOut className="h-5 w-5 shrink-0" aria-hidden="true" />
-              <span>Feierabend (Gehen)</span>
+              <span className="whitespace-nowrap">Feierabend (Gehen)</span>
             </button>
           </>
         )}
@@ -319,7 +319,7 @@ export const ClockInButton: React.FC<ClockInButtonProps> = ({
               className="min-h-[52px] flex-1"
             >
               <LogOut className="mr-2 h-5 w-5 shrink-0" aria-hidden="true" />
-              <span>Feierabend (Gehen)</span>
+              <span className="whitespace-nowrap">Feierabend (Gehen)</span>
             </Button>
           </>
         )}
@@ -336,7 +336,7 @@ export const ClockInButton: React.FC<ClockInButtonProps> = ({
             type="text"
             value={notiz}
             onChange={(e) => setNotiz(e.target.value)}
-            placeholder="Notiz zum Stempel (optional, z. B. Baustelle oder Hinweis)"
+            placeholder="Notiz zum Stempel (z. B. Baustelle)"
             className="min-h-[44px] w-full rounded-md border border-ink-strong bg-surface px-3.5 py-2 text-sm text-ink placeholder:text-ink-muted"
             disabled={isClockingIn}
           />

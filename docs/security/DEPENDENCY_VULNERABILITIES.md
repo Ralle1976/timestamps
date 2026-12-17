@@ -9,7 +9,12 @@
 ## Aktueller Stand (Audit 2026-12-17 / v1.4.0)
 
 Maßgebliche Produktions-/CI-Manifest-Quelle ist `backend/requirements.txt`
-(`backend/requirements.lock` ist ein vollständiger Freeze-Snapshot).
+(`backend/requirements.lock` ist der gepinnte Snapshot von
+`requirements_updated.txt` für Python 3.12 – kein Freeze der App: Pakete nur aus
+`requirements.txt` wie `email-validator` oder `reportlab` fehlen dort, und kein Build
+installiert die Datei). Seit `#98` prüft der CI-Job „Backend Lock File Installable“
+per `backend/scripts/check_lock.py`, dass die Lock-Datei auflösbar ist und
+jedes Paket, das pip mitinstalliert, gepinnt ist.
 Der historische Bericht unten (2025-11-19) bleibt als Zeitdokument erhalten;
 `python-jose` und `ecdsa` wurden seit v1.4.0 vollständig durch `PyJWT[crypto]>=2.15.1`
 abgelöst.
@@ -337,8 +342,10 @@ pytest tests/
 - Siehe: `.github/workflows/dependency-scan.yml`
 
 ### 2. Dependency Pinning
-- Verwendung von `requirements.lock` für exakte Versionen
+- Verwendung von `requirements.lock` für exakte Versionen (Snapshot von `requirements_updated.txt`, gültig für Python 3.12)
 - Verhindert unbeabsichtigte Updates
+- Wächter `backend/scripts/check_lock.py` → CI-Job „Backend Lock File Installable“ (`#98`): Exit 1, wenn pip die Datei nicht auflösen kann oder ein Paket ungepinnt mitinstalliert würde
+- Nach jedem Pin-Sync lokal laufen lassen: `cd backend && python scripts/check_lock.py`
 
 ### 3. Regelmäßige Updates
 - Monatlicher Review-Prozess für Dependencies

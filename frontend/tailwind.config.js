@@ -10,6 +10,7 @@ export default {
         // DESIGN.md v3 — TimeStamps (Dynamic tenant themes + Light/Dark via --zr-*)
         background: 'rgb(var(--zr-canvas-rgb) / <alpha-value>)',
         foreground: 'rgb(var(--zr-text-rgb) / <alpha-value>)',
+        // Neutral frame tokens: a saas_modern glass surface supplies --zr-frame (src/theme/uiVariants.css)
         border: 'rgb(var(--zr-border-rgb) / <alpha-value>)',
         scrim: 'var(--zr-scrim)',
         surface: {
@@ -64,6 +65,15 @@ export default {
           5: 'rgb(var(--zr-plan-5-rgb) / <alpha-value>)',
           6: 'rgb(var(--zr-plan-6-rgb) / <alpha-value>)',
           under: 'rgb(var(--zr-plan-under-rgb) / <alpha-value>)',
+        },
+      },
+      // Frame colors only: a saas_modern glass surface supplies --zr-frame
+      // (src/theme/uiVariants.css). bg-/text-/ring- uses of the same tokens keep the plain value.
+      borderColor: {
+        border: 'var(--zr-frame, rgb(var(--zr-border-rgb) / <alpha-value>))',
+        ink: {
+          border: 'var(--zr-frame, rgb(var(--zr-border-rgb) / <alpha-value>))',
+          strong: 'var(--zr-frame, rgb(var(--zr-border-strong-rgb) / <alpha-value>))',
         },
       },
       fontFamily: {

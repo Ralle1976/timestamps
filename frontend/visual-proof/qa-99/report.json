@@ -1,0 +1,411 @@
+{
+  "issue": "Ralle1976/Zeiterfassung#99",
+  "titel": "saas_modern überschreibt semantische Rahmenfarben auf bg-surface-Flächen",
+  "branch": "fleet/job-mxrnpm4w-122d33",
+  "datum": "2026-12-17",
+  "einstellung": {
+    "ui_variant": "saas_modern",
+    "theme_preset": "buero_smaragd"
+  },
+  "ursache": "Die Glas-Flächen-Regel (.bg-surface, header, [role=\"dialog\"]) deklarierte ein border-color-Shorthand und ersetzte damit jede Rahmenfarbe des Elements, auch wenn es zusätzlich eine Akzent-Deklaration trug.",
+  "fix": "Die Glas-Flächen-Regel setzt nur noch die nicht vererbte Custom Property --zr-frame (@property, inherits: false). Im borderColor-Maßstab von tailwind.config.js lösen die neutralen Rahmen-Farben border, ink.border und ink.strong auf var(--zr-frame, <Token>) auf: Die Haarlinie ersetzt den Wert der neutralen Deklaration an ihrer Kaskadenposition, Akzent-Kanten, Schichtkanten und Hover-/Focus-Rahmen gewinnen weiterhin. Andere Nutzungen derselben Tokens (z. B. bg-ink-border) behalten den klaren Token-Wert.",
+  "messung": {
+    "wächter": "e2e-visual/rahmenfarben-guard.ts (vergleicht deklarierte Rahmenfarben auf Glas-Flächen mit einem Probe-Element gleicher Klasse außerhalb der Fläche)",
+    "vorher": {
+      "routen": 35,
+      "glas_flaechen": 606,
+      "rahmen_funde": 14,
+      "funde_je_route": {
+        "/auswertung": 4,
+        "/einstellungen": 2,
+        "/hilfe": 2,
+        "/pausen/automatik": 2,
+        "/zeitkarten": 4
+      },
+      "funde_je_token": {
+        "zr-schichtkante-akzent": 6,
+        "border-l-primary-600": 6,
+        "border-primary-600/30": 2
+      },
+      "details": [
+        {
+          "route": "/auswertung",
+          "modus": "light",
+          "element": "div.\"Auswertung & ZeitkartenWochen-\"",
+          "klassen": "zr-schichtkante-akzent",
+          "erwartet": "rgb(4, 120, 87)",
+          "ist": "rgba(107, 133, 119, 0.38)"
+        },
+        {
+          "route": "/auswertung",
+          "modus": "light",
+          "element": "section.\"Lukas BeckerPNr 1001· Kolonne \"",
+          "klassen": "border-l-primary-600",
+          "erwartet": "rgb(4, 120, 87)",
+          "ist": "rgba(107, 133, 119, 0.38)"
+        },
+        {
+          "route": "/auswertung",
+          "modus": "dark",
+          "element": "div.\"Auswertung & ZeitkartenWochen-\"",
+          "klassen": "zr-schichtkante-akzent",
+          "erwartet": "rgb(46, 196, 146)",
+          "ist": "rgba(255, 255, 255, 0.11)"
+        },
+        {
+          "route": "/auswertung",
+          "modus": "dark",
+          "element": "section.\"Lukas BeckerPNr 1001· Kolonne \"",
+          "klassen": "border-l-primary-600",
+          "erwartet": "rgb(46, 196, 146)",
+          "ist": "rgba(255, 255, 255, 0.11)"
+        },
+        {
+          "route": "/einstellungen",
+          "modus": "light",
+          "element": "span.\"Aktiv\"",
+          "klassen": "border-primary-600/30",
+          "erwartet": "rgba(4, 120, 87, 0.3)",
+          "ist": "rgba(107, 133, 119, 0.38)"
+        },
+        {
+          "route": "/einstellungen",
+          "modus": "dark",
+          "element": "span.\"Aktiv\"",
+          "klassen": "border-primary-600/30",
+          "erwartet": "rgba(46, 196, 146, 0.3)",
+          "ist": "rgba(255, 255, 255, 0.11)"
+        },
+        {
+          "route": "/hilfe",
+          "modus": "light",
+          "element": "section.\"Was möchten Sie tun? · Interak\"",
+          "klassen": "zr-schichtkante-akzent",
+          "erwartet": "rgb(4, 120, 87)",
+          "ist": "rgba(107, 133, 119, 0.38)"
+        },
+        {
+          "route": "/hilfe",
+          "modus": "dark",
+          "element": "section.\"Was möchten Sie tun? · Interak\"",
+          "klassen": "zr-schichtkante-akzent",
+          "erwartet": "rgb(46, 196, 146)",
+          "ist": "rgba(255, 255, 255, 0.11)"
+        },
+        {
+          "route": "/pausen/automatik",
+          "modus": "light",
+          "element": "section.\"404·Adresse nicht gefundenSeit\"",
+          "klassen": "border-l-primary-600",
+          "erwartet": "rgb(4, 120, 87)",
+          "ist": "rgba(107, 133, 119, 0.38)"
+        },
+        {
+          "route": "/pausen/automatik",
+          "modus": "dark",
+          "element": "section.\"404·Adresse nicht gefundenSeit\"",
+          "klassen": "border-l-primary-600",
+          "erwartet": "rgb(46, 196, 146)",
+          "ist": "rgba(255, 255, 255, 0.11)"
+        },
+        {
+          "route": "/zeitkarten",
+          "modus": "light",
+          "element": "div.\"Auswertung & ZeitkartenWochen-\"",
+          "klassen": "zr-schichtkante-akzent",
+          "erwartet": "rgb(4, 120, 87)",
+          "ist": "rgba(107, 133, 119, 0.38)"
+        },
+        {
+          "route": "/zeitkarten",
+          "modus": "light",
+          "element": "section.\"Lukas BeckerPNr 1001· Kolonne \"",
+          "klassen": "border-l-primary-600",
+          "erwartet": "rgb(4, 120, 87)",
+          "ist": "rgba(107, 133, 119, 0.38)"
+        },
+        {
+          "route": "/zeitkarten",
+          "modus": "dark",
+          "element": "div.\"Auswertung & ZeitkartenWochen-\"",
+          "klassen": "zr-schichtkante-akzent",
+          "erwartet": "rgb(46, 196, 146)",
+          "ist": "rgba(255, 255, 255, 0.11)"
+        },
+        {
+          "route": "/zeitkarten",
+          "modus": "dark",
+          "element": "section.\"Lukas BeckerPNr 1001· Kolonne \"",
+          "klassen": "border-l-primary-600",
+          "erwartet": "rgb(46, 196, 146)",
+          "ist": "rgba(255, 255, 255, 0.11)"
+        }
+      ]
+    },
+    "nachher": {
+      "routen": 35,
+      "glas_flaechen": 606,
+      "rahmen_funde": 0,
+      "schatten_tokens_vorher": {
+        "shadow-sm": 168,
+        "shadow-md": 2
+      },
+      "schatten_tokens_nachher": {
+        "shadow-sm": 168,
+        "shadow-md": 2
+      },
+      "hinweis": "Dritter Messlauf mit dem finalen Wächter, Desktop, Hell und Dunkel je Route. /cockpit rendert unter der Mock-API den Error-Boundary (2 Flächen); /pausen/automatik zeigt unter der Mock die 404-Seite, deren Akzent-Karte mitzählt."
+    }
+  },
+  "tests": {
+    "geführter_ablauf": "e2e-visual/saas-modern-rahmen.spec.ts: 12 Tests (Desktop + Smartphone × Hell + Dunkel): Ausgangslage werkbank_klar ohne Haarlinie, Glas-Studio wählen, Modus wechseln, Vorschau-Badge sichtbar, speichern, neu laden; Schwesterseiten /auswertung, /zeitkarten, /hilfe jeweils erst nach gerendertem Zeugen (Akzent-Karte bzw. Schichtkante) und abgewarteter Netzwerkruhe (networkidle); Hover-Rahmen über Probe-Kachel im geladenen Stylesheet",
+    "wcag_matrix": "e2e-visual/theme-matrix-wcag.spec.ts: 16 Tests, Rahmen-Guard zusätzlich je Route nach Sichtbarkeits-Wartung",
+    "mutation": {
+      "originalstand": "16 fehlgeschlagen, 12 bestanden (alle an den #99-Assertions; in der WCAG-Matrix nur die saas_modern-Kombinationen)",
+      "mit_fix": "28 bestanden",
+      "hinweis": "Dritter Lauf mit den finalen Specs und dem finalen Wächter: zuerst mit den drei Quelldateien im Originalstand (git stash), danach mit dem Fix."
+    },
+    "gates": {
+      "build": "tsc && vite build && check-css: OK; @property --zr-frame im Build erhalten, Glas-Regeln ohne border-color, 13 var(--zr-frame)-Verwendungen ausschließlich in border-*-/divide-*-Regeln, bg-ink-border unverändert",
+      "lint": "0 Meldungen",
+      "vitest": "702 bestanden in 106 Dateien",
+      "typen_e2e": "neue e2e-visual-Dateien ohne Fehler (bestehende kontrast-audit.ts trägt 13 implizite any, unverändert)"
+    },
+    "waechter": "e2e-visual/rahmenfarben-guard.ts: vergleicht auf jeder Glas-Fläche nur die Seiten mit deklarierter Rahmenfarbe. Erwartet ist die Farbe einer Probe außerhalb der Fläche, die alle Rahmenfarben-Klassen des Elements trägt (mehrere Deklarationen ergeben dort dieselbe Kaskade) und die Haarlinie der Fläche für neutrale Token. Gemessen wird nur der Ruhezustand; neutrale Token auch mit Alpha-Modifier gelten als neutral.",
+    "review": [
+      "Umgesetzt: Rahmen-Haken nur im borderColor-Maßstab (bg-ink-border & Co. behalten den klaren Token).",
+      "Umgesetzt: Schwesterseiten-Loop wartet auf gerenderten Zeugen und Netzwerkkische, damit ein leerer DOM nicht blind grün prüft.",
+      "Umgesetzt: Wächter bildet die Kaskade mehrerer Deklarationen am Element ab (z. B. zr-schichtkante-* neben border-primary-600/30) und kennt die Seitenpräfixe s/e (border-s-[3px] ist Breite).",
+      "Umgesetzt: Zusätzliche Assertions (keine Haarlinie vor der Wahl, Vorschau-Badge vor dem Speichern sichtbar), reducedMotion im geführten Ablauf, Kommentar zu verschachtelten Flächen präzisiert.",
+      "Bewusst nicht umgesetzt: Varianten-Prüfung (hover:, focus:, dark:) im Wächter – Hover deckt der Probe-Kachel-Test ab; Rest-Größe index.css (642 Zeilen) und der viewport-Override in theme-matrix-wcag.spec.ts sind Bestand außerhalb des Issues."
+    ]
+  },
+  "visuelle_pruefung": {
+    "bildsichtung": "Alle 24 Ausschnitte gesichtet: Vorher neutrale Haarlinie an Akzent-/Schichtkante und Aktiv-Badge, nachher deklarierte Farbe; Aufbau, Abstände, Zeilenumbrüche unverändert.",
+    "subq_snap": {
+      "ganzansichten_16_bilder": {
+        "anordnung_ordentlich": 0.93,
+        "layout_vorher_nachher_identisch": 0.96
+      },
+      "ausschnitte_vorher_12_bilder": {
+        "smaragdgruene_kante": 0.007,
+        "smaragdgruener_badge_rahmen": 0.01
+      },
+      "ausschnitte_nachher_12_bilder": {
+        "smaragdgruene_kante": 0.997,
+        "smaragdgruener_badge_rahmen": 0.989
+      }
+    },
+    "referenzvergleich": "Pixelvergleich mit derselben Karte in werkbank_klar (ohne Glas-Override): Akzent-/Schichtkante pixelidentisch (rgb(4, 120, 87) hell, rgb(46, 196, 146) dunkel, 3 CSS-px), Badge-Rahmen max. 3 Stufen je Kanal daneben.",
+    "omniparser_v2": "nicht ausgeführt (auf diesem Runner nicht erreichbar); Ersatz: Bildsichtung, SubQ-Snap, Design-Kritik und Kaskaden-Review durch unabhängige Kritiker",
+    "bildidentitaet_finaler_stand": "Alle 12 Nachher-Ausschnitte gegen den finalen Stand neu aufgenommen und pixelweise verglichen: 12 von 12 identisch mit den hier abgelegten Bildern."
+  },
+  "bilder": {
+    "aktiv-badge": "Aktiv-Badge der Farbschema-Vorschau (/einstellungen, Kachel Büro-Smaragd), Elementscreenshot",
+    "akzentkante": "Karte \"Lukas Becker\" auf /auswertung (border-l-[3px] border-l-primary-600), Kopfausschnitt",
+    "schichtkante": "Karte \"Was möchten Sie tun? · Interaktiver Szenario-Assistent\" auf /hilfe (zr-schichtkante-akzent), Kopfausschnitt"
+  },
+  "dateien": [
+    {
+      "datei": "nach-aktiv-badge-desktop-dark-saas_modern.png",
+      "zustand": "nach",
+      "motiv": "aktiv-badge",
+      "geraet": "desktop",
+      "modus": "dark",
+      "bytes": 38935
+    },
+    {
+      "datei": "nach-aktiv-badge-desktop-light-saas_modern.png",
+      "zustand": "nach",
+      "motiv": "aktiv-badge",
+      "geraet": "desktop",
+      "modus": "light",
+      "bytes": 39257
+    },
+    {
+      "datei": "nach-aktiv-badge-mobil-dark-saas_modern.png",
+      "zustand": "nach",
+      "motiv": "aktiv-badge",
+      "geraet": "mobil",
+      "modus": "dark",
+      "bytes": 39667
+    },
+    {
+      "datei": "nach-aktiv-badge-mobil-light-saas_modern.png",
+      "zustand": "nach",
+      "motiv": "aktiv-badge",
+      "geraet": "mobil",
+      "modus": "light",
+      "bytes": 39067
+    },
+    {
+      "datei": "nach-akzentkante-desktop-dark-saas_modern.png",
+      "zustand": "nach",
+      "motiv": "akzentkante",
+      "geraet": "desktop",
+      "modus": "dark",
+      "bytes": 35724
+    },
+    {
+      "datei": "nach-akzentkante-desktop-light-saas_modern.png",
+      "zustand": "nach",
+      "motiv": "akzentkante",
+      "geraet": "desktop",
+      "modus": "light",
+      "bytes": 40786
+    },
+    {
+      "datei": "nach-akzentkante-mobil-dark-saas_modern.png",
+      "zustand": "nach",
+      "motiv": "akzentkante",
+      "geraet": "mobil",
+      "modus": "dark",
+      "bytes": 40393
+    },
+    {
+      "datei": "nach-akzentkante-mobil-light-saas_modern.png",
+      "zustand": "nach",
+      "motiv": "akzentkante",
+      "geraet": "mobil",
+      "modus": "light",
+      "bytes": 46056
+    },
+    {
+      "datei": "nach-schichtkante-desktop-dark-saas_modern.png",
+      "zustand": "nach",
+      "motiv": "schichtkante",
+      "geraet": "desktop",
+      "modus": "dark",
+      "bytes": 345043
+    },
+    {
+      "datei": "nach-schichtkante-desktop-light-saas_modern.png",
+      "zustand": "nach",
+      "motiv": "schichtkante",
+      "geraet": "desktop",
+      "modus": "light",
+      "bytes": 366703
+    },
+    {
+      "datei": "nach-schichtkante-mobil-dark-saas_modern.png",
+      "zustand": "nach",
+      "motiv": "schichtkante",
+      "geraet": "mobil",
+      "modus": "dark",
+      "bytes": 194190
+    },
+    {
+      "datei": "nach-schichtkante-mobil-light-saas_modern.png",
+      "zustand": "nach",
+      "motiv": "schichtkante",
+      "geraet": "mobil",
+      "modus": "light",
+      "bytes": 212070
+    },
+    {
+      "datei": "vor-aktiv-badge-desktop-dark-saas_modern.png",
+      "zustand": "vor",
+      "motiv": "aktiv-badge",
+      "geraet": "desktop",
+      "modus": "dark",
+      "bytes": 39040
+    },
+    {
+      "datei": "vor-aktiv-badge-desktop-light-saas_modern.png",
+      "zustand": "vor",
+      "motiv": "aktiv-badge",
+      "geraet": "desktop",
+      "modus": "light",
+      "bytes": 39424
+    },
+    {
+      "datei": "vor-aktiv-badge-mobil-dark-saas_modern.png",
+      "zustand": "vor",
+      "motiv": "aktiv-badge",
+      "geraet": "mobil",
+      "modus": "dark",
+      "bytes": 39768
+    },
+    {
+      "datei": "vor-aktiv-badge-mobil-light-saas_modern.png",
+      "zustand": "vor",
+      "motiv": "aktiv-badge",
+      "geraet": "mobil",
+      "modus": "light",
+      "bytes": 39241
+    },
+    {
+      "datei": "vor-akzentkante-desktop-dark-saas_modern.png",
+      "zustand": "vor",
+      "motiv": "akzentkante",
+      "geraet": "desktop",
+      "modus": "dark",
+      "bytes": 35962
+    },
+    {
+      "datei": "vor-akzentkante-desktop-light-saas_modern.png",
+      "zustand": "vor",
+      "motiv": "akzentkante",
+      "geraet": "desktop",
+      "modus": "light",
+      "bytes": 40733
+    },
+    {
+      "datei": "vor-akzentkante-mobil-dark-saas_modern.png",
+      "zustand": "vor",
+      "motiv": "akzentkante",
+      "geraet": "mobil",
+      "modus": "dark",
+      "bytes": 40150
+    },
+    {
+      "datei": "vor-akzentkante-mobil-light-saas_modern.png",
+      "zustand": "vor",
+      "motiv": "akzentkante",
+      "geraet": "mobil",
+      "modus": "light",
+      "bytes": 46023
+    },
+    {
+      "datei": "vor-schichtkante-desktop-dark-saas_modern.png",
+      "zustand": "vor",
+      "motiv": "schichtkante",
+      "geraet": "desktop",
+      "modus": "dark",
+      "bytes": 344509
+    },
+    {
+      "datei": "vor-schichtkante-desktop-light-saas_modern.png",
+      "zustand": "vor",
+      "motiv": "schichtkante",
+      "geraet": "desktop",
+      "modus": "light",
+      "bytes": 366111
+    },
+    {
+      "datei": "vor-schichtkante-mobil-dark-saas_modern.png",
+      "zustand": "vor",
+      "motiv": "schichtkante",
+      "geraet": "mobil",
+      "modus": "dark",
+      "bytes": 193773
+    },
+    {
+      "datei": "vor-schichtkante-mobil-light-saas_modern.png",
+      "zustand": "vor",
+      "motiv": "schichtkante",
+      "geraet": "mobil",
+      "modus": "light",
+      "bytes": 211709
+    }
+  ],
+  "hinweise": [
+    "Ausschnitte akzentkante/schichtkante sind Kopfbereiche der Karten, geschnitten auf freien Linien zwischen den Elementen (kein Clipping).",
+    "Die Chips-Zeile der Hilfe-Karte ist horizontal scrollbar (Bestand, in Vorher und Nachher identisch).",
+    "/zeitkarten zeigt unter der Mock dieselbe Zeitkarte wie /auswertung und ist daher nicht separat abgebildet.",
+    "Nicht Teil des Fixes: box-shadow der Glas-Regel ersetzt weiterhin shadow-Utilities auf Glas-Flächen; kontrast_barrierefrei und brushed_graphite führen eigene Rahmen-Overrides auf Glas-Flächenelementen.",
+    "Design-Notiz außerhalb des Issues: Badge-Rahmen border-primary-600/30 ist im Hellmodus schwach sichtbar (deklarierter Wert, in allen Varianten gleich).",
+    "Neutrale Rahmen-Token gelten für den Wächter auch mit Alpha-Modifier (z. B. border-ink-border/70) als neutral und zeigen auf Glas-Flächen die Haarlinie, wie vor dem Fix.",
+    "/pausen/automatik zeigt unter der Mock-API die 404-Seite; deren Akzent-Karte (border-l-primary-600) ist Teil der Vorher-Zählung."
+  ]
+}

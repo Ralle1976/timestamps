@@ -34,6 +34,7 @@ vi.mock('../../hooks', () => ({
     isClockingIn: false,
     clockIn: vi.fn(),
   }),
+  useMeineZeitStatus: () => null,
   useGpsStamp: () => ({
     policy: null,
     platform: 'desktop',

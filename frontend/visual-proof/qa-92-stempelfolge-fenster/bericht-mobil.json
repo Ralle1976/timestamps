@@ -1,0 +1,408 @@
+{
+  "geometrie-1-karte-alter-stempel": {
+    "boxen": [
+      {
+        "name": "hinweis",
+        "x": 39,
+        "y": 123,
+        "breite": 336,
+        "hoehe": 142
+      },
+      {
+        "name": "status",
+        "x": 118,
+        "y": 281,
+        "breite": 179,
+        "hoehe": 34
+      },
+      {
+        "name": "notiz",
+        "x": 39,
+        "y": 447,
+        "breite": 336,
+        "hoehe": 44
+      },
+      {
+        "name": "stamp-btn-kommen",
+        "x": 39,
+        "y": 375,
+        "breite": 336,
+        "hoehe": 56
+      }
+    ],
+    "ueberlappungen": [],
+    "ausserhalb": [],
+    "horizontaleUeberbreite": 0,
+    "kleinsterKnopf": 56
+  },
+  "geometrie-2-arbeit-gestartet": {
+    "boxen": [
+      {
+        "name": "hinweis",
+        "x": 39,
+        "y": 61,
+        "breite": 336,
+        "hoehe": 142
+      },
+      {
+        "name": "status",
+        "x": 75,
+        "y": 219,
+        "breite": 263,
+        "hoehe": 34
+      },
+      {
+        "name": "notiz",
+        "x": 39,
+        "y": 509,
+        "breite": 336,
+        "hoehe": 44
+      },
+      {
+        "name": "stamp-btn-pause-start",
+        "x": 39,
+        "y": 313,
+        "breite": 336,
+        "hoehe": 52
+      },
+      {
+        "name": "stamp-btn-dienstgang",
+        "x": 39,
+        "y": 377,
+        "breite": 336,
+        "hoehe": 52
+      },
+      {
+        "name": "stamp-btn-gehen",
+        "x": 39,
+        "y": 441,
+        "breite": 336,
+        "hoehe": 52
+      }
+    ],
+    "ueberlappungen": [],
+    "ausserhalb": [],
+    "horizontaleUeberbreite": 0,
+    "kleinsterKnopf": 52
+  },
+  "geometrie-3-pause": {
+    "boxen": [
+      {
+        "name": "hinweis",
+        "x": 39,
+        "y": 93,
+        "breite": 336,
+        "hoehe": 142
+      },
+      {
+        "name": "status",
+        "x": 119,
+        "y": 251,
+        "breite": 176,
+        "hoehe": 34
+      },
+      {
+        "name": "notiz",
+        "x": 39,
+        "y": 477,
+        "breite": 336,
+        "hoehe": 44
+      },
+      {
+        "name": "stamp-btn-pause-ende",
+        "x": 39,
+        "y": 345,
+        "breite": 336,
+        "hoehe": 52
+      },
+      {
+        "name": "stamp-btn-gehen",
+        "x": 39,
+        "y": 409,
+        "breite": 336,
+        "hoehe": 52
+      }
+    ],
+    "ueberlappungen": [],
+    "ausserhalb": [],
+    "horizontaleUeberbreite": 0,
+    "kleinsterKnopf": 52
+  },
+  "geometrie-4-feierabend": {
+    "boxen": [
+      {
+        "name": "hinweis",
+        "x": 39,
+        "y": 123,
+        "breite": 336,
+        "hoehe": 142
+      },
+      {
+        "name": "status",
+        "x": 118,
+        "y": 281,
+        "breite": 179,
+        "hoehe": 34
+      },
+      {
+        "name": "notiz",
+        "x": 39,
+        "y": 447,
+        "breite": 336,
+        "hoehe": 44
+      },
+      {
+        "name": "stamp-btn-kommen",
+        "x": 39,
+        "y": 375,
+        "breite": 336,
+        "hoehe": 56
+      }
+    ],
+    "ueberlappungen": [],
+    "ausserhalb": [],
+    "horizontaleUeberbreite": 0,
+    "kleinsterKnopf": 56
+  },
+  "dashboard-stempelweg": {
+    "clockinStatus": [
+      200,
+      200,
+      200,
+      200
+    ],
+    "eintraege": 5
+  },
+  "geometrie-fall-1-dashboard": {
+    "boxen": [
+      {
+        "name": "hinweis",
+        "x": 39,
+        "y": 123,
+        "breite": 336,
+        "hoehe": 142
+      },
+      {
+        "name": "status",
+        "x": 118,
+        "y": 281,
+        "breite": 179,
+        "hoehe": 34
+      },
+      {
+        "name": "notiz",
+        "x": 39,
+        "y": 447,
+        "breite": 336,
+        "hoehe": 44
+      },
+      {
+        "name": "stamp-btn-kommen",
+        "x": 39,
+        "y": 375,
+        "breite": 336,
+        "hoehe": 56
+      }
+    ],
+    "ueberlappungen": [],
+    "ausserhalb": [],
+    "horizontaleUeberbreite": 0,
+    "kleinsterKnopf": 56
+  },
+  "fall-1-dashboard": {
+    "badge": "Nicht eingestempelt",
+    "aktiv": [
+      "kommen"
+    ],
+    "hinweis": "Offener Stempel vom 2.11.2026",
+    "kopf": "Arbeit starten"
+  },
+  "fall-1-cockpit": {
+    "panel": "Einstempeln (Kommen)",
+    "kopf": "Arbeit starten"
+  },
+  "geometrie-fall-2-dashboard": {
+    "boxen": [
+      {
+        "name": "hinweis",
+        "x": 39,
+        "y": 61,
+        "breite": 336,
+        "hoehe": 142
+      },
+      {
+        "name": "status",
+        "x": 75,
+        "y": 219,
+        "breite": 263,
+        "hoehe": 34
+      },
+      {
+        "name": "notiz",
+        "x": 39,
+        "y": 509,
+        "breite": 336,
+        "hoehe": 44
+      },
+      {
+        "name": "stamp-btn-pause-start",
+        "x": 39,
+        "y": 313,
+        "breite": 336,
+        "hoehe": 52
+      },
+      {
+        "name": "stamp-btn-dienstgang",
+        "x": 39,
+        "y": 377,
+        "breite": 336,
+        "hoehe": 52
+      },
+      {
+        "name": "stamp-btn-gehen",
+        "x": 39,
+        "y": 441,
+        "breite": 336,
+        "hoehe": 52
+      }
+    ],
+    "ueberlappungen": [],
+    "ausserhalb": [],
+    "horizontaleUeberbreite": 0,
+    "kleinsterKnopf": 52
+  },
+  "fall-2-dashboard": {
+    "badge": "Eingestempelt — Arbeitszeit läuft",
+    "aktiv": [
+      "pause-start",
+      "dienstgang",
+      "gehen"
+    ],
+    "hinweis": "Offener Stempel vom 31.5.2026",
+    "kopf": "Feierabend"
+  },
+  "fall-2-cockpit": {
+    "panel": "Ausstempeln (Gehen)",
+    "kopf": "Feierabend"
+  },
+  "geometrie-fall-3-dashboard": {
+    "boxen": [
+      {
+        "name": "hinweis",
+        "x": 39,
+        "y": 123,
+        "breite": 336,
+        "hoehe": 142
+      },
+      {
+        "name": "status",
+        "x": 118,
+        "y": 281,
+        "breite": 179,
+        "hoehe": 34
+      },
+      {
+        "name": "notiz",
+        "x": 39,
+        "y": 447,
+        "breite": 336,
+        "hoehe": 44
+      },
+      {
+        "name": "stamp-btn-kommen",
+        "x": 39,
+        "y": 375,
+        "breite": 336,
+        "hoehe": 56
+      }
+    ],
+    "ueberlappungen": [],
+    "ausserhalb": [],
+    "horizontaleUeberbreite": 0,
+    "kleinsterKnopf": 56
+  },
+  "fall-3-dashboard": {
+    "badge": "Nicht eingestempelt",
+    "aktiv": [
+      "kommen"
+    ],
+    "hinweis": "Offener Stempel vom 15.6.2026",
+    "kopf": "Arbeit starten"
+  },
+  "fall-3-cockpit": {
+    "panel": "Einstempeln (Kommen)",
+    "kopf": "Arbeit starten"
+  },
+  "geometrie-fall-4-dashboard": {
+    "boxen": [
+      {
+        "name": "hinweis",
+        "x": 39,
+        "y": 93,
+        "breite": 336,
+        "hoehe": 142
+      },
+      {
+        "name": "status",
+        "x": 119,
+        "y": 251,
+        "breite": 176,
+        "hoehe": 34
+      },
+      {
+        "name": "notiz",
+        "x": 39,
+        "y": 477,
+        "breite": 336,
+        "hoehe": 44
+      },
+      {
+        "name": "stamp-btn-pause-ende",
+        "x": 39,
+        "y": 345,
+        "breite": 336,
+        "hoehe": 52
+      },
+      {
+        "name": "stamp-btn-gehen",
+        "x": 39,
+        "y": 409,
+        "breite": 336,
+        "hoehe": 52
+      }
+    ],
+    "ueberlappungen": [],
+    "ausserhalb": [],
+    "horizontaleUeberbreite": 0,
+    "kleinsterKnopf": 52
+  },
+  "fall-4-dashboard": {
+    "badge": "Aktuell in der Pause",
+    "aktiv": [
+      "pause-ende",
+      "gehen"
+    ],
+    "hinweis": "Offener Stempel vom 17.12.2026",
+    "kopf": "Pause beenden"
+  },
+  "fall-4-cockpit": {
+    "panel": "Pause beenden",
+    "kopf": "Pause beenden"
+  },
+  "sonntag-nach-korrektur": {
+    "clockinStatus": [
+      200
+    ]
+  },
+  "statistikfenster-start": {
+    "clockinStatus": [
+      200
+    ]
+  },
+  "nachtschicht": {
+    "clockinStatus": [
+      200,
+      200
+    ]
+  }
+}

@@ -32,6 +32,7 @@ from app.repositories.audit_repo import AuditRepo
 from app.repositories.zeitbuchung_repo import ZeitbuchungRepo
 from app.repositories.zeiteintrag_repo import ZeiteintragRepo
 from app.services.arbzg_service import ArbZGService, ArbZGViolation
+from app.services.clockin_service import letzter_stempel_im_fenster
 from app.services.tenant_rundung import lade_mandanten_rundung
 from app.utils.rundung import rundung_service
 
@@ -149,6 +150,7 @@ async def kolonne_stempeln(
     buchung_repo = ZeitbuchungRepo(db)
     audit_repo = AuditRepo(db)
     arbzg = ArbZGService(db)
+    heute_lokal = server_time.astimezone(BERLIN_TZ).date()
 
     details: List[KolonneStempelErgebnisItem] = []
     gebucht = 0
@@ -177,11 +179,12 @@ async def kolonne_stempeln(
             )
             continue
 
-        # Status-Konsistenz: doppelten identischen Zustand sauber ueberspringen
-        recent = await zeiteintrag_repo.list_for_user(
-            tenant_id=tenant_id, user_id=mid, limit=1
+        # Status-Konsistenz: doppelten identischen Zustand sauber ueberspringen.
+        # Gleiches Fenster wie das eigene Gate (#92).
+        letzter = await letzter_stempel_im_fenster(
+            zeiteintrag_repo, heute=heute_lokal, tenant_id=tenant_id, user_id=mid
         )
-        last_typ = recent[0].typ if recent else None
+        last_typ = letzter.typ if letzter else None
         if data.typ == "kommen" and last_typ in ("kommen", "pause_ende", "dienstgang"):
             uebersprungen += 1
             details.append(

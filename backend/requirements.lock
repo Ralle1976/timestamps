@@ -2,7 +2,9 @@
 # REQUIREMENTS.LOCK - Pinned Dependencies for Reproducible Builds
 # =============================================================================
 # Generiert am: 2025-11-19
-# Python Version: 3.11+
+# Python Version: 3.12 (Zielplattform python:3.12-slim, siehe Dockerfile). Unter 3.11
+# nicht auflösbar: deprecated==3.0.1 verlangt Python >=3.12.
+# Pins korrigiert am: 2026-12-17 (#98: unter Python 3.12 nicht auflösbar)
 #
 # VERWENDUNG:
 #   pip install -r requirements.lock
@@ -13,13 +15,30 @@
 #   3. pip freeze > requirements.lock.new
 #   4. Merge mit diesem File (behalte Kommentare)
 #   5. Teste mit: pip install -r requirements.lock
-#   6. Commit requirements.lock
+#   6. Prüfe mit: python scripts/check_lock.py (läuft in CI als Gate
+#      "Backend Lock File Installable"): die Datei muss auflösbar sein, und jedes
+#      Paket, das pip dabei mitinstalliert, muss hier gepinnt sein
+#   7. Commit requirements.lock
 #
 # HINWEIS:
 #   Dieses File dokumentiert den gepinnten Lock-Snapshot inklusive transitiver
 #   Dependencies. Maßgebliche Produktions-/CI-Quelle ist `requirements.txt`.
 #   (`python-jose`/`ecdsa` wurden abgelöst durch `PyJWT[crypto]>=2.15.1`;
 #   `bcrypt` bleibt wegen `passlib==1.7.4` auf `4.2.1` gepinnt.)
+#
+# JEDEN PIN MITBEDIENEN (#98): der Dependabot-Sync vom 2026-12-17 hob anyio auf
+# 4.16.0, cryptography auf 50.0.2 und black auf 26.10.1 an und ließ
+# typing-extensions 4.15.0, cffi 1.17.1 und pathspec 0.12.1 stehen. Damit war
+# diese Datei unter Python 3.12 nicht mehr auflösbar (anyio 4.16.0 verlangt
+# typing-extensions>=4.16.0 für Python < 3.15, cryptography 50.0.2 verlangt
+# cffi>=2.0.0, black 26.10.1 verlangt pathspec>=1.0.0), und elf Pakete liefen
+# ungepinnt mit.
+#
+# GRENZEN: Die Datei friert den Stand von `requirements_updated.txt` ein, nicht
+# den der App. Pakete, die nur `requirements.txt` nennt (u. a. reportlab, pillow,
+# email-validator, pytest-mock, faker), fehlen hier, und Extras wie
+# `PyJWT[crypto]` schreibt `pip freeze` nicht. Build und Deploy bleiben bei
+# `requirements.txt`.
 # =============================================================================
 
 # =============================================================================
@@ -43,7 +62,8 @@ pydantic==2.12.4
 pydantic-core==2.41.5
 pydantic-settings==2.14.2
 annotated-types==0.7.0
-typing-extensions==4.15.0
+# anyio 4.16.0 verlangt >=4.16.0 für Python < 3.15 (#98)
+typing-extensions==4.16.0
 
 # =============================================================================
 # Database
@@ -67,7 +87,8 @@ PyJWT==2.15.1
 # Dependencies: cryptography
 cryptography==50.0.2
 # Dependencies: cffi
-cffi==1.17.1
+# cryptography 50.0.2 verlangt cffi>=2.0.0 (#98)
+cffi==2.0.0
 pycparser==2.22
 
 passlib==1.7.4
@@ -147,7 +168,8 @@ coverage==7.18.0
 black==26.10.1
 # Dependencies: click, mypy-extensions, pathspec, platformdirs
 mypy-extensions==1.0.0
-pathspec==0.12.1
+# black 26.10.1 verlangt pathspec>=1.0.0 (#98)
+pathspec==1.0.0
 platformdirs==4.5.0
 
 ruff==0.14.5
@@ -170,6 +192,20 @@ urllib3==2.8.1
 requests==2.34.2
 Jinja2==3.1.6
 filelock==4.6.1
+
+# Seit #98 gepinnt: pip installierte sie bisher ungepinnt mit, in der Version,
+# die der Index am 2026-12-17 geliefert hat. Kommentar: das Paket, das sie verlangt.
+aiohappyeyeballs==2.7.1  # aiohttp
+annotated-doc==0.0.7  # fastapi
+colorama==0.4.6  # pytest (nur unter Windows benutzt)
+deprecated==3.0.1  # limits
+limits==5.8.0  # slowapi
+opentelemetry-api==1.46.2  # fastapi
+propcache==0.5.4  # aiohttp
+pygments==2.21.0  # pytest
+pytokens==0.4.1  # black
+typing-inspection==0.4.5  # fastapi
+wrapt==2.5.2  # deprecated
 
 # =============================================================================
 # SECURITY NOTES

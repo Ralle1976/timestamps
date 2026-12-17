@@ -144,8 +144,9 @@ export const MODULE_GUIDES: ModuleGuide[] = [
     steps: [
       'Prüfen Sie oben Ihren aktuellen Status (nicht eingestempelt, aktiv oder in Pause).',
       'Starten Sie die Schicht mit „Arbeit starten (Kommen)“ oder wechseln Sie für Projektzeiten direkt in „Auftragsbezogen“.',
-      'Über den Stern-Knopf (★) unten rechts öffnen Sie ein frei belegbares Schnellwahl-Menü im Kreis für Kommen, Pause, Dienstgang, Aufträge oder Feierabend.',
-      'Fehlt vom Vortag das Ausstempeln, erscheint automatisch ein Warnhinweis mit 1-Klick-Sprung in die Zeitkorrektur.',
+      'Über den Stern-Knopf (★) unten rechts öffnen Sie ein frei belegbares Schnellwahl-Menü im Kreis für Kommen, Pause, Dienstgang, Aufträge oder Feierabend. Es zeigt nur die Stempel, die in Ihrem aktuellen Zustand möglich sind — vor dem Einstempeln z. B. kein Feierabend, in der gesetzlichen Ruhezeit kein Kommen.',
+      'Fehlt das Ausstempeln eines früheren Tages, bleibt ein Warnhinweis mit 1-Klick-Sprung in die Zeitkorrektur stehen, bis die Schicht abgeschlossen ist — egal, wie alt der Stempel ist.',
+      'Ein offener Stempel von vor gestern gilt als Korrekturfall: „Arbeit starten“ ist für heute frei. Ein Stempel von gestern (z. B. eine Nachtschicht) zählt noch als laufende Schicht — stempeln Sie zuerst „Feierabend“ oder korrigieren Sie ihn.',
     ],
   },
   {

@@ -57,33 +57,42 @@ class _Uhr(datetime):
 
 
 def stempel_repo(*eintraege):
-    """Repo-Fake wie list_for_user: liefert nur Eintraege im angefragten Zeitfenster."""
+    """Repo-Fake wie list_for_user: neuester zuerst, nur Eintraege im angefragten Fenster."""
 
-    async def list_for_user(*, von_datum=None, bis_datum=None, typen=None, **_):
-        res = list(eintraege)
-        if von_datum is not None and bis_datum is not None:
-            res = [e for e in res if von_datum <= e.timestamp <= bis_datum]
+    async def list_for_user(*, von_datum=None, bis_datum=None, typen=None, limit=50, **_):
+        res = sorted(eintraege, key=lambda e: e.timestamp, reverse=True)
+        if von_datum is not None:
+            res = [e for e in res if e.timestamp >= von_datum]
+        if bis_datum is not None:
+            res = [e for e in res if e.timestamp <= bis_datum]
         if typen is not None:
             res = [e for e in res if e.typ in typen]
-        return res
+        return res[:limit]
 
     return lambda db: SimpleNamespace(list_for_user=list_for_user)
 
 
 def repo_mock(heute=(), vortag=()):
-    """ZeiteintragRepo-Ersatz: antwortet je Abfrage mit ihrem Fenster (heute,
-    Vortage, Schichtgrenzen) statt nach der Reihenfolge der Aufrufe."""
-    fenster = {"heute": list(heute), "vortag": list(vortag)}
-    fenster["grenzen"] = fenster["heute"] + fenster["vortag"]
+    """ZeiteintragRepo-Ersatz fuer Aufrufer, die das Repo direkt brauchen."""
+    return stempel_repo(*heute, *vortag)(None)
 
-    async def list_for_user(*, von_datum=None, bis_datum=None, typen=None, limit=50, **kwargs):
-        if typen is not None:
-            return [e for e in fenster["grenzen"] if e.typ in typen][:limit]
-        # das Tagesfenster ist einen Tag lang, das Vortage-Fenster sieben
-        name = "heute" if bis_datum - von_datum <= timedelta(days=1) else "vortag"
-        return fenster[name][:limit]
 
-    return SimpleNamespace(list_for_user=AsyncMock(side_effect=list_for_user))
+@pytest.fixture
+def status_abfragen(monkeypatch):
+    """Friert die Uhr ein (Do 17.12.2026, 06:30 Berlin) und ruft meine_zeit_status
+    gegen ein fenstertreues Repo auf."""
+    monkeypatch.setattr(meine_mod, "datetime", _Uhr)
+    monkeypatch.setattr(meine_mod, "lade_arbzg_zeitzone", AsyncMock(return_value="Europe/Berlin"))
+
+    async def abfragen(*eintraege):
+        monkeypatch.setattr(meine_mod, "ZeiteintragRepo", stempel_repo(*eintraege))
+        m = mitarbeiter_obj(rolle="mitarbeiter", erfasst_eigene_zeit=True)
+        payload = SimpleNamespace(user_id=m.id, tenant_id=TENANT, mitarbeiter=m)
+        return await meine_mod.meine_zeit_status(
+            make_request("GET"), current_user=payload, tenant_id=TENANT, db=AsyncMock()
+        )
+
+    return abfragen
 
 
 @pytest.mark.asyncio
@@ -319,23 +328,22 @@ async def test_meine_status_keine_ruhezeit_in_offener_schicht(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_meine_status_ruhezeit_vom_vortag(monkeypatch):
-    """Gehen gestern Abend, heute noch kein Eintrag: der uebliche Feierabend."""
-    m = mitarbeiter_obj(rolle="mitarbeiter", erfasst_eigene_zeit=True)
-    gehen = SimpleNamespace(
-        typ="gehen", timestamp=datetime.now(timezone.utc) - timedelta(hours=2)
+async def test_meine_status_kein_banner_nach_gehen(status_abfragen):
+    """Gehen gestern Abend, heute noch kein Eintrag: der uebliche Feierabend -
+    auch wenn davor einmal ein Stempel offen blieb. Fuer Hinweis und Ruhezeit
+    zaehlt nur der juengste Stempel vor heute."""
+    alt = SimpleNamespace(id=uuid4(), typ="kommen", timestamp=_Uhr(2026, 11, 2, 7, 0, tzinfo=BERLIN))
+    gehen_gestern = SimpleNamespace(
+        id=uuid4(), typ="gehen", timestamp=_Uhr(2026, 12, 16, 22, 30, tzinfo=BERLIN)
     )
-    monkeypatch.setattr(meine_mod, "ZeiteintragRepo", lambda db: repo_mock(vortag=[gehen]))
-    monkeypatch.setattr(meine_mod, "lade_arbzg_zeitzone", AsyncMock(return_value="Europe/Berlin"))
-    payload = SimpleNamespace(user_id=m.id, tenant_id=TENANT, mitarbeiter=m)
 
-    res = await meine_mod.meine_zeit_status(
-        make_request("GET"), current_user=payload, tenant_id=TENANT, db=AsyncMock()
-    )
+    res = await status_abfragen(alt, gehen_gestern)
+
     assert res.status == "ruht"
     assert res.heute_eintraege == 0
-    assert res.ruhezeit_aktiv is True
-    assert res.ruhezeit_frei_ab is not None
+    assert res.letzter_eintrag_typ == "gehen"
+    assert res.offener_vortag_eintrag_id is None
+    assert res.ruhezeit_frei_ab == datetime(2026, 12, 17, 9, 30, tzinfo=BERLIN)
 
 
 @pytest.mark.asyncio
@@ -354,6 +362,26 @@ async def test_meine_status_vortag_gehen_ueber_11h(monkeypatch):
     )
     assert res.ruhezeit_aktiv is False
     assert res.ruhezeit_frei_ab is None
+
+
+# --- #92: Der Stempel-Status zaehlt wie das Gate (seit gestern), der Hinweis
+# auf einen offenen Stempel gilt bis zur Korrektur statt sieben Tage. ----------
+
+
+@pytest.mark.asyncio
+async def test_meine_status_offener_stempel_vor_fenster(status_abfragen):
+    """Repro #92: vor 45 Tagen eingestempelt, nie ausgestempelt. Der Status ruht
+    (Arbeit starten ist moeglich) und der Hinweis bleibt - vorher verschwand er
+    nach sieben Tagen, waehrend das Gate den Start weiter ablehnte."""
+    alt = SimpleNamespace(id=uuid4(), typ="kommen", timestamp=_Uhr(2026, 11, 2, 7, 0, tzinfo=BERLIN))
+
+    res = await status_abfragen(alt)
+
+    assert res.status == "ruht"
+    assert res.letzter_eintrag_typ is None
+    assert res.heute_eintraege == 0
+    assert res.offener_vortag_eintrag_id == alt.id
+    assert res.offener_vortag_am == alt.timestamp
 
 
 @pytest.mark.asyncio

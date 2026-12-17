@@ -16,11 +16,14 @@ vi.mock('../../components/layout/demoUtils', async (importOriginal) => {
 });
 
 import { LandingPage } from '../../pages/LandingPage';
+import { DEMO_STEP_VIDEOS } from '../../data/videoGuides';
 import { useAuth } from '../../hooks';
 import { useIsDemoMode } from '../../components/layout/demoUtils';
 
 const mockUseAuth = useAuth as ReturnType<typeof vi.fn>;
 const mockUseIsDemoMode = useIsDemoMode as ReturnType<typeof vi.fn>;
+
+const videoLink = `Alle ${DEMO_STEP_VIDEOS.length} Videos`;
 
 const renderPage = (demoMode: boolean, authenticated = false) => {
   mockUseIsDemoMode.mockReturnValue(demoMode);
@@ -49,14 +52,14 @@ describe('LandingPage videos links (qa-key:landing-auth:videos-link-echtbetrieb)
   it('renders no Videos links when demoMode is false (production/self-hosted)', () => {
     const html = renderPage(false);
     expect(html).not.toContain('href="/demo-videos"');
-    expect(html).not.toContain('Alle 17 Videos');
+    expect(html).not.toContain(videoLink);
     expect(html).not.toContain('Videos →');
   });
 
   it('renders Videos links when demoMode is true', () => {
     const html = renderPage(true);
     expect(html).toContain('href="/demo-videos"');
-    expect(html).toContain('Alle 17 Videos');
+    expect(html).toContain(videoLink);
     expect(html).toContain('Videos →');
   });
 });

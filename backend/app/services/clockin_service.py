@@ -20,7 +20,7 @@ Wirft wie der bisherige Router-Pfad HTTPException(422) — dieser Dienst ist
 der HTTP-geformte Stempel-Fluss, keine generische Bibliothek.
 """
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import List, Optional
 from uuid import UUID
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -48,6 +48,8 @@ from app.services.arbzg_service import ArbZGService, ArbZGViolation
 from app.services.gps_service import GpsService, has_gps_input
 from app.services.tenant_rundung import lade_mandanten_rundung
 from app.utils.rundung import rundung_service
+from app.utils.schichtpaarung import LOKALE_ZEITZONE
+from app.utils.zeitfenster import lokale_mitternacht
 
 logger = structlog.get_logger()
 
@@ -231,20 +233,57 @@ _STEMPELFOLGE_FEHLER = {
 }
 
 
+def stempelfolge_beginn(heute: date) -> datetime:
+    """
+    Ab hier zaehlen Stempelfolge-Gate, Kolonnen-Stempeln und eigener
+    Stempel-Status: gestern 00:00 Ortszeit.
+
+    Ein Stempel davor, der nie geschlossen wurde (vergessenes Ausstempeln), ist
+    ein Korrekturfall und kein laufender Zustand - er sperrt den heutigen
+    Arbeitsbeginn nicht (#92). Gestern gehoert dazu, damit Nachtschichten ueber
+    Mitternacht ihre Folge behalten.
+    """
+    return lokale_mitternacht(heute - timedelta(days=1))
+
+
+async def letzter_stempel_im_fenster(
+    repo: ZeiteintragRepo,
+    *,
+    heute: date,
+    tenant_id: UUID,
+    user_id: UUID,
+) -> Optional[object]:
+    """Der juengste Stempel seit stempelfolge_beginn - die eine Datenbasis, aus
+    Gate und Stempel-Status denselben Folgezustand lesen."""
+    recent = await repo.list_for_user(
+        tenant_id=tenant_id,
+        user_id=user_id,
+        von_datum=stempelfolge_beginn(heute),
+        limit=1,
+    )
+    return recent[0] if recent else None
+
+
 async def gate_stempelfolge(
     db: AsyncSession,
     *,
+    heute: date,
     tenant_id: UUID,
     user_id: UUID,
     typ: str,
 ) -> None:
-    """Prueft zulaessige Zustandsuebergaenge anhand des letzten gueltigen Stempels (#90)."""
+    """Prueft zulaessige Zustandsuebergaenge anhand des letzten Stempels seit
+    gestern (#90, #92). heute kommt vom server_time des Requests - dieselbe Uhr,
+    mit der der Stempel gespeichert wird."""
     repo = ZeiteintragRepo(db)
-    list_for_user = getattr(repo, "list_for_user", None)
-    if not callable(list_for_user):
+    if not callable(getattr(repo, "list_for_user", None)):
         return
-    recent = await list_for_user(tenant_id=tenant_id, user_id=user_id, limit=1)
-    last_entry = recent[0] if recent else None
+    last_entry = await letzter_stempel_im_fenster(
+        repo,
+        heute=heute,
+        tenant_id=tenant_id,
+        user_id=user_id,
+    )
     last_typ = getattr(last_entry, "typ", None) if last_entry is not None else None
     if not isinstance(last_typ, str):
         last_typ = None
@@ -552,7 +591,13 @@ async def fuehre_clockin_aus(
     drift_policy = await gate_clock_drift(
         db, request=request, data=data, tenant_id=tenant_id, user_id=user_id, zeiten=zeiten
     )
-    await gate_stempelfolge(db, tenant_id=tenant_id, user_id=user_id, typ=data.typ)
+    await gate_stempelfolge(
+        db,
+        heute=server_time.astimezone(LOKALE_ZEITZONE).date(),
+        tenant_id=tenant_id,
+        user_id=user_id,
+        typ=data.typ,
+    )
     compliance_warnings = await gate_arbzg(
         db, request=request, data=data, tenant_id=tenant_id, user_id=user_id,
         server_time=server_time,

@@ -311,6 +311,7 @@ export interface DashboardStats {
   today_pause_hours: number;
   week_hours: number;
   month_hours: number;
+  /** Anzeige-Ableitung aus dem Statistikfenster - nicht der Stempel-Status des Servers (#92). */
   current_status: 'checked_in' | 'checked_out' | 'on_break';
 }
 
