@@ -1,0 +1,51 @@
+name: Release Version & Tag Parity Gate
+
+on:
+  push:
+    tags:
+      - 'v*'
+  release:
+    types: [published, edited]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release-parity:
+    name: Verify Release Tag & Manifest Parity
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Verify strict version & tag parity
+        env:
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+        run: |
+          python - << 'EOF'
+          import os, sys
+          from pathlib import Path
+          sys.path.insert(0, "scripts")
+          import sync_from_private as sp
+
+          root = Path(".")
+          parity = sp.check_release_parity(root, check_remote=False)
+          print("Parity summary:", parity)
+          if not parity["ok"]:
+              print("Release parity failed:", parity["issues"], file=sys.stderr)
+              sys.exit(1)
+          ref = os.environ.get("GITHUB_REF_NAME", "")
+          if ref.startswith("v") and ref != parity["expected_tag"]:
+              print(f"Tag {ref} does not match expected {parity['expected_tag']}", file=sys.stderr)
+              sys.exit(1)
+          EOF

@@ -16,12 +16,14 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import os
 from pathlib import Path
 import re
 import shutil
+import subprocess
 import sys
-from typing import Dict, Iterable, List, Sequence, Tuple
+from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
@@ -63,6 +65,7 @@ PRESERVED_PUBLIC_FILES = frozenset({
     ".github/workflows/unit-tests.yml",
     ".github/workflows/security-tests.yml",
     ".github/workflows/dependency-scan.yml",
+    ".github/workflows/release-parity.yml",
     "scripts/check_zero_leak.py",
     "scripts/sync_from_private.py",
     "scripts/test_sync_from_private.py",
@@ -493,6 +496,140 @@ def apply_sync(
     return count
 
 
+_CHANGELOG_VERSION_RE = re.compile(
+    r"^##\s+\[([0-9]+\.[0-9]+\.[0-9]+(?:[-+][A-Za-z0-9.]+)?)\]",
+    re.MULTILINE,
+)
+_BACKEND_VERSION_RE = re.compile(
+    r'^\s*VERSION:\s*str\s*=\s*["\']([0-9]+\.[0-9]+\.[0-9]+(?:[-+][A-Za-z0-9.]+)?)["\']',
+    re.MULTILINE,
+)
+
+
+def extract_changelog_latest_version(changelog_path: Path) -> Optional[str]:
+    """Return the newest semantic version header from `CHANGELOG.md`."""
+    if not changelog_path.is_file():
+        return None
+    text = changelog_path.read_text(encoding="utf-8", errors="replace")
+    match = _CHANGELOG_VERSION_RE.search(text)
+    return match.group(1) if match else None
+
+
+def extract_package_version(package_json_path: Path) -> Optional[str]:
+    """Return `version` from a Node `package.json` file."""
+    if not package_json_path.is_file():
+        return None
+    try:
+        data = json.loads(package_json_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    ver = data.get("version")
+    return str(ver).strip() if isinstance(ver, str) and ver.strip() else None
+
+
+def extract_backend_version(config_py_path: Path) -> Optional[str]:
+    """Return `Settings.VERSION` from `backend/app/core/config.py`."""
+    if not config_py_path.is_file():
+        return None
+    text = config_py_path.read_text(encoding="utf-8", errors="replace")
+    match = _BACKEND_VERSION_RE.search(text)
+    return match.group(1) if match else None
+
+
+def list_local_git_tags(public_root: Path, *, points_at_head: bool = False) -> List[str]:
+    """Return local git tags (optionally restricted to tags pointing at `HEAD`)."""
+    cmd = ["git", "tag", "-l"]
+    if points_at_head:
+        cmd.extend(["--points-at", "HEAD"])
+    try:
+        proc = subprocess.run(
+            cmd,
+            cwd=str(public_root),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except OSError:
+        return []
+    if proc.returncode != 0:
+        return []
+    return [line.strip() for line in proc.stdout.splitlines() if line.strip()]
+
+
+def check_release_parity(
+    public_root: Path,
+    *,
+    repo: Optional[str] = None,
+    check_remote: bool = False,
+) -> Dict[str, object]:
+    """Verify version alignment across CHANGELOG, manifests, git tags, and GitHub Releases."""
+    changelog_ver = extract_changelog_latest_version(public_root / "CHANGELOG.md")
+    frontend_ver = extract_package_version(public_root / "frontend" / "package.json")
+    backend_ver = extract_backend_version(public_root / "backend" / "app" / "core" / "config.py")
+
+    versions = {
+        k: v
+        for k, v in (
+            ("changelog", changelog_ver),
+            ("frontend", frontend_ver),
+            ("backend", backend_ver),
+        )
+        if v is not None
+    }
+    unique_versions = sorted(set(versions.values()))
+    target_version = changelog_ver or frontend_ver or backend_ver
+    expected_tag = f"v{target_version}" if target_version else None
+
+    all_tags = list_local_git_tags(public_root, points_at_head=False)
+    head_tags = list_local_git_tags(public_root, points_at_head=True)
+
+    issues: List[str] = []
+    if len(unique_versions) > 1:
+        issues.append(f"version mismatch across manifests: {versions}")
+    if expected_tag and expected_tag not in all_tags:
+        issues.append(f"missing git tag {expected_tag} for CHANGELOG/manifest version {target_version}")
+
+    remote_latest: Optional[str] = None
+    remote_checked = False
+    if check_remote and expected_tag:
+        cmd = ["gh", "release", "list", "--limit", "1", "--json", "tagName,isLatest"]
+        if repo:
+            cmd.extend(["-R", repo])
+        try:
+            proc = subprocess.run(
+                cmd,
+                cwd=str(public_root),
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            if proc.returncode == 0:
+                remote_checked = True
+                releases = json.loads(proc.stdout or "[]")
+                if isinstance(releases, list) and releases:
+                    remote_latest = releases[0].get("tagName")
+                if remote_latest != expected_tag:
+                    issues.append(
+                        f"GitHub Release latest ({remote_latest or 'none'}) != expected {expected_tag}"
+                    )
+            else:
+                issues.append(f"gh release check failed: {proc.stderr.strip() or proc.returncode}")
+        except (OSError, json.JSONDecodeError) as exc:
+            issues.append(f"gh release check error: {exc}")
+
+    return {
+        "ok": len(issues) == 0 and bool(target_version),
+        "versions": versions,
+        "target_version": target_version,
+        "expected_tag": expected_tag,
+        "tag_present": bool(expected_tag and expected_tag in all_tags),
+        "tag_on_head": bool(expected_tag and expected_tag in head_tags),
+        "remote_checked": remote_checked,
+        "remote_latest": remote_latest,
+        "issues": issues,
+    }
+
+
 def main(argv: List[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Surgical Private -> Public sync tool for TimeStamps")
     parser.add_argument("--source", type=Path, help="Path to private source checkout")
@@ -505,6 +642,9 @@ def main(argv: List[str] | None = None) -> int:
     )
     parser.add_argument("--apply", action="store_true", help="Write staged changes to public working tree")
     parser.add_argument("--check-only", action="store_true", help="Only run Zero-Leak check on public working tree")
+    parser.add_argument("--check-release", action="store_true", help="Query GitHub Releases for latest tag parity")
+    parser.add_argument("--strict-release", action="store_true", help="Fail non-zero on missing git tag / GitHub Release parity")
+    parser.add_argument("--repo", default="", help="Optional owner/name override for GitHub Release parity check")
     args = parser.parse_args(argv)
 
     pub_root = args.public_root.resolve()
@@ -514,6 +654,20 @@ def main(argv: List[str] | None = None) -> int:
         print(check_zero_leak.format_report(tree_findings))
         return 1
     if args.check_only or args.source is None:
+        parity = check_release_parity(
+            pub_root,
+            repo=args.repo or None,
+            check_remote=args.check_release,
+        )
+        print(
+            f"Release parity check: expected={parity['expected_tag']}, "
+            f"tag_present={parity['tag_present']}, tag_on_head={parity['tag_on_head']}, "
+            f"remote_latest={parity['remote_latest']}"
+        )
+        for issue in parity["issues"]:
+            print(f"  WARNING [RELEASE-PARITY]: {issue}")
+        if args.strict_release and not parity["ok"]:
+            return 1
         return 0
 
     priv_root = args.source.resolve()
@@ -561,6 +715,17 @@ def main(argv: List[str] | None = None) -> int:
                 orphan.unlink()
                 deleted += 1
         print(f"Applied {written} file updates and pruned {deleted} orphaned file(s) in {pub_root}.")
+        parity = check_release_parity(
+            pub_root,
+            repo=args.repo or None,
+            check_remote=args.check_release,
+        )
+        if parity["issues"]:
+            print(f"NEXT REQUIRED RELEASE ACTION -> Expected tag/release: {parity['expected_tag']}")
+            for issue in parity["issues"]:
+                print(f"  WARNING [RELEASE-PARITY]: {issue}")
+            if args.strict_release:
+                return 1
     return 0
 
 

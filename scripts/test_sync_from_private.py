@@ -261,3 +261,36 @@ def test_selective_app_docs_and_mobile_wrapper_sync(tmp_path: Path) -> None:
     _git(pub, "add", "-A")
     assert zl.main(["--root", str(pub), "--mode", "tree", "--fail-on-findings"]) == 0
 
+
+def test_release_parity_detects_missing_tag_and_matches_when_tagged(tmp_path: Path) -> None:
+    pub = tmp_path / "public-rel"
+    (pub / "frontend").mkdir(parents=True)
+    (pub / "backend" / "app" / "core").mkdir(parents=True)
+    (pub / "CHANGELOG.md").write_text("# Changelog\n\n## [1.4.0] — 2026-12-17\n- Feature\n", encoding="utf-8")
+    (pub / "frontend" / "package.json").write_text('{"name": "timestamps-frontend", "version": "1.4.0"}\n', encoding="utf-8")
+    (pub / "backend" / "app" / "core" / "config.py").write_text('class Settings:\n    VERSION: str = "1.4.0"\n', encoding="utf-8")
+
+    _git(pub, "init")
+    _git(pub, "config", "user.name", "Test User")
+    _git(pub, "config", "user.email", "test@example.com")
+    _git(pub, "add", "-A")
+    _git(pub, "commit", "-m", "chore: release prep")
+
+    drift = sync_mod.check_release_parity(pub)
+    assert drift["ok"] is False
+    assert drift["expected_tag"] == "v1.4.0"
+    assert drift["tag_present"] is False
+    assert any("missing git tag v1.4.0" in msg for msg in drift["issues"])
+
+    _git(pub, "tag", "v1.4.0")
+    ok_res = sync_mod.check_release_parity(pub)
+    assert ok_res["ok"] is True
+    assert ok_res["tag_present"] is True
+    assert ok_res["tag_on_head"] is True
+
+    (pub / "frontend" / "package.json").write_text('{"name": "timestamps-frontend", "version": "1.3.9"}\n', encoding="utf-8")
+    mismatch = sync_mod.check_release_parity(pub)
+    assert mismatch["ok"] is False
+    assert any("version mismatch" in msg for msg in mismatch["issues"])
+
+

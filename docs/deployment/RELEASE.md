@@ -91,3 +91,11 @@ Der Vhost `/etc/nginx/sites-available/zeiterfassung` entspricht der Vorlage
 `nginx/timestamps.example.conf` und überschreibt
 `X-Forwarded-For` für `/api/` (`$remote_addr`). Änderungen: Vorlage im Repo
 pflegen, auf dem Host mit Sicherungskopie + `nginx -t` + Reload übernehmen.
+
+## Öffentlicher GitHub-Release-Abgleich
+
+Bei einem Release-Sync bleiben Code-Stand, Manifeste, Git-Tag und GitHub-Release gekoppelt:
+
+1. Version in `CHANGELOG.md` (`## [X.Y.Z]`), `frontend/package.json` und `backend/app/core/config.py` (`VERSION`) synchron halten.
+2. Paritätsprüfung vor Tag/Release ausführen: `python scripts/sync_from_private.py --check-only --check-release` (strict mit `--strict-release`).
+3. Auf dem verifizierten Commit einen annotierten Tag `vX.Y.Z` anlegen (`git tag -a vX.Y.Z`) und das GitHub-Release veröffentlichen — der Workflow `.github/workflows/release-parity.yml` prüft beim Tag-Push automatisch alle Versionsquellen.

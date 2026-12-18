@@ -89,6 +89,8 @@ jobs:
     name: Frontend Build, Lint & Tests
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      TZ: Europe/Berlin
 
     defaults:
       run:
