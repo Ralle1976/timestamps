@@ -11,10 +11,10 @@
 
 ## Ehrlicher Test- & Reifegrad-Hinweis
 
-> **Reines, experimentelles Open-Source-Codeprojekt — nicht für den sofortigen Produktiveinsatz bestimmt:**
-> TimeStamps ist ein öffentliches Code- und Entwicklungsprojekt, das bisher **ausschließlich codeseitig und automatisiert** in Entwicklungs- und isolierten Demo-Umgebungen geprüft wurde (Unit-, Security- und Compatibility-Tests, statische Router/Service/Repo-Contract-Checks, Alembic-Datenbankmigrationsproben, Headless-Playwright-Tests sowie Demo-Smoke-Tests).
+> **Kostenloses Open-Source-Projekt — gemeinsam prüfen, testen & melden:**
+> TimeStamps ist ein ernsthaft entwickeltes, kostenfreies Open-Source-Projekt, das bisher **ausschließlich codeseitig und automatisiert** in Entwicklungs- und isolierten Demo-Umgebungen geprüft wurde (Unit-, Security- und Compatibility-Tests, statische Router/Service/Repo-Contract-Checks, Alembic-Datenbankmigrationsproben, Headless-Playwright-Tests sowie Demo-Smoke-Tests).
 >
-> Es hat **noch kein Langzeit-Praxiseinsatz in einem realen Produktivbetrieb** mit laufenden monatlichen Lohn- und Stempelabrechnungen stattgefunden. Prüfe den Quellcode vor einer realen Nutzung bitte eigenständig und führe vor jedem Produktiv-Rollout ausdrücklich einen begleiteten Pilot- bzw. Parallelbetrieb sowie eine eigene rechtliche, datenschutzrechtliche und steuerliche (GoBD/ArbZG) Abnahme durch.
+> Es hat **noch kein Langzeit-Praxiseinsatz in einem realen Produktivbetrieb** mit laufenden monatlichen Lohn- und Stempelabrechnungen stattgefunden — wie bei jeder jungen Software braucht es dafür viele Augen aus der Praxis. Wenn du TimeStamps einsetzen möchtest: **prüfe den Code eigenständig, teste zunächst im begleiteten Pilot- bzw. Parallelbetrieb** (inkl. eigener rechtlicher, datenschutzrechtlicher und steuerlicher GoBD-/ArbZG-Prüfung) und **melde Auffälligkeiten oder Fehler bitte direkt als GitHub-Issue**, damit sie zeitnah behoben werden können.
 
 ---
 
