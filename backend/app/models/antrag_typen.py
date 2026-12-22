@@ -37,6 +37,7 @@ class AntragStatus(str, Enum):
     GENEHMIGT = "genehmigt"
     ABGELEHNT = "abgelehnt"
     ZURUECKGEZOGEN = "zurückgezogen"
+    STORNIERT = "storniert"
     # krank = Anzeige (§5 EFZG): sick reports are notifications, not
     # approval requests — they are created directly with this status.
     ANGEZEIGT = "angezeigt"

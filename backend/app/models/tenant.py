@@ -2,7 +2,7 @@
 TimeStamps Backend - Tenant Models
 Multi-tenant support for organization isolation
 """
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Optional
 from uuid import UUID, uuid4
 
@@ -40,15 +40,15 @@ class Tenant(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()")
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()"),
-        onupdate=datetime.utcnow
+        onupdate=lambda: datetime.now(timezone.utc)
     )
 
     # Status & Limits
@@ -152,26 +152,6 @@ class Tenant(Base):
     )
     jugendschutz_verstoesse: Mapped[List["JugendschutzVerstoss"]] = relationship(
         "JugendschutzVerstoss",
-        back_populates="tenant",
-        cascade="all, delete-orphan"
-    )
-    mutterschutz_profile: Mapped[List["MutterschutzProfil"]] = relationship(
-        "MutterschutzProfil",
-        back_populates="tenant",
-        cascade="all, delete-orphan"
-    )
-    beschaeftigungsverbote: Mapped[List["Beschaeftigungsverbot"]] = relationship(
-        "Beschaeftigungsverbot",
-        back_populates="tenant",
-        cascade="all, delete-orphan"
-    )
-    stillzeiten: Mapped[List["Stillzeit"]] = relationship(
-        "Stillzeit",
-        back_populates="tenant",
-        cascade="all, delete-orphan"
-    )
-    gefaehrdungsbeurteilungen: Mapped[List["Gefaehrdungsbeurteilung"]] = relationship(
-        "Gefaehrdungsbeurteilung",
         back_populates="tenant",
         cascade="all, delete-orphan"
     )

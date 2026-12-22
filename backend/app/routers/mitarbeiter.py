@@ -47,19 +47,27 @@ from app.core.limiter import limiter
 from app.core.rate_limits import RATE_LIMITS
 from app.core.security import hash_password
 from app.db.database import get_db
+from app.models import auth_schemas
 from app.models.kolonne import Kolonne
-from app.models.kolonne_mitglied import KolonneMitglied
 from app.models.mitarbeiter import Mitarbeiter
 from app.models.qualifikation import Qualifikation
 from app.models.rollen import ist_backoffice_rolle
 from app.models.wave5 import MitarbeiterHistorie
 from app.models.zeitmodell import MitarbeiterZeitmodell, Zeitmodell
 from app.repositories.audit_repo import AuditRepo
+from app.repositories.kolonne_repo import KolonneRepo
 from app.services.audit_history_helper import actor_role_for, record_change_history
+from app.services.mitarbeiter_kolonne import assert_kolonne_im_mandanten, sync_kolonne_membership
 from app.services.mitarbeiter_foto_service import (
     delete_mitarbeiter_foto_file,
     load_mitarbeiter_foto,
     save_mitarbeiter_foto,
+)
+from app.services.urlaubskonto_fenster_service import (
+    audit_werte,
+    fenster_aus_stammsatz_uebernehmen,
+    fenster_ist_umgekehrt,
+    letzte_rueckkehr,
 )
 
 router = APIRouter(prefix="/mitarbeiter", tags=["Mitarbeiter"])
@@ -112,6 +120,20 @@ async def _require_mitarbeiter_bearbeiter(
     return await require_tenant_admin(current_user=current_user)
 
 
+def _assert_admin_fuer_rolle_und_rechte(
+    current_user: TokenPayload, *, hat_rolle_oder_rechte: bool
+) -> None:
+    """Delegated editors may update master data, never roles or permission overrides (#304)."""
+    if not hat_rolle_oder_rechte:
+        return
+    actor_role = getattr(getattr(current_user, "mitarbeiter", None), "rolle", None)
+    if actor_role != "admin":
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN,
+            detail="Rolle und Berechtigungen duerfen nur von Administratoren geaendert werden",
+        )
+
+
 class MitarbeiterSummaryResponse(BaseModel):
     id: uuid.UUID
     email: str
@@ -144,7 +166,7 @@ class MitarbeiterCreateRequest(BaseModel):
     vorname: str = Field(..., min_length=1, max_length=80)
     nachname: str = Field(..., min_length=1, max_length=80)
     email: EmailStr
-    password: str = Field(..., min_length=8, max_length=128)
+    password: auth_schemas.GueltigesPasswort
     rolle: str = Field("mitarbeiter")
     kolonne_id: Optional[uuid.UUID] = None
     qualifikation_id: Optional[uuid.UUID] = None
@@ -344,57 +366,6 @@ def _clean_opt(v: Optional[str]) -> Optional[str]:
     return cleaned or None
 
 
-async def _sync_kolonne_membership(
-    db: AsyncSession,
-    *,
-    tenant_id: uuid.UUID,
-    mitarbeiter: Mitarbeiter,
-    target_kolonne_id: Optional[uuid.UUID],
-) -> None:
-    """Haelt mitarbeiter.kolonne_id und kolonne_mitglied konsistent."""
-    if target_kolonne_id is None:
-        return
-    kol = (
-        await db.execute(
-            select(Kolonne).where(Kolonne.tenant_id == tenant_id, Kolonne.id == target_kolonne_id)
-        )
-    ).scalar_one_or_none()
-    if kol is None:
-        raise HTTPException(
-            status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="Kolonne gehoert nicht zum eigenen Mandanten",
-        )
-    existing = (
-        await db.execute(
-            select(KolonneMitglied).where(
-                KolonneMitglied.tenant_id == tenant_id,
-                KolonneMitglied.kolonne_id == target_kolonne_id,
-                KolonneMitglied.user_id == mitarbeiter.id,
-            )
-        )
-    ).scalar_one_or_none()
-    desired_member_role = (
-        "fuehrer"
-        if kol.kolonnenfuehrer_id == mitarbeiter.id or mitarbeiter.rolle == "kolonnenführer"
-        else "mitglied"
-    )
-    if existing is None:
-        db.add(
-            KolonneMitglied(
-                tenant_id=tenant_id,
-                kolonne_id=target_kolonne_id,
-                user_id=mitarbeiter.id,
-                rolle=desired_member_role,
-                ist_haupt=True,
-            )
-        )
-    else:
-        existing.rolle = desired_member_role
-        existing.ist_haupt = True
-    if mitarbeiter.rolle == "kolonnenführer" and kol.kolonnenfuehrer_id is None:
-        kol.kolonnenfuehrer_id = mitarbeiter.id
-
-
 @router.get("/voraussetzungen", response_model=VoraussetzungenResponse)
 @limiter.limit(RATE_LIMITS["history"])
 async def get_voraussetzungen(
@@ -514,6 +485,16 @@ async def create_mitarbeiter(
     db: AsyncSession = Depends(get_db),
 ):
     """Legt einen neuen Mitarbeiter samt Rolle, Stammdaten, optionaler Kolonne & Zeitmodell an."""
+    _assert_admin_fuer_rolle_und_rechte(
+        current_user,
+        hat_rolle_oder_rechte=(
+            data.rolle != "mitarbeiter"
+            or (
+                "berechtigungen_json" in data.model_fields_set
+                and data.berechtigungen_json is not None
+            )
+        ),
+    )
     email_norm = str(data.email).strip().lower()
     duplicate = (
         await db.execute(select(Mitarbeiter.id).where(Mitarbeiter.email == email_norm))
@@ -523,6 +504,11 @@ async def create_mitarbeiter(
             status.HTTP_409_CONFLICT,
             detail="Ein Konto mit dieser E-Mail-Adresse existiert bereits.",
         )
+
+    # The row is flushed before the membership sync looks at the crew: an
+    # unknown or nil id would fail at the foreign key, with a 500.
+    if data.kolonne_id is not None:
+        await assert_kolonne_im_mandanten(db, tenant_id=tenant_id, kolonne_id=data.kolonne_id)
 
     if data.qualifikation_id is not None:
         qual = (
@@ -597,7 +583,7 @@ async def create_mitarbeiter(
     db.add(emp)
     await db.flush()
 
-    await _sync_kolonne_membership(
+    await sync_kolonne_membership(
         db, tenant_id=tenant_id, mitarbeiter=emp, target_kolonne_id=data.kolonne_id
     )
 
@@ -675,6 +661,13 @@ async def update_mitarbeiter(
     db: AsyncSession = Depends(get_db),
 ):
     """Aktualisiert Stammdaten, Rolle, Kolonne, Aktivstatus & protokolliert Lebenszyklus-Historie."""
+    _assert_admin_fuer_rolle_und_rechte(
+        current_user,
+        hat_rolle_oder_rechte=(
+            "rolle" in data.model_fields_set
+            or "berechtigungen_json" in data.model_fields_set
+        ),
+    )
     emp = (
         await db.execute(
             select(Mitarbeiter).where(
@@ -695,6 +688,7 @@ async def update_mitarbeiter(
         "erfasst_eigene_zeit": emp.erfasst_eigene_zeit,
         "erfassungsmodus": getattr(emp, "erfassungsmodus", "kommen_gehen"),
         "is_active": emp.is_active,
+        **audit_werte({"eintrittsdatum": emp.eintrittsdatum, "austrittsdatum": emp.austrittsdatum}),
     }
     old_qual = getattr(emp, "qualifikation_id", None)
     old_abt = emp.abteilung
@@ -702,6 +696,7 @@ async def update_mitarbeiter(
     old_rolle = emp.rolle
     old_modus = getattr(emp, "erfassungsmodus", "kommen_gehen")
     old_active = bool(emp.is_active)
+    alt_fenster = (emp.eintrittsdatum, emp.austrittsdatum)
 
     if data.qualifikation_id is not None:
         qual = (
@@ -782,10 +777,11 @@ async def update_mitarbeiter(
         emp.is_active = data.is_active
 
     if data.clear_kolonne:
-        emp.kolonne_id = None
+        # auch die Mitgliedschaftszeile der bisherigen Haupt-Kolonne: sonst zaehlte
+        # die Person in Matrix und Kollisionsprüfung weiter zur Kolonne (#216)
+        await KolonneRepo(db).haupt_kolonne_aufheben(tenant_id=tenant_id, mitarbeiter=emp)
     elif data.kolonne_id is not None:
-        emp.kolonne_id = data.kolonne_id
-        await _sync_kolonne_membership(
+        await sync_kolonne_membership(
             db, tenant_id=tenant_id, mitarbeiter=emp, target_kolonne_id=data.kolonne_id
         )
 
@@ -814,6 +810,21 @@ async def update_mitarbeiter(
             )
 
     # Austritt / Wiedereintritt
+    neues_verhaeltnis = False
+    if (
+        old_active
+        and alt_fenster[1] is not None
+        and alt_fenster[1] < heute
+        and data.austrittsdatum in (None, alt_fenster[1])
+    ):
+        # An active employee whose exit lies before the last return still
+        # carries the exit of the former employment (state before #117).
+        rueckkehr = await letzte_rueckkehr(db, tenant_id, emp.id)
+        if rueckkehr is not None and alt_fenster[1] <= rueckkehr:
+            emp.austrittsdatum = None
+            if data.eintrittsdatum is None:
+                emp.eintrittsdatum = rueckkehr
+            neues_verhaeltnis = True
     if old_active and not emp.is_active:
         austritt_dt = emp.austrittsdatum or heute
         emp.austrittsdatum = austritt_dt
@@ -845,6 +856,12 @@ async def update_mitarbeiter(
         for zm in open_zms:
             zm.gueltig_bis = max(austritt_dt, zm.gueltig_von)
     elif not old_active and emp.is_active:
+        # The master describes the current employment: it begins on the day
+        # of return and has no end, unless the request says otherwise.
+        if data.eintrittsdatum is None:
+            emp.eintrittsdatum = heute
+        emp.austrittsdatum = data.austrittsdatum
+        neues_verhaeltnis = True
         db.add(
             MitarbeiterHistorie(
                 tenant_id=tenant_id,
@@ -858,6 +875,26 @@ async def update_mitarbeiter(
             )
         )
 
+    # The employment window of the Urlaubskonten follows the master (#117).
+    neu_fenster = (emp.eintrittsdatum, emp.austrittsdatum)
+    if neu_fenster != alt_fenster and fenster_ist_umgekehrt(neu_fenster):
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="austrittsdatum liegt vor eintrittsdatum",
+        )
+    if neu_fenster != alt_fenster or emp.is_active != old_active:
+        await fenster_aus_stammsatz_uebernehmen(
+            db,
+            tenant_id,
+            emp.id,
+            alt=alt_fenster,
+            neu=neu_fenster,
+            neues_verhaeltnis=neues_verhaeltnis,
+            actor_id=current_user.user_id,
+            ip_adresse=request.client.host if request.client else None,
+            user_agent=request.headers.get("User-Agent"),
+        )
+
     await db.flush()
     neu = {
         "rolle": emp.rolle,
@@ -868,6 +905,7 @@ async def update_mitarbeiter(
         "erfasst_eigene_zeit": emp.erfasst_eigene_zeit,
         "erfassungsmodus": getattr(emp, "erfassungsmodus", "kommen_gehen"),
         "is_active": emp.is_active,
+        **audit_werte({"eintrittsdatum": emp.eintrittsdatum, "austrittsdatum": emp.austrittsdatum}),
     }
     await AuditRepo(db).log(
         tenant_id=tenant_id,

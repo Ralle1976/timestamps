@@ -29,9 +29,9 @@ def test_objekt_historie_zeigt_alt_und_neu(client, auth_headers, auth_headers_ad
     data = response.json()
     assert data["entitaet_typ"] == "zeiteintrag"
     assert data["gesamt"] >= 1
-    eintrag = data["items"][0]
-    # Die DB normalisiert die Aktion fuer Zeiteintrag-Updates (Trigger aus 003).
-    assert eintrag["aktion"] == "edit_zeiteintrag"
+    # The DB trigger writes a second row for the same change; which of the two
+    # sorts first depends on the clock, so the entry is picked by its action.
+    eintrag = next(i for i in data["items"] if i["aktion"] == "edit_zeiteintrag")
     assert eintrag["alt_wert"]["notiz"] is None
     assert eintrag["neuer_wert"]["notiz"] == "Nachgetragen: Material geholt"
     assert eintrag["current_hash"]  # Hash-Chain-Verweis vorhanden

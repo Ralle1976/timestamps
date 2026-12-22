@@ -74,7 +74,7 @@ export default function AktionsLeiste(p: Props) {
         {state.modus === 'verschieben' && (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-2">
             <p className="text-sm text-ink">
-              <span className="mr-2 text-[11px] font-semibold uppercase tracking-wide text-ink-muted">Einsatz verschieben</span>
+              <span className="me-2 text-[11px] font-semibold uppercase tracking-wide text-ink-muted">Einsatz verschieben</span>
               <strong className="font-semibold">{state.einsatz.auftrag_name ?? 'Ohne Auftrag'}</strong>
               {' → '}
               {p.spuren.find((s) => s.id === state.zielSpurId)?.name ?? state.zielSpurId}
@@ -119,7 +119,7 @@ function Anleitung({ bestand, aktionen }: { bestand: Props['bestand']; aktionen:
             </li>
           ))}
       </ol>
-      <div className="ml-auto flex flex-wrap items-center gap-3">
+      <div className="ms-auto flex flex-wrap items-center gap-3">
         <p
           role="status"
           aria-live="polite"
@@ -186,7 +186,7 @@ function Fuss({ state, vorschau, pruefung, kannRueckgaengig, speichert, aktionen
               type="button"
               onClick={aktionen.notizLoeschen}
               disabled={speichert}
-              className="ml-2 font-semibold text-primary-ink underline hover:no-underline"
+              className="ms-2 font-semibold text-primary-ink underline hover:no-underline"
             >
               Notiz entfernen
             </button>

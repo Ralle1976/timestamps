@@ -19,7 +19,12 @@ interface Props {
 export const BmfVersionenListe: React.FC<Props> = ({ versionen }) => (
   <div data-testid="bmf-versionen">
     <p className="text-sm font-medium text-ink">Tabellenstände</p>
-    <div className="mt-1 overflow-x-auto">
+    <div
+      tabIndex={0}
+      role="region"
+      aria-label="Tabellenstände der BMF-Pauschalen"
+      className="mt-1 overflow-x-auto"
+    >
       <table
         className="w-full min-w-[28rem] text-sm"
         aria-label="Tabellenstände der BMF-Pauschalen"

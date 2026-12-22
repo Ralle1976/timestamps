@@ -318,7 +318,7 @@ export const ClockInButton: React.FC<ClockInButtonProps> = ({
               data-testid="stamp-btn-gehen"
               className="min-h-[52px] flex-1"
             >
-              <LogOut className="mr-2 h-5 w-5 shrink-0" aria-hidden="true" />
+              <LogOut className="me-2 h-5 w-5 shrink-0" aria-hidden="true" />
               <span className="whitespace-nowrap">Feierabend (Gehen)</span>
             </Button>
           </>

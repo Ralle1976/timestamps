@@ -6,12 +6,18 @@ refresh rotation, logout, password management). Kept separate from
 schemas.py (file-size governance).
 """
 from datetime import datetime
-from typing import Any, Dict, List, Optional
+from typing import Annotated, Any, Dict, List, Optional
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import AfterValidator, BaseModel, Field
 
-MIN_PASSWORD_LENGTH = 8
+from app.core.passwort_regel import PASSWORD_MAX_LENGTH, MIN_PASSWORD_LENGTH, passwort_regel
+
+GueltigesPasswort = Annotated[
+    str,
+    Field(min_length=MIN_PASSWORD_LENGTH, max_length=PASSWORD_MAX_LENGTH),
+    AfterValidator(passwort_regel),
+]
 
 
 class LoginRequest(BaseModel):
@@ -61,12 +67,12 @@ class TokenPairResponse(BaseModel):
 
 class ChangePasswordRequest(BaseModel):
     old_password: str = Field(min_length=1)
-    new_password: str = Field(min_length=MIN_PASSWORD_LENGTH, max_length=128)
+    new_password: GueltigesPasswort
 
 
 class AdminResetPasswordRequest(BaseModel):
     user_id: UUID
-    new_password: str = Field(min_length=MIN_PASSWORD_LENGTH, max_length=128)
+    new_password: GueltigesPasswort
 
 
 class PasswordResetRequest(BaseModel):
@@ -80,7 +86,7 @@ class PasswordResetRequest(BaseModel):
 
 class PasswordResetConfirm(BaseModel):
     token: str = Field(min_length=1, max_length=4096)
-    new_password: str = Field(min_length=MIN_PASSWORD_LENGTH, max_length=128)
+    new_password: GueltigesPasswort
 
 
 class PasswordResetResponse(BaseModel):

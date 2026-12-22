@@ -3,6 +3,8 @@
  * Geld-Eingabe im deutschen Format (Komma), API verlangt "x.xx".
  */
 
+export { heuteString } from '../../utils/planung';
+
 export const inputCls =
   'min-h-[44px] w-full rounded-md border border-ink-strong bg-surface px-3 text-sm text-ink ' +
   'placeholder:text-ink-muted focus:border-primary-600';
@@ -56,10 +58,6 @@ export function toApiDecimal(eingabe: string): string | null {
   const wert = Number(normalisiert);
   if (!Number.isFinite(wert)) return null;
   return wert.toFixed(2);
-}
-
-export function heuteIso(): string {
-  return new Date().toISOString().slice(0, 10);
 }
 
 export interface SatzFormFelder {

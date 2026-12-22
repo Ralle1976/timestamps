@@ -13,8 +13,10 @@ from sqlalchemy.orm import declarative_base
 from sqlalchemy.pool import NullPool
 from sqlalchemy import text
 import structlog
+from starlette.requests import Request
 
 from app.core.config import settings
+from app.db.tenant_binding import bind_tenant_per_transaction
 
 logger = structlog.get_logger()
 
@@ -75,6 +77,9 @@ async def init_db() -> None:
         # bind parameters never end up in an error text or a log: they carry
         # password hashes, reset tokens and personal data
         hide_parameters=True,
+        # Keep DB session timestamps (including to_jsonb(NEW) in audit triggers)
+        # in UTC regardless of Postgres server/database TimeZone (#296).
+        connect_args={"server_settings": {"timezone": "UTC"}},
     )
     if use_null_pool:
         engine_kwargs["poolclass"] = NullPool
@@ -111,9 +116,12 @@ async def close_db() -> None:
         logger.info("database_connections_closed")
 
 
-async def get_db() -> AsyncGenerator[AsyncSession, None]:
+async def get_db(request: Request) -> AsyncGenerator[AsyncSession, None]:
     """
     Dependency to get database session.
+
+    FastAPI injects the request; the annotation has to stay exactly Request
+    (a union such as Request | None is not recognised and breaks the import).
 
     Usage in FastAPI routes:
         @app.get("/")
@@ -127,6 +135,8 @@ async def get_db() -> AsyncGenerator[AsyncSession, None]:
         raise RuntimeError("Database not initialized. Call init_db() first.")
 
     async with _async_session_factory() as session:
+        if settings.DB_RLS_TENANT_BINDING:
+            bind_tenant_per_transaction(session, request.state)
         try:
             yield session
         except Exception as e:

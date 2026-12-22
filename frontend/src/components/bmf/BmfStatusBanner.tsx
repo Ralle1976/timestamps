@@ -93,14 +93,14 @@ export const BmfStatusBanner: React.FC<Props> = ({ aktualitaet, link }) => {
               target="_blank"
               rel="noopener noreferrer"
               data-testid="bmf-quelle-link"
-              className="inline-flex items-center gap-1 font-semibold text-primary-ink hover:underline"
+              className="inline-flex min-h-[44px] sm:min-h-[28px] items-center gap-1 font-semibold text-primary-ink hover:underline"
             >
               Amtliche BMF-Quelle ({quelleHostname(quelleUrl)})
               <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             </a>
           )}
           {link && (
-            <Link to={link.to} className="font-semibold text-primary-ink hover:underline">
+            <Link to={link.to} className="inline-flex min-h-[44px] sm:min-h-[28px] items-center font-semibold text-primary-ink hover:underline">
               {link.label}
             </Link>
           )}

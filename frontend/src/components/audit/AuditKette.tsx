@@ -50,7 +50,7 @@ export const AuditKette: React.FC = () => {
             </span>
           </CardTitle>
           <Button size="sm" variant="ghost" onClick={() => laden(0)} isLoading={laedt}>
-            <RefreshCw className="mr-1 h-4 w-4" aria-hidden />
+            <RefreshCw className="me-1 h-4 w-4" aria-hidden />
             Neu laden
           </Button>
         </div>
@@ -62,7 +62,12 @@ export const AuditKette: React.FC = () => {
         ) : eintraege.length === 0 ? (
           <p className="py-6 text-center text-sm text-ink-muted">Noch keine Audit-Einträge.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label="Audit-Kette"
+            className="overflow-x-auto"
+          >
             <table className="min-w-full text-sm">
               <caption className="sr-only">Audit-Kette, neueste Einträge zuerst</caption>
               <thead className="bg-surface-sunken text-xs uppercase tracking-wide text-ink-muted">
@@ -91,7 +96,7 @@ export const AuditKette: React.FC = () => {
                     </td>
                     <td className="px-2 py-1.5 text-ink">
                       {eintrag.entitaet_typ}
-                      <span className="ml-1 font-mono text-[10px] text-ink-muted">
+                      <span className="ms-1 font-mono text-[10px] text-ink-muted">
                         {eintrag.entitaet_id.slice(0, 8)}…
                       </span>
                     </td>
@@ -110,7 +115,7 @@ export const AuditKette: React.FC = () => {
         {eintraege.length > 0 && eintraege.length % SEITENGROESSE === 0 && (
           <div className="mt-3 flex justify-center">
             <Button variant="ghost" size="sm" onClick={() => laden(offset)} isLoading={laedt}>
-              <ChevronDown className="mr-1 h-4 w-4" aria-hidden />
+              <ChevronDown className="me-1 h-4 w-4" aria-hidden />
               Weitere Einträge
             </Button>
           </div>

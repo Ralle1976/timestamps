@@ -17,7 +17,7 @@ class Settings(BaseSettings):
     # GENERAL
     # =============================================================================
     PROJECT_NAME: str = "TimeStamps API"
-    VERSION: str = "1.4.0"
+    VERSION: str = "1.5.0"
     ENVIRONMENT: str = "development"  # development, staging, production
     API_V1_PREFIX: str = "/api/v1"
 
@@ -40,6 +40,11 @@ class Settings(BaseSettings):
     # DATABASE (self-hosted PostgreSQL 16 + SQLAlchemy asyncpg)
     # =============================================================================
     DATABASE_URL: str
+    # Binds the request's tenant to every transaction get_db opens (#282).
+    # It only isolates anything with a NOBYPASSRLS database role; the
+    # production role keeps BYPASSRLS until the RLS switch-over (ADR-001
+    # addendum), so this stays off there.
+    DB_RLS_TENANT_BINDING: bool = False
 
     # =============================================================================
     # CORS

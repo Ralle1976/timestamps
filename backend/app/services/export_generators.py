@@ -10,7 +10,7 @@ import hashlib
 import io
 import logging
 import xml.etree.ElementTree as ET
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -93,7 +93,7 @@ class ExportGenerators:
         """Generisches XML (kein Standard-Schema — offener Gap BP-020)."""
         root = ET.Element("Export")
         root.set("template", template)
-        root.set("created_at", datetime.utcnow().isoformat())
+        root.set("created_at", datetime.now(timezone.utc).isoformat())
         daten_element = ET.SubElement(root, "Daten")
 
         for i, row in enumerate(data):
@@ -129,7 +129,7 @@ class ExportGenerators:
         export_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
         export_dir.chmod(0o700)
 
-        timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+        timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
         filename = f"{export_job.export_typ}_{timestamp}{extension}"
         file_path = export_dir / filename
         file_path.write_bytes(content)

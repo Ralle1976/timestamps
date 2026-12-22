@@ -193,7 +193,7 @@ export const ZweiStufenHilfeBlock: React.FC = () => {
               </div>
               <p>
                 Beim Ausscheiden bleiben Stempelzeiten erhalten — offene Zeitmodelle werden automatisch zum Austrittsdatum geschlossen. Im Ledger (<strong>Konten +/-</strong> unter Mitarbeiter bzw.{' '}
-                <Link to="/urlaubskonto" className="font-semibold underline">Urlaubskonto</Link>) verbuchen Lohn/Admin signierte Stunden- oder Tageskorrekturen (+/-) mit GoBD-Storno. Leistungen unterscheiden{' '}
+                <Link to="/urlaubskonto" className="font-semibold underline">Urlaubskonto</Link>) verbuchen Lohn/Admin signierte Stunden- oder Tageskorrekturen (+/-) mit GoBD-Storno; im Drawer zeigt „Urlaubskonto (Tage)“ dazu den Stand des Urlaubskontos für das gewählte Jahr. Leistungen unterscheiden{' '}
                 <em>Produktiv/Unproduktiv × Bezahlt/Unbezahlt</em> (z. B. Hinfahrt vs. Rückfahrt), während gesetzliche Pausen sauber in der Anwesenheit bleiben.
               </p>
             </div>
@@ -210,15 +210,15 @@ export const ZweiStufenHilfeBlock: React.FC = () => {
                 <code>/api/v1/analytics/leistungsnachweis</code> + DATEV-Daten abholen).
               </p>
               <p className="mt-1 inline-flex items-center gap-1 text-ink-muted">
-                <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-                Alle Endpunkte &amp; cURL-Beispiele stehen direkt im API-Tab kopierbereit.
+                <Layers className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Alle Endpunkte &amp; cURL-Beispiele stehen direkt im API-Tab kopierbereit.</span>
               </p>
             </div>
 
             <div className="rounded-lg border border-ink-border bg-surface p-3.5 text-xs leading-relaxed text-ink">
               <div className="mb-1.5 flex items-center gap-1.5 text-sm font-semibold">
-                <Palette className="h-4 w-4 text-primary-ink" aria-hidden="true" />
-                5 Optische Design-Varianten &amp; optionales Mitarbeiterfoto
+                <Palette className="h-4 w-4 shrink-0 text-primary-ink" aria-hidden="true" />
+                <span>5 Optische Design-Varianten &amp; optionales Mitarbeiterfoto</span>
               </div>
               <p>
                 Unter <Link to="/einstellungen" className="font-semibold underline">Einstellungen → Design &amp; Branding</Link>{' '}

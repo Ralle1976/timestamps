@@ -6,7 +6,7 @@ backoffice. The run documents the statutory break of closed shifts as marked
 manual pauses - it never touches a shift that already has enough break.
 """
 import uuid
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 import structlog
 from fastapi import APIRouter, Depends, HTTPException, Request, status
@@ -29,7 +29,7 @@ from app.schemas.pausen_automatik import (
     PausenLaufRequest,
 )
 from app.services.pausen_automatik_service import PausenAutomatikService, PausenUngueltig
-from app.utils.schichtpaarung import LOKALE_ZEITZONE, aware
+from app.utils.schichtpaarung import LOKALE_ZEITZONE
 
 logger = structlog.get_logger()
 
@@ -45,7 +45,7 @@ def _audit_kontext(request: Request) -> dict:
 
 def _zeitraum(data: PausenLaufRequest) -> tuple[date, date]:
     """Without a period: yesterday to today (local time)."""
-    heute = aware(datetime.utcnow()).astimezone(LOKALE_ZEITZONE).date()
+    heute = datetime.now(timezone.utc).astimezone(LOKALE_ZEITZONE).date()
     von = data.von or heute - timedelta(days=1)
     bis = data.bis or heute
     return von, bis

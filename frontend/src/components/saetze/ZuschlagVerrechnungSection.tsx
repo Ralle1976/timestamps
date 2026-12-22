@@ -19,7 +19,7 @@ import {
   requestVierAugen,
 } from '../../services';
 import type { Auftrag, VerrechnungssatzResponse, ZuschlagssatzResponse } from '../../types';
-import { heuteIso, inputCls, labelCls, satzBasisRequest, toApiDecimal, eu } from './saetzeShared';
+import { heuteString, inputCls, labelCls, satzBasisRequest, toApiDecimal, eu } from './saetzeShared';
 
 const ZUSCHLAG_TYPEN = ['ueberstunden', 'nacht', 'sonntag', 'feiertag', 'zulage'] as const;
 
@@ -36,7 +36,7 @@ export const ZuschlagVerrechnungSection: React.FC<Props> = ({ qualifikationen })
   const [zQualId, setZQualId] = useState('');
   const [zProzent, setZProzent] = useState('');
   const [zFix, setZFix] = useState('');
-  const [zVon, setZVon] = useState(heuteIso());
+  const [zVon, setZVon] = useState(heuteString());
   const [zBis, setZBis] = useState('');
   const [zGrund, setZGrund] = useState('');
   const [zFehler, setZFehler] = useState<string | null>(null);
@@ -46,7 +46,7 @@ export const ZuschlagVerrechnungSection: React.FC<Props> = ({ qualifikationen })
   const [vAuftragId, setVAuftragId] = useState('');
   const [vLeistung, setVLeistung] = useState('');
   const [vSatz, setVSatz] = useState('');
-  const [vVon, setVVon] = useState(heuteIso());
+  const [vVon, setVVon] = useState(heuteString());
   const [vBis, setVBis] = useState('');
   const [vGrund, setVGrund] = useState('');
   const [vFehler, setVFehler] = useState<string | null>(null);

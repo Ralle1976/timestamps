@@ -1,0 +1,336 @@
+{
+  "server_weg": {
+    "weg": {
+      "oeffnen": {
+        "pfad": "/cockpit",
+        "sitzung": {
+          "isAuthenticated": true,
+          "user": "admin@demo.local"
+        },
+        "tokens": true,
+        "hinweis": true,
+        "login": false
+      },
+      "erneutOffline": {
+        "pfad": "/cockpit",
+        "sitzung": {
+          "isAuthenticated": true,
+          "user": "admin@demo.local"
+        },
+        "tokens": true,
+        "hinweis": true,
+        "login": false
+      },
+      "wiederOnline": {
+        "pfad": "/cockpit",
+        "sitzung": {
+          "isAuthenticated": true,
+          "user": "admin@demo.local"
+        },
+        "tokens": true,
+        "hinweis": false,
+        "login": false
+      },
+      "neuGeladen": {
+        "pfad": "/cockpit",
+        "sitzung": {
+          "isAuthenticated": true,
+          "user": "admin@demo.local"
+        },
+        "tokens": true,
+        "hinweis": false,
+        "login": false
+      }
+    },
+    "hinweis": {
+      "karte": {
+        "oben": 279,
+        "unten": 621,
+        "sichtbarBis": 900,
+        "verdeckt": null,
+        "fokus": false,
+        "fokusName": "Anmeldung konnte nicht geprüft werdenDer"
+      },
+      "knopf": {
+        "oben": 552,
+        "unten": 596,
+        "sichtbarBis": 900,
+        "verdeckt": null,
+        "fokus": false,
+        "fokusName": "Anmeldung konnte nicht geprüft werdenDer"
+      },
+      "knopfHoehe": 44,
+      "kontrast": [],
+      "seitenUeberlauf": 0
+    },
+    "ende": {
+      "pfad": "/cockpit",
+      "sitzung": {
+        "isAuthenticated": true,
+        "user": "admin@demo.local"
+      },
+      "tokens": true,
+      "hinweis": false,
+      "login": false
+    }
+  },
+  "me_500": {
+    "weg": {
+      "oeffnen": {
+        "pfad": "/cockpit",
+        "sitzung": {
+          "isAuthenticated": true,
+          "user": "admin@demo.local"
+        },
+        "tokens": true,
+        "hinweis": true,
+        "login": false
+      },
+      "erneut": {
+        "pfad": "/cockpit",
+        "sitzung": {
+          "isAuthenticated": true,
+          "user": "admin@demo.local"
+        },
+        "tokens": true,
+        "hinweis": true,
+        "login": false
+      },
+      "wiederOnline": {
+        "pfad": "/cockpit",
+        "sitzung": {
+          "isAuthenticated": true,
+          "user": "admin@demo.local"
+        },
+        "tokens": true,
+        "hinweis": false,
+        "login": false
+      }
+    },
+    "hinweis": {
+      "karte": {
+        "oben": 279,
+        "unten": 621,
+        "sichtbarBis": 900,
+        "verdeckt": null,
+        "fokus": false,
+        "fokusName": "Anmeldung konnte nicht geprüft werdenDer"
+      },
+      "knopf": {
+        "oben": 552,
+        "unten": 596,
+        "sichtbarBis": 900,
+        "verdeckt": null,
+        "fokus": false,
+        "fokusName": "Anmeldung konnte nicht geprüft werdenDer"
+      },
+      "knopfHoehe": 44,
+      "kontrast": [],
+      "seitenUeberlauf": 0
+    },
+    "ende": {
+      "pfad": "/cockpit",
+      "sitzung": {
+        "isAuthenticated": true,
+        "user": "admin@demo.local"
+      },
+      "tokens": true,
+      "hinweis": false,
+      "login": false
+    }
+  },
+  "kontrolle_401": {
+    "ende": {
+      "pfad": "/admin/login",
+      "sitzung": {
+        "isAuthenticated": false,
+        "user": null
+      },
+      "tokens": false,
+      "hinweis": false,
+      "login": true
+    }
+  },
+  "altlast_online": {
+    "online": {
+      "pfad": "/cockpit",
+      "sitzung": {
+        "isAuthenticated": true,
+        "user": "admin@demo.local"
+      },
+      "tokens": true,
+      "hinweis": false,
+      "login": false
+    },
+    "ende": {
+      "pfad": "/cockpit",
+      "sitzung": {
+        "isAuthenticated": true,
+        "user": "admin@demo.local"
+      },
+      "tokens": true,
+      "hinweis": false,
+      "login": false
+    }
+  },
+  "altlast_ausfall": {
+    "weg": {
+      "oeffnen": {
+        "pfad": "/cockpit",
+        "sitzung": {
+          "isAuthenticated": false,
+          "user": null
+        },
+        "tokens": true,
+        "hinweis": true,
+        "login": false
+      },
+      "wiederOnline": {
+        "pfad": "/cockpit",
+        "sitzung": {
+          "isAuthenticated": true,
+          "user": "admin@demo.local"
+        },
+        "tokens": true,
+        "hinweis": false,
+        "login": false
+      }
+    },
+    "ende": {
+      "pfad": "/cockpit",
+      "sitzung": {
+        "isAuthenticated": true,
+        "user": "admin@demo.local"
+      },
+      "tokens": true,
+      "hinweis": false,
+      "login": false
+    }
+  },
+  "wurzel_gespeichert": {
+    "weg": {
+      "oeffnen": {
+        "pfad": "/",
+        "sitzung": {
+          "isAuthenticated": true,
+          "user": "admin@demo.local"
+        },
+        "tokens": true,
+        "hinweis": true,
+        "login": false
+      },
+      "wiederOnline": {
+        "pfad": "/cockpit",
+        "sitzung": {
+          "isAuthenticated": true,
+          "user": "admin@demo.local"
+        },
+        "tokens": true,
+        "hinweis": false,
+        "login": false
+      }
+    },
+    "ende": {
+      "pfad": "/cockpit",
+      "sitzung": {
+        "isAuthenticated": true,
+        "user": "admin@demo.local"
+      },
+      "tokens": true,
+      "hinweis": false,
+      "login": false
+    }
+  },
+  "wurzel_altlast": {
+    "weg": {
+      "oeffnen": {
+        "pfad": "/",
+        "sitzung": {
+          "isAuthenticated": false,
+          "user": null
+        },
+        "tokens": true,
+        "hinweis": true,
+        "login": false
+      },
+      "wiederOnline": {
+        "pfad": "/cockpit",
+        "sitzung": {
+          "isAuthenticated": true,
+          "user": "admin@demo.local"
+        },
+        "tokens": true,
+        "hinweis": false,
+        "login": false
+      }
+    },
+    "ende": {
+      "pfad": "/cockpit",
+      "sitzung": {
+        "isAuthenticated": true,
+        "user": "admin@demo.local"
+      },
+      "tokens": true,
+      "hinweis": false,
+      "login": false
+    }
+  },
+  "refresh_ausfall": {
+    "weg": {
+      "oeffnen": {
+        "pfad": "/cockpit",
+        "sitzung": {
+          "isAuthenticated": true,
+          "user": "admin@demo.local"
+        },
+        "tokens": true,
+        "hinweis": true,
+        "login": false
+      },
+      "wiederOnline": {
+        "pfad": "/cockpit",
+        "sitzung": {
+          "isAuthenticated": true,
+          "user": "admin@demo.local"
+        },
+        "tokens": true,
+        "hinweis": false,
+        "login": false
+      }
+    },
+    "ende": {
+      "pfad": "/cockpit",
+      "sitzung": {
+        "isAuthenticated": true,
+        "user": "admin@demo.local"
+      },
+      "tokens": true,
+      "hinweis": false,
+      "login": false
+    }
+  },
+  "wurzel_haengt": {
+    "ende": {
+      "pfad": "/",
+      "sitzung": {
+        "isAuthenticated": false,
+        "user": null
+      },
+      "tokens": true,
+      "hinweis": true,
+      "login": false
+    }
+  },
+  "laufende_sitzung": {
+    "ende": {
+      "pfad": "/urlaubskonto",
+      "sitzung": {
+        "isAuthenticated": true,
+        "user": "admin@demo.local"
+      },
+      "tokens": true,
+      "hinweis": false,
+      "login": false
+    }
+  }
+}

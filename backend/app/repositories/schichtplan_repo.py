@@ -131,10 +131,15 @@ class SchichtplanRepo:
         return list(result.scalars().all())
 
     async def get_zuordnung(self, *, tenant_id: UUID, zuordnung_id: UUID) -> Optional[SchichtZuordnung]:
+        """Eine Zuordnung nach Kennung, mit Zeilensperre: nur der Tausch liest
+        so, und von zwei Tauschen derselben Zeile darf nur der erste gelingen.
+        Der Unique-Index faengt das nicht ab, weil die Tausch-Ziele verschieden
+        sind."""
         stmt = (
             select(SchichtZuordnung)
             .where(SchichtZuordnung.tenant_id == tenant_id)
             .where(SchichtZuordnung.id == zuordnung_id)
+            .with_for_update()
         )
         result = await self.session.execute(stmt)
         return result.scalar_one_or_none()

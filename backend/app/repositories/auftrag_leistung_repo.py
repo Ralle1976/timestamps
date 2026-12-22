@@ -4,7 +4,7 @@ Katalogzugriff fuer Leistungen je Auftrag. Multi-Tenancy: jede Query
 erzwingt tenant_id; Schreib-OPs flushen — Commit/Audit uebernimmt der
 Router in derselben Transaktion (Muster auftrag_repo).
 """
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Optional
 from uuid import UUID
 
@@ -118,7 +118,7 @@ class AuftragsLeistungRepo:
             entry.ist_bezahlt = ist_bezahlt
         if ist_standard is not None:
             entry.ist_standard = ist_standard
-        entry.updated_at = datetime.utcnow()
+        entry.updated_at = datetime.now(timezone.utc)
         await self.session.flush()
         return entry
 
@@ -130,7 +130,7 @@ class AuftragsLeistungRepo:
             return None
         entry.is_active = False
         entry.ist_standard = False
-        entry.updated_at = datetime.utcnow()
+        entry.updated_at = datetime.now(timezone.utc)
         await self.session.flush()
         return entry
 

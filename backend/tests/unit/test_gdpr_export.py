@@ -117,11 +117,45 @@ def audit_log_stub():
     )
 
 
+def urlaubskonto_stub():
+    return SimpleNamespace(
+        id=uuid4(),
+        jahr=2026,
+        jahresanspruch_tage=Decimal("30.0"),
+        uebertrag_tage=Decimal("2.5"),
+        eintrittsdatum=None,
+        austrittsdatum=None,
+        verfallen_am=date(2027, 3, 31),
+        verreichte_tage_snapshot=Decimal("5.0"),
+        vertreter_id=None,
+        notiz="Resturlaub aus 2025",
+        created_at=TS,
+        updated_at=TS,
+    )
+
+
+def konto_bewegung_stub(konto_typ="urlaub", betrag="2.00", grund="Übertrag"):
+    return SimpleNamespace(
+        id=uuid4(),
+        konto_typ=konto_typ,
+        vorgangsart="uebertrag" if konto_typ == "urlaub" else "korrektur",
+        betrag=Decimal(betrag),
+        periode_jahr=2026,
+        periode_monat=3,
+        gueltig_am=date(2026, 3, 15),
+        grund=grund,
+        storniert_bewegung_id=None,
+        created_at=TS,
+    )
+
+
 def repo_mock(
     mitarbeiter=None,
     zeiterfassung=(),
     antraege=(),
     konten=(),
+    urlaubskonten=(),
+    konto_bewegungen=(),
     audit_logs=(),
     gps_consents=(),
     resolved_id=MITARBEITER_ID,
@@ -132,6 +166,8 @@ def repo_mock(
         list_zeiteintraege=AsyncMock(return_value=list(zeiterfassung)),
         list_antraege=AsyncMock(return_value=list(antraege)),
         list_arbeitszeitkonto=AsyncMock(return_value=list(konten)),
+        list_urlaubskonten=AsyncMock(return_value=list(urlaubskonten)),
+        list_konto_bewegungen=AsyncMock(return_value=list(konto_bewegungen)),
         list_audit_log=AsyncMock(return_value=list(audit_logs)),
         list_gps_consents=AsyncMock(return_value=list(gps_consents)),
     )
@@ -271,6 +307,8 @@ async def test_alle_queries_erhalten_tenant_filter():
         repo.list_zeiteintraege,
         repo.list_antraege,
         repo.list_arbeitszeitkonto,
+        repo.list_urlaubskonten,
+        repo.list_konto_bewegungen,
         repo.list_audit_log,
     ):
         args = methode.await_args.args
@@ -392,6 +430,8 @@ async def test_repo_tenant_und_user_filter_in_jeder_list_query():
         ("list_zeiteintraege", (MITARBEITER_ID, TENANT), "zeiteintrag"),
         ("list_antraege", (MITARBEITER_ID, TENANT), "antrag"),
         ("list_arbeitszeitkonto", (MITARBEITER_ID, TENANT), "arbeitszeitkonto"),
+        ("list_urlaubskonten", (MITARBEITER_ID, TENANT), "urlaubskonten"),
+        ("list_konto_bewegungen", (MITARBEITER_ID, TENANT), "konto_bewegungen"),
         ("list_audit_log", (MITARBEITER_ID, TENANT), "audit_log"),
     ]
     for methode_name, args, tabelle in fälle:
@@ -404,6 +444,117 @@ async def test_repo_tenant_und_user_filter_in_jeder_list_query():
         assert "tenant_id" in sql and tabelle in sql, (
             f"{methode_name}: tenant-Filter fehlt ({sql})"
         )
+
+
+async def test_urlaubskonto_kategorie_export_und_formatter():
+    """#101: Selektive Kategorie 'urlaubskonto' liefert Urlaubskonten + Urlaubs-Ledger."""
+    from app.services.gdpr_exporters import CSVExporter, JSONExporter
+
+    uk = urlaubskonto_stub()
+    bw_urlaub = konto_bewegung_stub("urlaub", "2.50", "=CMD|'formula'")
+    bw_ueber = konto_bewegung_stub("ueberstunden", "4.00", "Überstunden März")
+    repo = repo_mock(
+        mitarbeiter=mitarbeiter_stub(),
+        urlaubskonten=[uk],
+        konto_bewegungen=[bw_urlaub],
+    )
+    service = GDPRExportService(db=MagicMock())
+    service.repo = repo
+
+    data = await service.collect_user_data(
+        user_id=MITARBEITER_ID,
+        tenant_id=TENANT,
+        categories=[GDPRDataCategory.URLAUBSKONTO],
+    )
+    repo.list_urlaubskonten.assert_awaited_once_with(MITARBEITER_ID, TENANT)
+    repo.list_konto_bewegungen.assert_awaited_once_with(
+        MITARBEITER_ID, TENANT, konto_typ="urlaub"
+    )
+    repo.list_arbeitszeitkonto.assert_not_awaited()
+    assert len(data.urlaubskonto) == 1
+    assert data.urlaubskonto[0].jahr == 2026
+    assert data.urlaubskonto[0].jahresanspruch_tage == pytest.approx(30.0)
+    assert len(data.konto_bewegungen) == 1
+    assert data.konto_bewegungen[0].konto_typ == "urlaub"
+
+    # CSV-Formula-Injection-Schutz greift auch fuer KontoBewegung.grund
+    csv_text = CSVExporter.export(data).decode("utf-8-sig")
+    assert "Urlaubskonto" in csv_text
+    assert "KontoBewegung" in csv_text
+    assert "'=CMD" in csv_text
+
+    # JSON enthaelt beide Listen
+    json_text = JSONExporter.export(data).decode("utf-8")
+    assert '"urlaubskonto"' in json_text
+    assert '"konto_bewegungen"' in json_text
+
+    # Vollexport laedt alle konto_bewegungen in einem Aufruf (konto_typ=None)
+    repo_full = repo_mock(
+        mitarbeiter=mitarbeiter_stub(),
+        urlaubskonten=[uk],
+        konto_bewegungen=[bw_urlaub, bw_ueber],
+    )
+    service_full = GDPRExportService(db=MagicMock())
+    service_full.repo = repo_full
+    full_data = await service_full.collect_user_data(
+        user_id=MITARBEITER_ID,
+        tenant_id=TENANT,
+        categories=None,
+    )
+    repo_full.list_konto_bewegungen.assert_awaited_once_with(
+        MITARBEITER_ID, TENANT, konto_typ=None
+    )
+    assert len(full_data.konto_bewegungen) == 2
+
+    # Router: categories=urlaubskonto -> 200; ungueltige Kategorie nennt urlaubskonto
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from app.core.auth import get_current_tenant_id, get_current_user
+    from app.core.limiter import limiter
+    from app.db.database import get_db
+    from app.routers import gdpr as gdpr_router
+
+    limiter.reset()
+    test_app = FastAPI()
+    test_app.state.limiter = limiter
+    test_app.include_router(gdpr_router.router, prefix="/api/v1")
+    # the route writes the audit row itself: where it awaits the session, the
+    # mock has to be awaitable
+    audit_session = MagicMock()
+    audit_session.flush = AsyncMock()
+    audit_session.commit = AsyncMock()
+    test_app.dependency_overrides[get_db] = lambda: (yield audit_session)  # type: ignore[misc]
+    test_app.dependency_overrides[get_current_user] = lambda: SimpleNamespace(user_id=MITARBEITER_ID)
+    test_app.dependency_overrides[get_current_tenant_id] = lambda: TENANT
+
+    async def _fake_export(**kwargs):
+        assert kwargs["categories"] == [GDPRDataCategory.URLAUBSKONTO]
+        return (b'{"urlaubskonto": [], "konto_bewegungen": []}', "export.json", "application/json")
+
+    orig_export = gdpr_router.GDPRExportFacade.export_user_data
+    gdpr_router.GDPRExportFacade.export_user_data = staticmethod(_fake_export)
+    try:
+        http = TestClient(test_app)
+        ok = http.get("/api/v1/gdpr/export-my-data/custom?format=json&categories=urlaubskonto")
+        assert ok.status_code == 200
+        # and commits the audit row of the export
+        eintrag = audit_session.add.call_args.args[0]
+        assert eintrag.aktion == "gdpr_export_custom"
+        assert str(eintrag.user_id) == str(MITARBEITER_ID)
+        audit_session.commit.assert_awaited_once()
+        bad = http.get("/api/v1/gdpr/export-my-data/custom?format=json&categories=unbekannt")
+        assert bad.status_code == 400
+        assert "urlaubskonto" in bad.json()["detail"]
+    finally:
+        gdpr_router.GDPRExportFacade.export_user_data = orig_export
+
+
+async def test_repo_list_konto_bewegungen_filters_konto_typ():
+    session = session_mit_results(scalars_result([]))
+    repo = GDPRRepo(session)
+    await repo.list_konto_bewegungen(MITARBEITER_ID, TENANT, konto_typ="urlaub")
+    sql = where_sql(session.execute.await_args.args[0])
+    assert "konto_typ" in sql and "tenant_id" in sql
 
 
 async def test_repo_resolve_mitarbeiter_id_id_zuerst():

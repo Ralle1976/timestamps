@@ -50,8 +50,8 @@
 }
 
 [data-ui-variant="saas_modern"] header,
-[data-ui-variant="saas_modern"] .bg-surface:not(input):not(select):not(textarea):not(button),
-[data-ui-variant="saas_modern"] [role="dialog"] {
+[data-ui-variant="saas_modern"] .bg-surface:not(input):not(select):not(textarea):not(button):not(td):not(th),
+[data-ui-variant="saas_modern"] [role="dialog"]:not(.inset-0) {
   --zr-frame: rgb(var(--zr-border-strong-rgb) / 0.38);
   background-color: rgb(var(--zr-surface-rgb) / 0.80);
   backdrop-filter: blur(16px) saturate(155%);
@@ -63,14 +63,30 @@
 }
 
 [data-theme="dark"][data-ui-variant="saas_modern"] header,
-[data-theme="dark"][data-ui-variant="saas_modern"] .bg-surface:not(input):not(select):not(textarea):not(button),
-[data-theme="dark"][data-ui-variant="saas_modern"] [role="dialog"] {
+[data-theme="dark"][data-ui-variant="saas_modern"] .bg-surface:not(input):not(select):not(textarea):not(button):not(td):not(th),
+[data-theme="dark"][data-ui-variant="saas_modern"] [role="dialog"]:not(.inset-0) {
   --zr-frame: rgba(255, 255, 255, 0.11);
   background-color: rgb(var(--zr-surface-rgb) / 0.78);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.16),
     0 10px 28px -8px rgba(0, 0, 0, 0.62),
     0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+/* Keep drawers, modal panels, fixed mobile nav bars, and sticky headers/bars opaque in both modes so scrolled content never bleeds through. */
+[data-ui-variant="saas_modern"] [role="dialog"]:not(.inset-0),
+[data-theme="dark"][data-ui-variant="saas_modern"] [role="dialog"]:not(.inset-0),
+[data-ui-variant="saas_modern"] [role="dialog"] .bg-surface:not(input):not(select):not(textarea):not(button):not(td):not(th),
+[data-theme="dark"][data-ui-variant="saas_modern"] [role="dialog"] .bg-surface:not(input):not(select):not(textarea):not(button):not(td):not(th),
+[data-ui-variant="saas_modern"] .sticky.bg-surface:not(input):not(select):not(textarea):not(button):not(td):not(th),
+[data-theme="dark"][data-ui-variant="saas_modern"] .sticky.bg-surface:not(input):not(select):not(textarea):not(button):not(td):not(th),
+[data-ui-variant="saas_modern"] nav.fixed.bg-surface,
+[data-theme="dark"][data-ui-variant="saas_modern"] nav.fixed.bg-surface,
+[data-ui-variant="saas_modern"] header.sticky,
+[data-theme="dark"][data-ui-variant="saas_modern"] header.sticky {
+  background-color: rgb(var(--zr-surface-rgb));
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 [data-ui-variant="saas_modern"] .shadow-sm {

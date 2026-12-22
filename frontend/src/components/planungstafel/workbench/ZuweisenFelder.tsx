@@ -58,7 +58,7 @@ export default function ZuweisenFelder({
         <span className={FELD}>
           Ressourcen
           {gewaehlt.length === 0 && (
-            <span className="ml-2 font-normal normal-case tracking-normal">Zellen anmalen oder Haken setzen</span>
+            <span className="ms-2 font-normal normal-case tracking-normal">Zellen anmalen oder Haken setzen</span>
           )}
         </span>
         <div className="flex min-h-[44px] flex-wrap items-center gap-1.5">

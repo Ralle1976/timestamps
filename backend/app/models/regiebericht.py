@@ -6,7 +6,7 @@ als Beweis (bytea + SHA-256-Hash). Nach dem Signieren
 (``status = 'signiert'``) sind Signatur, Positionen und Name
 unveraenderlich - Aenderungen laufen ueber Storno + Neuanlage.
 """
-from datetime import datetime
+from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Any, Optional
 from uuid import UUID, uuid4
@@ -151,15 +151,15 @@ class Regiebericht(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()"),
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()"),
-        onupdate=datetime.utcnow,
+        onupdate=lambda: datetime.now(timezone.utc),
     )
 
     auftrag: Mapped["Auftrag"] = relationship("Auftrag")

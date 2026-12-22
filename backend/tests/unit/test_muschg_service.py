@@ -3,9 +3,22 @@ TimeStamps Backend - MuSchG Service Unit Tests
 Tests für Mutterschutzgesetz-Compliance
 """
 import pytest
-from datetime import date, time, datetime, timedelta
-from unittest.mock import AsyncMock, MagicMock, patch
+from datetime import date, time, timedelta
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, MagicMock
 import uuid
+
+
+def _scalar_one_or_none(value):
+    res = MagicMock()
+    res.scalar_one_or_none.return_value = value
+    return res
+
+
+def _scalars_all(values):
+    res = MagicMock()
+    res.scalars.return_value.all.return_value = values
+    return res
 
 
 class TestProtectionPeriodCalculation:
@@ -130,45 +143,46 @@ class TestSundayWorkBan:
 class TestPregnancyRegistration:
     """Tests für Schwangerschaftsmeldung"""
 
-    @pytest.mark.skip(reason="Async mock setup needs database")
     async def test_register_pregnancy_creates_profile(self):
-        """Test: Schwangerschaftsmeldung erstellt Profil"""
+        """Test: Schwangerschaftsmeldung erstellt Profil mit korrekten Schutzfristen"""
+        from app.models.muschutz import MutterschutzStatus
         from app.services.muschg_service import MuSchGService
 
-        mock_db = AsyncMock()
-        service = MuSchGService(mock_db)
-
         employee_id = uuid.uuid4()
-        expected_date = date(2025, 8, 15)
         tenant_id = uuid.uuid4()
+        expected_date = date(2025, 8, 15)
 
-        mock_db.execute = AsyncMock()
-        mock_db.commit = AsyncMock()
-        mock_db.refresh = AsyncMock()
+        mock_db = AsyncMock()
+        mock_db.execute = AsyncMock(
+            side_effect=[
+                _scalar_one_or_none(SimpleNamespace(id=employee_id, tenant_id=tenant_id)),
+                _scalar_one_or_none(None),
+            ]
+        )
+        mock_db.add = MagicMock()
+        mock_db.flush = AsyncMock()
 
-        result = await service.register_pregnancy(
-            employee_id=str(employee_id),
+        service = MuSchGService(mock_db)
+        profile = await service.register_pregnancy(
+            employee_id=employee_id,
             expected_date=expected_date,
-            tenant_id=str(tenant_id)
+            tenant_id=tenant_id,
         )
 
-        mock_db.execute.assert_called()
+        assert profile.employee_id == employee_id
+        assert profile.tenant_id == tenant_id
+        assert profile.errechneter_entbindungstermin == expected_date
+        assert profile.schutzfrist_beginn == expected_date - timedelta(weeks=6)
+        assert profile.schutzfrist_ende == expected_date + timedelta(weeks=8)
+        assert profile.status == MutterschutzStatus.AKTIV.value
+        mock_db.add.assert_called_once_with(profile)
+        mock_db.flush.assert_awaited_once()
 
     async def test_register_pregnancy_calculates_periods(self):
         """Test: Schutzfristen werden automatisch berechnet"""
         from app.services.muschg_service import MuSchGService
 
-        mock_db = AsyncMock()
-        service = MuSchGService(mock_db)
-
-        employee_id = uuid.uuid4()
         expected_date = date(2025, 8, 15)
-        tenant_id = uuid.uuid4()
-
-        # Mock add and refresh
-        mock_db.add = MagicMock()
-        mock_db.commit = AsyncMock()
-        mock_db.refresh = AsyncMock()
 
         # Verify dates are calculated correctly
         start, end = MuSchGService.calculate_protection_periods(expected_date)
@@ -184,30 +198,38 @@ class TestPregnancyRegistration:
 class TestNursingTime:
     """Tests für Stillzeit-Erfassung nach MuSchG §7"""
 
-    @pytest.mark.skip(reason="Method signature changed - needs update")
     async def test_record_nursing_time(self):
-        """Test: Stillzeit kann erfasst werden"""
+        """Test: Stillzeit wird gegen aktives Mutterschutzprofil erfasst"""
         from app.services.muschg_service import MuSchGService
 
-        mock_db = AsyncMock()
-        service = MuSchGService(mock_db)
-
         employee_id = uuid.uuid4()
+        tenant_id = uuid.uuid4()
+        profile_id = uuid.uuid4()
         today = date.today()
         minutes = 60  # 2x 30min Stillzeit
 
+        mock_db = AsyncMock()
+        mock_db.execute = AsyncMock(
+            return_value=_scalar_one_or_none(SimpleNamespace(id=profile_id))
+        )
         mock_db.add = MagicMock()
-        mock_db.commit = AsyncMock()
-        mock_db.refresh = AsyncMock()
+        mock_db.flush = AsyncMock()
 
+        service = MuSchGService(mock_db)
         result = await service.record_nursing_time(
-            employee_id=str(employee_id),
-            datum=today,
-            dauer_minuten=minutes,
-            tenant_id=str(uuid.uuid4())
+            employee_id=employee_id,
+            nursing_date=today,
+            minutes=minutes,
+            tenant_id=tenant_id,
         )
 
-        mock_db.add.assert_called()
+        assert result.employee_id == employee_id
+        assert result.tenant_id == tenant_id
+        assert result.mutterschutz_profil_id == profile_id
+        assert result.datum == today
+        assert result.dauer_minuten == minutes
+        mock_db.add.assert_called_once_with(result)
+        mock_db.flush.assert_awaited_once()
 
     async def test_nursing_time_min_30_minutes(self):
         """Test: Mindestens 30min Stillzeit erlaubt"""
@@ -223,88 +245,113 @@ class TestNursingTime:
 class TestRiskAssessment:
     """Tests für Gefaehrdungsbeurteilung nach MuSchG §10"""
 
-    @pytest.mark.skip(reason="Method signature changed - needs update")
     async def test_create_risk_assessment(self):
-        """Test: Gefaehrdungsbeurteilung erstellen"""
+        """Test: Gefaehrdungsbeurteilung bewertet Faktoren und leitet Massnahmen ab"""
         from app.services.muschg_service import MuSchGService
 
-        mock_db = AsyncMock()
-        service = MuSchGService(mock_db)
-
         employee_id = uuid.uuid4()
+        tenant_id = uuid.uuid4()
+        profile_id = uuid.uuid4()
         factors = {
-            "heben_schwer": True,
-            "gefahrstoffe": False,
-            "stehend": True,
-            "laerm": False
+            "high_risk": [],
+            "medium_risk": ["stehend", "heben_schwer"],
         }
-        massnahmen = ["Sitzgelegenheit bereitstellen", "Keine schweren Lasten"]
 
+        mock_db = AsyncMock()
+        mock_db.execute = AsyncMock(
+            return_value=_scalar_one_or_none(SimpleNamespace(id=profile_id))
+        )
         mock_db.add = MagicMock()
-        mock_db.commit = AsyncMock()
-        mock_db.refresh = AsyncMock()
+        mock_db.flush = AsyncMock()
 
+        service = MuSchGService(mock_db)
         result = await service.create_risk_assessment(
-            employee_id=str(employee_id),
-            gefaehrdungsfaktoren=factors,
-            massnahmen=massnahmen,
-            tenant_id=str(uuid.uuid4())
+            employee_id=employee_id,
+            factors=factors,
+            tenant_id=tenant_id,
         )
 
-        mock_db.add.assert_called()
+        assert result.employee_id == employee_id
+        assert result.tenant_id == tenant_id
+        assert result.mutterschutz_profil_id == profile_id
+        assert result.gefaehrdungsfaktoren == factors
+        assert result.beurteilung_ergebnis == "EINSCHRAENKUNGEN"
+        assert "Arbeitszeitreduzierung" in result.massnahmen
+        assert result.naechste_beurteilung == date.today() + timedelta(weeks=4)
+        mock_db.add.assert_called_once_with(result)
+        mock_db.flush.assert_awaited_once()
 
 
 @pytest.mark.asyncio
-@pytest.mark.skip(reason="Async mock setup needs database")
 class TestComplianceStatus:
     """Tests für Compliance-Status"""
 
     async def test_green_status_no_issues(self):
-        """Test: GREEN wenn alle Anforderungen erfuellt"""
+        """Test: Compliant vor Schutzfrist ohne Beschaeftigungsverbot"""
         from app.services.muschg_service import MuSchGService
 
-        mock_db = AsyncMock()
-        service = MuSchGService(mock_db)
-
-        # Mock: Profil gefunden, keine Verstoesse
-        mock_profile = MagicMock()
-        mock_profile.status = "AKTIV"
-
-        mock_result = MagicMock()
-        mock_result.scalars.return_value.first.return_value = mock_profile
-        mock_db.execute.return_value = mock_result
-
         employee_id = uuid.uuid4()
-        result = await service.get_compliance_status(str(employee_id))
+        tenant_id = uuid.uuid4()
+        today = date.today()
+        profile = SimpleNamespace(
+            status="AKTIV",
+            schutzfrist_beginn=today + timedelta(days=30),
+            schutzfrist_ende=today + timedelta(days=128),
+        )
 
-        assert result.status in ["GREEN", "YELLOW", "RED"]
+        mock_db = AsyncMock()
+        mock_db.execute = AsyncMock(
+            side_effect=[
+                _scalar_one_or_none(profile),  # get_compliance_status -> profile
+                _scalar_one_or_none(profile),  # check_work_restrictions -> profile
+                _scalars_all([]),              # check_work_restrictions -> bans
+                _scalar_one_or_none(profile),  # check_work_hours -> profile
+            ]
+        )
+
+        service = MuSchGService(mock_db)
+        result = await service.get_compliance_status(employee_id, tenant_id=tenant_id)
+
+        assert result.employee_id == employee_id
+        assert result.is_compliant is True
+        assert result.overall_status == "PRE_PROTECTION_PERIOD"
+        assert result.violations == []
+        assert result.restrictions == []
 
     async def test_red_status_in_protection_period(self):
-        """Test: Status waehrend Schutzfrist (Beschaeftigungsverbot)"""
+        """Test: Status waehrend Schutzfrist meldet absolutes Beschaeftigungsverbot"""
         from app.services.muschg_service import MuSchGService
 
-        mock_db = AsyncMock()
-        service = MuSchGService(mock_db)
-
-        # Mock: Profil in Schutzfrist
-        mock_profile = MagicMock()
-        mock_profile.status = "AKTIV"
-        mock_profile.schutzfrist_beginn = date.today() - timedelta(days=5)
-        mock_profile.schutzfrist_ende = date.today() + timedelta(days=50)
-
-        mock_result = MagicMock()
-        mock_result.scalars.return_value.first.return_value = mock_profile
-        mock_db.execute.return_value = mock_result
-
         employee_id = uuid.uuid4()
-        result = await service.get_compliance_status(str(employee_id))
+        tenant_id = uuid.uuid4()
+        today = date.today()
+        profile = SimpleNamespace(
+            status="AKTIV",
+            schutzfrist_beginn=today - timedelta(days=5),
+            schutzfrist_ende=today + timedelta(days=50),
+        )
 
-        # Waehrend Schutzfrist sollte besonderer Status gelten
-        assert result is not None
+        mock_db = AsyncMock()
+        mock_db.execute = AsyncMock(
+            side_effect=[
+                _scalar_one_or_none(profile),  # get_compliance_status -> profile
+                _scalar_one_or_none(profile),  # check_work_restrictions -> profile
+                _scalars_all([]),              # check_work_restrictions -> bans
+                _scalar_one_or_none(profile),  # check_work_hours -> profile
+                _scalars_all([]),              # _stunden_je_tag -> zeiteintraege
+            ]
+        )
+
+        service = MuSchGService(mock_db)
+        result = await service.get_compliance_status(employee_id, tenant_id=tenant_id)
+
+        assert result.is_compliant is False
+        assert result.overall_status == "NON_COMPLIANT"
+        assert "EMPLOYMENT_BAN_ACTIVE" in result.violations
+        assert any(r.type == "ABSOLUTE_EMPLOYMENT_BAN" for r in result.restrictions)
 
 
 @pytest.mark.asyncio
-@pytest.mark.skip(reason="Async mock setup needs database")
 class TestAbsoluteBan:
     """Tests für absolutes Beschaeftigungsverbot"""
 
@@ -312,38 +359,46 @@ class TestAbsoluteBan:
         """Test: Absolutes Verbot waehrend 6 Wochen vor ET"""
         from app.services.muschg_service import MuSchGService
 
-        mock_db = AsyncMock()
-        service = MuSchGService(mock_db)
-
-        # Datum innerhalb der Schutzfrist
-        expected_date = date.today() + timedelta(days=30)  # ET in 30 Tagen
-        protection_start = expected_date - timedelta(days=42)  # 6 Wochen vor ET
-
-        # Wenn heute nach protection_start liegt
         today = date.today()
+        expected_date = today + timedelta(days=30)
+        protection_start, protection_end = MuSchGService.calculate_protection_periods(expected_date)
+        profile = SimpleNamespace(
+            errechneter_entbindungstermin=expected_date,
+            schutzfrist_beginn=protection_start,
+            schutzfrist_ende=protection_end,
+        )
 
-        if today >= protection_start:
-            result = await service.enforce_absolute_ban(str(uuid.uuid4()), today)
-            assert result is True  # Beschaeftigungsverbot aktiv
+        mock_db = AsyncMock()
+        mock_db.execute = AsyncMock(return_value=_scalar_one_or_none(profile))
+
+        service = MuSchGService(mock_db)
+        result = await service.enforce_absolute_ban(uuid.uuid4(), today, tenant_id=uuid.uuid4())
+
+        assert result is True
 
     async def test_no_ban_before_protection(self):
-        """Test: Kein absolutes Verbot vor Schutzfrist"""
+        """Test: Kein absolutes Verbot vor Schutzfrist ohne Einzelverbot"""
         from app.services.muschg_service import MuSchGService
 
+        today = date.today()
+        profile = SimpleNamespace(
+            errechneter_entbindungstermin=today + timedelta(days=120),
+            schutzfrist_beginn=today + timedelta(days=78),
+            schutzfrist_ende=today + timedelta(days=176),
+        )
+
         mock_db = AsyncMock()
+        mock_db.execute = AsyncMock(
+            side_effect=[
+                _scalar_one_or_none(profile),  # profile lookup
+                _scalar_one_or_none(None),     # no Beschaeftigungsverbot
+            ]
+        )
+
         service = MuSchGService(mock_db)
+        result = await service.enforce_absolute_ban(uuid.uuid4(), today, tenant_id=uuid.uuid4())
 
-        # Mock: Profil mit ET weit in der Zukunft
-        mock_profile = MagicMock()
-        mock_profile.errechneter_entbindungstermin = date.today() + timedelta(days=120)
-        mock_profile.schutzfrist_beginn = date.today() + timedelta(days=78)
-
-        mock_result = MagicMock()
-        mock_result.scalars.return_value.first.return_value = mock_profile
-        mock_db.execute.return_value = mock_result
-
-        result = await service.enforce_absolute_ban(str(uuid.uuid4()), date.today())
-        assert result is False  # Noch kein Beschaeftigungsverbot
+        assert result is False
 
 
 class TestWorkRestrictions:

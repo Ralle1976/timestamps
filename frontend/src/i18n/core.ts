@@ -56,13 +56,28 @@ function interpolate(template: string, vars?: Record<string, string | number>): 
   );
 }
 
+const ARABIC_CHAR_RE = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/;
+const STRONG_LTR_RE = /[A-Za-z\u00C0-\u024F]/;
+
+function ensureRtlLeadForMixedArabic(text: string): string {
+  if (!ARABIC_CHAR_RE.test(text)) return text;
+  for (const ch of text) {
+    if (ARABIC_CHAR_RE.test(ch)) return text;
+    if (STRONG_LTR_RE.test(ch)) return `\u200F${text}`;
+  }
+  return text;
+}
+
 export function translateKey(
   locale: SupportedLocale,
   key: string,
   vars?: Record<string, string | number>
 ): string {
   const localized = getNestedValue(DICTIONARIES[locale], key);
-  if (localized !== null) return interpolate(localized, vars);
+  if (localized !== null) {
+    const out = interpolate(localized, vars);
+    return locale === 'ar' ? ensureRtlLeadForMixedArabic(out) : out;
+  }
   const fallback = getNestedValue(DICTIONARIES.de, key);
   if (fallback !== null) return interpolate(fallback, vars);
   return key;

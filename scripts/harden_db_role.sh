@@ -124,7 +124,12 @@ check_denied "cannot TRUNCATE audit_log" "TRUNCATE audit_log"
 check_denied "cannot ALTER audit_log" "ALTER TABLE audit_log ADD COLUMN probe_should_fail text"
 check_denied "cannot create tables" "CREATE TABLE probe_should_fail (id int)"
 check_denied "cannot create roles" "CREATE ROLE probe_should_fail"
-check_denied "cannot drop the audit trigger" "DROP TRIGGER audit_log_hash_trigger ON audit_log"
+# The trigger name follows the schema (audit_log_hash_trigger is the FUNCTION):
+# take a trigger that really sits on audit_log, and fail if there is none.
+# One name only: DROP TRIGGER takes one trigger, and the count stays at 13.
+AUDIT_TRIGGER="$(docker exec "$DB_CONTAINER" psql -U "$OWNER" -d "$DB_NAME" -At -c "SELECT tgname || ' ON audit_log' FROM pg_trigger WHERE tgrelid = 'audit_log'::regclass AND NOT tgisinternal ORDER BY tgname LIMIT 1")"
+[ -n "$AUDIT_TRIGGER" ] || fail "audit_log has no trigger - the hash chain would not be enforced"
+check_denied "cannot drop the audit trigger" "DROP TRIGGER $AUDIT_TRIGGER"
 check_denied "cannot write alembic_version" "UPDATE alembic_version SET version_num = version_num WHERE false"
 
 echo "RESULT: $((13 - FAILED))/13 checks passed ($FAILED failed)"

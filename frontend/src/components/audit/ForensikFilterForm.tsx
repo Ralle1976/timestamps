@@ -121,7 +121,7 @@ export function ForensikFilterForm({
             type="checkbox"
             checked={filter.nurAnomalien}
             onChange={(event) => onFilter({ nurAnomalien: event.target.checked })}
-            className="h-5 w-5 rounded border-ink-border accent-primary-600"
+            className="h-6 w-6 shrink-0 rounded border-ink-border accent-primary-600"
           />
           Nur Auffälligkeiten
         </label>

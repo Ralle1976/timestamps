@@ -1,0 +1,91 @@
+{
+  "mein-stand": {
+    "werte": [
+      "30,0",
+      "30,0",
+      "0,0",
+      "0,0",
+      "30,5",
+      "-0,5"
+    ],
+    "karten": [
+      {
+        "key": "Jahresanspruch",
+        "x": 16,
+        "y": 180,
+        "breite": 184,
+        "zahl": "30,0",
+        "ueberstand": -75,
+        "gleicheZeile": true,
+        "labelZeilen": 1
+      },
+      {
+        "key": "Anspruch anteilig",
+        "x": 212,
+        "y": 180,
+        "breite": 184,
+        "zahl": "30,0",
+        "ueberstand": -75,
+        "gleicheZeile": true,
+        "labelZeilen": 1
+      },
+      {
+        "key": "Übertrag Vorjahr",
+        "x": 16,
+        "y": 274,
+        "breite": 184,
+        "zahl": "0,0",
+        "ueberstand": -88,
+        "gleicheZeile": true,
+        "labelZeilen": 1
+      },
+      {
+        "key": "Korrekturen (+/-)",
+        "x": 212,
+        "y": 274,
+        "breite": 184,
+        "zahl": "0,0",
+        "ueberstand": -88,
+        "gleicheZeile": true,
+        "labelZeilen": 1
+      },
+      {
+        "key": "Verbraucht",
+        "x": 16,
+        "y": 368,
+        "breite": 184,
+        "zahl": "30,5",
+        "ueberstand": -75,
+        "gleicheZeile": true,
+        "labelZeilen": 1
+      },
+      {
+        "key": "Verbleibend",
+        "x": 212,
+        "y": 368,
+        "breite": 184,
+        "zahl": "-0,5",
+        "ueberstand": -77,
+        "gleicheZeile": true,
+        "labelZeilen": 1
+      }
+    ],
+    "zeilen": 3,
+    "seitenUeberlauf": 0,
+    "deckt": null
+  },
+  "kontenliste": {
+    "badge": "Ausgeschieden",
+    "badgeFrei": true,
+    "seitenUeberlauf": 0
+  },
+  "kollisionen-und-matrix": {
+    "matrix": {
+      "von": "2026-12-14",
+      "bis": "2026-12-27"
+    },
+    "tooltip": "Anna Aktiv: Urlaub (U)\nLohn-Wertung: Bezahlt · mindert Urlaubskonto\nStatus: genehmigt\n14.12.2026 – 15.12.2026\nACHTUNG: Team-Kollision an diesem Tag!",
+    "kollision": "14.12.2026 Kolonne Nord: Anna Aktiv, Ben Bande",
+    "liste": "Anna Aktiv Urlaub: 04.01.2027 – 08.01.2027 Vera Vertreterin Überstundenabbau: 06.01.2027 – 06.01.2027 Ihr Vertreter"
+  }
+}

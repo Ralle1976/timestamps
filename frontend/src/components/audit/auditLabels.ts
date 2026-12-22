@@ -34,6 +34,7 @@ export const AKTION_LABEL: Record<string, string> = {
   create_antrag: 'Antrag gestellt',
   approve_antrag: 'Antrag entschieden',
   withdraw_antrag: 'Antrag zurückgezogen',
+  storniere_antrag: 'Antrag storniert',
   compliance_warning: 'ArbZG-Hinweis',
   branchen_preset_gesetzt: 'Branchen-Preset geändert',
   branchen_flags_gesetzt: 'Modul-Schalter geändert',

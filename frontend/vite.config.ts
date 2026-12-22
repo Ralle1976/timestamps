@@ -18,6 +18,7 @@ const envDate = (process.env.VITE_BUILD_DATE || '').trim()
 const envCacheDir = (process.env.VITE_CACHE_DIR || '').trim()
 const resolvedSha = envSha && envSha !== 'dev' ? envSha.slice(0, 7) : resolveGitMeta('git rev-parse --short HEAD', 'lokal')
 const resolvedDate = envDate && envDate !== 'unknown' ? envDate : resolveGitMeta('git show -s --format=%cs HEAD', new Date().toISOString().slice(0, 10))
+const apiTarget = process.env.VITE_API_URL || 'http://localhost:8000'
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -115,7 +116,14 @@ export default defineConfig({
     host: true,
     proxy: {
       '/api': {
-        target: process.env.VITE_API_URL || 'http://localhost:8000',
+        target: apiTarget,
+        changeOrigin: true
+      },
+      // /health too, as the nginx vhost and the Caddyfile pass it on: without
+      // it the preview answers with the page (SPA fallback), a 200 that says
+      // nothing
+      '/health': {
+        target: apiTarget,
         changeOrigin: true
       }
     }

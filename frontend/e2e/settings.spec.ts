@@ -13,8 +13,20 @@ test.skip(!haveSettingsAccount(), 'E2E_SETTINGS_EMAIL / E2E_SETTINGS_PASSWORD ar
 
 const SERVER_HINWEIS = /Buchstaben, Ziffern/;
 const MAIL_ANTWORT = /Test-E-Mail gesendet|Mailserver|Passwort|Verbindung|Adresse|Demo-Modus/;
+const PRESET_ONBOARDING_DISMISSED_KEY = 'timestamps-preset-onboarding-ausgelassen';
 
 test.describe('Einstellungen (Admin)', () => {
+  test.beforeEach(async ({ page }) => {
+    // Matches clicking "Später" in PresetOnboardingDialog; storageState does not persist sessionStorage.
+    await page.addInitScript((key) => {
+      try {
+        sessionStorage.setItem(key, '1');
+      } catch {
+        // Ignore blocked sessionStorage.
+      }
+    }, PRESET_ONBOARDING_DISMISSED_KEY);
+  });
+
   test('Seite und Navigationseintrag', async ({ page }) => {
     await page.goto('/einstellungen');
     await expect(page.getByRole('heading', { level: 1, name: 'Einstellungen' })).toBeVisible();

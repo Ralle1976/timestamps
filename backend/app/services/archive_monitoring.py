@@ -13,6 +13,7 @@ Verwendung:
 """
 import asyncpg
 from datetime import datetime, date
+from zoneinfo import ZoneInfo
 from typing import Dict, List, Optional
 import smtplib
 from email.mime.text import MIMEText
@@ -296,7 +297,7 @@ class ArchiveMonitor:
 
             <p><strong>Tenant:</strong> {tenant['name']}</p>
             <p><strong>Tabelle:</strong> {table_name}_archive</p>
-            <p><strong>Datum:</strong> {datetime.now().strftime('%d.%m.%Y %H:%M:%S')}</p>
+            <p><strong>Datum:</strong> {datetime.now(ZoneInfo("Europe/Berlin")).strftime('%d.%m.%Y %H:%M:%S %Z')}</p>
 
             <h2>Details:</h2>
             <ul>
@@ -564,7 +565,7 @@ class ArchiveMonitor:
             <h1 class="warning">⚠️ Archivierung überfällig</h1>
 
             <p><strong>Tenant:</strong> {tenant_name}</p>
-            <p><strong>Datum:</strong> {datetime.now().strftime('%d.%m.%Y %H:%M:%S')}</p>
+            <p><strong>Datum:</strong> {datetime.now(ZoneInfo("Europe/Berlin")).strftime('%d.%m.%Y %H:%M:%S %Z')}</p>
 
             <div class="info">
                 <h2>Status:</h2>

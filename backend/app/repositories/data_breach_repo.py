@@ -2,19 +2,26 @@
 TimeStamps Backend - DataBreach Repository
 
 Persistenter Zugriff auf Datenpannen-Register (DSGVO Art. 33/34).
-Ersetzt die vorherige In-Memory-Lösung (data_breach_service._breaches).
 
 Multi-Tenancy: Jede Query erzwingt tenant_id-Filterung aus dem JWT.
 Keine Operation ohne expliziten Tenant-Kontext.
+
+Zeitachse, Benachrichtigungen und Massnahmen liegen in JSONB-Spalten. Jeder
+Eintrag wird als neue Liste zugewiesen - an der geladenen Liste angehaengt
+bliebe die Aenderung fuer SQLAlchemy unsichtbar.
 """
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.data_breach import DataBreach
+
+
+def _jetzt() -> str:
+    return datetime.now(timezone.utc).isoformat()
 
 
 class DataBreachRepo:
@@ -27,17 +34,19 @@ class DataBreachRepo:
         self,
         *,
         tenant_id: UUID,
-        reported_by: UUID,
+        reported_by: Optional[UUID],
         description: str,
         affected_data_categories: Optional[List[str]] = None,
         approximate_data_subjects_count: Optional[int] = None,
-        risk_level: str = "unknown",
-        risk_classification_rationale: Optional[str] = None,
+        status: str,
+        detected_by: Optional[str] = None,
     ) -> DataBreach:
-        reported_at = datetime.utcnow()
+        reported_at = datetime.now(timezone.utc)
         # DSGVO Art. 33(1): 72h-Frist ab Kenntnis
-        from datetime import timedelta
         notification_deadline = reported_at + timedelta(hours=72)
+        erkannt: Dict[str, Any] = {"description": description}
+        if detected_by:
+            erkannt["detected_by"] = detected_by
 
         breach = DataBreach(
             tenant_id=tenant_id,
@@ -46,17 +55,14 @@ class DataBreachRepo:
             description=description,
             affected_data_categories=affected_data_categories,
             approximate_data_subjects_count=approximate_data_subjects_count,
-            risk_level=risk_level,
-            risk_classification_rationale=risk_classification_rationale,
-            status="detected",
+            risk_level="unknown",
+            status=status,
             notification_deadline=notification_deadline,
             notifications=[],
             remediation_logs=[],
-            timeline=[{
-                "timestamp": reported_at.isoformat(),
-                "event_type": "BREACH_DETECTED",
-                "details": {"description": description},
-            }],
+            timeline=[
+                {"timestamp": reported_at.isoformat(), "event_type": "BREACH_DETECTED", "details": erkannt}
+            ],
         )
         self.session.add(breach)
         await self.session.flush()
@@ -92,6 +98,23 @@ class DataBreachRepo:
         result = await self.session.execute(stmt)
         return list(result.scalars().all())
 
+    async def count_for_tenant(self, *, tenant_id: UUID, status: Optional[str] = None) -> int:
+        """Anzahl unter demselben Filter wie list_for_tenant, ueber alle Seiten."""
+        stmt = select(func.count()).select_from(DataBreach).where(DataBreach.tenant_id == tenant_id)
+        if status is not None:
+            stmt = stmt.where(DataBreach.status == status)
+        return int((await self.session.execute(stmt)).scalar_one())
+
+    async def list_zustaende(self, *, tenant_id: UUID) -> List[Any]:
+        """Die fuer Offen/Ueberfaellig noetigen Felder aller Zeilen - unabhaengig vom Seitenausschnitt."""
+        stmt = select(
+            DataBreach.status,
+            DataBreach.risk_level,
+            DataBreach.notification_deadline,
+            DataBreach.authority_notified_at,
+        ).where(DataBreach.tenant_id == tenant_id)
+        return list((await self.session.execute(stmt)).all())
+
     async def update(
         self,
         *,
@@ -103,11 +126,15 @@ class DataBreachRepo:
         if breach is None:
             return None
         for key, value in updates.items():
-            if hasattr(breach, key):
-                setattr(breach, key, value)
-        breach.updated_at = datetime.utcnow()
+            setattr(breach, key, value)
+        breach.updated_at = datetime.now(timezone.utc)
         await self.session.flush()
         return breach
+
+    async def _anhaengen(self, breach: DataBreach, spalte: str, eintrag: Dict[str, Any]) -> None:
+        setattr(breach, spalte, [*(getattr(breach, spalte) or []), eintrag])
+        breach.updated_at = datetime.now(timezone.utc)
+        await self.session.flush()
 
     async def append_timeline(
         self,
@@ -120,15 +147,9 @@ class DataBreachRepo:
         breach = await self.get(tenant_id=tenant_id, breach_id=breach_id)
         if breach is None:
             return None
-        current = breach.timeline or []
-        current.append({
-            "timestamp": datetime.utcnow().isoformat(),
-            "event_type": event_type,
-            "details": details,
-        })
-        breach.timeline = current
-        breach.updated_at = datetime.utcnow()
-        await self.session.flush()
+        await self._anhaengen(
+            breach, "timeline", {"timestamp": _jetzt(), "event_type": event_type, "details": details}
+        )
         return breach
 
     async def append_notification(
@@ -136,27 +157,13 @@ class DataBreachRepo:
         *,
         tenant_id: UUID,
         breach_id: UUID,
-        notified_entity: str,
-        recipient_id: Optional[str],
-        content: str,
-        status: str,
+        eintrag: Dict[str, Any],
     ) -> Optional[DataBreach]:
+        """Traegt einen vom Service gebauten Eintrag ein - mit dessen Kennung, damit Antwort und Register uebereinstimmen."""
         breach = await self.get(tenant_id=tenant_id, breach_id=breach_id)
         if breach is None:
             return None
-        current = breach.notifications or []
-        current.append({
-            "id": str(UUID(int=0)),
-            "breach_id": str(breach_id),
-            "notified_at": datetime.utcnow().isoformat(),
-            "notified_entity": notified_entity,
-            "recipient_id": recipient_id,
-            "content": content,
-            "status": status,
-        })
-        breach.notifications = current
-        breach.updated_at = datetime.utcnow()
-        await self.session.flush()
+        await self._anhaengen(breach, "notifications", eintrag)
         return breach
 
     async def append_remediation(
@@ -164,23 +171,10 @@ class DataBreachRepo:
         *,
         tenant_id: UUID,
         breach_id: UUID,
-        action: str,
-        details: str,
-        actor: str = "System",
+        eintrag: Dict[str, Any],
     ) -> Optional[DataBreach]:
         breach = await self.get(tenant_id=tenant_id, breach_id=breach_id)
         if breach is None:
             return None
-        current = breach.remediation_logs or []
-        current.append({
-            "id": str(UUID(int=0)),
-            "breach_id": str(breach_id),
-            "timestamp": datetime.utcnow().isoformat(),
-            "action": action,
-            "details": details,
-            "actor": actor,
-        })
-        breach.remediation_logs = current
-        breach.updated_at = datetime.utcnow()
-        await self.session.flush()
+        await self._anhaengen(breach, "remediation_logs", eintrag)
         return breach

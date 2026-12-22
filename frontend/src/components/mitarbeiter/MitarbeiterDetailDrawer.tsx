@@ -3,7 +3,7 @@
  * 4 Tabs:
  *  1) Stammdaten & Merkmale (inkl. Ausscheiden mit Datum / Wiedereintritt + Custom Merkmale)
  *  2) Historie (Lebenszyklus: Eintritt, Austritt, Qualifikation, Abteilung, Rolle, Erfassungsmodus)
- *  3) Konten (+/- Ledger fuer Ueberstunden & Urlaub + GoBD-Storno)
+ *  3) Konten (+/- Ledger fuer Ueberstunden & Urlaub + GoBD-Storno) -> MitarbeiterKontenTab
  *  4) Berechtigungen (12 granulare Rechte inkl. Abteilungs-Abschottung Pro/Contra)
  */
 import React, { useCallback, useEffect, useState } from 'react';
@@ -12,44 +12,36 @@ import {
   Camera,
   History,
   Lock,
-  PlusCircle,
   RotateCcw,
   Shield,
   Tag,
   Trash2,
-  UserCheck,
-  UserX,
   Wallet,
   X,
 } from 'lucide-react';
 import { Button, EmployeeAvatar, InlineAlert, Spinner } from '../common';
 import {
-  createArbeitszeitkontoBewegung,
-  createUrlaubBewegung,
   deleteMitarbeiterFoto,
-  getArbeitszeitkontoUebersicht,
   getErrorMessage,
   getMitarbeiterHistorie,
   listMerkmalDefinitionen,
   listMerkmalWerte,
-  listUrlaubBewegungen,
-  stornoArbeitszeitkontoBewegung,
-  stornoUrlaubBewegung,
   updateMitarbeiter,
   updateMitarbeiterBerechtigungen,
   uploadMitarbeiterFoto,
   upsertMerkmalWerte,
 } from '../../services';
 import type {
-  ArbeitszeitkontoUebersicht,
   BerechtigungsProfil,
-  KontoBewegung,
   MerkmalDefinition,
   MitarbeiterHistorieEntry,
   MitarbeiterSummary,
 } from '../../services';
 import type { Qualifikation } from '../../types';
 import { cn } from '../../utils';
+import { fmtDateDE } from './kontoFormat';
+import { MitarbeiterKontenTab } from './MitarbeiterKontenTab';
+import { MitarbeiterLebenszyklusKarte } from './MitarbeiterLebenszyklusKarte';
 
 export type DrawerTab = 'stammdaten' | 'historie' | 'konten' | 'berechtigungen';
 
@@ -80,29 +72,6 @@ const HISTORIE_AKTION_LABELS: Record<string, string> = {
   wiedereintritt: 'Wiedereintritt',
   wechsel: 'Wechsel',
 };
-
-const VORGANG_LABELS: Record<string, string> = {
-  auszahlung: 'Auszahlung',
-  korrektur: 'Korrektur',
-  uebertrag: 'Übertrag',
-  verfall: 'Verfall',
-  storno: 'Storno',
-};
-
-function fmtDeNum(val: number | string, digits = 2, signed = false): string {
-  const num = Number(val);
-  const abs = Math.abs(num).toFixed(digits).replace('.', ',');
-  if (signed) {
-    return `${num >= 0 ? '+' : '-'}${abs}`;
-  }
-  return num < 0 ? `-${abs}` : abs;
-}
-
-function fmtDateDE(iso?: string | null): string {
-  if (!iso) return '';
-  const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})/);
-  return m ? `${m[3]}.${m[2]}.${m[1]}` : iso;
-}
 
 const DEFAULT_BERECHTIGUNGEN_BY_ROLLE: Record<string, BerechtigungsProfil> = {
   admin: {
@@ -252,9 +221,6 @@ export const MitarbeiterDetailDrawer: React.FC<Props> = ({
   const [telefon, setTelefon] = useState(employee.telefon ?? '');
   const [qualifikationId, setQualifikationId] = useState(employee.qualifikation_id ?? '');
   const [eintrittsdatum, setEintrittsdatum] = useState(employee.eintrittsdatum ?? '');
-  const [austrittsdatum, setAustrittsdatum] = useState(
-    employee.austrittsdatum ?? new Date().toISOString().slice(0, 10)
-  );
   const [emailPrivat, setEmailPrivat] = useState(employee.email_privat ?? '');
   const [telefonPrivat, setTelefonPrivat] = useState(employee.telefon_privat ?? '');
   const [savingStamm, setSavingStamm] = useState(false);
@@ -268,21 +234,6 @@ export const MitarbeiterDetailDrawer: React.FC<Props> = ({
   // Tab 2: Historie
   const [historie, setHistorie] = useState<MitarbeiterHistorieEntry[]>([]);
   const [loadingHistorie, setLoadingHistorie] = useState(false);
-
-  // Tab 3: Konten (+/-)
-  const [kontoJahr, setKontoJahr] = useState(new Date().getFullYear());
-  const [kontoTyp, setKontoTyp] = useState<'ueberstunden' | 'urlaub'>('ueberstunden');
-  const [azkUebersicht, setAzkUebersicht] = useState<ArbeitszeitkontoUebersicht | null>(null);
-  const [urlaubBew, setUrlaubBew] = useState<KontoBewegung[]>([]);
-  const [loadingKonten, setLoadingKonten] = useState(false);
-  const [vorgangsart, setVorgangsart] = useState<'auszahlung' | 'korrektur' | 'uebertrag' | 'verfall'>('auszahlung');
-  const [betragStr, setBetragStr] = useState('-8.00');
-  const [gueltigAm, setGueltigAm] = useState(new Date().toISOString().slice(0, 10));
-  const [periodeMonat, setPeriodeMonat] = useState<string>(String(new Date().getMonth() + 1));
-  const [kontoGrund, setKontoGrund] = useState('');
-  const [bookingKonto, setBookingKonto] = useState(false);
-  const [stornoTargetId, setStornoTargetId] = useState<string | null>(null);
-  const [stornoGrund, setStornoGrund] = useState('');
 
   // Tab 4: Berechtigungen
   const roleDefaults =
@@ -334,30 +285,13 @@ export const MitarbeiterDetailDrawer: React.FC<Props> = ({
     }
   }, [employee.id]);
 
-  const ladeKonten = useCallback(async () => {
-    setLoadingKonten(true);
-    try {
-      const [azk, urlaub] = await Promise.all([
-        getArbeitszeitkontoUebersicht({ user_id: employee.id, jahr: kontoJahr }),
-        listUrlaubBewegungen({ user_id: employee.id, jahr: kontoJahr }),
-      ]);
-      setAzkUebersicht(azk);
-      setUrlaubBew(urlaub);
-    } catch (err) {
-      setFehler(getErrorMessage(err));
-    } finally {
-      setLoadingKonten(false);
-    }
-  }, [employee.id, kontoJahr]);
-
   useEffect(() => {
     void ladeMerkmale();
   }, [ladeMerkmale]);
 
   useEffect(() => {
     if (tab === 'historie') void ladeHistorie();
-    if (tab === 'konten') void ladeKonten();
-  }, [tab, ladeHistorie, ladeKonten]);
+  }, [tab, ladeHistorie]);
 
   const handleSaveStammdaten = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -452,101 +386,6 @@ export const MitarbeiterDetailDrawer: React.FC<Props> = ({
     }
   };
 
-  const handleLifecycleChange = async (aktiv: boolean) => {
-    setSavingStamm(true);
-    setFehler(null);
-    setHinweis(null);
-    try {
-      const updated = await updateMitarbeiter(employee.id, {
-        is_active: aktiv,
-        ...(!aktiv ? { austrittsdatum: austrittsdatum || new Date().toISOString().slice(0, 10) } : {}),
-      });
-      onUpdated(updated);
-      setHinweis(
-        aktiv
-          ? 'Wiedereintritt aktiviert.'
-          : 'Mitarbeiter deaktiviert; offene Zeitmodelle wurden automatisch zum Austrittsdatum beendet.'
-      );
-      if (tab === 'historie') await ladeHistorie();
-    } catch (err) {
-      setFehler(getErrorMessage(err));
-    } finally {
-      setSavingStamm(false);
-    }
-  };
-
-  const handleBookBewegung = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const betragNum = Number(betragStr.replace(',', '.'));
-    if (!Number.isFinite(betragNum) || betragNum === 0) {
-      setFehler('Bitte einen Betrag ungleich 0 angeben (+ für Gutschrift, - für Auszahlung/Abzug).');
-      return;
-    }
-    if (kontoGrund.trim().length < 3) {
-      setFehler('Bitte eine Begründung mit mindestens 3 Zeichen angeben.');
-      return;
-    }
-    setBookingKonto(true);
-    setFehler(null);
-    setHinweis(null);
-    try {
-      const monatNum = periodeMonat ? Number(periodeMonat) : undefined;
-      if (kontoTyp === 'ueberstunden') {
-        const art = vorgangsart === 'korrektur' ? 'korrektur' : 'auszahlung';
-        await createArbeitszeitkontoBewegung({
-          user_id: employee.id,
-          vorgangsart: art,
-          betrag: betragNum,
-          gueltig_am: gueltigAm,
-          periode_jahr: Number(gueltigAm.slice(0, 4)) || kontoJahr,
-          periode_monat: monatNum,
-          grund: kontoGrund.trim(),
-        });
-      } else {
-        await createUrlaubBewegung({
-          user_id: employee.id,
-          vorgangsart,
-          betrag: betragNum,
-          gueltig_am: gueltigAm,
-          periode_jahr: Number(gueltigAm.slice(0, 4)) || kontoJahr,
-          periode_monat: monatNum,
-          grund: kontoGrund.trim(),
-        });
-      }
-      setKontoGrund('');
-      setHinweis('Konto-Bewegung GoBD-konform gebucht.');
-      await ladeKonten();
-    } catch (err) {
-      setFehler(getErrorMessage(err));
-    } finally {
-      setBookingKonto(false);
-    }
-  };
-
-  const handleStorno = async (bewegung: KontoBewegung) => {
-    if (stornoGrund.trim().length < 3) {
-      setFehler('Storno-Begründung muss mindestens 3 Zeichen haben.');
-      return;
-    }
-    setBookingKonto(true);
-    setFehler(null);
-    try {
-      if (bewegung.konto_typ === 'ueberstunden') {
-        await stornoArbeitszeitkontoBewegung(bewegung.id, stornoGrund.trim());
-      } else {
-        await stornoUrlaubBewegung(bewegung.id, stornoGrund.trim());
-      }
-      setStornoTargetId(null);
-      setStornoGrund('');
-      setHinweis('Gegenbuchung (Storno) verbucht.');
-      await ladeKonten();
-    } catch (err) {
-      setFehler(getErrorMessage(err));
-    } finally {
-      setBookingKonto(false);
-    }
-  };
-
   const handleSavePermissions = async () => {
     setSavingPerms(true);
     setFehler(null);
@@ -580,12 +419,6 @@ export const MitarbeiterDetailDrawer: React.FC<Props> = ({
 
   const isAdminTarget = employee.rolle === 'admin';
   const isReadonlyTarget = employee.rolle === 'pruefer_readonly';
-  const aktivStornierteIds = new Set(
-    [...(azkUebersicht?.bewegungen ?? []), ...urlaubBew]
-      .map((b) => b.storniert_bewegung_id)
-      .filter(Boolean)
-  );
-
   return (
     <div
       className="fixed inset-0 z-50 flex justify-end bg-black/45"
@@ -746,7 +579,7 @@ export const MitarbeiterDetailDrawer: React.FC<Props> = ({
                         data-testid="drawer-foto-delete"
                         onClick={() => void handleFotoDelete()}
                       >
-                        <Trash2 className="mr-1 h-3.5 w-3.5 text-danger-600" aria-hidden="true" />
+                        <Trash2 className="me-1 h-3.5 w-3.5 text-danger-600" aria-hidden="true" />
                         Entfernen
                       </Button>
                     )}
@@ -899,56 +732,12 @@ export const MitarbeiterDetailDrawer: React.FC<Props> = ({
 
               {/* Ausscheiden / Wiedereintritt */}
               {canEdit && (
-                <div className="rounded-lg border border-ink-border p-4">
-                  <h3 className="flex items-center gap-2 font-semibold text-ink">
-                    {employee.is_active ? (
-                      <>
-                        <UserX className="h-4 w-4 text-red-600" aria-hidden="true" />
-                        Ausscheiden erfassen (GoBD-sicher statt Löschen)
-                      </>
-                    ) : (
-                      <>
-                        <UserCheck className="h-4 w-4 text-emerald-600" aria-hidden="true" />
-                        Wiedereintritt aktivieren
-                      </>
-                    )}
-                  </h3>
-                  {employee.is_active ? (
-                    <div className="mt-3 flex flex-wrap items-end gap-3">
-                      <div>
-                        <label className="mb-1 block text-xs font-medium text-ink">Austrittsdatum</label>
-                        <input
-                          type="date"
-                          value={austrittsdatum}
-                          onChange={(e) => setAustrittsdatum(e.target.value)}
-                          className="min-h-[44px] rounded-md border border-ink-border bg-surface px-3 py-2 text-sm text-ink"
-                        />
-                      </div>
-                      <Button
-                        type="button"
-                        variant="danger"
-                        isLoading={savingStamm}
-                        onClick={() => void handleLifecycleChange(false)}
-                      >
-                        Ausscheiden speichern &amp; Konto sperren
-                      </Button>
-                      <p className="w-full text-xs text-ink-muted">
-                        Beendet offene Zeitmodell-Zuweisungen sauber zum Austrittsdatum und sperrt aktive Sitzungen sofort. Alle historischen Stempelzeiten bleiben erhalten.
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="mt-3 flex flex-wrap items-center gap-3">
-                      <Button
-                        type="button"
-                        variant="success"
-                        isLoading={savingStamm}
-                        onClick={() => void handleLifecycleChange(true)}
-                      >
-                        Wiedereintritt durchführen (Konto reaktivieren)
-                      </Button>
-                    </div>
-                  )}
-                </div>
+                <MitarbeiterLebenszyklusKarte
+                  employee={employee}
+                  onUpdated={onUpdated}
+                  onFehler={setFehler}
+                  onHinweis={setHinweis}
+                />
               )}
 
               {/* Individuelle Merkmale */}
@@ -969,7 +758,7 @@ export const MitarbeiterDetailDrawer: React.FC<Props> = ({
                           <label className="mb-1 block text-xs font-medium text-ink">
                             {d.bezeichnung}
                             {d.dsgvo_relevant && (
-                              <span className="ml-1.5 rounded bg-amber-100 px-1 py-0.5 text-[10px] text-amber-900">
+                              <span className="ms-1.5 rounded bg-amber-100 px-1 py-0.5 text-[10px] text-amber-900">
                                 DSGVO
                               </span>
                             )}
@@ -1073,254 +862,14 @@ export const MitarbeiterDetailDrawer: React.FC<Props> = ({
             </div>
           )}
 
-          {/* TAB 3: KONTEN (+/- LEDGER) */}
-          {tab === 'konten' && (
-            <div className="space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setKontoTyp('ueberstunden')}
-                    className={cn(
-                      'min-h-[40px] rounded-md px-3 py-1.5 text-sm font-medium',
-                      kontoTyp === 'ueberstunden'
-                        ? 'bg-primary-600 text-primary-contrast'
-                        : 'border border-ink-border bg-surface text-ink'
-                    )}
-                  >
-                    Überstundenkonto (Std)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setKontoTyp('urlaub')}
-                    className={cn(
-                      'min-h-[40px] rounded-md px-3 py-1.5 text-sm font-medium',
-                      kontoTyp === 'urlaub'
-                        ? 'bg-primary-600 text-primary-contrast'
-                        : 'border border-ink-border bg-surface text-ink'
-                    )}
-                  >
-                    Urlaubskonto (Tage)
-                  </button>
-                </div>
-                <div className="flex items-center gap-2">
-                  <label className="text-xs font-medium text-ink">Jahr:</label>
-                  <input
-                    type="number"
-                    min={2020}
-                    max={2100}
-                    value={kontoJahr}
-                    onChange={(e) => setKontoJahr(Number(e.target.value) || new Date().getFullYear())}
-                    className="w-24 min-h-[40px] rounded-md border border-ink-border bg-surface px-2.5 py-1 text-sm text-ink"
-                  />
-                </div>
-              </div>
-
-              {loadingKonten ? (
-                <Spinner size="md" className="py-8" />
-              ) : (
-                <>
-                  {kontoTyp === 'ueberstunden' && azkUebersicht && (
-                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                      <div className="rounded-lg border border-ink-border bg-surface-sunken p-3">
-                        <div className="text-xs text-ink-muted">Soll gesamt</div>
-                        <div className="mt-1 font-mono text-lg font-bold text-ink">
-                          {fmtDeNum(azkUebersicht.soll_stunden_gesamt)} Std
-                        </div>
-                      </div>
-                      <div className="rounded-lg border border-ink-border bg-surface-sunken p-3">
-                        <div className="text-xs text-ink-muted">Ist gesamt</div>
-                        <div className="mt-1 font-mono text-lg font-bold text-ink">
-                          {fmtDeNum(azkUebersicht.ist_stunden_gesamt)} Std
-                        </div>
-                      </div>
-                      <div className="rounded-lg border border-ink-border bg-surface-sunken p-3">
-                        <div className="text-xs text-ink-muted">Bewegungen (+/-)</div>
-                        <div className="mt-1 font-mono text-lg font-bold text-ink">
-                          {fmtDeNum(azkUebersicht.bewegungen_summe_stunden, 2, true)} Std
-                        </div>
-                      </div>
-                      <div className="rounded-lg border border-primary-600/40 bg-surface-sunken p-3">
-                        <div className="text-xs text-ink-muted">Aktueller Saldo</div>
-                        <div className="mt-1 font-mono text-lg font-bold text-primary-ink">
-                          {fmtDeNum(azkUebersicht.aktueller_saldo_stunden)} Std
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {canBookAccounts && (
-                    <form onSubmit={handleBookBewegung} className="space-y-3 rounded-lg border border-ink-border p-4">
-                      <div className="flex items-center justify-between gap-2">
-                        <h4 className="flex items-center gap-1.5 font-semibold text-ink">
-                          <PlusCircle className="h-4 w-4 text-primary-ink" aria-hidden="true" />
-                          Bewegung buchen (+ Gutschrift / - Auszahlung bzw. Abzug)
-                        </h4>
-                        <span className="text-xs text-ink-muted">GoBD-fest</span>
-                      </div>
-                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                        <div>
-                          <label className="mb-1 block text-xs font-medium text-ink">Vorgangsart</label>
-                          <select
-                            value={vorgangsart}
-                            onChange={(e) => setVorgangsart(e.target.value as typeof vorgangsart)}
-                            className="w-full min-h-[44px] rounded-md border border-ink-border bg-surface px-3 py-2 text-sm text-ink"
-                          >
-                            <option value="auszahlung">Auszahlung (z. B. - Stunden/Tage)</option>
-                            <option value="korrektur">Korrektur (+/-)</option>
-                            {kontoTyp === 'urlaub' && <option value="uebertrag">Übertrag (+)</option>}
-                            {kontoTyp === 'urlaub' && <option value="verfall">Verfall (-)</option>}
-                          </select>
-                        </div>
-                        <div>
-                          <label className="mb-1 block text-xs font-medium text-ink">
-                            Betrag ({kontoTyp === 'ueberstunden' ? 'Std +/-' : 'Tage +/-'}) *
-                          </label>
-                          <input
-                            type="text"
-                            required
-                            value={betragStr}
-                            onChange={(e) => setBetragStr(e.target.value)}
-                            placeholder="-8.00 oder +4.50"
-                            className="w-full min-h-[44px] rounded-md border border-ink-border bg-surface px-3 py-2 font-mono text-sm text-ink"
-                          />
-                        </div>
-                        <div>
-                          <label className="mb-1 block text-xs font-medium text-ink">Gültig am</label>
-                          <input
-                            type="date"
-                            required
-                            value={gueltigAm}
-                            onChange={(e) => setGueltigAm(e.target.value)}
-                            className="w-full min-h-[44px] rounded-md border border-ink-border bg-surface px-3 py-2 text-sm text-ink"
-                          />
-                        </div>
-                        <div>
-                          <label className="mb-1 block text-xs font-medium text-ink">Periode Monat (für Lohn-Sperrprüfung)</label>
-                          <select
-                            value={periodeMonat}
-                            onChange={(e) => setPeriodeMonat(e.target.value)}
-                            className="w-full min-h-[44px] rounded-md border border-ink-border bg-surface px-3 py-2 text-sm text-ink"
-                          >
-                            <option value="">Ohne Monatsbindung</option>
-                            {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
-                              <option key={m} value={String(m)}>
-                                Monat {String(m).padStart(2, '0')}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                        <div className="sm:col-span-2">
-                          <label className="mb-1 block text-xs font-medium text-ink">Begründung *</label>
-                          <input
-                            type="text"
-                            required
-                            minLength={3}
-                            value={kontoGrund}
-                            onChange={(e) => setKontoGrund(e.target.value)}
-                            placeholder="z. B. Überstundenauszahlung laut Lohnabrechnung 06/2026"
-                            className="w-full min-h-[44px] rounded-md border border-ink-border bg-surface px-3 py-2 text-sm text-ink"
-                          />
-                        </div>
-                      </div>
-                      <div className="flex justify-end">
-                        <Button type="submit" isLoading={bookingKonto}>
-                          Bewegung verbuchen
-                        </Button>
-                      </div>
-                    </form>
-                  )}
-
-                  {/* Ledger Tabelle */}
-                  <div className="overflow-x-auto rounded-lg border border-ink-border">
-                    <table className="min-w-full divide-y divide-ink-border text-sm">
-                      <thead className="bg-surface-sunken text-left text-xs font-semibold text-ink-muted">
-                        <tr>
-                          <th className="px-3 py-2">Datum</th>
-                          <th className="px-3 py-2">Vorgang</th>
-                          <th className="px-3 py-2 text-right">Betrag</th>
-                          <th className="px-3 py-2">Begründung</th>
-                          <th className="px-3 py-2 text-right">GoBD-Storno</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-ink-border">
-                        {(kontoTyp === 'ueberstunden'
-                          ? azkUebersicht?.bewegungen ?? []
-                          : urlaubBew
-                        ).map((b) => {
-                          const isStornoRow = b.vorgangsart === 'storno';
-                          const alreadyStorniert = aktivStornierteIds.has(b.id);
-                          return (
-                            <tr key={b.id}>
-                              <td className="px-3 py-2 font-mono text-xs text-ink">{fmtDateDE(b.gueltig_am)}</td>
-                              <td className="px-3 py-2 text-xs font-semibold text-ink">
-                                {VORGANG_LABELS[b.vorgangsart] ?? b.vorgangsart}
-                              </td>
-                              <td
-                                className={cn(
-                                  'px-3 py-2 text-right font-mono font-semibold',
-                                  Number(b.betrag) >= 0 ? 'text-emerald-700' : 'text-red-700'
-                                )}
-                              >
-                                {fmtDeNum(b.betrag, 2, true)}{' '}
-                                {kontoTyp === 'ueberstunden' ? 'Std' : 'Tage'}
-                              </td>
-                              <td className="px-3 py-2 text-xs text-ink">{b.grund}</td>
-                              <td className="px-3 py-2 text-right">
-                                {canBookAccounts && !isStornoRow && !alreadyStorniert ? (
-                                  stornoTargetId === b.id ? (
-                                    <div className="flex items-center justify-end gap-1.5">
-                                      <input
-                                        type="text"
-                                        value={stornoGrund}
-                                        onChange={(e) => setStornoGrund(e.target.value)}
-                                        placeholder="Stornogrund..."
-                                        className="w-36 rounded border border-ink-border bg-surface px-2 py-1 text-xs"
-                                      />
-                                      <Button
-                                        size="sm"
-                                        variant="danger"
-                                        onClick={() => void handleStorno(b)}
-                                      >
-                                        OK
-                                      </Button>
-                                      <Button
-                                        size="sm"
-                                        variant="secondary"
-                                        onClick={() => setStornoTargetId(null)}
-                                      >
-                                        ×
-                                      </Button>
-                                    </div>
-                                  ) : (
-                                    <Button
-                                      size="sm"
-                                      variant="secondary"
-                                      onClick={() => {
-                                        setStornoTargetId(b.id);
-                                        setStornoGrund('');
-                                      }}
-                                    >
-                                      <RotateCcw className="mr-1 h-3 w-3" aria-hidden="true" />
-                                      Stornieren
-                                    </Button>
-                                  )
-                                ) : (
-                                  <span className="text-xs text-ink-muted">
-                                    {isStornoRow ? 'Stornobuchung' : alreadyStorniert ? 'Storniert' : '—'}
-                                  </span>
-                                )}
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                </>
-              )}
-            </div>
-          )}
+          {/* TAB 3: KONTEN (+/- LEDGER) lives in MitarbeiterKontenTab, incl. the vacation balance (#108) */}
+          <MitarbeiterKontenTab
+            employee={employee}
+            aktiv={tab === 'konten'}
+            canBookAccounts={canBookAccounts}
+            setFehler={setFehler}
+            setHinweis={setHinweis}
+          />
 
           {/* TAB 4: GRANULARE BERECHTIGUNGEN */}
           {tab === 'berechtigungen' && (
@@ -1451,7 +1000,7 @@ export const MitarbeiterDetailDrawer: React.FC<Props> = ({
                     isLoading={savingPerms}
                     onClick={() => void handleResetPermissions()}
                   >
-                    <RotateCcw className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                    <RotateCcw className="me-1.5 h-4 w-4" aria-hidden="true" />
                     Auf Rollen-Standard zurücksetzen
                   </Button>
                   <Button type="button" isLoading={savingPerms} onClick={() => void handleSavePermissions()}>

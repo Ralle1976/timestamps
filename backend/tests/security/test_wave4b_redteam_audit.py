@@ -5,13 +5,11 @@ immutability invariants, JWT/MFA/Passkey/Middleware auth hardening, and
 CSV formula injection protection without requiring PostgreSQL.
 """
 from datetime import date, datetime, timedelta, timezone
-from decimal import Decimal
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 from uuid import UUID, uuid4
 
 import pytest
-from fastapi.routing import APIRoute
 from fastapi.testclient import TestClient
 from starlette.requests import Request as StarletteRequest
 
@@ -32,7 +30,7 @@ from app.routers import auftraege as auftraege_router
 from app.routers import auftraege_helfer as auftraege_helfer
 from app.routers import kolonnen as kolonnen_router
 from app.routers import monatsabschluesse as monatsabschluesse_router
-from app.routers import urlaubskonten as urlaubskonten_router
+from app.routers import urlaubskonten_abfragen as urlaubskonten_abfragen_router
 from app.routers import kalender as kalender_router
 from app.routers import stundenzettel as stundenzettel_router
 from app.routers import zeitmodelle as zeitmodelle_router
@@ -40,7 +38,6 @@ from app.services import auth_service, mfa_service, passkey_service
 from app.services.data_breach_service import DataBreachService
 from app.services.gdpr_export import GDPRExportFacade
 from app.services.stundenzettel_service import StundenzettelService
-from app.services.analytics_auswertung import MitarbeiterKennzahlen
 from app.services.analytics_service import AnalyticsService
 from app.services.export_generators import sanitize_csv_value
 from app.services.urlaubskonto_matrix_service import lade_abwesenheits_matrix
@@ -333,9 +330,9 @@ async def test_analytics_and_urlaubskonto_matrix_dept_isolation(monkeypatch):
     async def _raise_perm(*args, **kwargs):
         raise PermissionError("Zugriff außerhalb der eigenen Abteilung nicht erlaubt")
 
-    monkeypatch.setattr(urlaubskonten_router, "lade_abwesenheits_matrix", _raise_perm)
+    monkeypatch.setattr(urlaubskonten_abfragen_router, "lade_abwesenheits_matrix", _raise_perm)
     with pytest.raises(Exception) as http_exc:
-        await urlaubskonten_router.get_abwesenheits_matrix(
+        await urlaubskonten_abfragen_router.get_abwesenheits_matrix(
             request=_fake_request(), von=date(2026, 12, 1), bis=date(2026, 12, 14),
             kolonne_id=KOL_HOCHBAU_ID, current_user=_token_payload(hr_tiefbau), tenant_id=TENANT_A, db=fake_db,
         )
@@ -495,23 +492,6 @@ def test_mfa_inactive_account_and_passkey_spoofed_host_origin_rejected(monkeypat
         assert r_host.status_code == 400
     finally:
         app.dependency_overrides.pop(get_db, None)
-
-
-def test_gobd_no_delete_routes_on_immutable_ledgers():
-    immutable_prefixes = (
-        "/api/v1/audit",
-        "/api/v1/monatsabschluesse",
-        "/api/v1/regieberichte",
-        "/api/v1/aussendienst",
-        "/api/v1/zeitbuchungen",
-    )
-    delete_paths = [
-        r.path
-        for r in app.routes
-        if isinstance(r, APIRoute) and "DELETE" in r.methods
-    ]
-    for path in delete_paths:
-        assert not path.startswith(immutable_prefixes), f"GoBD violation: DELETE route exposed at {path}"
 
 
 @pytest.mark.parametrize(

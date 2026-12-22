@@ -70,7 +70,8 @@ describe('ComplianceBadge', () => {
     const html = renderToStaticMarkup(<ComplianceBadge status="rot" />);
     expect(html).toContain('ArbZG-Verstoß');
     expect(html).toContain('bg-red-100');
-    expect(html).toContain('aria-label="Compliance: ArbZG-Verstoß"');
+    expect(html).toContain('Compliance: ');
+    expect(html).not.toContain('aria-label="Compliance: ArbZG-Verstoß"');
   });
 
   it('compact blendet nur den Text aus, nicht das Label', () => {

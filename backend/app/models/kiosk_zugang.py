@@ -19,7 +19,7 @@ laesst sich also keinem Zugang zuordnen. Deshalb zaehlt die Sperre je
 Mandant: ab 5 Fehlversuchen in Folge ruht die Anmeldung fuer 60 Sekunden.
 Die Sperre steht in der Datenbank, damit sie ueber mehrere Worker gilt.
 """
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional
 from uuid import UUID, uuid4
 
@@ -86,15 +86,15 @@ class KioskZugang(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()")
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()"),
-        onupdate=datetime.utcnow
+        onupdate=lambda: datetime.now(timezone.utc)
     )
 
     __table_args__ = (
@@ -142,9 +142,9 @@ class KioskLoginSperre(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()"),
-        onupdate=datetime.utcnow
+        onupdate=lambda: datetime.now(timezone.utc)
     )
 
     __table_args__ = (

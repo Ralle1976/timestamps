@@ -31,6 +31,7 @@ import {
   resolveSurfaces,
   THEME_PRESET_LIST,
   THEME_PRESETS,
+  DEFAULT_THEME_PRESET,
   DEFAULT_UI_VARIANT,
   useTenantTheme,
 } from '../../theme';
@@ -75,7 +76,7 @@ export const DesignBrandingCard: React.FC = () => {
     return resolved;
   };
 
-  const selectedPreset = THEME_PRESETS[activeBranding.theme_preset] ?? THEME_PRESETS.bau_orange;
+  const selectedPreset = THEME_PRESETS[activeBranding.theme_preset] ?? THEME_PRESETS[DEFAULT_THEME_PRESET];
 
   const trimmedHex = hexInput.trim();
   const normalizedTypedHex = useMemo(() => normalizeHex(trimmedHex), [trimmedHex]);
@@ -338,7 +339,8 @@ export const DesignBrandingCard: React.FC = () => {
             <p className="mt-0.5 text-xs text-ink-muted">
               {tr(
                 'theme.customAccentHint',
-                'Hex-Farbwert (z. B. #C2410C) — überschreibt die Primärfarbe der gewählten Vorlage.'
+                'Hex-Farbwert (z. B. {{example}}) — überschreibt die Primärfarbe der gewählten Vorlage.',
+                { example: selectedPreset.light.accent }
               )}
             </p>
             {(colorMode === 'dark' || graphite) && (
@@ -400,7 +402,7 @@ export const DesignBrandingCard: React.FC = () => {
                 <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
               )}
               {hasMalformedHex ? (
-                <span>Ungültiger Hex-Farbwert (erwartet #RRGGBB, z. B. #C2410C)</span>
+                <span>Ungültiger Hex-Farbwert (erwartet #RRGGBB, z. B. {selectedPreset.light.accent})</span>
               ) : (
                 <span>
                   <strong className="tabular-nums">WCAG AA {lightContrast.toFixed(2)}:1</strong>

@@ -1,4 +1,5 @@
 """Unit tests for DEMO_MODE guardrails (SMTP block, password protection, 404 in prod)."""
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 import uuid
 
@@ -110,19 +111,10 @@ async def test_demo_status_reflects_setting(monkeypatch):
     assert on_resp.shared_tenant_slug == settings.DEMO_DEFAULT_TENANT_SLUG
 
 
-@pytest.mark.asyncio
-async def test_demo_login_shared_tenant_skips_sandbox_when_configured(monkeypatch):
-    from types import SimpleNamespace
-    from app.routers.auth import demo_login
-
-    monkeypatch.setattr(settings, "DEMO_MODE", True)
-    monkeypatch.setattr(settings, "ENVIRONMENT", "demo")
-    monkeypatch.setattr(settings, "DEMO_DEFAULT_TENANT_SLUG", "suedwerk-technik-bau")
-    monkeypatch.setattr(settings, "DEMO_AUTO_SANDBOX_ON_LOGIN", False)
-
-    fake_emp = SimpleNamespace(
+def _demo_konto(email: str) -> SimpleNamespace:
+    return SimpleNamespace(
         id=uuid.uuid4(),
-        email="admin@suedwerk.demo.timestamps.local",
+        email=email,
         vorname="Ralf",
         nachname="Mustermann",
         rolle="admin",
@@ -134,6 +126,18 @@ async def test_demo_login_shared_tenant_skips_sandbox_when_configured(monkeypatc
         preferred_locale="de",
         token_version=1,
     )
+
+
+@pytest.mark.asyncio
+async def test_demo_login_shared_tenant_skips_sandbox_when_configured(monkeypatch):
+    from app.routers.auth import demo_login
+
+    monkeypatch.setattr(settings, "DEMO_MODE", True)
+    monkeypatch.setattr(settings, "ENVIRONMENT", "demo")
+    monkeypatch.setattr(settings, "DEMO_DEFAULT_TENANT_SLUG", "suedwerk-technik-bau")
+    monkeypatch.setattr(settings, "DEMO_AUTO_SANDBOX_ON_LOGIN", False)
+
+    fake_emp = _demo_konto("admin@suedwerk.demo.timestamps.local")
 
     clone_mock = AsyncMock()
     find_mock = AsyncMock(return_value=fake_emp)
@@ -147,6 +151,43 @@ async def test_demo_login_shared_tenant_skips_sandbox_when_configured(monkeypatc
     find_mock.assert_awaited_once()
     assert find_mock.await_args.kwargs["tenant_slug"] == "suedwerk-technik-bau"
     assert resp.user.email == "admin@suedwerk.demo.timestamps.local"
+
+
+@pytest.mark.asyncio
+async def test_demo_login_logs_sandbox_failure(monkeypatch):
+    """The shared demo instead of the sandbox may stay; the reason must not
+    vanish with it. On the rehearsal database the clone failed on every login
+    (the role may not delete an expired sandbox) and no line said so."""
+    from structlog.testing import capture_logs
+
+    from app.routers.auth import demo_login
+
+    monkeypatch.setattr(settings, "DEMO_MODE", True)
+    monkeypatch.setattr(settings, "ENVIRONMENT", "demo")
+    monkeypatch.setattr(settings, "DEMO_DEFAULT_TENANT_SLUG", "mustermann-bau")
+    shared = _demo_konto("admin@mustermann.demo.timestamps.local")
+
+    monkeypatch.setattr("app.routers.auth.resolve_active_sandbox", AsyncMock(return_value=None))
+    monkeypatch.setattr(
+        "app.routers.auth.clone_sandbox_from_template",
+        AsyncMock(side_effect=RuntimeError("permission denied for table audit_log")),
+    )
+    monkeypatch.setattr("app.routers.auth._find_demo_mitarbeiter", AsyncMock(return_value=shared))
+
+    with capture_logs() as logs:
+        resp = await demo_login(
+            request=_dummy_request(),
+            response=Response(),
+            data=DemoLoginRequest(rolle="admin", sandbox=True),
+            db=AsyncMock(),
+        )
+
+    # the shared demo instead of the sandbox ...
+    assert resp.user.email == shared.email
+    # ... and one line that says why
+    assert [(e["log_level"], e["error"]) for e in logs if e["event"] == "demo_sandbox_not_created"] == [
+        ("warning", "RuntimeError: permission denied for table audit_log")
+    ]
 
 
 def test_client_ip_key_uses_forwarded_only_from_trusted_proxy():

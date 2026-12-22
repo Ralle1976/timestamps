@@ -158,7 +158,7 @@ def bootstrap(url: str, reset: bool = False) -> None:
         ensure_role_and_database,
         url_parts,
     )
-    from scripts.testdb.roles import ensure_app_role
+    from scripts.testdb.roles import ensure_app_role, ensure_rls_role
 
     if reset:
         drop_database(url)
@@ -181,6 +181,7 @@ def bootstrap(url: str, reset: bool = False) -> None:
     run_alembic_upgrade(url)
     create_missing_orm_tables(url)
     ensure_app_role(url)
+    ensure_rls_role(url)
 
     parts = url_parts(url)
     print(

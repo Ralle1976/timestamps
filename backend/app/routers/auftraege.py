@@ -40,6 +40,7 @@ from app.routers.auftraege_helfer import (  # noqa: E402,F401
     _require_auftraege_bearbeiter,
     _resolve_allowed_kolonnen,
     _filter_auftraege_by_sichtbarkeit,
+    assert_auftrag_sichtbar,
 )
 
 
@@ -201,12 +202,9 @@ async def get_auftrag(
     if auftrag is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Auftrag not found")
 
-    filtered = await _filter_auftraege_by_sichtbarkeit(db, current_user, tenant_id, [auftrag])
-    if not filtered:
-        raise HTTPException(
-            status.HTTP_403_FORBIDDEN,
-            "Zugriff außerhalb der eigenen Abteilung oder Kolonne nicht erlaubt",
-        )
+    await assert_auftrag_sichtbar(
+        db, current_user=current_user, tenant_id=tenant_id, auftrag=auftrag
+    )
 
     standorte_fn = getattr(repo, "list_standorte_map", None)
     standorte_map = (

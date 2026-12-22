@@ -1,0 +1,618 @@
+{
+  "GET /auth/demo-status": {
+    "demo_mode": false,
+    "reset_interval": "stündlich",
+    "shared_tenant_slug": null,
+    "shared_tenant_name": null,
+    "sandbox_active": false,
+    "sandbox_slug": null,
+    "sandbox_expires_at": null,
+    "sandbox_ttl_sec": null,
+    "privacy_notice": "Ihre private Test-Sandbox zur Visualisierung — bitte keine echten personenbezogenen Daten eingeben; automatische Löschung nach 60 Min."
+  },
+  "GET /zeiterfassung/server-zeit": {
+    "server_utc": "2026-12-18T05:58:37.243515Z",
+    "zeitzone": "Europe/Berlin",
+    "lokale_zeit": "2026-12-18T06:58:37.243515+01:00",
+    "wochentag": "Freitag",
+    "sommerzeit": false,
+    "zeitzonen_kuerzel": "MEZ",
+    "jahreszeit_label": "Winterzeit (MEZ, UTC+1)",
+    "utc_offset_minuten": 60,
+    "zeitquelle_modus": "system_ntp",
+    "zeitserver": "ptbtime1.ptb.de, ptbtime2.ptb.de, de.pool.ntp.org",
+    "abgleich_ok": null,
+    "abgleich_quelle": null,
+    "abgleich_drift_ms": null,
+    "abgleich_fehler": null
+  },
+  "GET /branchen/einstellungen": {
+    "preset": "bau_handwerk",
+    "preset_name": "Bau & Handwerk",
+    "flags": {
+      "kolonnen": true,
+      "maschinen": true,
+      "gaeb": true,
+      "schichtplan": true,
+      "stempeluhr": true,
+      "stundenzettel": false,
+      "kiosk": false,
+      "zertifikate": true,
+      "auftragsbuchung": true
+    },
+    "ueberschrieben": {},
+    "auswahl_offen": false,
+    "preset_gewaehlt_am": "2026-12-18T05:58:04.634674Z",
+    "pflichtregeln": [
+      {
+        "id": "R-02",
+        "klasse": "L",
+        "titel": "Ruhezeit mind. 11 Stunden",
+        "beschreibung": "Zwischen zwei Schichten liegen zwingend mindestens 11 Stunden ununterbrochene Ruhezeit.",
+        "stufe": "block",
+        "rechtsgrundlage": "ArbZG §5"
+      },
+      {
+        "id": "R-03",
+        "klasse": "L",
+        "titel": "Höchstarbeitszeit max. 10 Stunden/Tag",
+        "beschreibung": "Tägliche Netto-Arbeitszeit wird serverseitig gegen die gesetzliche Grenze geprüft.",
+        "stufe": "block",
+        "rechtsgrundlage": "ArbZG §3"
+      },
+      {
+        "id": "R-04",
+        "klasse": "L",
+        "titel": "Gesetzliche Pausen (30 / 45 Min.)",
+        "beschreibung": "Ab > 6 Stunden mindestens 30 Minuten, ab > 9 Stunden mindestens 45 Minuten Pause.",
+        "stufe": "block",
+        "rechtsgrundlage": "ArbZG §4"
+      },
+      {
+        "id": "R-05",
+        "klasse": "L",
+        "titel": "Nachtfenster getrennt (ArbZG vs. §3b EStG)",
+        "beschreibung": "Arbeitsrechtliche Nachtzeit (23–06 Uhr) und steuerliche Zuschlagsbasis (20–04 Uhr) werden sauber getrennt.",
+        "stufe": "block",
+        "rechtsgrundlage": "ArbZG §2, §3b EStG"
+      },
+      {
+        "id": "R-09",
+        "klasse": "B",
+        "titel": "Live-Stempeluhr als Standardmodus",
+        "beschreibung": "Arbeitsbeginn, Pausen und Feierabend werden sekundengenau mit Server-Zeitstempel erfasst.",
+        "stufe": "hinweis",
+        "rechtsgrundlage": null
+      },
+      {
+        "id": "R-08",
+        "klasse": "B",
+        "titel": "Fahrzeit & Baustellenwechsel trennen",
+        "beschreibung": "Anfahrt/Fahrtzeiten werden getrennt von produktiven Auftragsstunden ausgewiesen.",
+        "stufe": "warnung",
+        "rechtsgrundlage": null
+      },
+      {
+        "id": "R-12",
+        "klasse": "B",
+        "titel": "Kolonnen- & Auftragszuordnung",
+        "beschreibung": "Feldbuchungen können direkt auf Stammkolonne und Kundenauftrag kontiert werden.",
+        "stufe": "warnung",
+        "rechtsgrundlage": null
+      }
+    ]
+  },
+  "GET /notifications/live-alerts": {
+    "worked_today_min": 0,
+    "alerts": []
+  },
+  "GET /zeiterfassung/history": [],
+  "GET /gps/policy": {
+    "gps_addon_aktiv": false,
+    "gps_modus": "optional",
+    "effective_enabled": false,
+    "default_radius_green_m": 100,
+    "default_radius_yellow_m": 300,
+    "max_accuracy_m": 150,
+    "can_view_own_map": true,
+    "can_view_team_map": true
+  },
+  "GET /hinweise/zaehler": {
+    "warnung": 0,
+    "kritisch": 0
+  },
+  "GET /auth/me": {
+    "id": "12345678-1234-1234-1234-123456789013",
+    "email": "alex.admin@demo.local",
+    "vorname": "Alex",
+    "nachname": "Admin",
+    "rolle": "admin",
+    "tenant_id": "87654321-4321-4321-4321-210987654321",
+    "kolonne_id": null,
+    "erfasst_eigene_zeit": false,
+    "erfassungsmodus": "kommen_gehen",
+    "kolonnen": [],
+    "preferred_locale": "de",
+    "effektive_berechtigungen": {
+      "mitarbeiter_lesen": "alle",
+      "mitarbeiter_bearbeiten": true,
+      "zeitmodelle_bearbeiten": true,
+      "auftraege_sichtbarkeit": "alle",
+      "auftraege_bearbeiten": true,
+      "auswertung_sichtbarkeit": "mandant",
+      "auswertung_export": true,
+      "lohn_auszahlung_buchen": true,
+      "konten_historie_sehen": true,
+      "merkmale_verwalten": true,
+      "api_schluessel_verwalten": true,
+      "audit_lesen": true
+    }
+  },
+  "GET /zeiterfassung/meine/status": {
+    "erfasst_eigene_zeit": false,
+    "darf_stempeln": false,
+    "ist_readonly": false,
+    "status": "ruht",
+    "letzter_eintrag_typ": null,
+    "letzter_eintrag_am": null,
+    "heute_eintraege": 0,
+    "offener_vortag_eintrag_id": null,
+    "offener_vortag_am": null,
+    "rundung_einstellung": "5_min",
+    "ruhezeit_aktiv": false,
+    "letztes_schichtende_am": null,
+    "ruhezeit_frei_ab": null,
+    "arbzg_zeitzone": "Europe/Berlin"
+  },
+  "GET /kalender/mitarbeiter": [
+    {
+      "id": "12345678-1234-1234-1234-123456789013",
+      "name": "Alex Admin",
+      "kolonne_id": null
+    },
+    {
+      "id": "11111111-1111-1111-1111-111111111111",
+      "name": "Tom Teilzeit",
+      "kolonne_id": null
+    }
+  ],
+  "GET /branding": {
+    "theme_preset": "buero_smaragd",
+    "brand_accent_hex": null,
+    "brand_name_override": null,
+    "ui_variant": "saas_modern",
+    "effective_accent_hex": "#047857",
+    "effective_brand_name": "TimeStamps",
+    "contrast_on_white": 5.48,
+    "presets": [
+      {
+        "key": "bau_orange",
+        "label": "Bau & Handwerk (Orange)",
+        "accent_light": "#C2410C",
+        "accent_dark": "#FB923C",
+        "canvas_light": "#F7F5F0",
+        "canvas_dark": "#14161A",
+        "contrast_on_white": 5.18
+      },
+      {
+        "key": "industrie_blau",
+        "label": "Industrie & Technik (Blau)",
+        "accent_light": "#1D4ED8",
+        "accent_dark": "#60A5FA",
+        "canvas_light": "#F4F7FA",
+        "canvas_dark": "#11151C",
+        "contrast_on_white": 6.7
+      },
+      {
+        "key": "buero_smaragd",
+        "label": "Büro & Dienstleistung (Smaragd)",
+        "accent_light": "#047857",
+        "accent_dark": "#34D399",
+        "canvas_light": "#F4F8F6",
+        "canvas_dark": "#101715",
+        "contrast_on_white": 5.48
+      },
+      {
+        "key": "obsidian_gold",
+        "label": "Management & Architektur (Obsidian Gold)",
+        "accent_light": "#92600A",
+        "accent_dark": "#EAB308",
+        "canvas_light": "#F9F7F2",
+        "canvas_dark": "#111215",
+        "contrast_on_white": 5.38
+      },
+      {
+        "key": "alpin_graphit",
+        "label": "Alpin Graphit (Monochrom)",
+        "accent_light": "#334155",
+        "accent_dark": "#94A3B8",
+        "canvas_light": "#F6F7F9",
+        "canvas_dark": "#121417",
+        "contrast_on_white": 10.35
+      }
+    ],
+    "variants": [
+      {
+        "key": "werkbank_klar",
+        "label": "Werkbank Klar (Standard)",
+        "description": "Klare Kanten (8px), ausgewogene Touch-Flächen und ruhige Papier-Oberfläche.",
+        "radius_px": 8,
+        "density": "standard"
+      },
+      {
+        "key": "saas_modern",
+        "label": "Modernes SaaS-Studio",
+        "description": "Abgerundete Karten (14px), sanfte Tiefe und luftige Abstände für Büro & Agentur.",
+        "radius_px": 14,
+        "density": "luftig"
+      },
+      {
+        "key": "leitstand_kompakt",
+        "label": "Leitstand Kompakt",
+        "description": "Schmale Zeilen, kantige 4px-Boxen und maximale Übersicht für Disposition & Lohn.",
+        "radius_px": 4,
+        "density": "kompakt"
+      },
+      {
+        "key": "kontrast_barrierefrei",
+        "label": "Kontrast Plus (Baustelle)",
+        "description": "Verstärkte 2px-Rahmen, markante Fokus-Ringe und hohe Lesbarkeit im Sonnenlicht.",
+        "radius_px": 6,
+        "density": "barrierefrei"
+      },
+      {
+        "key": "brushed_graphite",
+        "label": "Brushed Graphite (Studio, Opt-in)",
+        "description": "Dunkler Graphit-Grund mit Chrom-Lichtkanten und Terrakotta/Cyan-Statusakzenten; die Akzentfarbe des Farbschemas bleibt erhalten.",
+        "radius_px": 8,
+        "density": "studio"
+      }
+    ]
+  },
+  "GET /urlaubskonten/matrix": {
+    "von": "2026-12-14",
+    "bis": "2026-12-27",
+    "tage": [
+      "2026-12-14",
+      "2026-12-15",
+      "2026-12-16",
+      "2026-12-17",
+      "2026-12-18",
+      "2026-12-19",
+      "2026-12-20",
+      "2026-12-21",
+      "2026-12-22",
+      "2026-12-23",
+      "2026-12-24",
+      "2026-12-25",
+      "2026-12-26",
+      "2026-12-27"
+    ],
+    "kolonnen": [],
+    "betriebsferien": [],
+    "feiertage": [],
+    "kollisionen": [],
+    "zeilen": [
+      {
+        "user_id": "12345678-1234-1234-1234-123456789013",
+        "name": "Alex Admin",
+        "personalnummer": null,
+        "kolonne_id": null,
+        "kolonne_name": null,
+        "urlaub_rest_tage": 30,
+        "eintraege": []
+      },
+      {
+        "user_id": "11111111-1111-1111-1111-111111111111",
+        "name": "Tom Teilzeit",
+        "personalnummer": null,
+        "kolonne_id": null,
+        "kolonne_name": null,
+        "urlaub_rest_tage": null,
+        "eintraege": []
+      }
+    ]
+  },
+  "GET /urlaubskonten/me": {
+    "konto": {
+      "tenant_id": "87654321-4321-4321-4321-210987654321",
+      "created_at": "2026-12-18T04:58:04.688423Z",
+      "updated_at": "2026-12-18T04:58:04.688426Z",
+      "id": "b2446909-f2fc-4589-8bb4-06447ac1fd09",
+      "user_id": "12345678-1234-1234-1234-123456789013",
+      "mitarbeiter_name": "Alex Admin",
+      "personalnummer": null,
+      "mitarbeiter_aktiv": true,
+      "vertreter_id": null,
+      "jahr": 2026,
+      "jahresanspruch_tage": 30,
+      "uebertrag_tage": 0,
+      "eintrittsdatum": null,
+      "austrittsdatum": null,
+      "verfallen_am": "2027-03-31",
+      "verreichte_tage_snapshot": null,
+      "notiz": null
+    },
+    "stand": {
+      "jahr": 2026,
+      "jahresanspruch_tage": 30,
+      "anspruch_anteilig_tage": 30,
+      "uebertrag_tage": 0,
+      "uebertrag_verfallen": false,
+      "verfallen_am": "2027-03-31",
+      "verbraucht_tage": 0,
+      "bewegungen_tage": 0,
+      "verbleibend_tage": 30,
+      "gesamtkontingent_tage": 30
+    }
+  },
+  "GET /urlaubskonten": [
+    {
+      "konto": {
+        "tenant_id": "87654321-4321-4321-4321-210987654321",
+        "created_at": "2026-12-18T04:58:04.688423Z",
+        "updated_at": "2026-12-18T04:58:04.688426Z",
+        "id": "b2446909-f2fc-4589-8bb4-06447ac1fd09",
+        "user_id": "12345678-1234-1234-1234-123456789013",
+        "mitarbeiter_name": "Alex Admin",
+        "personalnummer": null,
+        "mitarbeiter_aktiv": true,
+        "vertreter_id": null,
+        "jahr": 2026,
+        "jahresanspruch_tage": 30,
+        "uebertrag_tage": 0,
+        "eintrittsdatum": null,
+        "austrittsdatum": null,
+        "verfallen_am": "2027-03-31",
+        "verreichte_tage_snapshot": null,
+        "notiz": null
+      },
+      "stand": {
+        "jahr": 2026,
+        "jahresanspruch_tage": 30,
+        "anspruch_anteilig_tage": 30,
+        "uebertrag_tage": 0,
+        "uebertrag_verfallen": false,
+        "verfallen_am": "2027-03-31",
+        "verbraucht_tage": 0,
+        "bewegungen_tage": 0,
+        "verbleibend_tage": 30,
+        "gesamtkontingent_tage": 30
+      }
+    },
+    {
+      "konto": {
+        "tenant_id": "87654321-4321-4321-4321-210987654321",
+        "created_at": "2026-12-18T04:58:04.723257Z",
+        "updated_at": "2026-12-18T04:58:35.531812Z",
+        "id": "62f806d8-5752-4491-b109-669ea84cbe30",
+        "user_id": "12345678-1234-1234-1234-123456789012",
+        "mitarbeiter_name": "Nina Neu",
+        "personalnummer": null,
+        "mitarbeiter_aktiv": false,
+        "vertreter_id": null,
+        "jahr": 2026,
+        "jahresanspruch_tage": 30,
+        "uebertrag_tage": 0,
+        "eintrittsdatum": null,
+        "austrittsdatum": "2026-12-18",
+        "verfallen_am": "2027-03-31",
+        "verreichte_tage_snapshot": null,
+        "notiz": null
+      },
+      "stand": {
+        "jahr": 2026,
+        "jahresanspruch_tage": 30,
+        "anspruch_anteilig_tage": 27.5,
+        "uebertrag_tage": 0,
+        "uebertrag_verfallen": false,
+        "verfallen_am": "2027-03-31",
+        "verbraucht_tage": 0,
+        "bewegungen_tage": 0,
+        "verbleibend_tage": 27.5,
+        "gesamtkontingent_tage": 27.5
+      }
+    }
+  ],
+  "GET /urlaubskonten/bewegungen": [],
+  "GET /kolonnen": [],
+  "GET /mitarbeiter": [
+    {
+      "id": "12345678-1234-1234-1234-123456789013",
+      "email": "alex.admin@demo.local",
+      "name": "Alex Admin",
+      "vorname": "Alex",
+      "nachname": "Admin",
+      "namenskuerzel": null,
+      "personalnummer": null,
+      "abteilung": null,
+      "stammabteilung": null,
+      "qualifikation_id": null,
+      "telefon": null,
+      "eintrittsdatum": null,
+      "austrittsdatum": null,
+      "email_privat": null,
+      "telefon_privat": null,
+      "rolle": "admin",
+      "kolonne_id": null,
+      "erfasst_eigene_zeit": false,
+      "erfassungsmodus": "kommen_gehen",
+      "berechtigungen_json": null,
+      "effektive_berechtigungen": {
+        "mitarbeiter_lesen": "alle",
+        "mitarbeiter_bearbeiten": true,
+        "zeitmodelle_bearbeiten": true,
+        "auftraege_sichtbarkeit": "alle",
+        "auftraege_bearbeiten": true,
+        "auswertung_sichtbarkeit": "mandant",
+        "auswertung_export": true,
+        "lohn_auszahlung_buchen": true,
+        "konten_historie_sehen": true,
+        "merkmale_verwalten": true,
+        "api_schluessel_verwalten": true,
+        "audit_lesen": true
+      },
+      "hat_foto": false,
+      "foto_einwilligung_am": null,
+      "is_active": true,
+      "created_at": "2026-12-18T05:58:03.366200Z"
+    },
+    {
+      "id": "11111111-1111-1111-1111-111111111111",
+      "email": "tom.teilzeit@demo.local",
+      "name": "Tom Teilzeit",
+      "vorname": "Tom",
+      "nachname": "Teilzeit",
+      "namenskuerzel": null,
+      "personalnummer": null,
+      "abteilung": null,
+      "stammabteilung": null,
+      "qualifikation_id": null,
+      "telefon": null,
+      "eintrittsdatum": "2026-07-01",
+      "austrittsdatum": null,
+      "email_privat": null,
+      "telefon_privat": null,
+      "rolle": "mitarbeiter",
+      "kolonne_id": null,
+      "erfasst_eigene_zeit": true,
+      "erfassungsmodus": "kommen_gehen",
+      "berechtigungen_json": null,
+      "effektive_berechtigungen": {
+        "mitarbeiter_lesen": "keine",
+        "mitarbeiter_bearbeiten": false,
+        "zeitmodelle_bearbeiten": false,
+        "auftraege_sichtbarkeit": "kolonne",
+        "auftraege_bearbeiten": false,
+        "auswertung_sichtbarkeit": "eigene",
+        "auswertung_export": false,
+        "lohn_auszahlung_buchen": false,
+        "konten_historie_sehen": false,
+        "merkmale_verwalten": false,
+        "api_schluessel_verwalten": false,
+        "audit_lesen": false
+      },
+      "hat_foto": false,
+      "foto_einwilligung_am": null,
+      "is_active": true,
+      "created_at": "2026-12-18T05:58:03.366609Z"
+    }
+  ],
+  "GET /saetze/qualifikationen": [],
+  "GET /zeitmodelle": [],
+  "GET /merkmale/definitionen": [],
+  "GET /merkmale/werte/mitarbeiter": [],
+  "GET /mitarbeiter/voraussetzungen": {
+    "zeitmodelle_count": 0,
+    "qualifikationen_count": 0,
+    "kolonnen_count": 0,
+    "abteilungen": [],
+    "bereit": false
+  },
+  "PATCH /mitarbeiter/12345678-1234-1234-1234-123456789012": {
+    "id": "12345678-1234-1234-1234-123456789012",
+    "email": "nina.neu@demo.local",
+    "name": "Nina Neu",
+    "vorname": "Nina",
+    "nachname": "Neu",
+    "namenskuerzel": null,
+    "personalnummer": null,
+    "abteilung": null,
+    "stammabteilung": null,
+    "qualifikation_id": null,
+    "telefon": null,
+    "eintrittsdatum": "2026-12-18",
+    "austrittsdatum": "2026-12-18",
+    "email_privat": null,
+    "telefon_privat": null,
+    "rolle": "mitarbeiter",
+    "kolonne_id": null,
+    "erfasst_eigene_zeit": true,
+    "erfassungsmodus": "kommen_gehen",
+    "berechtigungen_json": null,
+    "effektive_berechtigungen": {
+      "mitarbeiter_lesen": "keine",
+      "mitarbeiter_bearbeiten": false,
+      "zeitmodelle_bearbeiten": false,
+      "auftraege_sichtbarkeit": "kolonne",
+      "auftraege_bearbeiten": false,
+      "auswertung_sichtbarkeit": "eigene",
+      "auswertung_export": false,
+      "lohn_auszahlung_buchen": false,
+      "konten_historie_sehen": false,
+      "merkmale_verwalten": false,
+      "api_schluessel_verwalten": false,
+      "audit_lesen": false
+    },
+    "hat_foto": false,
+    "foto_einwilligung_am": null,
+    "is_active": false,
+    "created_at": "2026-12-18T05:58:03.365051Z"
+  },
+  "PATCH /urlaubskonten/62f806d8-5752-4491-b109-669ea84cbe30": {
+    "konto": {
+      "tenant_id": "87654321-4321-4321-4321-210987654321",
+      "created_at": "2026-12-18T04:58:04.723257Z",
+      "updated_at": "2026-12-18T05:58:38.782909",
+      "id": "62f806d8-5752-4491-b109-669ea84cbe30",
+      "user_id": "12345678-1234-1234-1234-123456789012",
+      "mitarbeiter_name": "Nina Neu",
+      "personalnummer": null,
+      "mitarbeiter_aktiv": false,
+      "vertreter_id": null,
+      "jahr": 2026,
+      "jahresanspruch_tage": 30,
+      "uebertrag_tage": 0,
+      "eintrittsdatum": null,
+      "austrittsdatum": "2026-09-30",
+      "verfallen_am": "2027-03-31",
+      "verreichte_tage_snapshot": null,
+      "notiz": null
+    },
+    "stand": {
+      "jahr": 2026,
+      "jahresanspruch_tage": 30,
+      "anspruch_anteilig_tage": 22.5,
+      "uebertrag_tage": 0,
+      "uebertrag_verfallen": false,
+      "verfallen_am": "2027-03-31",
+      "verbraucht_tage": 0,
+      "bewegungen_tage": 0,
+      "verbleibend_tage": 22.5,
+      "gesamtkontingent_tage": 22.5
+    }
+  },
+  "POST /urlaubskonten": {
+    "konto": {
+      "tenant_id": "87654321-4321-4321-4321-210987654321",
+      "created_at": "2026-12-18T05:58:39.549308",
+      "updated_at": "2026-12-18T05:58:39.549314",
+      "id": "28338781-9a0c-4896-b39a-67ec0f5c3949",
+      "user_id": "11111111-1111-1111-1111-111111111111",
+      "mitarbeiter_name": "Tom Teilzeit",
+      "personalnummer": null,
+      "mitarbeiter_aktiv": true,
+      "vertreter_id": null,
+      "jahr": 2026,
+      "jahresanspruch_tage": 30,
+      "uebertrag_tage": 0,
+      "eintrittsdatum": "2026-07-01",
+      "austrittsdatum": null,
+      "verfallen_am": "2027-03-31",
+      "verreichte_tage_snapshot": null,
+      "notiz": null
+    },
+    "stand": {
+      "jahr": 2026,
+      "jahresanspruch_tage": 30,
+      "anspruch_anteilig_tage": 15,
+      "uebertrag_tage": 0,
+      "uebertrag_verfallen": false,
+      "verfallen_am": "2027-03-31",
+      "verbraucht_tage": 0,
+      "bewegungen_tage": 0,
+      "verbleibend_tage": 15,
+      "gesamtkontingent_tage": 15
+    }
+  }
+}

@@ -20,13 +20,14 @@ export function anzahlTage(von: string, bis: string): number {
   return Math.round((alsUtc(bis) - alsUtc(von)) / TAG_MS) + 1;
 }
 
-/** Klartext, wenn der Zeitraum nicht trägt; null heißt gültig. */
-export function pruefeZeitraum(von: string, bis: string, maxTage: number): string | null {
+/** Klartext, wenn der Zeitraum nicht trägt; null heißt gültig. Ohne `maxTage`
+ * bleibt die Länge unbegrenzt (die Kollisionsprüfung zählt nicht). */
+export function pruefeZeitraum(von: string, bis: string, maxTage?: number): string | null {
   if (!von || !bis) return 'Von- und Bis-Datum angeben.';
   const tage = anzahlTage(von, bis);
   if (Number.isNaN(tage)) return 'Datum im Format JJJJ-MM-TT angeben.';
   if (tage <= 0) return 'Das Von-Datum liegt nach dem Bis-Datum.';
-  if (tage > maxTage) {
+  if (maxTage !== undefined && tage > maxTage) {
     return `Der Zeitraum umfasst ${tage} Tage, höchstens sind ${maxTage} Tage möglich.`;
   }
   return null;

@@ -242,7 +242,7 @@ class ZeitbuchungRepo:
             entry.end_distance_to_target_m = end_distance_to_target_m
         if end_matched_standort_id is not None:
             entry.end_matched_standort_id = end_matched_standort_id
-        entry.updated_at = datetime.utcnow()
+        entry.updated_at = datetime.now(timezone.utc)
         await self.session.flush()
         return entry
 
@@ -273,7 +273,7 @@ class ZeitbuchungRepo:
                 entry.notiz = intern_notiz or None
         if kunden_leistungsbeschreibung is not None:
             entry.kunden_leistungsbeschreibung = kunden_leistungsbeschreibung or None
-        entry.updated_at = datetime.utcnow()
+        entry.updated_at = datetime.now(timezone.utc)
         await self.session.flush()
         return entry
 
@@ -289,7 +289,7 @@ class ZeitbuchungRepo:
         entry.storniert_am = datetime.now(timezone.utc)
         entry.storniert_von = storniert_von
         entry.storno_grund = grund
-        entry.updated_at = datetime.utcnow()
+        entry.updated_at = datetime.now(timezone.utc)
         await self.session.flush()
         return entry
 

@@ -412,10 +412,11 @@ export const RegelSimulatorD2Panel: React.FC<RegelSimulatorD2PanelProps> = ({
               <span className="font-medium text-ink-muted">Rundungsmodus (nur eine Auswahl möglich)</span>
               <div className="flex flex-wrap gap-3 pt-1">
                 {(['NONE', 'PER_PUNCH', 'DAILY_NET_SUM'] as const).map((rm) => (
-                  <label key={rm} className="inline-flex items-center gap-1.5 text-sm text-ink">
+                  <label key={rm} className="inline-flex min-h-[24px] cursor-pointer items-center gap-2 text-sm text-ink">
                     <input
                       type="radio"
                       name="d2_rounding_mode"
+                      className="h-6 w-6 shrink-0 accent-primary-600"
                       checked={draft.rounding_mode === rm}
                       onChange={() => {
                         setSimulateDualRoundingConflict(false);
@@ -426,9 +427,10 @@ export const RegelSimulatorD2Panel: React.FC<RegelSimulatorD2PanelProps> = ({
                   </label>
                 ))}
               </div>
-              <label className="mt-1 inline-flex items-center gap-1.5 text-xs text-danger-600">
+              <label className="mt-1 inline-flex min-h-[24px] cursor-pointer items-center gap-2 text-xs text-danger-600">
                 <input
                   type="checkbox"
+                  className="h-6 w-6 shrink-0 accent-danger-600"
                   checked={simulateDualRoundingConflict}
                   onChange={(e) => {
                     const checked = e.target.checked;
@@ -489,9 +491,10 @@ export const RegelSimulatorD2Panel: React.FC<RegelSimulatorD2PanelProps> = ({
               </select>
             </label>
 
-            <label className="inline-flex items-center gap-2 sm:col-span-2">
+            <label className="inline-flex min-h-[24px] cursor-pointer items-center gap-2 sm:col-span-2">
               <input
                 type="checkbox"
+                className="h-6 w-6 shrink-0 accent-primary-600"
                 checked={draft.auto_break_enabled}
                 onChange={(e) => setDraft({ ...draft, auto_break_enabled: e.target.checked })}
               />
@@ -504,33 +507,33 @@ export const RegelSimulatorD2Panel: React.FC<RegelSimulatorD2PanelProps> = ({
           <CardHeader>
             <CardTitle>Simulations-Tag &amp; Stempelwerte</CardTitle>
           </CardHeader>
-          <CardContent className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
-            <label className="flex flex-col gap-1">
+          <CardContent className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-2">
+            <label className="flex min-w-0 flex-col gap-1">
               <span>Datum</span>
-              <input type="date" value={workDate} onChange={(e) => setWorkDate(e.target.value)} className="min-h-[40px] rounded border border-ink-border px-2 tabular-nums" />
+              <input type="date" value={workDate} onChange={(e) => setWorkDate(e.target.value)} className="min-h-[40px] w-full min-w-0 rounded border border-ink-border px-2 tabular-nums" />
             </label>
-            <label className="flex flex-col gap-1">
-              <span>Schicht Soll</span>
-              <div className="flex gap-1">
-                <input type="time" value={schedStart} onChange={(e) => setSchedStart(e.target.value)} className="min-h-[40px] w-full rounded border border-ink-border px-1 tabular-nums" />
-                <input type="time" value={schedEnd} onChange={(e) => setSchedEnd(e.target.value)} className="min-h-[40px] w-full rounded border border-ink-border px-1 tabular-nums" />
+            <fieldset className="flex min-w-0 flex-col gap-1">
+              <legend className="mb-1">Schicht Soll</legend>
+              <div className="flex min-w-0 flex-wrap gap-1.5">
+                <input type="time" aria-label="Schicht Soll Beginn" value={schedStart} onChange={(e) => setSchedStart(e.target.value)} className="min-h-[40px] min-w-[6.75rem] flex-1 rounded border border-ink-border px-1.5 tabular-nums" />
+                <input type="time" aria-label="Schicht Soll Ende" value={schedEnd} onChange={(e) => setSchedEnd(e.target.value)} className="min-h-[40px] min-w-[6.75rem] flex-1 rounded border border-ink-border px-1.5 tabular-nums" />
               </div>
-            </label>
-            <label className="flex flex-col gap-1">
-              <span>Stempel Roh</span>
-              <div className="flex gap-1">
-                <input type="time" value={punchIn} onChange={(e) => setPunchIn(e.target.value)} className="min-h-[40px] w-full rounded border border-ink-border px-1 tabular-nums" />
-                <input type="time" value={punchOut} onChange={(e) => setPunchOut(e.target.value)} className="min-h-[40px] w-full rounded border border-ink-border px-1 tabular-nums" />
+            </fieldset>
+            <fieldset className="flex min-w-0 flex-col gap-1">
+              <legend className="mb-1">Stempel Roh</legend>
+              <div className="flex min-w-0 flex-wrap gap-1.5">
+                <input type="time" aria-label="Stempel Roh Kommen" value={punchIn} onChange={(e) => setPunchIn(e.target.value)} className="min-h-[40px] min-w-[6.75rem] flex-1 rounded border border-ink-border px-1.5 tabular-nums" />
+                <input type="time" aria-label="Stempel Roh Gehen" value={punchOut} onChange={(e) => setPunchOut(e.target.value)} className="min-h-[40px] min-w-[6.75rem] flex-1 rounded border border-ink-border px-1.5 tabular-nums" />
               </div>
-            </label>
-            <label className="flex flex-col gap-1">
-              <span>Pause</span>
-              <div className="flex gap-1">
-                <input type="time" value={breakStart} onChange={(e) => setBreakStart(e.target.value)} className="min-h-[40px] w-full rounded border border-ink-border px-1 tabular-nums" />
-                <input type="time" value={breakEnd} onChange={(e) => setBreakEnd(e.target.value)} className="min-h-[40px] w-full rounded border border-ink-border px-1 tabular-nums" />
+            </fieldset>
+            <fieldset className="flex min-w-0 flex-col gap-1">
+              <legend className="mb-1">Pause</legend>
+              <div className="flex min-w-0 flex-wrap gap-1.5">
+                <input type="time" aria-label="Pause Beginn" value={breakStart} onChange={(e) => setBreakStart(e.target.value)} className="min-h-[40px] min-w-[6.75rem] flex-1 rounded border border-ink-border px-1.5 tabular-nums" />
+                <input type="time" aria-label="Pause Ende" value={breakEnd} onChange={(e) => setBreakEnd(e.target.value)} className="min-h-[40px] min-w-[6.75rem] flex-1 rounded border border-ink-border px-1.5 tabular-nums" />
               </div>
-            </label>
-            <div className="col-span-2 flex items-end gap-2 sm:col-span-4">
+            </fieldset>
+            <div className="flex items-end gap-2 sm:col-span-2">
               <Button type="button" onClick={() => void runSimulation(draft)} isLoading={simLoading}>
                 <FlaskConical className="me-1.5 h-4 w-4" aria-hidden="true" />
                 {t('d2.runSimulation')}
@@ -633,12 +636,12 @@ export const RegelSimulatorD2Panel: React.FC<RegelSimulatorD2PanelProps> = ({
                       Rechtliche Bestätigung vor Speichern erforderlich:
                     </p>
                     {simResult.warnings.map((w) => (
-                      <label key={w.risk_key} className="flex items-start gap-2 text-amber-950">
+                      <label key={w.risk_key} className="flex min-h-[24px] cursor-pointer items-center gap-2 text-amber-950">
                         <input
                           type="checkbox"
                           checked={draft.acknowledged_risks.includes(w.risk_key)}
                           onChange={() => toggleRiskAck(w.risk_key)}
-                          className="mt-0.5"
+                          className="h-6 w-6 shrink-0 accent-warning-600"
                         />
                         <span>
                           <strong>{w.risk_key.replace(/_/g, ' ')}</strong> ({w.legal_ref})
@@ -649,7 +652,12 @@ export const RegelSimulatorD2Panel: React.FC<RegelSimulatorD2PanelProps> = ({
                 )}
 
                 {/* CalculationStep trace */}
-                <div className="max-h-56 overflow-y-auto rounded border border-ink-border">
+                <div
+                  tabIndex={0}
+                  role="region"
+                  aria-label="Berechnungsschritte"
+                  className="max-h-56 overflow-y-auto rounded border border-ink-border"
+                >
                   <table className="w-full text-start text-[11px]">
                     <thead className="bg-surface-sunken text-ink-muted">
                       <tr>

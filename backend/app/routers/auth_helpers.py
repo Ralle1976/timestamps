@@ -111,7 +111,8 @@ def verify_password_or_500(
 def invalid_credentials() -> HTTPException:
     # Same message for unknown email and wrong password (no user enumeration)
     return HTTPException(
-        status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password"
+        status.HTTP_401_UNAUTHORIZED,
+        detail="Ungültige Anmeldedaten. Bitte E-Mail-Adresse und Passwort prüfen.",
     )
 
 
@@ -163,11 +164,12 @@ async def issue_demo_tokens(
     tenant_id: UUID,
     rolle_key: str,
     find_demo_fn: Callable[..., Awaitable[Optional[Mitarbeiter]]] = find_demo_mitarbeiter,
+    max_expires_at: Optional[datetime] = None,
 ) -> Optional[TokenPairResponse]:
     mitarbeiter = await find_demo_fn(db, rolle_key=rolle_key, tenant_id=tenant_id)
     if mitarbeiter is None:
         return None
-    tokens = auth_service.build_token_pair(mitarbeiter)
+    tokens = auth_service.build_token_pair(mitarbeiter, max_expires_at=max_expires_at)
     return TokenPairResponse(**tokens, user=user_response(mitarbeiter))
 
 
@@ -235,9 +237,14 @@ async def provision_demo_sandbox(
         if reset_existing and verified is not None:
             await delete_fn(db, verified[0])
         sandbox, elapsed_ms = await clone_fn(db)
+        exp = normalize_utc(sandbox.sandbox_expires_at)
         tokens = (
             await issue_demo_tokens(
-                db, tenant_id=sandbox.id, rolle_key=data.rolle, find_demo_fn=find_demo_fn
+                db,
+                tenant_id=sandbox.id,
+                rolle_key=data.rolle,
+                find_demo_fn=find_demo_fn,
+                max_expires_at=exp,
             )
             if (data and data.rolle)
             else None
@@ -250,14 +257,14 @@ async def provision_demo_sandbox(
         await db.rollback()
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)) from exc
 
-    exp = normalize_utc(sandbox.sandbox_expires_at)
     attach_sandbox_cookie(response, request, sandbox.id, exp)
+    remaining_ttl = max(0, min(SANDBOX_TTL_SECONDS, int((exp - datetime.now(timezone.utc)).total_seconds())))
     return DemoSandboxResponse(
         sandbox_id=sandbox.id,
         sandbox_slug=sandbox.slug,
         sandbox_name=sandbox.name,
         sandbox_expires_at=exp,
-        sandbox_ttl_sec=SANDBOX_TTL_SECONDS,
+        sandbox_ttl_sec=remaining_ttl,
         clone_duration_ms=elapsed_ms,
         privacy_notice=SANDBOX_PRIVACY_NOTICE,
         tokens=tokens,

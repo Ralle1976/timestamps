@@ -31,6 +31,7 @@ class AntragStatus(str, Enum):
     GENEHMIGT = "genehmigt"
     ABGELEHNT = "abgelehnt"
     ZURUECKGEZOGEN = "zurückgezogen"
+    STORNIERT = "storniert"
 
 
 # =============================================================================

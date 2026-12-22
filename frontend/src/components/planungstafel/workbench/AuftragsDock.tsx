@@ -199,8 +199,8 @@ function StundenBar({ a }: { a: AuftragDockOut }) {
         <div className="h-full bg-primary-600" style={{ width: breite(a.plan_stunden) }} />
       </div>
       <div role="img" aria-label={titel} title={titel} className="mt-1 grid grid-cols-2 gap-x-2 text-[11px] leading-4 text-ink-muted tabular-nums">
-        <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-success-600" aria-hidden="true" />Ist {stundenText(a.ist_stunden)} h</span>
-        <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-primary-600" aria-hidden="true" />Plan {stundenText(a.plan_stunden)} h</span>
+        <span className="inline-flex items-center"><span className="me-1 inline-block h-2 w-2 shrink-0 rounded-full bg-success-600" aria-hidden="true" /><bdi dir="auto">Ist {stundenText(a.ist_stunden)} h</bdi></span>
+        <span className="inline-flex items-center"><span className="me-1 inline-block h-2 w-2 shrink-0 rounded-full bg-primary-600" aria-hidden="true" /><bdi dir="auto">Plan {stundenText(a.plan_stunden)} h</bdi></span>
         <span className="col-span-2">Rest {rest} · Soll {soll}</span>
       </div>
     </div>

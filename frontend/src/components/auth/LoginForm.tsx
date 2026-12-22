@@ -17,12 +17,13 @@ import { useAuthStore, MfaChallengeRequired } from '../../store';
 import { type MfaLoginChallenge } from '../../types';
 import { resolvePostLoginRoute } from '../layout/demoUtils';
 import { Button, Card, CardHeader, CardTitle, CardContent } from '../common';
-import { getErrorMessage, getErrorStatus, getPortalWechsel } from '../../services';
+import { getErrorStatus, getPortalWechsel } from '../../services';
 import { MfaGate } from './MfaGate';
 import { isWebAuthnSupported } from '../../utils/webauthn';
 
 import { getEmployeePortalHref, getLoginPath, isAdminPortalHost } from '../../utils/adminPortal';
 import { LoginFehler, PortalLink } from './LoginFehler';
+import { formatLoginError } from './loginErrorUtils';
 
 export interface LoginFormProps {
   portal?: 'employee' | 'admin';
@@ -48,7 +49,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ portal }) => {
     adminHost && isAdminPortal ? getEmployeePortalHref() : null;
 
   const zeigeFehler = (err: unknown) =>
-    setError({ meldung: getErrorMessage(err), wechsel: getPortalWechsel(err) ? wechselZiel : null });
+    setError({ meldung: formatLoginError(err), wechsel: getPortalWechsel(err) ? wechselZiel : null });
 
   // Startroute nach Login je Rolle (v2 MS 1): Backoffice → Cockpit,
   // Stempel-Rollen → "Meine Zeit", ohne Stempel-Zugang → Zeitkarte.

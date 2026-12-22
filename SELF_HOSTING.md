@@ -45,7 +45,7 @@ Nach dem ersten Start existiert noch kein Benutzerkonto. Legen Sie Ihren Mandant
 
 ```sh
 docker compose -f docker-compose.selfhost.yml exec \
-  -e SEED_ADMIN_PASSWORD='<STARKES-PASSWORT-MIN-8-ZEICHEN>' \
+  -e SEED_ADMIN_PASSWORD='<STARKES-PASSWORT-MIN-8-ZEICHEN-MIT-BUCHSTABEN-UND-ZAHLEN>' \
   backend python scripts/seed_admin.py \
   --email admin@ihre-firma.de \
   --tenant-slug meine-firma \

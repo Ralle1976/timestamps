@@ -1,520 +1,263 @@
+"""Datenpannen-Register (DSGVO Art. 33) gegen die echte API.
+
+Frueher stand hier ein fantasierter Vertrag hinter einem Modul-Skip (#256):
+Melden, Lesen und Liste antworteten 500, Schreibriffe wurden nie committet
+(#250-#253). Jeder Test liest nach dem Schreiben ein zweites Mal - API oder
+Datenbank. Fristen und Liste stehen in test_data_breach_fristen, Betroffene,
+Massnahmen und Abschluss in test_data_breach_betroffene.
 """
-TimeStamps Backend - Data Breach API Integration Tests
-Tests für DSGVO Art. 33/34 - Datenpannen-Meldung
-"""
+from datetime import timedelta
+from uuid import UUID
+
 import pytest
-from datetime import datetime, timedelta
-from fastapi import status
-import uuid
+
+from tests.integration.data_breach_support import (
+    API,
+    MELDUNG,
+    NIL,
+    UNBEKANNT,
+    audit_aktionen,
+    behoerde_melden,
+    fremder_admin_headers,  # noqa: F401 — Fixture
+    klassifizieren,
+    lesen,
+    melden,
+    pruefer_headers,  # noqa: F401 — Fixture
+    rate_limiter_zurueck,  # noqa: F401 — Fixture (autouse)
+    zeit,
+    zeile,
+)
+from tests.integration.db_support import ADMIN_ID
+
+pytestmark = [pytest.mark.integration, pytest.mark.dsgvo, pytest.mark.critical]
 
 
-@pytest.mark.dsgvo
-@pytest.mark.asyncio
-@pytest.mark.critical
+# --- Meldung (Art. 33) ---
+
+
 class TestBreachReporting:
-    """Tests für Datenpannen-Meldung nach DSGVO Art. 33"""
+    def test_report_breach_success(self, client, auth_headers_admin):
+        antwort = melden(client, auth_headers_admin, estimated_affected_users=120)
 
-    @pytest.mark.skip(reason="Full integration requires running backend")
-    async def test_report_breach_success(self, async_client, admin_headers):
-        """Test: Datenpanne kann gemeldet werden"""
-        response = await async_client.post(
-            "/api/v1/data-breach/report",
-            headers=admin_headers,
-            json={
-                "description": "Unbefugter Zugriff auf Zeiterfassungsdaten",
-                "affected_data_types": ["zeitbuchungen", "personal_data"],
-                "affected_records_count": 150,
-                "detection_method": "log_analysis",
-                "detected_at": datetime.now().isoformat(),
-                "detected_by": "IT-Security Team"
-            }
-        )
+        assert UUID(antwort["id"]) != NIL
+        assert antwort["status"] == "DETECTED"
+        assert antwort["risk_level"] is None
+        assert antwort["notification_required"] is None
+        assert antwort["detected_by"] == str(ADMIN_ID)
 
-        assert response.status_code == status.HTTP_201_CREATED
-        data = response.json()
-        assert "breach_id" in data
-        assert "status" in data
-        assert data["status"] == "DETECTED"
+        gespeichert = zeile(antwort["id"])
+        assert gespeichert["status"] == "DETECTED"
+        assert gespeichert["approximate_data_subjects_count"] == 120
+        assert [e["event_type"] for e in gespeichert["timeline"]] == [
+            "BREACH_DETECTED",
+            "COUNTDOWN_STARTED",
+        ]
+        assert audit_aktionen(antwort["id"]) == ["data_breach_reported"]
 
-    @pytest.mark.skip(reason="Full integration requires running backend")
-    async def test_report_breach_starts_72h_countdown(self, async_client, admin_headers):
-        """Test: 72h-Countdown startet automatisch"""
-        response = await async_client.post(
-            "/api/v1/data-breach/report",
-            headers=admin_headers,
-            json={
-                "description": "Datenpanne Test",
-                "affected_data_types": ["email"],
-                "affected_records_count": 10
-            }
-        )
+    def test_report_breach_starts_72h_countdown(self, client, auth_headers_admin):
+        antwort = melden(client, auth_headers_admin)
 
-        data = response.json()
-        assert "deadline_72h" in data
+        frist = zeit(antwort["deadline_72h"]) - zeit(antwort["detection_timestamp"])
+        assert abs(frist - timedelta(hours=72)) < timedelta(seconds=1)
+        assert 71.9 < antwort["hours_until_deadline"] <= 72
+        assert antwort["is_overdue"] is False
 
-        # Deadline sollte ca. 72h in der Zukunft liegen
-        deadline = datetime.fromisoformat(data["deadline_72h"].replace("Z", "+00:00"))
-        now = datetime.now().astimezone()
-        diff = deadline - now
+    def test_report_breach_second_read(self, client, auth_headers_admin):
+        """Der zweite Lesezugriff liefert dieselbe Panne - vorher 500 (#250)."""
+        erste = melden(client, auth_headers_admin)
 
-        # Toleranz: zwischen 71 und 73 Stunden
-        assert 71 * 3600 < diff.total_seconds() < 73 * 3600
+        zweite = lesen(client, auth_headers_admin, erste["id"])
 
-    @pytest.mark.skip(reason="Full integration requires running backend")
-    async def test_report_breach_requires_admin(self, async_client, auth_headers):
-        """Test: Nur Admins koennen Datenpannen melden"""
-        response = await async_client.post(
-            "/api/v1/data-breach/report",
-            headers=auth_headers,  # Normal user, not admin
-            json={
-                "description": "Test",
-                "affected_data_types": ["email"]
-            }
-        )
+        assert zweite["id"] == erste["id"]
+        assert zweite["status"] == "DETECTED"
+        assert zweite["description"] == MELDUNG
 
-        assert response.status_code == status.HTTP_403_FORBIDDEN
+    def test_report_breach_requires_admin(self, client, auth_headers, pruefer_headers):
+        koerper = {"description": MELDUNG, "affected_data": ["email"]}
+
+        for kopf in (auth_headers, pruefer_headers):
+            assert client.post(f"{API}/report", headers=kopf, json=koerper).status_code == 403
+        assert client.post(f"{API}/report", json=koerper).status_code == 401
+
+    def test_report_breach_validation_is_422(self, client, auth_headers_admin):
+        for koerper in (
+            {"description": "zu kurz", "affected_data": ["email"]},
+            {"description": MELDUNG, "affected_data": []},
+            {"description": MELDUNG, "affected_data": ["email"], "estimated_affected_users": -1},
+        ):
+            antwort = client.post(f"{API}/report", headers=auth_headers_admin, json=koerper)
+
+            assert antwort.status_code == 422, antwort.text
+            assert antwort.json()["detail"][0]["loc"][-1] in koerper
 
 
-@pytest.mark.dsgvo
-@pytest.mark.asyncio
+# --- Risikoeinstufung ---
+
+
 class TestRiskClassification:
-    """Tests für Risiko-Klassifizierung"""
+    def test_classify_risk_low(self, client, auth_headers_admin):
+        kennung = melden(client, auth_headers_admin, estimated_affected_users=12)["id"]
 
-    @pytest.mark.skip(reason="Full integration requires running backend")
-    async def test_classify_risk_low(self, async_client, admin_headers, breach_fixture):
-        """Test: LOW Risk bei anonymisierten Daten"""
-        breach_id = breach_fixture["breach_id"]
+        antwort = klassifizieren(client, auth_headers_admin, kennung)
 
-        response = await async_client.post(
-            f"/api/v1/data-breach/{breach_id}/classify",
-            headers=admin_headers,
-            json={
-                "data_anonymized": True,
-                "data_encrypted": True,
-                "affected_count": 5,
-                "data_sensitivity": "low"
-            }
+        assert antwort["breach_id"] == kennung
+        assert antwort["risk_level"] == "LOW"
+        assert antwort["notification_required"] is False
+
+    def test_classify_risk_critical(self, client, auth_headers_admin):
+        kennung = melden(client, auth_headers_admin, affected_data=["health"])["id"]
+
+        antwort = klassifizieren(client, auth_headers_admin, kennung)
+
+        assert antwort["risk_level"] == "CRITICAL"
+        assert antwort["notification_required"] is True
+
+    def test_risk_classification_updates_breach(self, client, auth_headers_admin):
+        kennung = melden(client, auth_headers_admin, affected_data=["financial"])["id"]
+
+        antwort = klassifizieren(
+            client, auth_headers_admin, kennung, justification="Bankverbindungen betroffen"
         )
 
-        assert response.status_code == status.HTTP_200_OK
-        data = response.json()
-        assert data["risk_level"] == "LOW"
+        panne = lesen(client, auth_headers_admin, kennung)
+        assert panne["risk_level"] == "CRITICAL"
+        assert panne["status"] == "NOTIFICATION_PENDING"
+        assert panne["notification_required"] is True
+        assert panne["deadline_72h"] == antwort["deadline_72h"]
+        gespeichert = zeile(kennung)
+        assert gespeichert["risk_classification_rationale"] == "Bankverbindungen betroffen"
+        assert [e["event_type"] for e in gespeichert["timeline"]] == [
+            "BREACH_DETECTED",
+            "COUNTDOWN_STARTED",
+            "RISK_CLASSIFIED",
+            "NOTIFICATION_CHECK",
+        ]
 
-    @pytest.mark.skip(reason="Full integration requires running backend")
-    async def test_classify_risk_critical(self, async_client, admin_headers, breach_fixture):
-        """Test: CRITICAL Risk bei sensiblen Daten ohne Verschluesselung"""
-        breach_id = breach_fixture["breach_id"]
+    @pytest.mark.parametrize(
+        "personen, risiko",
+        [(1500, "HIGH"), (150, "MEDIUM"), (100, "LOW")],
+        ids=["hoch", "mittel", "niedrig"],
+    )
+    def test_classify_counts_affected_persons(self, client, auth_headers_admin, personen, risiko):
+        """Die Heuristik zaehlt Personen - vorher zaehlte sie Kategorien, > 1000 war unerreichbar."""
+        kennung = melden(client, auth_headers_admin, estimated_affected_users=personen)["id"]
 
-        response = await async_client.post(
-            f"/api/v1/data-breach/{breach_id}/classify",
-            headers=admin_headers,
-            json={
-                "data_anonymized": False,
-                "data_encrypted": False,
-                "affected_count": 10000,
-                "data_sensitivity": "high",
-                "includes_financial": True,
-                "includes_health": True
-            }
-        )
+        assert klassifizieren(client, auth_headers_admin, kennung)["risk_level"] == risiko
 
-        data = response.json()
-        assert data["risk_level"] == "CRITICAL"
+    def test_classify_unknown_breach_is_404(self, client, auth_headers_admin):
+        """Ohne Body aufrufbar; eine unbekannte Kennung ist ein 404, kein 400 (#253)."""
+        antwort = client.post(f"{API}/{UNBEKANNT}/classify", headers=auth_headers_admin)
 
-    @pytest.mark.skip(reason="Full integration requires running backend")
-    async def test_risk_classification_updates_breach(self, async_client, admin_headers, breach_fixture):
-        """Test: Risiko-Klassifizierung aktualisiert Breach-Status"""
-        breach_id = breach_fixture["breach_id"]
+        assert antwort.status_code == 404
+        assert antwort.json()["detail"] == "Datenpanne nicht gefunden"
 
-        # Classify risk
-        await async_client.post(
-            f"/api/v1/data-breach/{breach_id}/classify",
-            headers=admin_headers,
-            json={
-                "data_anonymized": False,
-                "data_encrypted": False,
-                "affected_count": 100
-            }
-        )
+    def test_classify_requires_admin(self, client, auth_headers, pruefer_headers, auth_headers_admin):
+        kennung = melden(client, auth_headers_admin)["id"]
 
-        # Check breach status
-        response = await async_client.get(
-            f"/api/v1/data-breach/{breach_id}",
-            headers=admin_headers
-        )
-
-        data = response.json()
-        assert data["status"] == "RISK_ASSESSMENT"
-        assert "risk_level" in data
+        for kopf in (auth_headers, pruefer_headers):
+            assert client.post(f"{API}/{kennung}/classify", headers=kopf).status_code == 403
+        assert zeile(kennung)["risk_level"] == "unknown"
 
 
-@pytest.mark.dsgvo
-@pytest.mark.asyncio
-@pytest.mark.critical
+# --- Behoerdenmeldung (Art. 33) ---
+
+
 class TestAuthorityNotification:
-    """Tests für Behoerden-Benachrichtigung nach DSGVO Art. 33"""
+    def test_notify_authority_success(self, client, auth_headers_admin):
+        kennung = melden(client, auth_headers_admin)["id"]
 
-    @pytest.mark.skip(reason="Full integration requires running backend")
-    async def test_notify_authority_success(self, async_client, admin_headers, classified_breach):
-        """Test: Behoerde kann benachrichtigt werden"""
-        breach_id = classified_breach["breach_id"]
+        eintrag = behoerde_melden(client, auth_headers_admin, kennung, authority_name="BayLDA")
 
-        response = await async_client.post(
-            f"/api/v1/data-breach/{breach_id}/notify-authority",
-            headers=admin_headers,
-            json={
-                "authority_name": "Bayerisches Landesamt fuer Datenschutzaufsicht",
-                "contact_email": "poststelle@lda.bayern.de",
-                "notification_method": "email",
-                "additional_info": "Detaillierter Bericht beigefuegt"
-            }
-        )
+        assert eintrag["notified_entity"] == "authority"
+        assert eintrag["status"] == "SUCCESS"
+        assert eintrag["recipient_id"] == "BayLDA"
+        assert UUID(eintrag["id"]) != NIL
 
-        assert response.status_code == status.HTTP_200_OK
-        data = response.json()
-        assert data["notification_sent"] is True
-        assert "notification_timestamp" in data
+    def test_notify_authority_updates_status(self, client, auth_headers_admin):
+        """Die Kennung der Antwort ist die im Register - vorher Null-UUID im Register."""
+        kennung = melden(client, auth_headers_admin)["id"]
 
-    @pytest.mark.skip(reason="Full integration requires running backend")
-    async def test_notify_authority_updates_status(self, async_client, admin_headers, classified_breach):
-        """Test: Status wird nach Meldung aktualisiert"""
-        breach_id = classified_breach["breach_id"]
+        eintrag = behoerde_melden(client, auth_headers_admin, kennung)
 
-        await async_client.post(
-            f"/api/v1/data-breach/{breach_id}/notify-authority",
-            headers=admin_headers,
-            json={"authority_name": "LDA Bayern"}
-        )
+        panne = lesen(client, auth_headers_admin, kennung)
+        assert panne["status"] == "NOTIFICATION_DONE"
+        assert [n["id"] for n in panne["notifications"]] == [eintrag["id"]]
+        assert zeile(kennung)["authority_notified_at"] is not None
 
-        response = await async_client.get(
-            f"/api/v1/data-breach/{breach_id}",
-            headers=admin_headers
-        )
+    def test_notify_authority_logs_timestamp(self, client, auth_headers_admin):
+        kennung = melden(client, auth_headers_admin)["id"]
 
-        data = response.json()
-        assert data["status"] == "NOTIFICATION_DONE"
+        eintrag = behoerde_melden(client, auth_headers_admin, kennung)
 
-    @pytest.mark.skip(reason="Full integration requires running backend")
-    async def test_notify_authority_logs_timestamp(self, async_client, admin_headers, classified_breach):
-        """Test: Meldezeitpunkt wird protokolliert (fuer 72h-Nachweis)"""
-        breach_id = classified_breach["breach_id"]
+        koerper = client.get(f"{API}/{kennung}/timeline", headers=auth_headers_admin).json()
+        ereignisse = [e for e in koerper["events"] if e["event_type"] == "AUTHORITY_NOTIFIED"]
+        assert len(ereignisse) == 1
+        abweichung = abs((zeit(ereignisse[0]["timestamp"]) - zeit(eintrag["notified_at"])).total_seconds())
+        assert abweichung < 5
+        assert audit_aktionen(kennung) == ["data_breach_reported", "data_breach_authority_notified"]
 
-        await async_client.post(
-            f"/api/v1/data-breach/{breach_id}/notify-authority",
-            headers=admin_headers,
-            json={"authority_name": "LDA Bayern"}
-        )
+    def test_notify_authority_keeps_first_time(self, client, auth_headers_admin):
+        """Rechtlich zaehlt die erste Meldung; eine Ergaenzung verschiebt sie nicht."""
+        kennung = melden(client, auth_headers_admin)["id"]
 
-        # Check timeline
-        response = await async_client.get(
-            f"/api/v1/data-breach/{breach_id}/timeline",
-            headers=admin_headers
-        )
+        behoerde_melden(client, auth_headers_admin, kennung)
+        erste = zeile(kennung)["authority_notified_at"]
+        behoerde_melden(client, auth_headers_admin, kennung)
 
-        events = response.json()
-        notification_event = next(
-            (e for e in events if e["event_type"] == "AUTHORITY_NOTIFIED"), None
-        )
+        assert zeile(kennung)["authority_notified_at"] == erste
+        assert len(zeile(kennung)["notifications"]) == 2
 
-        assert notification_event is not None
-        assert "timestamp" in notification_event
+    def test_authority_404_unbekannt_oder_fremd(self, client, auth_headers_admin, fremder_admin_headers):
+        kennung = melden(client, auth_headers_admin)["id"]
+
+        unbekannt = client.post(f"{API}/{UNBEKANNT}/notify-authority", headers=auth_headers_admin, json={})
+        fremd = client.post(f"{API}/{kennung}/notify-authority", headers=fremder_admin_headers, json={})
+
+        assert unbekannt.status_code == fremd.status_code == 404
+        assert unbekannt.json() == fremd.json()
+        assert zeile(kennung)["authority_notified_at"] is None
 
 
-@pytest.mark.dsgvo
-@pytest.mark.asyncio
-class TestUserNotification:
-    """Tests für Betroffenen-Benachrichtigung nach DSGVO Art. 34"""
-
-    @pytest.mark.skip(reason="Full integration requires running backend")
-    async def test_notify_affected_users(self, async_client, admin_headers, high_risk_breach):
-        """Test: Betroffene koennen benachrichtigt werden"""
-        breach_id = high_risk_breach["breach_id"]
-
-        response = await async_client.post(
-            f"/api/v1/data-breach/{breach_id}/notify-users",
-            headers=admin_headers,
-            json={
-                "user_ids": [str(uuid.uuid4()), str(uuid.uuid4())],
-                "notification_method": "email",
-                "message_template": "Ihre Daten waren von einer Datenpanne betroffen..."
-            }
-        )
-
-        assert response.status_code == status.HTTP_200_OK
-        data = response.json()
-        assert "notifications_sent" in data
-        assert data["notifications_sent"] == 2
-
-    @pytest.mark.skip(reason="Full integration requires running backend")
-    async def test_notify_users_required_for_high_risk(self, async_client, admin_headers, high_risk_breach):
-        """Test: Bei HIGH/CRITICAL Risk muessen Betroffene informiert werden"""
-        breach_id = high_risk_breach["breach_id"]
-
-        response = await async_client.get(
-            f"/api/v1/data-breach/{breach_id}",
-            headers=admin_headers
-        )
-
-        data = response.json()
-        assert data["user_notification_required"] is True
+# --- Zeitachse ---
 
 
-@pytest.mark.dsgvo
-@pytest.mark.asyncio
-class TestRemediationDocumentation:
-    """Tests für Massnahmen-Dokumentation"""
-
-    @pytest.mark.skip(reason="Full integration requires running backend")
-    async def test_document_remediation(self, async_client, admin_headers, breach_fixture):
-        """Test: Massnahmen koennen dokumentiert werden"""
-        breach_id = breach_fixture["breach_id"]
-
-        response = await async_client.post(
-            f"/api/v1/data-breach/{breach_id}/remediation",
-            headers=admin_headers,
-            json={
-                "action": "Passwort-Reset fuer betroffene Konten",
-                "details": "Alle 150 betroffenen Konten wurden zurueckgesetzt",
-                "performed_by": "IT-Admin",
-                "performed_at": datetime.now().isoformat()
-            }
-        )
-
-        assert response.status_code == status.HTTP_201_CREATED
-        data = response.json()
-        assert "remediation_id" in data
-
-    @pytest.mark.skip(reason="Full integration requires running backend")
-    async def test_multiple_remediation_steps(self, async_client, admin_headers, breach_fixture):
-        """Test: Mehrere Massnahmen koennen dokumentiert werden"""
-        breach_id = breach_fixture["breach_id"]
-
-        # First remediation
-        await async_client.post(
-            f"/api/v1/data-breach/{breach_id}/remediation",
-            headers=admin_headers,
-            json={"action": "Zugriff gesperrt", "details": "Kompromittierter Account gesperrt"}
-        )
-
-        # Second remediation
-        await async_client.post(
-            f"/api/v1/data-breach/{breach_id}/remediation",
-            headers=admin_headers,
-            json={"action": "Passwort Reset", "details": "Betroffene muessen Passwort aendern"}
-        )
-
-        # Third remediation
-        await async_client.post(
-            f"/api/v1/data-breach/{breach_id}/remediation",
-            headers=admin_headers,
-            json={"action": "Security Audit", "details": "Externer Audit beauftragt"}
-        )
-
-        # Check timeline
-        response = await async_client.get(
-            f"/api/v1/data-breach/{breach_id}/timeline",
-            headers=admin_headers
-        )
-
-        events = response.json()
-        remediation_events = [e for e in events if e["event_type"] == "REMEDIATION"]
-
-        assert len(remediation_events) >= 3
-
-
-@pytest.mark.dsgvo
-@pytest.mark.asyncio
 class TestBreachTimeline:
-    """Tests für Ereignis-Timeline"""
+    def test_get_breach_timeline(self, client, auth_headers_admin):
+        """Ab der Meldung lesbar - vorher 404 wegen ``detected`` in Kleinbuchstaben (#253)."""
+        kennung = melden(client, auth_headers_admin)["id"]
 
-    @pytest.mark.skip(reason="Full integration requires running backend")
-    async def test_get_breach_timeline(self, async_client, admin_headers, breach_fixture):
-        """Test: Timeline zeigt alle Ereignisse"""
-        breach_id = breach_fixture["breach_id"]
+        koerper = client.get(f"{API}/{kennung}/timeline", headers=auth_headers_admin).json()
 
-        response = await async_client.get(
-            f"/api/v1/data-breach/{breach_id}/timeline",
-            headers=admin_headers
+        assert koerper["breach_id"] == kennung
+        assert koerper["current_status"] == "DETECTED"
+        assert koerper["total_events"] == 2
+        assert [e["event_type"] for e in koerper["events"]] == ["BREACH_DETECTED", "COUNTDOWN_STARTED"]
+
+    def test_timeline_chronological_order(self, client, auth_headers_admin):
+        kennung = melden(client, auth_headers_admin, affected_data=["financial"])["id"]
+        klassifizieren(client, auth_headers_admin, kennung)
+        behoerde_melden(client, auth_headers_admin, kennung)
+        client.post(
+            f"{API}/{kennung}/remediation",
+            headers=auth_headers_admin,
+            json={"action": "Zugriff gesperrt", "details": "Accounts zurückgesetzt"},
         )
 
-        assert response.status_code == status.HTTP_200_OK
-        data = response.json()
-        assert isinstance(data, list)
+        ereignisse = client.get(f"{API}/{kennung}/timeline", headers=auth_headers_admin).json()["events"]
 
-        # At minimum, should have DETECTED event
-        assert len(data) >= 1
-        assert data[0]["event_type"] == "DETECTED"
+        stempel = [zeit(e["timestamp"]) for e in ereignisse]
+        assert stempel == sorted(stempel)
+        assert [e["event_type"] for e in ereignisse] == [
+            "BREACH_DETECTED",
+            "COUNTDOWN_STARTED",
+            "RISK_CLASSIFIED",
+            "NOTIFICATION_CHECK",
+            "AUTHORITY_NOTIFIED",
+            "REMEDIATION_LOGGED",
+        ]
 
-    @pytest.mark.skip(reason="Full integration requires running backend")
-    async def test_timeline_chronological_order(self, async_client, admin_headers, complete_breach):
-        """Test: Timeline ist chronologisch sortiert"""
-        breach_id = complete_breach["breach_id"]
+    def test_timeline_unknown_breach_is_404(self, client, auth_headers_admin):
+        antwort = client.get(f"{API}/{UNBEKANNT}/timeline", headers=auth_headers_admin)
 
-        response = await async_client.get(
-            f"/api/v1/data-breach/{breach_id}/timeline",
-            headers=admin_headers
-        )
-
-        events = response.json()
-        timestamps = [datetime.fromisoformat(e["timestamp"].replace("Z", "+00:00")) for e in events]
-
-        # Check chronological order
-        for i in range(1, len(timestamps)):
-            assert timestamps[i] >= timestamps[i-1]
-
-
-@pytest.mark.dsgvo
-@pytest.mark.asyncio
-@pytest.mark.critical
-class Test72HourRule:
-    """Tests für 72-Stunden-Regel nach DSGVO Art. 33"""
-
-    @pytest.mark.skip(reason="Full integration requires running backend")
-    async def test_deadline_warning_before_expiry(self, async_client, admin_headers, breach_fixture):
-        """Test: Warnung wenn 72h-Frist naht"""
-        breach_id = breach_fixture["breach_id"]
-
-        response = await async_client.get(
-            f"/api/v1/data-breach/{breach_id}",
-            headers=admin_headers
-        )
-
-        data = response.json()
-
-        # If deadline is approaching (< 24h), warning should be set
-        if "deadline_72h" in data:
-            deadline = datetime.fromisoformat(data["deadline_72h"].replace("Z", "+00:00"))
-            now = datetime.now().astimezone()
-
-            if (deadline - now).total_seconds() < 24 * 3600:
-                assert data.get("deadline_warning") is True
-
-    @pytest.mark.skip(reason="Full integration requires running backend")
-    async def test_overdue_flag_after_72h(self, async_client, admin_headers, overdue_breach):
-        """Test: Overdue-Flag nach Ablauf der 72h"""
-        breach_id = overdue_breach["breach_id"]
-
-        response = await async_client.get(
-            f"/api/v1/data-breach/{breach_id}",
-            headers=admin_headers
-        )
-
-        data = response.json()
-        assert data["is_overdue"] is True
-
-    @pytest.mark.skip(reason="Full integration requires running backend")
-    async def test_notification_stops_countdown(self, async_client, admin_headers, breach_fixture):
-        """Test: Behoerdenmeldung stoppt Countdown"""
-        breach_id = breach_fixture["breach_id"]
-
-        # Notify authority
-        await async_client.post(
-            f"/api/v1/data-breach/{breach_id}/notify-authority",
-            headers=admin_headers,
-            json={"authority_name": "LDA"}
-        )
-
-        # Check breach
-        response = await async_client.get(
-            f"/api/v1/data-breach/{breach_id}",
-            headers=admin_headers
-        )
-
-        data = response.json()
-        assert data["is_overdue"] is False
-        # Deadline should still exist but not be critical anymore
-        assert data["status"] == "NOTIFICATION_DONE"
-
-
-@pytest.mark.dsgvo
-@pytest.mark.asyncio
-class TestBreachList:
-    """Tests für Datenpannen-Liste"""
-
-    @pytest.mark.skip(reason="Full integration requires running backend")
-    async def test_list_breaches_for_tenant(self, async_client, admin_headers, multiple_breaches):
-        """Test: Alle Datenpannen fuer Tenant abrufen"""
-        response = await async_client.get(
-            "/api/v1/data-breach/list",
-            headers=admin_headers
-        )
-
-        assert response.status_code == status.HTTP_200_OK
-        data = response.json()
-        assert isinstance(data, list)
-        assert len(data) >= 3
-
-    @pytest.mark.skip(reason="Full integration requires running backend")
-    async def test_list_breaches_filter_by_status(self, async_client, admin_headers):
-        """Test: Datenpannen nach Status filtern"""
-        response = await async_client.get(
-            "/api/v1/data-breach/list?status=NOTIFICATION_PENDING",
-            headers=admin_headers
-        )
-
-        data = response.json()
-        for breach in data:
-            assert breach["status"] == "NOTIFICATION_PENDING"
-
-    @pytest.mark.skip(reason="Full integration requires running backend")
-    async def test_list_breaches_tenant_isolation(self, async_client, admin_headers, other_tenant_admin_headers):
-        """Test: Datenpannen sind nach Tenant isoliert"""
-        # Get breaches for tenant 1
-        response1 = await async_client.get(
-            "/api/v1/data-breach/list",
-            headers=admin_headers
-        )
-
-        # Get breaches for tenant 2
-        response2 = await async_client.get(
-            "/api/v1/data-breach/list",
-            headers=other_tenant_admin_headers
-        )
-
-        breaches1 = response1.json()
-        breaches2 = response2.json()
-
-        # IDs should not overlap
-        ids1 = {b["breach_id"] for b in breaches1}
-        ids2 = {b["breach_id"] for b in breaches2}
-
-        assert ids1.isdisjoint(ids2)
-
-
-@pytest.mark.dsgvo
-@pytest.mark.asyncio
-class TestBreachClosure:
-    """Tests für Abschluss von Datenpannen"""
-
-    @pytest.mark.skip(reason="Full integration requires running backend")
-    async def test_close_breach_after_remediation(self, async_client, admin_headers, remediated_breach):
-        """Test: Datenpanne kann abgeschlossen werden"""
-        breach_id = remediated_breach["breach_id"]
-
-        response = await async_client.post(
-            f"/api/v1/data-breach/{breach_id}/close",
-            headers=admin_headers,
-            json={
-                "closure_reason": "Alle Massnahmen umgesetzt",
-                "lessons_learned": "2FA fuer alle Admin-Konten implementiert"
-            }
-        )
-
-        assert response.status_code == status.HTTP_200_OK
-        data = response.json()
-        assert data["status"] == "CLOSED"
-
-    @pytest.mark.skip(reason="Full integration requires running backend")
-    async def test_cannot_close_without_authority_notification(self, async_client, admin_headers, breach_fixture):
-        """Test: Abschluss ohne Behoerdenmeldung nicht moeglich (bei HIGH/CRITICAL)"""
-        breach_id = breach_fixture["breach_id"]
-
-        # Try to close without notification
-        response = await async_client.post(
-            f"/api/v1/data-breach/{breach_id}/close",
-            headers=admin_headers,
-            json={"closure_reason": "Done"}
-        )
-
-        # Should fail if authority notification was required but not done
-        assert response.status_code in [status.HTTP_400_BAD_REQUEST, status.HTTP_200_OK]
+        assert antwort.status_code == 404
+        assert antwort.json()["detail"] == "Datenpanne nicht gefunden"

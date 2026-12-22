@@ -154,6 +154,8 @@ async def test_login_falsches_passwort_401(monkeypatch):
             db=h.db,
         )
     assert exc.value.status_code == 401
+    assert "Ungültige Anmeldedaten" in exc.value.detail
+    assert "Invalid email" not in exc.value.detail
 
 
 async def test_login_email_unbekannt_401(monkeypatch):
@@ -167,6 +169,30 @@ async def test_login_email_unbekannt_401(monkeypatch):
             db=h.db,
         )
     assert exc.value.status_code == 401
+    assert "Ungültige Anmeldedaten" in exc.value.detail
+
+
+async def test_login_fehlermeldung_identisch_gegen_enumeration(monkeypatch):
+    m = mitarbeiter_obj()
+    h = Harness(monkeypatch)
+    h.patch("find_by_email", [m])
+    with pytest.raises(HTTPException) as wrong_pw:
+        await auth_router.login(
+            request=make_request(),
+            data=LoginRequest(email=m.email, password="WrongPass1!"),
+            db=h.db,
+        )
+
+    h.patch("find_by_email", [])
+    with pytest.raises(HTTPException) as unknown_mail:
+        await auth_router.login(
+            request=make_request(),
+            data=LoginRequest(email="niemand@demo.local", password="WrongPass1!"),
+            db=h.db,
+        )
+
+    assert wrong_pw.value.status_code == unknown_mail.value.status_code == 401
+    assert wrong_pw.value.detail == unknown_mail.value.detail
 
 
 async def test_login_ohne_password_hash_401(monkeypatch):

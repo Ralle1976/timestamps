@@ -13,7 +13,7 @@ Die abrechnungsrelevante DAUER-basierte Rundung (runde_dauer,
 berechne_arbeitsdauer) ist in test_rundung_dauer.py getestet.
 """
 import pytest
-from datetime import datetime, timedelta, time
+from datetime import datetime, timedelta
 from app.utils.rundung import RundungsService, RundungsTyp
 
 
@@ -285,6 +285,7 @@ class TestRundungsService:
         dauer = service.berechne_arbeitsdauer(clock_in, clock_out)
 
         assert clock_out == datetime(2025, 1, 15, 10, 30, 0)
+        assert dauer == timedelta(hours=3, minutes=30)
 
     # =========================================================================
     # FEHLERBEHANDLUNG
@@ -316,7 +317,7 @@ class TestRundungsService:
                 service.runde_zeit(ts, RundungsTyp.FUENFZEHN_MIN)
 
         # Benchmark expects function without args
-        result = benchmark(run_rundungen)
+        benchmark(run_rundungen)
 
         # Should complete in under 100ms for 1000 roundings
         assert True  # Benchmark plugin handles timing
@@ -359,22 +360,61 @@ class TestRundungParametrized:
 
 
 # =============================================================================
-# INTEGRATION MIT AUDIT-LOG (Vorbereitung)
+# STRUKTURIERTES AUDIT-LOGGING & IDEMPOTENZ (Manipulationsschutz)
 # =============================================================================
 
 @pytest.mark.unit
 @pytest.mark.rundung
 class TestRundungAuditLog:
-    """Tests für Audit-Log Integration (TODO: Implementieren wenn DB ready)"""
+    """Tests für strukturiertes Audit-Logging und Idempotenz der Rundung"""
 
-    @pytest.mark.skip(reason="Audit-Log noch nicht implementiert")
     def test_rundung_wird_geloggt(self):
-        """Test: Jede Rundung wird im Audit-Log gespeichert"""
-        # TODO: Implementieren wenn audit_log Tabelle existiert
-        pass
+        """Test: Jede Zeit- und Dauerrundung schreibt einen strukturierten Audit-Eintrag"""
+        from structlog.testing import capture_logs
 
-    @pytest.mark.skip(reason="Audit-Log noch nicht implementiert")
+        service = RundungsService()
+        original = datetime(2025, 1, 15, 7, 3, 0)
+
+        with capture_logs() as cap:
+            gerundet = service.runde_zeit(original, RundungsTyp.FUENFZEHN_MIN, "mathematisch")
+            gerundete_dauer = service.runde_dauer(
+                timedelta(hours=8, minutes=8), RundungsTyp.FUENFZEHN_MIN, "mathematisch"
+            )
+
+        assert gerundet == datetime(2025, 1, 15, 7, 0, 0)
+        assert gerundete_dauer == timedelta(hours=8, minutes=15)
+
+        zeit_events = [e for e in cap if e.get("event") == "zeitrundung"]
+        assert len(zeit_events) == 1
+        assert zeit_events[0]["original"] == original.isoformat()
+        assert zeit_events[0]["gerundet"] == gerundet.isoformat()
+        assert zeit_events[0]["rundung"] == "15_min"
+        assert zeit_events[0]["richtung"] == "mathematisch"
+        assert zeit_events[0]["differenz_sekunden"] == -180.0
+
+        dauer_events = [e for e in cap if e.get("event") == "dauerrundung"]
+        assert len(dauer_events) == 1
+        assert dauer_events[0]["rundung"] == "15_min"
+        assert dauer_events[0]["differenz_sekunden"] == 420.0
+
     def test_manipulationsversuch_wird_erkannt(self):
-        """Test: Wiederholte Rundung des gleichen Timestamps wird erkannt"""
-        # TODO: Implementieren
-        pass
+        """Test: Wiederholte Rundung verschiebt das Ergebnis nicht und jeder Schritt wird protokolliert"""
+        from structlog.testing import capture_logs
+
+        service = RundungsService()
+        original = datetime(2025, 1, 15, 7, 3, 0)
+
+        with capture_logs() as cap:
+            erste = service.runde_zeit(original, RundungsTyp.FUENFZEHN_MIN, "auf")
+            zweite = service.runde_zeit(erste, RundungsTyp.FUENFZEHN_MIN, "auf")
+            dritte = service.runde_zeit(zweite, RundungsTyp.FUENFZEHN_MIN, "ab")
+
+        assert erste == datetime(2025, 1, 15, 7, 15, 0)
+        assert zweite == erste
+        assert dritte == erste
+
+        zeit_events = [e for e in cap if e.get("event") == "zeitrundung"]
+        assert len(zeit_events) == 3
+        assert zeit_events[0]["differenz_sekunden"] == 720.0
+        assert zeit_events[1]["differenz_sekunden"] == 0.0
+        assert zeit_events[2]["differenz_sekunden"] == 0.0

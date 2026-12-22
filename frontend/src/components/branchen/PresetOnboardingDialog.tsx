@@ -20,18 +20,17 @@ import {
 } from '../../services';
 import { cn } from '../../utils';
 import type { BranchePresetId, PresetKatalogEintrag } from '../../types';
+import {
+  dismissPresetOnboarding,
+  isPresetOnboardingDismissed,
+} from './presetOnboardingStorage';
 
-const AUSGELASSEN_KEY = 'timestamps-preset-onboarding-ausgelassen';
-
-function dieseSitzungAusgelassen(): boolean {
-  try {
-    return sessionStorage.getItem(AUSGELASSEN_KEY) === '1';
-  } catch {
-    return false;
-  }
+export interface PresetOnboardingDialogProps {
+  /** Signalisiert der Layout-Hülle, dass der Branchen-Dialog geprüft/geschlossen ist (#301). */
+  onResolved?: () => void;
 }
 
-const PresetOnboardingDialog: React.FC = () => {
+const PresetOnboardingDialog: React.FC<PresetOnboardingDialogProps> = ({ onResolved }) => {
   const navigate = useNavigate();
   const user = useAuthStore((state) => state.user);
   const storedEinstellungen = useModuleFlagsStore((state) => state.einstellungen);
@@ -46,13 +45,17 @@ const PresetOnboardingDialog: React.FC = () => {
   const [fehler, setFehler] = useState<string | null>(null);
 
   useEffect(() => {
-    if (user?.rolle !== 'admin' || dieseSitzungAusgelassen()) return;
+    if (user?.rolle !== 'admin' || isPresetOnboardingDismissed()) {
+      onResolved?.();
+      return;
+    }
     if (!flagsGeladen) {
       void laden();
       return;
     }
     if (!storedEinstellungen?.auswahl_offen) {
       setOffen(false);
+      onResolved?.();
       return;
     }
     let abgebrochen = false;
@@ -68,21 +71,19 @@ const PresetOnboardingDialog: React.FC = () => {
         setOffen(storedEinstellungen.auswahl_offen);
       } catch {
         // Ohne Katalog bleibt der Dialog aus - das Onboarding ist kein Blocker.
+        if (!abgebrochen) onResolved?.();
       }
     })();
     return () => {
       abgebrochen = true;
     };
-  }, [user?.rolle, flagsGeladen, storedEinstellungen, laden]);
+  }, [user?.rolle, flagsGeladen, storedEinstellungen, laden, onResolved]);
 
   const spaeter = React.useCallback(() => {
-    try {
-      sessionStorage.setItem(AUSGELASSEN_KEY, '1');
-    } catch {
-      // sessionStorage kann blockiert sein - dann fragt der Dialog halt erneut.
-    }
+    dismissPresetOnboarding();
     setOffen(false);
-  }, []);
+    onResolved?.();
+  }, [onResolved]);
 
   useEffect(() => {
     if (!offen || presets.length === 0 || typeof document === 'undefined') return;
@@ -111,6 +112,7 @@ const PresetOnboardingDialog: React.FC = () => {
       const einstellungen = await presetWaehlen({ preset: gewaehlt });
       anwenden(einstellungen);
       setOffen(false);
+      onResolved?.();
     } catch (err) {
       setFehler(getErrorMessage(err));
     } finally {
@@ -136,7 +138,7 @@ const PresetOnboardingDialog: React.FC = () => {
             <Building2 className="h-5 w-5 shrink-0 text-primary-ink" aria-hidden="true" />
             <h2
               id="branchen-onboarding-titel"
-              className="truncate text-base font-bold text-ink sm:text-xl"
+              className="min-w-0 break-words text-base font-bold leading-snug text-ink sm:text-xl"
             >
               Welche Branche passt zu Ihrem Betrieb?
             </h2>

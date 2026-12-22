@@ -735,42 +735,96 @@ abbilden (`widerrufen_am`, `is_active`), aber es gibt keinen Endpunkt dafür
 
 ### 8.1 Row-Level-Security
 
-**Heute:** Kein RLS, kein `SET LOCAL`. Mandantentrennung nur auf
-Applikationsebene (`docs/GAP_AUDIT.md` P0-5).
+**Heute:** RLS-Policies sind im Schema **teilweise** angelegt — gemessen am
+2026-12-21 (#282): 17 von 94 Mandantentabellen tragen eine Policy, 40 an der
+Zahl, alle permissiv, keine Tabelle mit `FORCE ROW LEVEL SECURITY`
+(`backend/migrations/base_sql/20250116_002_rls_policies.sql`,
+`backend/migrations/2025_11_23_jugendschutz_tables.sql`). Die
+Anwendungs- und Testrollen laufen mit `BYPASSRLS`
+(`scripts/harden_db_role.sh`, `backend/scripts/testdb/roles.py`).
+Die Mandantentrennung liegt daher **aktuell ausschließlich in der
+Applikationsebene** (`tenant_id`-Filter in Services/Repositories; vgl. #282).
 
-**Ziel:**
+Die installierten Policies lesen den Mandanten **nicht** aus
+`app.current_tenant_id`: `auth.tenant_id()` nimmt ihn nur aus
+`request.jwt.claims`; `auth.uid()` nimmt den Benutzer zuerst aus
+`app.current_user_id`, sonst aus dem Claim `sub`. Direkt (ohne Helfer) lesen
+nur `audit_log` und `deletion_requests` `app.current_tenant_id` und
+`app.current_user_id`. `demo_sandbox_service.py` setzt allein
+`app.current_tenant_id` — das ist unter `BYPASSRLS` wirkungslos und würde auch
+einer Rolle ohne `BYPASSRLS` nichts isolieren. Das Ziel-Prädikat unten ist in
+keiner installierten Policy zu finden (Messung und offene Entscheidungen:
+`docs/adr/ADR-001-isolation-architecture.md`, Nachtrag 2026-12-21).
+
+**Ziel (vgl. ADR-001 PoC `backend/app/core/rls_poc.py`):**
 
 ```sql
--- Je Tabelle
+-- Je Mandantentabelle
 ALTER TABLE zeiteintrag ENABLE ROW LEVEL SECURITY;
 ALTER TABLE zeiteintrag FORCE ROW LEVEL SECURITY;
 
-CREATE POLICY zeiteintrag_tenant_isolation ON zeiteintrag
-  USING (tenant_id = current_setting('app.tenant_id')::uuid)
-  WITH CHECK (tenant_id = current_setting('app.tenant_id')::uuid);
+CREATE POLICY rls_tenant_zeiteintrag ON zeiteintrag
+  FOR ALL
+  USING (NULLIF(current_setting('app.current_tenant_id', true), '')::uuid = tenant_id)
+  WITH CHECK (NULLIF(current_setting('app.current_tenant_id', true), '')::uuid = tenant_id);
 ```
 
 ```python
-# Je Transaktion, in der Session-Dependency
-await session.execute(text("SET LOCAL app.tenant_id = :tid"), {"tid": str(tenant_id)})
+# Je Transaktion, in der Session-Dependency (asyncpg-kompatibel mit Bind-Parameter)
+# Implementiert in app/core/rls_poc.py:apply_tenant_rls_context()
+await session.execute(
+    text("SELECT set_config('app.current_tenant_id', :tid, true)"),
+    {"tid": str(validated_tid)},
+)
 ```
+
+> **Warum nicht `current_setting('app.tenant_id')::uuid`?** Auf PostgreSQL 16
+> wirft `current_setting(...)` ohne `missing_ok = true` den Fehler **42704**
+> (`unrecognized configuration parameter`), sobald der Parameter in der Sitzung
+> noch nie gesetzt wurde. Nach Ende einer `SET LOCAL`-Transaktion oder `RESET`
+> liefert PostgreSQL einen leeren String `""`, den `::uuid` ohne `NULLIF(..., '')`
+> mit **22P02** (`invalid input syntax for type uuid: ""`) ablehnt. Beide Fälle
+> liefern daher **keine** leere Treffermenge, sondern einen Abfragefehler.
+> `rls_poc.py` verwendet deshalb den GUC-Namen `app.current_tenant_id` samt
+> `NULLIF(current_setting('app.current_tenant_id', true), '')::uuid`. Die
+> installierten Policies tun das nicht: die meisten lesen `request.jwt.claims`,
+> `audit_log` und `deletion_requests` wandeln `app.current_tenant_id` ohne
+> `NULLIF` — auf einer Verbindung, die schon eine Bindung hatte (`''`), werfen
+> sie 22P02.
 
 **Die Regeln:**
 1. `FORCE ROW LEVEL SECURITY` — sonst umgeht der Tabellenbesitzer die Policy.
 2. `WITH CHECK` — verhindert auch das **Schreiben** in einen fremden Mandanten.
-3. `SET LOCAL` — die Einstellung gilt nur für die Transaktion und wird beim
-   Commit/Rollback zurückgesetzt.
-4. Eine Transaktion **ohne** `app.tenant_id` sieht **nichts**. Das ist
-   fail-closed, nicht fail-open.
-5. Der Applikationsbenutzer darf **nicht** Superuser sein
-   (`scripts/harden_db_role.sh` existiert bereits).
+3. `set_config(..., true)` (semantisch äquivalent zu `SET LOCAL`) — gilt nur
+   für die laufende Transaktion, funktioniert mit `asyncpg`-Bind-Parametern
+   und fällt am Transaktionsende auf `''` zurück.
+4. Eine Transaktion **ohne** `app.current_tenant_id` (nie gesetzt oder `''`)
+   wertet das `NULLIF(..., '')`-Prädikat zu `NULL` aus und sieht **nichts**
+   bzw. lehnt Schreibzugriffe ab (**fail-closed**, ohne 42704/22P02). Ein
+   gesetzter, aber ungültiger Nicht-UUID-Wert wirft `22P02` (wird in Python
+   vorab durch `apply_tenant_rls_context` abgewiesen).
+5. Der Applikationsbenutzer darf **weder** Superuser sein **noch** `BYPASSRLS`
+   besitzen, sobald RLS scharfgeschaltet wird (derzeit setzt
+   `scripts/harden_db_role.sh` bewusst `BYPASSRLS`, bis alle
+   Transaktionen den Kontext setzen).
 
 **Das Risiko:** RLS betrifft jede Query. Die Einführung braucht eine
 Generalprobe auf einer Datenbankkopie und einen Test, der jede Tabelle
 abdeckt — nicht nur eine Stichprobe.
 
-**Die Testpflicht:** `tests/security/test_rls_isolation.py:27` ist heute
-komplett geskippt. Der Test muss laufen, bevor RLS produktiv geht.
+**Die Testpflicht:** Die Legacy-Suite `tests/security/test_rls_isolation.py`
+(12 Skips, 4 `pass`-Körper, nie gelaufen) ist am 2026-12-21 (#282) durch
+Integrationstests gegen eine echte PostgreSQL-16-Datenbank ersetzt:
+`backend/tests/integration/test_rls_isolation.py` und
+`test_tenant_binding.py` laufen unter der Rolle `timestamps_test_rls` (ohne
+`BYPASSRLS`) durch das echte `get_db` — Isolation der **installierten** Policies,
+jede Isolationsprüfung mit Positivkontrolle, dazu ein Katalog-Test, der die 17
+Tabellen, die 40 Policies und das fehlende `FORCE` festnagelt. Der API-Test der
+beiden Dateien beweist keine Isolation: die Engine der API behält `BYPASSRLS`,
+er zeigt nur, dass die Routen unter der Bindung weiterlaufen. Das Ziel-Prädikat oben
+prüfen sie nicht; es ist PoC (`rls_poc.py`, Vertrags- und Unit-Tests). Vor dem
+Produktivschalten ohne `BYPASSRLS` muss das Ziel-Prädikat in einer Migration
+liegen und die vollständige API-Suite mit aktiver Rollenbeschränkung grün laufen.
 
 ### 8.2 Was RLS nicht löst
 

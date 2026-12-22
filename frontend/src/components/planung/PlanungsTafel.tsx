@@ -208,7 +208,12 @@ export const PlanungsTafel: React.FC<PlanungsTafelProps> = ({
       bodyClassName="p-0 sm:p-0"
     >
       <section className="overflow-hidden bg-surface" aria-label="Feinplanung Tafel">
-        <div className="overflow-x-auto">
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label="Feinplanung Tafel, scrollbar"
+          className="overflow-x-auto"
+        >
           <div className="min-w-[820px]">
             <div className="flex border-b border-ink-border bg-surface-sunken">
               <div className="w-44 shrink-0 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-ink-muted">

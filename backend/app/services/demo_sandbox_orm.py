@@ -351,7 +351,7 @@ async def clone_sandbox_orm(
     db.add_all(_clone_rows(await _load_all(AussendienstBuchung), AussendienstBuchung, ("zeitbuchung_id", "auftrag_id")))
     db.add_all(_clone_rows(await _load_all(Regiebericht), Regiebericht, ("auftrag_id", "zeitbuchung_id", "erstellt_von_user_id")))
     db.add_all(_clone_rows(await _load_all(GPSConsent), GPSConsent, ("user_id", "zeiteintrag_id")))
-    db.add_all(_clone_rows(await _load_all(Antrag), Antrag, ("user_id", "genehmigt_von", "gegenvorschlag_von")))
+    db.add_all(_clone_rows(await _load_all(Antrag), Antrag, ("user_id", "genehmigt_von", "gegenvorschlag_von", "storniert_von")))
     db.add_all(
         _clone_rows(
             await _load_all(KorrekturAntrag),

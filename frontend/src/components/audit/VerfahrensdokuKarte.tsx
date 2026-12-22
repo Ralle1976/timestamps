@@ -68,7 +68,7 @@ export const VerfahrensdokuKarte: React.FC = () => {
           </CardTitle>
           <div className="flex flex-wrap gap-2">
             <Button size="sm" variant="secondary" onClick={() => void load()} isLoading={laden}>
-              <RefreshCw className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+              <RefreshCw className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
               Aktualisieren
             </Button>
             <Button
@@ -78,7 +78,7 @@ export const VerfahrensdokuKarte: React.FC = () => {
               isLoading={downloading}
               disabled={!doku}
             >
-              <Download className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+              <Download className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
               Als Markdown (.md) exportieren
             </Button>
           </div>

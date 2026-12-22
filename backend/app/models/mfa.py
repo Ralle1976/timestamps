@@ -11,7 +11,7 @@ Pflicht-2FA per TOTP (RFC 6238):
 last_used_step (HOTP-Zaehler der letzten akzeptierten Verifikation)
 verhindert das Wiedereinspielen desselben Codes im naechsten Zeitfenster.
 """
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional
 from uuid import UUID, uuid4
 
@@ -67,15 +67,15 @@ class UserMfaTotp(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()")
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()"),
-        onupdate=datetime.utcnow
+        onupdate=lambda: datetime.now(timezone.utc)
     )
 
     __table_args__ = (
@@ -119,7 +119,7 @@ class UserMfaRecoveryCode(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()")
     )
 

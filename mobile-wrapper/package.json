@@ -1,6 +1,6 @@
 {
   "name": "timestamps-mobile-wrapper",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
   "description": "Native Capacitor wrapper (iOS/Android) with biometric lock, secure token persistence, foreground-only GPS/camera bridge, offline fallback, and GDPR-redacted crash telemetry.",
   "type": "module",

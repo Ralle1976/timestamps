@@ -190,7 +190,7 @@ export const TeamMembersPanel: React.FC<TeamMembersPanelProps> = ({ team }) => {
                 <option value="fuehrer">Als Führer</option>
               </select>
               <Button size="sm" onClick={handleAssign} disabled={!newMemberId.trim() || isMutating} isLoading={isMutating}>
-                <UserPlus className="mr-1 h-4 w-4" />
+                <UserPlus className="me-1 h-4 w-4" />
                 Zuweisen
               </Button>
             </div>

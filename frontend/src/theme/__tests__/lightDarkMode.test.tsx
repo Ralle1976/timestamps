@@ -270,7 +270,16 @@ describe('Dark island', () => {
 
   it('VR stage stays dark with the tokens of the tenant preset', () => {
     const html = renderUi(
-      <VrStage mountRef={{ current: null }} hint="Steuerung: Ziehen" status="Modus: DESKTOP" />,
+      <VrStage
+        mountRef={{ current: null }}
+        steuerung="Ziehen = Drehen"
+        modus="BILDSCHIRM"
+        ziel={null}
+        flaeche="Ressourcenplaner Pro"
+        ladet={false}
+        modelle={5}
+        stationen={[]}
+      />,
       'light',
       'de',
       blau

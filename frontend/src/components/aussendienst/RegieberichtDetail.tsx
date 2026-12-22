@@ -162,7 +162,7 @@ export const RegieberichtDetail: React.FC<Props> = ({ berichtId, onZurueck }) =>
             </span>
           </div>
           <Button variant="secondary" size="sm" onClick={() => void ladePdf()} disabled={busy}>
-            <Download className="mr-1 h-4 w-4" />
+            <Download className="me-1 h-4 w-4" />
             PDF
           </Button>
         </div>
@@ -239,7 +239,7 @@ export const RegieberichtDetail: React.FC<Props> = ({ berichtId, onZurueck }) =>
           )}
           {istOffen && !signaturOffen && (
             <Button className="mt-3" onClick={() => setSignaturOffen(true)}>
-              <PenTool className="mr-1 h-4 w-4" />
+              <PenTool className="me-1 h-4 w-4" />
               Signieren
             </Button>
           )}
@@ -260,7 +260,7 @@ export const RegieberichtDetail: React.FC<Props> = ({ berichtId, onZurueck }) =>
                   onClick={() => void signiere()}
                   disabled={busy || signaturPng === '' || unterzeichner.trim().length < 2}
                 >
-                  <FileSignature className="mr-1 h-4 w-4" />
+                  <FileSignature className="me-1 h-4 w-4" />
                   Signieren & fixieren
                 </Button>
                 <Button variant="secondary" onClick={() => setSignaturOffen(false)}>

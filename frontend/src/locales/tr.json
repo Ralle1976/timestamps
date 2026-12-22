@@ -15,7 +15,9 @@
     "workspaces": "Çalışma Alanları",
     "backofficeMobileBanner": "Tam yönetim tablet/bilgisayarda — Hızlı erişim: Onay Kutusu ve Canlı Durum",
     "adminNoStampHint": "Yönetici hesabı: süre kaydı için ayrı bir çalışan hesabı gerekir.",
-    "readonlyNotice": "Denetçi modu (salt okunur)"
+    "readonlyNotice": "Denetçi modu (salt okunur)",
+    "shiftBack30": "30 gün geri",
+    "shiftForward30": "30 gün ileri"
   },
   "roles": {
     "admin": "Yönetici",
@@ -178,7 +180,11 @@
     "historical": "Geçmiş",
     "oldVal": "Eski",
     "newVal": "Yeni",
-    "scheduleRate": "Gelecek ücret tarifesi planla"
+    "scheduleRate": "Gelecek ücret tarifesi planla",
+    "forensicTimeline": {
+      "title": "Adli Zaman Çizelgesi",
+      "subtitle": "Sürelerde, damgalarda ve ana verilerde ne zaman ne değiştirildi ve ne zaman kaydedildi? Anomaliler şekil, renk ve metinle gösterilir."
+    }
   },
   "antraege": {
     "preview": {
@@ -584,7 +590,7 @@
     "cardSubtitle": "Hazır renk paleti, özel vurgu rengi ve üst bilgide isteğe bağlı firma adı seçin — anlık canlı önizleme ve şirket genelinde kalıcı kayıt.",
     "presetLabel": "Renk Şeması Şablonu",
     "customAccentLabel": "Özel Vurgu Rengi",
-    "customAccentHint": "Hex renk kodu (ör. #EA580C) — seçili şablonun ana vurgu rengini geçersiz kılar.",
+    "customAccentHint": "Hex renk kodu (ör. {{example}}) — seçili şablonun ana vurgu rengini geçersiz kılar.",
     "brandNameLabel": "Üst Bilgide Firma Adı (isteğe bağlı)",
     "brandNamePlaceholder": "ör. Örnek Yapı A.Ş. (boş = TimeStamps)",
     "colorModeLabel": "Görünüm Modu",
@@ -647,5 +653,17 @@
     "appAdminBody": "Onayları, düzeltmeleri, bordro dışa aktarımlarını ve modül ayarlarını yönetin.",
     "appWikiTitle": "El Kitabı ve Wiki her zaman hazır",
     "appWikiBody": "Üst demo şeridinden dilediğiniz zaman Wiki sayfasını açabilir veya turu yeniden başlatabilirsiniz."
+  },
+  "analytics": {
+    "customReport": {
+      "title": "Özel Rapor",
+      "subtitle": "Kendi raporunuzu oluşturun: belirli bir dönem için veri kaynağı, sütunlar, filtreler ve gruplama. Sonucu GoBD bilgi başlığıyla CSV, Excel veya PDF olarak kaydedin."
+    }
+  },
+  "hilfe": {
+    "legalCompass": {
+      "systemEvidence": "Sistemdeki kanıt:",
+      "openBoundary": "Açık sınır / işletme yükümlülüğü:"
+    }
   }
 }

@@ -8,7 +8,7 @@ erhalten bleibt: kein Zeiteintrag ohne Audit-Eintrag.
 Multi-Tenancy: Jede Query erzwingt `tenant_id`-Filterung aus dem JWT, nie
 aus Request-Body oder Query-Parametern.
 """
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Optional, Sequence
 from uuid import UUID
 
@@ -197,7 +197,7 @@ class ZeiteintragRepo:
         if entry is None:
             return None
         entry.notiz = neue_notiz
-        entry.updated_at = datetime.utcnow()
+        entry.updated_at = datetime.now(timezone.utc)
         await self.session.flush()
         return entry
 
@@ -228,6 +228,6 @@ class ZeiteintragRepo:
         entry.storniert_am = storniert_am
         entry.storniert_von = storniert_von
         entry.storno_grund = storno_grund
-        entry.updated_at = datetime.utcnow()
+        entry.updated_at = datetime.now(timezone.utc)
         await self.session.flush()
         return entry

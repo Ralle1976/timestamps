@@ -153,9 +153,16 @@ export interface DemoTourOverlayProps {
   scope: 'login' | 'app';
   active: boolean;
   role?: UserRole | null;
+  /** Verzögert den Auto-Start, solange ein vorrangiger Onboarding-Dialog offen ist oder geprüft wird (#301). */
+  deferAutoStart?: boolean;
 }
 
-export const DemoTourOverlay: React.FC<DemoTourOverlayProps> = ({ scope, active, role }) => {
+export const DemoTourOverlay: React.FC<DemoTourOverlayProps> = ({
+  scope,
+  active,
+  role,
+  deferAutoStart = false,
+}) => {
   const { t } = useI18n();
   const maskId = useId().replace(/:/g, '_');
   const seenStorageKey = `${SEEN_STORAGE_PREFIX}${scope}_v1`;
@@ -189,6 +196,9 @@ export const DemoTourOverlay: React.FC<DemoTourOverlayProps> = ({ scope, active,
       setIsOpen(false);
       return;
     }
+    if (deferAutoStart) {
+      return;
+    }
     const isStartPage = /^\/(?:dashboard|cockpit)\/?$/.test(window.location.pathname);
     if (!isStartPage) {
       setIsOpen(false);
@@ -206,7 +216,7 @@ export const DemoTourOverlay: React.FC<DemoTourOverlayProps> = ({ scope, active,
     } catch {
       // ignore storage errors
     }
-  }, [active, scope, seenStorageKey]);
+  }, [active, scope, seenStorageKey, deferAutoStart]);
 
   // Listen to replay & dismiss events from LoginForm / DemoBanner / DemoScenarioGuide
   useEffect(() => {
@@ -221,16 +231,11 @@ export const DemoTourOverlay: React.FC<DemoTourOverlayProps> = ({ scope, active,
     const dismissHandler = () => {
       finishTour();
     };
-    const keyHandler = (ev: KeyboardEvent) => {
-      if (ev.key === 'Escape') finishTour();
-    };
     window.addEventListener(DEMO_TOUR_EVENT, handler);
     window.addEventListener(DEMO_TOUR_DISMISS_EVENT, dismissHandler);
-    window.addEventListener('keydown', keyHandler);
     return () => {
       window.removeEventListener(DEMO_TOUR_EVENT, handler);
       window.removeEventListener(DEMO_TOUR_DISMISS_EVENT, dismissHandler);
-      window.removeEventListener('keydown', keyHandler);
     };
   }, [active, scope, finishTour]);
 

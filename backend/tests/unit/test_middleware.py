@@ -3,11 +3,9 @@ TimeStamps Backend - Middleware Unit Tests
 Tests für Custom Middleware (Logging, Security, Tenant Context)
 """
 import pytest
-from unittest.mock import Mock, AsyncMock, patch, MagicMock
-from datetime import datetime
+from unittest.mock import Mock
 from fastapi import Request, Response
 from starlette.datastructures import Headers
-import structlog
 import time
 
 from app.core.middleware import (
@@ -22,16 +20,16 @@ from app.core.middleware import (
 class TestLogRequestsMiddleware:
     """Test Suite für Request Logging Middleware"""
 
-    @pytest.mark.skip(reason="caplog doesn't capture structlog properly")
-    async def test_logs_request_started(self, caplog):
-        """Test: Request Start wird geloggt"""
-        # Mock request
+    async def test_logs_request_started(self):
+        """Test: Request Start wird strukturiert geloggt"""
+        from structlog.testing import capture_logs
+
         mock_request = Mock(spec=Request)
         mock_request.method = "GET"
         mock_request.url.path = "/api/v1/zeiterfassung"
         mock_request.client.host = "127.0.0.1"
+        mock_request.state = Mock(tenant_id=None, user_id=None, user=None, role=None)
 
-        # Mock call_next
         mock_response = Mock(spec=Response)
         mock_response.status_code = 200
         mock_response.headers = {}
@@ -39,21 +37,25 @@ class TestLogRequestsMiddleware:
         async def mock_call_next(request):
             return mock_response
 
-        # Execute middleware
-        with caplog.at_level("INFO"):
+        with capture_logs() as cap:
             result = await log_requests_middleware(mock_request, mock_call_next)
 
-        # Verify logging
-        assert "request_started" in caplog.text or "GET" in caplog.text
+        started = [e for e in cap if e.get("event") == "request_started"]
+        assert len(started) == 1
+        assert started[0]["method"] == "GET"
+        assert started[0]["path"] == "/api/v1/zeiterfassung"
+        assert started[0]["client"] == "127.0.0.1"
         assert result == mock_response
 
-    @pytest.mark.skip(reason="caplog doesn't capture structlog properly")
-    async def test_logs_request_completed(self, caplog):
-        """Test: Request Completion wird geloggt"""
+    async def test_logs_request_completed(self):
+        """Test: Request Completion wird strukturiert geloggt"""
+        from structlog.testing import capture_logs
+
         mock_request = Mock(spec=Request)
         mock_request.method = "POST"
         mock_request.url.path = "/api/v1/auth/login"
         mock_request.client.host = "192.168.1.1"
+        mock_request.state = Mock(tenant_id=None, user_id=None, user=None, role=None)
 
         mock_response = Mock(spec=Response)
         mock_response.status_code = 201
@@ -62,10 +64,15 @@ class TestLogRequestsMiddleware:
         async def mock_call_next(request):
             return mock_response
 
-        with caplog.at_level("INFO"):
+        with capture_logs() as cap:
             result = await log_requests_middleware(mock_request, mock_call_next)
 
-        assert "request_completed" in caplog.text or "201" in caplog.text
+        completed = [e for e in cap if e.get("event") == "request_completed"]
+        assert len(completed) == 1
+        assert completed[0]["method"] == "POST"
+        assert completed[0]["path"] == "/api/v1/auth/login"
+        assert completed[0]["status_code"] == 201
+        assert result == mock_response
 
     async def test_adds_request_id_to_response(self):
         """Test: Request-ID wird zum Response-Header hinzugefügt"""
@@ -81,34 +88,38 @@ class TestLogRequestsMiddleware:
         async def mock_call_next(request):
             return mock_response
 
-        result = await log_requests_middleware(mock_request, mock_call_next)
+        await log_requests_middleware(mock_request, mock_call_next)
 
         # Check if X-Request-ID was added
         assert "X-Request-ID" in mock_response.headers
 
-    @pytest.mark.skip(reason="caplog doesn't capture structlog properly")
-    async def test_measures_request_duration(self, caplog):
-        """Test: Request-Dauer wird gemessen"""
+    async def test_measures_request_duration(self):
+        """Test: Request-Dauer wird in duration_ms gemessen und geloggt"""
+        import asyncio
+        from structlog.testing import capture_logs
+
         mock_request = Mock(spec=Request)
         mock_request.method = "GET"
         mock_request.url.path = "/api/v1/kolonnen"
         mock_request.client.host = "127.0.0.1"
+        mock_request.state = Mock(tenant_id=None, user_id=None, user=None, role=None)
 
         mock_response = Mock(spec=Response)
         mock_response.status_code = 200
         mock_response.headers = {}
 
         async def mock_call_next(request):
-            # Simulate slow processing
-            await asyncio.sleep(0.1)
+            await asyncio.sleep(0.02)
             return mock_response
 
-        import asyncio
-        with caplog.at_level("INFO"):
+        with capture_logs() as cap:
             result = await log_requests_middleware(mock_request, mock_call_next)
 
-        # Duration should be logged
-        assert "duration_ms" in caplog.text or "ms" in caplog.text
+        completed = [e for e in cap if e.get("event") == "request_completed"]
+        assert len(completed) == 1
+        assert isinstance(completed[0]["duration_ms"], float)
+        assert completed[0]["duration_ms"] >= 10.0
+        assert result == mock_response
 
     async def test_handles_missing_client_gracefully(self):
         """Test: Fehlender Client wird gracefully gehandled"""
@@ -144,7 +155,7 @@ class TestSecurityHeadersMiddleware:
         async def mock_call_next(request):
             return mock_response
 
-        result = await add_security_headers(mock_request, mock_call_next)
+        await add_security_headers(mock_request, mock_call_next)
 
         assert mock_response.headers["X-Content-Type-Options"] == "nosniff"
 
@@ -157,7 +168,7 @@ class TestSecurityHeadersMiddleware:
         async def mock_call_next(request):
             return mock_response
 
-        result = await add_security_headers(mock_request, mock_call_next)
+        await add_security_headers(mock_request, mock_call_next)
 
         assert mock_response.headers["X-Frame-Options"] == "DENY"
 
@@ -170,7 +181,7 @@ class TestSecurityHeadersMiddleware:
         async def mock_call_next(request):
             return mock_response
 
-        result = await add_security_headers(mock_request, mock_call_next)
+        await add_security_headers(mock_request, mock_call_next)
 
         assert mock_response.headers["X-XSS-Protection"] == "1; mode=block"
 
@@ -183,7 +194,7 @@ class TestSecurityHeadersMiddleware:
         async def mock_call_next(request):
             return mock_response
 
-        result = await add_security_headers(mock_request, mock_call_next)
+        await add_security_headers(mock_request, mock_call_next)
 
         assert "Strict-Transport-Security" in mock_response.headers
         assert "max-age=31536000" in mock_response.headers["Strict-Transport-Security"]
@@ -197,7 +208,7 @@ class TestSecurityHeadersMiddleware:
         async def mock_call_next(request):
             return mock_response
 
-        result = await add_security_headers(mock_request, mock_call_next)
+        await add_security_headers(mock_request, mock_call_next)
 
         assert mock_response.headers["Referrer-Policy"] == "strict-origin-when-cross-origin"
 
@@ -210,7 +221,7 @@ class TestSecurityHeadersMiddleware:
         async def mock_call_next(request):
             return mock_response
 
-        result = await add_security_headers(mock_request, mock_call_next)
+        await add_security_headers(mock_request, mock_call_next)
 
         assert "Permissions-Policy" in mock_response.headers
 
@@ -223,7 +234,7 @@ class TestSecurityHeadersMiddleware:
         async def mock_call_next(request):
             return mock_response
 
-        result = await add_security_headers(mock_request, mock_call_next)
+        await add_security_headers(mock_request, mock_call_next)
 
         required_headers = [
             "X-Content-Type-Options",
@@ -239,26 +250,68 @@ class TestSecurityHeadersMiddleware:
 
 
 @pytest.mark.unit
-@pytest.mark.integration
-class TestMiddlewareIntegration:
-    """Integration Tests für Middleware-Stack"""
+class TestMiddlewareStackWiring:
+    """In-Process-Tests für die echte Middleware-Verkabelung in app.main"""
 
-    @pytest.mark.skip(reason="Requires full app setup")
-    async def test_middleware_order(self):
-        """Test: Middleware wird in korrekter Reihenfolge ausgeführt"""
-        # TODO: Test dass Middleware in richtiger Reihenfolge läuft:
-        # 1. CORS
-        # 2. GZip
-        # 3. Logging
-        # 4. Security Headers
-        # 5. Tenant Context
-        pass
+    def test_middleware_order(self):
+        """Test: Middleware-Stack ist in der dokumentierten Reihenfolge registriert"""
+        from fastapi.middleware.cors import CORSMiddleware
+        from fastapi.middleware.gzip import GZipMiddleware
+        from fastapi.testclient import TestClient
+        from app.core.client_ip import ForwardedClientIpMiddleware
+        from app.main import app
 
-    @pytest.mark.skip(reason="Requires full app setup")
-    async def test_middleware_error_handling(self):
-        """Test: Middleware behandelt Fehler korrekt"""
-        # TODO: Test dass Fehler in einem Middleware andere nicht blockiert
-        pass
+        # FastAPI stores user_middleware outermost-first (LIFO registration in main.py).
+        stack = [
+            (m.cls, m.kwargs.get("dispatch"))
+            for m in app.user_middleware
+        ]
+        assert stack[0][0] is ForwardedClientIpMiddleware
+        assert stack[1][1] is log_requests_middleware
+        assert stack[2][1] is tenant_context_middleware
+        assert stack[3][1] is add_security_headers
+        assert stack[4][0] is GZipMiddleware
+        assert stack[5][0] is CORSMiddleware
+
+        client = TestClient(app, raise_server_exceptions=False)
+        resp = client.get("/health", headers={"Origin": "http://localhost:5173"})
+        assert resp.status_code == 200
+        assert "X-Request-ID" in resp.headers
+        assert resp.headers["X-Content-Type-Options"] == "nosniff"
+        assert resp.headers["X-Frame-Options"] == "DENY"
+        assert resp.headers.get("access-control-allow-origin") == "http://localhost:5173"
+
+    def test_middleware_error_handling(self, monkeypatch):
+        """Test: Unbehandelte Route-Fehler liefern 500 mit X-Request-ID und CORS-Headern"""
+        from fastapi import APIRouter
+        from fastapi.testclient import TestClient
+        from app.core import middleware as mw_mod
+        from app.main import app
+
+        probe_path = "/api/v1/_test_middleware_error_286"
+        router = APIRouter()
+
+        @router.get(probe_path)
+        async def _boom():
+            raise RuntimeError("simulated middleware stack failure")
+
+        prev_len = len(app.router.routes)
+        app.include_router(router)
+        monkeypatch.setattr(mw_mod, "PUBLIC_PATHS", mw_mod.PUBLIC_PATHS | {probe_path})
+        try:
+            client = TestClient(app, raise_server_exceptions=False)
+            origin = "http://localhost:5173"
+            err_resp = client.get(probe_path, headers={"Origin": origin})
+            assert err_resp.status_code == 500
+            assert err_resp.json()["detail"] == "Internal Server Error"
+            assert "X-Request-ID" in err_resp.headers
+            assert err_resp.headers.get("access-control-allow-origin") == origin
+
+            # Nachfolgende Requests laufen sauber weiter (kein kaputter Contextvar-/Stack-Zustand).
+            ok_resp = client.get("/health", headers={"Origin": origin})
+            assert ok_resp.status_code == 200
+        finally:
+            del app.router.routes[prev_len:]
 
 
 @pytest.mark.unit

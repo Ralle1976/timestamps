@@ -20,25 +20,27 @@ class TestSettings:
 
         assert settings1 is settings2
 
-    @pytest.mark.skip(reason="Test fails due to cached settings object")
     def test_default_values(self):
         """Test: Default-Werte sind korrekt gesetzt"""
         from app.core.config import Settings
 
-        with patch.dict(os.environ, {
-            "JWT_SECRET": "test-secret",
-            "DATABASE_URL": "postgresql://test",
-        }):
-            settings = Settings()
+        with patch.dict(
+            os.environ,
+            {
+                "JWT_SECRET": "test-secret",
+                "DATABASE_URL": "postgresql://test",
+            },
+            clear=True,
+        ):
+            settings = Settings(_env_file=None)
 
             assert settings.PROJECT_NAME == "TimeStamps API"
-            assert settings.VERSION == "1.0.0"
+            assert settings.VERSION == "1.5.0"
             assert settings.ENVIRONMENT == "development"
             assert settings.API_V1_PREFIX == "/api/v1"
             assert settings.JWT_ALGORITHM == "HS256"
             assert settings.JWT_ACCESS_TOKEN_EXPIRE_MINUTES == 30
 
-    @pytest.mark.skip(reason="Test fails due to cached settings object")
     def test_required_env_vars_missing_raises_error(self):
         """Test: Fehlende required ENV vars werfen Fehler"""
         from app.core.config import Settings
@@ -46,7 +48,7 @@ class TestSettings:
 
         with patch.dict(os.environ, {}, clear=True):
             with pytest.raises(ValidationError):
-                Settings()
+                Settings(_env_file=None)
 
     def test_cors_origins_list(self):
         """Test: CORS Origins ist eine Liste"""

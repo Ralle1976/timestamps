@@ -493,4 +493,84 @@ describe('DesignBrandingCard, Header Integration & EinstellungenPage', () => {
     expect(html).toContain('data-testid="color-mode-toggle"');
     expect(html).toContain('data-testid="design-branding-card"');
   });
+
+  it('#135 keeps hints and fallbacks aligned with buero_smaragd without stale bau_orange hex literals', () => {
+    const frontendRoot = path.resolve(import.meta.dirname, '../../..');
+    const cardSrc = fs.readFileSync(
+      path.join(frontendRoot, 'src/components/settings/DesignBrandingCard.tsx'),
+      'utf8'
+    );
+    const presetsSrc = fs.readFileSync(path.join(frontendRoot, 'src/theme/presets.ts'), 'utf8');
+    const localesDir = path.join(frontendRoot, 'src/locales');
+    const localeFiles = fs.readdirSync(localesDir).filter((f) => f.endsWith('.json'));
+
+    for (const [label, content] of [
+      ['DesignBrandingCard.tsx', cardSrc],
+      ['presets.ts', presetsSrc],
+      ...localeFiles.map((f) => [f, fs.readFileSync(path.join(localesDir, f), 'utf8')] as const),
+    ]) {
+      expect(content.toUpperCase(), `${label} must not reference #C2410C`).not.toContain('#C2410C');
+      expect(content.toUpperCase(), `${label} must not reference #EA580C`).not.toContain('#EA580C');
+    }
+    expect(cardSrc).not.toContain('THEME_PRESETS.bau_orange');
+    expect(presetsSrc).not.toContain('THEME_PRESETS.bau_orange');
+
+    expect(hexToRgbTuple('invalid')).toEqual(hexToRgbTuple(THEME_PRESETS.buero_smaragd.light.accent));
+    expect(deriveAccentScale('invalid', false).accent).toBe(THEME_PRESETS.buero_smaragd.light.accent);
+    expect(deriveAccentScale('invalid', true).accent).toBe(THEME_PRESETS.buero_smaragd.dark.accent);
+
+    const defaultHtml = renderToStaticMarkup(
+      <I18nProvider initialLocale="de">
+        <TenantThemeContext.Provider value={createThemeCtx()}>
+          <DesignBrandingCard />
+        </TenantThemeContext.Provider>
+      </I18nProvider>
+    );
+    const hintSection = defaultHtml.slice(defaultHtml.indexOf('Eigene Akzentfarbe'));
+    expect(hintSection).toContain(`z. B. ${THEME_PRESETS.buero_smaragd.light.accent}`);
+    expect(hintSection.toUpperCase()).not.toContain('#C2410C');
+    expect(hintSection.toUpperCase()).not.toContain('#EA580C');
+
+    const blueHtml = renderToStaticMarkup(
+      <I18nProvider initialLocale="de">
+        <TenantThemeContext.Provider
+          value={createThemeCtx({
+            activeBranding: {
+              theme_preset: 'industrie_blau',
+              brand_accent_hex: null,
+              brand_name_override: null,
+            },
+          })}
+        >
+          <DesignBrandingCard />
+        </TenantThemeContext.Provider>
+      </I18nProvider>
+    );
+    expect(blueHtml).toContain('z. B. #1D4ED8');
+  });
+
+  it('#132 #133 & uiVariants guard: responsive simulator time inputs, unwrapped onboarding heading, opaque dialogs/sticky bars', () => {
+    const frontendRoot = path.resolve(import.meta.dirname, '../../..');
+    const simSrc = fs.readFileSync(
+      path.join(frontendRoot, 'src/components/zeitmodelle/RegelSimulatorD2Panel.tsx'),
+      'utf8'
+    );
+    expect(simSrc).toContain('grid-cols-1 gap-3 text-xs sm:grid-cols-2');
+    expect(simSrc).toContain('flex min-w-0 flex-wrap gap-1.5');
+    expect(simSrc).not.toContain('grid-cols-2 gap-3 text-xs sm:grid-cols-4');
+
+    const dialogSrc = fs.readFileSync(
+      path.join(frontendRoot, 'src/components/branchen/PresetOnboardingDialog.tsx'),
+      'utf8'
+    );
+    const headingMatch = dialogSrc.match(/<h2[\s\S]*?id="branchen-onboarding-titel"[\s\S]*?>/);
+    expect(headingMatch?.[0]).toBeTruthy();
+    expect(headingMatch?.[0]).not.toContain('truncate');
+
+    const uiVariantsCss = fs.readFileSync(path.join(frontendRoot, 'src/theme/uiVariants.css'), 'utf8');
+    expect(uiVariantsCss).toContain('[role="dialog"]:not(.inset-0)');
+    expect(uiVariantsCss).toContain('.sticky.bg-surface');
+    expect(uiVariantsCss).toContain('nav.fixed.bg-surface');
+    expect(uiVariantsCss).toContain('background-color: rgb(var(--zr-surface-rgb));');
+  });
 });

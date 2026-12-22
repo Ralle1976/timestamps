@@ -8,6 +8,9 @@ import path from 'path';
  * Getrennt von vite.config.ts, weil der PWA-Plugin (Workbox) im Testlauf
  * nichts zu tun hat und der Build-Output nicht erzeugt werden soll.
  */
+// Vitest mit fixierter Ortszeit Europe/Berlin (S-UTC #272: lokale Tagesrechnung statt UTC)
+process.env.TZ = 'Europe/Berlin';
+
 export default defineConfig({
   plugins: [react()],
   resolve: {

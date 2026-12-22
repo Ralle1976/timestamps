@@ -1,0 +1,41 @@
+{
+  "live": true,
+  "fett": [
+    true,
+    true
+  ],
+  "breiten": {
+    "412px": {
+      "seitenUeberlauf": 0,
+      "maengel": [],
+      "namen": {
+        "Kim Kollegin": {
+          "zeilen": 1,
+          "kontrast": 16.45707613180886,
+          "verdeckt": null
+        },
+        "Person nicht im Mandant": {
+          "zeilen": 1,
+          "kontrast": 16.45707613180886,
+          "verdeckt": null
+        }
+      }
+    },
+    "390px": {
+      "seitenUeberlauf": 0,
+      "maengel": [],
+      "namen": {
+        "Kim Kollegin": {
+          "zeilen": 1,
+          "kontrast": 16.45707613180886,
+          "verdeckt": null
+        },
+        "Person nicht im Mandant": {
+          "zeilen": 1,
+          "kontrast": 16.45707613180886,
+          "verdeckt": null
+        }
+      }
+    }
+  }
+}

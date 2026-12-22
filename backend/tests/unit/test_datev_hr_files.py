@@ -134,13 +134,16 @@ async def test_upload_kleine_datei_ein_chunk_plus_job():
         client_id="cid", client_secret="sec", customer_id="C123",
         umgebung="sandbox", transport=transport,
     )
-    job = await client.upload_paket(_paket(), "lohn.csv")
+    # Ein ZIP trägt die Erstellungszeit im Header: zweimal gebaute Pakete sind
+    # an einer Zeitgrenze nicht byteweise gleich
+    paket = _paket()
+    job = await client.upload_paket(paket, "lohn.csv")
     await client.aclose()
 
     post = [c for c in calls if c.method == "POST" and "/files" in c.url.path]
     assert len(post) == 1
     assert post[0].url.path == "/hr/files-api/v2/clients/C123/files"
-    assert post[0].read() == _paket()  # klein -> ganzes Paket im ersten Chunk
+    assert post[0].read() == paket  # klein -> ganzes Paket im ersten Chunk
     assert len([c for c in calls if c.method == "PUT"]) == 0
     assert job == {"status": "IN_PROGRESS"}
     assert token_calls["n"] == 1  # Token genau einmal geholt

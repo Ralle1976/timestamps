@@ -55,7 +55,7 @@ export function WunschberichtErgebnis({ ergebnis, exporting, fehler, onExport }:
                 disabled={exporting !== null && exporting !== format}
                 onClick={() => onExport(format)}
               >
-                {exporting !== format && <Icon className="h-4 w-4" aria-hidden="true" />}
+                <Icon className="me-1.5 h-4 w-4" aria-hidden="true" />
                 {label}
               </Button>
             ))}

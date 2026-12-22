@@ -233,7 +233,7 @@ async def gegenvorschlag_erstellen(
         antrag.gegenvorschlag_grund = data.grund
         antrag.gegenvorschlag_von = current_user.user_id
         antrag.gegenvorschlag_am = jetzt
-        antrag.updated_at = datetime.utcnow()
+        antrag.updated_at = datetime.now(timezone.utc)
         await db.flush()
 
         await AuditRepo(db).log(

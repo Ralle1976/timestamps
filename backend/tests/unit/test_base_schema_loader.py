@@ -1,7 +1,9 @@
 """Unit tests for migrations.base_schema and scripts.seed_admin CLI."""
 from __future__ import annotations
 
+import sys
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 import pytest
@@ -135,3 +137,40 @@ class TestSeedAdminCli:
         assert _split_name("Max Mustermann") == ("Max", "Mustermann")
         assert _split_name("Admin") == ("Admin", None)
         assert _split_name("  ") == ("Admin", None)
+
+    @pytest.mark.parametrize("passwort", ["nurbuchstaben", "12345678", "12 34 56 78"])
+    def test_main_refuses_weak_passwords(self, monkeypatch, passwort):
+        """The rule of the API routes holds for both scripts, before a database opens."""
+        from scripts import e2e_user, seed_admin
+
+        def nicht_bis_hierher(koroutine):
+            koroutine.close()
+            raise AssertionError("a refused password reached the database call")
+
+        for skript in (seed_admin, e2e_user):
+            monkeypatch.setattr(skript, "asyncio", SimpleNamespace(run=nicht_bis_hierher))
+        monkeypatch.setenv("E2E_USER_PASSWORD", passwort)
+        monkeypatch.setattr(sys, "argv", ["e2e_user.py", "create"])
+
+        with pytest.raises(SystemExit, match="Buchstaben und Zahlen"):
+            seed_admin.main([passwort])
+        with pytest.raises(SystemExit, match="Buchstaben und Zahlen"):
+            e2e_user.main()
+
+    def test_main_accepts_valid_password(self, monkeypatch):
+        from scripts import e2e_user, seed_admin
+
+        erreicht = []
+
+        def bis_hierher(koroutine):
+            koroutine.close()
+            erreicht.append(True)
+
+        for skript in (seed_admin, e2e_user):
+            monkeypatch.setattr(skript, "asyncio", SimpleNamespace(run=bis_hierher))
+        monkeypatch.setenv("E2E_USER_PASSWORD", "StrongTestPass123!")
+        monkeypatch.setattr(sys, "argv", ["e2e_user.py", "create"])
+
+        seed_admin.main(["StrongTestPass123!"])
+        e2e_user.main()
+        assert erreicht == [True, True]

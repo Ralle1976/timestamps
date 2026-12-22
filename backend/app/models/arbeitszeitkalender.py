@@ -9,7 +9,7 @@ Bundesland unterschiedlich) — der Admin trägt die für seinen Betrieb
 gültigen Tage ein. `gueltig_ab` ist für die spätere Kalenderhistorie
 vorgesehen; das MVP liest immer den neuesten Satz.
 """
-from datetime import datetime, date
+from datetime import datetime, date, timezone
 from decimal import Decimal, ROUND_HALF_UP
 from typing import Optional, List
 from uuid import UUID, uuid4
@@ -96,15 +96,15 @@ class Arbeitszeitkalender(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()")
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()"),
-        onupdate=datetime.utcnow
+        onupdate=lambda: datetime.now(timezone.utc)
     )
 
     # Relationships
@@ -192,7 +192,7 @@ class Feiertag(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()")
     )
 

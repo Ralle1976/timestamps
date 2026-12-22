@@ -32,6 +32,17 @@ def test_extracts_relations_and_functions():
     }
 
 
+def test_cast_is_grammar_not_a_function():
+    source = ast.parse(
+        'async def handler(text):\n'
+        '    return text("UPDATE plan_serien SET ressourcen_ids = CAST(:rids AS jsonb) '
+        'WHERE id = CAST(:sid AS uuid)")\n'
+    )
+    refs = references({"app.services.demo": source}, {"app.services.demo"})
+
+    assert {name: kind for name, (kind, _, _) in refs.items()} == {"plan_serien": "relation"}
+
+
 def test_gaps():
     live = {"relation:zeiteintrag", "function:verify_audit_log_integrity", "function:count"}
     referenced = {

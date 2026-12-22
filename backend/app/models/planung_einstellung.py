@@ -5,7 +5,7 @@ How far ahead employees may see released appointments (visibility
 horizon, in days). One value per tenant, optionally one per crew
 (kolonne): a crew without its own row inherits the tenant value.
 """
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional
 from uuid import UUID, uuid4
 
@@ -55,15 +55,15 @@ class PlanEinstellung(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()")
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()"),
-        onupdate=datetime.utcnow
+        onupdate=lambda: datetime.now(timezone.utc)
     )
 
     # Two partial unique indexes instead of NULLS NOT DISTINCT (PG 15+ only

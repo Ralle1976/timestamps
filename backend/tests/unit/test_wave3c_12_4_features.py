@@ -196,8 +196,10 @@ def test_antrag_gegenvorschlag_and_zeitmodell_vorschau():
         assert c_adm.post(f"/api/v1/antraege/{krank_antrag.id}/gegenvorschlag", json={"von_datum": "2026-07-02", "bis_datum": "2026-07-03", "grund": "Verschieben"}).status_code == 409
 
     with patch("app.routers.antraege_gegenvorschlag.AntragRepo.get", new=AsyncMock(return_value=urlaub_antrag)), _client([antraege_gegenvorschlag.router], admin, _QueueDb()) as c_adm:
-        r_gv = c_adm.post(f"/api/v1/antraege/{urlaub_antrag.id}/gegenvorschlag", json={"von_datum": "2026-07-13", "bis_datum": "2026-07-16", "typ": "gleitzeit", "grund": "Baustelle voll"})
-        assert r_gv.status_code == 200 and r_gv.json()["status"] == "gegenvorschlag" and r_gv.json()["gegenvorschlag_von_datum"] == "2026-07-13"
+        # The employee is read from the database (#116); the employment rule has its own tests.
+        with patch("app.routers.antraege_gegenvorschlag.assert_antrag_im_beschaeftigungsfenster", new=AsyncMock(return_value=None)):
+            r_gv = c_adm.post(f"/api/v1/antraege/{urlaub_antrag.id}/gegenvorschlag", json={"von_datum": "2026-07-13", "bis_datum": "2026-07-16", "typ": "gleitzeit", "grund": "Baustelle voll"})
+            assert r_gv.status_code == 200 and r_gv.json()["status"] == "gegenvorschlag" and r_gv.json()["gegenvorschlag_von_datum"] == "2026-07-13"
 
     zm = Zeitmodell(id=uuid4(), tenant_id=TENANT, name="4-Tage Bau 38h", typ="woche", konfiguration={"soll_wochenstunden": 38.0, "arbeitstage": ["mo", "di", "mi", "do"]}, is_active=True)
     mz = MitarbeiterZeitmodell(id=uuid4(), tenant_id=TENANT, mitarbeiter_id=emp.user_id, zeitmodell_id=zm.id, gueltig_von=date(2026, 1, 1), gueltig_bis=None)
@@ -210,11 +212,16 @@ def test_antrag_gegenvorschlag_and_zeitmodell_vorschau():
         assert c_emp.get("/api/v1/antraege/vorschau-tage", params={"von_datum": "2026-07-13", "bis_datum": "2026-07-17", "mitarbeiter_id": str(admin.user_id)}).status_code == 403
 
     urlaub_antrag.status, urlaub_antrag.gegenvorschlag_typ = "gegenvorschlag", "urlaub"
+    # Create a mock vacation account with sufficient quota
+    mock_konto = SimpleNamespace(jahr=2026)
     with (
         patch("app.routers.antraege_gegenvorschlag.AntragRepo.get", new=AsyncMock(return_value=urlaub_antrag)),
         patch("app.routers.antraege_gegenvorschlag.urlaubskonto_service.konto_kontext", new=AsyncMock(return_value=kontext)),
-        patch("app.routers.antraege_gegenvorschlag.urlaubskonto_service.konto_holen", new=AsyncMock(return_value=None)),
-        _client([antraege_gegenvorschlag.router], emp, _QueueDb([_FakeResult([(mz, zm)])])) as c_emp,
+        patch("app.routers.antraege_gegenvorschlag.urlaubskonto_service.konto_holen", new=AsyncMock(return_value=mock_konto)),
+        patch("app.routers.antraege_gegenvorschlag.urlaubskonto_service.konto_stand", new=AsyncMock(return_value={"verbleibend_tage": 10.0})),
+        patch("app.routers.antraege_gegenvorschlag.assert_antrag_im_beschaeftigungsfenster", new=AsyncMock(return_value=None)),
+        # First execute answers the own-overlap lookup (#217): nothing booked on the proposed days.
+        _client([antraege_gegenvorschlag.router], emp, _QueueDb([_FakeResult([]), _FakeResult([(mz, zm)])])) as c_emp,
     ):
         r_acc = c_emp.post(f"/api/v1/antraege/{urlaub_antrag.id}/gegenvorschlag-annehmen", json={"notiz": "Ok"})
         assert r_acc.status_code == 200 and r_acc.json()["status"] == "genehmigt" and r_acc.json()["dauer_stunden"] == 38.0
@@ -281,7 +288,8 @@ def test_uebernachtung_produktiv_flags_and_idor_rbac_fixes():
         ):
             with _client([regieberichte.router], ma_a, _QueueDb([_FakeResult([rb_b]), _FakeResult([kol_b])]), admin_override=False) as c_rb:
                 assert c_rb.request(method, path, **kw).status_code == 403, f"{method} {path}"
-        with _client([regieberichte.router], ma_b, _QueueDb([_FakeResult([SimpleNamespace(id=rb_b.auftrag_id, tenant_id=TENANT, name="Auftrag")]), _FakeResult([], scalar_val=0)]), admin_override=False) as c_rb:
+        auftrag_b = SimpleNamespace(id=rb_b.auftrag_id, tenant_id=TENANT, name="Auftrag", kolonne_id=kol_b)
+        with _client([regieberichte.router], ma_b, _QueueDb([_FakeResult([auftrag_b]), _FakeResult([kol_b]), _FakeResult([]), _FakeResult([auftrag_b]), _FakeResult([], scalar_val=0)]), admin_override=False) as c_rb:
             r_rb = c_rb.post("/api/v1/aussendienst/regieberichte", json={"auftrag_id": str(rb_b.auftrag_id), "titel": "Wartezeit", "ist_produktiv": False, "uebernachtung": True, "kilometer": "18.5"})
             assert r_rb.status_code == 201 and r_rb.json()["ist_produktiv"] is False and r_rb.json()["uebernachtung"] is True and Decimal(str(r_rb.json()["kilometer"])) == Decimal("18.5")
 

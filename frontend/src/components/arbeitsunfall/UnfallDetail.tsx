@@ -168,7 +168,7 @@ export const UnfallDetail: React.FC<Props> = ({ unfall, mitarbeiter, onGeaendert
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-3">
           <Button variant="secondary" size="sm" onClick={onZurueck}>
-            <ArrowLeft className="mr-1 h-4 w-4" />
+            <ArrowLeft className="me-1 h-4 w-4" />
             Zurück
           </Button>
           <h2 className="text-lg font-semibold text-ink">{unfall.unfall_nummer}</h2>
@@ -188,18 +188,18 @@ export const UnfallDetail: React.FC<Props> = ({ unfall, mitarbeiter, onGeaendert
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="secondary" size="sm" onClick={() => void pdfHerunterladen()}>
-            <Download className="mr-1 h-4 w-4" />
+            <Download className="me-1 h-4 w-4" />
             Melde-PDF
           </Button>
           {canWrite && unfall.status === 'erfasst' && (
             <Button variant="secondary" size="sm" onClick={() => setBearbeiten(true)}>
-              <PenLine className="mr-1 h-4 w-4" />
+              <PenLine className="me-1 h-4 w-4" />
               Bearbeiten
             </Button>
           )}
           {canWrite && unfall.status === 'erfasst' && (
             <Button size="sm" onClick={() => setMeldungOffen(true)}>
-              <CheckCircle2 className="mr-1 h-4 w-4" />
+              <CheckCircle2 className="me-1 h-4 w-4" />
               BG-Meldung
             </Button>
           )}
@@ -210,7 +210,7 @@ export const UnfallDetail: React.FC<Props> = ({ unfall, mitarbeiter, onGeaendert
           )}
           {isAdmin && offen && (
             <Button variant="danger" size="sm" onClick={() => setStornoOffen(true)}>
-              <FileWarning className="mr-1 h-4 w-4" />
+              <FileWarning className="me-1 h-4 w-4" />
               Storno
             </Button>
           )}

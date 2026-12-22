@@ -132,6 +132,164 @@ async def test_pseudonymization_removes_personal_data(db, deletion_service, othe
     assert antrag.grund == "Gelöscht nach DSGVO Art. 17"
 
 
+async def test_pseudonymization_clears_konto_freitexte(
+    db, deletion_service, test_user_id, other_user_id, test_tenant_id
+):
+    """
+    Regression #100: Pseudonymisierung anonymisiert Freitexte in
+    urlaubskonten.notiz, konto_bewegungen.grund, mitarbeiter_historie.grund
+    und zeiteintrag.intern_notiz, ohne Buchhaltungszahlen oder andere
+    Mitarbeiter anzutasten.
+    """
+    pii_marker = "Erika Musterfrau Bandscheibenvorfall"
+    konto_target = uuid.uuid4()
+    konto_other = uuid.uuid4()
+    bew_urlaub = uuid.uuid4()
+    bew_ueber = uuid.uuid4()
+    bew_other = uuid.uuid4()
+    hist_id = uuid.uuid4()
+    ze_id = uuid.uuid4()
+
+    await db.execute(
+        text(
+            """
+            INSERT INTO urlaubskonten
+                (id, tenant_id, user_id, jahr, jahresanspruch_tage, uebertrag_tage,
+                 verfallen_am, notiz)
+            VALUES
+                (:id_target, :tenant_id, :target, 2026, 30.0, 2.0, '2027-03-31', :pii),
+                (:id_other, :tenant_id, :control, 2026, 28.0, 0.0, '2027-03-31', 'Kontroll-Notiz')
+            """
+        ),
+        {
+            "id_target": str(konto_target),
+            "id_other": str(konto_other),
+            "tenant_id": str(test_tenant_id),
+            "target": str(other_user_id),
+            "control": str(test_user_id),
+            "pii": f"Sonderabsprache {pii_marker}",
+        },
+    )
+    await db.execute(
+        text(
+            """
+            INSERT INTO konto_bewegungen
+                (id, tenant_id, user_id, konto_typ, vorgangsart, betrag,
+                 periode_jahr, periode_monat, gueltig_am, grund)
+            VALUES
+                (:id_u, :tenant_id, :target, 'urlaub', 'korrektur', 2.00, 2026, 5, '2026-05-01', :pii),
+                (:id_o, :tenant_id, :target, 'ueberstunden', 'korrektur', 4.50, 2026, 5, '2026-05-02', :pii),
+                (:id_c, :tenant_id, :control, 'urlaub', 'korrektur', 1.00, 2026, 5, '2026-05-03', 'Kontroll-Grund')
+            """
+        ),
+        {
+            "id_u": str(bew_urlaub),
+            "id_o": str(bew_ueber),
+            "id_c": str(bew_other),
+            "tenant_id": str(test_tenant_id),
+            "target": str(other_user_id),
+            "control": str(test_user_id),
+            "pii": f"Korrektur fuer {pii_marker}",
+        },
+    )
+    await db.execute(
+        text(
+            """
+            INSERT INTO mitarbeiter_historie
+                (id, tenant_id, mitarbeiter_id, kategorie, aktion, grund)
+            VALUES
+                (:id, :tenant_id, :target, 'beschaeftigung', 'austritt', :pii)
+            """
+        ),
+        {
+            "id": str(hist_id),
+            "tenant_id": str(test_tenant_id),
+            "target": str(other_user_id),
+            "pii": f"Austrittsgrund {pii_marker}",
+        },
+    )
+    await db.execute(
+        text(
+            """
+            INSERT INTO zeiteintrag
+                (id, tenant_id, user_id, typ, timestamp, timestamp_gerundet,
+                 notiz, intern_notiz, herkunft)
+            VALUES
+                (:id, :tenant_id, :target, 'kommen', :ts, :ts, :pii, :pii, 'stempel')
+            """
+        ),
+        {
+            "id": str(ze_id),
+            "tenant_id": str(test_tenant_id),
+            "target": str(other_user_id),
+            "ts": datetime(2026, 5, 4, 7, 0, tzinfo=timezone.utc),
+            "pii": pii_marker,
+        },
+    )
+    await db.commit()
+
+    await deletion_service.execute_pseudonymization(
+        user_id=other_user_id, tenant_id=test_tenant_id
+    )
+
+    uk_target = (
+        await db.execute(
+            text("SELECT jahresanspruch_tage, uebertrag_tage, notiz FROM urlaubskonten WHERE id = :id"),
+            {"id": str(konto_target)},
+        )
+    ).fetchone()
+    assert uk_target.notiz is None
+    assert float(uk_target.jahresanspruch_tage) == 30.0
+    assert float(uk_target.uebertrag_tage) == 2.0
+
+    uk_other = (
+        await db.execute(
+            text("SELECT notiz FROM urlaubskonten WHERE id = :id"),
+            {"id": str(konto_other)},
+        )
+    ).fetchone()
+    assert uk_other.notiz == "Kontroll-Notiz"
+
+    kb_rows = (
+        await db.execute(
+            text("SELECT id::text, betrag, grund FROM konto_bewegungen WHERE user_id = :uid"),
+            {"uid": str(other_user_id)},
+        )
+    ).fetchall()
+    assert len(kb_rows) == 2
+    for row in kb_rows:
+        assert row.grund == "Gelöscht nach DSGVO Art. 17"
+        assert pii_marker not in row.grund
+        assert float(row.betrag) in (2.0, 4.5)
+
+    kb_other = (
+        await db.execute(
+            text("SELECT grund FROM konto_bewegungen WHERE id = :id"),
+            {"id": str(bew_other)},
+        )
+    ).fetchone()
+    assert kb_other.grund == "Kontroll-Grund"
+
+    hist_row = (
+        await db.execute(
+            text("SELECT kategorie, aktion, grund FROM mitarbeiter_historie WHERE id = :id"),
+            {"id": str(hist_id)},
+        )
+    ).fetchone()
+    assert hist_row.kategorie == "beschaeftigung"
+    assert hist_row.aktion == "austritt"
+    assert hist_row.grund is None
+
+    ze_row = (
+        await db.execute(
+            text("SELECT notiz, intern_notiz FROM zeiteintrag WHERE id = :id"),
+            {"id": str(ze_id)},
+        )
+    ).fetchone()
+    assert ze_row.notiz is None
+    assert ze_row.intern_notiz is None
+
+
 async def test_pseudonymization_preserves_audit_log(db, deletion_service, other_user_id, test_tenant_id):
     """
     Test: Pseudonymisierung behält Audit-Log

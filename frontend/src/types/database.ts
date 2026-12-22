@@ -47,6 +47,7 @@ export type ApplicationStatus =
   | 'genehmigt'
   | 'abgelehnt'
   | 'zurückgezogen'
+  | 'storniert'
   | 'angezeigt';
 export type ProjectStatus = 'aktiv' | 'pausiert' | 'abgeschlossen' | 'archiviert';
 export type RoundingType = 'keine' | '5_min' | '15_min' | '30_min';

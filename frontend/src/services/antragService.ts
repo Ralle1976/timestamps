@@ -9,6 +9,7 @@
 import apiClient from './api';
 import type {
   CreateAntragRequest,
+  AntragPruefKontext,
   AntragResponse,
   ApproveAntragRequest,
   AntragGegenvorschlagRequest,
@@ -29,7 +30,8 @@ export async function createAntrag(data: CreateAntragRequest): Promise<AntragRes
  * List own leave requests (optional status filter)
  */
 export async function getAntraege(
-  statusFilterOrOpts?: ApplicationStatus | { statusFilter?: ApplicationStatus; alle?: boolean }
+  statusFilterOrOpts?: ApplicationStatus | { statusFilter?: ApplicationStatus; alle?: boolean },
+  signal?: AbortSignal
 ): Promise<AntragResponse[]> {
   const opts =
     typeof statusFilterOrOpts === 'string'
@@ -40,6 +42,7 @@ export async function getAntraege(
   if (opts.alle) params.alle = true;
   const response = await apiClient.get<AntragResponse[]>('/antraege', {
     params: Object.keys(params).length > 0 ? params : undefined,
+    signal,
   });
   return response.data;
 }
@@ -49,6 +52,17 @@ export async function getAntraege(
  */
 export async function getAntrag(id: string): Promise<AntragResponse> {
   const response = await apiClient.get<AntragResponse>(`/antraege/${id}`);
+  return response.data;
+}
+
+/**
+ * Get approval context (leave balance, employment status/exit, collisions) for a request
+ */
+export async function getAntragKontext(
+  id: string,
+  signal?: AbortSignal
+): Promise<AntragPruefKontext> {
+  const response = await apiClient.get<AntragPruefKontext>(`/antraege/${id}/kontext`, { signal });
   return response.data;
 }
 
@@ -69,6 +83,14 @@ export async function approveAntrag(
  */
 export async function withdrawAntrag(id: string): Promise<AntragResponse> {
   const response = await apiClient.patch<AntragResponse>(`/antraege/${id}/withdraw`);
+  return response.data;
+}
+
+/**
+ * Cancel/revoke an approved leave request (owner or admin, mandatory reason >= 5 chars, GoBD)
+ */
+export async function storniereAntrag(id: string, grund: string): Promise<AntragResponse> {
+  const response = await apiClient.patch<AntragResponse>(`/antraege/${id}/stornieren`, { grund });
   return response.data;
 }
 

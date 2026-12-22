@@ -23,6 +23,7 @@ export function useAntrag() {
     acceptCounter,
     rejectCounter,
     withdraw,
+    stornieren,
     clearError,
     reset,
   } = useAntragStore();
@@ -63,6 +64,7 @@ export function useAntrag() {
     acceptCounter,
     rejectCounter,
     withdraw,
+    stornieren,
     clearError,
     reset,
   };

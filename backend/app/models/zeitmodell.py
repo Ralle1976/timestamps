@@ -13,7 +13,7 @@ Temporale Arbeitszeitmodelle lösen die starre Tenant-Kalender-Bindung ab:
 
 ASCII-Statuswerte (Umlaut-Werte verursachten in Produktion 500er).
 """
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from typing import Dict, Optional
 from uuid import UUID, uuid4
 
@@ -71,15 +71,15 @@ class Zeitmodell(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()")
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()"),
-        onupdate=datetime.utcnow
+        onupdate=lambda: datetime.now(timezone.utc)
     )
 
     __table_args__ = (
@@ -138,7 +138,7 @@ class MitarbeiterZeitmodell(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()")
     )
 

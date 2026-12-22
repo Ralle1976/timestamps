@@ -14,7 +14,7 @@ zeitfenster_ueberschneidung_verhindern (23P01), erstellt in Migration
 b9a4f2c8d1e7. Rueckwirkende Aenderungen (gueltig_von < heute) laufen ueber
 das Vier-Augen-Prinzip (vier_augen_service).
 """
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from decimal import Decimal
 from typing import Optional
 from uuid import UUID, uuid4
@@ -89,7 +89,7 @@ class MitarbeiterStundensatz(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()")
     )
 
@@ -148,7 +148,7 @@ class Verrechnungssatz(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()")
     )
 
@@ -206,7 +206,7 @@ class Zuschlagssatz(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()")
     )
 

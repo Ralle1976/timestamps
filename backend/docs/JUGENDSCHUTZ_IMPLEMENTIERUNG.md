@@ -114,6 +114,12 @@ verstoss = JugendschutzVerstoss(
 ### Row Level Security (RLS)
 - Isolation der Daten nach Tenant
 - Automatische Filterung basierend auf `current_setting('app.current_tenant')`
+- **Ohne Wirkung für die Anwendung** (#282, gemessen am 2026-12-21): Die
+  Policies gelten `TO ROLE authenticated`; die Anwendungsrolle ist weder
+  `authenticated` noch ohne `BYPASSRLS`, und `app.current_tenant` setzt kein
+  Code der Anwendung. Unter einer Rolle ohne `BYPASSRLS` läge ohne weitere
+  Migration überall 0 Zeilen vor (Nachtrag in
+  `docs/adr/ADR-001-isolation-architecture.md`).
 
 ### Performance-Optimierung
 - Strategisch platzierte Indexe für häufige Abfragen

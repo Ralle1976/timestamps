@@ -9,7 +9,7 @@ Sicherheit: get_job/get_export_history sind tenant-scoped; die
 export_*-Methoden werden nur nach Ownership-Check im Router aufgerufen.
 """
 import logging
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Optional, List
 from uuid import UUID
 
@@ -139,7 +139,7 @@ class ExportService:
 
     async def archive_export(self, job_id: UUID, filepath: str) -> ArchivierterExport:
         """Archiviert einen Export mit Aufbewahrungsfrist (10 Jahre, GoBD)."""
-        aufbewahrungsfrist = datetime.utcnow() + timedelta(days=365 * 10)
+        aufbewahrungsfrist = datetime.now(timezone.utc) + timedelta(days=365 * 10)
         archiv_data = ArchivierterExportCreate(
             export_job_id=job_id,
             archiv_pfad=filepath,
@@ -173,7 +173,7 @@ class ExportService:
         archiv = result.scalar_one_or_none()
         if archiv:
             archiv.signatur = file_checksum
-            archiv.signiert_am = datetime.utcnow()
+            archiv.signiert_am = datetime.now(timezone.utc)
             await self.db.commit()
 
         await self._log_export_action(job_id, "EXPORT_SIGNIERT", {"signatur": file_checksum})

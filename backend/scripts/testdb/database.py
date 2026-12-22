@@ -143,3 +143,14 @@ def database_exists(url: str) -> bool:
         return False
     conn.close()
     return True
+
+
+def role_exists(url: str, role: str) -> bool:
+    """True, wenn die Rolle im Cluster existiert (mit den Rechten der Ziel-DB gelesen)."""
+    conn = connect(url)
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", (role,))
+            return cur.fetchone() is not None
+    finally:
+        conn.close()

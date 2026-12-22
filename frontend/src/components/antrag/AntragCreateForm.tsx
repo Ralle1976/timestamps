@@ -11,6 +11,7 @@ import { Card, CardHeader, CardTitle, CardContent, Button, InlineAlert, Spinner 
 import { useAntrag } from '../../hooks';
 import { useI18n } from '../../i18n';
 import { getAntragVorschauTage } from '../../services';
+import { formatDate } from '../../utils';
 import toast from 'react-hot-toast';
 import type { ApplicationType, VorschauTageResponse } from '../../types';
 
@@ -366,7 +367,7 @@ export const AntragCreateForm: React.FC = () => {
                         key={`${ft.datum}-${ft.bezeichnung}`}
                         className="inline-flex items-center gap-1 rounded border border-ink-border bg-surface px-2 py-0.5 tabular-nums text-ink"
                       >
-                        <span className="font-medium">{ft.datum}</span>
+                        <span className="font-medium">{formatDate(ft.datum)}</span>
                         <span className="text-ink-muted">· {ft.bezeichnung}</span>
                         {ft.halber_tag && (
                           <span className="text-primary-ink">({t('antraege.preview.halfDay')})</span>

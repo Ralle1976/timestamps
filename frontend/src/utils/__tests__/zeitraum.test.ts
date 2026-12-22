@@ -22,6 +22,15 @@ describe('zeitraum', () => {
     expect(pruefeZeitraum('', '2026-03-31', 366)).toBe('Von- und Bis-Datum angeben.');
   });
 
+  it('prueft ohne Obergrenze nur die Reihenfolge (#120 Kollisionspruefung)', () => {
+    expect(pruefeZeitraum('2026-12-14', '2026-12-14')).toBeNull();
+    expect(pruefeZeitraum('2026-12-14', '2027-12-13')).toBeNull();
+    expect(pruefeZeitraum('2026-12-22', '2026-12-14')).toBe(
+      'Das Von-Datum liegt nach dem Bis-Datum.'
+    );
+    expect(pruefeZeitraum('', '2026-12-14')).toBe('Von- und Bis-Datum angeben.');
+  });
+
   it('verschiebt einen Kalendertag ueber Monats- und Jahresgrenzen', () => {
     expect(verschiebeTag('2026-03-31', -30)).toBe('2026-03-01');
     expect(verschiebeTag('2026-12-16', -30)).toBe('2026-11-16');

@@ -75,7 +75,7 @@ export const ModulFlagListe: React.FC<Props> = ({
       {hatUeberschreibungen && (
         <div className="flex justify-end pt-2">
           <Button variant="ghost" size="sm" onClick={onReset} disabled={disabled}>
-            <RotateCcw className="mr-2 h-4 w-4" />
+            <RotateCcw className="me-2 h-4 w-4" />
             Auf Preset zurücksetzen
           </Button>
         </div>

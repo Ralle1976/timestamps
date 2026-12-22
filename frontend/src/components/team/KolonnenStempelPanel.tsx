@@ -255,7 +255,7 @@ export const KolonnenStempelPanel: React.FC = () => {
                           disabled={busy}
                           onClick={() => void runBatch('gehen', { singleMemberId: id })}
                         >
-                          <LogOut className="mr-1 h-3.5 w-3.5 text-danger-600" />
+                          <LogOut className="me-1 h-3.5 w-3.5 text-danger-600" />
                           Einzeln Feierabend
                         </Button>
                       </li>
@@ -271,7 +271,7 @@ export const KolonnenStempelPanel: React.FC = () => {
                 isLoading={busy}
                 onClick={() => void runBatch('kommen')}
               >
-                <LogIn className="mr-1.5 h-4 w-4" />
+                <LogIn className="me-1.5 h-4 w-4" />
                 Auswahl einstempeln
               </Button>
               <Button
@@ -279,7 +279,7 @@ export const KolonnenStempelPanel: React.FC = () => {
                 disabled={busy || selectedIds.size === 0}
                 onClick={() => void runBatch('gehen')}
               >
-                <LogOut className="mr-1.5 h-4 w-4" />
+                <LogOut className="me-1.5 h-4 w-4" />
                 Auswahl Feierabend
               </Button>
               <Button
@@ -287,7 +287,7 @@ export const KolonnenStempelPanel: React.FC = () => {
                 disabled={busy || members.length === 0}
                 onClick={() => void runBatch('gehen', { alle: true })}
               >
-                <LogOut className="mr-1.5 h-4 w-4" />
+                <LogOut className="me-1.5 h-4 w-4" />
                 Ganze Kolonne Feierabend
               </Button>
             </div>

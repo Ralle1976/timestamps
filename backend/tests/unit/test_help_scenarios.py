@@ -141,6 +141,11 @@ class _FakeDb:
     async def execute(self, stmt, params=None):
         if self._queue:
             return self._queue.pop(0)
+        for obj in reversed(self.added):
+            if isinstance(obj, HelpScenario):
+                res = _res(scalar=obj)
+                res.scalar_one.return_value = obj
+                return res
         return _res()
 
 
@@ -455,6 +460,25 @@ async def test_create_update_replace_steps_and_delete_write_audit_log():
     assert len(created.steps) == 1
     assert db_create.commits == 1
     assert any(isinstance(x, AuditLog) and x.aktion == "create_help_scenario" for x in db_create.added)
+
+    # 1b. Create scenario without steps -> 201 shape with empty steps (#299)
+    db_create_empty = _FakeDb([_res(scalar=None)])
+    with patch.object(help_router, "record_change_history", new=AsyncMock()):
+        created_empty = await help_router.create_help_scenario(
+            request=_req("POST"),
+            data=HelpScenarioCreateRequest(
+                slug="ohne-schritte",
+                title="Ohne Schritte",
+                category="qs-audit",
+            ),
+            current_user=_tok(admin),
+            tenant_id=TENANT_A,
+            db=db_create_empty,
+        )
+    assert created_empty.slug == "ohne-schritte"
+    assert created_empty.step_count == 0
+    assert created_empty.steps == []
+    assert db_create_empty.commits == 1
 
     # 2. Patch owned scenario -> version bumps + AuditLog
     owned = _sample_scenario(tenant_id=TENANT_A, slug="baustelle-start")

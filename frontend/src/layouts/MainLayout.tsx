@@ -16,7 +16,8 @@ import { DemoTourOverlay } from '../components/layout/DemoTourOverlay';
 import { LiveAlertBanner } from '../components/notifications/LiveAlertBanner';
 import { QuickStampDial } from '../components/time/QuickStampDial';
 import PresetOnboardingDialog from '../components/branchen/PresetOnboardingDialog';
-import { useAuthStore } from '../store';
+import { isPresetOnboardingDismissed } from '../components/branchen/presetOnboardingStorage';
+import { useAuthStore, useModuleFlagsStore } from '../store';
 import { useI18n } from '../i18n';
 import { BUILD_LABEL } from '../utils/buildInfo';
 
@@ -28,6 +29,19 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
   const { t } = useI18n();
   const demoMode = useIsDemoMode();
   const user = useAuthStore((s) => s.user);
+  const flagsGeladen = useModuleFlagsStore((s) => s.geladen);
+  const storedEinstellungen = useModuleFlagsStore((s) => s.einstellungen);
+  const [presetResolvedKey, setPresetResolvedKey] = React.useState<string | null>(null);
+  const presetUserKey = user?.id ?? user?.email ?? 'admin';
+  // Beim ersten Admin-Login hat das Branchen-Onboarding Vorrang vor der Demo-Tour (#301).
+  const presetMightBlock =
+    user?.rolle === 'admin' &&
+    !isPresetOnboardingDismissed() &&
+    !(flagsGeladen && !storedEinstellungen?.auswahl_offen);
+  const presetBlocking = presetMightBlock && presetResolvedKey !== presetUserKey;
+  const handlePresetResolved = React.useCallback(() => {
+    setPresetResolvedKey(presetUserKey);
+  }, [presetUserKey]);
   const footerCompliance = t('brand.footerCompliance');
   const resolvedFooterCompliance =
     footerCompliance !== 'brand.footerCompliance'
@@ -66,10 +80,17 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
         </div>
       </div>
       {/* Hier und nicht in App.tsx: das Kiosk-Terminal laeuft ohne MainLayout und darf den Dialog nie zeigen. */}
-      <PresetOnboardingDialog />
+      <PresetOnboardingDialog onResolved={handlePresetResolved} />
       <QuickStampDial />
       {demoMode && <DemoScenarioGuide />}
-      {demoMode && <DemoTourOverlay scope="app" active={demoMode} role={user?.rolle} />}
+      {demoMode && (
+        <DemoTourOverlay
+          scope="app"
+          active={demoMode}
+          role={user?.rolle}
+          deferAutoStart={presetBlocking}
+        />
+      )}
     </div>
   );
 };

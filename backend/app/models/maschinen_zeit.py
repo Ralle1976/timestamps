@@ -4,7 +4,7 @@ TimeStamps Backend - MaschinenZeiteintrag (MS 9 Ressourcenplaner)
 Actual hours of a machine on an order - the machine-side input for the
 MS 4 costing (Nachkalkulation). Corrections are a storno, never a delete.
 """
-from datetime import datetime
+from datetime import datetime, timezone
 from decimal import Decimal, ROUND_HALF_UP
 from typing import Optional
 from uuid import UUID, uuid4
@@ -77,15 +77,15 @@ class MaschinenZeiteintrag(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()")
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()"),
-        onupdate=datetime.utcnow
+        onupdate=lambda: datetime.now(timezone.utc)
     )
 
     __table_args__ = (

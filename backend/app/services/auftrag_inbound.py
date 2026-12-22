@@ -13,7 +13,7 @@ was passiert ist - und damit ein Webhook-Retry kein Audit-Rauschen erzeugt.
 """
 import logging
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, datetime, timezone
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 from uuid import UUID
 
@@ -215,9 +215,7 @@ async def _aktualisiere(
 
 
 def _jetzt():
-    from datetime import datetime
-
-    return datetime.utcnow()
+    return datetime.now(timezone.utc)
 
 
 async def import_vorschau(

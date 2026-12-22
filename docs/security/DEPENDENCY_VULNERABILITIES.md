@@ -9,12 +9,25 @@
 ## Aktueller Stand (Audit 2026-12-17 / v1.4.0)
 
 Maßgebliche Produktions-/CI-Manifest-Quelle ist `backend/requirements.txt`
-(`backend/requirements.lock` ist der gepinnte Snapshot von
-`requirements_updated.txt` für Python 3.12 – kein Freeze der App: Pakete nur aus
-`requirements.txt` wie `email-validator` oder `reportlab` fehlen dort, und kein Build
-installiert die Datei). Seit `#98` prüft der CI-Job „Backend Lock File Installable“
-per `backend/scripts/check_lock.py`, dass die Lock-Datei auflösbar ist und
-jedes Paket, das pip mitinstalliert, gepinnt ist.
+(`backend/requirements.lock` ist seit `#257` (2026-12-20) der gepinnte
+Snapshot genau davon für Python 3.12 – kein Build installiert die Datei). Seit `#98`
+prüft der CI-Job „Backend Lock File Installable“ per
+`backend/scripts/check_lock.py`, dass die Lock-Datei auflösbar ist und
+jedes Paket, das pip mitinstalliert, gepinnt ist; seit `#257` zusätzlich in beide
+Richtungen, dass sie dasselbe sagt wie `requirements.txt` (kein deklariertes Paket
+fehlt, kein Pin ist von dort unerreichbar, kein Pin trägt einen Plattform-Marker,
+der ein Paket auf dem Ziel-System aus dem Lock nimmt).
+Der Job läuft nicht von selbst: GitHub Actions ist für das Repo deaktiviert
+(Merge-Zug 2026-12-17). Darum schreibt `check_lock.py --write` eine Kopie der Pins
+nach `backend/tests/fixtures/lock_pins.txt`, und der Unit-Test
+`test_lock_is_what_pip_resolved` vergleicht das Lock damit: jede Änderung am Lock von
+Hand ist in der Backend-Suite rot. Das Lock wird nie im Editor geändert.
+
+Audit der Pins: `pip-audit --no-deps -r backend/requirements.lock` (pip-audit 2.10.1
+in `python:3.12-slim`, 20.12.2026) über die 78 Pins: keine bekannte Schwachstelle an diesem
+Tag. Das ist eine Momentaufnahme, die kein Job wiederholt: `dependency-scan.yml` auditiert
+nur `requirements.txt` (dort mit aufgelösten Floors, also andere Versionen als die Pins),
+ist kein Gate (`continue-on-error`) und läuft aktuell ebenso wenig.
 Der historische Bericht unten (2025-11-19) bleibt als Zeitdokument erhalten;
 `python-jose` und `ecdsa` wurden seit v1.4.0 vollständig durch `PyJWT[crypto]>=2.15.1`
 abgelöst.
@@ -342,10 +355,10 @@ pytest tests/
 - Siehe: `.github/workflows/dependency-scan.yml`
 
 ### 2. Dependency Pinning
-- Verwendung von `requirements.lock` für exakte Versionen (Snapshot von `requirements_updated.txt`, gültig für Python 3.12)
+- Verwendung von `requirements.lock` für exakte Versionen (Snapshot von `requirements.txt`, gültig für Python 3.12)
 - Verhindert unbeabsichtigte Updates
-- Wächter `backend/scripts/check_lock.py` → CI-Job „Backend Lock File Installable“ (`#98`): Exit 1, wenn pip die Datei nicht auflösen kann oder ein Paket ungepinnt mitinstalliert würde
-- Nach jedem Pin-Sync lokal laufen lassen: `cd backend && python scripts/check_lock.py`
+- Wächter `backend/scripts/check_lock.py` → CI-Job „Backend Lock File Installable“ (`#98`, `#257`): Exit 1, wenn pip die Datei nicht auflösen kann, ein Paket ungepinnt mitinstalliert würde oder Lock und `requirements.txt` auseinanderliegen. Der Gate prüft, dass das Lock zu `requirements.txt` passt – nicht, dass es die neueste Fassung ist: ein Floor wie `fastapi>=0.115.7` kann neuere Versionen erlauben, als das Lock pinnt
+- Nach jeder Änderung an `requirements.txt` das Lock neu schreiben (`python scripts/check_lock.py --write` in `python:3.12-slim`, der vollständige Befehl steht im Header des Locks) und den Wächter laufen lassen: `cd backend && python scripts/check_lock.py`. Niemals von Hand editieren: `--write` schreibt auch `tests/fixtures/lock_pins.txt`, und die Backend-Suite ist rot, solange das Lock von dieser Kopie abweicht
 
 ### 3. Regelmäßige Updates
 - Monatlicher Review-Prozess für Dependencies

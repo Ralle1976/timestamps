@@ -54,7 +54,7 @@ export const StundenzettelWochenListe: React.FC<Props> = ({
         <select
           value={jahr}
           onChange={(event) => onJahr(Number(event.target.value))}
-          className="ml-2 rounded-md border border-ink-border px-2 py-1"
+          className="ms-2 rounded-md border border-ink-border px-2 py-1"
         >
           {[0, 1, 2].map((zurueck) => {
             const wert = new Date().getFullYear() - zurueck;
@@ -111,7 +111,7 @@ export const StundenzettelWochenListe: React.FC<Props> = ({
           lang="de"
           value={woche}
           onChange={(event) => onWoche(event.target.value)}
-          className="ml-2 rounded-md border border-ink-border px-2 py-1"
+          className="ms-2 rounded-md border border-ink-border px-2 py-1"
         />
       </label>
       <Button size="sm" onClick={onAnlegen} isLoading={busy}>

@@ -101,7 +101,7 @@ export const ObjektHistorieAnsicht: React.FC<ObjektHistorieAnsichtProps> = ({
             />
           </div>
           <Button type="submit" isLoading={laedt}>
-            <Search className="mr-1 h-4 w-4" aria-hidden />
+            <Search className="me-1 h-4 w-4" aria-hidden />
             Historie laden
           </Button>
         </form>

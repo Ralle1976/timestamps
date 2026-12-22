@@ -294,7 +294,7 @@ async def create_help_scenario(
     await db.flush()
 
     after = _scenario_audit_dict(scenario)
-    after["step_count"] = len(scenario.steps)
+    after["step_count"] = len(data.steps)
     await AuditRepo(db).log(
         tenant_id=tenant_id,
         user_id=current_user.user_id,
@@ -323,7 +323,15 @@ async def create_help_scenario(
             status.HTTP_409_CONFLICT,
             detail="Hilfe-Szenario Slug oder Schrittreihenfolge kollidiert",
         ) from exc
-    return _detail_response(scenario)
+    # Reload with selectinload so empty `steps` never triggers a lazy load (MissingGreenlet, #299).
+    reloaded = (
+        await db.execute(
+            select(HelpScenario)
+            .options(selectinload(HelpScenario.steps))
+            .where(HelpScenario.id == scenario.id)
+        )
+    ).scalar_one()
+    return _detail_response(reloaded)
 
 
 @router.patch("/{scenario_id}", response_model=HelpScenarioDetailResponse)

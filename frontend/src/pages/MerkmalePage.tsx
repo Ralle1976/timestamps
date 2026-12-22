@@ -247,8 +247,9 @@ export const MerkmalePage: React.FC = () => {
           <CardContent>
             <form onSubmit={handleCreate} className="grid grid-cols-1 gap-4 md:grid-cols-3">
               <div>
-                <label className="mb-1 block text-xs font-medium text-ink">Zielobjekt</label>
+                <label htmlFor="merkmal-ziel-typ" className="mb-1 block text-xs font-medium text-ink">Zielobjekt</label>
                 <select
+                  id="merkmal-ziel-typ"
                   value={zielTyp}
                   onChange={(e) => setZielTyp(e.target.value as MerkmalZielTyp)}
                   className="w-full min-h-[44px] rounded-md border border-ink-border bg-surface px-3 py-2 text-sm text-ink"
@@ -258,8 +259,9 @@ export const MerkmalePage: React.FC = () => {
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-ink">Bezeichnung *</label>
+                <label htmlFor="merkmal-bezeichnung" className="mb-1 block text-xs font-medium text-ink">Bezeichnung *</label>
                 <input
+                  id="merkmal-bezeichnung"
                   type="text"
                   required
                   value={bezeichnung}
@@ -269,10 +271,11 @@ export const MerkmalePage: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-ink">
+                <label htmlFor="merkmal-schluessel" className="mb-1 block text-xs font-medium text-ink">
                   Technischer Schlüssel (optional)
                 </label>
                 <input
+                  id="merkmal-schluessel"
                   type="text"
                   value={schluessel}
                   onChange={(e) => setSchluessel(e.target.value.toLowerCase())}
@@ -281,8 +284,9 @@ export const MerkmalePage: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-ink">Datentyp</label>
+                <label htmlFor="merkmal-datentyp" className="mb-1 block text-xs font-medium text-ink">Datentyp</label>
                 <select
+                  id="merkmal-datentyp"
                   value={datentyp}
                   onChange={(e) => setDatentyp(e.target.value as MerkmalDatentyp)}
                   className="w-full min-h-[44px] rounded-md border border-ink-border bg-surface px-3 py-2 text-sm text-ink"
@@ -293,8 +297,9 @@ export const MerkmalePage: React.FC = () => {
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-ink">Sichtbarkeit (Datenschutz)</label>
+                <label htmlFor="merkmal-sichtbarkeit" className="mb-1 block text-xs font-medium text-ink">Sichtbarkeit (Datenschutz)</label>
                 <select
+                  id="merkmal-sichtbarkeit"
                   value={sichtbarkeit}
                   onChange={(e) => setSichtbarkeit(e.target.value as MerkmalSichtbarkeit)}
                   className="w-full min-h-[44px] rounded-md border border-ink-border bg-surface px-3 py-2 text-sm text-ink"
@@ -305,8 +310,9 @@ export const MerkmalePage: React.FC = () => {
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-ink">Sortierung</label>
+                <label htmlFor="merkmal-sortierung" className="mb-1 block text-xs font-medium text-ink">Sortierung</label>
                 <input
+                  id="merkmal-sortierung"
                   type="number"
                   min={0}
                   max={10000}
@@ -318,10 +324,11 @@ export const MerkmalePage: React.FC = () => {
 
               {datentyp === 'select' && (
                 <div className="md:col-span-3">
-                  <label className="mb-1 block text-xs font-medium text-ink">
+                  <label htmlFor="merkmal-optionen" className="mb-1 block text-xs font-medium text-ink">
                     Auswahloptionen (kommagetrennt oder zeilenweise) *
                   </label>
                   <input
+                    id="merkmal-optionen"
                     type="text"
                     value={optionenText}
                     onChange={(e) => setOptionenText(e.target.value)}
@@ -375,7 +382,7 @@ export const MerkmalePage: React.FC = () => {
 
               <div className="md:col-span-3 flex justify-end">
                 <Button type="submit" isLoading={submitting}>
-                  <Plus className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                  <Plus className="me-1.5 h-4 w-4" aria-hidden="true" />
                   Merkmal anlegen
                 </Button>
               </div>
@@ -471,7 +478,7 @@ export const MerkmalePage: React.FC = () => {
                             type="button"
                             onClick={() => void toggleFlag(d, 'ist_filterrelevant')}
                             className={cn(
-                              'mr-1.5 inline-flex min-h-[32px] items-center gap-1 rounded px-2 py-0.5 text-xs font-medium',
+                              'me-1.5 inline-flex min-h-[32px] items-center gap-1 rounded px-2 py-0.5 text-xs font-medium',
                               d.ist_filterrelevant
                                 ? 'bg-emerald-100 text-emerald-800'
                                 : 'bg-surface-sunken text-ink-muted'
@@ -497,7 +504,7 @@ export const MerkmalePage: React.FC = () => {
                         <>
                           <span
                             className={cn(
-                              'mr-1.5 inline-flex min-h-[32px] items-center gap-1 rounded px-2 py-0.5 text-xs font-medium',
+                              'me-1.5 inline-flex min-h-[32px] items-center gap-1 rounded px-2 py-0.5 text-xs font-medium',
                               d.ist_filterrelevant
                                 ? 'bg-emerald-100 text-emerald-800'
                                 : 'bg-surface-sunken text-ink-muted'
@@ -562,7 +569,7 @@ export const MerkmalePage: React.FC = () => {
                     {canEdit && (
                       <td className="px-4 py-3 text-right">
                         <Button variant="secondary" size="sm" onClick={() => openEdit(d)}>
-                          <SlidersHorizontal className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+                          <SlidersHorizontal className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
                           Bearbeiten
                         </Button>
                       </td>
@@ -588,8 +595,9 @@ export const MerkmalePage: React.FC = () => {
               </h2>
               <form onSubmit={handleSaveEdit} className="mt-4 space-y-4">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-ink">Bezeichnung *</label>
+                  <label htmlFor="merkmal-edit-bezeichnung" className="mb-1 block text-xs font-medium text-ink">Bezeichnung *</label>
                   <input
+                    id="merkmal-edit-bezeichnung"
                     type="text"
                     required
                     value={editBezeichnung}
@@ -599,10 +607,11 @@ export const MerkmalePage: React.FC = () => {
                 </div>
                 {editing.datentyp === 'select' && (
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-ink">
+                    <label htmlFor="merkmal-edit-optionen" className="mb-1 block text-xs font-medium text-ink">
                       Auswahloptionen (kommagetrennt)
                     </label>
                     <input
+                      id="merkmal-edit-optionen"
                       type="text"
                       value={editOptionenText}
                       onChange={(e) => setEditOptionenText(e.target.value)}
@@ -612,8 +621,9 @@ export const MerkmalePage: React.FC = () => {
                 )}
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-ink">Sichtbarkeit</label>
+                    <label htmlFor="merkmal-edit-sichtbarkeit" className="mb-1 block text-xs font-medium text-ink">Sichtbarkeit</label>
                     <select
+                      id="merkmal-edit-sichtbarkeit"
                       value={editSichtbarkeit}
                       onChange={(e) => setEditSichtbarkeit(e.target.value as MerkmalSichtbarkeit)}
                       className="w-full min-h-[44px] rounded-md border border-ink-border bg-surface px-3 py-2 text-sm text-ink"
@@ -624,8 +634,9 @@ export const MerkmalePage: React.FC = () => {
                     </select>
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-ink">Sortierung</label>
+                    <label htmlFor="merkmal-edit-sortierung" className="mb-1 block text-xs font-medium text-ink">Sortierung</label>
                     <input
+                      id="merkmal-edit-sortierung"
                       type="number"
                       value={editSortierung}
                       onChange={(e) => setEditSortierung(Number(e.target.value) || 0)}

@@ -6,7 +6,7 @@ Mandanten-Geraete-Token, das nur gegen die gehashte Referenz in dieser
 Tabelle geprueft wird (SHA-256). Der Token selbst wird nur einmalig
 bei der Erstellung ausgegeben; Geraete sind revokierbar.
 """
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional
 from uuid import UUID, uuid4
 
@@ -47,7 +47,7 @@ class MonitorGeraet(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()")
     )
 

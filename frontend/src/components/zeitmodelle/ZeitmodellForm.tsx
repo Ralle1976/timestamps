@@ -87,8 +87,8 @@ export const ZeitmodellForm: React.FC<Props> = ({ modell, onGespeichert, onAbbre
             <span className="text-xs font-medium text-ink">Arbeitstage</span>
             <div className="mt-1 flex flex-wrap gap-2">
               {WOCHENTAGE.map((tag) => (
-                <label key={tag} className="flex items-center gap-1 text-sm text-ink">
-                  <input type="checkbox" checked={arbeitstage.includes(tag)} onChange={() => toggleTag(tag)} />
+                <label key={tag} className="flex min-h-[44px] sm:min-h-[32px] cursor-pointer items-center gap-1.5 text-sm text-ink">
+                  <input type="checkbox" className="h-6 w-6 shrink-0 rounded border-ink-strong accent-primary-600" checked={arbeitstage.includes(tag)} onChange={() => toggleTag(tag)} />
                   {tag}
                 </label>
               ))}
@@ -113,9 +113,10 @@ export const ZeitmodellForm: React.FC<Props> = ({ modell, onGespeichert, onAbbre
                   : ['mo', 'di', 'mi', 'do', 'fr'];
                 const checked = aktivTage.includes(tag);
                 return (
-                  <label key={tag} className="inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded border border-ink-border px-2 text-xs uppercase text-ink">
+                  <label key={tag} className="inline-flex min-h-[44px] sm:min-h-[34px] cursor-pointer items-center gap-1.5 rounded border border-ink-border px-2 text-xs uppercase text-ink">
                     <input
                       type="checkbox"
+                      className="h-6 w-6 shrink-0 rounded border-ink-strong accent-primary-600"
                       checked={checked}
                       onChange={(e) => {
                         const next = e.target.checked
@@ -203,8 +204,8 @@ export const ZeitmodellForm: React.FC<Props> = ({ modell, onGespeichert, onAbbre
             </div>
           </div>
         )}
-        <label className="flex items-center gap-2 text-sm text-ink">
-          <input type="checkbox" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} />
+        <label className="flex min-h-[44px] sm:min-h-[32px] cursor-pointer items-center gap-2 text-sm text-ink">
+          <input type="checkbox" className="h-6 w-6 shrink-0 rounded border-ink-strong accent-primary-600" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} />
           Aktiv
         </label>
         <div className="flex gap-2">

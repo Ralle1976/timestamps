@@ -159,7 +159,7 @@ export const MeineTerminePage: React.FC = () => {
             >
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>
-            <span className="ml-1 text-sm font-semibold text-ink tabular-nums">{fenster.label}</span>
+            <span className="ms-1 text-sm font-semibold text-ink tabular-nums">{fenster.label}</span>
           </div>
           <div className="flex overflow-hidden rounded-md border border-ink-border">
             {ANSICHTEN.map((wert) => (
@@ -235,7 +235,7 @@ export const MeineTerminePage: React.FC = () => {
                           <div className="flex flex-col items-end gap-1">
                             {aktionen.bestaetigen && (
                               <Button size="sm" variant="secondary" onClick={() => void bestaetigen(termin)}>
-                                <CalendarCheck2 className="mr-1 h-4 w-4" aria-hidden="true" /> Bestätigen
+                                <CalendarCheck2 className="me-1 h-4 w-4" aria-hidden="true" /> Bestätigen
                               </Button>
                             )}
                             {aktionen.starten ? (
@@ -245,7 +245,7 @@ export const MeineTerminePage: React.FC = () => {
                                 onClick={() => void starten(termin)}
                                 isLoading={startet === termin.id}
                               >
-                                <Play className="mr-1 h-4 w-4" aria-hidden="true" /> Zeiterfassung starten
+                                <Play className="me-1 h-4 w-4" aria-hidden="true" /> Zeiterfassung starten
                               </Button>
                             ) : (
                               aktionen.hindernis && (

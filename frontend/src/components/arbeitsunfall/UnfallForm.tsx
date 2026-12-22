@@ -246,7 +246,7 @@ export const UnfallForm: React.FC<Props> = ({ unfall, mitarbeiter, onGespeichert
             onChange={(e) => setToedlich(e.target.checked)}
             className="h-4 w-4 rounded border-ink-border text-red-600 focus:ring-red-500"
           />
-          <label htmlFor="unfall-toedlich" className="ml-2 text-sm text-ink">
+          <label htmlFor="unfall-toedlich" className="ms-2 text-sm text-ink">
             Tödlicher Arbeitsunfall (immer sofort meldepflichtig)
           </label>
         </div>
@@ -300,11 +300,11 @@ export const UnfallForm: React.FC<Props> = ({ unfall, mitarbeiter, onGespeichert
 
       <div className="flex flex-wrap gap-2 border-t border-ink-border pt-4">
         <Button type="submit" disabled={busy}>
-          <Save className="mr-1 h-4 w-4" />
+          <Save className="me-1 h-4 w-4" />
           {bearbeiten ? 'Änderungen speichern' : 'Unfall erfassen'}
         </Button>
         <Button type="button" variant="secondary" onClick={onAbbrechen} disabled={busy}>
-          <Trash2 className="mr-1 h-4 w-4" />
+          <Trash2 className="me-1 h-4 w-4" />
           Verwerfen
         </Button>
       </div>

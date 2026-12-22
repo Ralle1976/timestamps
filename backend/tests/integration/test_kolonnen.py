@@ -1,256 +1,290 @@
+"""Kolonnen API against the contract the router lives (app/routers/kolonnen.py).
+
+The file of #302 was written against an API that never existed: an async
+client fixture, PUT, a field named aktiv, members under /mitglieder, 400 for
+a duplicate name. The router answers PATCH, is_active, /members, 409. Every
+write is read a second time, from the table or the audit log.
+
+A plain employee sees the kolonnen they belong to or lead, nothing else; the
+admin sees the whole tenant.
 """
-TimeStamps Backend - Kolonnen API Integration Tests
-Tests für Kolonnen-Management (Teams)
-"""
+import uuid
+
 import pytest
-from fastapi import status
+
+from tests.integration.db_support import (
+    ADMIN_ID,
+    OTHER_TENANT_ID,
+    OTHER_USER_ID,
+    TENANT_ID,
+    USER_ID,
+)
+from tests.integration.s302_support import dauer_von, lesen
+from tests.integration.stempel_support import (
+    rate_limiter_zurueck,  # noqa: F401 - fixture, autouse
+    audit_zeilen,
+)
+from tests.integration.wave11_support import FREMD_PERSON_ID, fremde_person_anlegen, run
+
+pytestmark = pytest.mark.integration
+
+KOLONNEN = "/api/v1/kolonnen"
 
 
-@pytest.mark.integration
-@pytest.mark.asyncio
+def anlegen(client, auth_headers_admin, name="Kolonne West", **zusatz) -> dict:
+    response = client.post(KOLONNEN, headers=auth_headers_admin, json={"name": name, **zusatz})
+    assert response.status_code == 201, response.text
+    return response.json()
+
+
+def mitglied_werden(client, auth_headers_admin, kolonne_id, user_id) -> None:
+    response = client.post(
+        f"{KOLONNEN}/{kolonne_id}/members", headers=auth_headers_admin, json={"user_id": str(user_id)}
+    )
+    assert response.status_code == 201, response.text
+
+
+def zeile(kolonne_id) -> tuple:
+    """What the table kept of a kolonne: name and is_active."""
+    return lesen("SELECT name, is_active FROM kolonnen WHERE id = %s", (str(kolonne_id),))[0]
+
+
+def eigene_kolonnen() -> list[tuple]:
+    return lesen("SELECT id FROM kolonnen WHERE tenant_id = %s", (str(TENANT_ID),))
+
+
 class TestKolonnenCRUD:
-    """Test Suite für Kolonnen CRUD Operations"""
+    """Create, read, update and soft delete of kolonnen."""
 
-    @pytest.mark.skip(reason="API endpoints nicht implementiert")
-    async def test_create_kolonne(self, async_client, admin_headers, test_kolonne_data):
-        """Test: Admin kann Kolonne erstellen"""
-        response = await async_client.post(
-            "/api/v1/kolonnen",
-            headers=admin_headers,
-            json=test_kolonne_data
+    def test_create_kolonne(self, client, auth_headers_admin):
+        data = anlegen(client, auth_headers_admin, beschreibung="Dachdeckerei")
+
+        assert data["name"] == "Kolonne West"
+        assert data["is_active"] is True
+        assert zeile(data["id"]) == ("Kolonne West", True)
+        audit = audit_zeilen("create_kolonne", data["id"])
+        assert len(audit) == 1
+        assert audit[0]["user_id"] == str(ADMIN_ID)
+        assert audit[0]["alt_wert"] is None
+        assert audit[0]["neuer_wert"] == {"name": "Kolonne West", "kolonnenfuehrer_id": None}
+
+    def test_user_cannot_create_kolonne(self, client, auth_headers):
+        response = client.post(KOLONNEN, headers=auth_headers, json={"name": "Kolonne Nord"})
+
+        assert response.status_code == 403
+        assert eigene_kolonnen() == []
+
+    def test_get_all_kolonnen(self, client, auth_headers_admin, auth_headers):
+        eigene = anlegen(client, auth_headers_admin, "Kolonne West")["id"]
+        andere = anlegen(client, auth_headers_admin, "Kolonne Ost")["id"]
+        mitglied_werden(client, auth_headers_admin, eigene, USER_ID)
+
+        response = client.get(KOLONNEN, headers=auth_headers_admin)
+        assert response.status_code == 200
+        assert {k["id"] for k in response.json()} == {eigene, andere}
+
+        # the plain employee belongs to one kolonne and sees exactly that one
+        sichtbar = client.get(KOLONNEN, headers=auth_headers)
+        assert sichtbar.status_code == 200
+        assert [k["id"] for k in sichtbar.json()] == [eigene]
+
+    def test_get_single_kolonne(self, client, auth_headers_admin, auth_headers):
+        kolonne_id = anlegen(client, auth_headers_admin)["id"]
+
+        # outside the kolonne there is nothing to read
+        verweigert = client.get(f"{KOLONNEN}/{kolonne_id}", headers=auth_headers)
+        assert verweigert.status_code == 403
+
+        mitglied_werden(client, auth_headers_admin, kolonne_id, USER_ID)
+        response = client.get(f"{KOLONNEN}/{kolonne_id}", headers=auth_headers)
+        assert response.status_code == 200
+        assert response.json()["name"] == "Kolonne West"
+        assert [m["user_id"] for m in response.json()["mitglieder"]] == [str(USER_ID)]
+
+    def test_update_kolonne(self, client, auth_headers_admin):
+        kolonne_id = anlegen(client, auth_headers_admin)["id"]
+
+        # the router has PATCH only
+        put = client.put(f"{KOLONNEN}/{kolonne_id}", headers=auth_headers_admin, json={"name": "Kolonne B"})
+        assert put.status_code == 405
+
+        response = client.patch(
+            f"{KOLONNEN}/{kolonne_id}",
+            headers=auth_headers_admin,
+            json={"name": "Kolonne B", "beschreibung": "Updated"},
         )
+        assert response.status_code == 200
+        assert response.json()["name"] == "Kolonne B"
+        assert response.json()["beschreibung"] == "Updated"
+        assert zeile(kolonne_id) == ("Kolonne B", True)
+        audit = audit_zeilen("update_kolonne", kolonne_id)
+        assert len(audit) == 1
+        assert audit[0]["user_id"] == str(ADMIN_ID)
+        assert audit[0]["alt_wert"]["name"] == "Kolonne West"
+        assert audit[0]["neuer_wert"]["name"] == "Kolonne B"
 
-        assert response.status_code == status.HTTP_201_CREATED
-        data = response.json()
-        assert data["name"] == test_kolonne_data["name"]
-        assert data["aktiv"] is True
-        assert "id" in data
+    def test_delete_kolonne(self, client, auth_headers_admin):
+        kolonne_id = anlegen(client, auth_headers_admin)["id"]
 
-    @pytest.mark.skip(reason="API endpoints nicht implementiert")
-    async def test_user_cannot_create_kolonne(self, async_client, auth_headers, test_kolonne_data):
-        """Test: Normaler User kann keine Kolonne erstellen"""
-        response = await async_client.post(
-            "/api/v1/kolonnen",
-            headers=auth_headers,
-            json=test_kolonne_data
-        )
+        assert client.delete(f"{KOLONNEN}/{kolonne_id}", headers=auth_headers_admin).status_code == 204
 
-        assert response.status_code == status.HTTP_403_FORBIDDEN
+        # soft delete: the row stays, deactivated
+        assert zeile(kolonne_id) == ("Kolonne West", False)
+        response = client.get(f"{KOLONNEN}/{kolonne_id}", headers=auth_headers_admin)
+        assert response.status_code == 200
+        assert response.json()["is_active"] is False
+        aktiv = client.get(KOLONNEN, headers=auth_headers_admin, params={"is_active": "true"})
+        assert aktiv.status_code == 200
+        assert aktiv.json() == []
+        audit = audit_zeilen("deactivate_kolonne", kolonne_id)
+        assert [(z["user_id"], z["alt_wert"], z["neuer_wert"]) for z in audit] == [
+            (str(ADMIN_ID), {"is_active": True}, {"is_active": False})
+        ]
 
-    @pytest.mark.skip(reason="API endpoints nicht implementiert")
-    async def test_get_all_kolonnen(self, async_client, auth_headers):
-        """Test: Liste aller Kolonnen abrufen"""
-        response = await async_client.get(
-            "/api/v1/kolonnen",
-            headers=auth_headers
-        )
+    def test_duplicate_kolonne_name_rejected(self, client, auth_headers_admin):
+        anlegen(client, auth_headers_admin)
 
-        assert response.status_code == status.HTTP_200_OK
-        data = response.json()
-        assert isinstance(data, list)
+        response = client.post(KOLONNEN, headers=auth_headers_admin, json={"name": "Kolonne West"})
 
-    @pytest.mark.skip(reason="API endpoints nicht implementiert")
-    async def test_get_single_kolonne(self, async_client, auth_headers, admin_headers, test_kolonne_data):
-        """Test: Einzelne Kolonne abrufen"""
-        # Create kolonne
-        create_response = await async_client.post(
-            "/api/v1/kolonnen",
-            headers=admin_headers,
-            json=test_kolonne_data
-        )
-        kolonne_id = create_response.json()["id"]
-
-        # Get kolonne
-        response = await async_client.get(
-            f"/api/v1/kolonnen/{kolonne_id}",
-            headers=auth_headers
-        )
-
-        assert response.status_code == status.HTTP_200_OK
-        data = response.json()
-        assert data["id"] == kolonne_id
-        assert data["name"] == test_kolonne_data["name"]
-
-    @pytest.mark.skip(reason="API endpoints nicht implementiert")
-    async def test_update_kolonne(self, async_client, admin_headers, test_kolonne_data):
-        """Test: Admin kann Kolonne aktualisieren"""
-        # Create
-        create_response = await async_client.post(
-            "/api/v1/kolonnen",
-            headers=admin_headers,
-            json=test_kolonne_data
-        )
-        kolonne_id = create_response.json()["id"]
-
-        # Update
-        updated_data = {"name": "Kolonne B", "beschreibung": "Updated"}
-        response = await async_client.put(
-            f"/api/v1/kolonnen/{kolonne_id}",
-            headers=admin_headers,
-            json=updated_data
-        )
-
-        assert response.status_code == status.HTTP_200_OK
-        data = response.json()
-        assert data["name"] == "Kolonne B"
-        assert data["beschreibung"] == "Updated"
-
-    @pytest.mark.skip(reason="API endpoints nicht implementiert")
-    async def test_delete_kolonne(self, async_client, admin_headers, test_kolonne_data):
-        """Test: Admin kann Kolonne löschen (soft delete)"""
-        # Create
-        create_response = await async_client.post(
-            "/api/v1/kolonnen",
-            headers=admin_headers,
-            json=test_kolonne_data
-        )
-        kolonne_id = create_response.json()["id"]
-
-        # Delete
-        response = await async_client.delete(
-            f"/api/v1/kolonnen/{kolonne_id}",
-            headers=admin_headers
-        )
-
-        assert response.status_code == status.HTTP_204_NO_CONTENT
-
-        # Verify soft delete (aktiv = False)
-        get_response = await async_client.get(
-            f"/api/v1/kolonnen/{kolonne_id}",
-            headers=admin_headers
-        )
-        assert get_response.json()["aktiv"] is False
-
-    @pytest.mark.skip(reason="API endpoints nicht implementiert")
-    async def test_duplicate_kolonne_name_rejected(self, async_client, admin_headers, test_kolonne_data):
-        """Test: Doppelter Kolonnen-Name wird abgelehnt"""
-        # Create first
-        await async_client.post(
-            "/api/v1/kolonnen",
-            headers=admin_headers,
-            json=test_kolonne_data
-        )
-
-        # Try to create duplicate
-        response = await async_client.post(
-            "/api/v1/kolonnen",
-            headers=admin_headers,
-            json=test_kolonne_data
-        )
-
-        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert response.status_code == 409
+        assert len(eigene_kolonnen()) == 1
+        assert len(lesen("SELECT entitaet_id FROM audit_log WHERE aktion = 'create_kolonne'")) == 1
 
 
-@pytest.mark.integration
-@pytest.mark.asyncio
 class TestKolonneMitglieder:
-    """Test Suite für Kolonnen-Mitglieder-Verwaltung"""
+    """Memberships under /members (table kolonne_mitglied)."""
 
-    @pytest.mark.skip(reason="API endpoints nicht implementiert")
-    async def test_add_mitglied_to_kolonne(self, async_client, admin_headers):
-        """Test: Mitglied zu Kolonne hinzufügen"""
-        # Create kolonne
-        kolonne_response = await async_client.post(
-            "/api/v1/kolonnen",
-            headers=admin_headers,
-            json={"name": "Test Kolonne", "leiter_id": "admin-123"}
-        )
-        kolonne_id = kolonne_response.json()["id"]
+    def test_add_mitglied_to_kolonne(self, client, auth_headers_admin):
+        kolonne_id = anlegen(client, auth_headers_admin)["id"]
 
-        # Add member
-        response = await async_client.post(
-            f"/api/v1/kolonnen/{kolonne_id}/mitglieder",
-            headers=admin_headers,
-            json={"user_id": "user-456"}
+        response = client.post(
+            f"{KOLONNEN}/{kolonne_id}/members",
+            headers=auth_headers_admin,
+            json={"user_id": str(OTHER_USER_ID)},
         )
 
-        assert response.status_code == status.HTTP_201_CREATED
+        assert response.status_code == 201
+        assert response.json()["user_id"] == str(OTHER_USER_ID)
+        assert response.json()["rolle"] == "mitglied"
+        assert response.json()["ist_haupt"] is False
+        assert lesen(
+            "SELECT rolle, ist_haupt FROM kolonne_mitglied WHERE kolonne_id = %s AND user_id = %s",
+            (str(kolonne_id), str(OTHER_USER_ID)),
+        ) == [("mitglied", False)]
+        audit = audit_zeilen("add_kolonne_member", response.json()["id"])
+        assert len(audit) == 1
+        assert audit[0]["user_id"] == str(ADMIN_ID)
+        assert audit[0]["neuer_wert"] == {
+            "kolonne_id": str(kolonne_id),
+            "user_id": str(OTHER_USER_ID),
+            "rolle": "mitglied",
+            "ist_haupt": False,
+        }
 
-    @pytest.mark.skip(reason="API endpoints nicht implementiert")
-    async def test_remove_mitglied_from_kolonne(self, async_client, admin_headers):
-        """Test: Mitglied aus Kolonne entfernen"""
-        # TODO: Implement member removal test
-        pass
+    def test_remove_mitglied_from_kolonne(self, client, auth_headers_admin):
+        kolonne_id = anlegen(client, auth_headers_admin)["id"]
+        mitglied_werden(client, auth_headers_admin, kolonne_id, OTHER_USER_ID)
+        mitglied_id = lesen(
+            "SELECT id FROM kolonne_mitglied WHERE kolonne_id = %s", (str(kolonne_id),)
+        )[0][0]
 
-    @pytest.mark.skip(reason="API endpoints nicht implementiert")
-    async def test_get_kolonne_mitglieder(self, async_client, auth_headers):
-        """Test: Liste der Kolonnen-Mitglieder abrufen"""
-        response = await async_client.get(
-            "/api/v1/kolonnen/test-kolonne-id/mitglieder",
-            headers=auth_headers
+        assert (
+            client.delete(
+                f"{KOLONNEN}/{kolonne_id}/members/{OTHER_USER_ID}", headers=auth_headers_admin
+            ).status_code
+            == 204
         )
 
-        assert response.status_code == status.HTTP_200_OK
-        data = response.json()
-        assert isinstance(data, list)
+        assert lesen("SELECT id FROM kolonne_mitglied WHERE kolonne_id = %s", (str(kolonne_id),)) == []
+        assert client.get(f"{KOLONNEN}/{kolonne_id}/members", headers=auth_headers_admin).json() == []
+        # a second removal finds nothing
+        erneut = client.delete(f"{KOLONNEN}/{kolonne_id}/members/{OTHER_USER_ID}", headers=auth_headers_admin)
+        assert erneut.status_code == 404
+        audit = audit_zeilen("remove_kolonne_member", mitglied_id)
+        assert len(audit) == 1
+        assert audit[0]["alt_wert"]["user_id"] == str(OTHER_USER_ID)
+
+    def test_get_kolonne_mitglieder(self, client, auth_headers_admin):
+        kolonne_id = anlegen(client, auth_headers_admin)["id"]
+        for user_id in (USER_ID, OTHER_USER_ID):
+            mitglied_werden(client, auth_headers_admin, kolonne_id, user_id)
+
+        response = client.get(f"{KOLONNEN}/{kolonne_id}/members", headers=auth_headers_admin)
+        assert response.status_code == 200
+        assert {m["user_id"] for m in response.json()} == {str(USER_ID), str(OTHER_USER_ID)}
+
+        # the single kolonne carries the same members
+        einzel = client.get(f"{KOLONNEN}/{kolonne_id}", headers=auth_headers_admin)
+        assert {m["user_id"] for m in einzel.json()["mitglieder"]} == {str(USER_ID), str(OTHER_USER_ID)}
 
 
-@pytest.mark.integration
-@pytest.mark.asyncio
-@pytest.mark.multi_tenant
 class TestMultiTenantKolonnen:
-    """Test Suite für Multi-Tenant Isolation bei Kolonnen"""
+    """Kolonnen of another tenant do not exist for this one."""
 
-    @pytest.mark.skip(reason="API endpoints nicht implementiert")
-    async def test_user_sees_only_own_tenant_kolonnen(
-        self, async_client, tenant_a_data, tenant_b_data
-    ):
-        """Test: User sieht nur Kolonnen des eigenen Tenants"""
-        # TODO: Create kolonnen for both tenants
-        # Verify tenant A user only sees tenant A kolonnen
-        pass
+    def test_user_sees_only_own_tenant_kolonnen(self, client, auth_headers_admin):
+        eigene = anlegen(client, auth_headers_admin)["id"]
+        # the same name is free in the other tenant
+        fremde = uuid.uuid4()
+        run(
+            "INSERT INTO kolonnen (id, tenant_id, name) VALUES (%s, %s, 'Kolonne West')",
+            [(str(fremde), str(OTHER_TENANT_ID))],
+        )
 
-    @pytest.mark.skip(reason="API endpoints nicht implementiert")
-    async def test_cannot_add_user_from_other_tenant(self, async_client, admin_headers):
-        """Test: Kann keinen User von anderem Tenant hinzufügen"""
-        pass
+        response = client.get(KOLONNEN, headers=auth_headers_admin)
+        assert response.status_code == 200
+        assert [k["id"] for k in response.json()] == [eigene]
+        assert client.get(f"{KOLONNEN}/{fremde}", headers=auth_headers_admin).status_code == 404
+        assert client.delete(f"{KOLONNEN}/{fremde}", headers=auth_headers_admin).status_code == 404
+        assert len(lesen("SELECT id FROM kolonnen WHERE id = %s", (str(fremde),))) == 1
+
+    def test_cannot_add_user_from_other_tenant(self, client, auth_headers_admin):
+        fremde_person_anlegen()
+        kolonne_id = anlegen(client, auth_headers_admin)["id"]
+
+        response = client.post(
+            f"{KOLONNEN}/{kolonne_id}/members",
+            headers=auth_headers_admin,
+            json={"user_id": str(FREMD_PERSON_ID)},
+        )
+
+        assert response.status_code == 400
+        assert lesen("SELECT id FROM kolonne_mitglied WHERE kolonne_id = %s", (str(kolonne_id),)) == []
 
 
-@pytest.mark.integration
-@pytest.mark.asyncio
 class TestKolonnenValidation:
-    """Test Suite für Kolonnen-Validierung"""
+    """The schema and the tenant check refuse what has no place in the table."""
 
-    @pytest.mark.skip(reason="API endpoints nicht implementiert")
-    async def test_empty_name_rejected(self, async_client, admin_headers):
-        """Test: Leerer Name wird abgelehnt"""
-        response = await async_client.post(
-            "/api/v1/kolonnen",
-            headers=admin_headers,
-            json={"name": "", "leiter_id": "admin-123"}
-        )
+    @pytest.mark.parametrize("name", ["", "   "])
+    def test_empty_name_rejected(self, client, auth_headers_admin, name):
+        response = client.post(KOLONNEN, headers=auth_headers_admin, json={"name": name})
 
-        assert response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
+        assert response.status_code == 422, response.text
+        assert [fehler["loc"] for fehler in response.json()["detail"]] == [["body", "name"]]
+        assert eigene_kolonnen() == []
 
-    @pytest.mark.skip(reason="API endpoints nicht implementiert")
-    async def test_invalid_leiter_id_rejected(self, async_client, admin_headers):
-        """Test: Ungültige Leiter-ID wird abgelehnt"""
-        response = await async_client.post(
-            "/api/v1/kolonnen",
-            headers=admin_headers,
-            json={"name": "Test", "leiter_id": "nonexistent"}
-        )
+    def test_invalid_leiter_id_rejected(self, client, auth_headers_admin):
+        fremde_person_anlegen()
 
-        assert response.status_code == status.HTTP_404_NOT_FOUND
+        # an unknown id and an employee of another tenant read the same
+        for kennung in (uuid.uuid4(), FREMD_PERSON_ID):
+            response = client.post(
+                KOLONNEN,
+                headers=auth_headers_admin,
+                json={"name": "Kolonne West", "kolonnenführer_id": str(kennung)},
+            )
+            assert response.status_code == 400
+            assert response.json()["detail"] == "kolonnenführer_id references no employee in this tenant"
+        assert eigene_kolonnen() == []
 
 
-@pytest.mark.integration
-@pytest.mark.asyncio
-@pytest.mark.performance
 class TestKolonnenPerformance:
-    """Performance Tests für Kolonnen"""
+    def test_list_kolonnen_performance(self, client, auth_headers_admin):
+        for nr in range(20):
+            anlegen(client, auth_headers_admin, f"Kolonne {nr}")
 
-    @pytest.mark.skip(reason="API endpoints nicht implementiert")
-    async def test_list_kolonnen_performance(self, async_client, auth_headers):
-        """Test: Kolonnen-Liste sollte < 300ms dauern"""
-        import time
+        def aufruf():
+            assert client.get(KOLONNEN, headers=auth_headers_admin).status_code == 200
 
-        start = time.perf_counter()
-        response = await async_client.get(
-            "/api/v1/kolonnen",
-            headers=auth_headers
-        )
-        duration = time.perf_counter() - start
-
-        assert response.status_code == status.HTTP_200_OK
-        assert duration < 0.3, f"List kolonnen too slow: {duration}s"
+        dauer = dauer_von(aufruf)
+        print(f"\nlist kolonnen, slowest of 5: {dauer * 1000:.1f} ms")
+        assert dauer < 0.3, f"List kolonnen too slow: {dauer:.3f}s"

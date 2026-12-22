@@ -3,277 +3,10 @@
  * Monatsabschluss. Muster wie e2e/visual/integrationen.visual.spec.ts:
  * Auth aus localStorage, alle API-Antworten per page.route gemockt.
  */
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
-const ADMIN = {
-  id: '11111111-1111-1111-1111-111111111111',
-  email: 'admin@demo.local',
-  vorname: 'Admin',
-  nachname: 'Demo',
-  rolle: 'admin',
-  tenant_id: '22222222-2222-2222-2222-222222222222',
-};
-
-const MA_USER = '33333333-3333-3333-3333-333333333333';
-
-const KATALOG = [
-  {
-    id: 'a1', tenant_id: 't', code: 'urlaub', bezeichnung: 'Erholungsurlaub',
-    kategorie: 'urlaub', genehmigung_noetig: true, aktiv: true,
-    max_tage_jahr: 24, bezahlt: true, farbe: '#3b82f6',
-    hinweis: 'Antrag vor Urlaubsantritt stellen; Resturlaub verfaellt am 31.03.',
-  },
-  {
-    id: 'a2', tenant_id: 't', code: 'krank', bezeichnung: 'Krankheit',
-    kategorie: 'krank', genehmigung_noetig: false, aktiv: true,
-    max_tage_jahr: null, bezahlt: true, farbe: '#ef4444',
-    hinweis: 'AU-Bescheinigung ab dem 4. Kalendertag.',
-  },
-  {
-    id: 'a3', tenant_id: 't', code: 'sonderurlaub', bezeichnung: 'Sonderurlaub',
-    kategorie: 'sonstiges', genehmigung_noetig: true, aktiv: true,
-    max_tage_jahr: 3, bezahlt: true, farbe: '#10b981',
-    hinweis: 'Familiare Anlaesse nach BUrlG §6 Abs. 2.',
-  },
-];
-
-const FERIEN = [
-  {
-    id: 'f1', tenant_id: 't', von_datum: '2026-12-24', bis_datum: '2027-01-02',
-    bezeichnung: 'Betriebsferien Weihnachten', jahr: 2026,
-    created_at: '2026-12-01T08:00:00+00:00',
-  },
-];
-
-const KONTO = {
-  id: 'k1', tenant_id: 't', user_id: MA_USER, vertreter_id: null, jahr: 2026,
-  jahresanspruch_tage: 30, uebertrag_tage: 5, eintrittsdatum: null,
-  austrittsdatum: null, verfallen_am: '2027-03-31', verreichte_tage_snapshot: null,
-  notiz: null,
-};
-
-const STAND = {
-  jahr: 2026, jahresanspruch_tage: 30, anspruch_anteilig_tage: 30,
-  uebertrag_tage: 5, uebertrag_verfallen: false, verfallen_am: '2027-03-31',
-  verbraucht_tage: 12, verbleibend_tage: 23, gesamtkontingent_tage: 35,
-};
-
-const KONTEN = [{ konto: KONTO, stand: STAND }];
-
-const MITARBEITER = [{ id: MA_USER, name: 'Max Mustermann', kolonne_id: null }];
-
-const KOLLISIONEN = [
-  {
-    user_id: '44444444-4444-4444-4444-444444444444',
-    name: 'Erika Beispiel',
-    typ: 'urlaub',
-    von_datum: '2027-01-04',
-    bis_datum: '2027-01-08',
-    ist_vertreter: true,
-  },
-];
-
-const STATUS = {
-  jahr: 2026,
-  monate: Array.from({ length: 12 }, (_, i) => ({
-    jahr: 2026,
-    monat: i + 1,
-    stufe: i === 10 ? 'keine' : 'lohn',
-    festgeschrieben: i !== 10,
-  })),
-};
-
-const UEBERSICHT = [
-  {
-    user_id: MA_USER,
-    name: 'Max Mustermann',
-    personalnummer: '101',
-    stufe: 'mitarbeiter',
-    periode_status: 'OPEN',
-    ist_festgehalt: false,
-    employment_type: 'hourly',
-    arbzg_bestaetigt: false,
-    r8_blocker_count: 2,
-    r8_blocker_codes: ['offene_nachbearbeitung', 'offene_korrektur'],
-  },
-  {
-    user_id: '44444444-4444-4444-4444-444444444444',
-    name: 'Erika Beispiel',
-    personalnummer: '102',
-    stufe: 'keine',
-    periode_status: 'OPEN',
-    ist_festgehalt: false,
-    employment_type: 'hourly',
-    arbzg_bestaetigt: false,
-    r8_blocker_count: 0,
-    r8_blocker_codes: [],
-  },
-];
-
-const PERIODE_COCKPIT = {
-  jahr: 2026,
-  monat: 11,
-  zeilen: UEBERSICHT,
-  retro_deltas: [],
-  festgehalt_schutz_anzahl: 0,
-};
-
-const CHECKLISTE = {
-  ok: false,
-  arbzg_anzahl: 1,
-  blocker: [
-    {
-      code: 'offene_schichten',
-      text: 'Offene Schichten ohne Stempel',
-      details: ['12.11.2026 (Fruehschicht)'],
-    },
-    {
-      code: 'offene_antraege',
-      text: 'Offene Antraege ohne Entscheidung',
-      details: ['Sonderurlaub 21.12.-22.12.'],
-    },
-  ],
-};
-
-const API = '/api/v1';
-
-async function mitMockApi(page: Page): Promise<void> {
-  await page.addInitScript((admin) => {
-    localStorage.setItem('timestamps_access_token', 'visual-token');
-    localStorage.setItem('timestamps_refresh_token', 'visual-refresh');
-    localStorage.setItem(
-      'auth-storage',
-      JSON.stringify({ state: { user: admin, isAuthenticated: true }, version: 0 })
-    );
-  }, ADMIN);
-
-  // Catch-all FIRST (LIFO order)
-  await page.route('**/api/v1/**', (route) =>
-    route.fulfill({ status: 200, contentType: 'application/json', body: '[]' })
-  );
-  await page.route('**/api/v1/auth/me', (route) =>
-    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(ADMIN) })
-  );
-  await page.route('**/api/v1/auth/demo-status', (route) =>
-    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ demo_mode: false }) })
-  );
-  await page.route('**/api/v1/branding*', (route) =>
-    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ theme_preset: 'bau_orange', ui_variant: 'werkbank_klar' }) })
-  );
-  await page.route('**/api/v1/branchen/einstellungen', (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({
-        preset: 'bau_handwerk',
-        flags: { kolonnen: true, maschinen: true, gaeb: true, schichtplan: true, stempeluhr: true, stundenzettel: true, kiosk: true, zertifikate: true, auftragsbuchung: true },
-        ueberschrieben: {},
-        auswahl_offen: false,
-      }),
-    })
-  );
-  await page.route('**/api/v1/hinweise/zaehler*', (route) =>
-    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ungelesen: 0 }) })
-  );
-  await page.route('**/api/v1/zeiterfassung/server-zeit', (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({
-        server_utc: '2026-12-17T09:00:00Z',
-        zeitzone: 'Europe/Berlin',
-        lokale_zeit: '2026-12-17T10:00:00+01:00',
-        wochentag: 'Donnerstag',
-        sommerzeit: false,
-        zeitzonen_kuerzel: 'MEZ',
-        jahreszeit_label: 'Winterzeit (MEZ, UTC+1)',
-        utc_offset_minuten: 60,
-        zeitquelle_modus: 'system_ntp',
-        zeitserver: 'ptbtime1.ptb.de',
-        abgleich_ok: true,
-      }),
-    })
-  );
-  await page.route(`**${API}/urlaubskonten/matrix?*`, (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({
-        von: '2026-12-14',
-        bis: '2026-12-27',
-        tage: [],
-        kolonnen: [],
-        betriebsferien: [],
-        feiertage: [],
-        kollisionen: [],
-        zeilen: [],
-      }),
-    })
-  );
-  await page.route(`**${API}/monatsabschluesse/periode-cockpit?*`, (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify(PERIODE_COCKPIT),
-    })
-  );
-  await page.route(`**${API}/abwesenheiten?*`, (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({ katalog: KATALOG, betriebsferien: FERIEN }),
-    })
-  );
-  await page.route(`**${API}/urlaubskonten/me?*`, (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({ konto: KONTO, stand: STAND }),
-    })
-  );
-  await page.route(`**${API}/urlaubskonten/kollisionen?*`, (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify(KOLLISIONEN),
-    })
-  );
-  await page.route(`**${API}/urlaubskonten?*`, (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify(KONTEN),
-    })
-  );
-  await page.route(`**${API}/kalender/mitarbeiter`, (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify(MITARBEITER),
-    })
-  );
-  await page.route(`**${API}/monatsabschluesse/status?*`, (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify(STATUS),
-    })
-  );
-  await page.route(`**${API}/monatsabschluesse/uebersicht?*`, (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify(UEBERSICHT),
-    })
-  );
-  await page.route(`**${API}/monatsabschluesse/*/*/*/checkliste`, (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify(CHECKLISTE),
-    })
-  );
-}
+import { API, KONTO, MA_USER, MA_USER_2, STAND, mitMockApi } from './ms12.mock';
+import { pruefeUrlaubskontenLayout } from './fixtures/urlaubskontenLayoutGate';
 
 test('Abwesenheiten: Katalog-Karten und Betriebsferien', async ({ page }) => {
   await mitMockApi(page);
@@ -296,15 +29,169 @@ test('Urlaubskonto: Stand-Karten und Kollisionspruefung', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Urlaubskonto & Abwesenheitsplaner' })).toBeVisible();
   await expect(page.getByText('Verbleibend').first()).toBeVisible();
   await expect(page.locator('body')).not.toContainText('NaN');
-
-  await page.getByLabel('Von').fill('2027-01-04');
-  await page.getByLabel('Bis').fill('2027-01-08');
-  await page.getByRole('button', { name: /Zeitraum prüfen/ }).click();
-  await expect(page.getByText('Erika Beispiel')).toBeVisible();
-  await expect(page.getByText('Ihr Vertreter', { exact: true })).toBeVisible();
+  const kollision = page.locator('section[aria-labelledby="kollision-heading"]');
+  await kollision.getByLabel('Von').fill('2027-01-04');
+  await kollision.getByLabel('Bis').fill('2027-01-08');
+  await kollision.getByRole('button', { name: /Zeitraum prüfen/ }).click();
+  await expect(kollision.getByText('Erika Beispiel')).toBeVisible();
+  await expect(kollision.getByText('Ihr Vertreter', { exact: true })).toBeVisible();
 
   await page.screenshot({
     path: 'test-results/visual/ms12-urlaubskonto.png',
+    fullPage: true,
+  });
+});
+
+test('Urlaubskonto #123: Pflichtfeld, Anlage mit Erfolgsmeldung, Bearbeitung und Layout-Check', async ({ page }, testInfo) => {
+  await mitMockApi(page);
+
+  const postPayloads: Record<string, unknown>[] = [];
+  const patchPayloads: Record<string, unknown>[] = [];
+
+  await page.route(`**${API}/urlaubskonten`, async (route) => {
+    if (route.request().method() !== 'POST') {
+      await route.fallback();
+      return;
+    }
+    const body = route.request().postDataJSON() as Record<string, unknown>;
+    postPayloads.push(body);
+    await route.fulfill({
+      status: 201,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        konto: {
+          id: 'k2',
+          tenant_id: 't',
+          user_id: body.user_id,
+          mitarbeiter_name: 'Erika Beispiel',
+          personalnummer: '102',
+          vertreter_id: body.vertreter_id ?? null,
+          jahr: body.jahr,
+          jahresanspruch_tage: body.jahresanspruch_tage,
+          uebertrag_tage: body.uebertrag_tage ?? 0,
+          eintrittsdatum: body.eintrittsdatum ?? null,
+          austrittsdatum: body.austrittsdatum ?? null,
+          verfallen_am: '2027-03-31',
+          verreichte_tage_snapshot: null,
+          notiz: body.notiz ?? null,
+        },
+        stand: {
+          jahr: 2026,
+          jahresanspruch_tage: body.jahresanspruch_tage,
+          anspruch_anteilig_tage: 25.7,
+          uebertrag_tage: body.uebertrag_tage ?? 0,
+          uebertrag_verfallen: false,
+          verfallen_am: '2027-03-31',
+          verbraucht_tage: 0,
+          bewegungen_tage: 0,
+          verbleibend_tage: 28.7,
+          gesamtkontingent_tage: 28.7,
+        },
+      }),
+    });
+  });
+
+  await page.route(`**${API}/urlaubskonten/*`, async (route) => {
+    if (route.request().method() !== 'PATCH') {
+      await route.fallback();
+      return;
+    }
+    const body = route.request().postDataJSON() as Record<string, unknown>;
+    patchPayloads.push(body);
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        konto: {
+          ...KONTO,
+          mitarbeiter_name: 'Max Mustermann',
+          personalnummer: '101',
+          jahresanspruch_tage: body.jahresanspruch_tage ?? KONTO.jahresanspruch_tage,
+          uebertrag_tage: body.uebertrag_tage ?? KONTO.uebertrag_tage,
+          vertreter_id: body.vertreter_id ?? null,
+          eintrittsdatum: body.eintrittsdatum ?? null,
+          austrittsdatum: body.austrittsdatum ?? null,
+          notiz: body.notiz ?? null,
+        },
+        stand: {
+          ...STAND,
+          jahresanspruch_tage: body.jahresanspruch_tage ?? STAND.jahresanspruch_tage,
+          anspruch_anteilig_tage: 26.7,
+          uebertrag_tage: body.uebertrag_tage ?? STAND.uebertrag_tage,
+          verbleibend_tage: 20.7,
+          gesamtkontingent_tage: 32.7,
+        },
+      }),
+    });
+  });
+
+  await page.goto('/urlaubskonto');
+  const createForm = page.getByTestId('urlaubskonto-create-form');
+  await expect(createForm).toBeVisible();
+
+  // 1. Leeres Pflichtfeld Jahresanspruch darf keinen POST ausloesen
+  await createForm.getByLabel('Mitarbeiter *').selectOption(MA_USER_2);
+  await createForm.getByLabel('Jahresanspruch (Tage) *').fill('');
+  await createForm.getByRole('button', { name: /Konto anlegen/ }).click();
+  await expect(page.getByTestId('urlaubskonto-fehler')).toContainText('Pflichtfeld');
+  expect(postPayloads).toHaveLength(0);
+
+  // 2. Unplausibler Wert > 365 darf keinen POST ausloesen
+  await createForm.getByLabel('Jahresanspruch (Tage) *').fill('400');
+  await createForm.getByRole('button', { name: /Konto anlegen/ }).click();
+  await expect(page.getByTestId('urlaubskonto-fehler')).toContainText('0 und 365');
+  expect(postPayloads).toHaveLength(0);
+
+  // 3. Gueltige Anlage mit Uebertrag, Eintritt und Vertreter + Erfolgsmeldung
+  await createForm.getByLabel('Jahresanspruch (Tage) *').fill('28');
+  await createForm.getByLabel('Übertrag (Tage)').fill('3');
+  await createForm.getByLabel('Vertreter (optional)').selectOption(MA_USER);
+  await createForm.getByLabel('Eintrittsdatum (optional)').fill('2026-02-01');
+  await createForm.getByRole('button', { name: /Konto anlegen/ }).click();
+
+  await expect(page.getByTestId('urlaubskonto-erfolg')).toContainText('Erika Beispiel');
+  expect(postPayloads).toHaveLength(1);
+  expect(postPayloads[0]).toMatchObject({
+    user_id: MA_USER_2,
+    jahr: 2026,
+    jahresanspruch_tage: 28,
+    uebertrag_tage: 3,
+    vertreter_id: MA_USER,
+    eintrittsdatum: '2026-02-01',
+  });
+
+  // 4. Bestehendes Konto bearbeiten (Ein-/Austritt, Vertreter, Uebertrag)
+  await page.getByRole('button', { name: 'Urlaubskonto von Max Mustermann bearbeiten' }).click();
+  const editForm = page.getByTestId('urlaubskonto-edit-form');
+  await expect(editForm).toBeVisible();
+  await editForm.getByLabel('Jahresanspruch (Tage) *').fill('32');
+  await editForm.getByLabel('Übertrag (Tage) *').fill('6');
+  await editForm.getByLabel('Vertreter').selectOption(MA_USER_2);
+  await editForm.getByLabel('Eintrittsdatum').fill('2026-01-01');
+  await editForm.getByLabel('Austrittsdatum').fill('2026-10-31');
+  await editForm.getByLabel('Notiz').fill('Saisonvertrag');
+  await editForm.getByRole('button', { name: /Änderungen speichern/ }).click();
+
+  await expect(page.getByTestId('urlaubskonto-erfolg')).toContainText('Max Mustermann');
+  await expect(editForm).toBeHidden();
+  expect(patchPayloads).toHaveLength(1);
+  expect(patchPayloads[0]).toMatchObject({
+    jahresanspruch_tage: 32,
+    uebertrag_tage: 6,
+    vertreter_id: MA_USER_2,
+    eintrittsdatum: '2026-01-01',
+    austrittsdatum: '2026-10-31',
+    notiz: 'Saisonvertrag',
+  });
+
+  // 5. DOM-Bounding-Box-, Ueberlauf- & Klickziel-Check (Desktop & Mobil)
+  await page.getByRole('button', { name: 'Urlaubskonto von Max Mustermann bearbeiten' }).click();
+  await expect(editForm).toBeVisible();
+  await pruefeUrlaubskontenLayout(page);
+
+  const suffix = testInfo.project.name;
+  await page.screenshot({
+    path: `test-results/visual/ms12-urlaubskonto-123-${suffix}.png`,
     fullPage: true,
   });
 });

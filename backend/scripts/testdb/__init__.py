@@ -14,6 +14,7 @@ from scripts.testdb.database import (
     default_url,
     drop_database,
     ensure_role_and_database,
+    role_exists,
 )
 from scripts.testdb.verify import missing_orm_tables, schema_is_complete
 from scripts.testdb.schema import (
@@ -38,5 +39,6 @@ __all__ = [
     "default_url",
     "drop_database",
     "ensure_role_and_database",
+    "role_exists",
     "run_alembic_upgrade",
 ]

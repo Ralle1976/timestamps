@@ -1,0 +1,118 @@
+{
+  "admin": {
+    "live": true,
+    "speicherungen": [
+      {
+        "jahresanspruch_tage": 20,
+        "uebertrag_tage": 0,
+        "vertreter_id": "11111111-1111-1111-1111-111111111111",
+        "eintrittsdatum": null,
+        "austrittsdatum": null,
+        "notiz": null
+      },
+      {
+        "jahresanspruch_tage": 20,
+        "uebertrag_tage": 0,
+        "vertreter_id": "7c2a9e51-3d04-4b8f-9a16-5e2f8d3b0c47",
+        "eintrittsdatum": null,
+        "austrittsdatum": null,
+        "notiz": null
+      },
+      {
+        "jahresanspruch_tage": 20,
+        "uebertrag_tage": 0,
+        "vertreter_id": null,
+        "eintrittsdatum": null,
+        "austrittsdatum": null,
+        "notiz": null
+      }
+    ],
+    "masse": {
+      "1440px vertreter-fuss": {
+        "zeilen": 1,
+        "kontrast": 7.04627939427274,
+        "verdeckt": null
+      },
+      "1440px zusatz": {
+        "zeilen": 1,
+        "kontrast": 4.721236492832136,
+        "verdeckt": null
+      },
+      "1440px select": {
+        "zeilen": 0,
+        "kontrast": 17.466405499491508,
+        "verdeckt": null
+      },
+      "1440px speichern": {
+        "zeilen": 2,
+        "kontrast": 5.483924052498799,
+        "verdeckt": null
+      },
+      "1024px vertreter-fuss": {
+        "zeilen": 3,
+        "kontrast": 7.04627939427274,
+        "verdeckt": null
+      },
+      "1024px zusatz": {
+        "zeilen": 1,
+        "kontrast": 4.721236492832136,
+        "verdeckt": null
+      },
+      "1024px select": {
+        "zeilen": 0,
+        "kontrast": 17.466405499491508,
+        "verdeckt": null
+      },
+      "1024px speichern": {
+        "zeilen": 2,
+        "kontrast": 5.483924052498799,
+        "verdeckt": null
+      }
+    },
+    "kisten": {
+      "1440px vertreter-fuss": {
+        "x": 324,
+        "y": 442,
+        "width": 199.671875,
+        "height": 16
+      },
+      "1440px zusatz": {
+        "x": 432.421875,
+        "y": 442,
+        "width": 91.25,
+        "height": 16
+      },
+      "1440px select": {
+        "x": 1030.65625,
+        "y": 428,
+        "width": 339.34375,
+        "height": 44
+      },
+      "1024px vertreter-fuss": {
+        "x": 140,
+        "y": 360,
+        "width": 99.59375,
+        "height": 48
+      },
+      "1024px zusatz": {
+        "x": 140,
+        "y": 376,
+        "width": 87.9375,
+        "height": 16
+      },
+      "1024px select": {
+        "x": 692,
+        "y": 362,
+        "width": 262,
+        "height": 44
+      }
+    }
+  },
+  "hilfe": {
+    "masse": {
+      "zeilen": 49,
+      "kontrast": 16.952366751851294,
+      "verdeckt": null
+    }
+  }
+}

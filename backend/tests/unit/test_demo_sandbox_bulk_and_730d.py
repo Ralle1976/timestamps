@@ -51,12 +51,13 @@ class _FakeNestedTx:
 class _RecordingPostgresSession(AsyncSession):
     """AsyncSession subclass recording all executed Bulk-SQL statements cleanly."""
 
-    def __init__(self, *, plan_serien_rows=None, doc_rows=None):
+    def __init__(self, *, plan_serien_rows=None, doc_rows=None, fehlende_tabellen=()):
         self.executed: list[tuple[str, dict]] = []
         self.added: list[object] = []
         self.flushed = False
         self._serien = list(plan_serien_rows or ())
         self._docs = list(doc_rows or ())
+        self._fehlende = set(fehlende_tabellen)
 
     @property
     def bind(self):
@@ -84,6 +85,8 @@ class _RecordingPostgresSession(AsyncSession):
             return _DummyResult(rows=self._serien)
         if "SELECT raw_storage_key, preview_storage_key FROM auftrag_dokumente" in sql:
             return _DummyResult(rows=self._docs)
+        if "to_regclass" in sql:
+            return _DummyResult(rows=[(n,) for n in params["namen"] if n in self._fehlende])
         return _DummyResult(rows=[], scalar_val=None)
 
 

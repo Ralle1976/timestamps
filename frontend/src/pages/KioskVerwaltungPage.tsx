@@ -190,7 +190,7 @@ export const KioskVerwaltungPage: React.FC = () => {
                                     setPinFuer(zeile);
                                   }}
                                 >
-                                  <KeyRound className="mr-1 h-4 w-4" />
+                                  <KeyRound className="me-1 h-4 w-4" />
                                   PIN
                                 </Button>
                                 <Button
@@ -199,7 +199,7 @@ export const KioskVerwaltungPage: React.FC = () => {
                                   isLoading={busy === `badge-${zeile.mitarbeiter_id}`}
                                   onClick={() => void badgeAusstellen(zeile)}
                                 >
-                                  <QrCode className="mr-1 h-4 w-4" />
+                                  <QrCode className="me-1 h-4 w-4" />
                                   Badge
                                 </Button>
                               </div>
@@ -237,7 +237,7 @@ export const KioskVerwaltungPage: React.FC = () => {
                                 {zeile.is_gesperrt ? (
                                   <button
                                     type="button"
-                                    className="text-ink-muted hover:text-green-700"
+                                    className="inline-flex items-center text-ink-muted hover:text-green-700"
                                     onClick={() =>
                                       void fuehreAus(
                                         `sperre-${zeile.mitarbeiter_id}`,
@@ -246,13 +246,13 @@ export const KioskVerwaltungPage: React.FC = () => {
                                       )
                                     }
                                   >
-                                    <Unlock className="mr-1 inline h-3.5 w-3.5" />
-                                    Entsperren
+                                    <Unlock className="me-1 h-3.5 w-3.5 shrink-0" />
+                                    <bdi dir="auto">Entsperren</bdi>
                                   </button>
                                 ) : (
                                   <button
                                     type="button"
-                                    className="text-ink-muted hover:text-red-700"
+                                    className="inline-flex items-center text-ink-muted hover:text-red-700"
                                     onClick={() =>
                                       void fuehreAus(
                                         `sperre-${zeile.mitarbeiter_id}`,
@@ -261,8 +261,8 @@ export const KioskVerwaltungPage: React.FC = () => {
                                       )
                                     }
                                   >
-                                    <Lock className="mr-1 inline h-3.5 w-3.5" />
-                                    Sperren
+                                    <Lock className="me-1 h-3.5 w-3.5 shrink-0" />
+                                    <bdi dir="auto">Sperren</bdi>
                                   </button>
                                 )}
                               </div>

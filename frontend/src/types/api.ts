@@ -7,7 +7,7 @@
  * liefern plain Arrays, keine Envelopes.
  */
 
-import { TimeEntryType, ApplicationType, ApplicationStatus, UserRole, ErfassungsModus } from './database';
+import { TimeEntryType, UserRole, ErfassungsModus } from './database';
 
 // ===== Authentication (Contract: self-hosted auth router /api/v1/auth/*) =====
 import type {
@@ -361,88 +361,6 @@ export interface AuftragWithDetails {
   status: string;
   budget_stunden?: number;
   used_hours?: number;
-}
-
-// ===== Anträge (Contract: routers/antraege.py, AntragResponse) =====
-export interface CreateAntragRequest {
-  typ: ApplicationType;
-  von_datum: string;
-  bis_datum: string;
-  grund?: string;
-}
-
-export interface AntragResponse {
-  id: string;
-  user_id?: string | null;
-  mitarbeiter_name?: string | null;
-  typ: ApplicationType;
-  von_datum: string;
-  bis_datum: string;
-  dauer_stunden?: number;
-  grund?: string;
-  status: ApplicationStatus;
-  genehmigt_von?: string;
-  genehmigt_am?: string;
-  ablehnungsgrund?: string;
-  gegenvorschlag_von_datum?: string | null;
-  gegenvorschlag_bis_datum?: string | null;
-  gegenvorschlag_typ?: ApplicationType | null;
-  gegenvorschlag_grund?: string | null;
-  gegenvorschlag_von?: string | null;
-  gegenvorschlag_am?: string | null;
-  created_at: string;
-}
-
-// GET /antraege liefert List[AntragResponse] (plain Array)
-export type AntragListResponse = AntragResponse[];
-
-export interface ApproveAntragRequest {
-  status: 'genehmigt' | 'abgelehnt';
-  ablehnungsgrund?: string;
-}
-
-export interface AntragGegenvorschlagRequest {
-  von_datum: string;
-  bis_datum: string;
-  typ: ApplicationType;
-  grund: string;
-}
-
-export interface GegenvorschlagAblehnenRequest {
-  grund: string;
-}
-
-export interface VorschauTageParams {
-  von_datum: string;
-  bis_datum: string;
-  typ?: ApplicationType;
-  region?: string;
-  mitarbeiter_id?: string;
-}
-
-export interface VorschauTageFeiertag {
-  datum: string;
-  bezeichnung: string;
-  halber_tag?: boolean;
-}
-
-export interface VorschauTageResponse {
-  von_datum: string;
-  bis_datum: string;
-  typ?: ApplicationType;
-  region?: string | null;
-  arbeitstage?: number;
-  arbeitstage_netto?: number;
-  kalendertage?: number;
-  kalender_tage?: number;
-  feiertage_anzahl?: number;
-  feiertage_im_zeitraum?: VorschauTageFeiertag[];
-  abzug_tage?: number;
-  betriebsferien_tage?: number;
-  geschaetzte_stunden?: number;
-  zeitmodell_name?: string | null;
-  wochen_arbeitstage?: number | number[] | null;
-  wochenenden_anzahl?: number;
 }
 
 // ===== Settings (Contract: /settings/*, nur Admin) =====

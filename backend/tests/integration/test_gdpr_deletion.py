@@ -199,6 +199,9 @@ async def test_admin_can_approve_deletion(db, deletion_service, admin_token, oth
         "zeiteintrag",
         "zeiteintrag_leistungen",
         "antrag",
+        "urlaubskonten",
+        "konto_bewegungen",
+        "mitarbeiter_historie",
     }
     assert result["records_modified"]["mitarbeiter"] == 1
 

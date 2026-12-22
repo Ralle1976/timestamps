@@ -28,7 +28,7 @@ import {
   ErrorBanner,
   ResizableMaximizeCanvas,
 } from '../components/common';
-import { useAuth } from '../hooks';
+import { useAuth, useJahrFeld } from '../hooks';
 import { getErrorMessage, saveAnalyticsExport } from '../services';
 import {
   ladeLaufDatei,
@@ -113,7 +113,7 @@ export const CockpitRowActions: React.FC<CockpitRowActionsProps> = ({
               data-testid={`${prefix}-arbzg-check-${rowKey}`}
               checked={rowArbzgOk}
               onChange={(e) => onToggleArbzg(z.user_id, monat, e.target.checked)}
-              className="h-4 w-4 accent-primary-600"
+              className="h-6 w-6 shrink-0 accent-primary-600"
             />
             <span>ArbZG-Hinweise geprüft</span>
           </label>
@@ -215,7 +215,7 @@ export const MonatsabschlussPage: React.FC = () => {
   );
   const canWriteLohn = ['admin', 'sachbearbeiter_lohn'].includes(user?.rolle ?? '');
 
-  const [jahr, setJahr] = useState(() => new Date().getFullYear());
+  const { jahr, jahrText, onJahrChange, onJahrBlur } = useJahrFeld();
   const [monat, setMonat] = useState(() => new Date().getMonth() + 1);
   const [status, setStatus] = useState<MonatsStatus | null>(null);
   const [cockpit, setCockpit] = useState<PeriodenCockpit | null>(null);
@@ -258,6 +258,8 @@ export const MonatsabschlussPage: React.FC = () => {
         }
       }
     } catch (e) {
+      setStatus(null);
+      setCockpit(null);
       setError(getErrorMessage(e));
     }
   }, [jahr, monat, canViewCockpit, retroUserId]);
@@ -503,7 +505,7 @@ export const MonatsabschlussPage: React.FC = () => {
       type="button"
       disabled={!canWriteLohn || busy === `festgehalt-${z.user_id}`}
       onClick={() => void toggleFestgehalt(z)}
-      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors ${
+      className={`inline-flex min-h-[44px] sm:min-h-[28px] items-center gap-1 rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
         z.ist_festgehalt
           ? 'border-primary-300 bg-primary-50 text-primary-ink'
           : 'border-ink-border bg-surface text-ink-muted hover:bg-surface-canvas'
@@ -530,7 +532,7 @@ export const MonatsabschlussPage: React.FC = () => {
               <Link
                 key={code}
                 to={target.to}
-                className="rounded bg-danger-50 px-1.5 py-0.5 text-[11px] font-medium text-danger-600 underline"
+                className="inline-flex min-h-[44px] sm:min-h-[24px] items-center rounded bg-danger-50 px-2 py-0.5 text-[11px] font-medium text-danger-600 underline"
               >
                 {target.label}
               </Link>
@@ -632,7 +634,7 @@ export const MonatsabschlussPage: React.FC = () => {
                   setArbzgZeileBestaetigt(prev, z.user_id, monat, e.target.checked)
                 )
               }
-              className="h-4 w-4 accent-primary-600"
+              className="h-6 w-6 shrink-0 accent-primary-600"
             />
             ArbZG-Hinweise zur Kenntnis genommen (Voraussetzung für Stufe 2)
           </label>
@@ -677,8 +679,9 @@ export const MonatsabschlussPage: React.FC = () => {
               type="number"
               min={2000}
               max={2100}
-              value={jahr}
-              onChange={(e) => setJahr(Number(e.target.value))}
+              value={jahrText}
+              onChange={onJahrChange}
+              onBlur={onJahrBlur}
               className="min-h-[38px] w-20 rounded border border-ink-strong/60 bg-surface px-2 py-1 text-xs font-semibold text-ink tabular-nums"
             />
             <BereichsHistorieButton bereich="auswertung" label="Historie" />
@@ -840,7 +843,7 @@ export const MonatsabschlussPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setVorschau(null)}
-                        className="text-ink-muted hover:underline"
+                        className="inline-flex min-h-[44px] sm:min-h-[28px] items-center text-ink-muted hover:underline"
                       >
                         Schließen
                       </button>
@@ -896,7 +899,7 @@ export const MonatsabschlussPage: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => setVorschauAlle((v) => !v)}
-                              className="font-semibold text-primary-ink hover:underline"
+                              className="inline-flex min-h-[44px] sm:min-h-[28px] items-center font-semibold text-primary-ink hover:underline"
                             >
                               {vorschauAlle
                                 ? 'Auf 20 Zeilen kürzen'
@@ -933,7 +936,7 @@ export const MonatsabschlussPage: React.FC = () => {
                             <div className="font-semibold text-ink">{z.name}</div>
                             <Link
                               to={`/zeitkarten/${z.user_id}/${jahr}-${String(monat).padStart(2, '0')}`}
-                              className="text-xs text-primary-ink hover:underline"
+                              className="inline-flex min-h-[44px] sm:min-h-[28px] items-center text-xs text-primary-ink hover:underline"
                             >
                               Zeitkarte öffnen
                             </Link>
@@ -981,7 +984,7 @@ export const MonatsabschlussPage: React.FC = () => {
                                 <div className="font-medium text-ink">{z.name}</div>
                                 <Link
                                   to={`/zeitkarten/${z.user_id}/${jahr}-${String(monat).padStart(2, '0')}`}
-                                  className="text-xs text-primary-ink hover:underline"
+                                  className="inline-flex min-h-[44px] sm:min-h-[28px] items-center text-xs text-primary-ink hover:underline"
                                 >
                                   Zeitkarte öffnen
                                 </Link>
@@ -1195,8 +1198,10 @@ export const MonatsabschlussPage: React.FC = () => {
                     <tr key={z.monat} className="border-b last:border-0">
                       <td className="py-2">{MONAT_NAMEN[z.monat - 1]}</td>
                       <td className={`py-2 ${z.festgeschrieben ? 'text-success-600' : ''}`}>
-                        {z.festgeschrieben && <Lock className="me-1 inline h-4 w-4" />}
-                        {STUFE_LABEL[z.stufe] ?? z.stufe}
+                        <span className="inline-flex items-center">
+                          {z.festgeschrieben && <Lock className="me-1 h-4 w-4 shrink-0" />}
+                          <bdi dir="auto">{STUFE_LABEL[z.stufe] ?? z.stufe}</bdi>
+                        </span>
                       </td>
                       <td className="py-2 text-right">
                         {z.stufe === 'keine' && (

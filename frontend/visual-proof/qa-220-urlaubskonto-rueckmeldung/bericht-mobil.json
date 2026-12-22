@@ -1,0 +1,176 @@
+{
+  "bearbeiten": {
+    "zeile2": {
+      "oben": 85,
+      "unten": 759,
+      "sichtbarBis": 775,
+      "verdeckt": null,
+      "fokus": true,
+      "fokusName": "urlaubskonto-edit-form"
+    },
+    "letzteZeile": {
+      "oben": 85,
+      "unten": 759,
+      "sichtbarBis": 775,
+      "verdeckt": null,
+      "fokus": true,
+      "fokusName": "urlaubskonto-edit-form"
+    }
+  },
+  "speichern": {
+    "lage": {
+      "oben": 85,
+      "unten": 179,
+      "sichtbarBis": 775,
+      "verdeckt": null,
+      "fokus": true,
+      "fokusName": "GespeichertUrlaubskonto für Kolonne 02 ("
+    },
+    "schreibzugriffe": [
+      {
+        "methode": "PATCH",
+        "pfad": "/urlaubskonten/konto-k-02",
+        "jahr": null,
+        "suche": null,
+        "body": {
+          "jahresanspruch_tage": 28,
+          "uebertrag_tage": 0,
+          "vertreter_id": null,
+          "eintrittsdatum": null,
+          "austrittsdatum": null,
+          "notiz": null
+        }
+      }
+    ]
+  },
+  "anlage": {
+    "lage": {
+      "oben": 80,
+      "unten": 194,
+      "sichtbarBis": 775,
+      "verdeckt": null,
+      "fokus": true,
+      "fokusName": "GespeichertUrlaubskonto für Tom Teilzeit"
+    },
+    "schreibzugriffe": [
+      {
+        "methode": "POST",
+        "pfad": "/urlaubskonten",
+        "jahr": null,
+        "suche": null,
+        "body": {
+          "user_id": "11111111-1111-1111-1111-111111111111",
+          "jahr": 2026,
+          "jahresanspruch_tage": 25,
+          "uebertrag_tage": 0,
+          "vertreter_id": null,
+          "eintrittsdatum": null,
+          "austrittsdatum": null,
+          "notiz": null
+        }
+      }
+    ]
+  },
+  "anlage_fehler": {
+    "masse": {
+      "validierung": {
+        "oben": 80,
+        "unten": 174,
+        "sichtbarBis": 775,
+        "verdeckt": null,
+        "fokus": true,
+        "fokusName": "Eingabe prüfenAustrittsdatum darf nicht "
+      },
+      "erneut": {
+        "oben": 80,
+        "unten": 174,
+        "sichtbarBis": 775,
+        "verdeckt": null,
+        "fokus": true,
+        "fokusName": "Eingabe prüfenAustrittsdatum darf nicht "
+      },
+      "duplikat": {
+        "oben": 80,
+        "unten": 174,
+        "sichtbarBis": 775,
+        "verdeckt": null,
+        "fokus": true,
+        "fokusName": "Eingabe prüfenEs existiert bereits ein U"
+      }
+    },
+    "schreibzugriffe": [
+      {
+        "methode": "POST",
+        "pfad": "/urlaubskonten",
+        "jahr": null,
+        "suche": null,
+        "body": {
+          "user_id": "k-01",
+          "jahr": 2026,
+          "jahresanspruch_tage": 30,
+          "uebertrag_tage": 0,
+          "vertreter_id": null,
+          "eintrittsdatum": "2026-07-01",
+          "austrittsdatum": null,
+          "notiz": null
+        }
+      }
+    ]
+  },
+  "bearbeiten_fehler": {
+    "masse": {
+      "validierung": {
+        "oben": 80,
+        "unten": 174,
+        "sichtbarBis": 775,
+        "verdeckt": null,
+        "fokus": true,
+        "fokusName": "Eingabe prüfenBitte Jahresanspruch angeb"
+      },
+      "server": {
+        "oben": 80,
+        "unten": 174,
+        "sichtbarBis": 775,
+        "verdeckt": null,
+        "fokus": true,
+        "fokusName": "Eingabe prüfenKonto konnte nicht gespeic"
+      }
+    },
+    "schreibzugriffe": [
+      {
+        "methode": "PATCH",
+        "pfad": "/urlaubskonten/konto-k-12",
+        "jahr": null,
+        "suche": null,
+        "body": {
+          "jahresanspruch_tage": 31,
+          "uebertrag_tage": 0,
+          "vertreter_id": null,
+          "eintrittsdatum": null,
+          "austrittsdatum": null,
+          "notiz": null
+        }
+      }
+    ]
+  },
+  "jahreswechsel": {
+    "schreibzugriffe": [
+      {
+        "methode": "POST",
+        "pfad": "/urlaubskonten",
+        "jahr": null,
+        "suche": null,
+        "body": {
+          "user_id": "11111111-1111-1111-1111-111111111111",
+          "jahr": 2026,
+          "jahresanspruch_tage": 30,
+          "uebertrag_tage": 0,
+          "vertreter_id": null,
+          "eintrittsdatum": null,
+          "austrittsdatum": null,
+          "notiz": null
+        }
+      }
+    ]
+  }
+}

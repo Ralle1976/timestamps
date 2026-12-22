@@ -35,6 +35,9 @@ from app.models.schemas_zeiterfassung import (  # noqa: E402,F401
 # =============================================================================
 
 
+MAX_ABWESENHEIT_TAGE = 366
+
+
 class AntragCreateRequest(BaseModel):
     """Request schema for creating leave request"""
     model_config = ConfigDict(use_enum_values=True)
@@ -58,6 +61,8 @@ class AntragCreateRequest(BaseModel):
         """Validate date range"""
         if self.bis_datum < self.von_datum:
             raise ValueError("bis_datum must be after or equal to von_datum")
+        if (self.bis_datum - self.von_datum).days + 1 > MAX_ABWESENHEIT_TAGE:
+            raise ValueError(f"Zeitraum max. {MAX_ABWESENHEIT_TAGE} Tage")
         two_years_ago = date.today() - timedelta(days=730)
         if self.von_datum < two_years_ago:
             raise ValueError("Cannot create request more than 2 years in the past")
@@ -70,6 +75,8 @@ class AntragResponse(BaseModel):
     id: uuid.UUID
     user_id: Optional[uuid.UUID] = None
     mitarbeiter_name: Optional[str] = None
+    mitarbeiter_aktiv: Optional[bool] = None
+    mitarbeiter_austrittsdatum: Optional[date] = None
     typ: str
     von_datum: date
     bis_datum: date
@@ -79,6 +86,9 @@ class AntragResponse(BaseModel):
     genehmigt_von: Optional[uuid.UUID]
     genehmigt_am: Optional[datetime]
     ablehnungsgrund: Optional[str]
+    storniert_von: Optional[uuid.UUID] = None
+    storniert_am: Optional[datetime] = None
+    storno_grund: Optional[str] = None
     gegenvorschlag_von_datum: Optional[date] = None
     gegenvorschlag_bis_datum: Optional[date] = None
     gegenvorschlag_typ: Optional[str] = None
@@ -91,6 +101,47 @@ class AntragResponse(BaseModel):
 
     class Config:
         orm_mode = True
+
+
+class AntragKollisionItem(BaseModel):
+    """Team collision entry for request approval context"""
+
+    user_id: uuid.UUID
+    name: str
+    typ: str
+    von_datum: date
+    bis_datum: date
+    ist_vertreter: bool = False
+
+
+class AntragPruefKontextResponse(BaseModel):
+    """Approval context for a leave request (leave balance, employment status, collisions)"""
+
+    antrag_id: uuid.UUID
+    mitarbeiter_id: uuid.UUID
+    mitarbeiter_name: str
+    mitarbeiter_aktiv: bool
+    eintrittsdatum: Optional[date] = None
+    austrittsdatum: Optional[date] = None
+    ausgeschieden: bool = False
+    beschaeftigungsstatus: str
+    antrag_nach_austritt: bool = False
+    urlaubskonto_vorhanden: bool = False
+    jahr: int
+    jahresanspruch_tage: Optional[float] = None
+    verbraucht_tage: Optional[float] = None
+    resturlaub_tage: Optional[float] = None
+    beantragte_arbeitstage: float = 0.0
+    geschaetzte_stunden: float = 0.0
+    resturlaub_nach_genehmigung: Optional[float] = None
+    resturlaub_ueberschritten: bool = False
+    # Own absence already booked on these days: an approval is refused with 409.
+    genehmigung_geblockt: bool = False
+    # Employment refuses filing and approval with 409: inactive or exited employee,
+    # or days outside the employment window. None when nothing blocks.
+    beschaeftigungs_sperre_grund: Optional[str] = None
+    kollisionen: List[AntragKollisionItem] = Field(default_factory=list)
+    warnungen: List[str] = Field(default_factory=list)
 
 
 class AntragApprovalRequest(BaseModel):
@@ -107,6 +158,20 @@ class AntragApprovalRequest(BaseModel):
         if self.status == AntragStatus.ABGELEHNT and not self.ablehnungsgrund:
             raise ValueError("Ablehnungsgrund required when rejecting")
         return self
+
+
+class AntragStornoRequest(BaseModel):
+    """Request schema for cancelling/revoking an approved leave request (GoBD)."""
+
+    grund: str = Field(..., min_length=5, max_length=500)
+
+    @field_validator("grund")
+    @classmethod
+    def _clean_grund(cls, v: str) -> str:
+        cleaned = re.sub(r"<[^>]+>", "", v).strip()
+        if len(cleaned) < 5:
+            raise ValueError("Begründung muss mindestens 5 Zeichen enthalten")
+        return cleaned
 
 
 # =============================================================================
@@ -127,6 +192,9 @@ class KolonneCreateRequest(BaseModel):
         """Ensure name contains only letters (incl. German umlauts), digits, spaces, hyphens, underscores"""
         if not re.match(r"^[a-zA-Z0-9äöüÄÖÜß\s\-_]+$", v):
             raise ValueError("Name must be alphanumeric: only letters, numbers, spaces, hyphens, and underscores allowed")
+        # min_length counts before the strip: a name of blanks is no name
+        if not v.strip():
+            raise ValueError("Name must not be blank")
         return v.strip()
 
 
@@ -228,6 +296,15 @@ class AuftragCreateRequest(BaseModel):
         v = re.sub(r"<[^>]+>", "", v)
         return v.strip()
 
+    # after sanitize_text (definition order): sees the stripped name
+    @field_validator("name")
+    @classmethod
+    def validate_name_gefuellt(cls, v: str) -> str:
+        """min_length counts before the sanitiser strips: a name of blanks is no name."""
+        if not v:
+            raise ValueError("name darf nicht leer sein")
+        return v
+
     @field_validator("nummer")
     @classmethod
     def validate_nummer(cls, v: Optional[str]) -> Optional[str]:
@@ -237,6 +314,17 @@ class AuftragCreateRequest(BaseModel):
         if not re.match(r"^[a-zA-Z0-9\-_]+$", v):
             raise ValueError("Nummer can only contain letters, numbers, hyphens, and underscores")
         return v.strip()
+
+    @model_validator(mode="after")
+    def validate_zeitraum(self) -> "AuftragCreateRequest":
+        """An order cannot end before it starts (same rule as the membership window)."""
+        if (
+            self.start_datum is not None
+            and self.ende_datum is not None
+            and self.ende_datum < self.start_datum
+        ):
+            raise ValueError("start_datum must not be after ende_datum")
+        return self
 
 
 class AuftragResponse(BaseModel):

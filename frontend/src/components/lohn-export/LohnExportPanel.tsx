@@ -224,7 +224,7 @@ export const LohnExportPanel: React.FC = () => {
               isLoading={laeuft === 'vorschau'}
               disabled={laeuft !== null}
             >
-              <RefreshCw className="mr-1.5 h-4 w-4" />
+              <RefreshCw className="me-1.5 h-4 w-4" />
               Vorschau (Dry-Run)
             </Button>
             <Button
@@ -233,7 +233,7 @@ export const LohnExportPanel: React.FC = () => {
               isLoading={laeuft === 'lauf'}
               disabled={laeuft !== null || !vorschau || vorschau.leer}
             >
-              <ShieldCheck className="mr-1.5 h-4 w-4" />
+              <ShieldCheck className="me-1.5 h-4 w-4" />
               Festschreiben
             </Button>
           </div>
@@ -266,7 +266,7 @@ export const LohnExportPanel: React.FC = () => {
                   <span className="tabular-nums text-ink">
                     {lauf.positionen_anzahl} Zeilen · {lauf.summe_wert}
                   </span>
-                  <span className="ml-auto flex items-center gap-2">
+                  <span className="ms-auto flex items-center gap-2">
                     <code className="hidden text-xs text-ink-muted sm:inline">
                       {lauf.pruefsumme_sha256?.slice(0, 12)}
                     </code>
@@ -276,7 +276,7 @@ export const LohnExportPanel: React.FC = () => {
                       onClick={() => void handleDownload(lauf.id)}
                       aria-label={`Datei von Lauf ${lauf.batch_nummer} herunterladen`}
                     >
-                      <Download className="mr-1 h-4 w-4" />
+                      <Download className="me-1 h-4 w-4" />
                       Datei
                     </Button>
                     {lauf.profil_code === 'DATEV_LUG' && (

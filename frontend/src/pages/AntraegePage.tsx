@@ -77,8 +77,12 @@ export const AntraegePage: React.FC = () => {
               kurzbeschreibung="Urlaubsanträge werden vom Teamleiter/Admin genehmigt; Krankmeldungen gelten rechtlich als Anzeige (§5 EFZG) und zählen sofort als gemeldet."
               schritte={[
                 'Art („Urlaub“, „Krankmeldung“, „Sonderurlaub“) und Zeitraum auswählen.',
+                'Ein Tag kann nur einmal abwesend sein: Liegt auf den gewählten Tagen schon eine eigene Abwesenheit, wird die Anlage abgelehnt und nennt die Überschneidung.',
+                'Anträge brauchen eine Beschäftigung: Für inaktive oder ausgeschiedene Mitarbeiter und für Tage vor dem Eintritt oder nach dem Austritt werden Anlage, Genehmigung und Gegenvorschlag abgelehnt und nennen den Grund. Krankmeldungen bleiben möglich.',
                 'Bereits übergebene Anträge lassen sich vor der Entscheidung mit Begründung zurückziehen.',
-                'Vorgesetzte prüfen eingehende Anträge rechts in der Antragsliste.',
+                'Bereits genehmigte Anträge können mit Pflichtbegründung (mind. 5 Zeichen, GoBD-Historie) storniert werden — unter „Meine Anträge“ durch den Mitarbeiter oder unter „Antrag prüfen“ → „Genehmigte Anträge (Storno)“ durch den Admin. Die Urlaubstage werden sofort freigegeben und die Abwesenheit verschwindet aus Matrix, Kalender und Kollisionsprüfung.',
+                'Vorgesetzte prüfen unter „Antrag prüfen“ Resturlaub, Beschäftigungsstatus (aktiv/ausgeschieden), Team-Kollisionen und eigene Überschneidungen und bestätigen vor der Genehmigung im Dialog.',
+                'Sind die Tage bereits gebucht oder fehlt die Beschäftigung, ist die Genehmigung gesperrt („Genehmigung nicht möglich“): ablehnen oder Tage innerhalb der Beschäftigung als Gegenvorschlag anbieten.',
               ]}
             />
           </>

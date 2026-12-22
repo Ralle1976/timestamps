@@ -29,6 +29,7 @@ import { ErrorBanner } from '../common';
 import { useI18n } from '../../i18n';
 import { formatDateTime } from '../../utils';
 import type { CockpitKpi, KpiTone } from '../../types';
+import { istVollstaendig } from './cockpitKpiGuard';
 
 interface Kachel {
   id: string;
@@ -211,11 +212,11 @@ export const CockpitKpiBlock: React.FC<CockpitKpiBlockProps> = ({
 }) => {
   const { t } = useI18n();
 
-  if (!kpi) {
+  if (!istVollstaendig(kpi)) {
     return <ErrorBanner message={fehler ?? t('cockpit.kpi.unavailable')} />;
   }
 
-  const nichtBerechenbar = kpi.fehler ?? [];
+  const nichtBerechenbar = kpi.fehler;
 
   return (
     <div className="space-y-3">

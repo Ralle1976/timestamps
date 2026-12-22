@@ -11,7 +11,7 @@ import { MainLayout } from '../layouts';
 import { Button, ErrorBanner } from '../components/common';
 import { ScenarioPickerLauncher } from '../components/hilfe';
 import { AbwesenheitsMatrix } from '../components/urlaub/AbwesenheitsMatrix';
-import { useAuth } from '../hooks';
+import { useAuth, useJahrFeld } from '../hooks';
 import { getErrorMessage } from '../services';
 import {
   getJahresKatalog,
@@ -35,7 +35,7 @@ const KATEGORIE_LABEL: Record<string, string> = {
 
 export const AbwesenheitenPage: React.FC = () => {
   const { isAdmin } = useAuth();
-  const [jahr, setJahr] = useState(() => new Date().getFullYear());
+  const { jahr, jahrText, onJahrChange, onJahrBlur } = useJahrFeld();
   const [katalog, setKatalog] = useState<JahresKatalog | null>(null);
   const [error, setError] = useState('');
   const [busyCode, setBusyCode] = useState<string | null>(null);
@@ -51,6 +51,7 @@ export const AbwesenheitenPage: React.FC = () => {
     try {
       setKatalog(await getJahresKatalog(jahr));
     } catch (e) {
+      setKatalog(null);
       setError(getErrorMessage(e));
     }
   }, [jahr]);
@@ -60,6 +61,9 @@ export const AbwesenheitenPage: React.FC = () => {
   }, [laden]);
 
   const ferien = useMemo(() => katalog?.betriebsferien ?? [], [katalog]);
+
+  // Die Matrix zeigt die Betriebsferien: Ändern sie sich, muss sie neu lesen (#221).
+  const [ferienVersion, setFerienVersion] = useState(0);
 
   const toggleAktiv = useCallback(async (art: Abwesenheitsart) => {
     setBusyCode(art.code);
@@ -105,6 +109,7 @@ export const AbwesenheitenPage: React.FC = () => {
         setFVon('');
         setFBis('');
         setFName('');
+        setFerienVersion((v) => v + 1);
       } catch (e) {
         setFFehler(getErrorMessage(e));
       }
@@ -119,6 +124,7 @@ export const AbwesenheitenPage: React.FC = () => {
       setKatalog((prev) =>
         prev ? { ...prev, betriebsferien: prev.betriebsferien.filter((f) => f.id !== item.id) } : prev
       );
+      setFerienVersion((v) => v + 1);
     } catch (e) {
       setError(getErrorMessage(e));
     }
@@ -147,8 +153,9 @@ export const AbwesenheitenPage: React.FC = () => {
                 type="number"
                 min={2000}
                 max={2100}
-                value={jahr}
-                onChange={(e) => setJahr(Number(e.target.value))}
+                value={jahrText}
+                onChange={onJahrChange}
+                onBlur={onJahrBlur}
                 className="w-20 rounded border border-ink-border bg-surface px-2 py-0.5 text-sm font-semibold tabular-nums text-ink"
                 aria-label="Jahr"
               />
@@ -160,7 +167,7 @@ export const AbwesenheitenPage: React.FC = () => {
         {error && <ErrorBanner message={error} />}
 
         {/* Mitarbeiter-Zeitachsen-Matrix direkt auf der Abwesenheiten-Seite */}
-        <AbwesenheitsMatrix initialSpanne="2w" compactTitle />
+        <AbwesenheitsMatrix initialSpanne="2w" compactTitle reloadKey={ferienVersion} />
 
         {/* Betriebsferien */}
         <section
@@ -182,7 +189,7 @@ export const AbwesenheitenPage: React.FC = () => {
                 <li key={f.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 text-sm">
                   <div>
                     <span className="font-semibold text-ink">{f.bezeichnung}</span>
-                    <span className="ml-2 text-ink-muted tabular-nums">
+                    <span className="ms-2 text-ink-muted tabular-nums">
                       {f.von_datum} – {f.bis_datum}
                     </span>
                   </div>
@@ -193,7 +200,7 @@ export const AbwesenheitenPage: React.FC = () => {
                       onClick={() => ferienLoeschen(f)}
                       aria-label={`${f.bezeichnung} löschen`}
                     >
-                      <Trash2 className="h-4 w-4" aria-hidden="true" /> Löschen
+                      <Trash2 className="me-1.5 h-4 w-4" aria-hidden="true" /> Löschen
                     </Button>
                   )}
                 </li>
@@ -236,7 +243,7 @@ export const AbwesenheitenPage: React.FC = () => {
                 />
               </label>
               <Button type="submit">
-                <Plus className="h-4 w-4" aria-hidden="true" /> Betriebsferien anlegen
+                <Plus className="me-1.5 h-4 w-4" aria-hidden="true" /> Betriebsferien anlegen
               </Button>
               {fFehler && <p className="w-full text-sm text-danger-600">{fFehler}</p>}
             </form>
@@ -260,7 +267,12 @@ export const AbwesenheitenPage: React.FC = () => {
             </span>
           </div>
 
-          <div className="overflow-x-auto rounded-md border border-ink-border">
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label="Abwesenheitskatalog"
+            className="overflow-x-auto rounded-md border border-ink-border"
+          >
             <table className="min-w-full border-collapse text-sm">
               <thead>
                 <tr className="border-b border-ink-border bg-surface-sunken text-left text-xs font-semibold text-ink">
@@ -314,7 +326,7 @@ export const AbwesenheitenPage: React.FC = () => {
                                 : 'Unbezahlt'}
                         </span>
                         {art.max_tage_jahr != null && (
-                          <span className="ml-1.5 text-xs text-ink-muted tabular-nums">
+                          <span className="ms-1.5 text-xs text-ink-muted tabular-nums">
                             (max. {art.max_tage_jahr} T/J)
                           </span>
                         )}
@@ -331,7 +343,11 @@ export const AbwesenheitenPage: React.FC = () => {
                             disabled={busyCode === art.code}
                             aria-label={art.aktiv ? `${art.bezeichnung} deaktivieren` : `${art.bezeichnung} aktivieren`}
                           >
-                            {art.aktiv ? <Ban className="h-3.5 w-3.5" /> : <RotateCcw className="h-3.5 w-3.5" />}
+                            {art.aktiv ? (
+                              <Ban className="me-1 h-3.5 w-3.5" aria-hidden="true" />
+                            ) : (
+                              <RotateCcw className="me-1 h-3.5 w-3.5" aria-hidden="true" />
+                            )}
                             {art.aktiv ? 'Deaktivieren' : 'Aktivieren'}
                           </Button>
                         </td>

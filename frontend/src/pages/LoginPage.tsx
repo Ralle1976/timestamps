@@ -35,7 +35,7 @@ export const LoginPage: React.FC = () => {
               <Link
                 to="/landing"
                 data-testid="login-back-landing-link"
-                className="inline-flex items-center gap-1.5 font-semibold text-primary-ink hover:underline"
+                className="inline-flex min-h-[24px] items-center gap-1.5 font-semibold text-primary-ink hover:underline"
               >
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Zur Produkt-Übersicht (Landingpage)</span>
@@ -43,21 +43,21 @@ export const LoginPage: React.FC = () => {
               <div className="flex flex-wrap items-center gap-3 text-ink-muted">
                 <Link
                   to="/rechtskompass"
-                  className="inline-flex items-center gap-1 hover:text-ink hover:underline"
+                  className="inline-flex min-h-[24px] items-center gap-1 hover:text-ink hover:underline"
                 >
                   <Scale className="h-3.5 w-3.5 text-primary-ink" aria-hidden="true" />
                   <span>Rechtskompass</span>
                 </Link>
                 <Link
                   to="/demo-videos"
-                  className="inline-flex items-center gap-1 hover:text-ink hover:underline"
+                  className="inline-flex min-h-[24px] items-center gap-1 hover:text-ink hover:underline"
                 >
                   <PlayCircle className="h-3.5 w-3.5 text-primary-ink" aria-hidden="true" />
                   <span>{DEMO_STEP_VIDEOS.length} Erklärvideos</span>
                 </Link>
                 <a
                   href="/api-sandbox/"
-                  className="inline-flex items-center gap-1 hover:text-ink hover:underline"
+                  className="inline-flex min-h-[24px] items-center gap-1 hover:text-ink hover:underline"
                 >
                   <Code2 className="h-3.5 w-3.5 text-primary-ink" aria-hidden="true" />
                   <span>REST-API-Sandbox</span>

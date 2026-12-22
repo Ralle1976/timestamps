@@ -6,7 +6,7 @@ Spotlight- & SVG-Pfeil-Assistenten (`HelpWizardOverlay`) sowie die Regie-Video-F
 Globale Standard-Szenarien tragen `tenant_id IS NULL`; mandantenspezifische
 Szenarien tragen die jeweilige `tenant_id` (ON DELETE CASCADE).
 """
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 from uuid import UUID, uuid4
 
@@ -98,15 +98,15 @@ class HelpScenario(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()"),
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()"),
-        onupdate=datetime.utcnow,
+        onupdate=lambda: datetime.now(timezone.utc),
     )
 
     steps: Mapped[List["HelpWizardStep"]] = relationship(

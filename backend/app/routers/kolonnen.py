@@ -494,8 +494,9 @@ async def remove_kolonne_member(
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):
-    """Remove a membership — admin only. War die Kolonne die Haupt-Kolonne
-    (ist_haupt), wird mitarbeiter.kolonne_id mitgeleert."""
+    """Remove a membership — admin only. Zeigt mitarbeiter.kolonne_id auf diese
+    Kolonne, wird sie geleert - sonst bliebe die Person ohne Mitgliedschaftszeile
+    im Kolonnenkreis von Matrix und Kollisionsprüfung (#216)."""
     repo = KolonneRepo(db)
 
     kolonne = await repo.get(tenant_id=tenant_id, kolonne_id=kolonne_id)
@@ -509,7 +510,7 @@ async def remove_kolonne_member(
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Membership not found")
 
     try:
-        await repo.remove_mitglied(
+        _, haupt_geleert = await repo.remove_mitglied(
             tenant_id=tenant_id, kolonne_id=kolonne_id, user_id=user_id
         )
 
@@ -524,6 +525,7 @@ async def remove_kolonne_member(
                 "user_id": str(user_id),
                 "rolle": mitglied.rolle,
                 "ist_haupt": mitglied.ist_haupt,
+                "haupt_kolonne_geleert": haupt_geleert,
             },
             ip_adresse=request.client.host if request.client else None,
             user_agent=request.headers.get("User-Agent"),

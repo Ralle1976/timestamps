@@ -4,7 +4,7 @@ Immutable Audit-Log mit Hash-Chain (Blockchain-Prinzip)
 """
 import uuid
 from typing import List, Literal, Optional
-from datetime import datetime
+from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from pydantic import BaseModel
@@ -20,6 +20,7 @@ from app.services.gobd_verfahrensdoku_service import (
     rendere_markdown,
 )
 from app.utils.download_headers import content_disposition
+from app.utils.zeitfenster import normalize_audit_json_utc
 
 
 router = APIRouter(prefix="/audit", tags=["Audit Log"])
@@ -157,7 +158,7 @@ async def verify_audit_integrity(
         invalid_entries=health['invalid_entries'],
         integrity_percentage=float(health['integrity_percentage']),
         first_tampered_entry=first_tampered,
-        check_timestamp=datetime.utcnow(),
+        check_timestamp=datetime.now(timezone.utc),
         entries=entries
     )
 
@@ -260,7 +261,7 @@ async def get_audit_chain(
             previous_hash=row['previous_hash'],
             current_hash=row['current_hash'],
             block_type=row['block_type'],
-            neuer_wert=row['neuer_wert']
+            neuer_wert=normalize_audit_json_utc(row['neuer_wert'])
         )
         for row in entries
     ]
@@ -323,7 +324,7 @@ async def get_audit_entry(
         previous_hash=entry['previous_hash'],
         current_hash=entry['current_hash'],
         block_type=entry['block_type'],
-        neuer_wert=entry['neuer_wert']
+        neuer_wert=normalize_audit_json_utc(entry['neuer_wert'])
     )
 
 

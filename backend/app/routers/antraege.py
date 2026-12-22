@@ -25,10 +25,13 @@ from app.models.mitarbeiter import Mitarbeiter
 from sqlalchemy import select
 from app.core.limiter import limiter
 from app.core.rate_limits import RATE_LIMITS
+from app.core.identity import assert_mitarbeiter_im_mandanten
 from app.db.database import get_db
 from app.models.schemas import (
+    MAX_ABWESENHEIT_TAGE,
     AntragApprovalRequest,
     AntragCreateRequest,
+    AntragPruefKontextResponse,
     AntragResponse,
     AntragStatus,
     AntragTyp,
@@ -37,6 +40,12 @@ from app.repositories.antrag_repo import AntragRepo
 from app.repositories.arbeitszeitkalender_repo import ArbeitszeitkalenderRepo
 from app.repositories.audit_repo import AuditRepo
 from app.services import urlaubskonto_service
+from app.services.antrag_beschaeftigungsfenster import assert_antrag_im_beschaeftigungsfenster
+from app.services.antrag_kontext_service import (
+    assert_antrag_kontext_zugriff,
+    ermittle_antrag_pruef_kontext,
+)
+from app.services.antrag_ueberlappung import assert_anlage_ohne_ueberlappung, assert_genehmigung_ohne_doppelung
 from app.services.antrag_service import (
     FeiertagImZeitraumItem,  # noqa: F401
     VorschauTageResponse,
@@ -78,6 +87,7 @@ async def create_antrag(
                 detail="Nur Administratoren dürfen Anträge für andere Mitarbeiter anlegen",
             )
         ziel_user_id = data.mitarbeiter_id
+        await assert_mitarbeiter_im_mandanten(db, tenant_id, {"Mitarbeiter": data.mitarbeiter_id})
 
     effektive_region = data.region or region
     logger.info(
@@ -91,6 +101,11 @@ async def create_antrag(
 
     antrag_repo = AntragRepo(db)
     audit_repo = AuditRepo(db)
+
+    await assert_antrag_im_beschaeftigungsfenster(
+        db, tenant_id, ziel_user_id, data.typ, data.von_datum, data.bis_datum
+    )
+    await assert_anlage_ohne_ueberlappung(db, tenant_id, ziel_user_id, data.typ, data.von_datum, data.bis_datum)
 
     berechnung = await berechne_abwesenheit(
         db,
@@ -213,17 +228,27 @@ async def list_antraege(
             user_ids=scoped_user_ids,
             status_filter=status_val,
         )
-        name_rows = (
+        ma_rows = (
             await db.execute(
-                select(Mitarbeiter.id, Mitarbeiter.name).where(Mitarbeiter.tenant_id == tenant_id)
+                select(
+                    Mitarbeiter.id,
+                    Mitarbeiter.name,
+                    Mitarbeiter.is_active,
+                    Mitarbeiter.austrittsdatum,
+                ).where(Mitarbeiter.tenant_id == tenant_id)
             )
         ).all()
-        name_map = {mid: name for mid, name in name_rows}
+        ma_map = {
+            mid: (name, is_active, austrittsdatum)
+            for mid, name, is_active, austrittsdatum in ma_rows
+        }
         out = []
         for a in antraege:
             resp = antrag_response(a)
             resp.user_id = a.user_id
-            resp.mitarbeiter_name = name_map.get(a.user_id)
+            ma_info = ma_map.get(a.user_id)
+            if ma_info is not None:
+                resp.mitarbeiter_name, resp.mitarbeiter_aktiv, resp.mitarbeiter_austrittsdatum = ma_info
             out.append(resp)
         return out
 
@@ -264,7 +289,34 @@ async def approve_antrag(
         )
 
     if antrag.status != AntragStatus.OFFEN.value:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Antrag already processed")
+        raise HTTPException(status.HTTP_409_CONFLICT, detail="Antrag wurde bereits bearbeitet")
+
+    if data.status == AntragStatus.GENEHMIGT.value:
+        await assert_antrag_im_beschaeftigungsfenster(
+            db, tenant_id, antrag.user_id, antrag.typ, antrag.von_datum, antrag.bis_datum
+        )
+        await assert_genehmigung_ohne_doppelung(db, tenant_id, antrag)
+
+        # Prüfe Urlaubskontingent bei Genehmigung von Urlaubsanträgen
+        # (Issue #113: Offene Anträge werden nicht als Verbrauch gezählt,
+        # daher muss bei Genehmigung nochmals geprüft werden)
+        if antrag.typ == AntragTyp.URLAUB.value:
+            berechnung = await berechne_abwesenheit(
+                db,
+                tenant_id,
+                antrag.von_datum,
+                antrag.bis_datum,
+                mitarbeiter_id=antrag.user_id,
+                urlaubskonto_svc=urlaubskonto_service,
+                kalender_repo_cls=ArbeitszeitkalenderRepo,
+            )
+            await pruefe_urlaubskontingent(
+                db,
+                tenant_id,
+                antrag.user_id,
+                berechnung["tage_je_jahr"],
+                urlaubskonto_svc=urlaubskonto_service,
+            )
 
     old_status = antrag.status
     before_dict = antrag_audit_dict(antrag)
@@ -278,7 +330,14 @@ async def approve_antrag(
             genehmigt_von=current_user.user_id,
             genehmigt_am=genehmigt_am,
             ablehnungsgrund=data.ablehnungsgrund if data.status == AntragStatus.ABGELEHNT.value else None,
+            expected_status=AntragStatus.OFFEN.value,
         )
+        if updated is None:
+            await db.rollback()
+            raise HTTPException(
+                status.HTTP_409_CONFLICT,
+                detail="Antrag wurde bereits bearbeitet",
+            )
         await AuditRepo(db).log(
             tenant_id=tenant_id,
             user_id=current_user.user_id,
@@ -304,6 +363,9 @@ async def approve_antrag(
             after_dict=antrag_audit_dict(updated),
         )
         await db.commit()
+    except HTTPException:
+        await db.rollback()
+        raise
     except Exception:
         await db.rollback()
         logger.error("approve_antrag_persist_failed", tenant_id=str(tenant_id), antrag_id=str(antrag_id))
@@ -329,6 +391,11 @@ async def vorschau_tage(
         raise HTTPException(
             status.HTTP_400_BAD_REQUEST,
             detail="bis_datum darf nicht vor von_datum liegen",
+        )
+    if (bis_datum - von_datum).days + 1 > MAX_ABWESENHEIT_TAGE:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"Zeitraum max. {MAX_ABWESENHEIT_TAGE} Tage",
         )
     ziel_user_id = current_user.user_id
     if mitarbeiter_id is not None and mitarbeiter_id != current_user.user_id:
@@ -360,6 +427,23 @@ async def vorschau_tage(
         zeitmodell_name=berechnung["zeitmodell_name"],
         wochen_arbeitstage=berechnung["wochen_arbeitstage"],
     )
+
+
+@router.get("/{antrag_id}/kontext", response_model=AntragPruefKontextResponse)
+@limiter.limit(RATE_LIMITS["history"])
+async def get_antrag_kontext(
+    request: Request,
+    antrag_id: uuid.UUID,
+    current_user: TokenPayload = Depends(get_current_user),
+    tenant_id: uuid.UUID = Depends(get_current_tenant_id),
+    db: AsyncSession = Depends(get_db),
+):
+    """Prüf-Kontext (Resturlaub, Beschäftigungsstatus/Austritt, Kollisionen) für einen Antrag."""
+    antrag = await AntragRepo(db).get(tenant_id=tenant_id, antrag_id=antrag_id)
+    if antrag is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Antrag not found")
+    await assert_antrag_kontext_zugriff(db, tenant_id, current_user, antrag)
+    return await ermittle_antrag_pruef_kontext(db, tenant_id, antrag)
 
 
 @router.get("/{antrag_id}", response_model=AntragResponse)
@@ -400,14 +484,19 @@ async def withdraw_antrag(
     if antrag.user_id != current_user.user_id:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Access denied")
 
-    if antrag.typ == AntragTyp.KRANK.value:
+    if antrag.typ in (AntragTyp.KRANK.value, AntragTyp.KRANK_OHNE_LFZ.value):
         raise HTTPException(
             status.HTTP_409_CONFLICT,
             detail="Krankmeldungen können nicht zurückgezogen werden; korrigiere die Daten per Korrektur-Eintrag",
         )
 
     if antrag.status != AntragStatus.OFFEN.value:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Can only withdraw OFFEN requests")
+        detail = (
+            "Can only withdraw OFFEN requests (genehmigte Anträge über /stornieren mit Begründung aufheben)"
+            if antrag.status == AntragStatus.GENEHMIGT.value
+            else "Can only withdraw OFFEN requests"
+        )
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, detail)
 
     before_dict = antrag_audit_dict(antrag)
     try:
@@ -415,7 +504,14 @@ async def withdraw_antrag(
             tenant_id=tenant_id,
             antrag_id=antrag_id,
             user_id=current_user.user_id,
+            expected_status=AntragStatus.OFFEN.value,
         )
+        if updated is None:
+            await db.rollback()
+            raise HTTPException(
+                status.HTTP_409_CONFLICT,
+                detail="Antrag wurde bereits bearbeitet",
+            )
         await AuditRepo(db).log(
             tenant_id=tenant_id,
             user_id=current_user.user_id,
@@ -440,6 +536,9 @@ async def withdraw_antrag(
             after_dict=antrag_audit_dict(updated),
         )
         await db.commit()
+    except HTTPException:
+        await db.rollback()
+        raise
     except Exception:
         await db.rollback()
         logger.error("withdraw_antrag_persist_failed", tenant_id=str(tenant_id), antrag_id=str(antrag_id))

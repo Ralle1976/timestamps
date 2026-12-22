@@ -120,7 +120,7 @@ export const HinweisePage: React.FC = () => {
           {istAdmin && (
             <div className="flex gap-2">
               <Button variant="secondary" size="sm" onClick={() => void mailSenden()} isLoading={busy === 'mail'}>
-                <Mail className="mr-2 h-4 w-4" />
+                <Mail className="me-2 h-4 w-4" />
                 Per Mail
               </Button>
               <Button
@@ -128,7 +128,7 @@ export const HinweisePage: React.FC = () => {
                 size="sm"
                 onClick={() => setRegelnOffen((offen) => !offen)}
               >
-                <SlidersHorizontal className="mr-2 h-4 w-4" />
+                <SlidersHorizontal className="me-2 h-4 w-4" />
                 Regeln
               </Button>
             </div>
@@ -162,7 +162,7 @@ export const HinweisePage: React.FC = () => {
                 <span className="rounded bg-amber-100 px-2 py-1 font-medium text-amber-800">
                   {daten.zaehler.warnung} Warnungen
                 </span>
-                <div className="ml-auto flex gap-1">
+                <div className="ms-auto flex gap-1">
                   {(['alle', 'kritisch'] as const).map((wert) => (
                     <button
                       key={wert}

@@ -176,25 +176,28 @@ export const PushAlertSettingsCard: React.FC = () => {
             </label>
 
             <div className="space-y-2 rounded-lg border border-ink-border bg-surface-canvas p-3 text-xs">
-              <label className="flex items-center gap-2">
+              <label className="flex min-h-[44px] sm:min-h-[32px] cursor-pointer items-center gap-2">
                 <input
                   type="checkbox"
+                  className="h-6 w-6 shrink-0 rounded border-ink-strong accent-primary-600"
                   checked={prefs.notify_target_reached}
                   onChange={(e) => setPrefs({ ...prefs, notify_target_reached: e.target.checked })}
                 />
                 <span>Tages-Sollzeit erreicht melden (Opt-in)</span>
               </label>
-              <label className="flex items-center gap-2">
+              <label className="flex min-h-[44px] sm:min-h-[32px] cursor-pointer items-center gap-2">
                 <input
                   type="checkbox"
+                  className="h-6 w-6 shrink-0 rounded border-ink-strong accent-primary-600"
                   checked={prefs.notify_arbzg_warning}
                   onChange={(e) => setPrefs({ ...prefs, notify_arbzg_warning: e.target.checked })}
                 />
                 <span>ArbZG § 3 Warnung bei 9:30h / 9:45h / 10:00h aktivieren</span>
               </label>
-              <label className="flex items-center gap-2">
+              <label className="flex min-h-[44px] sm:min-h-[32px] cursor-pointer flex-wrap items-center gap-2">
                 <input
                   type="checkbox"
+                  className="h-6 w-6 shrink-0 rounded border-ink-strong accent-primary-600"
                   checked={prefs.notify_forgot_clockout}
                   onChange={(e) => setPrefs({ ...prefs, notify_forgot_clockout: e.target.checked })}
                 />

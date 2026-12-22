@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { FEHLZEIT_LEGENDE, fehlzeitGruppeVonTyp, fehlzeitStyleFuer } from '../../../utils/fehlzeiten';
 import { ZeitkartePanel } from '../ZeitkartePanel';
 import { AbwesenheitsMatrix } from '../../urlaub/AbwesenheitsMatrix';
+import { ListenPagingLeiste } from '../../urlaub/ListenPagingLeiste';
 
 describe('Fehlzeiten-Klassifikation (5 Hauptgruppen inkl. Lohn-Wertung)', () => {
   it('deckt alle 5 verbindlichen Fehlzeit-Typen mit Kuerzel und Lohn-Wertung ab', () => {
@@ -26,6 +27,26 @@ describe('AbwesenheitsMatrix SSR-Rendering', () => {
     expect(html).toContain('Heute');
     expect(html).toContain('Krank ohne LFZ');
     expect(html).toContain('Überstundenabbau');
+    expect(html).toContain('matrix-suche');
+  });
+});
+
+describe('ListenPagingLeiste SSR-Rendering', () => {
+  it('zeigt Bereich, Gesamtanzahl und Blaetter-Buttons bei grossen Listen', () => {
+    const html = renderToStaticMarkup(
+      <ListenPagingLeiste
+        total={311}
+        page={1}
+        pageSize={20}
+        onPageChange={() => {}}
+        onPageSizeChange={() => {}}
+        unitLabel="Konten"
+      />
+    );
+    expect(html).toContain('Zeige 21–40 von 311 Konten');
+    expect(html).toContain('Seite 2 / 16');
+    expect(html).toContain('Vorherige Seite');
+    expect(html).toContain('Nächste Seite');
   });
 });
 

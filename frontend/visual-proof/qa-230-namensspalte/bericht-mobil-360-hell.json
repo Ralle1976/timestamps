@@ -1,0 +1,50 @@
+{
+ "schmal": {
+  "vorher": {
+   "scrollLeft": 0,
+   "scrollTop": 0,
+   "scrollWidth": 893,
+   "clientWidth": 292,
+   "nameBreite": 144.7,
+   "wertBreite": 81.6,
+   "freieBreite": 147.3,
+   "klebt": true,
+   "nameSichtbar": true,
+   "zeilenImBild": 6,
+   "namenFrei": 6,
+   "kopfFrei": true,
+   "nameHintergrund": {
+    "farbe": "rgb(255, 255, 255)",
+    "bild": "none"
+   },
+   "button": {
+    "left": 794.6,
+    "right": 913
+   },
+   "treffbar": false
+  },
+  "nachRechts": {
+   "scrollLeft": 601,
+   "scrollTop": 0,
+   "scrollWidth": 893,
+   "clientWidth": 292,
+   "nameBreite": 144.7,
+   "wertBreite": 81.6,
+   "freieBreite": 147.3,
+   "klebt": true,
+   "nameSichtbar": true,
+   "zeilenImBild": 6,
+   "namenFrei": 6,
+   "kopfFrei": true,
+   "nameHintergrund": {
+    "farbe": "rgb(255, 255, 255)",
+    "bild": "none"
+   },
+   "button": {
+    "left": 193.6,
+    "right": 312
+   },
+   "treffbar": true
+  }
+ }
+}

@@ -62,6 +62,8 @@ class Harness:
         self.db.commit = AsyncMock()
         self.db.rollback = AsyncMock()
         self.service = service or AsyncMock()
+        # tenant check of the employee id: covered in test_mitarbeiter_referenzen
+        monkeypatch.setattr(sp_mod, "assert_mitarbeiter_im_mandanten", AsyncMock())
         self.audit = SimpleNamespace(log=AsyncMock())
         self.settings = settings or SimpleNamespace(beginntag_prinzip="schichtbeginn")
         monkeypatch.setattr(sp_mod, "SchichtplanService", lambda session: self.service)
@@ -201,7 +203,7 @@ async def test_zuordnung_warnt_ohne_block_201(monkeypatch):
     )
     gespeichert = zuordnung_obj(typ="manuell")
     service = AsyncMock()
-    service.zuordnung_speichern = AsyncMock(return_value=(gespeichert, [warn]))
+    service.zuordnung_speichern = AsyncMock(return_value=(gespeichert, [warn], None))
     h = Harness(monkeypatch, service=service)
     data = SchichtZuordnungRequest(
         user_id=gespeichert.user_id, datum=gespeichert.datum,
@@ -213,6 +215,9 @@ async def test_zuordnung_warnt_ohne_block_201(monkeypatch):
     )
     assert len(result["guards"]) == 1
     assert result["guards"][0]["ebene"] == "warnung"
+    # ohne Vorgaenger gibt es nichts zu ersetzen
+    assert result["ersetzt_zuordnung_id"] is None
+    assert h.audit.log.call_args.kwargs["alt_wert"] is None
     h.audit.log.assert_awaited_once()
     # Warnungen landen im Audit-Eintrag
     assert h.audit.log.call_args.kwargs["neuer_wert"]["guards"][0]["regel"] == "TzBfG §12"
@@ -309,3 +314,16 @@ async def test_zuschlaege_zeilen_kontrakt(monkeypatch):
     )
     assert result["zeilen"][0]["kumuliert"] is True
     assert result["zeilen"][0]["nacht_stunden"] == 6.0
+
+
+@pytest.mark.asyncio
+async def test_zuschlaege_zeitraum_umgekehrt_422(monkeypatch):
+    service = AsyncMock()
+    h = Harness(monkeypatch, service=service)
+    with pytest.raises(HTTPException) as exc:
+        await sp_mod.get_zuschlaege(
+            make_request("GET"), von=date(2026, 12, 22), bis=date(2026, 12, 14),
+            current_user=ADMIN, tenant_id=TENANT, db=h.db,
+        )
+    assert exc.value.status_code == 422
+    service.zeilen.assert_not_called()

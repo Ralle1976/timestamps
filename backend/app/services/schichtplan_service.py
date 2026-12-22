@@ -275,12 +275,13 @@ class SchichtplanService:
         created_by: UUID = None,  # type: ignore[assignment]
         force: bool = False,
         heute: Optional[date] = None,
-    ) -> Tuple[SchichtZuordnung, Tuple[GuardErgebnis, ...]]:
+    ) -> Tuple[SchichtZuordnung, Tuple[GuardErgebnis, ...], Optional[UUID]]:
         """Override-Zuordnung anlegen; Guards laufen gegen Nachbar-Schichten.
 
         Ersetzt eine identische bestehende (nicht stornierte) Zuordnung per
-        Storno (GoBD). Liefert (zuordnung, guards) — guards gehen in den
-        Audit-Eintrag des Routers.
+        Storno (GoBD). Liefert (zuordnung, guards, ersetzte_id) — guards gehen
+        in den Audit-Eintrag des Routers, ersetzte_id ist die stornierte
+        Vorgaengerin oder None.
         """
         if typ != "ausnahme" and schicht_definition_id is None:
             raise SchichtplanFehler("schicht_definition_id ist bei typ != ausnahme erforderlich")
@@ -305,8 +306,10 @@ class SchichtplanService:
         bestehende = await self.repo.list_zuordnungen_fuer_user(
             tenant_id=tenant_id, user_id=user_id, von=datum, bis=datum
         )
+        ersetzte_id = None
         for alt in bestehende:
             if alt.schicht_definition_id == schicht_definition_id:
+                ersetzte_id = alt.id
                 alt.is_storniert = True
                 alt.storniert_am = datetime.now(UTC)
                 alt.storniert_von = created_by
@@ -322,7 +325,7 @@ class SchichtplanService:
             created_by=created_by,
         )
         gespeichert = await self.repo.create_zuordnung(zuordnung)
-        return gespeichert, guards
+        return gespeichert, guards, ersetzte_id
 
     async def tauschen(
         self, *,

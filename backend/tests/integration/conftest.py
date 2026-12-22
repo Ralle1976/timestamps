@@ -67,6 +67,25 @@ def _test_database():
         )
 
 
+@pytest.fixture(scope="session")
+def rls_role(_test_database):
+    """Stellt die App-Rolle ohne BYPASSRLS bereit - nur fuer Tests, die sie anfordern.
+
+    Eine DB, die vor der RLS-Rolle aufgebaut wurde, hat jede Tabelle - nur
+    die Rolle nicht (bootstrap() legt sie an, laeuft hier aber nicht mehr).
+    Ist sie nicht anlegbar, scheitern allein die Tests mit diesem Grund.
+    """
+    from scripts.testdb import role_exists
+    from scripts.testdb.roles import RLS_ROLE, ensure_rls_role
+
+    url = database_url()
+    if not role_exists(url, RLS_ROLE):
+        try:
+            ensure_rls_role(url)
+        except Exception as exc:
+            pytest.fail(f"Test-DB ohne RLS-Rolle '{RLS_ROLE}', nicht anlegbar: {exc}", pytrace=False)
+
+
 @pytest.fixture(autouse=True)
 def _clean_db(_test_database):
     """Setzt die DB vor jedem Test auf den Ausgangszustand zurueck.

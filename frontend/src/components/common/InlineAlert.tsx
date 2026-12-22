@@ -12,6 +12,7 @@ import { cn } from '../../utils';
 export type InlineAlertVariant = 'info' | 'warning' | 'danger' | 'success';
 
 export interface InlineAlertProps {
+  id?: string;
   variant?: InlineAlertVariant;
   title?: string;
   children: React.ReactNode;
@@ -57,6 +58,7 @@ const VARIANT_META: Record<
 };
 
 export const InlineAlert: React.FC<InlineAlertProps> = ({
+  id,
   variant = 'info',
   title,
   children,
@@ -70,6 +72,7 @@ export const InlineAlert: React.FC<InlineAlertProps> = ({
 
   return (
     <div
+      id={id}
       role={meta.role}
       data-testid={testId}
       className={cn('rounded-lg border px-4 py-3 text-sm', meta.wrapper, className)}

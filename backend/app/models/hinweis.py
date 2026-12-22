@@ -9,7 +9,7 @@ HinweisQuittung: ein erledigter/verschobener Hinweis bleibt bis gueltig_bis
 ausgeblendet. Der Schluessel enthaelt die Schwere: steigt ein Hinweis von
 'warnung' auf 'kritisch', ist das ein neuer Schluessel und erscheint wieder.
 """
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from typing import Optional
 from uuid import UUID, uuid4
 
@@ -78,15 +78,15 @@ class MitarbeiterZertifikat(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()")
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()"),
-        onupdate=datetime.utcnow
+        onupdate=lambda: datetime.now(timezone.utc)
     )
 
     __table_args__ = (
@@ -145,7 +145,7 @@ class HinweisQuittung(Base):
     quittiert_am: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()")
     )
     gueltig_bis: Mapped[datetime] = mapped_column(

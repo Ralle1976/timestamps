@@ -18,7 +18,7 @@
 
 ---
 
-## Kernfunktionen (`v1.4.0`)
+## Kernfunktionen (`v1.5.0`)
 
 - **Zeiterfassung & Kiosk-Terminal:** Kommen/Gehen/Pausen mit serverseitigem Zeitstempel, konfigurierbarer Rundung, GoBD-Storno statt Löschung, Nachkorrektur-Workflow sowie stationärem Wandterminal (`/kiosk`, PIN/RFID-Badge mit sichtbarem Mandanten-Hinweis).
 - **Baustellen-Offline-PWA:** Lokale IndexedDB-Outbox (`timestamps-offline`) puffert Stempelungen, Notizen, Stornos und Auftragsbuchungen bei Funklöchern und synchronisiert streng chronologisch (FIFO).
@@ -82,7 +82,7 @@ Das vollständige, bebilderte Benutzer-, Rollen-, Admin- und API-Handbuch liegt 
 |---|---|
 | Vollständiges Handbuch & Durchläufe | [GitHub Wiki](https://github.com/Ralle1976/timestamps/wiki) |
 | Walkthrough-Videos (`01–19` App / `01–15` Player) | [GitHub Pages Video-Player](https://ralle1976.github.io/timestamps/) |
-| Produkt-Roadmap (`v1.4.0` & Ausblick) | [`ROADMAP.md`](ROADMAP.md) |
+| Produkt-Roadmap (`v1.5.0` & Ausblick) | [`ROADMAP.md`](ROADMAP.md) |
 | EU/DACH-Rechtsgrundlagen & offene Grenzen | [`docs/compliance/LEGAL_BASIS_AND_LIMITATIONS.md`](docs/compliance/LEGAL_BASIS_AND_LIMITATIONS.md) |
 | Planer 2.0 Arbeitsplatz-Spezifikation | [`docs/features/planer-2-arbeitsplatz-spec.md`](docs/features/planer-2-arbeitsplatz-spec.md) |
 | Digitale Prüfprotokolle & Checklisten | [`docs/features/PRUEFPROTOKOLLE_CHECKLISTEN_SPEC.md`](docs/features/PRUEFPROTOKOLLE_CHECKLISTEN_SPEC.md) |

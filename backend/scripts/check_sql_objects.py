@@ -43,7 +43,7 @@ NOT_A_FUNCTION = {
     "for", "with", "union", "except", "intersect", "lateral", "tablesample", "filter", "over",
     "exists", "select", "values", "interval", "timestamp", "date", "time", "integer", "int",
     "bigint", "smallint", "text", "boolean", "numeric", "decimal", "uuid", "jsonb", "json",
-    "char", "varchar", "real", "double", "bytea",
+    "char", "varchar", "real", "double", "bytea", "cast",
 }
 
 CATALOG = """

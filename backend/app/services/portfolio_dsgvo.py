@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from datetime import date, datetime, time, timedelta, timezone
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Sequence
 from uuid import UUID
 
 from sqlalchemy import select, text
@@ -166,8 +166,10 @@ def _eval_breaches(breaches: Sequence[DataBreach], ref_dt: datetime) -> Dict[str
         overdue = risk_l != "low" and not auth_done and ref_dt > deadline
         if overdue:
             frist_72h += 1
+        # Eine gescheiterte Zustellung ist keine Information der Betroffenen
         subj_done = st_l == "subjects_notified" or any(
             str(n.get("notified_entity", "")).lower() in ("user", "data_subjects", "subjects")
+            and str(n.get("status", "")).upper() != "FAILED"
             for n in (b.notifications or [])
             if isinstance(n, dict)
         )

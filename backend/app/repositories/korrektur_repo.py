@@ -1,5 +1,5 @@
 """Data access for KorrekturAntrag. All reads are tenant-scoped."""
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 from uuid import UUID
 
@@ -143,7 +143,7 @@ class KorrekturRepo:
         if antrag is None:
             return None
         antrag.status = status
-        antrag.updated_at = datetime.utcnow()
+        antrag.updated_at = datetime.now(timezone.utc)
         if entschieden_von is not None:
             antrag.entschieden_von = entschieden_von
         if entschieden_am is not None:

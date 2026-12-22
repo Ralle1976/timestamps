@@ -19,6 +19,7 @@ from app.core.limiter import limiter
 from app.core.rate_limits import RATE_LIMITS
 from app.db.database import get_db
 from app.repositories.audit_repo import AuditRepo
+from app.routers.auftraege_helfer import pruefe_auftrag_sichtbar
 from app.schemas.aussendienst import (
     RegieberichtCreateRequest,
     RegieberichtResponse,
@@ -92,10 +93,24 @@ async def anlegen_regiebericht(
             scope = await resolve_department_scope(db, _scope_user(current_user, tenant_id))
             if scope.role in READONLY_ROLES:
                 raise HTTPException(status.HTTP_403_FORBIDDEN, "Read-only role: writes are not permitted")
+            await pruefe_auftrag_sichtbar(
+                db,
+                current_user=current_user,
+                tenant_id=tenant_id,
+                auftrag_id=data.auftrag_id,
+            )
             if data.zeitbuchung_id is not None:
-                await pruefe_zeitbuchung_zugriff(
+                buchung = await pruefe_zeitbuchung_zugriff(
                     db, tenant_id, data.zeitbuchung_id, current_user, for_write=False
                 )
+                buchung_auftrag_id = getattr(buchung, "auftrag_id", None)
+                if buchung_auftrag_id is not None and buchung_auftrag_id != data.auftrag_id:
+                    await pruefe_auftrag_sichtbar(
+                        db,
+                        current_user=current_user,
+                        tenant_id=tenant_id,
+                        auftrag_id=buchung_auftrag_id,
+                    )
         bericht = await service.anlegen(
             tenant_id=tenant_id,
             user_id=current_user.user_id,
@@ -117,6 +132,9 @@ async def anlegen_regiebericht(
         await db.commit()
     except AussendienstError as exc:
         await _raise_error(db, exc)
+    except HTTPException:
+        await db.rollback()
+        raise
     except Exception:
         await db.rollback()
         logger.error(

@@ -23,6 +23,7 @@ from app.core.limiter import limiter
 from app.core.rate_limits import RATE_LIMITS
 from app.core.stempel_gate import require_stempel_berechtigung
 from app.db.database import get_db
+from app.models.auftrag import Auftrag
 from app.models.kolonne import Kolonne
 from app.models.kolonne_mitglied import KolonneMitglied
 from app.models.mitarbeiter import Mitarbeiter
@@ -32,7 +33,7 @@ from app.repositories.audit_repo import AuditRepo
 from app.repositories.zeitbuchung_repo import ZeitbuchungRepo
 from app.repositories.zeiteintrag_repo import ZeiteintragRepo
 from app.services.arbzg_service import ArbZGService, ArbZGViolation
-from app.services.clockin_service import letzter_stempel_im_fenster
+from app.services.clockin_service import _assert_tenant_reference, letzter_stempel_im_fenster
 from app.services.tenant_rundung import lade_mandanten_rundung
 from app.utils.rundung import rundung_service
 
@@ -101,6 +102,8 @@ async def kolonne_stempeln(
             status.HTTP_403_FORBIDDEN,
             detail="Sie dürfen nur Ihre eigene zugewiesene Kolonne stempeln.",
         )
+    # the order on the stamp is a reference like in the own gate (clockin_service)
+    await _assert_tenant_reference(db, Auftrag, data.auftrag_id, tenant_id, "Auftrag")
 
     member_ids = list(
         (

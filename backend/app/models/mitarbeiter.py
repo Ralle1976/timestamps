@@ -2,7 +2,7 @@
 TimeStamps Backend - Mitarbeiter (Employee) Model
 User management with role-based access control
 """
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from decimal import Decimal
 from typing import Any, Dict, List, Optional
 from uuid import UUID, uuid4
@@ -223,15 +223,15 @@ class Mitarbeiter(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()")
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()"),
-        onupdate=datetime.utcnow
+        onupdate=lambda: datetime.now(timezone.utc)
     )
 
     # Relationships
@@ -299,38 +299,6 @@ class Mitarbeiter(Base):
         "JugendschutzVerstoss",
         back_populates="mitarbeiter",
         cascade="all, delete-orphan"
-    )
-    mutterschutz_profil: Mapped[Optional["MutterschutzProfil"]] = relationship(
-        "MutterschutzProfil",
-        back_populates="mitarbeiter",
-        cascade="all, delete-orphan"
-    )
-    beschaeftigungsverbote_employee: Mapped[List["Beschaeftigungsverbot"]] = relationship(
-        "Beschaeftigungsverbot",
-        foreign_keys="[Beschaeftigungsverbot.employee_id]",
-        back_populates="mitarbeiter",
-        cascade="all, delete-orphan"
-    )
-    genehmigte_beschaeftigungsverbote: Mapped[List["Beschaeftigungsverbot"]] = relationship(
-        "Beschaeftigungsverbot",
-        foreign_keys="[Beschaeftigungsverbot.genehmigt_von]",
-        back_populates="genehmiger"
-    )
-    stillzeiten: Mapped[List["Stillzeit"]] = relationship(
-        "Stillzeit",
-        back_populates="mitarbeiter",
-        cascade="all, delete-orphan"
-    )
-    gefaehrdungsbeurteilungen_employee: Mapped[List["Gefaehrdungsbeurteilung"]] = relationship(
-        "Gefaehrdungsbeurteilung",
-        foreign_keys="[Gefaehrdungsbeurteilung.employee_id]",
-        back_populates="mitarbeiter",
-        cascade="all, delete-orphan"
-    )
-    genehmigte_gefaehrdungsbeurteilungen: Mapped[List["Gefaehrdungsbeurteilung"]] = relationship(
-        "Gefaehrdungsbeurteilung",
-        foreign_keys="[Gefaehrdungsbeurteilung.genehmigt_von]",
-        back_populates="beurteiler"
     )
     einsaetze: Mapped[List["Einsatz"]] = relationship(
         "Einsatz",

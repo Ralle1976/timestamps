@@ -25,7 +25,7 @@ test.describe('Auth', () => {
 
     const alert = page.getByRole('alert');
     await expect(alert).toBeVisible();
-    await expect(alert).toContainText('Invalid email or password');
+    await expect(alert).toContainText('Ungültige Anmeldedaten');
     await expect(page).toHaveURL(/\/login$/);
   });
 

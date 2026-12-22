@@ -15,6 +15,7 @@ import {
   Spinner,
 } from '../common';
 import type { ForensikAntwort } from '../../services';
+import { useI18n } from '../../i18n';
 import { MAX_ZEITRAUM_TAGE, pruefeZeitraum } from '../../utils/zeitraum';
 import { ForensikEreignisCard } from './ForensikEreignisCard';
 import { ForensikFilterForm } from './ForensikFilterForm';
@@ -47,6 +48,7 @@ export function ForensikZeitachse({
   onSuchen,
   onVerschieben,
 }: ForensikZeitachseProps) {
+  const { t } = useI18n();
   const zeitraumFehler = pruefeZeitraum(filter.von, filter.bis, MAX_ZEITRAUM_TAGE);
   const gruppen = daten ? gruppierenNachTag(daten.ereignisse) : [];
   const limitText = `Das Limit von ${LIMIT} Ereignissen ist erreicht – die Liste ist unvollständig.`;
@@ -55,32 +57,31 @@ export function ForensikZeitachse({
     <Card data-testid="forensik-timeline" padding="lg">
       <CardHeader className="mb-6 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <CardTitle>Forensik-Zeitachse</CardTitle>
+          <CardTitle>{t('audit.forensicTimeline.title')}</CardTitle>
           <p className="mt-1 max-w-2xl text-sm text-ink-muted">
-            Was wurde wann an Zeiten, Stempeln und Stammdaten geändert – und wann wurde es
-            erfasst? Auffälligkeiten tragen Form, Farbe und Text.
+            {t('audit.forensicTimeline.subtitle')}
           </p>
         </div>
-        <div className="flex shrink-0 gap-2">
+        <div className="flex max-w-full flex-wrap gap-2">
           <Button
             type="button"
             variant="secondary"
             size="sm"
-            aria-label="30 Tage zurück"
+            aria-label={t('common.shiftBack30')}
             onClick={() => onVerschieben?.(-30)}
           >
-            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-            30 Tage zurück
+            <ChevronLeft className="me-1.5 h-4 w-4" aria-hidden="true" />
+            {t('common.shiftBack30')}
           </Button>
           <Button
             type="button"
             variant="secondary"
             size="sm"
-            aria-label="30 Tage vor"
+            aria-label={t('common.shiftForward30')}
             onClick={() => onVerschieben?.(30)}
           >
-            30 Tage vor
-            <ChevronRight className="h-4 w-4" aria-hidden="true" />
+            {t('common.shiftForward30')}
+            <ChevronRight className="ms-1.5 h-4 w-4" aria-hidden="true" />
           </Button>
         </div>
       </CardHeader>

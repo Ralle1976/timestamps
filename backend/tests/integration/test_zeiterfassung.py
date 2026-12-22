@@ -1,449 +1,227 @@
+"""Stempel, Historie und Validierung der Zeiterfassung gegen die echte API (#177).
+
+Der Vertrag, den die Routen tatsaechlich leben: POST /zeiterfassung/clockin
+stempelt mit Serverzeit innerhalb der Stempelfolge, /history listet die
+eigenen Eintraege, was kein Stempel ist, wird mit 422 abgelehnt, und ohne das
+Modul Stempeluhr nimmt der Mandant keinen Stempel an.
 """
-TimeStamps Backend - Zeiterfassung API Integration Tests
-Tests für Clock-In/Out, Historie, Korrekturen, Export
-"""
+import uuid
+from datetime import date, datetime, timedelta, timezone
+
 import pytest
-from datetime import datetime, timedelta, time
-from fastapi import status
+
+from tests.integration.db_support import USER_ID
+from tests.integration.ms3_support import lokal
+from tests.integration.stempel_support import (
+    GEHEN,
+    HISTORY,
+    KOMMEN,
+    PAUSE_ENDE,
+    PAUSE_START,
+    STEMPEL,
+    audit_zeilen,
+    eigenen_stempel_status,
+    einfuegen,
+    eintraege_von,
+    historie,
+    kolonne_und_auftrag,
+    moment,
+    rate_limiter_zurueck,  # noqa: F401 - fixture, autouse
+    regel,
+    rundung_setzen,
+    stempel,
+    stempeluhr_modul,
+    token,
+    uhr_einfrieren,
+)
+
+pytestmark = pytest.mark.integration
+
+TAG = date(2026, 3, 2)
 
 
-@pytest.mark.integration
-@pytest.mark.asyncio
 @pytest.mark.critical
-class TestClockInOut:
-    """Test Suite für Clock-In/Clock-Out Funktionalität"""
-
-    @pytest.mark.skip(reason="API endpoints nicht implementiert")
-    async def test_clock_in_success(self, async_client, auth_headers, test_kolonne_data):
-        """Test: Erfolgreicher Clock-In"""
-        response = await async_client.post(
-            "/api/v1/zeiterfassung/clock-in",
-            headers=auth_headers,
-            json={
-                "kolonne_id": test_kolonne_data["leiter_id"],
-                "auftrag_id": "test-auftrag-001",
-                "ort": "Baustelle Musterhausen",
-                "notiz": "Start Arbeit"
-            }
+class TestStempel:
+    def test_clock_in_success(self, client, auth_headers):
+        kolonne, auftrag = kolonne_und_auftrag()
+        response = stempel(
+            client, auth_headers, KOMMEN, kolonne_id=str(kolonne), auftrag_id=str(auftrag), notiz="Start Arbeit"
         )
-
-        assert response.status_code == status.HTTP_201_CREATED
+        assert response.status_code == 200, response.text
         data = response.json()
-        assert "id" in data
-        assert "start_zeit" in data
-        assert "start_zeit_gerundet" in data
-        assert data["art"] == "kommen"
-        assert data["ende_zeit"] is None
-
-    @pytest.mark.skip(reason="API endpoints nicht implementiert")
-    async def test_clock_in_applies_rounding(self, async_client, auth_headers):
-        """Test: Clock-In wendet Rundung an"""
-        # Clock-In um 07:47:23
-        response = await async_client.post(
-            "/api/v1/zeiterfassung/clock-in",
-            headers=auth_headers,
-            json={"ort": "Baustelle"}
+        assert data["typ"] == KOMMEN
+        assert (data["auftrag_id"], data["kolonne_id"], data["notiz"]) == (
+            str(auftrag), str(kolonne), "Start Arbeit",
         )
+        # The stamp carries the server clock
+        assert abs(moment(data["timestamp"]) - datetime.now(timezone.utc)) < timedelta(seconds=5)
 
-        data = response.json()
-        # Sollte auf 07:45 abgerundet werden (15-Min Rundung)
-        start_zeit = datetime.fromisoformat(data["start_zeit_gerundet"])
-        assert start_zeit.minute in [0, 15, 30, 45]
-        assert start_zeit.second == 0
-
-    @pytest.mark.skip(reason="API endpoints nicht implementiert")
-    async def test_clock_out_success(self, async_client, auth_headers):
-        """Test: Erfolgreicher Clock-Out"""
-        # First clock in
-        clock_in_response = await async_client.post(
-            "/api/v1/zeiterfassung/clock-in",
-            headers=auth_headers,
-            json={"ort": "Baustelle"}
+        # Persisted: read back over the API, and audited
+        gelesen = next((e for e in historie(client, auth_headers) if e["id"] == data["id"]), None)
+        assert gelesen is not None, "the stamp is not in the history"
+        assert (gelesen["auftrag_id"], gelesen["kolonne_id"], gelesen["notiz"]) == (
+            str(auftrag), str(kolonne), "Start Arbeit",
         )
-        entry_id = clock_in_response.json()["id"]
-
-        # Then clock out
-        response = await async_client.post(
-            f"/api/v1/zeiterfassung/{entry_id}/clock-out",
-            headers=auth_headers,
-            json={"notiz": "Feierabend"}
-        )
-
-        assert response.status_code == status.HTTP_200_OK
-        data = response.json()
-        assert data["ende_zeit"] is not None
-        assert data["ende_zeit_gerundet"] is not None
-        assert data["arbeitsdauer_stunden"] is not None
-
-    @pytest.mark.skip(reason="API endpoints nicht implementiert")
-    async def test_clock_out_without_clock_in_fails(self, async_client, auth_headers):
-        """Test: Clock-Out ohne vorherigen Clock-In schlägt fehl"""
-        response = await async_client.post(
-            "/api/v1/zeiterfassung/999999/clock-out",
-            headers=auth_headers
-        )
-
-        assert response.status_code == status.HTTP_404_NOT_FOUND
-
-    @pytest.mark.skip(reason="API endpoints nicht implementiert")
-    async def test_cannot_clock_in_twice(self, async_client, auth_headers):
-        """Test: Doppeltes Clock-In ohne Clock-Out schlägt fehl"""
-        # First clock in
-        await async_client.post(
-            "/api/v1/zeiterfassung/clock-in",
-            headers=auth_headers,
-            json={"ort": "Baustelle"}
-        )
-
-        # Second clock in without clock out
-        response = await async_client.post(
-            "/api/v1/zeiterfassung/clock-in",
-            headers=auth_headers,
-            json={"ort": "Baustelle"}
-        )
-
-        assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert "already clocked in" in response.json()["detail"].lower()
-
-    @pytest.mark.skip(reason="API endpoints nicht implementiert")
-    async def test_arbeitsdauer_calculation(self, async_client, auth_headers):
-        """Test: Arbeitsdauer wird korrekt berechnet"""
-        # Clock in
-        clock_in_response = await async_client.post(
-            "/api/v1/zeiterfassung/clock-in",
-            headers=auth_headers,
-            json={"ort": "Baustelle"}
-        )
-        entry_id = clock_in_response.json()["id"]
-
-        # Wait a bit (in real scenario, hours would pass)
-        # Clock out
-        clock_out_response = await async_client.post(
-            f"/api/v1/zeiterfassung/{entry_id}/clock-out",
-            headers=auth_headers
-        )
-
-        data = clock_out_response.json()
-        assert "arbeitsdauer_stunden" in data
-        assert data["arbeitsdauer_stunden"] >= 0
-
-
-@pytest.mark.integration
-@pytest.mark.asyncio
-class TestZeiterfassungHistory:
-    """Test Suite für Zeiterfassungs-Historie"""
-
-    @pytest.mark.skip(reason="API endpoints nicht implementiert")
-    async def test_get_my_zeiterfassung_history(self, async_client, auth_headers):
-        """Test: User kann eigene Historie abrufen"""
-        response = await async_client.get(
-            "/api/v1/zeiterfassung/my",
-            headers=auth_headers
-        )
-
-        assert response.status_code == status.HTTP_200_OK
-        data = response.json()
-        assert isinstance(data, list)
-
-    @pytest.mark.skip(reason="API endpoints nicht implementiert")
-    async def test_filter_by_date_range(self, async_client, auth_headers):
-        """Test: Filtern nach Datumsbereich"""
-        start_date = (datetime.now() - timedelta(days=7)).date()
-        end_date = datetime.now().date()
-
-        response = await async_client.get(
-            "/api/v1/zeiterfassung/my",
-            headers=auth_headers,
-            params={
-                "start_date": start_date.isoformat(),
-                "end_date": end_date.isoformat()
-            }
-        )
-
-        assert response.status_code == status.HTTP_200_OK
-        data = response.json()
-
-        # All entries should be within date range
-        for entry in data:
-            entry_date = datetime.fromisoformat(entry["start_zeit"]).date()
-            assert start_date <= entry_date <= end_date
-
-    @pytest.mark.skip(reason="API endpoints nicht implementiert")
-    async def test_filter_by_kolonne(self, async_client, auth_headers):
-        """Test: Filtern nach Kolonne"""
-        response = await async_client.get(
-            "/api/v1/zeiterfassung/my",
-            headers=auth_headers,
-            params={"kolonne_id": "test-kolonne-789"}
-        )
-
-        assert response.status_code == status.HTTP_200_OK
-
-    @pytest.mark.skip(reason="API endpoints nicht implementiert")
-    async def test_pagination(self, async_client, auth_headers):
-        """Test: Pagination funktioniert"""
-        response = await async_client.get(
-            "/api/v1/zeiterfassung/my",
-            headers=auth_headers,
-            params={"skip": 0, "limit": 10}
-        )
-
-        assert response.status_code == status.HTTP_200_OK
-        data = response.json()
-        assert len(data) <= 10
-
-    @pytest.mark.skip(reason="API endpoints nicht implementiert")
-    async def test_get_single_entry(self, async_client, auth_headers):
-        """Test: Einzelnen Eintrag abrufen"""
-        # Create entry
-        clock_in = await async_client.post(
-            "/api/v1/zeiterfassung/clock-in",
-            headers=auth_headers,
-            json={"ort": "Baustelle"}
-        )
-        entry_id = clock_in.json()["id"]
-
-        # Get entry
-        response = await async_client.get(
-            f"/api/v1/zeiterfassung/{entry_id}",
-            headers=auth_headers
-        )
-
-        assert response.status_code == status.HTTP_200_OK
-        data = response.json()
-        assert data["id"] == entry_id
-
-
-@pytest.mark.integration
-@pytest.mark.asyncio
-@pytest.mark.critical
-class TestZeiterfassungCorrections:
-    """Test Suite für Korrekturen (KRITISCH für Audit)"""
-
-    @pytest.mark.skip(reason="API endpoints nicht implementiert")
-    async def test_admin_can_correct_entry(self, async_client, admin_headers):
-        """Test: Admin kann Eintrag korrigieren"""
-        # Create entry
-        clock_in = await async_client.post(
-            "/api/v1/zeiterfassung/clock-in",
-            headers=admin_headers,
-            json={"ort": "Baustelle"}
-        )
-        entry_id = clock_in.json()["id"]
-
-        # Correct entry
-        response = await async_client.put(
-            f"/api/v1/zeiterfassung/{entry_id}/correct",
-            headers=admin_headers,
-            json={
-                "start_zeit": "2025-01-15T08:00:00",
-                "ende_zeit": "2025-01-15T16:00:00",
-                "grund": "Zeiterfassung vergessen"
-            }
-        )
-
-        assert response.status_code == status.HTTP_200_OK
-
-    @pytest.mark.skip(reason="API endpoints nicht implementiert")
-    async def test_correction_creates_audit_log(self, async_client, admin_headers, async_db_session):
-        """Test: Korrektur erstellt Audit-Log-Eintrag"""
-        # TODO: Check that audit_log entry is created
-        pass
-
-    @pytest.mark.skip(reason="API endpoints nicht implementiert")
-    async def test_user_cannot_correct_own_entry(self, async_client, auth_headers):
-        """Test: Normaler User kann eigene Einträge nicht korrigieren"""
-        # Create entry
-        clock_in = await async_client.post(
-            "/api/v1/zeiterfassung/clock-in",
-            headers=auth_headers,
-            json={"ort": "Baustelle"}
-        )
-        entry_id = clock_in.json()["id"]
-
-        # Try to correct (should fail)
-        response = await async_client.put(
-            f"/api/v1/zeiterfassung/{entry_id}/correct",
-            headers=auth_headers,
-            json={
-                "start_zeit": "2025-01-15T08:00:00",
-                "grund": "Korrektur"
-            }
-        )
-
-        assert response.status_code == status.HTTP_403_FORBIDDEN
-
-
-@pytest.mark.integration
-@pytest.mark.asyncio
-@pytest.mark.rundung
-class TestRoundingIntegration:
-    """Test Suite für Rundungs-Integration"""
-
-    @pytest.mark.skip(reason="API endpoints nicht implementiert")
-    async def test_different_rounding_types(self, async_client, auth_headers):
-        """Test: Verschiedene Rundungstypen"""
-        # TODO: Test with different tenant rounding settings
-        pass
-
-    @pytest.mark.skip(reason="API endpoints nicht implementiert")
-    async def test_rounding_edge_case_midnight(self, async_client, auth_headers):
-        """Test: Rundung funktioniert bei Mitternacht"""
-        # Clock in at 23:58
-        response = await async_client.post(
-            "/api/v1/zeiterfassung/clock-in",
-            headers=auth_headers,
-            json={
-                "ort": "Baustelle",
-                "timestamp": "2025-01-15T23:58:00"
-            }
-        )
-
-        data = response.json()
-        # Should round to next day 00:00
-        rounded_time = datetime.fromisoformat(data["start_zeit_gerundet"])
-        assert rounded_time.day == 16  # Next day
-
-
-@pytest.mark.integration
-@pytest.mark.asyncio
-@pytest.mark.multi_tenant
-class TestMultiTenantZeiterfassung:
-    """Test Suite für Multi-Tenant Isolation"""
-
-    @pytest.mark.skip(reason="API endpoints nicht implementiert")
-    async def test_user_cannot_see_other_tenant_entries(
-        self, async_client, tenant_a_data, tenant_b_data
-    ):
-        """Test: User sieht nur Einträge des eigenen Tenants"""
-        # TODO: Create entries for both tenants
-        # Verify user A cannot see user B's entries
-        pass
-
-    @pytest.mark.skip(reason="API endpoints nicht implementiert")
-    async def test_admin_cannot_correct_other_tenant_entries(
-        self, async_client, admin_headers
-    ):
-        """Test: Admin kann nur Einträge des eigenen Tenants korrigieren"""
-        pass
-
-
-@pytest.mark.integration
-@pytest.mark.asyncio
-class TestPauseManagement:
-    """Test Suite für Pausen-Verwaltung"""
-
-    @pytest.mark.skip(reason="API endpoints nicht implementiert")
-    async def test_add_pause(self, async_client, auth_headers):
-        """Test: Pause hinzufügen"""
-        # Clock in
-        clock_in = await async_client.post(
-            "/api/v1/zeiterfassung/clock-in",
-            headers=auth_headers,
-            json={"ort": "Baustelle"}
-        )
-        entry_id = clock_in.json()["id"]
-
-        # Add pause
-        response = await async_client.post(
-            f"/api/v1/zeiterfassung/{entry_id}/pause",
-            headers=auth_headers,
-            json={
-                "start": "2025-01-15T12:00:00",
-                "ende": "2025-01-15T12:30:00"
-            }
-        )
-
-        assert response.status_code == status.HTTP_201_CREATED
-
-    @pytest.mark.skip(reason="API endpoints nicht implementiert")
-    async def test_arbeitsdauer_excludes_pause(self, async_client, auth_headers):
-        """Test: Arbeitsdauer berücksichtigt Pausen"""
-        # TODO: Test that work duration excludes pause time
-        pass
-
-
-@pytest.mark.integration
-@pytest.mark.asyncio
-@pytest.mark.performance
-class TestZeiterfassungPerformance:
-    """Performance Tests für Zeiterfassung"""
-
-    @pytest.mark.skip(reason="API endpoints nicht implementiert")
-    async def test_clock_in_performance(self, async_client, auth_headers):
-        """Test: Clock-In sollte < 200ms dauern"""
-        import time
-
-        start = time.perf_counter()
-        response = await async_client.post(
-            "/api/v1/zeiterfassung/clock-in",
-            headers=auth_headers,
-            json={"ort": "Baustelle"}
-        )
-        duration = time.perf_counter() - start
-
-        assert response.status_code == status.HTTP_201_CREATED
-        assert duration < 0.2, f"Clock-In too slow: {duration}s"
-
-    @pytest.mark.skip(reason="API endpoints nicht implementiert")
-    async def test_history_query_performance(self, async_client, auth_headers):
-        """Test: Historie-Abfrage sollte < 500ms dauern"""
-        import time
-
-        start = time.perf_counter()
-        response = await async_client.get(
-            "/api/v1/zeiterfassung/my",
-            headers=auth_headers,
-            params={"limit": 100}
-        )
-        duration = time.perf_counter() - start
-
-        assert response.status_code == status.HTTP_200_OK
-        assert duration < 0.5, f"History query too slow: {duration}s"
-
-
-@pytest.mark.integration
-@pytest.mark.asyncio
-class TestZeiterfassungValidation:
-    """Test Suite für Input-Validierung"""
-
-    @pytest.mark.skip(reason="API endpoints nicht implementiert")
-    async def test_invalid_ort_rejected(self, async_client, auth_headers):
-        """Test: Ungültiger Ort wird abgelehnt"""
-        response = await async_client.post(
-            "/api/v1/zeiterfassung/clock-in",
-            headers=auth_headers,
-            json={"ort": ""}  # Empty string
-        )
-
-        assert response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
-
-    @pytest.mark.skip(reason="API endpoints nicht implementiert")
-    async def test_invalid_timestamp_rejected(self, async_client, admin_headers):
-        """Test: Ungültiger Timestamp wird abgelehnt"""
-        response = await async_client.post(
-            "/api/v1/zeiterfassung/clock-in",
-            headers=admin_headers,
-            json={
-                "ort": "Baustelle",
-                "timestamp": "invalid-date"
-            }
-        )
-
-        assert response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
-
-    @pytest.mark.skip(reason="API endpoints nicht implementiert")
-    async def test_future_timestamp_rejected(self, async_client, auth_headers):
-        """Test: Zukunftszeitstempel wird abgelehnt"""
-        future = (datetime.now() + timedelta(days=1)).isoformat()
-
-        response = await async_client.post(
-            "/api/v1/zeiterfassung/clock-in",
-            headers=auth_headers,
-            json={
-                "ort": "Baustelle",
-                "timestamp": future
-            }
-        )
-
-        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        # The row keeps the moment of the answer: the trigger stamps with the clock of the
+        # database, the answer with the clock of the application
+        assert abs(moment(gelesen["timestamp"]) - moment(data["timestamp"])) < timedelta(seconds=2)
+        # Audited by the application with the fields of its contract. The trigger
+        # audit_zeiteintrag_changes adds a second clockin row that holds the whole row.
+        audit = [z for z in audit_zeilen("clockin", data["id"]) if "differenz_sekunden" in z["neuer_wert"]]
+        assert len(audit) == 1
+        assert str(audit[0]["user_id"]) == str(USER_ID)
+        assert (audit[0]["neuer_wert"]["typ"], audit[0]["neuer_wert"]["kolonne_id"]) == (KOMMEN, str(kolonne))
+
+    def test_clock_in_applies_rounding(self, client, auth_headers, monkeypatch):
+        rundung_setzen("15_min")
+        uhr_einfrieren(monkeypatch, datetime(2026, 3, 2, 7, 47, 23, tzinfo=timezone.utc))
+        data = stempel(client, auth_headers, KOMMEN).json()
+        assert moment(data["timestamp"]).strftime("%H:%M:%S") == "07:47:23"
+        assert moment(data["timestamp_gerundet"]).strftime("%H:%M:%S") == "07:45:00"
+        assert data["differenz_sekunden"] == -143.0
+
+    def test_clock_out_success(self, client, auth_headers):
+        assert stempel(client, auth_headers, KOMMEN).status_code == 200
+        response = stempel(client, auth_headers, GEHEN, notiz="Feierabend")
+        assert response.status_code == 200, response.text
+        assert response.json()["typ"] == GEHEN
+        status = eigenen_stempel_status(client, auth_headers)
+        assert status["status"] == "ruht"
+        assert status["letzter_eintrag_typ"] == GEHEN
+        assert status["heute_eintraege"] == 2
+
+    def test_clock_out_without_clock_in_fails(self, client, auth_headers):
+        assert regel(stempel(client, auth_headers, GEHEN)) == "Stempelfolge_Bereits_Ausgestempelt"
+        assert historie(client, auth_headers) == []
+
+    def test_cannot_clock_in_twice(self, client, auth_headers):
+        assert stempel(client, auth_headers, KOMMEN).status_code == 200
+        assert regel(stempel(client, auth_headers, KOMMEN)) == "Stempelfolge_Bereits_Eingestempelt"
+        assert len(historie(client, auth_headers)) == 1
+
+    def test_admin_konto_stempelt_nicht(self, client, auth_headers_admin, admin_user_id):
+        """An admin account manages and never stamps; the table stays without its row."""
+        response = stempel(client, auth_headers_admin, KOMMEN)
+        assert response.status_code == 403, response.text
+        assert response.json()["detail"]["fehler_code"] == "ADMIN_KEIN_STEMPEL"
+        assert eintraege_von(admin_user_id) == []
+
+    def test_modul_stempeluhr_aus(self, client, auth_headers):
+        """A tenant that switched the module off gets no stamp, whatever the type."""
+        stempeluhr_modul(False)
+        for typ in (KOMMEN, GEHEN, PAUSE_START):
+            response = stempel(client, auth_headers, typ)
+            assert response.status_code == 403, response.text
+            assert response.json()["detail"]["fehler_code"] == "MODUL_STEMPELUHR_AUS"
+        assert historie(client, auth_headers) == []
+
+
+class TestPause:
+    def test_add_pause(self, client, auth_headers):
+        stempel(client, auth_headers, KOMMEN)
+        pause = stempel(client, auth_headers, PAUSE_START)
+        assert pause.status_code == 200, pause.text
+        assert pause.json()["typ"] == PAUSE_START
+        assert eigenen_stempel_status(client, auth_headers)["status"] == "pause"
+        # While the pause runs, the working time cannot be opened a second time
+        assert regel(stempel(client, auth_headers, KOMMEN)) == "Stempelfolge_Bereits_Eingestempelt"
+        assert stempel(client, auth_headers, PAUSE_ENDE).status_code == 200
+        assert eigenen_stempel_status(client, auth_headers)["status"] == "laeuft"
+        assert [e["typ"] for e in historie(client, auth_headers)] == [PAUSE_ENDE, PAUSE_START, KOMMEN]
+
+
+class TestHistorie:
+    def test_get_my_zeiterfassung_history(self, client, auth_headers):
+        ids = [
+            einfuegen(typ=KOMMEN, timestamp=lokal(TAG, 8), notiz="Beginn"),
+            einfuegen(typ=PAUSE_START, timestamp=lokal(TAG, 12)),
+            einfuegen(typ=GEHEN, timestamp=lokal(TAG, 16)),
+        ]
+        eintraege = historie(client, auth_headers)
+        assert [e["id"] for e in eintraege] == ids[::-1]
+        assert [e["typ"] for e in eintraege] == [GEHEN, PAUSE_START, KOMMEN]
+        assert all(e["user_id"] == str(USER_ID) for e in eintraege)
+        assert moment(eintraege[-1]["timestamp"]) == lokal(TAG, 8)
+        assert eintraege[-1]["notiz"] == "Beginn"
+
+    def test_filter_by_date_range(self, client, auth_headers):
+        """The window counts in local days: half past midnight belongs to the next day."""
+        einfuegen(typ=KOMMEN, timestamp=lokal(TAG, 23, 30))
+        nachts = einfuegen(typ=GEHEN, timestamp=lokal(TAG + timedelta(days=1), 0, 30))
+        mittwoch = einfuegen(typ=KOMMEN, timestamp=lokal(TAG + timedelta(days=2), 10))
+        einfuegen(typ=GEHEN, timestamp=lokal(TAG + timedelta(days=3), 10))
+        fenster = {"von_datum": "2026-03-03", "bis_datum": "2026-03-04"}
+        assert [e["id"] for e in historie(client, auth_headers, **fenster)] == [mittwoch, nachts]
+
+    def test_filter_by_date_range_reversed(self, client, auth_headers):
+        """A window that ends before it starts is refused and names the field (#314)."""
+        verkehrt = {"von_datum": "2026-03-04", "bis_datum": "2026-03-03"}
+        response = client.get(HISTORY, headers=auth_headers, params=verkehrt)
+        assert response.status_code == 422, response.text
+        assert [fehler["loc"][-1] for fehler in response.json()["detail"]] == ["bis_datum"]
+
+    def test_window_checked_after_the_account(self, client):
+        """The window is judged for an account that exists only (#314).
+
+        The token is signed correctly and names the tenant, but an account that does not
+        exist: the 401 can only come from the account, whatever the window says. Behind
+        Depends() the validator of the window ran before the account, and a reversed window
+        escaped as a 500.
+        """
+        for fenster in ({"von_datum": "2026-03-04", "bis_datum": "2026-03-03"}, {"von_datum": "2026-03-03", "bis_datum": "2026-03-04"}):
+            response = client.get(HISTORY, headers=token(uuid.uuid4()), params=fenster)
+            assert response.status_code == 401, response.text
+            # The 401 names the account, not the window: the window was not the reason
+            assert response.json()["detail"] == "No employee profile found for the authenticated user"
+
+    def test_filter_by_typ(self, client, auth_headers):
+        einfuegen(typ=KOMMEN, timestamp=lokal(TAG, 8))
+        pause = einfuegen(typ=PAUSE_START, timestamp=lokal(TAG, 12))
+        assert [e["id"] for e in historie(client, auth_headers, typ=PAUSE_START)] == [pause]
+        # A type the contract does not know is refused with 422, before any query runs
+        response = client.get(HISTORY, headers=auth_headers, params={"typ": "raucherpause"})
+        assert response.status_code == 422, response.text
+        assert [fehler["loc"][-1] for fehler in response.json()["detail"]] == ["typ"]
+
+    def test_pagination(self, client, auth_headers):
+        ids = [einfuegen(typ=KOMMEN, timestamp=lokal(TAG, 8) + timedelta(minutes=i)) for i in range(12)]
+
+        def seite(**params):
+            return [e["id"] for e in historie(client, auth_headers, **params)]
+
+        assert seite(limit=5) == ids[::-1][:5]
+        assert seite(limit=5, offset=5) == ids[::-1][5:10]
+        assert seite(limit=5, offset=10) == ids[::-1][10:]
+        # limit is a constraint of the field: FastAPI refuses it before the validator of the
+        # window runs (that one is test_filter_by_date_range_reversed). The upper bound counts
+        for limit in (0, 1001):
+            response = client.get(HISTORY, headers=auth_headers, params={"limit": limit})
+            assert response.status_code == 422, response.text
+            assert [fehler["loc"][-1] for fehler in response.json()["detail"]] == ["limit"]
+
+
+class TestValidierung:
+    def test_typ_is_required(self, client, auth_headers):
+        """A stamp without a type names the missing field."""
+        response = client.post(STEMPEL, headers=auth_headers, json={"ort": "Baustelle"})
+        assert response.status_code == 422, response.text
+        assert [fehler["loc"][-1] for fehler in response.json()["detail"]] == ["typ"]
+
+    @pytest.mark.parametrize(
+        ("feld", "wert"), [("occurred_at_utc", "invalid-date"), ("event_timezone", "Mars/Olymp")]
+    )
+    def test_invalid_timestamp_rejected(self, client, auth_headers, feld, wert):
+        response = stempel(client, auth_headers, KOMMEN, **{feld: wert})
+        assert response.status_code == 422, response.text
+        assert feld in [fehler["loc"][-1] for fehler in response.json()["detail"]]
+        assert historie(client, auth_headers) == []
+
+    def test_future_timestamp_rejected(self, client, auth_headers):
+        """A device clock a day ahead is blocked and leaves an audit row instead of an entry."""
+        zukunft = datetime.now(timezone.utc).replace(microsecond=0) + timedelta(days=1)
+        response = stempel(client, auth_headers, KOMMEN, occurred_at_utc=zukunft.isoformat())
+        assert regel(response) == "Clock_Drift_Block"
+        assert historie(client, auth_headers) == []
+        block = audit_zeilen("clock_drift_block", USER_ID)
+        assert len(block) == 1
+        assert abs(block[0]["neuer_wert"]["client_clock_drift_sec"] - 86400) <= 1

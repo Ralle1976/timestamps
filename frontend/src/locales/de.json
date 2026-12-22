@@ -15,7 +15,9 @@
     "workspaces": "Arbeitsbereiche",
     "backofficeMobileBanner": "Voll-Verwaltung am Tablet/Desktop — Schnellzugriff: Freigabe-Inbox & Live-Status",
     "adminNoStampHint": "Administrator-Konto: Zeiterfassung erfolgt über ein separates Mitarbeiter-Konto.",
-    "readonlyNotice": "Prüfer-Modus (nur Lesen)"
+    "readonlyNotice": "Prüfer-Modus (nur Lesen)",
+    "shiftBack30": "30 Tage zurück",
+    "shiftForward30": "30 Tage vor"
   },
   "roles": {
     "admin": "Administrator",
@@ -178,7 +180,11 @@
     "historical": "Historisch",
     "oldVal": "Alt",
     "newVal": "Neu",
-    "scheduleRate": "Neuen Stichtag-Satz planen"
+    "scheduleRate": "Neuen Stichtag-Satz planen",
+    "forensicTimeline": {
+      "title": "Forensik-Zeitachse",
+      "subtitle": "Was wurde wann an Zeiten, Stempeln und Stammdaten geändert – und wann wurde es erfasst? Auffälligkeiten tragen Form, Farbe und Text."
+    }
   },
   "antraege": {
     "preview": {
@@ -584,7 +590,7 @@
     "cardSubtitle": "Wählen Sie ein vorkonfiguriertes Farbschema, eigene Akzentfarbe und optionalen Firmennamen im Header — sofortige Live-Vorschau und mandantenweite Speicherung.",
     "presetLabel": "Farbschema-Vorlage",
     "customAccentLabel": "Eigene Akzentfarbe",
-    "customAccentHint": "Hex-Farbwert (z. B. #EA580C) — überschreibt die Primärfarbe der gewählten Vorlage.",
+    "customAccentHint": "Hex-Farbwert (z. B. {{example}}) — überschreibt die Primärfarbe der gewählten Vorlage.",
     "brandNameLabel": "Firmenname im Header (optional)",
     "brandNamePlaceholder": "z. B. Musterbau GmbH (leer = TimeStamps)",
     "colorModeLabel": "Darstellungsmodus",
@@ -647,5 +653,17 @@
     "appAdminBody": "Prüfen Sie Korrektur-Freigaben, DATEV-Exporte, Branchen-Presets und Mandanten-Einstellungen.",
     "appWikiTitle": "Handbuch & Wiki jederzeit griffbereit",
     "appWikiBody": "Über das Demo-Banner öffnen Sie jederzeit das Wiki oder starten diese Spotlight-Tour erneut."
+  },
+  "analytics": {
+    "customReport": {
+      "title": "Wunschbericht",
+      "subtitle": "Stellen Sie sich eine Auswertung selbst zusammen: Datenquelle, Spalten, Filter und Gruppierung über einen Zeitraum. Das Ergebnis lässt sich als CSV, Excel oder PDF mit GoBD-Hinweiskopf sichern."
+    }
+  },
+  "hilfe": {
+    "legalCompass": {
+      "systemEvidence": "Beleg im System:",
+      "openBoundary": "Offene Grenze / Betriebliche Pflicht:"
+    }
   }
 }

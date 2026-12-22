@@ -18,6 +18,7 @@ import {
   Spinner,
 } from '../common';
 import { auditWunschbericht, type WunschberichtDropNotice } from '../../utils/logikAudit';
+import { useI18n } from '../../i18n';
 import { cn } from '../../utils';
 import type {
   WunschberichtAntwort,
@@ -89,6 +90,7 @@ export function WunschberichtAnsicht({
   onNeuLaden,
   onVerschieben,
 }: WunschberichtAnsichtProps) {
+  const { t } = useI18n();
   const angebot = katalog ? verfuegbareSpalten(katalog, spec.quelle) : [];
   const maxTage = katalog?.max_zeitraum_tage ?? 0;
   const zeitraumUngueltig = katalog !== null && pruefeZeitraum(spec.von, spec.bis, maxTage) !== null;
@@ -105,33 +107,31 @@ export function WunschberichtAnsicht({
     <Card data-testid="wunschbericht-builder" padding="lg">
       <CardHeader className="mb-6 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <CardTitle>Wunschbericht</CardTitle>
+          <CardTitle>{t('analytics.customReport.title')}</CardTitle>
           <p className="mt-1 max-w-2xl text-sm text-ink-muted">
-            Stellen Sie sich eine Auswertung selbst zusammen: Datenquelle, Spalten, Filter und
-            Gruppierung über einen Zeitraum. Das Ergebnis lässt sich als CSV, Excel oder PDF mit
-            GoBD-Hinweiskopf sichern.
+            {t('analytics.customReport.subtitle')}
           </p>
         </div>
-        <div className="flex shrink-0 gap-2">
+        <div className="flex max-w-full flex-wrap gap-2">
           <Button
             type="button"
             variant="secondary"
             size="sm"
-            aria-label="30 Tage zurück"
+            aria-label={t('common.shiftBack30')}
             onClick={() => onVerschieben?.(-30)}
           >
-            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-            30 Tage zurück
+            <ChevronLeft className="me-1.5 h-4 w-4" aria-hidden="true" />
+            {t('common.shiftBack30')}
           </Button>
           <Button
             type="button"
             variant="secondary"
             size="sm"
-            aria-label="30 Tage vor"
+            aria-label={t('common.shiftForward30')}
             onClick={() => onVerschieben?.(30)}
           >
-            30 Tage vor
-            <ChevronRight className="h-4 w-4" aria-hidden="true" />
+            {t('common.shiftForward30')}
+            <ChevronRight className="ms-1.5 h-4 w-4" aria-hidden="true" />
           </Button>
         </div>
       </CardHeader>
@@ -224,7 +224,7 @@ export function WunschberichtAnsicht({
                     onSpec({ ...spec, filter: [...spec.filter, neuerFilter(katalog, spec.quelle)] })
                   }
                 >
-                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  <Plus className="me-1.5 h-4 w-4" aria-hidden="true" />
                   Filter hinzufügen
                 </Button>
               </div>

@@ -10,7 +10,7 @@ in the same transaction.
 A day with stamps beats the sheet: a submission that touches such a day is
 refused (409 with the affected days) instead of counting twice.
 """
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional
 from uuid import UUID
 
@@ -66,7 +66,7 @@ class StundenzettelWorkflow(StundenzettelBasisService):
             )
         bogen.gesamt_stunden = gesamt_stunden(positionen)
         bogen.status = "abgegeben"
-        bogen.abgegeben_am = datetime.utcnow()
+        bogen.abgegeben_am = datetime.now(timezone.utc)
         bogen.abgegeben_von = user_id
         bogen.notiz = notiz
         await self.audit.log(
@@ -101,7 +101,7 @@ class StundenzettelWorkflow(StundenzettelBasisService):
                 403, "Der eigene Stundenzettel kann nicht selbst freigegeben werden."
             )
         bogen.status = "freigegeben"
-        bogen.freigegeben_am = datetime.utcnow()
+        bogen.freigegeben_am = datetime.now(timezone.utc)
         bogen.freigegeben_von = user_id
         bogen.freigegeben_notiz = notiz
         await self.recalc(
@@ -134,7 +134,7 @@ class StundenzettelWorkflow(StundenzettelBasisService):
         self.erwarte(bogen, "abgegeben")
         grund = pruefe_grund(grund)
         bogen.status = "entwurf"
-        bogen.zurueckgegeben_am = datetime.utcnow()
+        bogen.zurueckgegeben_am = datetime.now(timezone.utc)
         bogen.zurueckgegeben_von = user_id
         bogen.zurueckgabe_grund = grund
         await self.audit.log(
@@ -166,7 +166,7 @@ class StundenzettelWorkflow(StundenzettelBasisService):
         self.erwarte(bogen, "freigegeben")
         grund = pruefe_grund(grund)
         bogen.status = "storniert"
-        bogen.storniert_am = datetime.utcnow()
+        bogen.storniert_am = datetime.now(timezone.utc)
         bogen.storniert_von = user_id
         bogen.storno_grund = grund
         await self.recalc(

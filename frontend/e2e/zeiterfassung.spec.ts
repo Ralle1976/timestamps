@@ -21,7 +21,29 @@ test.describe('Zeiterfassung Stempeln + Storno', () => {
   test('stempelt kommen/Pause/Pause-Ende/gehen und storniert den geht-Eintrag', async ({
     page,
   }) => {
-    await loginAsAdmin(page);
+    const kommenBtn = page.getByTestId('stamp-btn-kommen');
+    const gehenBtn = page.getByTestId('stamp-btn-gehen');
+    const pauseStartBtn = page.getByTestId('stamp-btn-pause-start');
+    const pauseEndeBtn = page.getByTestId('stamp-btn-pause-ende');
+
+    // The dashboard asks GET /zeiterfassung/meine/status twice (store and
+    // rest-period hook), and the card keeps its default "Kommen" until the
+    // store's answer is in. Wait for the button that belongs to the server's
+    // status, not for a response: a second run inside the same open shift would
+    // otherwise stamp on that default.
+    const statusAntwort = page.waitForResponse(
+      (response) =>
+        response.request().method() === 'GET' &&
+        response.url().includes('/zeiterfassung/meine/status'),
+      // covers the form login, including its 62 s wait on a rate-limited client
+      { timeout: 90_000 }
+    );
+    const [, antwort] = await Promise.all([loginAsAdmin(page), statusAntwort]);
+    expect(antwort.ok()).toBe(true);
+    const { status } = (await antwort.json()) as { status: string };
+    const hauptknopf =
+      status === 'laeuft' ? pauseStartBtn : status === 'pause' ? pauseEndeBtn : kommenBtn;
+    await expect(hauptknopf).toBeVisible({ timeout: 10_000 });
 
     const dismissGpsIfOpen = async () => {
       const skipGps = page.getByRole('button', { name: /Ohne Standort stempeln/i });
@@ -29,11 +51,6 @@ test.describe('Zeiterfassung Stempeln + Storno', () => {
         await skipGps.click();
       }
     };
-
-    const kommenBtn = page.getByTestId('stamp-btn-kommen');
-    const gehenBtn = page.getByTestId('stamp-btn-gehen');
-    const pauseStartBtn = page.getByTestId('stamp-btn-pause-start');
-    const pauseEndeBtn = page.getByTestId('stamp-btn-pause-ende');
 
     if (await pauseEndeBtn.isVisible().catch(() => false)) {
       await pauseEndeBtn.click();

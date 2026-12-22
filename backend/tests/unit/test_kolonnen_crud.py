@@ -86,7 +86,7 @@ def fake_repo():
         add_mitglied=AsyncMock(side_effect=lambda **kw: mitglied_obj(**{
             k: v for k, v in kw.items() if k != "tenant_id"
         })),
-        remove_mitglied=AsyncMock(return_value=None),
+        remove_mitglied=AsyncMock(return_value=(mitglied_obj(), False)),
         get_mitarbeiter=AsyncMock(return_value=None),
     )
 
@@ -373,6 +373,7 @@ async def test_remove_member_mit_audit(monkeypatch):
     m = mitglied_obj(kolonne_id=k.id)
     repo.get = AsyncMock(return_value=k)
     repo.get_mitgliedschaft = AsyncMock(return_value=m)
+    repo.remove_mitglied = AsyncMock(return_value=(m, True))
     h = Harness(monkeypatch, repo)
 
     result = await kolonnen_mod.remove_kolonne_member(
@@ -387,6 +388,8 @@ async def test_remove_member_mit_audit(monkeypatch):
     kwargs = repo.remove_mitglied.await_args.kwargs
     assert kwargs["kolonne_id"] == k.id and kwargs["user_id"] == m.user_id
     assert h.audit.log.await_args.kwargs["aktion"] == "remove_kolonne_member"
+    # das Audit nennt den Zustand davor: die Alt-Spalte wurde geleert
+    assert h.audit.log.await_args.kwargs["alt_wert"]["haupt_kolonne_geleert"] is True
     h.db.commit.assert_awaited_once()
 
 
@@ -488,9 +491,10 @@ async def test_repo_remove_mitglied_cleart_legacy():
     )
 
     repo = KolonneRepo(session)
-    removed = await repo.remove_mitglied(
+    removed, geleert = await repo.remove_mitglied(
         tenant_id=TENANT, kolonne_id=kolonne_id, user_id=mitarbeiter.id
     )
     assert removed.ist_haupt is True
+    assert geleert is True
     assert mitarbeiter.kolonne_id is None  # Legacy mitgeleert
     session.delete.assert_awaited_once()

@@ -6,7 +6,7 @@ Kilometer, Verpflegungsmehraufwand (VMA, R 9.11 LStR) und Ausloese 1:1 zur
 Auftragsbuchung (Schicht B, ``zeiteintrag_leistungen``). Die Kern-Schicht-B-
 Tabelle bleibt unveraendert - das Modul haengt als eigene Tabelle daneben.
 """
-from datetime import datetime
+from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Optional
 from uuid import UUID, uuid4
@@ -135,15 +135,15 @@ class AussendienstBuchung(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()"),
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()"),
-        onupdate=datetime.utcnow,
+        onupdate=lambda: datetime.now(timezone.utc),
     )
 
     zeitbuchung: Mapped["Zeitbuchung"] = relationship("Zeitbuchung")

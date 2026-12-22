@@ -14,6 +14,7 @@ import { getAccessToken, getRefreshToken, setTokens, clearTokens } from './token
 import { clearApiCache } from './apiCache';
 import { recordApiFailure } from '../utils/telemetry';
 import { getLoginPath } from '../utils/adminPortal';
+import { validationItemText } from './validationText';
 import type { APIError, LoginResponse } from '../types';
 
 const rawApiBase = import.meta.env.VITE_API_BASE_URL as string | undefined;
@@ -41,6 +42,11 @@ export const authClient = createBaseClient();
 // damit nur EIN /auth/refresh-Call abgesetzt wird (Refresh-Token rotiert!).
 let refreshPromise: Promise<string | null> | null = null;
 
+/** Whether a failed refresh says nothing about the refresh token: no answer, timeout, rate limit, server error. */
+function refreshFailedInPassing(status: number): boolean {
+  return status === 0 || status === 408 || status === 429 || status >= 500;
+}
+
 function refreshAccessToken(): Promise<string | null> {
   if (!refreshPromise) {
     const refreshToken = getRefreshToken();
@@ -54,7 +60,10 @@ function refreshAccessToken(): Promise<string | null> {
         setTokens(data.access_token, data.refresh_token);
         return data.access_token;
       })
-      .catch(() => {
+      .catch((error) => {
+        // #237: only the server rejecting the token is final. A passing failure
+        // keeps the token; the caller sees the reason and can try again.
+        if (refreshFailedInPassing(getErrorStatus(error))) throw error;
         clearTokens();
         return null;
       })
@@ -161,8 +170,19 @@ apiClient.interceptors.response.use(
   async (error: AxiosError<APIError>) => {
     const config = error.config as RetriableConfig | undefined;
 
+    // A canceled request (a newer one is running, or the component is gone) is not a failure.
+    if (axios.isCancel(error)) return Promise.reject(error);
+
     if (error.response?.status === 401 && config && !config._retry) {
-      const newToken = await refreshAccessToken();
+      let newToken: string | null;
+      try {
+        newToken = await refreshAccessToken();
+      } catch (refreshError) {
+        // #237: the refresh failed for a passing reason – tokens stay, nobody
+        // is logged out; the request ends with that reason, not with the 401.
+        recordAxiosFailure(refreshError as AxiosError<APIError>);
+        return Promise.reject(refreshError);
+      }
       if (newToken) {
         config._retry = true;
         config.headers.Authorization = `Bearer ${newToken}`;
@@ -231,7 +251,8 @@ apiClient.interceptors.response.use(
 /**
  * Extract a readable message from a FastAPI detail value.
  * detail kann sein: string, {message, regel} (z.B. ArbZG-422) oder eine
- * Pydantic-Validierungsliste [{loc, msg}, ...]. Auch Blob-Exporte nutzen
+ * Pydantic-Validierungsliste [{type, loc, msg}, ...]; deren englische
+ * Standardtexte werden übersetzt (validationText.ts). Auch Blob-Exporte nutzen
  * dies (dort muss der Fehler-Body erst gelesen werden, siehe analyticsService).
  */
 export function detailToMessage(detail: unknown): string | null {
@@ -239,7 +260,7 @@ export function detailToMessage(detail: unknown): string | null {
   if (typeof detail === 'string') return detail;
   if (Array.isArray(detail)) {
     const msgs = detail
-      .map((item) => (typeof item === 'object' && item !== null && 'msg' in item ? String((item as { msg: unknown }).msg) : null))
+      .map((item) => (typeof item === 'object' && item !== null ? validationItemText(item) : null))
       .filter((m): m is string => m !== null);
     return msgs.length > 0 ? msgs.join('; ') : null;
   }
@@ -276,7 +297,9 @@ export function getErrorMessage(error: unknown): string {
     const detail = axiosError.response?.data?.detail as unknown;
     const fallback = (axiosError.response?.data as { error?: unknown } | undefined)?.error;
     const fallbackMessage = typeof fallback === 'string' ? fallback : null;
-    const backendMessage = detailToMessage(detail) || fallbackMessage;
+    // „Internal Server Error“ ist Starlettes Standardtext für 5xx, keine Begründung
+    const stockText = status !== undefined && status >= 500 && detail === 'Internal Server Error';
+    const backendMessage = stockText ? null : detailToMessage(detail) || fallbackMessage;
     if (backendMessage) {
       return backendMessage;
     }
@@ -288,7 +311,14 @@ export function getErrorMessage(error: unknown): string {
       return 'Der Server ist nicht erreichbar. Bitte Verbindung prüfen und erneut versuchen.';
     }
     if (status !== undefined && status >= 500) {
-      return `Der Server hat einen internen Fehler (HTTP ${status}). Bitte später erneut versuchen.`;
+      const dataObj = axiosError.response.data as { request_id?: unknown } | undefined;
+      const bodyReqId =
+        typeof dataObj?.request_id === 'string' && dataObj.request_id.trim()
+          ? dataObj.request_id.trim()
+          : undefined;
+      const requestId = extractRequestId(axiosError) ?? bodyReqId;
+      const ref = requestId ? `, Referenz: ${requestId}` : '';
+      return `Der Server hat einen internen Fehler (HTTP ${status}${ref}). Bitte später erneut versuchen.`;
     }
 
     return axiosError.message || 'Ein Fehler ist aufgetreten';

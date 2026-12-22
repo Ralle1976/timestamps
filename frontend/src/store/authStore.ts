@@ -19,7 +19,7 @@ import {
 } from '../services/authService';
 import { loginWithPasskeyApi } from '../services/passkeyService';
 import { getAccessToken, setTokens, clearTokens } from '../services/tokenStorage';
-import { getErrorMessage } from '../services/api';
+import { getErrorStatus, getErrorMessage } from '../services/api';
 
 import type { AuthUser, MfaLoginChallenge, LoginResponse } from '../types';
 
@@ -39,6 +39,12 @@ interface AuthState {
   isAuthenticated: boolean;
   isLoading: boolean;
   error: string | null;
+  // Letzte Sitzungsprüfung, die nicht an einer 401 scheiterte (Netzwerk, 5xx,
+  // Rate-Limit). Sagt nichts über die Anmeldung — ProtectedRoute zeigt ihn mit
+  // „Erneut versuchen“, statt ins Login zu schicken.
+  checkAuthError: string | null;
+  // Die Sitzungsprüfung dieser Seitenladung hat noch nicht geantwortet.
+  checkAuthPending: boolean;
 
   // Actions
   login: (email: string, password: string, tenantSlug?: string) => Promise<void>;
@@ -59,6 +65,14 @@ interface AuthState {
 // ProtectedRoute ruft checkAuth bei jedem Mount — nach erfolgreicher
 // Validierung einmal pro Session überspringen (spart /auth/me-Calls).
 let authValidated = false;
+// Wechselt bei jeder Bestätigung und jedem Abmelden: Antwortet eine ältere
+// Prüfung erst danach, gehört sie zur vorherigen Sitzung und wird verworfen.
+let sitzung = 0;
+
+function sitzungBestaetigen(): void {
+  authValidated = true;
+  sitzung += 1;
+}
 
 async function runPasswordLogin(
   set: (partial: Partial<AuthState>) => void,
@@ -75,8 +89,8 @@ async function runPasswordLogin(
       throw new MfaChallengeRequired(data);
     }
     setTokens(data.access_token, data.refresh_token);
-    authValidated = true;
-    set({ user: data.user, isAuthenticated: true, isLoading: false, error: null });
+    sitzungBestaetigen();
+    set({ user: data.user, isAuthenticated: true, isLoading: false, error: null, checkAuthError: null, checkAuthPending: false });
   } catch (error) {
     set({ isLoading: false });
     throw error;
@@ -90,6 +104,8 @@ export const useAuthStore = create<AuthState>()(
       isAuthenticated: false,
       isLoading: false,
       error: null,
+      checkAuthError: null,
+      checkAuthPending: true,
       login: (email: string, password: string, tenantSlug?: string) =>
         runPasswordLogin(set, loginApi, email, password, tenantSlug),
 
@@ -105,8 +121,8 @@ export const useAuthStore = create<AuthState>()(
         try {
           const data = await loginWithPasskeyApi(portal, email, tenantSlug);
           setTokens(data.access_token, data.refresh_token);
-          authValidated = true;
-          set({ user: data.user, isAuthenticated: true, isLoading: false, error: null });
+          sitzungBestaetigen();
+          set({ user: data.user, isAuthenticated: true, isLoading: false, error: null, checkAuthError: null, checkAuthPending: false });
         } catch (error) {
           set({ isLoading: false });
           throw error;
@@ -115,8 +131,8 @@ export const useAuthStore = create<AuthState>()(
 
       completeMfaLogin: (data: LoginResponse) => {
         setTokens(data.access_token, data.refresh_token);
-        authValidated = true;
-        set({ user: data.user, isAuthenticated: true, isLoading: false, error: null });
+        sitzungBestaetigen();
+        set({ user: data.user, isAuthenticated: true, isLoading: false, error: null, checkAuthError: null, checkAuthPending: false });
       },
 
 
@@ -125,8 +141,8 @@ export const useAuthStore = create<AuthState>()(
         try {
           const data = await demoLoginApi(rolle);
           setTokens(data.access_token, data.refresh_token);
-          authValidated = true;
-          set({ user: data.user, isAuthenticated: true, isLoading: false, error: null });
+          sitzungBestaetigen();
+          set({ user: data.user, isAuthenticated: true, isLoading: false, error: null, checkAuthError: null, checkAuthPending: false });
         } catch (error) {
           const message = getErrorMessage(error);
           set({ user: null, isAuthenticated: false, isLoading: false, error: message });
@@ -144,7 +160,8 @@ export const useAuthStore = create<AuthState>()(
         }
         clearTokens();
         authValidated = false;
-        set({ user: null, isAuthenticated: false, isLoading: false, error: null });
+        sitzung += 1;
+        set({ user: null, isAuthenticated: false, isLoading: false, error: null, checkAuthError: null, checkAuthPending: false });
       },
 
       setUser: (user: AuthUser | null) => {
@@ -156,25 +173,41 @@ export const useAuthStore = create<AuthState>()(
       },
 
       checkAuth: async () => {
+        // Bis zum ersten Ergebnis ist checkAuthPending wahr: geschützte Routen
+        // warten, statt am gespeicherten isAuthenticated ins Login zu schicken
+        // oder die Seite vor der bestätigten Rolle zu rendern.
         if (!getAccessToken()) {
           authValidated = false;
-          set({ user: null, isAuthenticated: false, isLoading: false });
+          set({ user: null, isAuthenticated: false, isLoading: false, checkAuthError: null, checkAuthPending: false });
           return;
         }
-        if (authValidated) return;
+        if (authValidated) {
+          set({ checkAuthPending: false });
+          return;
+        }
 
-        if (!get().isAuthenticated) {
-          set({ isLoading: true });
+        const sitzungBeiStart = sitzung;
+        // Beim Wiederholen räumt der Ladezustand den Hinweis beiseite.
+        if (!get().isAuthenticated || get().checkAuthError) {
+          set({ isLoading: true, checkAuthError: null, checkAuthPending: true });
         }
         try {
           const user = await fetchMe();
-          authValidated = true;
-          set({ user, isAuthenticated: true, isLoading: false });
-        } catch {
+          if (sitzungBeiStart !== sitzung) return;
+          sitzungBestaetigen();
+          set({ user, isAuthenticated: true, isLoading: false, checkAuthError: null, checkAuthPending: false });
+        } catch (error) {
+          if (sitzungBeiStart !== sitzung) return;
           // /me endete trotz Refresh-Versuch in 401 — api.ts hat bereits
           // Tokens gelöscht und zum Login-Portal des Kontos redirected; hier nur Zustand leeren.
-          authValidated = false;
-          set({ user: null, isAuthenticated: false, isLoading: false });
+          if (getErrorStatus(error) === 401) {
+            authValidated = false;
+            set({ user: null, isAuthenticated: false, isLoading: false, checkAuthError: null, checkAuthPending: false });
+            return;
+          }
+          // Netzwerk, 5xx oder Rate-Limit sagen nichts über die Sitzung: Tokens und
+          // gespeicherte Anmeldung bleiben, die Prüfung lässt sich wiederholen.
+          set({ isLoading: false, checkAuthError: getErrorMessage(error), checkAuthPending: false });
         }
       },
     }),

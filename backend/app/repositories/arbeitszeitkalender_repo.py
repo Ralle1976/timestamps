@@ -8,7 +8,7 @@ dem Audit-Log verknüpft (siehe audit_repo).
 Multi-Tenancy: Jede Query erzwingt `tenant_id`-Filterung aus dem JWT,
 nie aus Request-Body oder Query-Parametern.
 """
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from decimal import Decimal
 from typing import List, Optional
 from uuid import UUID
@@ -52,7 +52,7 @@ class ArbeitszeitkalenderRepo:
         kalender.arbeitstage = arbeitstage
         kalender.soll_wochenstunden = soll_wochenstunden
         kalender.gueltig_ab = gueltig_ab
-        kalender.updated_at = datetime.utcnow()
+        kalender.updated_at = datetime.now(timezone.utc)
         await self.session.flush()
         return kalender
 

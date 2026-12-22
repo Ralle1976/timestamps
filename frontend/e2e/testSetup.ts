@@ -66,8 +66,8 @@ export async function loginThroughForm(
 
 /**
  * Make sure the session is authenticated and land on the dashboard.
- * With the storage state from global-setup this needs no request; only when
- * that state is missing or expired the form is used.
+ * With the storage state of the setup project (auth.setup.ts) this needs no
+ * request; only when that state is missing or expired the form is used.
  */
 export async function loginAsAdmin(page: Page): Promise<void> {
   await page.goto('/dashboard');

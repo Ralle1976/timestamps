@@ -276,8 +276,12 @@ python scripts/check_updates.py
 # 4. Run tests
 pytest tests/compatibility/
 
-# 5. Check the lock file (#98): resolvable, every package pip
-#    installs along the way is pinned
+# 5. Check the lock file (#98, #257): it must resolve and say the same as
+#    requirements.txt. After a change to requirements.txt rewrite it first
+#    (in python:3.12-slim; the full command is in the header of the lock):
+#    python scripts/check_lock.py --write
+#    --write also rewrites tests/fixtures/lock_pins.txt. Never edit the lock by
+#    hand: the unit tests compare it with that copy and turn red.
 python scripts/check_lock.py
 
 # 6. Deploy to staging
@@ -353,7 +357,7 @@ pip check
 # Edit requirements_updated.txt
 # Pin conflicting versions
 
-# 4. Check the lock file (#98) - same rule as the CI job
+# 4. Check the lock file (#98, #257) - same rule as the CI job
 #    "Backend Lock File Installable"
 python scripts/check_lock.py
 ```

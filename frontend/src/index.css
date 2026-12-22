@@ -85,7 +85,7 @@
   --zr-accent: #2EC492;
   --zr-accent-hover: #22A87B;
   --zr-accent-subtle: #13261F;
-  --zr-accent-contrast: #111215;
+  --zr-accent-contrast: #111513;
   --zr-accent-text: #43CA9D;
   --zr-success: #86EFAC;
   --zr-warning: #FCD34D;
@@ -110,11 +110,11 @@
   --zr-accent-rgb: 46 196 146;
   --zr-accent-hover-rgb: 34 168 123;
   --zr-accent-subtle-rgb: 19 38 31;
-  --zr-accent-contrast-rgb: 17 18 21;
+  --zr-accent-contrast-rgb: 17 21 19;
   --zr-accent-text-rgb: 67 202 157;
-  --zr-accent-100-rgb: 26 64 55;
-  --zr-accent-200-rgb: 30 88 72;
-  --zr-accent-300-rgb: 34 118 92;
+  --zr-accent-100-rgb: 24 63 49;
+  --zr-accent-200-rgb: 28 88 67;
+  --zr-accent-300-rgb: 33 117 89;
   --zr-accent-400-rgb: 79 205 163;
   --zr-accent-500-rgb: 63 201 155;
   --zr-accent-800-rgb: 113 215 181;
@@ -620,6 +620,75 @@
   }
 }
 
+/* Freie Höhe über der fixen Smartphone-Bottom-Nav (Navigation.tsx: h-16; im kurzen
+   Landscape 48 px, s. .zr-landscape-bottom-nav; ab md gibt es keine Bottom-Nav mehr).
+   VrStage klebt ihre Statusleiste sticky in diesen Abstand, damit sie auf Handy und
+   Landscape nie hinter der Navigation verschwindet. bündig zur Nav-Kante = exakt deren
+   Höhe; der Safe-Area-Inset wirkt darunter weiter über das body-Padding. */
+:root {
+  --zr-bottom-nav: 0rem;
+}
+
+@media (max-width: 767.98px) {
+  :root {
+    --zr-bottom-nav: 4rem;
+  }
+}
+
+@media (max-width: 767.98px) and (max-height: 450px) and (orientation: landscape) {
+  :root {
+    --zr-bottom-nav: 3rem;
+  }
+}
+
+/* Kurze Landscape-Viewports (z. B. 852×393): min-h-[300px] der Bühne frisst die ganze
+   sichtbare Höhe. Dort schrumpft der Canvas auf ~46 % der Höhe, damit Bühne UND
+   Statusleiste gemeinsam auf einen Blick nutzbar bleiben. */
+@media (max-height: 450px) and (orientation: landscape) {
+  .zr-vr-stage-host {
+    height: 46vh !important;
+    min-height: 11rem !important;
+  }
+
+  /* Landscape-Handys sind breit (ab md) aber niedrig — die 11-px-Desktopzeile wäre
+     dort unleser. Deshalb zeigt der kurze Landscape den 2D-Klartext-Block. */
+  .zr-vr-status-zeile {
+    display: none !important;
+  }
+
+  .zr-vr-status-block {
+    display: block !important;
+  }
+
+  /* Statuszeile zweispaltig statt untereinander: Modus/Ziel und Fläche/Steuerung
+     teilen sich eine Zeile, der Block bleibt niedrig. */
+  .zr-vr-status-grid {
+    grid-template-columns: auto 1fr auto 1fr;
+    column-gap: 0.75rem;
+  }
+
+  /* Die fünf Stationen brauchen mehr als eine Spalte: ihre Zeile läuft bis zum rechten Rand. */
+  .zr-vr-stationen {
+    grid-column: 2 / -1;
+  }
+
+  /* Einleitender Fließtext frisst im kurzen Landscape gut ein Viertel der Höhe. */
+  .zr-landscape-versteckt {
+    display: none !important;
+  }
+}
+
+/* Kurze Landscape ab md (z. B. 852×393): hier gibt es keine Bottom-Nav, die die
+   Statusleiste verdecken könnte. Sticky würde sie aber über den Canvas schieben und
+   die Bühne komplett zudecken — deshalb bleibt sie dort im Fluss direkt unter der
+   Bühne (Bühne + Status passen gemeinsam in die Höhe). Schmale Landscape-Handys
+   (< 768 px) behalten sticky, damit die Statusleiste nie hinter der Bottom-Nav hängt. */
+@media (max-height: 450px) and (orientation: landscape) and (min-width: 768px) {
+  .zr-vr-status-leiste {
+    position: static !important;
+  }
+}
+
 /* Hinweis-Toaster (layouts/HinweisToaster.tsx): unter dem Header, damit mehrzeilige
    Hinweise die Stempel-Buttons dort nicht verdecken. 120 px = unter dem
    zweizeiligen Smartphone-Header (118 px) und unter zwei einzeiligen Toasts der
@@ -640,3 +709,14 @@
 }
 
 /* Optische Stil-Varianten (saas_modern, leitstand_kompakt, kontrast_barrierefrei): theme/uiVariants.css */
+
+/* RTL-Schutz (#276): Unübersetzte deutsche Texte behalten unter dir="rtl" ihre
+   natürliche Zahlen- und Satzzeichenreihenfolge (unicode-bidi: plaintext), während
+   arabische Übersetzungen rechtsläufig bleiben. */
+[dir="rtl"] :where(
+  div, p, span, label, h1, h2, h3, h4, h5, h6,
+  li, td, th, dt, dd, summary, legend, figcaption, blockquote,
+  bdi, strong, em, small, code, time, button, a, input, textarea
+) {
+  unicode-bidi: plaintext;
+}

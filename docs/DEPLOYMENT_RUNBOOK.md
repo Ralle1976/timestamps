@@ -50,6 +50,12 @@ docker compose -f docker-compose.server.yml exec \
 
 Vor produktiven Migrationen empfiehlt sich eine Generalprobe gegen eine Dump-Kopie (`scripts/rehearsal_db.sh` -> `REHEARSAL_DB=timestamps-rehearsal-db sh scripts/run_migration.sh` -> Smoke-Check `scripts/e2e_smoke.py`). Siehe ergänzend [`../docs/deployment/RELEASE.md`](../docs/deployment/RELEASE.md).
 
+### Rollback-Regel (verbindlich)
+
+- `alembic downgrade` höchstens bis zur Revision `a8b9c0d1e2f3` (Schritt 52 von 58, Stand v1.5.0): `alembic downgrade a8b9c0d1e2f3`.
+- Die Downgrades von Schritt 51 und 52 löschen Tabellen, Spalten und Zeilen; sie laufen nie. Alles, was tiefer zurück müsste, wird aus dem Dump wiederhergestellt (Abschnitt 4) oder aus leerem Schema neu aufgebaut (`DROP SCHEMA public CASCADE` einschließlich `alembic_version`, danach `upgrade head`).
+- `downgrade base` mit anschließendem `upgrade head` ist kein Rollback-Weg: Die Alt-Tabellen vor Alembic bleiben stehen, der Aufbau ist nicht schema-identisch zu dem aus leerer Datenbank (Generalprobe: 28 Objekte fehlen).
+
 ---
 
 ## 4. Backup, Rotation & Restore-Verifikation (GoBD)

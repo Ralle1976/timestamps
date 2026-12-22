@@ -11,3 +11,5 @@ export * from './useTeam';
 export * from './useAntrag';
 export * from './useModuleFlags';
 export * from './useGpsStamp';
+export * from './useJahrFeld';
+export * from './useFokusInsBild';

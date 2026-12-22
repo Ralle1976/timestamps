@@ -1,129 +1,49 @@
 """
 TimeStamps Backend - Urlaubskonto-Service (MS 12)
 
-Jahres-Urlaubskonto: anteiliger Anspruch bei Ein-/Austritt (1/12 je
-voller Beschäftigungsmonat, §3-BUrlG-Logik), Resturlaub mit Verfall
-(§7 BUrlG, Standard 31.03.), Verbrauch aus genehmigten 'urlaub'-Anträgen
-(Arbeitstage ohne Wochenenden/Feiertage/Betriebsferien) und Team-
-Kollisionsprüfung für Antrag/Genehmigung.
-
-Die Tag-Berechnung nutzt die pure Feiertags-/Arbeitstage-Engine aus
-app.services.feiertagskalender und den tenant-eigenen
-Arbeitszeitkalender (Wochenarbeitstage + gepflegte Feiertage).
+Jahres-Urlaubskonto gegen die Datenbank: Kalender-/Feiertags-Kontext des
+Tenants, Verbrauch aus genehmigten 'urlaub'-Anträgen, Konto-Stand und
+-pflege sowie die Team-Kollisionsprüfung für Antrag/Genehmigung. Die
+pure Anspruch- und Arbeitstage-Rechnung liegt in
+app.services.urlaubskonto_engine, der Batch fuer viele Konten in
+app.services.urlaubskonto_batch_service.
 """
-import calendar
-from datetime import date, timedelta
-from decimal import Decimal, ROUND_HALF_UP
-from typing import List, Optional, Sequence, Tuple
+from datetime import date
+from decimal import Decimal
+from typing import List, Optional, Tuple
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.antrag import Antrag
 from app.models.arbeitszeitkalender import Arbeitszeitkalender, WOCHENTAGE
-from app.models.kolonne_mitglied import KolonneMitglied
 from app.models.mitarbeiter import Mitarbeiter
 from app.models.urlaubskonto import Urlaubskonto
 from app.models.wave5 import KontoBewegung
 from app.models.zeitmodell import MitarbeiterZeitmodell, Zeitmodell
 from app.repositories.arbeitszeitkalender_repo import ArbeitszeitkalenderRepo
+from app.repositories.kolonne_repo import KolonneRepo
+from app.schemas.urlaubskonto import pruefe_beschaeftigungsfenster
 from app.services.abwesenheitskatalog_service import (
     betriebsferien_lesen,
     genehmigte_urlaubs_antraege_im_zeitraum,
 )
-from app.services.feiertagskalender import FeiertagInfo, arbeitstage_fuer_zeitraum
+from app.services.feiertagskalender import FeiertagInfo
+from app.services.urlaubskonto_engine import (
+    anteiliger_anspruch,
+    arbeitstage_aus_zeitmodell,
+    arbeitstage_im_zeitraum,
+    standard_verfallen_am,
+)
 
-
-def anteiliger_anspruch_wochenmodell(
-    jahresanspruch: Decimal,
-    arbeitstage_pro_woche: int,
-    referenz_arbeitstage_pro_woche: int = 5,
-) -> Decimal:
-    """Rechnet einen Jahresurlaubsanspruch (Standard 5-Tage-Woche) auf Teil-/Vollzeit-Wochentage um."""
-    if arbeitstage_pro_woche <= 0 or referenz_arbeitstage_pro_woche <= 0:
-        return Decimal("0.0")
-    skaliert = (
-        Decimal(jahresanspruch)
-        * Decimal(arbeitstage_pro_woche)
-        / Decimal(referenz_arbeitstage_pro_woche)
-    )
-    return skaliert.quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
-
-
-def anteiliger_anspruch(
-    jahresanspruch: Decimal,
-    jahr: int,
-    eintrittsdatum: Optional[date] = None,
-    austrittsdatum: Optional[date] = None,
-    *,
-    wochenarbeitstage: Optional[int] = None,
-    referenz_wochenarbeitstage: int = 5,
-) -> Decimal:
-    """Anteiliger Jahresanspruch: 1/12 je voller Beschäftigungsmonat im
-    Kalenderjahr (§3 BUrlG-Logik). Ein Monat zählt, wenn der ganze
-    Kalendermonat im Beschäftigungszeitraum liegt — kaufmännisch gerundet
-    auf eine Dezimalstelle. Optional Umrechnung auf Teilzeit/4-/6-Tage-Woche."""
-    basis = (
-        anteiliger_anspruch_wochenmodell(
-            jahresanspruch, wochenarbeitstage, referenz_wochenarbeitstage
-        )
-        if wochenarbeitstage is not None
-        else Decimal(jahresanspruch)
-    )
-    jahres_anfang, jahres_ende = date(jahr, 1, 1), date(jahr, 12, 31)
-    start = max(eintrittsdatum, jahres_anfang) if eintrittsdatum else jahres_anfang
-    ende = min(austrittsdatum, jahres_ende) if austrittsdatum else jahres_ende
-    if start > ende:
-        return Decimal("0.0")
-    monate = 0
-    for m in range(1, 13):
-        monats_anfang = date(jahr, m, 1)
-        monats_ende = date(jahr, m, calendar.monthrange(jahr, m)[1])
-        if start <= monats_anfang and ende >= monats_ende:
-            monate += 1
-    anteilig = basis * Decimal(monate) / Decimal(12)
-    return anteilig.quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
-
-
-def standard_verfallen_am(jahr: int) -> date:
-    """Standard-Verfallsdatum des Resturlaubs: 31.03. des Folgejahres (§7 BUrlG)."""
-    return date(jahr + 1, 3, 31)
+FENSTERFELDER = frozenset({"eintrittsdatum", "austrittsdatum"})
 
 
 # =============================================================================
 # Arbeitstage-Kontext (Kalender + Feiertage + Betriebsferien des Tenants)
 # =============================================================================
-
-
-def arbeitstage_aus_zeitmodell(
-    konfiguration: Optional[dict],
-    regelwerk: Optional[dict] = None,
-) -> Optional[frozenset[int]]:
-    """Extrahiert die gueltigen Wochentag-Indizes (0=Mo..6=So) aus einem Zeitmodell."""
-    if isinstance(konfiguration, dict):
-        tage_raw = konfiguration.get("arbeitstage")
-        if isinstance(tage_raw, (list, tuple, set, frozenset)) and tage_raw:
-            indizes: set[int] = set()
-            for item in tage_raw:
-                if isinstance(item, int) and 0 <= item <= 6:
-                    indizes.add(item)
-                elif isinstance(item, str):
-                    key = item.strip().lower()
-                    if key in WOCHENTAGE:
-                        indizes.add(WOCHENTAGE.index(key))
-            if indizes:
-                return frozenset(indizes)
-
-    if isinstance(regelwerk, dict):
-        wt_min = regelwerk.get("weekly_target_min_by_weekday")
-        if isinstance(wt_min, (list, tuple)) and len(wt_min) >= 5:
-            indizes = {
-                idx for idx, val in enumerate(wt_min[:7]) if isinstance(val, (int, float)) and val > 0
-            }
-            if indizes:
-                return frozenset(indizes)
-    return None
 
 
 async def mitarbeiter_zeitmodell_slices(
@@ -171,7 +91,7 @@ async def konto_kontext(
 ) -> dict:
     """Kalender-/Feiertags-Kontext des Tenants (plus Mitarbeiter-Zeitmodell) fuer die
     Arbeitstage-Berechnung eines Jahres. betriebsferien werden als Jahres-Slices
-    ergänzt (siehe _betriebsferien_zeitraeume)."""
+    ergänzt (siehe betriebsferien_zeitraeume)."""
     repo = ArbeitszeitkalenderRepo(db)
     kalender: Optional[Arbeitszeitkalender] = await repo.get_kalender(tenant_id=tenant_id)
     arbeitstage_set: Optional[frozenset[int]] = None
@@ -185,7 +105,7 @@ async def konto_kontext(
         for f in feiertage
         if f.datum.year == jahr
     ]
-    ferien = await _betriebsferien_zeitraeume(db, tenant_id, jahr)
+    ferien = await betriebsferien_zeitraeume(db, tenant_id, jahr)
     zm_slices: List[Tuple[date, Optional[date], frozenset[int]]] = []
     if user_id is not None:
         zm_slices = await mitarbeiter_zeitmodell_slices(db, tenant_id, user_id, jahr)
@@ -197,7 +117,7 @@ async def konto_kontext(
     }
 
 
-async def _betriebsferien_zeitraeume(
+async def betriebsferien_zeitraeume(
     db: AsyncSession, tenant_id: UUID, jahr: int
 ) -> List[tuple[date, date]]:
     """Betriebsferien, auf das Jahresfenster geschnitten."""
@@ -211,53 +131,6 @@ async def _betriebsferien_zeitraeume(
             (max(f.von_datum, jahres_anfang), min(f.bis_datum, jahres_ende))
         )
     return zeitraeume
-
-
-def _arbeitstage_fuer_tag_in_slices(
-    tag: date,
-    default_set: Optional[frozenset[int]],
-    zeitmodell_slices: Sequence[Tuple[date, Optional[date], frozenset[int]]],
-) -> Optional[frozenset[int]]:
-    for von, bis, tage_set in zeitmodell_slices:
-        if von <= tag and (bis is None or tag <= bis):
-            return tage_set
-    return default_set
-
-
-def arbeitstage_im_zeitraum(
-    von_datum: date,
-    bis_datum: date,
-    kontext: dict,
-) -> Decimal:
-    """Urlaubstage eines Zeitraums = Arbeitstage (Zeitmodell vor Tenant-Kalender)
-    abzüglich Feiertage (voll/halb) und Betriebsferien."""
-    zm_slices = kontext.get("zeitmodell_slices") or ()
-    if not zm_slices:
-        return arbeitstage_fuer_zeitraum(
-            von_datum,
-            bis_datum,
-            kontext["arbeitstage_set"],
-            kontext["feiertage"],
-            kontext["betriebsferien"],
-        )
-    if von_datum > bis_datum:
-        return Decimal("0")
-
-    gesamt = Decimal("0")
-    tag = von_datum
-    while tag <= bis_datum:
-        aktives_set = _arbeitstage_fuer_tag_in_slices(
-            tag, kontext["arbeitstage_set"], zm_slices
-        )
-        gesamt += arbeitstage_fuer_zeitraum(
-            tag,
-            tag,
-            aktives_set,
-            kontext["feiertage"],
-            kontext["betriebsferien"],
-        )
-        tag += timedelta(days=1)
-    return gesamt
 
 
 async def verbrauchte_tage(
@@ -320,24 +193,33 @@ async def summe_urlaub_bewegungen(
     return Decimal(str(val))
 
 
-async def konto_stand(
-    db: AsyncSession,
-    tenant_id: UUID,
+def _escape_ilike(term: str) -> str:
+    """Escaped LIKE/ILIKE-Sonderzeichen fuer sichere Teilstringsuche."""
+    return term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
+def stand_berechnen(
     konto: Urlaubskonto,
     *,
+    verbraucht: Decimal,
+    bewegungen: Decimal,
     stichtag: Optional[date] = None,
 ) -> dict:
-    """Aktueller Konto-Stand inkl. anteiligem Anspruch, Verfalls-Sicht
-    auf den Übertrag, Ledger-Bewegungen und verbleibenden Tagen."""
+    """Reine Stand-Berechnung aus vorberechneten Verbrauchs-/Bewegungssummen.
+
+    Bezugsdatum des Übertrags ist der Stichtag (ohne Angabe: heute). Ein
+    abgeschlossenes Jahr wird zu seinem Jahresende gerechnet: Mit dem heutigen
+    Datum gälte sein Übertrag nach dem Verfallsdatum als verfallen, obwohl er
+    in dem Jahr noch dazugehörte, und die Zeile ging nicht auf (#225)."""
     jahr = konto.jahr
-    kontext = await konto_kontext(db, tenant_id, jahr, user_id=konto.user_id)
     anspruch = anteiliger_anspruch(
-        konto.jahresanspruch_tage, jahr,
-        konto.eintrittsdatum, konto.austrittsdatum,
+        konto.jahresanspruch_tage,
+        jahr,
+        konto.eintrittsdatum,
+        konto.austrittsdatum,
     )
-    verbraucht = await verbrauchte_tage(db, tenant_id, konto.user_id, jahr, kontext)
-    bewegungen = await summe_urlaub_bewegungen(db, tenant_id, konto.user_id, jahr)
-    uebertrag_verfallen = (stichtag or date.today()) > konto.verfallen_am
+    bezug = min(stichtag or date.today(), date(jahr, 12, 31))
+    uebertrag_verfallen = bezug > konto.verfallen_am
     uebertrag_wirksam = Decimal("0") if uebertrag_verfallen else konto.uebertrag_tage
     gesamt = anspruch + uebertrag_wirksam + bewegungen
     verbleibend = gesamt - verbraucht
@@ -353,6 +235,27 @@ async def konto_stand(
         "verbleibend_tage": float(verbleibend),
         "gesamtkontingent_tage": float(gesamt),
     }
+
+
+async def konto_stand(
+    db: AsyncSession,
+    tenant_id: UUID,
+    konto: Urlaubskonto,
+    *,
+    stichtag: date | None = None,
+) -> dict:
+    """Aktueller Konto-Stand inkl. anteiligem Anspruch, Verfalls-Sicht
+    auf den Übertrag, Ledger-Bewegungen und verbleibenden Tagen."""
+    jahr = konto.jahr
+    kontext = await konto_kontext(db, tenant_id, jahr, user_id=konto.user_id)
+    verbraucht = await verbrauchte_tage(db, tenant_id, konto.user_id, jahr, kontext)
+    bewegungen = await summe_urlaub_bewegungen(db, tenant_id, konto.user_id, jahr)
+    return stand_berechnen(
+        konto,
+        verbraucht=verbraucht,
+        bewegungen=bewegungen,
+        stichtag=stichtag,
+    )
 
 
 async def konto_holen(
@@ -379,6 +282,76 @@ async def konten_fuer_jahr(
     return list(result.scalars().all())
 
 
+async def konten_fuer_jahr_seite(
+    db: AsyncSession,
+    tenant_id: UUID,
+    jahr: int,
+    *,
+    q: str | None = None,
+    limit: int | None = None,
+    offset: int = 0,
+) -> tuple[list[tuple[Urlaubskonto, str | None, str | None, bool | None]], int]:
+    """Laedt Urlaubskonten inkl. Mitarbeitername/-PNr./-Status, optional gefiltert & paginiert.
+
+    Der Status (Mitarbeiter.is_active) kommt aus demselben JOIN wie Name und
+    Personalnummer; ohne Stammsatz ist er None (#125)."""
+    filters = [
+        Urlaubskonto.tenant_id == tenant_id,
+        Urlaubskonto.jahr == jahr,
+    ]
+    q_clean = (q or "").strip()
+    if q_clean:
+        pattern = f"%{_escape_ilike(q_clean)}%"
+        filters.append(
+            or_(
+                Mitarbeiter.name.ilike(pattern, escape="\\"),
+                Mitarbeiter.personalnummer.ilike(pattern, escape="\\"),
+            )
+        )
+
+    join_cond = (Urlaubskonto.user_id == Mitarbeiter.id) & (Mitarbeiter.tenant_id == tenant_id)
+    total = int(
+        (
+            await db.execute(
+                select(func.count(Urlaubskonto.id))
+                .select_from(Urlaubskonto)
+                .outerjoin(Mitarbeiter, join_cond)
+                .where(*filters)
+            )
+        ).scalar_one()
+        or 0
+    )
+
+    stmt = (
+        select(Urlaubskonto, Mitarbeiter.name, Mitarbeiter.personalnummer, Mitarbeiter.is_active)
+        .outerjoin(Mitarbeiter, join_cond)
+        .where(*filters)
+        .order_by(func.coalesce(Mitarbeiter.name, ""), Urlaubskonto.user_id)
+    )
+    if offset > 0:
+        stmt = stmt.offset(offset)
+    if limit is not None:
+        stmt = stmt.limit(limit)
+
+    rows = (await db.execute(stmt)).all()
+    return [(konto, name, pnr, aktiv) for konto, name, pnr, aktiv in rows], total
+
+
+def is_duplicate_konto_integrity_error(exc: IntegrityError) -> bool:
+    """True when an IntegrityError comes from the unique (tenant_id, user_id, jahr) constraint."""
+    orig = getattr(exc, "orig", None)
+    constraint = getattr(orig, "constraint_name", None)
+    sqlstate = getattr(orig, "sqlstate", None)
+    if constraint == "unique_urlaubskonto_tenant_user_jahr":
+        return True
+    text_all = f"{exc} {orig or ''}".lower()
+    if "unique_urlaubskonto_tenant_user_jahr" in text_all:
+        return True
+    if sqlstate == "23505" or "uniqueviolation" in type(orig).__name__.lower():
+        return "urlaubskont" in text_all or constraint is None
+    return "unique constraint failed: urlaubskonten" in text_all
+
+
 async def konto_erstellen(
     db: AsyncSession,
     tenant_id: UUID,
@@ -394,6 +367,7 @@ async def konto_erstellen(
 ) -> Urlaubskonto:
     if vertreter_id == user_id:
         raise ValueError("Vertreter kann nicht die Person selbst sein")
+    pruefe_beschaeftigungsfenster(eintrittsdatum, austrittsdatum)
     if await konto_holen(db, tenant_id, user_id, jahr) is not None:
         raise ValueError(f"Es existiert bereits ein Urlaubskonto für {jahr}")
     konto = Urlaubskonto(
@@ -408,8 +382,13 @@ async def konto_erstellen(
         verfallen_am=verfallen_am or standard_verfallen_am(jahr),
         notiz=notiz,
     )
-    db.add(konto)
-    await db.flush()
+    try:
+        db.add(konto)
+        await db.flush()
+    except IntegrityError as exc:
+        if is_duplicate_konto_integrity_error(exc):
+            raise ValueError(f"Es existiert bereits ein Urlaubskonto für {jahr}") from exc
+        raise
     return konto
 
 
@@ -431,6 +410,18 @@ async def konto_aktualisieren(
     vertreter = felder.get("vertreter_id")
     if vertreter is not None and vertreter == konto.user_id:
         raise ValueError("Vertreter kann nicht die Person selbst sein")
+    for pflichtfeld in ("jahresanspruch_tage", "uebertrag_tage", "verfallen_am"):
+        if pflichtfeld in felder and felder[pflichtfeld] is None:
+            raise ValueError(f"{pflichtfeld} darf nicht leer sein")
+    # Ein Patch mit nur einem Datum ist für sich gültig und sieht das
+    # gespeicherte andere nicht - hier steht das resultierende Fenster fest.
+    # Ein Patch ohne Datum lässt ein Alt-Fenster in Ruhe, sonst wäre so eine
+    # Zeile nicht mehr zu bearbeiten.
+    if FENSTERFELDER & felder.keys():
+        pruefe_beschaeftigungsfenster(
+            felder.get("eintrittsdatum", konto.eintrittsdatum),
+            felder.get("austrittsdatum", konto.austrittsdatum),
+        )
     for name, wert in felder.items():
         setattr(konto, name, wert)
     await db.flush()
@@ -442,6 +433,13 @@ async def konto_aktualisieren(
 # =============================================================================
 
 
+# Meldung der Zeitraum-Regel; der Prüf-Kontext der Anträge erkennt daran Altdaten.
+ZEITRAUM_UMGEKEHRT = "bis liegt vor von"
+# Name eines Eintrags, dessen Stammsatz nicht zum Mandanten gehört: /urlaubskonto
+# und das Prüf-Panel drucken das Feld fett als Namen – die Kennung gehört nicht dorthin.
+NAME_OHNE_STAMMSATZ = "Person nicht im Mandant"
+
+
 async def kollisionen_pruefen(
     db: AsyncSession,
     tenant_id: UUID,
@@ -449,56 +447,61 @@ async def kollisionen_pruefen(
     von_datum: date,
     bis_datum: date,
 ) -> List[dict]:
-    """Genehmigte Abwesenheiten von Kolleg:innen derselben Kolonne(n) im
-    Zeitraum plus Vertreter-Bezug. Warnung, nicht Block — der
+    """Genehmigte Abwesenheiten von Kolleg:innen derselben Kolonne(n) und der
+    Vertretung aus dem Urlaubskonto im Zeitraum. Warnung, nicht Block — der
     Vorgesetzte entscheidet mit der Kollision im Blick."""
-    # Kolonnen des Antragstellers, deren Gültigkeitsfenster den Zeitraum schneidet
-    result = await db.execute(
-        select(KolonneMitglied.kolonne_id).where(
-            KolonneMitglied.tenant_id == tenant_id,
-            KolonneMitglied.user_id == user_id,
-            (KolonneMitglied.gueltig_von.is_(None)) | (KolonneMitglied.gueltig_von <= bis_datum),
-            (KolonneMitglied.gueltig_bis.is_(None)) | (KolonneMitglied.gueltig_bis >= von_datum),
-        )
+    if bis_datum < von_datum:
+        raise ValueError(ZEITRAUM_UMGEKEHRT)
+    repo = KolonneRepo(db)
+    # Derselbe Kolonnenkreis wie in der Abwesenheitsmatrix (#216): Mitgliedschaft
+    # mit Zeitraum-Überlappung oder Haupt-Kolonne aus der Alt-Spalte.
+    eigene_kolonnen = await repo.kolonnenkreis_im_zeitraum(
+        tenant_id=tenant_id, von=von_datum, bis=bis_datum, user_ids=[user_id]
     )
-    kolonnen_ids = list(result.scalars().all())
-    if not kolonnen_ids:
-        return []
+    kolonnen_ids = sorted(eigene_kolonnen.get(user_id, ()))
 
-    result = await db.execute(
-        select(KolonneMitglied.user_id).where(
-            KolonneMitglied.tenant_id == tenant_id,
-            KolonneMitglied.kolonne_id.in_(kolonnen_ids),
-            KolonneMitglied.user_id != user_id,
+    kollegen_ids = set()
+    if kolonnen_ids:
+        # Kolleg:innen derselben Kolonne(n), die dort im Zeitraum ebenfalls gehören
+        kreis = await repo.kolonnenkreis_im_zeitraum(
+            tenant_id=tenant_id, von=von_datum, bis=bis_datum, kolonne_ids=kolonnen_ids
         )
-    )
-    kollegen_ids = set(result.scalars().all())
-    if not kollegen_ids:
+        kollegen_ids = set(kreis) - {user_id}
+
+    # The deputy from the account is always checked, with or without a Kolonne.
+    konto = await konto_holen(db, tenant_id, user_id, von_datum.year)
+    vertreter_id = konto.vertreter_id if konto else None
+    if vertreter_id == user_id:
+        # Legacy rows only (the service rejects the owner as deputy): the
+        # applicant's own absence is not a collision.
+        vertreter_id = None
+
+    pruef_ids = kollegen_ids | ({vertreter_id} if vertreter_id else set())
+    if not pruef_ids:
         return []
 
     antraege = await genehmigte_urlaubs_antraege_im_zeitraum(
-        db, tenant_id, von_datum, bis_datum, user_ids=sorted(kollegen_ids)
+        db, tenant_id, von_datum, bis_datum, user_ids=sorted(pruef_ids)
     )
     if not antraege:
         return []
 
     betroffene = {a.user_id for a in antraege}
+    # The Antrag rows are tenant-filtered, but antrag.user_id is not bound
+    # to the tenant: a cross-tenant reference must not resolve to a name.
     result = await db.execute(
         select(Mitarbeiter.id, Mitarbeiter.name).where(
-            Mitarbeiter.id.in_(betroffene)
+            Mitarbeiter.tenant_id == tenant_id,
+            Mitarbeiter.id.in_(betroffene),
         )
     )
     namen = {row[0]: row[1] for row in result.all()}
-
-    # Vertreter-Bezug des Antragstellers markieren
-    konto = await konto_holen(db, tenant_id, user_id, von_datum.year)
-    vertreter_id = konto.vertreter_id if konto else None
 
     kollisionen: List[dict] = []
     for a in antraege:
         kollisionen.append({
             "user_id": str(a.user_id),
-            "name": namen.get(a.user_id, str(a.user_id)),
+            "name": namen.get(a.user_id, NAME_OHNE_STAMMSATZ),
             "typ": a.typ,
             "von_datum": a.von_datum,
             "bis_datum": a.bis_datum,

@@ -297,7 +297,7 @@ export const StammdatenSektion: React.FC<Props> = ({
                 isLoading={prueft}
                 onClick={() => void pruefeMuster()}
               >
-                <Eye className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                <Eye className="me-1.5 h-4 w-4" aria-hidden="true" />
                 Muster prüfen &amp; 14-Tage-Vorschau
               </Button>
               <Button
@@ -306,7 +306,7 @@ export const StammdatenSektion: React.FC<Props> = ({
                 size="sm"
                 onClick={() => void anlegenZyklus()}
               >
-                <Plus className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                <Plus className="me-1.5 h-4 w-4" aria-hidden="true" />
                 Zyklus anlegen
               </Button>
             </div>
@@ -436,7 +436,7 @@ export const StammdatenSektion: React.FC<Props> = ({
                   />
                 </label>
                 <Button type="button" variant="primary" size="sm" onClick={() => void anlegenGruppe()}>
-                  <Sparkles className="mr-1.5 h-4 w-4 hidden" aria-hidden="true" />
+                  <Sparkles className="me-1.5 h-4 w-4 hidden" aria-hidden="true" />
                   Gruppe anlegen
                 </Button>
               </div>
@@ -470,12 +470,12 @@ export const StammdatenSektion: React.FC<Props> = ({
                   className="rounded-md border border-ink-border bg-surface px-3 py-2 text-sm"
                 >
                   <span className="font-semibold text-ink">Gruppe {g.name}</span>
-                  <span className="ml-2 font-mono text-xs text-ink-muted">
+                  <span className="ms-2 font-mono text-xs text-ink-muted">
                     {zyklus?.muster ?? '?'} · Offset +{g.gruppen_offset}
                   </span>
                   <span
                     className={cn(
-                      'ml-2 rounded border px-1.5 py-0.5 text-xs font-medium',
+                      'ms-2 rounded border px-1.5 py-0.5 text-xs font-medium',
                       g.kolonne_id
                         ? 'border-ink-border bg-surface-sunken text-ink'
                         : 'border-warning-600/40 bg-warning-50 text-warning-600',

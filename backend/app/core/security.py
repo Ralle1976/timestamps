@@ -3,7 +3,9 @@ TimeStamps Backend - Security & JWT Utilities
 Password hashing, JWT token creation/verification, and authentication helpers
 """
 from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
 from typing import Optional, Dict, Any
+import bcrypt
 import jwt
 from jwt import InvalidTokenError
 from passlib.context import CryptContext
@@ -16,6 +18,12 @@ logger = structlog.get_logger()
 # =============================================================================
 # PASSWORD HASHING (bcrypt)
 # =============================================================================
+
+# passlib 1.7.4 reads bcrypt.__about__.__version__, removed in bcrypt >= 4.1.
+# Expose the real version string so the first hash per process logs cleanly
+# without suppressing genuine passlib.handlers.bcrypt warnings.
+if not hasattr(bcrypt, "__about__"):
+    bcrypt.__about__ = SimpleNamespace(__version__=getattr(bcrypt, "__version__", "unknown"))
 
 # Passlib context for secure password hashing using bcrypt
 # bcrypt is OWASP recommended for password hashing
@@ -342,7 +350,9 @@ def create_tokens_for_user(
     tenant_id: str,
     email: str,
     role: str,
-    token_version: int = 0
+    token_version: int = 0,
+    access_expires_delta: Optional[timedelta] = None,
+    refresh_expires_delta: Optional[timedelta] = None,
 ) -> Dict[str, str]:
     """
     Create both access and refresh tokens for a user.
@@ -375,13 +385,14 @@ def create_tokens_for_user(
     }
 
     # Create tokens
-    access_token = create_access_token(data=payload)
+    access_token = create_access_token(data=payload, expires_delta=access_expires_delta)
     refresh_token = create_refresh_token(
         data={
             "sub": user_id,
             "tenant_id": tenant_id,
             "token_version": token_version,
-        }
+        },
+        expires_delta=refresh_expires_delta,
     )
 
     return {

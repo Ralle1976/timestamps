@@ -6,7 +6,7 @@ JSON/CSV/PDF-Exporter + Facade, extrahiert aus gdpr_export.py
 CSV-Zellen werden gegen Formula-Injection gehaertet.
 """
 from typing import Optional, List
-from datetime import datetime
+from datetime import datetime, timezone
 from uuid import UUID
 import json
 import csv
@@ -111,6 +111,26 @@ class CSVExporter:
                 "Monatsbilanz",
                 f"Soll: {konto.soll_stunden}h, Ist: {konto.ist_stunden}h",
                 f"Überstunden: {konto.ueberstunden}h",
+            ])
+
+        # Urlaubskonto
+        for uk in data.urlaubskonto:
+            writer.writerow([
+                "Urlaubskonto",
+                str(uk.jahr),
+                "Jahreskonto",
+                f"Anspruch: {uk.jahresanspruch_tage} Tage, Übertrag: {uk.uebertrag_tage} Tage",
+                sanitize_csv_value(uk.notiz or ""),
+            ])
+
+        # Kontobewegungen (notiz/grund sind user-kontrolliert -> Formula-Injection-Schutz)
+        for bew in data.konto_bewegungen:
+            writer.writerow([
+                "KontoBewegung",
+                bew.gueltig_am.date().isoformat(),
+                f"{bew.konto_typ}:{bew.vorgangsart}",
+                f"Betrag: {bew.betrag} ({bew.periode_jahr}-{bew.periode_monat or 'all'})",
+                sanitize_csv_value(bew.grund),
             ])
 
         csv_content = output.getvalue()
@@ -226,11 +246,19 @@ class PDFExporter:
         if data.arbeitszeitkonto:
             latest = data.arbeitszeitkonto[0]
             story.append(Paragraph(f"Aktuelle Überstunden (kumuliert): {latest.ueberstunden_kumuliert} Stunden", normal_style))
+        story.append(Spacer(1, 0.5*cm))
+
+        # URLAUBSKONTO & KONTOBEWEGUNGEN
+        story.append(Paragraph(f"5. Urlaubskonto ({len(data.urlaubskonto)} Jahre) & Kontobewegungen ({len(data.konto_bewegungen)} Einträge)", heading_style))
+        story.append(Spacer(1, 0.3*cm))
+        if data.urlaubskonto:
+            years = ", ".join(str(uk.jahr) for uk in data.urlaubskonto)
+            story.append(Paragraph(f"Jahreskonten: {years}", normal_style))
         story.append(Spacer(1, 1*cm))
 
         # DSGVO INFORMATIONEN
         story.append(PageBreak())
-        story.append(Paragraph("5. DSGVO Informationen", heading_style))
+        story.append(Paragraph("6. DSGVO Informationen", heading_style))
         story.append(Spacer(1, 0.3*cm))
 
         story.append(Paragraph("<b>Aufbewahrungsfristen:</b>", normal_style))
@@ -331,17 +359,17 @@ class GDPRExportFacade:
         # Exportiere in gewünschtem Format
         if format == GDPRExportFormat.JSON:
             content = JSONExporter.export(user_data)
-            filename = f"gdpr-export-{user_id}-{datetime.now().strftime('%Y%m%d')}.json"
+            filename = f"gdpr-export-{user_id}-{datetime.now(timezone.utc).strftime('%Y%m%d')}.json"
             content_type = "application/json"
 
         elif format == GDPRExportFormat.CSV:
             content = CSVExporter.export(user_data)
-            filename = f"gdpr-export-{user_id}-{datetime.now().strftime('%Y%m%d')}.csv"
+            filename = f"gdpr-export-{user_id}-{datetime.now(timezone.utc).strftime('%Y%m%d')}.csv"
             content_type = "text/csv"
 
         elif format == GDPRExportFormat.PDF:
             content = PDFExporter.export(user_data)
-            filename = f"gdpr-export-{user_id}-{datetime.now().strftime('%Y%m%d')}.pdf"
+            filename = f"gdpr-export-{user_id}-{datetime.now(timezone.utc).strftime('%Y%m%d')}.pdf"
             content_type = "application/pdf"
 
         else:

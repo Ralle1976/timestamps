@@ -120,7 +120,7 @@ class TestEntscheidung:
         assert alt["is_storniert"] is True
         # Der Original-Stempel wurde nicht umgeschrieben.
         assert alt["typ"] == "pause_start"
-        assert alt["timestamp"].hour == 12 and alt["timestamp"].minute == 10
+        assert alt["timestamp"] == lokal(TAG, 12, 10)  # aware: die DB gibt UTC, lokal() Berlin
 
         neu = fetch_entry(data["korrigierter_eintrag_id"])
         assert neu["is_storniert"] is False

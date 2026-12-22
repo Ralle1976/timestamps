@@ -54,14 +54,6 @@ from app.models.jugendschutz import (
     VerstossTyp,
     Schweregrad
 )
-from app.models.muschutz import (
-    MutterschutzProfil,
-    Beschaeftigungsverbot,
-    Stillzeit,
-    Gefaehrdungsbeurteilung,
-    MutterschutzStatus,
-    BeschaeftigungsverbotTyp
-)
 from app.models.export_models import (
     ExportJob,
     ExportTemplate,
@@ -125,6 +117,8 @@ from app.models.wave5 import (
 from app.models.bmf import BmfAktualitaetBestaetigung, BmfPauschalenVersion
 # Pillar 4: DB-gestuetzte Szenario-Hilfe & Spotlight-Wizards
 from app.models.help_scenario import HelpScenario, HelpWizardStep
+# DSGVO Art. 33/34: persistente Datenpannen pro Mandant
+from app.models.data_breach import DataBreach
 
 # Export all models
 __all__ = [
@@ -169,12 +163,6 @@ __all__ = [
     "Altersgruppe",
     "VerstossTyp",
     "Schweregrad",
-    "MutterschutzProfil",
-    "Beschaeftigungsverbot",
-    "Stillzeit",
-    "Gefaehrdungsbeurteilung",
-    "MutterschutzStatus",
-    "BeschaeftigungsverbotTyp",
     "ExportJob",
     "ExportTemplate",
     "ExportProtokoll",
@@ -234,4 +222,5 @@ __all__ = [
     "BmfAktualitaetBestaetigung",
     "HelpScenario",
     "HelpWizardStep",
+    "DataBreach",
 ]

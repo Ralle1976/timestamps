@@ -1,0 +1,1113 @@
+{
+ "backend": "DirectML (AMD Radeon RX 6600 XT\u0000)",
+ "crops_nachher": [
+  {
+   "datei": "desktop-zeitraum-pruefen.png",
+   "groesse": [
+    537,
+    216
+   ],
+   "n_det": 2,
+   "n_ocr": 1,
+   "element": [
+    71.3,
+    41.9,
+    468.5,
+    177.5
+   ],
+   "element_score": 0.96,
+   "element_breite_css": 132.4,
+   "element_im_bild": true,
+   "element_beruehrt_andere": 0,
+   "beschriftung": [
+    [
+     "Zeitraum prifen",
+     178.0,
+     78.0,
+     427.0,
+     140.0
+    ]
+   ],
+   "beschriftung_im_element": true,
+   "text_ab_linkem_rand_css": 35.6,
+   "text_bis_rechtem_rand_css": 13.8,
+   "element_caption": "A text box or label with the word \"Zeitraum Pruten\" in white",
+   "geraet": "desktop",
+   "ausschnitt": "zeitraum-pruefen"
+  },
+  {
+   "datei": "desktop-loeschen.png",
+   "groesse": [
+    401,
+    216
+   ],
+   "n_det": 1,
+   "n_ocr": 1,
+   "element": [
+    69.7,
+    41.1,
+    330.7,
+    176.5
+   ],
+   "element_score": 0.96,
+   "element_breite_css": 87.0,
+   "element_im_bild": true,
+   "element_beruehrt_andere": 0,
+   "beschriftung": [
+    [
+     "Loschen",
+     168.0,
+     86.0,
+     296.0,
+     130.0
+    ]
+   ],
+   "beschriftung_im_element": true,
+   "text_ab_linkem_rand_css": 32.8,
+   "text_bis_rechtem_rand_css": 11.6,
+   "element_caption": "A red square with the word Loshen in white letters.",
+   "geraet": "desktop",
+   "ausschnitt": "loeschen"
+  },
+  {
+   "datei": "desktop-betriebsferien-anlegen.png",
+   "groesse": [
+    630,
+    216
+   ],
+   "n_det": 2,
+   "n_ocr": 1,
+   "element": [
+    67.9,
+    42.2,
+    560.2,
+    176.9
+   ],
+   "element_score": 0.97,
+   "element_breite_css": 164.1,
+   "element_im_bild": true,
+   "element_beruehrt_andere": 0,
+   "beschriftung": [
+    [
+     "Betriebsferien anlegen",
+     180.0,
+     86.0,
+     516.0,
+     138.0
+    ]
+   ],
+   "beschriftung_im_element": true,
+   "text_ab_linkem_rand_css": 37.4,
+   "text_bis_rechtem_rand_css": 14.7,
+   "element_caption": "A simple math problem or add-on option.",
+   "geraet": "desktop",
+   "ausschnitt": "betriebsferien-anlegen"
+  },
+  {
+   "datei": "desktop-deaktivieren.png",
+   "groesse": [
+    455,
+    216
+   ],
+   "n_det": 1,
+   "n_ocr": 1,
+   "element": [
+    68.0,
+    41.4,
+    383.9,
+    177.3
+   ],
+   "element_score": 0.96,
+   "element_breite_css": 105.3,
+   "element_im_bild": true,
+   "element_beruehrt_andere": 0,
+   "beschriftung": [
+    [
+     "Deaktivieren",
+     159.0,
+     83.0,
+     350.0,
+     132.0
+    ]
+   ],
+   "beschriftung_im_element": true,
+   "text_ab_linkem_rand_css": 30.3,
+   "text_bis_rechtem_rand_css": 11.3,
+   "element_caption": "Deaktiveren is a low pixel quality search engine.",
+   "geraet": "desktop",
+   "ausschnitt": "deaktivieren"
+  },
+  {
+   "datei": "desktop-aktivieren.png",
+   "groesse": [
+    413,
+    216
+   ],
+   "n_det": 1,
+   "n_ocr": 1,
+   "element": [
+    68.9,
+    40.6,
+    342.9,
+    177.1
+   ],
+   "element_score": 0.91,
+   "element_breite_css": 91.3,
+   "element_im_bild": true,
+   "element_beruehrt_andere": 0,
+   "beschriftung": [
+    [
+     "Aktivieren",
+     157.0,
+     87.0,
+     311.0,
+     129.0
+    ]
+   ],
+   "beschriftung_im_element": true,
+   "text_ab_linkem_rand_css": 29.4,
+   "text_bis_rechtem_rand_css": 10.6,
+   "element_caption": "A thumbs up or thumbs down symbol.",
+   "geraet": "desktop",
+   "ausschnitt": "aktivieren"
+  },
+  {
+   "datei": "desktop-gate-blocker.png",
+   "groesse": [
+    855,
+    156
+   ],
+   "n_det": 1,
+   "n_ocr": 2,
+   "element": [
+    13.9,
+    -6.3,
+    837.1,
+    163.2
+   ],
+   "element_score": 0.6,
+   "element_breite_css": 274.4,
+   "element_im_bild": false,
+   "element_beruehrt_andere": 0,
+   "beschriftung": [
+    [
+     "Adscniuss- & Exportprurung",
+     69.0,
+     0.0,
+     447.0,
+     35.0
+    ],
+    [
+     "2 Blocker offen",
+     134.0,
+     54.0,
+     408.0,
+     104.0
+    ]
+   ],
+   "beschriftung_im_element": true,
+   "text_ab_linkem_rand_css": 18.4,
+   "text_bis_rechtem_rand_css": 130.0,
+   "element_caption": "A logo for Abschuss- & Exportspring.",
+   "geraet": "desktop",
+   "ausschnitt": "gate-blocker"
+  },
+  {
+   "datei": "desktop-gate-bereit.png",
+   "groesse": [
+    855,
+    156
+   ],
+   "n_det": 1,
+   "n_ocr": 2,
+   "element": [
+    16.9,
+    -6.2,
+    836.4,
+    162.6
+   ],
+   "element_score": 0.83,
+   "element_breite_css": 273.1,
+   "element_im_bild": false,
+   "element_beruehrt_andere": 0,
+   "beschriftung": [
+    [
+     "AdscniusS- & Exportprurung",
+     69.0,
+     0.0,
+     447.0,
+     35.0
+    ],
+    [
+     "Bereit fiir Export",
+     133.0,
+     53.0,
+     435.0,
+     114.0
+    ]
+   ],
+   "beschriftung_im_element": true,
+   "text_ab_linkem_rand_css": 17.4,
+   "text_bis_rechtem_rand_css": 129.8,
+   "element_caption": "A checkmark indicating a export or export function.",
+   "geraet": "desktop",
+   "ausschnitt": "gate-bereit"
+  },
+  {
+   "datei": "mobil-zeitraum-pruefen.png",
+   "groesse": [
+    470,
+    189
+   ],
+   "n_det": 1,
+   "n_ocr": 1,
+   "element": [
+    60.7,
+    35.9,
+    410.1,
+    155.3
+   ],
+   "element_score": 0.92,
+   "element_breite_css": 133.1,
+   "element_im_bild": true,
+   "element_beruehrt_andere": 0,
+   "beschriftung": [
+    [
+     "Zeitraum prufen",
+     156.0,
+     69.0,
+     371.0,
+     121.0
+    ]
+   ],
+   "beschriftung_im_element": true,
+   "text_ab_linkem_rand_css": 36.3,
+   "text_bis_rechtem_rand_css": 14.9,
+   "element_caption": "A text box or label with the word \"Zeitraum Prüfen\" typed",
+   "geraet": "mobil",
+   "ausschnitt": "zeitraum-pruefen"
+  },
+  {
+   "datei": "mobil-loeschen.png",
+   "groesse": [
+    349,
+    189
+   ],
+   "n_det": 1,
+   "n_ocr": 1,
+   "element": [
+    62.0,
+    36.3,
+    290.6,
+    154.5
+   ],
+   "element_score": 0.97,
+   "element_breite_css": 87.1,
+   "element_im_bild": true,
+   "element_beruehrt_andere": 0,
+   "beschriftung": [
+    [
+     "Loschen",
+     147.0,
+     75.0,
+     263.0,
+     115.0
+    ]
+   ],
+   "beschriftung_im_element": true,
+   "text_ab_linkem_rand_css": 32.4,
+   "text_bis_rechtem_rand_css": 10.5,
+   "element_caption": "A red square with the word Loshen in white letters.",
+   "geraet": "mobil",
+   "ausschnitt": "loeschen"
+  },
+  {
+   "datei": "mobil-betriebsferien-anlegen.png",
+   "groesse": [
+    549,
+    189
+   ],
+   "n_det": 1,
+   "n_ocr": 1,
+   "element": [
+    58.4,
+    37.2,
+    490.3,
+    155.4
+   ],
+   "element_score": 0.96,
+   "element_breite_css": 164.5,
+   "element_im_bild": true,
+   "element_beruehrt_andere": 0,
+   "beschriftung": [
+    [
+     "Betriebsferien anlegen",
+     156.0,
+     74.0,
+     452.0,
+     122.0
+    ]
+   ],
+   "beschriftung_im_element": true,
+   "text_ab_linkem_rand_css": 37.2,
+   "text_bis_rechtem_rand_css": 14.6,
+   "element_caption": "A simple math problem or add-on option.",
+   "geraet": "mobil",
+   "ausschnitt": "betriebsferien-anlegen"
+  },
+  {
+   "datei": "mobil-deaktivieren.png",
+   "groesse": [
+    396,
+    189
+   ],
+   "n_det": 1,
+   "n_ocr": 1,
+   "element": [
+    62.0,
+    36.4,
+    336.7,
+    156.2
+   ],
+   "element_score": 0.96,
+   "element_breite_css": 104.6,
+   "element_im_bild": true,
+   "element_beruehrt_andere": 0,
+   "beschriftung": [
+    [
+     "Deaktivieren",
+     139.0,
+     75.0,
+     307.0,
+     115.0
+    ]
+   ],
+   "beschriftung_im_element": true,
+   "text_ab_linkem_rand_css": 29.3,
+   "text_bis_rechtem_rand_css": 11.3,
+   "element_caption": "Deaktiveren is a low pixel quality search engine.",
+   "geraet": "mobil",
+   "ausschnitt": "deaktivieren"
+  },
+  {
+   "datei": "mobil-aktivieren.png",
+   "groesse": [
+    360,
+    189
+   ],
+   "n_det": 1,
+   "n_ocr": 1,
+   "element": [
+    63.7,
+    35.8,
+    299.1,
+    155.1
+   ],
+   "element_score": 0.84,
+   "element_breite_css": 89.7,
+   "element_im_bild": true,
+   "element_beruehrt_andere": 0,
+   "beschriftung": [
+    [
+     "Aktivieren",
+     139.0,
+     77.0,
+     273.0,
+     115.0
+    ]
+   ],
+   "beschriftung_im_element": true,
+   "text_ab_linkem_rand_css": 28.7,
+   "text_bis_rechtem_rand_css": 9.9,
+   "element_caption": "A thumbs up or thumbs down symbol.",
+   "geraet": "mobil",
+   "ausschnitt": "aktivieren"
+  },
+  {
+   "datei": "mobil-gate-blocker.png",
+   "groesse": [
+    1034,
+    137
+   ],
+   "n_det": 3,
+   "n_ocr": 2,
+   "fehler": "kein Element erkannt",
+   "geraet": "mobil",
+   "ausschnitt": "gate-blocker"
+  },
+  {
+   "datei": "mobil-gate-bereit.png",
+   "groesse": [
+    1034,
+    137
+   ],
+   "n_det": 1,
+   "n_ocr": 3,
+   "fehler": "kein Element erkannt",
+   "geraet": "mobil",
+   "ausschnitt": "gate-bereit"
+  }
+ ],
+ "crops_vorher": [
+  {
+   "datei": "desktop-zeitraum-pruefen.png",
+   "groesse": [
+    519,
+    216
+   ],
+   "n_det": 2,
+   "n_ocr": 1,
+   "element": [
+    69.4,
+    41.5,
+    449.6,
+    178.4
+   ],
+   "element_score": 0.95,
+   "element_breite_css": 126.7,
+   "element_im_bild": true,
+   "element_beruehrt_andere": 0,
+   "beschriftung": [
+    [
+     "Zeitraum prifen",
+     161.0,
+     78.0,
+     409.0,
+     140.0
+    ]
+   ],
+   "beschriftung_im_element": true,
+   "text_ab_linkem_rand_css": 30.5,
+   "text_bis_rechtem_rand_css": 13.5,
+   "geraet": "desktop",
+   "ausschnitt": "zeitraum-pruefen"
+  },
+  {
+   "datei": "desktop-loeschen.png",
+   "groesse": [
+    383,
+    216
+   ],
+   "n_det": 1,
+   "n_ocr": 1,
+   "element": [
+    69.9,
+    41.7,
+    313.8,
+    176.4
+   ],
+   "element_score": 0.95,
+   "element_breite_css": 81.3,
+   "element_im_bild": true,
+   "element_beruehrt_andere": 0,
+   "beschriftung": [
+    [
+     "Loschen",
+     150.0,
+     86.0,
+     280.0,
+     130.0
+    ]
+   ],
+   "beschriftung_im_element": true,
+   "text_ab_linkem_rand_css": 26.7,
+   "text_bis_rechtem_rand_css": 11.3,
+   "geraet": "desktop",
+   "ausschnitt": "loeschen"
+  },
+  {
+   "datei": "desktop-betriebsferien-anlegen.png",
+   "groesse": [
+    612,
+    216
+   ],
+   "n_det": 2,
+   "n_ocr": 1,
+   "element": [
+    68.9,
+    41.9,
+    541.9,
+    178.0
+   ],
+   "element_score": 0.97,
+   "element_breite_css": 157.6,
+   "element_im_bild": true,
+   "element_beruehrt_andere": 0,
+   "beschriftung": [
+    [
+     "Betriebsferien anlegen",
+     162.0,
+     84.0,
+     498.0,
+     138.0
+    ]
+   ],
+   "beschriftung_im_element": true,
+   "text_ab_linkem_rand_css": 31.0,
+   "text_bis_rechtem_rand_css": 14.6,
+   "geraet": "desktop",
+   "ausschnitt": "betriebsferien-anlegen"
+  },
+  {
+   "datei": "desktop-deaktivieren.png",
+   "groesse": [
+    443,
+    216
+   ],
+   "n_det": 1,
+   "n_ocr": 1,
+   "element": [
+    68.0,
+    40.6,
+    371.6,
+    177.4
+   ],
+   "element_score": 0.96,
+   "element_breite_css": 101.2,
+   "element_im_bild": true,
+   "element_beruehrt_andere": 0,
+   "beschriftung": [
+    [
+     "Deaktivieren",
+     147.0,
+     83.0,
+     338.0,
+     133.0
+    ]
+   ],
+   "beschriftung_im_element": true,
+   "text_ab_linkem_rand_css": 26.3,
+   "text_bis_rechtem_rand_css": 11.2,
+   "geraet": "desktop",
+   "ausschnitt": "deaktivieren"
+  },
+  {
+   "datei": "desktop-aktivieren.png",
+   "groesse": [
+    401,
+    216
+   ],
+   "n_det": 1,
+   "n_ocr": 1,
+   "element": [
+    69.3,
+    41.3,
+    330.4,
+    176.7
+   ],
+   "element_score": 0.86,
+   "element_breite_css": 87.0,
+   "element_im_bild": true,
+   "element_beruehrt_andere": 0,
+   "beschriftung": [
+    [
+     "Aktivieren",
+     147.0,
+     87.0,
+     299.0,
+     131.0
+    ]
+   ],
+   "beschriftung_im_element": true,
+   "text_ab_linkem_rand_css": 25.9,
+   "text_bis_rechtem_rand_css": 10.5,
+   "geraet": "desktop",
+   "ausschnitt": "aktivieren"
+  },
+  {
+   "datei": "desktop-gate-blocker.png",
+   "groesse": [
+    855,
+    156
+   ],
+   "n_det": 1,
+   "n_ocr": 2,
+   "element": [
+    13.9,
+    -6.3,
+    837.1,
+    163.2
+   ],
+   "element_score": 0.6,
+   "element_breite_css": 274.4,
+   "element_im_bild": false,
+   "element_beruehrt_andere": 0,
+   "beschriftung": [
+    [
+     "Adscniuss- & Exportprurung",
+     69.0,
+     0.0,
+     447.0,
+     35.0
+    ],
+    [
+     "2 Blocker offen",
+     134.0,
+     54.0,
+     408.0,
+     104.0
+    ]
+   ],
+   "beschriftung_im_element": true,
+   "text_ab_linkem_rand_css": 18.4,
+   "text_bis_rechtem_rand_css": 130.0,
+   "geraet": "desktop",
+   "ausschnitt": "gate-blocker"
+  },
+  {
+   "datei": "desktop-gate-bereit.png",
+   "groesse": [
+    855,
+    156
+   ],
+   "n_det": 1,
+   "n_ocr": 2,
+   "element": [
+    16.9,
+    -6.2,
+    836.4,
+    162.6
+   ],
+   "element_score": 0.83,
+   "element_breite_css": 273.1,
+   "element_im_bild": false,
+   "element_beruehrt_andere": 0,
+   "beschriftung": [
+    [
+     "AdscniusS- & Exportprurung",
+     69.0,
+     0.0,
+     447.0,
+     35.0
+    ],
+    [
+     "Bereit fiir Export",
+     133.0,
+     53.0,
+     435.0,
+     114.0
+    ]
+   ],
+   "beschriftung_im_element": true,
+   "text_ab_linkem_rand_css": 17.4,
+   "text_bis_rechtem_rand_css": 129.8,
+   "geraet": "desktop",
+   "ausschnitt": "gate-bereit"
+  },
+  {
+   "datei": "mobil-zeitraum-pruefen.png",
+   "groesse": [
+    454,
+    189
+   ],
+   "n_det": 1,
+   "n_ocr": 1,
+   "element": [
+    60.6,
+    35.4,
+    394.8,
+    156.0
+   ],
+   "element_score": 0.91,
+   "element_breite_css": 127.3,
+   "element_im_bild": true,
+   "element_beruehrt_andere": 0,
+   "beschriftung": [
+    [
+     "Zeitraum prifen",
+     139.0,
+     70.0,
+     357.0,
+     121.0
+    ]
+   ],
+   "beschriftung_im_element": true,
+   "text_ab_linkem_rand_css": 29.9,
+   "text_bis_rechtem_rand_css": 14.4,
+   "geraet": "mobil",
+   "ausschnitt": "zeitraum-pruefen"
+  },
+  {
+   "datei": "mobil-loeschen.png",
+   "groesse": [
+    333,
+    189
+   ],
+   "n_det": 1,
+   "n_ocr": 1,
+   "element": [
+    60.9,
+    37.0,
+    275.6,
+    154.4
+   ],
+   "element_score": 0.94,
+   "element_breite_css": 81.8,
+   "element_im_bild": true,
+   "element_beruehrt_andere": 0,
+   "beschriftung": [
+    [
+     "'Loschen",
+     131.0,
+     75.0,
+     247.0,
+     117.0
+    ]
+   ],
+   "beschriftung_im_element": true,
+   "text_ab_linkem_rand_css": 26.7,
+   "text_bis_rechtem_rand_css": 10.9,
+   "geraet": "mobil",
+   "ausschnitt": "loeschen"
+  },
+  {
+   "datei": "mobil-betriebsferien-anlegen.png",
+   "groesse": [
+    533,
+    189
+   ],
+   "n_det": 2,
+   "n_ocr": 1,
+   "element": [
+    60.1,
+    36.8,
+    473.9,
+    155.7
+   ],
+   "element_score": 0.97,
+   "element_breite_css": 157.6,
+   "element_im_bild": true,
+   "element_beruehrt_andere": 0,
+   "beschriftung": [
+    [
+     "Betriebsferien anlegen",
+     140.0,
+     74.0,
+     438.0,
+     122.0
+    ]
+   ],
+   "beschriftung_im_element": true,
+   "text_ab_linkem_rand_css": 30.4,
+   "text_bis_rechtem_rand_css": 13.7,
+   "geraet": "mobil",
+   "ausschnitt": "betriebsferien-anlegen"
+  },
+  {
+   "datei": "mobil-deaktivieren.png",
+   "groesse": [
+    386,
+    189
+   ],
+   "n_det": 1,
+   "n_ocr": 1,
+   "element": [
+    60.5,
+    36.1,
+    324.0,
+    155.1
+   ],
+   "element_score": 0.96,
+   "element_breite_css": 100.4,
+   "element_im_bild": true,
+   "element_beruehrt_andere": 0,
+   "beschriftung": [
+    [
+     "ODeaktivieren",
+     95.0,
+     73.0,
+     295.0,
+     117.0
+    ]
+   ],
+   "beschriftung_im_element": true,
+   "text_ab_linkem_rand_css": 13.2,
+   "text_bis_rechtem_rand_css": 11.0,
+   "geraet": "mobil",
+   "ausschnitt": "deaktivieren"
+  },
+  {
+   "datei": "mobil-aktivieren.png",
+   "groesse": [
+    349,
+    189
+   ],
+   "n_det": 1,
+   "n_ocr": 1,
+   "element": [
+    64.2,
+    36.4,
+    288.5,
+    154.9
+   ],
+   "element_score": 0.84,
+   "element_breite_css": 85.4,
+   "element_im_bild": true,
+   "element_beruehrt_andere": 0,
+   "beschriftung": [
+    [
+     "OAktivieren",
+     93.0,
+     73.0,
+     263.0,
+     115.0
+    ]
+   ],
+   "beschriftung_im_element": true,
+   "text_ab_linkem_rand_css": 11.0,
+   "text_bis_rechtem_rand_css": 9.7,
+   "geraet": "mobil",
+   "ausschnitt": "aktivieren"
+  },
+  {
+   "datei": "mobil-gate-blocker.png",
+   "groesse": [
+    1034,
+    137
+   ],
+   "n_det": 3,
+   "n_ocr": 2,
+   "fehler": "kein Element erkannt",
+   "geraet": "mobil",
+   "ausschnitt": "gate-blocker"
+  },
+  {
+   "datei": "mobil-gate-bereit.png",
+   "groesse": [
+    1034,
+    137
+   ],
+   "n_det": 1,
+   "n_ocr": 3,
+   "fehler": "kein Element erkannt",
+   "geraet": "mobil",
+   "ausschnitt": "gate-bereit"
+  }
+ ],
+ "seiten": [
+  {
+   "datei": "desktop-urlaubskonto.png",
+   "groesse": [
+    1440,
+    900
+   ],
+   "n_det": 29,
+   "n_iconbox": 7,
+   "n_ocr": 66,
+   "symbol_beruehrt_text": [],
+   "boxes_am_seitenrand": [],
+   "text_ueber_text": 0,
+   "ziel_knoepfe": [
+    {
+     "text": "Zeitraum priifen",
+     "element": [
+      567.3,
+      726.9,
+      705.5,
+      775.2
+     ],
+     "score": 0.86,
+     "text_ab_linkem_rand_css": 39.7,
+     "text_bis_rechtem_rand_css": 16.5,
+     "element_im_bild": true,
+     "beruehrt_andere": 0
+    }
+   ],
+   "geraet": "desktop"
+  },
+  {
+   "datei": "desktop-abwesenheiten-ferien.png",
+   "groesse": [
+    1440,
+    900
+   ],
+   "n_det": 32,
+   "n_iconbox": 5,
+   "n_ocr": 69,
+   "symbol_beruehrt_text": [],
+   "boxes_am_seitenrand": [],
+   "text_ueber_text": 0,
+   "ziel_knoepfe": [
+    {
+     "text": "Betriebsferien anlegen",
+     "element": [
+      738.1,
+      478.4,
+      908.3,
+      525.7
+     ],
+     "score": 0.9,
+     "text_ab_linkem_rand_css": 40.9,
+     "text_bis_rechtem_rand_css": 15.3,
+     "element_im_bild": true,
+     "beruehrt_andere": 0
+    },
+    {
+     "text": "Deaktivieren",
+     "element": [
+      1264.0,
+      719.0,
+      1376.9,
+      769.3
+     ],
+     "score": 0.88,
+     "text_ab_linkem_rand_css": 35.0,
+     "text_bis_rechtem_rand_css": 13.9,
+     "element_im_bild": true,
+     "beruehrt_andere": 0
+    },
+    {
+     "text": "Aktivieren",
+     "element": [
+      1278.5,
+      783.9,
+      1375.6,
+      832.3
+     ],
+     "score": 0.83,
+     "text_ab_linkem_rand_css": 32.5,
+     "text_bis_rechtem_rand_css": 12.6,
+     "element_im_bild": true,
+     "beruehrt_andere": 0
+    },
+    {
+     "text": "Loschen",
+     "element": [
+      1281.8,
+      379.3,
+      1373.0,
+      428.9
+     ],
+     "score": 0.83,
+     "text_ab_linkem_rand_css": 35.2,
+     "text_bis_rechtem_rand_css": 12.0,
+     "element_im_bild": true,
+     "beruehrt_andere": 0
+    }
+   ],
+   "geraet": "desktop"
+  },
+  {
+   "datei": "desktop-monatsabschluss.png",
+   "groesse": [
+    1440,
+    900
+   ],
+   "n_det": 42,
+   "n_iconbox": 3,
+   "n_ocr": 87,
+   "symbol_beruehrt_text": [
+    {
+     "symbol": [
+      568.8,
+      19.3,
+      593.0,
+      42.4
+     ],
+     "text": "Fr, I8.12.",
+     "text_box": [
+      591.0,
+      25.0,
+      629.0,
+      39.0
+     ],
+     "ueberlappt_px": 2.0
+    }
+   ],
+   "boxes_am_seitenrand": [],
+   "text_ueber_text": 0,
+   "ziel_knoepfe": [],
+   "geraet": "desktop"
+  },
+  {
+   "datei": "mobil-urlaubskonto.png",
+   "groesse": [
+    1082,
+    2202
+   ],
+   "n_det": 18,
+   "n_iconbox": 1,
+   "n_ocr": 36,
+   "symbol_beruehrt_text": [],
+   "boxes_am_seitenrand": [],
+   "text_ueber_text": 0,
+   "ziel_knoepfe": [
+    {
+     "text": "Zeitraum prufen",
+     "element": [
+      79.2,
+      1510.5,
+      435.3,
+      1634.2
+     ],
+     "score": 0.92,
+     "text_ab_linkem_rand_css": 38.0,
+     "text_bis_rechtem_rand_css": 15.0,
+     "element_im_bild": true,
+     "beruehrt_andere": 0
+    }
+   ],
+   "geraet": "mobil"
+  },
+  {
+   "datei": "mobil-abwesenheiten-ferien.png",
+   "groesse": [
+    1082,
+    2202
+   ],
+   "n_det": 6,
+   "n_iconbox": 0,
+   "n_ocr": 28,
+   "symbol_beruehrt_text": [],
+   "boxes_am_seitenrand": [],
+   "text_ueber_text": 0,
+   "ziel_knoepfe": [
+    {
+     "text": "Betriebsferien anlegen",
+     "element": [
+      119.4,
+      1363.9,
+      554.6,
+      1489.0
+     ],
+     "score": 0.91,
+     "text_ab_linkem_rand_css": 38.3,
+     "text_bis_rechtem_rand_css": 14.7,
+     "element_im_bild": true,
+     "beruehrt_andere": 0
+    },
+    {
+     "text": "Loschen",
+     "element": [
+      124.4,
+      772.6,
+      364.7,
+      894.6
+     ],
+     "score": 0.85,
+     "text_ab_linkem_rand_css": 34.5,
+     "text_bis_rechtem_rand_css": 13.6,
+     "element_im_bild": true,
+     "beruehrt_andere": 1
+    }
+   ],
+   "geraet": "mobil"
+  },
+  {
+   "datei": "mobil-monatsabschluss.png",
+   "groesse": [
+    1082,
+    2202
+   ],
+   "n_det": 15,
+   "n_iconbox": 0,
+   "n_ocr": 28,
+   "symbol_beruehrt_text": [],
+   "boxes_am_seitenrand": [],
+   "text_ueber_text": 0,
+   "ziel_knoepfe": [],
+   "geraet": "mobil"
+  }
+ ],
+ "laufzeit_s": 83.4
+}

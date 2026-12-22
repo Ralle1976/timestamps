@@ -15,7 +15,9 @@
     "workspaces": "Obszary robocze",
     "backofficeMobileBanner": "Pełne zarządzanie na tablecie/komputerze — Szybki dostęp: Skrzynka akceptacji i status na żywo",
     "adminNoStampHint": "Konto administratora: rejestracja czasu wymaga osobnego konta pracownika.",
-    "readonlyNotice": "Tryb audytora (tylko odczyt)"
+    "readonlyNotice": "Tryb audytora (tylko odczyt)",
+    "shiftBack30": "30 dni wstecz",
+    "shiftForward30": "30 dni naprzód"
   },
   "roles": {
     "admin": "Administrator",
@@ -178,7 +180,11 @@
     "historical": "Historyczna",
     "oldVal": "Stara",
     "newVal": "Nowa",
-    "scheduleRate": "Zaplanuj przyszłą stawkę"
+    "scheduleRate": "Zaplanuj przyszłą stawkę",
+    "forensicTimeline": {
+      "title": "Oś czasu audytu",
+      "subtitle": "Co i kiedy zmieniono w czasach, rejestracjach i danych podstawowych — i kiedy zostało to zapisane? Nieprawidłowości mają kształt, kolor i opis."
+    }
   },
   "antraege": {
     "preview": {
@@ -584,7 +590,7 @@
     "cardSubtitle": "Wybierz gotową paletę barw, własny kolor akcentu i opcjonalną nazwę firmy w nagłówku — natychmiastowy podgląd na żywo i zapis dla całej firmy.",
     "presetLabel": "Szablon kolorystyczny",
     "customAccentLabel": "Własny kolor akcentu",
-    "customAccentHint": "Wartość szesnastkowa (np. #EA580C) — zastępuje główny kolor akcentu wybranego szablonu.",
+    "customAccentHint": "Wartość szesnastkowa (np. {{example}}) — zastępuje główny kolor akcentu wybranego szablonu.",
     "brandNameLabel": "Nazwa firmy w nagłówku (opcjonalnie)",
     "brandNamePlaceholder": "np. Budowa Sp. z o.o. (puste = TimeStamps)",
     "colorModeLabel": "Tryb wyświetlania",
@@ -647,5 +653,17 @@
     "appAdminBody": "Obsługuj akceptacje, korekty, eksporty płacowe i ustawienia firmy.",
     "appWikiTitle": "Podręcznik i Wiki pod ręką",
     "appWikiBody": "W górnym banerze demo zawsze otworzysz Wiki lub ponownie uruchomisz ten przewodnik."
+  },
+  "analytics": {
+    "customReport": {
+      "title": "Raport własny",
+      "subtitle": "Skonfiguruj własne zestawienie: źródło danych, kolumny, filtry i grupowanie w wybranym okresie. Wynik można zapisać jako CSV, Excel lub PDF z nagłówkiem GoBD."
+    }
+  },
+  "hilfe": {
+    "legalCompass": {
+      "systemEvidence": "Dowód w systemie:",
+      "openBoundary": "Otwarta granica / obowiązek zakładowy:"
+    }
   }
 }

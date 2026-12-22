@@ -198,6 +198,7 @@ def test_put_settings_endpoints_autocreate_when_missing(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_seed_admin_and_e2e_user_ensure_tenant_settings(monkeypatch):
+    from app.models.mitarbeiter import Mitarbeiter
     from scripts import e2e_user, seed_admin
 
     tenant = Tenant(id=uuid4(), name="Demo-Betrieb", slug="demo")
@@ -218,7 +219,10 @@ async def test_seed_admin_and_e2e_user_ensure_tenant_settings(monkeypatch):
                 self.settings_created = True
 
         async def flush(self):
-            pass
+            # like Postgres: a new row gets its id with the INSERT
+            for obj in self.added:
+                if isinstance(obj, Mitarbeiter) and obj.id is None:
+                    obj.id = uuid4()
 
         async def commit(self):
             self.committed = True

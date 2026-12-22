@@ -144,6 +144,7 @@ class GDPRDataCategory(str, Enum):
     ZEITERFASSUNG = "zeiterfassung"
     ANTRAEGE = "antraege"
     ARBEITSZEITKONTO = "arbeitszeitkonto"
+    URLAUBSKONTO = "urlaubskonto"
     AUDIT_LOG = "audit_log"
     GPS_CONSENT = "gps_consent"
 
@@ -302,6 +303,52 @@ class GDPRArbeitszeitkonto(BaseModel):
         }
 
 
+class GDPRUrlaubskonto(BaseModel):
+    """Vacation account data (from urlaubskonten table)"""
+
+    id: uuid.UUID
+    jahr: int
+    jahresanspruch_tage: float
+    uebertrag_tage: float
+    eintrittsdatum: Optional[datetime] = None
+    austrittsdatum: Optional[datetime] = None
+    verfallen_am: datetime
+    verreichte_tage_snapshot: Optional[float] = None
+    vertreter_id: Optional[uuid.UUID] = None
+    notiz: Optional[str] = None
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        orm_mode = True
+        json_encoders = {
+            datetime: lambda v: v.isoformat(),
+            uuid.UUID: lambda v: str(v)
+        }
+
+
+class GDPRKontoBewegung(BaseModel):
+    """Account ledger movement (from konto_bewegungen table)"""
+
+    id: uuid.UUID
+    konto_typ: str
+    vorgangsart: str
+    betrag: float
+    periode_jahr: int
+    periode_monat: Optional[int] = None
+    gueltig_am: datetime
+    grund: str
+    storniert_bewegung_id: Optional[uuid.UUID] = None
+    created_at: datetime
+
+    class Config:
+        orm_mode = True
+        json_encoders = {
+            datetime: lambda v: v.isoformat(),
+            uuid.UUID: lambda v: str(v)
+        }
+
+
 class GDPRAuditLog(BaseModel):
     """Audit log entry (from audit_log table)"""
 
@@ -384,6 +431,16 @@ class GDPRUserData(BaseModel):
     arbeitszeitkonto: list[GDPRArbeitszeitkonto] = Field(
         default=[],
         description="Working time account history (monthly)"
+    )
+
+    urlaubskonto: list[GDPRUrlaubskonto] = Field(
+        default=[],
+        description="Annual vacation accounts"
+    )
+
+    konto_bewegungen: list[GDPRKontoBewegung] = Field(
+        default=[],
+        description="Vacation and overtime ledger movements"
     )
 
     audit_log: list[GDPRAuditLog] = Field(

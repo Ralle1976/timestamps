@@ -52,6 +52,8 @@ SWEEP_SKIPS = {
     "POST /auth/passkeys/mfa/options",
     "POST /auth/passkeys/mfa/verify",
     "POST /auth/passkeys/register/options",
+    "POST /data-breach/{breach_id}/classify (optional body)",
+    "POST /data-breach/{breach_id}/notify-authority (optional body)",
     "POST /data-breach/{breach_id}/notify-users (optional body)",
     "POST /gdpr/deletion-requests/{request_id}/approve (optional body)",
     "POST /inbox/nachbearbeitungen/{antrag_id}/approve (optional body)",
@@ -64,6 +66,7 @@ SWEEP_SKIPS = {
     "POST /pausen-automatik/ausfuehren (optional body)",
     "POST /pausen-automatik/vorschau (optional body)",
     "POST /planungstafel/monitor/token",
+    "POST /settings/zeitquelle/test (optional body)",
     "POST /stundenzettel/{bogen_id}/abgeben (optional body)",
     "POST /stundenzettel/{bogen_id}/freigeben (optional body)",
     "POST /zeitbuchungen (optional body)",
@@ -77,6 +80,7 @@ SWEEP_SKIPS = {
     "PUT /settings/clock-drift (optional body)",
     "PUT /settings/mfa-policy (optional body)",
     "PUT /settings/mindestlohn (optional body)",
+    "PUT /settings/zeitquelle (optional body)",
     "PUT /zeitmodelle/{modell_id} (optional body)",
 }
 # scripts that ship with the image and must exit 0 against the live schema

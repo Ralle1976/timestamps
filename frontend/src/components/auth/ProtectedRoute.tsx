@@ -10,6 +10,8 @@ import { useAuth, useModuleFlags } from '../../hooks';
 import { ModuleFlag, startrouteFor, UserRole } from '../../types';
 import { getLoginPathForRoute } from '../../utils/adminPortal';
 import { Spinner } from '../common';
+import { MainLayout } from '../../layouts/MainLayout';
+import { SitzungNichtGeprueft } from './SitzungNichtGeprueft';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -40,42 +42,44 @@ const ZugriffVerweigert: React.FC<{
   istBackoffice,
   hatPlanerRecht,
 }) => (
-  <div className="flex min-h-screen items-center justify-center bg-canvas px-4 py-10 text-ink">
-    <div className="w-full max-w-md rounded-xl border border-ink-border bg-surface p-6 text-center shadow-sm">
-      <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">
-        <ShieldAlert className="h-6 w-6" aria-hidden="true" />
-      </div>
-      <h1 className="text-2xl font-bold text-ink">Zugriff verweigert</h1>
-      <p className="mt-2 text-sm text-ink-muted">{hinweis}</p>
-      <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-        <Link
-          to={hauptZiel}
-          className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-primary-contrast transition hover:bg-primary-700"
-        >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span>{istBackoffice ? 'Zur Leitstelle (/cockpit)' : 'Zurück zu meinem Bereich'}</span>
-        </Link>
-        {istBackoffice && hatPlanerRecht && (
+  <MainLayout>
+    <div className="flex min-h-[60vh] items-center justify-center py-4 sm:py-8">
+      <div className="w-full max-w-md rounded-xl border border-ink-border bg-surface p-6 text-center shadow-sm">
+        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">
+          <ShieldAlert className="h-6 w-6" aria-hidden="true" />
+        </div>
+        <h1 className="text-2xl font-bold text-ink">Zugriff verweigert</h1>
+        <p className="mt-2 text-sm text-ink-muted">{hinweis}</p>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <Link
-            to="/planer"
-            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-ink-border bg-canvas px-4 py-2 text-sm font-medium text-ink transition hover:bg-surface-sunken"
+            to={hauptZiel}
+            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-primary-contrast transition hover:bg-primary-700"
           >
-            <Compass className="h-4 w-4" aria-hidden="true" />
-            <span>Planer öffnen</span>
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <span>{istBackoffice ? 'Zur Leitstelle' : 'Zurück zu meinem Bereich'}</span>
           </Link>
-        )}
-        {istBackoffice && !hatPlanerRecht && (
-          <Link
-            to="/auswertung"
-            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-ink-border bg-canvas px-4 py-2 text-sm font-medium text-ink transition hover:bg-surface-sunken"
-          >
-            <Compass className="h-4 w-4" aria-hidden="true" />
-            <span>Auswertung öffnen</span>
-          </Link>
-        )}
+          {istBackoffice && hatPlanerRecht && (
+            <Link
+              to="/planer"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-ink-border bg-canvas px-4 py-2 text-sm font-medium text-ink transition hover:bg-surface-sunken"
+            >
+              <Compass className="h-4 w-4" aria-hidden="true" />
+              <span>Planer öffnen</span>
+            </Link>
+          )}
+          {istBackoffice && !hatPlanerRecht && (
+            <Link
+              to="/auswertung"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-ink-border bg-canvas px-4 py-2 text-sm font-medium text-ink transition hover:bg-surface-sunken"
+            >
+              <Compass className="h-4 w-4" aria-hidden="true" />
+              <span>Auswertung öffnen</span>
+            </Link>
+          )}
+        </div>
       </div>
     </div>
-  </div>
+  </MainLayout>
 );
 
 export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
@@ -87,7 +91,15 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   moduleFlag,
   ausweichRoute = '/antraege',
 }) => {
-  const { isAuthenticated, isLoading, user, checkAuth, canStampTime } = useAuth();
+  const {
+    isAuthenticated,
+    isLoading,
+    checkAuthPending,
+    checkAuthError,
+    user,
+    checkAuth,
+    canStampTime,
+  } = useAuth();
   const { geladen, istAktiv } = useModuleFlags();
   const location = useLocation();
 
@@ -95,12 +107,16 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
     checkAuth();
   }, [checkAuth]);
 
-  if (isLoading) {
+  if (isLoading || checkAuthPending) {
     return (
       <div className="flex h-screen items-center justify-center">
         <Spinner size="xl" />
       </div>
     );
+  }
+
+  if (checkAuthError) {
+    return <SitzungNichtGeprueft meldung={checkAuthError} erneut={checkAuth} />;
   }
 
   if (!isAuthenticated) {

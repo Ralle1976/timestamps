@@ -1,7 +1,7 @@
 """TimeStamps Backend - AuftragStandort Repository (Multi-Pin OSM Geofencing)."""
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Dict, List, Optional, Sequence
 from uuid import UUID
@@ -80,7 +80,7 @@ class AuftragStandortRepo:
             .where(AuftragStandort.tenant_id == tenant_id)
             .where(AuftragStandort.auftrag_id == auftrag_id)
             .where(AuftragStandort.is_primary.is_(True))
-            .values(is_primary=False, updated_at=datetime.utcnow())
+            .values(is_primary=False, updated_at=datetime.now(timezone.utc))
         )
 
     async def create(
@@ -156,7 +156,7 @@ class AuftragStandortRepo:
             standort.is_primary = True
         elif is_primary is False:
             standort.is_primary = False
-        standort.updated_at = datetime.utcnow()
+        standort.updated_at = datetime.now(timezone.utc)
         await self.session.flush()
         return standort
 
@@ -164,7 +164,7 @@ class AuftragStandortRepo:
         was_primary = standort.is_primary
         standort.is_active = False
         standort.is_primary = False
-        standort.updated_at = datetime.utcnow()
+        standort.updated_at = datetime.now(timezone.utc)
         await self.session.flush()
         if was_primary:
             remaining = await self.list_for_auftrag(
@@ -172,6 +172,6 @@ class AuftragStandortRepo:
             )
             if remaining:
                 remaining[0].is_primary = True
-                remaining[0].updated_at = datetime.utcnow()
+                remaining[0].updated_at = datetime.now(timezone.utc)
                 await self.session.flush()
         return standort

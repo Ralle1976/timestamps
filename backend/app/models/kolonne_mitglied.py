@@ -5,8 +5,16 @@ ORG-014: Employees can be members of multiple crews.
 `kolonne_mitglied` is the normalized membership table (m:n). The legacy
 column `mitarbeiter.kolonne_id` remains as the primary-crew shortcut and
 is synchronized whenever a membership with ist_haupt=True is written.
+
+Neither source is complete on its own: the migration did not backfill
+existing crews into kolonne_mitglied, and members added with
+ist_haupt=False are not written to the legacy column. The absence matrix
+and the collision check read both through
+KolonneRepo.kolonnenkreis_im_zeitraum (GitHub #216): a membership row
+governs through its validity window, the legacy column stands in for
+pairs without one. Other evaluations still read a single source.
 """
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from typing import Optional
 from uuid import UUID, uuid4
 
@@ -82,15 +90,15 @@ class KolonneMitglied(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()")
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()"),
-        onupdate=datetime.utcnow
+        onupdate=lambda: datetime.now(timezone.utc)
     )
 
     # Relationships

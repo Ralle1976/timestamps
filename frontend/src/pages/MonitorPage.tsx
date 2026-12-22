@@ -185,7 +185,7 @@ export const MonitorPage: React.FC = () => {
             <tr key={z.name}>
               <td className="border-b border-[#2D2822] px-2 py-1">
                 <span className="font-semibold">{z.name}</span>
-                {z.kolonne_name && <span className="ml-2 text-xs text-[#A8A69E]">{z.kolonne_name}</span>}
+                {z.kolonne_name && <span className="ms-2 text-xs text-[#A8A69E]">{z.kolonne_name}</span>}
               </td>
               {tage.map((d) => {
                 const abw = z.abwesenheiten.find((a) => a.von_datum <= d && d <= a.bis_datum);

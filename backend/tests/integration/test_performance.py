@@ -1,329 +1,267 @@
+"""Timings against the routes that exist.
+
+The file of #302 timed /zeiterfassung/clock-in, /zeiterfassung/my and
+/export/csv - none of them exists - against fixtures that never existed
+either. What the product has: the stamp under /zeiterfassung/clockin, the
+history under /zeiterfassung/history, the CSV of the integrations router,
+the month of the working-time account.
+Every duration is the slowest of five runs; the thresholds are those of the
+old file, the measured values are printed. The rounding and lookup timings
+moved to tests/unit/test_performance_logik.py, where the default run
+collects them. Three old tests had nothing left to measure - SPEC_WALL.md
+names what runs instead of each.
 """
-TimeStamps Backend - Performance Tests
-Tests für kritische Performance-Anforderungen
-"""
-import pytest
-import asyncio
+import contextlib
+import gc
+import logging
+import os
 import time
-from datetime import datetime, timedelta
-from concurrent.futures import ThreadPoolExecutor
+import tracemalloc
+from datetime import datetime, timedelta, timezone
+from decimal import Decimal
+
+import pytest
+
+from tests.integration.db_support import OTHER_USER_ID, USER_ID
+from tests.integration.perf_support import (
+    baustelle,
+    ebenen,
+    eintrage_einfuegen,
+    gleichzeitig,
+    personen,
+    plan_der_history,
+    statistik_aktualisieren,
+)
+from tests.integration.s302_support import dauer_von, lesen
+from tests.integration.stempel_support import (
+    HISTORY,
+    STEMPEL,
+    rate_limiter_zurueck,  # noqa: F401 - fixture, autouse
+    stempel,
+    uhr_einfrieren,
+)
+
+pytestmark = pytest.mark.integration
+
+EXPORT = "/api/v1/integrations/zeitbuchungen/export"
+RECALC = "/api/v1/arbeitszeitkonto/recalc"
+MONAT = "/api/v1/arbeitszeitkonto/monat"
+MONTAG = datetime(2026, 3, 2, 6, 0, tzinfo=timezone.utc)
+MAERZ = [tag for tag in range(1, 32) if datetime(2026, 3, tag).weekday() < 5]
 
 
-@pytest.mark.performance
-@pytest.mark.asyncio
+def stempel_nacheinander(momente) -> int:
+    """One "kommen" per moment, as many minutes apart as the moments are."""
+    return eintrage_einfuegen(USER_ID, [("kommen", moment) for moment in momente])
+
+
 class TestAPIPerformance:
-    """Performance Tests für API Endpoints"""
+    @pytest.mark.performance
+    def test_health_endpoint_response_time(self, client):
+        antwort = client.get("/health")
+        assert antwort.status_code == 200 and antwort.json()["status"] == "healthy"
 
-    @pytest.mark.skip(reason="API endpoints nicht implementiert")
-    async def test_health_endpoint_response_time(self, async_client):
-        """Test: Health endpoint sollte < 50ms antworten"""
-        start = time.perf_counter()
-        response = await async_client.get("/health")
-        duration = time.perf_counter() - start
+        def aufruf():
+            assert client.get("/health").status_code == 200
 
-        assert response.status_code == 200
-        assert duration < 0.05, f"Health check too slow: {duration * 1000:.2f}ms"
+        dauer = dauer_von(aufruf)
+        print(f"\n/health, slowest of 5: {dauer * 1000:.1f} ms")
+        assert dauer < 0.05, f"Health check too slow: {dauer * 1000:.2f}ms"
 
-    @pytest.mark.skip(reason="API endpoints nicht implementiert")
-    async def test_login_response_time(self, async_client, test_user_data):
-        """Test: Login sollte < 500ms dauern"""
-        # Register user first
-        await async_client.post("/api/v1/auth/register", json=test_user_data)
+    @pytest.mark.performance
+    def test_clock_in_response_time(self, client, auth_headers_admin, monkeypatch):
+        uhr_einfrieren(monkeypatch, MONTAG)
+        frisch = iter(personen(client, auth_headers_admin, 5))
 
-        # Measure login time
-        start = time.perf_counter()
-        response = await async_client.post(
-            "/api/v1/auth/login",
-            json={
-                "email": test_user_data["email"],
-                "password": test_user_data["password"]
-            }
-        )
-        duration = time.perf_counter() - start
+        def aufruf():
+            # every run the first stamp of a person of its own: the sequence gate takes one "kommen" each
+            antwort = stempel(client, next(frisch)[1], "kommen")
+            assert antwort.status_code == 200, antwort.text
+            assert antwort.json()["typ"] == "kommen"
 
-        assert response.status_code == 200
-        assert duration < 0.5, f"Login too slow: {duration * 1000:.2f}ms"
+        dauer = dauer_von(aufruf)
+        print(f"\nstamp, slowest of 5: {dauer * 1000:.0f} ms")
+        assert dauer < 0.2, f"Clock-In too slow: {dauer * 1000:.2f}ms"
 
-    @pytest.mark.skip(reason="API endpoints nicht implementiert")
-    async def test_clock_in_response_time(self, async_client, auth_headers):
-        """Test: Clock-In sollte < 200ms dauern"""
-        start = time.perf_counter()
-        response = await async_client.post(
-            "/api/v1/zeiterfassung/clock-in",
-            headers=auth_headers,
-            json={"ort": "Baustelle"}
-        )
-        duration = time.perf_counter() - start
+    @pytest.mark.performance
+    def test_zeiterfassung_list_response_time(self, client, auth_headers):
+        stempel_nacheinander(MONTAG + timedelta(minutes=n) for n in range(100))
 
-        assert response.status_code == 201
-        assert duration < 0.2, f"Clock-In too slow: {duration * 1000:.2f}ms"
+        def aufruf():
+            antwort = client.get(HISTORY, headers=auth_headers, params={"limit": 100})
+            assert antwort.status_code == 200, antwort.text
+            return antwort.json()
 
-    @pytest.mark.skip(reason="API endpoints nicht implementiert")
-    async def test_zeiterfassung_list_response_time(self, async_client, auth_headers):
-        """Test: Zeiterfassung-Liste sollte < 500ms dauern (100 Einträge)"""
-        start = time.perf_counter()
-        response = await async_client.get(
-            "/api/v1/zeiterfassung/my",
-            headers=auth_headers,
-            params={"limit": 100}
-        )
-        duration = time.perf_counter() - start
+        assert len({eintrag["id"] for eintrag in aufruf()}) == 100
+        dauer = dauer_von(aufruf)
+        print(f"\nhistory, 100 entries, slowest of 5: {dauer * 1000:.0f} ms")
+        assert dauer < 0.5, f"List query too slow: {dauer * 1000:.2f}ms"
 
-        assert response.status_code == 200
-        assert duration < 0.5, f"List query too slow: {duration * 1000:.2f}ms"
+    @pytest.mark.performance
+    def test_csv_export_response_time(self, client, auth_headers_admin):
+        anzahl = eintrage_einfuegen(USER_ID, baustelle(MAERZ))
 
-    @pytest.mark.skip(reason="API endpoints nicht implementiert")
-    async def test_csv_export_response_time(self, async_client, auth_headers):
-        """Test: CSV Export sollte < 2s dauern (1 Monat Daten)"""
-        start = time.perf_counter()
-        response = await async_client.get(
-            "/api/v1/export/csv",
-            headers=auth_headers,
-            params={
-                "start_date": (datetime.now() - timedelta(days=30)).date().isoformat(),
-                "end_date": datetime.now().date().isoformat()
-            }
-        )
-        duration = time.perf_counter() - start
-
-        assert response.status_code == 200
-        assert duration < 2.0, f"CSV export too slow: {duration:.2f}s"
-
-
-@pytest.mark.performance
-@pytest.mark.asyncio
-class TestConcurrentLoad:
-    """Tests für gleichzeitige Anfragen (Load Testing)"""
-
-    @pytest.mark.skip(reason="API endpoints nicht implementiert")
-    async def test_concurrent_clock_ins(self, async_client):
-        """Test: 10 gleichzeitige Clock-Ins"""
-
-        async def clock_in(client, user_token):
-            return await client.post(
-                "/api/v1/zeiterfassung/clock-in",
-                headers={"Authorization": f"Bearer {user_token}"},
-                json={"ort": "Baustelle"}
+        def aufruf():
+            return client.get(
+                EXPORT,
+                headers=auth_headers_admin,
+                params={"von_datum": "2026-03-01", "bis_datum": "2026-03-31", "format": "csv"},
             )
 
-        # Create 10 users
-        tokens = []
-        for i in range(10):
-            user_data = {
-                "email": f"user{i}@test.de",
-                "password": "Password123!",
-                "vorname": f"User{i}",
-                "nachname": "Test"
-            }
-            register_response = await async_client.post("/api/v1/auth/register", json=user_data)
-            tokens.append(register_response.json()["access_token"])
+        antwort = aufruf()
+        assert antwort.status_code == 200, antwort.text
+        assert antwort.headers["content-type"].startswith("text/csv")
+        zeilen = antwort.content.decode("utf-8-sig").splitlines()
+        assert len(zeilen) == anzahl + 1  # the header, then one line per stamp
+        assert all(zeile.startswith("stempel:") for zeile in zeilen[1:])
+        dauer = dauer_von(aufruf)
+        print(f"\nCSV of a month ({anzahl} stamps), slowest of 5: {dauer * 1000:.0f} ms")
+        assert dauer < 2.0, f"CSV export too slow: {dauer:.2f}s"
 
-        # Concurrent clock-ins
+
+class TestConcurrentLoad:
+    @pytest.mark.performance
+    def test_concurrent_clock_ins(self, client, auth_headers_admin, monkeypatch):
+        uhr_einfrieren(monkeypatch, MONTAG)
+        leute = personen(client, auth_headers_admin, 10)
+
         start = time.perf_counter()
-        tasks = [clock_in(async_client, token) for token in tokens]
-        results = await asyncio.gather(*tasks)
-        duration = time.perf_counter() - start
+        antworten = gleichzeitig(
+            client, [{"method": "POST", "url": STEMPEL, "headers": kopf, "json": {"typ": "kommen"}} for _, kopf in leute]
+        )
+        dauer = time.perf_counter() - start
 
-        # All should succeed
-        assert all(r.status_code == 201 for r in results)
-        # Should complete in reasonable time (< 2s for 10 users)
-        assert duration < 2.0, f"Concurrent clock-ins too slow: {duration:.2f}s"
+        assert [antwort.status_code for antwort in antworten] == [200] * 10, [
+            antwort.text for antwort in antworten if antwort.status_code != 200
+        ]
+        gestempelt = lesen(
+            "SELECT DISTINCT user_id::text FROM zeiteintrag WHERE user_id::text = ANY(%s)",
+            ([kennung for kennung, _ in leute],),
+        )
+        assert sorted(zeile[0] for zeile in gestempelt) == sorted(kennung for kennung, _ in leute)
+        print(f"\n10 stamps at once: {dauer * 1000:.0f} ms")
+        assert dauer < 2.0, f"Concurrent clock-ins too slow: {dauer:.2f}s"
 
-    @pytest.mark.skip(reason="API endpoints nicht implementiert")
+    @pytest.mark.performance
     @pytest.mark.slow
-    async def test_high_load_simulation(self, async_client):
-        """Test: 100 Requests in 10 Sekunden"""
-        # Simulate 100 users accessing the app
-        # Should handle load without crashing
-        pass
+    def test_high_load_simulation(self, client, auth_headers):
+        stempel_nacheinander(MONTAG + timedelta(minutes=n) for n in range(50))
+
+        start = time.perf_counter()
+        antworten = gleichzeitig(
+            client,
+            [{"method": "GET", "url": HISTORY, "headers": auth_headers, "params": {"limit": 20}} for _ in range(100)],
+        )
+        dauer = time.perf_counter() - start
+
+        assert [antwort.status_code for antwort in antworten] == [200] * 100
+        print(f"\n100 history requests at once: {dauer:.2f} s")
+        assert dauer < 10.0, f"100 requests took {dauer:.2f}s"
 
 
-@pytest.mark.performance
-@pytest.mark.asyncio
 class TestDatabasePerformance:
-    """Performance Tests für Datenbank-Queries"""
+    @pytest.mark.performance
+    def test_zeiterfassung_query_with_pagination(self, client, auth_headers):
+        stempel_nacheinander(datetime(2025, 1, 1, tzinfo=timezone.utc) + timedelta(minutes=7 * n) for n in range(1000))
 
-    @pytest.mark.skip(reason="Database nicht setup")
-    async def test_zeiterfassung_query_with_pagination(self, async_db_session):
-        """Test: Paginierte Query sollte < 100ms dauern"""
-        # TODO: Create 1000 test entries
-        # Query with pagination
-        # Measure time
-        pass
+        def seite(offset: int) -> list[dict]:
+            antwort = client.get(HISTORY, headers=auth_headers, params={"limit": 50, "offset": offset})
+            assert antwort.status_code == 200, antwort.text
+            return antwort.json()
 
-    @pytest.mark.skip(reason="Database nicht setup")
-    async def test_aggregate_query_performance(self, async_db_session):
-        """Test: Aggregations-Query (Monats-Statistik) sollte < 300ms dauern"""
-        # TODO: Test complex aggregation queries
-        pass
+        erste, zweite = seite(0), seite(50)
+        assert len(erste) == len(zweite) == 50
+        # a page never hands out a row twice
+        assert not {eintrag["id"] for eintrag in erste} & {eintrag["id"] for eintrag in zweite}
 
-    @pytest.mark.skip(reason="Database nicht setup")
-    async def test_index_efficiency(self, async_db_session):
-        """Test: Queries nutzen Indices effizient"""
-        # TODO: Check query plans (EXPLAIN ANALYZE)
-        pass
+        dauer = dauer_von(lambda: seite(500))
+        print(f"\nhistory, page 11 of 1000 entries, slowest of 5: {dauer * 1000:.0f} ms")
+        assert dauer < 0.1, f"Paginated query too slow: {dauer * 1000:.2f}ms"
 
+    @pytest.mark.performance
+    def test_aggregate_query_performance(self, client, auth_headers, auth_headers_admin):
+        eintrage_einfuegen(USER_ID, baustelle(MAERZ))
+        abgleich = client.post(
+            RECALC,
+            headers=auth_headers_admin,
+            json={
+                "user_id": str(USER_ID),
+                "von": "2026-03-01",
+                "bis": "2026-03-31",
+                "grund": "Monatsabgleich fuer die Messung",
+            },
+        )
+        assert abgleich.status_code == 200, abgleich.text
 
-@pytest.mark.performance
-class TestRoundingPerformance:
-    """Performance Tests für Rundungslogik"""
+        def aufruf():
+            antwort = client.get(MONAT, headers=auth_headers, params={"monat": "2026-03"})
+            assert antwort.status_code == 200, antwort.text
+            return antwort.json()
 
-    def test_single_rounding_performance(self):
-        """Test: Einzelne Rundung sollte < 1ms dauern"""
-        from app.utils.rundung import RundungsService, RundungsTyp
+        monat = aufruf()
+        assert monat["monat"] == "2026-03-01" and monat["user_id"] == str(USER_ID)
+        assert monat["tage"] == 31  # the recalculation keeps a day row for every calendar day, worked or not
+        assert Decimal(monat["ist_stunden"]) == Decimal("187.0")  # 22 working days, 8.5 hours each
+        dauer = dauer_von(aufruf)
+        print(f"\nmonth aggregate, slowest of 5: {dauer * 1000:.0f} ms")
+        assert dauer < 0.3, f"Aggregate query too slow: {dauer * 1000:.2f}ms"
 
-        service = RundungsService()
-        timestamp = datetime(2025, 1, 15, 7, 47, 23)
+    @pytest.mark.performance
+    def test_index_efficiency(self, client, auth_headers):
+        stempel_nacheinander(MONTAG + timedelta(minutes=n) for n in range(20))
+        # 5000 stamps of somebody else: the user's twenty are a needle in the haystack
+        eintrage_einfuegen(
+            OTHER_USER_ID,
+            [("kommen", datetime(2026, 1, 5, 6, tzinfo=timezone.utc) + timedelta(minutes=n)) for n in range(5000)],
+        )
+        statistik_aktualisieren()
 
-        start = time.perf_counter()
-        result = service.runde_zeit(timestamp, RundungsTyp.FUENFZEHN_MIN)
-        duration = time.perf_counter() - start
+        plan = plan_der_history(client, auth_headers, von_datum="2026-03-01", bis_datum="2026-03-31")
 
-        assert duration < 0.001, f"Single rounding too slow: {duration * 1000:.2f}ms"
-
-    def test_bulk_rounding_performance(self):
-        """Test: 1000 Rundungen sollten < 100ms dauern"""
-        from app.utils.rundung import RundungsService, RundungsTyp
-
-        service = RundungsService()
-        timestamps = [
-            datetime(2025, 1, 15, hour, minute, second)
-            for hour in range(6, 18)
-            for minute in range(0, 60, 5)
-            for second in [0, 30]
-        ]
-
-        start = time.perf_counter()
-        for ts in timestamps[:1000]:
-            service.runde_zeit(ts, RundungsTyp.FUENFZEHN_MIN)
-        duration = time.perf_counter() - start
-
-        assert duration < 0.1, f"Bulk rounding too slow: {duration * 1000:.2f}ms"
-
-    def test_arbeitsdauer_calculation_performance(self):
-        """Test: Arbeitsdauer-Berechnung sollte < 1ms dauern"""
-        from app.utils.rundung import RundungsService
-
-        service = RundungsService()
-        start_time = datetime(2025, 1, 15, 7, 0, 0)
-        end_time = datetime(2025, 1, 15, 16, 0, 0)
-        pausen = [
-            (datetime(2025, 1, 15, 9, 0, 0), datetime(2025, 1, 15, 9, 15, 0)),
-            (datetime(2025, 1, 15, 12, 0, 0), datetime(2025, 1, 15, 12, 30, 0))
-        ]
-
-        start = time.perf_counter()
-        result = service.berechne_arbeitsdauer(start_time, end_time, pausen)
-        duration = time.perf_counter() - start
-
-        assert duration < 0.001, f"Duration calculation too slow: {duration * 1000:.2f}ms"
+        tabelle = [knoten for knoten in ebenen(plan) if knoten.get("Relation Name") == "zeiteintrag"]
+        for knoten in tabelle:
+            print(f"\n{knoten['Node Type']} on zeiteintrag, index: {knoten.get('Index Name')}")
+        assert tabelle, "the plan never reaches zeiteintrag"
+        assert all(knoten["Node Type"] != "Seq Scan" for knoten in tabelle), tabelle
+        assert any("Index Name" in knoten for knoten in tabelle), tabelle
 
 
-@pytest.mark.performance
-@pytest.mark.asyncio
 class TestMemoryUsage:
-    """Tests für Speicher-Effizienz"""
+    @pytest.mark.performance
+    def test_no_memory_leaks_in_requests(self, client, auth_headers, caplog, monkeypatch):
+        stempel_nacheinander(MONTAG + timedelta(minutes=n) for n in range(50))
 
-    @pytest.mark.skip(reason="Requires memory profiling setup")
-    async def test_no_memory_leaks_in_requests(self, async_client, auth_headers):
-        """Test: Keine Memory Leaks bei wiederholten Requests"""
-        import tracemalloc
+        def hundert():
+            for _ in range(100):
+                assert client.get(HISTORY, headers=auth_headers).status_code == 200
 
-        tracemalloc.start()
+        # what pytest captures would count as growth: every log line of every
+        # request stays in memory until the test ends. So the app logs to nowhere here.
+        caplog.set_level(logging.WARNING)
+        with open(os.devnull, "w", encoding="utf-8") as nirgendwo, contextlib.redirect_stdout(nirgendwo), monkeypatch.context() as stumm:
+            # ENVIRONMENT=development makes the engine echo every statement, past any
+            # logger level (sqlalchemy/log.py calls logger._log directly). The echo stays
+            # on; its output goes nowhere and does not reach what pytest captures.
+            echo = logging.getLogger("sqlalchemy.engine.Engine")
+            stumm.setattr(echo, "propagate", False)
+            for handler in echo.handlers:
+                stumm.setattr(handler, "stream", nirgendwo)
+            # the first hundred fill the pools and the caches; growth after that is the question
+            hundert()
+            gc.collect()
+            tracemalloc.start()
+            try:
+                vor = tracemalloc.take_snapshot()
+                hundert()
+                gc.collect()
+                nach = tracemalloc.take_snapshot()
+            finally:
+                tracemalloc.stop()
 
-        # Initial snapshot
-        snapshot1 = tracemalloc.take_snapshot()
-
-        # Make 100 requests
-        for _ in range(100):
-            await async_client.get("/api/v1/zeiterfassung/my", headers=auth_headers)
-
-        # Final snapshot
-        snapshot2 = tracemalloc.take_snapshot()
-
-        top_stats = snapshot2.compare_to(snapshot1, 'lineno')
-
-        # Memory growth should be minimal (< 10MB)
-        total_growth = sum(stat.size_diff for stat in top_stats)
-        assert total_growth < 10 * 1024 * 1024, f"Memory leak detected: {total_growth / 1024 / 1024:.2f}MB"
-
-        tracemalloc.stop()
-
-
-@pytest.mark.performance
-@pytest.mark.asyncio
-class TestCachePerformance:
-    """Tests für Caching-Effizienz"""
-
-    @pytest.mark.skip(reason="Caching nicht implementiert")
-    async def test_cached_response_faster_than_first(self, async_client, auth_headers):
-        """Test: Gecachte Response ist schneller"""
-        # First request (uncached)
-        start1 = time.perf_counter()
-        response1 = await async_client.get("/api/v1/kolonnen", headers=auth_headers)
-        duration1 = time.perf_counter() - start1
-
-        # Second request (should be cached)
-        start2 = time.perf_counter()
-        response2 = await async_client.get("/api/v1/kolonnen", headers=auth_headers)
-        duration2 = time.perf_counter() - start2
-
-        assert response1.status_code == 200
-        assert response2.status_code == 200
-        assert duration2 < duration1 * 0.5, "Cached response not significantly faster"
-
-
-@pytest.mark.performance
-class TestDataStructurePerformance:
-    """Tests für Datenstruktur-Effizienz"""
-
-    def test_list_vs_set_lookup(self):
-        """Test: Set-Lookup ist schneller als List für große Datenmengen"""
-        # Create test data
-        user_ids_list = [f"user-{i}" for i in range(10000)]
-        user_ids_set = set(user_ids_list)
-
-        target = "user-9999"
-
-        # List lookup
-        start_list = time.perf_counter()
-        result_list = target in user_ids_list
-        duration_list = time.perf_counter() - start_list
-
-        # Set lookup
-        start_set = time.perf_counter()
-        result_set = target in user_ids_set
-        duration_set = time.perf_counter() - start_set
-
-        assert result_list == result_set == True
-        assert duration_set < duration_list * 0.1, "Set lookup should be much faster"
-
-
-@pytest.mark.performance
-@pytest.mark.benchmark
-class TestBenchmarks:
-    """Benchmark Tests für kritische Funktionen"""
-
-    @pytest.mark.skip(reason="Requires pytest-benchmark plugin")
-    def test_benchmark_rounding(self, benchmark):
-        """Benchmark: Rundungslogik"""
-        from app.utils.rundung import RundungsService, RundungsTyp
-
-        service = RundungsService()
-        timestamp = datetime(2025, 1, 15, 7, 47, 23)
-
-        result = benchmark(service.runde_zeit, timestamp, RundungsTyp.FUENFZEHN_MIN)
-
-        # Benchmark plugin handles timing automatically
-        assert result is not None
-
-    @pytest.mark.skip(reason="Requires pytest-benchmark plugin")
-    def test_benchmark_password_hashing(self, benchmark):
-        """Benchmark: Password Hashing"""
-        from passlib.hash import bcrypt
-
-        def hash_password():
-            return bcrypt.hash("TestPassword123!")
-
-        result = benchmark(hash_password)
-        assert result is not None
+        unterschiede = nach.compare_to(vor, "lineno")
+        wachstum = sum(stat.size_diff for stat in unterschiede)
+        print(f"\n100 history requests: {wachstum / 1024:.0f} KiB more")
+        for stat in sorted(unterschiede, key=lambda stat: stat.size_diff, reverse=True)[:3]:
+            print(f"  {stat.size_diff / 1024:.0f} KiB: {stat.traceback[0]}")
+        # the old ceiling was 10 MB; without the capture the app grows by kilobytes, so a megabyte is plenty
+        assert wachstum < 1024 * 1024, f"Memory leak detected: {wachstum / 1024:.0f} KiB"

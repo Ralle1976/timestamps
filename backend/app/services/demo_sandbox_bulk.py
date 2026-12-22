@@ -21,13 +21,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 import app.models as _all_models  # noqa: F401 - ensures Base.metadata is populated
 from app.core.config import settings
+from app.db.tables import fehlende_tabellen
 from app.models.tenant import Tenant
 
 
 def remap_uuid_py(old_id: UUID, new_tid: UUID) -> UUID:
     """Deterministically map a template UUID into the target sandbox tenant.
 
-    Matches PostgreSQL ``CAST(md5(CAST(:new_tid AS text) || ':' || CAST(id AS text)) AS uuid)``
+    Matches PostgreSQL ``CAST(md5(CAST(:new_tid_text AS text) || ':' || CAST(id AS text)) AS uuid)``
     bit-for-bit.
     """
     digest = hashlib.md5(f"{new_tid}:{old_id}".encode("utf-8")).hexdigest()
@@ -39,7 +40,7 @@ def _quote_col(col_name: str) -> str:
 
 
 def _remap_uuid_sql(expr_sql: str, *, nullable: bool = True) -> str:
-    cast_expr = f"CAST(md5(CAST(:new_tid AS text) || ':' || CAST({expr_sql} AS text)) AS uuid)"
+    cast_expr = f"CAST(md5(CAST(:new_tid_text AS text) || ':' || CAST({expr_sql} AS text)) AS uuid)"
     if not nullable:
         return cast_expr
     return f"CASE WHEN {expr_sql} IS NULL THEN NULL ELSE {cast_expr} END"
@@ -58,23 +59,23 @@ class _CloneSpec:
 _SANDBOX_EMAIL_EXPR = (
     "CASE WHEN position('@' IN email) > 0 "
     "THEN substr(email, 1, position('@' IN email) - 1) || '+sb-' || "
-    "substr(CAST(:new_tid AS text), 1, 8) || substr(email, position('@' IN email)) "
-    "ELSE email || '+sb-' || substr(CAST(:new_tid AS text), 1, 8) END"
+    "substr(CAST(:new_tid_text AS text), 1, 8) || substr(email, position('@' IN email)) "
+    "ELSE email || '+sb-' || substr(CAST(:new_tid_text AS text), 1, 8) END"
 )
 _SANDBOX_BADGE_EXPR = (
     "CASE WHEN badge_hash IS NULL THEN NULL "
-    "ELSE md5(CAST(:new_tid AS text) || ':' || badge_hash) END"
+    "ELSE md5(CAST(:new_tid_text AS text) || ':' || badge_hash) END"
 )
 _SANDBOX_DOC_RAW_KEY_EXPR = (
-    "CASE WHEN position(CAST(:tpl_id AS text) IN raw_storage_key) > 0 "
-    "THEN replace(raw_storage_key, CAST(:tpl_id AS text), CAST(:new_tid AS text)) "
-    "ELSE 'sandbox/' || CAST(:new_tid AS text) || '/' || raw_storage_key END"
+    "CASE WHEN position(CAST(:tpl_id_text AS text) IN raw_storage_key) > 0 "
+    "THEN replace(raw_storage_key, CAST(:tpl_id_text AS text), CAST(:new_tid_text AS text)) "
+    "ELSE 'sandbox/' || CAST(:new_tid_text AS text) || '/' || raw_storage_key END"
 )
 _SANDBOX_DOC_PREV_KEY_EXPR = (
     "CASE WHEN preview_storage_key IS NULL THEN NULL "
-    "WHEN position(CAST(:tpl_id AS text) IN preview_storage_key) > 0 "
-    "THEN replace(preview_storage_key, CAST(:tpl_id AS text), CAST(:new_tid AS text)) "
-    "ELSE 'sandbox/' || CAST(:new_tid AS text) || '/' || preview_storage_key END"
+    "WHEN position(CAST(:tpl_id_text AS text) IN preview_storage_key) > 0 "
+    "THEN replace(preview_storage_key, CAST(:tpl_id_text AS text), CAST(:new_tid_text AS text)) "
+    "ELSE 'sandbox/' || CAST(:new_tid_text AS text) || '/' || preview_storage_key END"
 )
 
 _CLONE_SPECS: Tuple[_CloneSpec, ...] = (
@@ -209,6 +210,35 @@ _CLONE_SPECS: Tuple[_CloneSpec, ...] = (
 )
 
 _CLONED_TABLE_NAMES = frozenset(spec.table_name for spec in _CLONE_SPECS)
+
+_DELETE_TABLES: Tuple[str, ...] = (
+    "vier_augen_freigaben",
+    "beschaeftigungsverbot",
+    "gefaehrdungsbeurteilung",
+    "maschinen_zeiteintraege",
+    "stundenzettel_pos",
+    "stundenzettel",
+    "schicht_zuordnungen",
+    "schicht_gruppen",
+    "schicht_zyklen",
+    "schicht_definitionen",
+    "plan_eintraege",
+    "plan_serien",
+    "einsaetze",
+    "ressource_qualifikationen",
+    "ressource_sperrzeiten",
+    "ressource_stundensaetze",
+    "ressourcen",
+    "auftrag_akte_eintraege",
+    "auftrag_dokumente",
+    "regieberichte",
+    "aussendienst_buchungen",
+    "zeiteintrag_leistungen",
+    "zeiteintrag",
+    "audit_change_history",
+    "audit_log",
+    "policy_risk_acknowledgements",
+)
 
 
 def _get_table(table_name: str) -> Table:
@@ -349,8 +379,21 @@ async def clone_sandbox_bulk_postgres(
     await db.execute(text("SET LOCAL app.erlaube_historischen_stempel = 'on'"))
     await _set_trigger_enabled(db, "zeiteintrag", "USER", enabled=False)
     try:
-        params = {"tpl_id": tpl_id, "new_tid": new_tid}
+        # Separate text-typed bind parameters so asyncpg never receives uuid.UUID
+        # for expressions inferred as text (CAST(... AS text) / md5 / replace).
+        params = {
+            "tpl_id": tpl_id,
+            "new_tid": new_tid,
+            "tpl_id_text": str(tpl_id),
+            "new_tid_text": str(new_tid),
+        }
+        # Older test databases still carry tables that left Base.metadata.
+        fehlt = await fehlende_tabellen(db, _CLONED_TABLE_NAMES) | (
+            _CLONED_TABLE_NAMES - Tenant.metadata.tables.keys()
+        )
         for spec in _CLONE_SPECS:
+            if spec.table_name in fehlt:
+                continue
             await db.execute(text(_build_insert_sql(spec)), params)
 
         await db.execute(
@@ -368,7 +411,7 @@ async def clone_sandbox_bulk_postgres(
         )
 
         for spec in _CLONE_SPECS:
-            if not spec.self_fk_cols:
+            if not spec.self_fk_cols or spec.table_name in fehlt:
                 continue
             tname = spec.table_name
             assigns = ", ".join(
@@ -407,6 +450,7 @@ async def clone_sandbox_bulk_postgres(
 async def delete_sandbox_bulk_dependencies(db: AsyncSession, tenant_id: UUID) -> None:
     """Delete RESTRICT/trigger-guarded tables before deleting sandbox ``Tenant``."""
     params = {"tid": tenant_id}
+    fehlt = await fehlende_tabellen(db, _DELETE_TABLES)
     await _set_trigger_enabled(db, "zeiteintrag", "USER", enabled=False)
     await _set_trigger_enabled(db, "audit_change_history", "audit_change_history_append_only_trg", enabled=False)
     try:
@@ -417,31 +461,9 @@ async def delete_sandbox_bulk_dependencies(db: AsyncSession, tenant_id: UUID) ->
             ),
             params,
         )
-        for tbl in (
-            "maschinen_zeiteintraege",
-            "stundenzettel_pos",
-            "stundenzettel",
-            "schicht_zuordnungen",
-            "schicht_gruppen",
-            "schicht_zyklen",
-            "schicht_definitionen",
-            "plan_eintraege",
-            "plan_serien",
-            "einsaetze",
-            "ressource_qualifikationen",
-            "ressource_sperrzeiten",
-            "ressource_stundensaetze",
-            "ressourcen",
-            "auftrag_akte_eintraege",
-            "auftrag_dokumente",
-            "regieberichte",
-            "aussendienst_buchungen",
-            "zeiteintrag_leistungen",
-            "zeiteintrag",
-            "audit_change_history",
-            "audit_log",
-            "policy_risk_acknowledgements",
-        ):
+        for tbl in _DELETE_TABLES:
+            if tbl in fehlt:
+                continue
             await db.execute(text(f"DELETE FROM {tbl} WHERE tenant_id = :tid"), params)
     finally:
         await _set_trigger_enabled(db, "audit_change_history", "audit_change_history_append_only_trg", enabled=True)

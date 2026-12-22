@@ -131,6 +131,8 @@ describe('ForensikZeitachse (Ansicht)', () => {
 
     expect(html).toContain('aria-label="30 Tage zurück"');
     expect(html).toContain('aria-label="30 Tage vor"');
+    expect(html).toContain('flex max-w-full flex-wrap gap-2');
+    expect(html).not.toContain('flex shrink-0 gap-2');
     for (const id of ['forensik-von', 'forensik-bis', 'forensik-mitarbeiter', 'forensik-nur-anomalien']) {
       expect(html).toContain(`id="${id}"`);
       expect(html).toMatch(new RegExp(`for="${id}"`));

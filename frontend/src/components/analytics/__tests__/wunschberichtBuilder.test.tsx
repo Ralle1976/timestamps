@@ -241,6 +241,13 @@ describe('WunschberichtAnsicht', () => {
     expect(html).not.toMatch(PALETTE);
     expect(html).not.toMatch(/text-red-/);
   });
+
+  it('erlaubt den Zeitraum-Knoepfen bei schmalen Viewports den Umbruch (#279)', () => {
+    const html = ansicht();
+
+    expect(html).toContain('flex max-w-full flex-wrap gap-2');
+    expect(html).not.toContain('flex shrink-0 gap-2');
+  });
 });
 
 describe('WunschberichtFilterZeile', () => {

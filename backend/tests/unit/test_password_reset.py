@@ -27,7 +27,12 @@ from app.core.security import (
     verify_password,
     verify_token,
 )
-from app.models.auth_schemas import PasswordResetConfirm, PasswordResetRequest
+from app.models.auth_schemas import (
+    AdminResetPasswordRequest,
+    ChangePasswordRequest,
+    PasswordResetConfirm,
+    PasswordResetRequest,
+)
 from app.services import auth_service
 from app.services.email_service import EmailNotConfigured, send_email
 from app.services.password_reset_service import build_reset_url, render_reset_email
@@ -383,7 +388,19 @@ def test_neues_passwort_mindestlaenge_validiert():
     with pytest.raises(ValidationError):
         PasswordResetConfirm(token="x", new_password="short")
     # Grenze liegt bei 8 Zeichen (wie change-password)
-    PasswordResetConfirm(token="x", new_password="12345678")
+    PasswordResetConfirm(token="x", new_password="ab12cd34")
+
+
+@pytest.mark.parametrize("passwort", ["12345678", "password", "NoDigits!?", "12 34 56 78"])
+def test_neues_passwort_buchstaben_und_zahlen(passwort):
+    # die dokumentierte Richtlinie: Buchstaben UND Zahlen, auf jeder Route
+    for modell, koerper in (
+        (PasswordResetConfirm, {"token": "x", "new_password": passwort}),
+        (ChangePasswordRequest, {"old_password": "alt", "new_password": passwort}),
+        (AdminResetPasswordRequest, {"user_id": "00000000-0000-0000-0000-000000000001", "new_password": passwort}),
+    ):
+        with pytest.raises(ValidationError):
+            modell(**koerper)
 
 
 # === E-Mail-Service / Inhalt ===============================================

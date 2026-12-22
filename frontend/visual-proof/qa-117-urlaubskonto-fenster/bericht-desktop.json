@@ -1,0 +1,68 @@
+{
+  "workflow": {
+    "live": false,
+    "schreibzugriffe": [
+      {
+        "methode": "PATCH",
+        "pfad": "/mitarbeiter/12345678-1234-1234-1234-123456789012",
+        "body": {
+          "is_active": false,
+          "austrittsdatum": "2026-10-31"
+        }
+      },
+      {
+        "methode": "PATCH",
+        "pfad": "/mitarbeiter/12345678-1234-1234-1234-123456789012",
+        "body": {
+          "is_active": true
+        }
+      },
+      {
+        "methode": "PATCH",
+        "pfad": "/mitarbeiter/12345678-1234-1234-1234-123456789012",
+        "body": {
+          "is_active": false,
+          "austrittsdatum": "2026-12-18"
+        }
+      },
+      {
+        "methode": "PATCH",
+        "pfad": "/urlaubskonten/098d9e1c-f316-4fa2-9fe5-1224e5c058e3",
+        "body": {
+          "jahresanspruch_tage": 30,
+          "uebertrag_tage": 0,
+          "vertreter_id": null,
+          "eintrittsdatum": null,
+          "austrittsdatum": "2026-09-30",
+          "notiz": null
+        }
+      },
+      {
+        "methode": "POST",
+        "pfad": "/urlaubskonten",
+        "body": {
+          "user_id": "11111111-1111-1111-1111-111111111111",
+          "jahr": 2026,
+          "jahresanspruch_tage": 30,
+          "uebertrag_tage": 0,
+          "vertreter_id": null,
+          "eintrittsdatum": null,
+          "austrittsdatum": null,
+          "notiz": null
+        }
+      }
+    ]
+  },
+  "hinweis": {
+    "1440px": {
+      "zeilen": 2,
+      "kontrast": 6.310587749445669,
+      "verdeckt": null
+    },
+    "1024px": {
+      "zeilen": 2,
+      "kontrast": 6.310587749445669,
+      "verdeckt": null
+    }
+  }
+}

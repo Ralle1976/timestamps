@@ -142,7 +142,7 @@ export const ZertifikatePage: React.FC = () => {
             </p>
           </div>
           <Button size="sm" onClick={() => setFormOffen((offen) => !offen)}>
-            <Plus className="mr-2 h-4 w-4" />
+            <Plus className="me-2 h-4 w-4" />
             Zertifikat anlegen
           </Button>
         </div>
@@ -302,7 +302,7 @@ export const ZertifikatePage: React.FC = () => {
                           </td>
                           <td className="px-2 py-2 text-ink">
                             {zertifikat.bezeichnung}
-                            <span className="ml-2 text-xs text-ink-muted">
+                            <span className="ms-2 text-xs text-ink-muted">
                               {TYPEN.find((typ) => typ.id === zertifikat.typ)?.label ?? zertifikat.typ}
                             </span>
                           </td>

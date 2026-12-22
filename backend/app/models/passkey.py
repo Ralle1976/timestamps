@@ -4,7 +4,7 @@ Speichert ausschliesslich oeffentliche kryptografische Schluessel (kein Bild,
 keine Biometriedaten im Sinne von Art. 9 DSGVO). Face ID / Fingerabdruck /
 Windows Hello bleiben auf dem Geraet des Nutzers.
 """
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Optional
 from uuid import UUID, uuid4
 
@@ -90,7 +90,7 @@ class UserPasskey(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()"),
     )
 

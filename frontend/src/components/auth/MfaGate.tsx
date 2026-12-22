@@ -94,7 +94,7 @@ export const MfaGate: React.FC<MfaGateProps> = ({ challenge, onErfolg, onAbbrech
             </div>
           )}
           <Button type="button" variant="primary" fullWidth isLoading={busy} onClick={() => void passkeyEinrichten()}>
-            <Fingerprint className="mr-1.5 h-4 w-4" aria-hidden="true" />
+            <Fingerprint className="me-1.5 h-4 w-4" aria-hidden="true" />
             Smartphone-Biometrie (Passkey) einrichten
           </Button>
           <Button type="button" variant="secondary" fullWidth disabled={busy} onClick={() => setSetupModus('totp')}>
@@ -174,7 +174,7 @@ export const MfaGate: React.FC<MfaGateProps> = ({ challenge, onErfolg, onAbbrech
               </div>
             )}
             <Button type="button" variant="primary" fullWidth isLoading={busy} onClick={() => void sendPasskey()}>
-              <Fingerprint className="mr-1.5 h-4 w-4" aria-hidden="true" />
+              <Fingerprint className="me-1.5 h-4 w-4" aria-hidden="true" />
               Mit Smartphone-Biometrie bestätigen
             </Button>
             {hatTotp && (

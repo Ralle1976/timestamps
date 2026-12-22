@@ -116,6 +116,22 @@ werden dynamisch über `--zr-*` und `--zr-*-rgb` CSS Custom Properties gespeist
   `rgb(28 27 24 / 0.5)`, Dunkel `rgb(0 0 0 / 0.66)`) statt `bg-black/60`.
   Tailwind 3.3 kompiliert `bg-[var(--zr-x)]/NN` nicht — Alpha braucht die
   `--zr-*-rgb`-Kanäle oder einen eigenen Token.
+- **Dialog-Flächen unter `<body>`:** Die Glas-Regel des Standarddesigns
+  (`saas_modern`, `uiVariants.css`) gibt jedem `header`, jeder
+  `bg-surface`-Fläche und jedem `[role="dialog"]` ein `backdrop-filter` — und
+  eine Fläche mit `backdrop-filter` ist der Bezugspunkt ihrer
+  `position: fixed`-Nachfahren. Ein `fixed inset-0`-Overlay, das an der
+  Aufrufstelle in einer Karte rendert, deckt deshalb nur diese Karte (#218:
+  Titel der Rückfrage auf dem Smartphone über dem Bild). `ConfirmDialog`
+  rendert deshalb per `createPortal` direkt unter `<body>` (ohne `document`,
+  am Server, an der Aufrufstelle), ebenso `GpsConsentModal`. Portale hängen
+  in der Reihenfolge des Einhängens unter `<body>`: Ein Modal, das über
+  einem anderen öffnet, ist das spätere im Dokument und bekommt Tab,
+  Shift+Tab und Escape; der Dialog darunter holt den Fokus nicht zu sich
+  (`istObersterDialog` in `ConfirmDialog.tsx`). Ein neues Overlay genauso
+  bauen oder belegen, dass seine Aufrufstellen außerhalb von Glas-Flächen
+  liegen; Wächter: `e2e-visual/antraege-genehmigen-dialog-issue218.spec.ts`
+  und `e2e-visual/gps-freigabe-ueber-rueckfrage-issue218.spec.ts`.
 - **API-Sandbox** (`/api-sandbox/`, ohne Build-Step): dieselben `--zr-*`-Werte
   in `theme.css` (`:root`, `[data-theme="dark"]` und ohne JS über
   `prefers-color-scheme`), derselbe Speicherschlüssel, derselbe Schalter;
@@ -200,6 +216,19 @@ Schaltbare Varianten im bestehenden Design-Umschalter
 - **Bewegung:** 150ms `color`/`transform`, 200ms Overlay; nie
   `transition: all`; `prefers-reduced-motion` ist Pflicht.
 - **Touch:** Primäraktion 48×48 (Mobil 56 hoch), Sekundär 44×44, 8–12 Abstand.
+- **Symbol + Text:** Mindestens 4 px Luft zwischen Symbol und Beschriftung, in
+  `Button` und `Chip` 4–8 px am Symbol (typisch `me-1`/`me-1.5`/`me-2` vor bzw.
+  `ms-1`/`ms-1.5`/`ms-2` nach dem Text, logische Seiten für RTL; ohne starre
+  Kopplung an die Symbolgröße). `Button` und `Chip` tragen kein `gap`; rohe
+  `<button>` und `<Link>`/`<a>` tragen entweder denselben Abstand am Symbol oder
+  ein eigenes `gap-*` (z. B. `gap-1.5` bis `gap-2.5`). Abgesichert über
+  `buttonSymbolAbstand.test.ts`.
+- **Breite Tabellen:** Scrollt eine Tabelle waagerecht, klebt die erste Spalte
+  (Name, Ressource) links (`sticky left-0 z-10`, `border-r`, deckendes `bg-*` –
+  nie halbtransparent, sonst scheint der gescrollte Inhalt hindurch) und trägt
+  den Ton der Zeile (Hover, Bearbeitungszustand). Die Kopfzelle derselben
+  Spalte klebt links und oben (`sticky left-0 top-0 z-30`), der `thead` darüber
+  (`sticky top-0 z-20`). Vorbild: `AbwesenheitsMatrix.tsx`, `KontenTabelle.tsx`.
 - **Signatur:** die **Schichtkante** — 3px links an Zeilen, Karten und
   Schichtblöcken, Träger des Status, immer mit Icon + Text gepaart.
 

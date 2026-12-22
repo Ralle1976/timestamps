@@ -25,9 +25,11 @@ from typing import List
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 import structlog
 
+from app.models.kolonne import Kolonne
 from app.models.schichtplan import (
     SchichtDefinition, SchichtZyklus, SchichtGruppe,
 )
@@ -35,6 +37,7 @@ from app.services.sfn_3b import SfnConfig
 from app.core.auth import (
     TokenPayload, get_current_tenant_id, get_current_user, require_admin,
 )
+from app.core.identity import assert_mitarbeiter_im_mandanten
 from app.core.limiter import limiter
 from app.core.rate_limits import RATE_LIMITS
 from app.db.database import get_db
@@ -56,6 +59,7 @@ from app.models.schichtplan_schemas import (
 from app.repositories.audit_repo import AuditRepo
 from app.repositories.schichtplan_repo import SchichtplanRepo
 from app.repositories.tenant_settings_repo import TenantSettingsRepo
+from app.services.clockin_service import _assert_tenant_reference
 from app.services.schichtplan_service import (
     SchichtGuardBlock, SchichtplanFehler, SchichtplanService,
 )
@@ -72,6 +76,13 @@ def _guard_json(guards) -> list:
         {"ebene": g.ebene, "regel": g.regel, "text": g.text}
         for g in guards
     ]
+
+
+# Partieller Unique-Index der aktiven Zuordnungen (Migration f2a3b4c5d6e7).
+# Meldet ihn die Datenbank, hat eine zweite Anfrage dieselbe Schicht gerade
+# erst zugeteilt - der Service konnte die Zeile beim Lesen noch nicht sehen.
+EINDEUTIG = "unique_schicht_zuordnung_aktiv_tenant_user_tag_def"
+SCHON_ZUGEORDNET = "Diese Schicht ist dem Mitarbeiter an diesem Tag bereits zugeordnet"
 
 
 # =============================================================================
@@ -230,6 +241,9 @@ async def create_gruppe(
     zyklus = await repo.get_zyklus(tenant_id=tenant_id, zyklus_id=data.zyklus_id)
     if zyklus is None:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, detail="Zyklus nicht gefunden")
+    # the crew is optional; named, it must belong to the tenant: the foreign
+    # key is global, so a foreign id would be stored and an unknown one fail at flush
+    await _assert_tenant_reference(db, Kolonne, data.kolonne_id, tenant_id, "Kolonne")
 
     try:
         gruppe = await repo.create_gruppe(SchichtGruppe(
@@ -297,9 +311,10 @@ async def create_zuordnung(
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):
+    await assert_mitarbeiter_im_mandanten(db, tenant_id, {"Mitarbeiter": data.user_id})
     service = SchichtplanService(db)
     try:
-        zuordnung, guards = await service.zuordnung_speichern(
+        zuordnung, guards, ersetzte_id = await service.zuordnung_speichern(
             tenant_id=tenant_id,
             user_id=data.user_id,
             datum=data.datum,
@@ -319,6 +334,8 @@ async def create_zuordnung(
                 **data.model_dump(mode="json", exclude={"force"}),
                 "guards": _guard_json(guards),
             },
+            alt_wert={"zuordnung_id": str(ersetzte_id), "aktion": "storniert_durch_ersetzung"}
+            if ersetzte_id else None,
             ip_adresse=request.client.host if request.client else None,
             user_agent=request.headers.get("User-Agent"),
         )
@@ -332,8 +349,14 @@ async def create_zuordnung(
             "grund": zuordnung.grund,
             "tausch_partner": zuordnung.tausch_partner,
             "is_storniert": zuordnung.is_storniert,
+            "ersetzt_zuordnung_id": ersetzte_id,
             "guards": _guard_json(guards),
         }
+    except IntegrityError as exc:
+        await db.rollback()
+        if EINDEUTIG in str(exc):
+            raise HTTPException(status.HTTP_409_CONFLICT, detail=SCHON_ZUGEORDNET)
+        raise
     except SchichtGuardBlock as exc:
         await db.rollback()
         raise HTTPException(
@@ -360,6 +383,7 @@ async def tausche_schicht(
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):
+    await assert_mitarbeiter_im_mandanten(db, tenant_id, {"Mitarbeiter": data.neuer_user_id})
     service = SchichtplanService(db)
     try:
         zuordnung, guards = await service.tauschen(
@@ -396,6 +420,11 @@ async def tausche_schicht(
             "is_storniert": zuordnung.is_storniert,
             "guards": _guard_json(guards),
         }
+    except IntegrityError as exc:
+        await db.rollback()
+        if EINDEUTIG in str(exc):
+            raise HTTPException(status.HTTP_409_CONFLICT, detail=SCHON_ZUGEORDNET)
+        raise
     except SchichtGuardBlock as exc:
         await db.rollback()
         raise HTTPException(
@@ -423,6 +452,8 @@ async def get_zuschlaege(
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):
+    if bis < von:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, detail="von liegt nach bis")
     if (bis - von).days > 62:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Zeitraum max. 62 Tage")
     try:

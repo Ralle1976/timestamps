@@ -5,7 +5,7 @@ Pydantic-Schemas für die arbeitszeitkonto-Router-Endpunkte
 (Tagesabruf, Monatsabgleich, Recalc).
 """
 from datetime import date, datetime
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from typing import Any, Dict, List, Literal, Optional
 from uuid import UUID
 
@@ -103,8 +103,26 @@ class KontoBewegungResponse(BaseSchema):
     model_config = ConfigDict(from_attributes=True)
 
 
+def runde_auf_ledger(betrag: Decimal) -> Decimal:
+    """Betrag in der Genauigkeit, in der der Ledger ihn speichert (zwei Dezimalen)."""
+    try:
+        return betrag.quantize(Decimal("0.01"))
+    except InvalidOperation as exc:
+        raise ValueError("betrag ist zu groß für das Konto") from exc
+
+
+def pruefe_bewegung_vorzeichen(vorgangsart: str, betrag: Decimal) -> None:
+    """Erzwingt das fachlich gueltige Vorzeichen je Vorgangsart."""
+    if vorgangsart == "auszahlung" and betrag >= 0:
+        raise ValueError("Auszahlung muss negativ sein (z. B. -8,00 statt +8,00)")
+    if vorgangsart == "verfall" and betrag >= 0:
+        raise ValueError("Verfall muss negativ sein (z. B. -2,00 statt +2,00)")
+    if vorgangsart == "uebertrag" and betrag <= 0:
+        raise ValueError("Übertrag muss positiv sein (z. B. +2,00 statt -2,00)")
+
+
 class ArbeitszeitkontoBewegungCreateRequest(BaseSchema):
-    """Ueberstunden-Auszahlung oder -Korrektur (+/- Stunden != 0)."""
+    """Ueberstunden-Auszahlung (-) oder -Korrektur (+/- Stunden != 0)."""
 
     user_id: UUID
     vorgangsart: Literal["auszahlung", "korrektur"]
@@ -117,9 +135,15 @@ class ArbeitszeitkontoBewegungCreateRequest(BaseSchema):
     @field_validator("betrag")
     @classmethod
     def _betrag_nonzero(cls, v: Decimal) -> Decimal:
-        if v == 0:
+        # geprueft wird der gespeicherte Wert: 0,004 waere im Ledger eine Nullbuchung
+        if runde_auf_ledger(v) == 0:
             raise ValueError("betrag darf nicht 0 sein")
         return v
+
+    @model_validator(mode="after")
+    def _vorzeichen_gueltig(self) -> "ArbeitszeitkontoBewegungCreateRequest":
+        pruefe_bewegung_vorzeichen(self.vorgangsart, self.betrag)
+        return self
 
     @field_validator("grund")
     @classmethod

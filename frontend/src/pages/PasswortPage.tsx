@@ -11,6 +11,7 @@ import { MfaStatusCard, PasskeyStatusCard } from '../components/settings';
 import { PushAlertSettingsCard } from '../components/notifications/PushAlertSettingsCard';
 import { changePassword } from '../services/authService';
 import { getErrorMessage } from '../services';
+import { PASSWORT_REGEL_HINWEIS, passwortFehler } from '../utils/passwortRegel';
 import toast from 'react-hot-toast';
 
 export const PasswortPage: React.FC = () => {
@@ -25,6 +26,11 @@ export const PasswortPage: React.FC = () => {
 
     if (!oldPassword || !newPassword || !confirmPassword) {
       setError('Bitte alle Felder ausfüllen');
+      return;
+    }
+    const regelFehler = passwortFehler(newPassword);
+    if (regelFehler) {
+      setError(regelFehler);
       return;
     }
     if (newPassword !== confirmPassword) {
@@ -113,6 +119,7 @@ export const PasswortPage: React.FC = () => {
                   disabled={isSubmitting}
                   autoComplete="new-password"
                 />
+                <p className="mt-1 text-xs text-ink-muted">{PASSWORT_REGEL_HINWEIS}</p>
               </div>
 
               <div>

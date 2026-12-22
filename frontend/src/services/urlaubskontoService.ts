@@ -12,7 +12,12 @@ export interface Urlaubskonto {
   user_id: string;
   mitarbeiter_name?: string | null;
   personalnummer?: string | null;
+  /** Stand des Mitarbeiter-Stammsatzes; false = ausgeschieden, null = kein Stammsatz (#125). */
+  mitarbeiter_aktiv?: boolean | null;
   vertreter_id: string | null;
+  /** Name und Stand des Vertreter-Stammsatzes; beides null ohne Stammsatz im Mandanten (#222). */
+  vertreter_name?: string | null;
+  vertreter_aktiv?: boolean | null;
   jahr: number;
   jahresanspruch_tage: number;
   uebertrag_tage: number;
@@ -79,6 +84,17 @@ export async function getMeinKonto(jahr?: number): Promise<KontoMitStand> {
   return response.data;
 }
 
+/**
+ * Nur der Stand eines Urlaubskontos, ohne Stammsatz (#108): das eigene immer,
+ * ein fremdes für Lohn, Admin und Prüfer innerhalb ihres Bereichs. Ohne Konto 404.
+ */
+export async function getKontoStand(userId: string, jahr: number): Promise<KontoStand> {
+  const response = await apiClient.get<KontoStand>('/urlaubskonten/stand', {
+    params: { user_id: userId, jahr },
+  });
+  return response.data;
+}
+
 export async function getKollisionen(von: string, bis: string): Promise<Kollision[]> {
   const response = await apiClient.get<Kollision[]>('/urlaubskonten/kollisionen', {
     params: { von, bis },
@@ -86,11 +102,32 @@ export async function getKollisionen(von: string, bis: string): Promise<Kollisio
   return response.data;
 }
 
-export async function getKonten(jahr: number): Promise<KontoMitStand[]> {
+export interface KontoListeSeite {
+  items: KontoMitStand[];
+  total: number;
+}
+
+export async function getKontenSeite(params: {
+  jahr: number;
+  q?: string;
+  limit?: number;
+  offset?: number;
+}): Promise<KontoListeSeite> {
   const response = await apiClient.get<KontoMitStand[]>('/urlaubskonten', {
-    params: { jahr },
+    params: {
+      jahr: params.jahr,
+      q: params.q || undefined,
+      limit: params.limit,
+      offset: params.offset,
+    },
   });
-  return response.data;
+  const rawTotal = response.headers?.['x-total-count'];
+  const parsedTotal = rawTotal !== undefined ? Number(rawTotal) : NaN;
+  const items = Array.isArray(response.data) ? response.data : [];
+  return {
+    items,
+    total: Number.isFinite(parsedTotal) ? parsedTotal : items.length,
+  };
 }
 
 export async function createKonto(data: UrlaubskontoCreateData): Promise<KontoMitStand> {
@@ -140,15 +177,28 @@ export interface AbwesenheitsMatrixDaten {
   feiertage: { datum: string; bezeichnung: string; halber_tag: boolean }[];
   kollisionen: MatrixKollision[];
   zeilen: MatrixZeile[];
+  total_zeilen?: number | null;
+  limit?: number | null;
+  offset?: number;
 }
 
 export async function getAbwesenheitsMatrix(params: {
   von: string;
   bis: string;
   kolonne_id?: string;
+  q?: string;
+  limit?: number;
+  offset?: number;
 }): Promise<AbwesenheitsMatrixDaten> {
   const response = await apiClient.get<AbwesenheitsMatrixDaten>('/urlaubskonten/matrix', {
-    params,
+    params: {
+      von: params.von,
+      bis: params.bis,
+      kolonne_id: params.kolonne_id || undefined,
+      q: params.q || undefined,
+      limit: params.limit,
+      offset: params.offset,
+    },
   });
   return response.data;
 }

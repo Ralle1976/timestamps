@@ -13,7 +13,7 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from app.core.limiter import limiter
 from sqlalchemy.ext.asyncio import AsyncSession
-from typing import List, Optional
+from typing import Annotated, List, Optional
 from datetime import datetime, timezone
 import uuid
 
@@ -152,7 +152,9 @@ async def clock_in(
 @limiter.limit(RATE_LIMITS["history"])
 async def get_history(
     request: Request,
-    query: ZeitHistoryRequest = Depends(),
+    # Query() makes FastAPI answer the validator of the window with a 422; behind
+    # Depends() it ran when the model was instantiated and escaped as a 500 (#314)
+    query: Annotated[ZeitHistoryRequest, Query()],
     current_user: TokenPayload = Depends(get_current_user),
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),

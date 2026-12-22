@@ -15,7 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.auth import ADMIN_ROLES, TokenPayload
 from app.models.antrag import Antrag
 from app.models.arbeitszeitkalender import WOCHENTAGE
-from app.models.schemas import AntragResponse, AntragTyp
+from app.models.schemas import MAX_ABWESENHEIT_TAGE, AntragResponse, AntragTyp
 from app.models.zeitmodell import MitarbeiterZeitmodell, Zeitmodell
 from app.repositories.arbeitszeitkalender_repo import ArbeitszeitkalenderRepo
 from app.services import urlaubskonto_service
@@ -68,6 +68,8 @@ class AntragGegenvorschlagRequest(BaseModel):
     def _check_dates(self) -> "AntragGegenvorschlagRequest":
         if self.bis_datum < self.von_datum:
             raise ValueError("bis_datum darf nicht vor von_datum liegen")
+        if (self.bis_datum - self.von_datum).days + 1 > MAX_ABWESENHEIT_TAGE:
+            raise ValueError(f"Zeitraum max. {MAX_ABWESENHEIT_TAGE} Tage")
         return self
 
 
@@ -113,6 +115,9 @@ def antrag_audit_dict(antrag: Antrag) -> dict:
         "genehmigt_von": antrag.genehmigt_von,
         "genehmigt_am": antrag.genehmigt_am,
         "ablehnungsgrund": antrag.ablehnungsgrund,
+        "storniert_von": getattr(antrag, "storniert_von", None),
+        "storniert_am": getattr(antrag, "storniert_am", None),
+        "storno_grund": getattr(antrag, "storno_grund", None),
         "gegenvorschlag_von_datum": getattr(antrag, "gegenvorschlag_von_datum", None),
         "gegenvorschlag_bis_datum": getattr(antrag, "gegenvorschlag_bis_datum", None),
         "gegenvorschlag_typ": getattr(antrag, "gegenvorschlag_typ", None),
@@ -139,6 +144,9 @@ def antrag_response(
         genehmigt_von=antrag.genehmigt_von,
         genehmigt_am=antrag.genehmigt_am,
         ablehnungsgrund=antrag.ablehnungsgrund,
+        storniert_von=getattr(antrag, "storniert_von", None),
+        storniert_am=getattr(antrag, "storniert_am", None),
+        storno_grund=getattr(antrag, "storno_grund", None),
         gegenvorschlag_von_datum=getattr(antrag, "gegenvorschlag_von_datum", None),
         gegenvorschlag_bis_datum=getattr(antrag, "gegenvorschlag_bis_datum", None),
         gegenvorschlag_typ=getattr(antrag, "gegenvorschlag_typ", None),
@@ -289,6 +297,11 @@ async def berechne_abwesenheit(
     kalender_repo_cls: Any = ArbeitszeitkalenderRepo,
 ) -> dict:
     """Compute net working days, holidays, Betriebsferien, and target hours (incl. Zeitmodell)."""
+    if (bis_datum - von_datum).days + 1 > MAX_ABWESENHEIT_TAGE:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"Zeitraum max. {MAX_ABWESENHEIT_TAGE} Tage",
+        )
     mz_rows = await _lade_mitarbeiter_zeitmodelle(
         db, tenant_id, mitarbeiter_id, von_datum, bis_datum
     )
@@ -338,8 +351,8 @@ async def berechne_abwesenheit(
 
         if mz_rows:
             ft_by_date = {ft.datum: ft for ft in feiertage}
-            cursor = sub_von
-            while cursor <= sub_bis:
+            for offset in range((sub_bis - sub_von).days + 1):
+                cursor = sub_von + timedelta(days=offset)
                 zm = _match_modell_fuer_tag(mz_rows, cursor)
                 day_at = (_arbeitstage_aus_zeitmodell(zm) if zm is not None else None) or arbeitstage_set
                 in_ferien = any(b_von <= cursor <= b_bis for b_von, b_bis in betriebsferien)
@@ -359,7 +372,6 @@ async def berechne_abwesenheit(
                             fallback_soll = await tages_soll_laden(db, tenant_id, kalender_repo_cls=kalender_repo_cls)
                         day_hours = fallback_soll
                     stunden_gesamt += gewicht * day_hours
-                cursor += timedelta(days=1)
 
     if not mz_rows:
         tages_soll_val = await tages_soll_laden(db, tenant_id, kalender_repo_cls=kalender_repo_cls)
@@ -398,9 +410,13 @@ async def pruefe_urlaubskontingent(
         if netto_y <= 0:
             continue
         konto = await urlaubskonto_svc.konto_holen(db, tenant_id, user_id, jahr)
+        if konto is None:
+            raise HTTPException(
+                status.HTTP_400_BAD_REQUEST,
+                detail=f"Kein Urlaubskonto für Jahr {jahr} vorhanden. Bitte Konto anlegen lassen.",
+            )
         if (
-            konto is not None
-            and isinstance(getattr(konto, "jahr", None), int)
+            isinstance(getattr(konto, "jahr", None), int)
             and not isinstance(getattr(konto, "jahr", None), bool)
         ):
             stand = await urlaubskonto_svc.konto_stand(db, tenant_id, konto)

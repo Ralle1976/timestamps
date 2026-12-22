@@ -4,7 +4,7 @@ Tests XSS sanitization, UUID validation, GPS consent, and other security feature
 """
 import pytest
 from pydantic import ValidationError
-from datetime import date, datetime
+from datetime import date
 import uuid
 
 from app.models.schemas import (
@@ -245,13 +245,14 @@ class TestAntragStatusAnzeige:
         assert AntragStatus.ANGEZEIGT.value == "angezeigt"
 
     def test_all_status_values(self):
-        """Test that all six status values (including gegenvorschlag) are available"""
+        """Test that all seven status values (including gegenvorschlag & storniert) are available"""
         assert {s.value for s in AntragStatus} == {
             "offen",
             "gegenvorschlag",
             "genehmigt",
             "abgelehnt",
             "zurückgezogen",
+            "storniert",
             "angezeigt",
         }
 

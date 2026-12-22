@@ -7,7 +7,7 @@ hourly rates and blocked days. A machine can demand a qualification
 (benoetigte_qualifikation): if nobody qualified is assigned to an entry,
 the planner blocks or warns (Bedienpflicht).
 """
-from datetime import datetime
+from datetime import datetime, timezone
 from decimal import Decimal
 from typing import List, Optional
 from uuid import UUID, uuid4
@@ -103,15 +103,15 @@ class Ressource(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()")
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()"),
-        onupdate=datetime.utcnow
+        onupdate=lambda: datetime.now(timezone.utc)
     )
 
     # selectin: response and conflict guard always need these, and the

@@ -12,12 +12,16 @@ Usage (from backend, DATABASE_URL/JWT_SECRET from the environment):
 
 "create" is idempotent: an existing account gets the new password and is
 reactivated. "deactivate" also bumps token_version, so outstanding refresh
-tokens stop working.
+tokens stop working. The journey account also gets a vacation account for
+this year and the next; one that exists is kept.
 """
 import asyncio
 import os
 import sys
+from datetime import datetime
+from decimal import Decimal
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -29,7 +33,7 @@ KONTEN = (
 )
 E2E_EMAIL = KONTEN[0][0]
 DEMO_SLUG = os.environ.get("E2E_TENANT_SLUG", "demo")
-MIN_PASSWORD_LENGTH = 8
+URLAUB_TAGE = Decimal("30")
 
 
 async def _session():
@@ -58,6 +62,7 @@ async def create(password: str) -> None:
 
         await TenantSettingsRepo(session).get_or_create(tenant_id=tenant.id)
 
+        konten = {}
         for email, name, rolle in KONTEN:
             user = (
                 await session.execute(select(Mitarbeiter).where(Mitarbeiter.email == email))
@@ -82,8 +87,31 @@ async def create(password: str) -> None:
                 print(f"e2e account '{email}' already exists - password reset")
             user.password_hash = hash_password(password)
             user.is_active = True
+            konten[email] = user
+        # a new account gets its id with the flush; the vacation account needs it
+        await session.flush()
+        await _urlaubskonten(session, tenant, konten[E2E_EMAIL])
         await session.commit()
     await close_db()
+
+
+async def _urlaubskonten(session, tenant, mitarbeiter) -> None:
+    """This year's and next year's vacation account of the journey account.
+
+    The vacation journey (frontend/e2e/antraege.spec.ts) requests next Monday
+    to Friday, and the backend refuses a request for a year without an account
+    (antrag_service.py, 400 "Kein Urlaubskonto fuer Jahr ..."). "This year" is
+    Berlin's, as the product counts it.
+    """
+    from app.services.urlaubskonto_service import konto_erstellen, konto_holen
+
+    dieses_jahr = datetime.now(ZoneInfo("Europe/Berlin")).year
+    for jahr in (dieses_jahr, dieses_jahr + 1):
+        if await konto_holen(session, tenant.id, mitarbeiter.id, jahr) is None:
+            await konto_erstellen(
+                session, tenant.id, mitarbeiter.id, jahr, URLAUB_TAGE, notiz="e2e journey"
+            )
+            print(f"created vacation account {jahr} for '{mitarbeiter.email}'")
 
 
 async def deactivate() -> None:
@@ -114,8 +142,15 @@ def main() -> None:
         password = os.environ.get("E2E_USER_PASSWORD")
         if not password:
             sys.exit("Refusing: pass the password via E2E_USER_PASSWORD")
+        # the rule loads no app config, so this comes before any app import
+        from app.core.passwort_regel import MIN_PASSWORD_LENGTH, passwort_regel
+
         if len(password) < MIN_PASSWORD_LENGTH:
             sys.exit(f"Password must be at least {MIN_PASSWORD_LENGTH} characters")
+        try:
+            passwort_regel(password)
+        except ValueError as fehler:
+            sys.exit(str(fehler))
         asyncio.run(create(password))
     elif mode == "deactivate":
         asyncio.run(deactivate())

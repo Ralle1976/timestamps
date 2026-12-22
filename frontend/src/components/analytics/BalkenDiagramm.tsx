@@ -46,7 +46,7 @@ export const BalkenDiagramm: React.FC<BalkenDiagrammProps> = ({
           <span className="h-3 w-3 rounded-sm bg-primary-600" aria-hidden="true" />
           Ist
         </span>
-        <span className="ml-auto text-ink-muted">Maximum: {formatStunden(max)}</span>
+        <span className="ms-auto text-ink-muted">Maximum: {formatStunden(max)}</span>
       </div>
 
       <svg

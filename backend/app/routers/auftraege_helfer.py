@@ -161,3 +161,38 @@ async def _filter_auftraege_by_sichtbarkeit(
             a for a in auftraege if a.kolonne_id is None or a.kolonne_id in allowed_kols
         ]
     return auftraege
+
+
+async def assert_auftrag_sichtbar(
+    db: AsyncSession,
+    *,
+    current_user: TokenPayload,
+    tenant_id: uuid.UUID,
+    auftrag: Auftrag,
+) -> Auftrag:
+    """Enforce order visibility scope (403) matching GET /auftraege/{id}."""
+    filtered = await _filter_auftraege_by_sichtbarkeit(
+        db, current_user, tenant_id, [auftrag]
+    )
+    if not filtered:
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN,
+            "Zugriff außerhalb der eigenen Abteilung oder Kolonne nicht erlaubt",
+        )
+    return auftrag
+
+
+async def pruefe_auftrag_sichtbar(
+    db: AsyncSession,
+    *,
+    current_user: TokenPayload,
+    tenant_id: uuid.UUID,
+    auftrag_id: uuid.UUID,
+) -> Auftrag:
+    """Load tenant order (404) and enforce visibility scope (403)."""
+    auftrag = await AuftragRepo(db).get(tenant_id=tenant_id, auftrag_id=auftrag_id)
+    if auftrag is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Auftrag not found")
+    return await assert_auftrag_sichtbar(
+        db, current_user=current_user, tenant_id=tenant_id, auftrag=auftrag
+    )

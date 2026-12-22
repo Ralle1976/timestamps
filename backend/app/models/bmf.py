@@ -8,7 +8,7 @@ ein Jahr geprueft hat. Der mitgelieferte Standard liegt im Code
 (services.bmf_registry) und steht nicht in der DB - die Auswertung laeuft
 deshalb auch ohne Registry-Eintrag, nur mit Hinweis statt Bestaetigung.
 """
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from typing import Dict, List, Optional
 from uuid import UUID, uuid4
 
@@ -77,7 +77,7 @@ class BmfPauschalenVersion(Base):
     importiert_am: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()"),
     )
 
@@ -142,7 +142,7 @@ class BmfAktualitaetBestaetigung(Base):
     bestaetigt_am: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()"),
     )
 

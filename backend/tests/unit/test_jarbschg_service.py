@@ -4,9 +4,38 @@ Tests für Jugendarbeitsschutzgesetz-Compliance
 """
 import pytest
 from datetime import date, time, datetime, timedelta
-from unittest.mock import AsyncMock, MagicMock, patch
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, MagicMock
 import uuid
-from app.models.jugendschutz import Altersgruppe
+from zoneinfo import ZoneInfo
+
+from app.models.jugendschutz import Altersgruppe, Schweregrad
+from app.schemas.jarbschg import ComplianceStatusEnum
+
+BERLIN = ZoneInfo("Europe/Berlin")
+
+
+def _scalar_result(value):
+    res = MagicMock()
+    res.scalar_one_or_none.return_value = value
+    return res
+
+
+def _scalars_all_result(values):
+    res = MagicMock()
+    res.scalars.return_value.all.return_value = values
+    return res
+
+
+def _stamp(typ: str, day: date, hour: int, minute: int = 0):
+    return SimpleNamespace(
+        typ=typ,
+        timestamp=datetime(day.year, day.month, day.day, hour, minute, tzinfo=BERLIN),
+        arbeitsbeginn=None,
+        arbeitsende=None,
+        pause_dauer=None,
+        is_storniert=False,
+    )
 
 
 class TestAgeClassification:
@@ -242,146 +271,207 @@ class TestSundayHoliday:
 class TestComplianceStatus:
     """Tests für Compliance-Status-Berechnung"""
 
-    @pytest.mark.skip(reason="Async mock setup needs refactoring")
     async def test_green_status_compliant(self):
         """Test: GREEN bei vollstaendiger Compliance"""
         from app.services.jarbschg_service import JArbSchGService
 
-        # Mock DB Session
+        tenant_id = uuid.uuid4()
+        employee_id = uuid.uuid4()
+        profil = SimpleNamespace(
+            altersgruppe=Altersgruppe.JUGENDLICH.value,
+            ist_jarbchg_relevant=True,
+        )
+
         mock_db = AsyncMock()
-        mock_db.execute = AsyncMock()
+        mock_db.execute = AsyncMock(
+            side_effect=[_scalar_result(profil), _scalars_all_result([])]
+        )
 
         service = JArbSchGService(mock_db)
+        result = await service.get_compliance_status(employee_id, tenant_id=tenant_id)
 
-        # Mock: Keine Verstoesse
-        mock_result = MagicMock()
-        mock_result.scalars.return_value.all.return_value = []
-        mock_db.execute.return_value = mock_result
+        assert result.status == ComplianceStatusEnum.GREEN
+        assert result.ist_jarbchg_relevant is True
+        assert result.aktive_verstoesse == 0
+        assert result.warnungen_30_tage == 0
+        assert result.kritische_verstoesse_30_tage == 0
 
-        employee_id = uuid.uuid4()
-        result = await service.get_compliance_status(str(employee_id))
-
-        assert result.status == "GREEN"
-
-    @pytest.mark.skip(reason="Async mock setup needs refactoring")
     async def test_yellow_status_warnings(self):
-        """Test: YELLOW bei Warnungen (nahe am Limit)"""
+        """Test: YELLOW bei mehr als 2 Warnungen in den letzten 30 Tagen"""
         from app.services.jarbschg_service import JArbSchGService
 
-        mock_db = AsyncMock()
-        service = JArbSchGService(mock_db)
-
-        # Mock: Eine leichte Warnung
-        mock_violation = MagicMock()
-        mock_violation.schweregrad = "WARNUNG"
-
-        mock_result = MagicMock()
-        mock_result.scalars.return_value.all.return_value = [mock_violation]
-        mock_db.execute.return_value = mock_result
-
+        tenant_id = uuid.uuid4()
         employee_id = uuid.uuid4()
-        result = await service.get_compliance_status(str(employee_id))
+        profil = SimpleNamespace(
+            altersgruppe=Altersgruppe.JUGENDLICH.value,
+            ist_jarbchg_relevant=True,
+        )
+        warnings = [
+            SimpleNamespace(
+                datum=date.today() - timedelta(days=i),
+                schweregrad=Schweregrad.WARNUNG.value,
+                abgeschlossen=False,
+            )
+            for i in range(3)
+        ]
 
-        assert result.status in ["YELLOW", "GREEN"]  # Depends on implementation
+        mock_db = AsyncMock()
+        mock_db.execute = AsyncMock(
+            side_effect=[_scalar_result(profil), _scalars_all_result(warnings)]
+        )
 
-    @pytest.mark.skip(reason="Async mock setup needs refactoring")
+        service = JArbSchGService(mock_db)
+        result = await service.get_compliance_status(employee_id, tenant_id=tenant_id)
+
+        assert result.status == ComplianceStatusEnum.YELLOW
+        assert result.warnungen_30_tage == 3
+        assert result.aktive_verstoesse == 3
+        assert result.kritische_verstoesse_30_tage == 0
+
     async def test_red_status_violations(self):
-        """Test: RED bei schweren Verstoessen"""
+        """Test: RED bei mindestens einem kritischen Verstoss in 30 Tagen"""
         from app.services.jarbschg_service import JArbSchGService
 
-        mock_db = AsyncMock()
-        service = JArbSchGService(mock_db)
-
-        # Mock: Schwerer Verstoss
-        mock_violation = MagicMock()
-        mock_violation.schweregrad = "SCHWER"
-        mock_violation.verstoss_typ = "TAGESARBEITSZEIT_UEBERSCHRITTEN"
-
-        mock_result = MagicMock()
-        mock_result.scalars.return_value.all.return_value = [mock_violation]
-        mock_db.execute.return_value = mock_result
-
+        tenant_id = uuid.uuid4()
         employee_id = uuid.uuid4()
-        result = await service.get_compliance_status(str(employee_id))
+        profil = SimpleNamespace(
+            altersgruppe=Altersgruppe.JUGENDLICH.value,
+            ist_jarbchg_relevant=True,
+        )
+        critical = SimpleNamespace(
+            datum=date.today(),
+            schweregrad=Schweregrad.KRITISCH.value,
+            abgeschlossen=False,
+        )
 
-        assert result.status == "RED"
+        mock_db = AsyncMock()
+        mock_db.execute = AsyncMock(
+            side_effect=[_scalar_result(profil), _scalars_all_result([critical])]
+        )
+
+        service = JArbSchGService(mock_db)
+        result = await service.get_compliance_status(employee_id, tenant_id=tenant_id)
+
+        assert result.status == ComplianceStatusEnum.RED
+        assert result.kritische_verstoesse_30_tage == 1
+        assert result.aktive_verstoesse == 1
 
 
 @pytest.mark.asyncio
-@pytest.mark.skip(reason="Async mock setup needs refactoring")
 class TestDailyHoursValidation:
     """Tests für Tagesarbeitszeit-Validierung (max 8h nach JArbSchG §8)"""
 
     async def test_valid_daily_hours_under_8(self):
-        """Test: Unter 8h ist konform"""
+        """Test: Unter 8h (6h Netto) ist konform"""
         from app.services.jarbschg_service import JArbSchGService
 
-        mock_db = AsyncMock()
-        service = JArbSchGService(mock_db)
-
-        # Mock: 6 Stunden gearbeitet
-        mock_result = MagicMock()
-        mock_result.scalar.return_value = 6.0
-        mock_db.execute.return_value = mock_result
-
+        tenant_id = uuid.uuid4()
         employee_id = uuid.uuid4()
-        result = await service.validate_daily_hours(str(employee_id), date.today())
+        tag = date(2026, 6, 15)
+        profil = SimpleNamespace(ist_jarbchg_relevant=True)
+        restriktion = SimpleNamespace(max_tagesarbeitszeit=8.0)
+        entries = [_stamp("kommen", tag, 8), _stamp("gehen", tag, 14)]
+
+        mock_db = AsyncMock()
+        mock_db.execute = AsyncMock(
+            side_effect=[
+                _scalar_result(profil),
+                _scalar_result(restriktion),
+                _scalars_all_result(entries),
+            ]
+        )
+
+        service = JArbSchGService(mock_db)
+        result = await service.validate_daily_hours(employee_id, tag, tenant_id=tenant_id)
 
         assert result is True
 
     async def test_invalid_daily_hours_over_8(self):
-        """Test: Ueber 8h ist nicht konform"""
+        """Test: Ueber 8h (9h Netto) ist nicht konform"""
         from app.services.jarbschg_service import JArbSchGService
 
-        mock_db = AsyncMock()
-        service = JArbSchGService(mock_db)
-
-        # Mock: 9 Stunden gearbeitet
-        mock_result = MagicMock()
-        mock_result.scalar.return_value = 9.0
-        mock_db.execute.return_value = mock_result
-
+        tenant_id = uuid.uuid4()
         employee_id = uuid.uuid4()
-        result = await service.validate_daily_hours(str(employee_id), date.today())
+        tag = date(2026, 6, 15)
+        profil = SimpleNamespace(ist_jarbchg_relevant=True)
+        restriktion = SimpleNamespace(max_tagesarbeitszeit=8.0)
+        entries = [_stamp("kommen", tag, 8), _stamp("gehen", tag, 17)]
+
+        mock_db = AsyncMock()
+        mock_db.execute = AsyncMock(
+            side_effect=[
+                _scalar_result(profil),
+                _scalar_result(restriktion),
+                _scalars_all_result(entries),
+            ]
+        )
+
+        service = JArbSchGService(mock_db)
+        result = await service.validate_daily_hours(employee_id, tag, tenant_id=tenant_id)
 
         assert result is False
 
 
 @pytest.mark.asyncio
-@pytest.mark.skip(reason="Async mock setup needs refactoring")
 class TestWeeklyHoursValidation:
     """Tests für Wochenarbeitszeit-Validierung (max 40h nach JArbSchG §8)"""
 
     async def test_valid_weekly_hours_under_40(self):
-        """Test: Unter 40h ist konform"""
+        """Test: Unter 40h (5 x 7h = 35h) ist konform"""
         from app.services.jarbschg_service import JArbSchGService
 
-        mock_db = AsyncMock()
-        service = JArbSchGService(mock_db)
-
-        # Mock: 35 Stunden in der Woche
-        mock_result = MagicMock()
-        mock_result.scalar.return_value = 35.0
-        mock_db.execute.return_value = mock_result
-
+        tenant_id = uuid.uuid4()
         employee_id = uuid.uuid4()
-        result = await service.validate_weekly_hours(str(employee_id), date.today())
+        week_start = date(2026, 6, 15)  # Montag
+        profil = SimpleNamespace(ist_jarbchg_relevant=True)
+        restriktion = SimpleNamespace(max_wochenarbeitszeit=40.0)
+        entries = []
+        for offset in range(5):
+            day = week_start + timedelta(days=offset)
+            entries.extend([_stamp("kommen", day, 8), _stamp("gehen", day, 15)])
+
+        mock_db = AsyncMock()
+        mock_db.execute = AsyncMock(
+            side_effect=[
+                _scalar_result(profil),
+                _scalar_result(restriktion),
+                _scalars_all_result(entries),
+            ]
+        )
+
+        service = JArbSchGService(mock_db)
+        result = await service.validate_weekly_hours(
+            employee_id, week_start, tenant_id=tenant_id
+        )
 
         assert result is True
 
     async def test_invalid_weekly_hours_over_40(self):
-        """Test: Ueber 40h ist nicht konform"""
+        """Test: Ueber 40h (5 x 9h = 45h) ist nicht konform"""
         from app.services.jarbschg_service import JArbSchGService
 
-        mock_db = AsyncMock()
-        service = JArbSchGService(mock_db)
-
-        # Mock: 45 Stunden in der Woche
-        mock_result = MagicMock()
-        mock_result.scalar.return_value = 45.0
-        mock_db.execute.return_value = mock_result
-
+        tenant_id = uuid.uuid4()
         employee_id = uuid.uuid4()
-        result = await service.validate_weekly_hours(str(employee_id), date.today())
+        week_start = date(2026, 6, 15)  # Montag
+        profil = SimpleNamespace(ist_jarbchg_relevant=True)
+        restriktion = SimpleNamespace(max_wochenarbeitszeit=40.0)
+        entries = []
+        for offset in range(5):
+            day = week_start + timedelta(days=offset)
+            entries.extend([_stamp("kommen", day, 8), _stamp("gehen", day, 17)])
+
+        mock_db = AsyncMock()
+        mock_db.execute = AsyncMock(
+            side_effect=[
+                _scalar_result(profil),
+                _scalar_result(restriktion),
+                _scalars_all_result(entries),
+            ]
+        )
+
+        service = JArbSchGService(mock_db)
+        result = await service.validate_weekly_hours(
+            employee_id, week_start, tenant_id=tenant_id
+        )
 
         assert result is False

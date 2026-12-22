@@ -368,7 +368,7 @@ export const PruefprotokollAssistent: React.FC<PruefprotokollAssistentProps> = (
                 <div key={feld.feld_id}>
                   <label htmlFor={inputId} className="mb-1 block text-xs font-semibold text-ink">
                     {feld.label}
-                    {pflicht && <span className="ml-1 text-danger-600" aria-label="Pflichtfeld">*</span>}
+                    {pflicht && <span className="ms-1 text-danger-600" aria-label="Pflichtfeld">*</span>}
                   </label>
                   {feld.feld_typ === 'select' ? (
                     <select
@@ -566,7 +566,7 @@ export const PruefprotokollAssistent: React.FC<PruefprotokollAssistentProps> = (
                   className="mb-1 block text-xs font-semibold text-ink"
                 >
                   {sig.label}
-                  {sig.pflicht && <span className="ml-1 text-danger-600">*</span>}
+                  {sig.pflicht && <span className="ms-1 text-danger-600">*</span>}
                 </label>
                 <input
                   id={`sig-${sig.rolle_id}`}
@@ -591,7 +591,7 @@ export const PruefprotokollAssistent: React.FC<PruefprotokollAssistentProps> = (
               onClick={handlePdfDownload}
               disabled={busy || Object.keys(antworten).length === 0}
             >
-              <Download className="mr-1.5 h-4 w-4" aria-hidden="true" />
+              <Download className="me-1.5 h-4 w-4" aria-hidden="true" />
               A4-PDF herunterladen
             </Button>
             <Button
@@ -602,7 +602,7 @@ export const PruefprotokollAssistent: React.FC<PruefprotokollAssistentProps> = (
                 }
               }}
             >
-              <Printer className="mr-1.5 h-4 w-4" aria-hidden="true" />
+              <Printer className="me-1.5 h-4 w-4" aria-hidden="true" />
               Druckvorschau (A4)
             </Button>
           </div>

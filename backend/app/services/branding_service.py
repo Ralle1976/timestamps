@@ -26,6 +26,7 @@ from app.schemas.settings import (
 
 ENTITAET = "tenant_settings"
 DEFAULT_THEME_PRESET = ThemePreset.BUERO_SMARAGD
+DEFAULT_ACCENT_LIGHT = "#047857"
 DEFAULT_UI_VARIANT = UiVariant.SAAS_MODERN
 DEFAULT_BRAND_NAME = "TimeStamps"
 MIN_CONTRAST_AA = 4.5
@@ -49,7 +50,7 @@ def normalize_hex(raw: Optional[str]) -> Optional[str]:
         return None
     if not _HEX_PATTERN.match(cleaned):
         raise BrandingSettingsInvalid(
-            "Ungültiger Farbwert: Bitte einen 6-stelligen Hex-Code im Format #RRGGBB angeben (z. B. #C2410C)."
+            f"Ungültiger Farbwert: Bitte einen 6-stelligen Hex-Code im Format #RRGGBB angeben (z. B. {DEFAULT_ACCENT_LIGHT})."
         )
     return cleaned.upper()
 

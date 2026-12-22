@@ -28,6 +28,7 @@ from app.core.auth import (
 from app.core.limiter import limiter
 from app.core.rate_limits import RATE_LIMITS
 from app.db.database import get_db
+from app.utils.zeitfenster import normalize_audit_json_utc
 
 BERLIN_TZ = ZoneInfo("Europe/Berlin")
 
@@ -250,8 +251,8 @@ def _rows_to_details(rows) -> List[AuditLogDetail]:
             user_id=row["user_id"],
             user_name=row["user_name"],
             timestamp=row["timestamp"],
-            alt_wert=row["alt_wert"],
-            neuer_wert=row["neuer_wert"],
+            alt_wert=normalize_audit_json_utc(row["alt_wert"]),
+            neuer_wert=normalize_audit_json_utc(row["neuer_wert"]),
             previous_hash=row["previous_hash"],
             current_hash=row["current_hash"],
             hash_version=row["hash_version"],
@@ -472,8 +473,8 @@ async def audit_suche(
                 aktion=r["aktion"],
                 user_id=r["user_id"],
                 user_name=r["user_name"],
-                alt_wert=r["alt_wert"],
-                neuer_wert=r["neuer_wert"],
+                alt_wert=normalize_audit_json_utc(r["alt_wert"]),
+                neuer_wert=normalize_audit_json_utc(r["neuer_wert"]),
             )
         )
     for r in rows_h:
@@ -488,8 +489,8 @@ async def audit_suche(
                 user_id=r["user_id"],
                 user_name=r["user_name"],
                 grund=r["grund"],
-                alt_wert=r["alt_wert"],
-                neuer_wert=r["neuer_wert"],
+                alt_wert=normalize_audit_json_utc(r["alt_wert"]),
+                neuer_wert=normalize_audit_json_utc(r["neuer_wert"]),
                 changed_fields=list(r["changed_fields"] or []),
             )
         )

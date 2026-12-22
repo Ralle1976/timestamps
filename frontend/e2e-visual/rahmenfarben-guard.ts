@@ -14,7 +14,7 @@ import type { Page } from '@playwright/test';
 
 /** Selektor der Glas-Flächen-Regel (src/theme/uiVariants.css). */
 export const FLAECHEN =
-  '[data-ui-variant="saas_modern"] header, .bg-surface:not(input):not(select):not(textarea):not(button), [data-ui-variant="saas_modern"] [role="dialog"]';
+  '[data-ui-variant="saas_modern"] header, .bg-surface:not(input):not(select):not(textarea):not(button):not(td):not(th), [data-ui-variant="saas_modern"] [role="dialog"]:not(.inset-0)';
 
 export interface RahmenFund {
   element: string;

@@ -364,7 +364,7 @@ export const SchichtplanPage: React.FC = () => {
                 §3b-EStG-Zuschläge ({periodeLabel})
               </h2>
               <Button type="button" variant="secondary" size="sm" onClick={() => void ladeZuschlaege()}>
-                <Calculator className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                <Calculator className="me-1.5 h-4 w-4" aria-hidden="true" />
                 Neu berechnen
               </Button>
             </div>

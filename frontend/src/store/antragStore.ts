@@ -10,6 +10,7 @@ import {
   getAntraege,
   approveAntrag,
   withdrawAntrag,
+  storniereAntrag,
   proposeAntragGegenvorschlag,
   acceptAntragGegenvorschlag,
   rejectAntragGegenvorschlag,
@@ -44,8 +45,22 @@ interface AntragState {
   acceptCounter: (id: string) => Promise<AntragResponse>;
   rejectCounter: (id: string, grund: string) => Promise<AntragResponse>;
   withdraw: (id: string) => Promise<void>;
+  stornieren: (id: string, grund: string) => Promise<AntragResponse>;
   clearError: () => void;
   reset: () => void;
+}
+
+let fetchSeq = 0;
+let fetchController: AbortController | null = null;
+
+function isAbortError(error: unknown): boolean {
+  if (typeof error !== 'object' || error === null) return false;
+  const err = error as { name?: string; code?: string };
+  return (
+    err.name === 'CanceledError' ||
+    err.name === 'AbortError' ||
+    err.code === 'ERR_CANCELED'
+  );
 }
 
 export const useAntragStore = create<AntragState>((set, get) => ({
@@ -59,13 +74,22 @@ export const useAntragStore = create<AntragState>((set, get) => ({
   error: null,
 
   fetchAntraege: async (statusFilter = null) => {
-    if (get().isLoading) return;
+    fetchController?.abort();
+    const controller = new AbortController();
+    fetchController = controller;
+    const seq = ++fetchSeq;
     set({ isLoading: true, error: null, statusFilter });
     try {
-      const antraege = await getAntraege(statusFilter ?? undefined);
+      const antraege = await getAntraege(statusFilter ?? undefined, controller.signal);
+      if (seq !== fetchSeq || controller.signal.aborted) return;
       set({ antraege, isLoading: false });
     } catch (error) {
+      if (seq !== fetchSeq || controller.signal.aborted || isAbortError(error)) return;
       set({ isLoading: false, error: getErrorMessage(error) });
+    } finally {
+      if (fetchController === controller) {
+        fetchController = null;
+      }
     }
   },
 
@@ -122,6 +146,19 @@ export const useAntragStore = create<AntragState>((set, get) => ({
     }
   },
 
+  stornieren: async (id: string, grund: string) => {
+    set({ isProcessing: true, error: null });
+    try {
+      const updated = await storniereAntrag(id, grund);
+      await get().fetchAntraege(get().statusFilter);
+      set({ isProcessing: false });
+      return updated;
+    } catch (error) {
+      set({ isProcessing: false, error: getErrorMessage(error) });
+      throw error;
+    }
+  },
+
   proposeCounter: async (id: string, data: AntragGegenvorschlagRequest) => {
     set({ isProcessing: true, error: null });
     try {
@@ -166,6 +203,9 @@ export const useAntragStore = create<AntragState>((set, get) => ({
   },
 
   reset: () => {
+    fetchSeq += 1;
+    fetchController?.abort();
+    fetchController = null;
     set({
       antraege: [],
       statusFilter: null,

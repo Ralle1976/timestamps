@@ -6,7 +6,7 @@ Datum+Slot. Die Planungstafel rendert daraus Zellen; Konflikte
 (Doppelbelegung, Abwesenheit, Maschinen-Kollision, inaktiver Auftrag)
 erkennt der Board-Service serverseitig.
 """
-from datetime import datetime, date, time
+from datetime import datetime, date, time, timezone
 from typing import Optional
 from decimal import Decimal
 from uuid import UUID, uuid4
@@ -96,15 +96,15 @@ class Einsatz(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()")
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()"),
-        onupdate=datetime.utcnow
+        onupdate=lambda: datetime.now(timezone.utc)
     )
 
     # Relationships

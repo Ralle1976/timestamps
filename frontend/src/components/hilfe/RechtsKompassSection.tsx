@@ -20,6 +20,7 @@ import {
   OPEN_SOURCE_CONTRIBUTION_URL,
   type LegalStatus,
 } from '../../data/legalCompassContent';
+import { useI18n } from '../../i18n';
 import { cn } from '../../utils';
 
 export interface RechtsKompassSectionProps {
@@ -38,6 +39,7 @@ const FILTER_OPTIONS: { id: StatusFilter; label: string }[] = [
 export const RechtsKompassSection: React.FC<RechtsKompassSectionProps> = ({
   searchQuery = '',
 }) => {
+  const { t } = useI18n();
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('alle');
   const q = searchQuery.trim().toLowerCase();
 
@@ -151,19 +153,19 @@ export const RechtsKompassSection: React.FC<RechtsKompassSectionProps> = ({
                   <h3 className="text-sm font-bold text-ink">{entry.titel}</h3>
                   <p className="text-xs leading-relaxed text-ink-muted">{entry.zusammenfassung}</p>
                   <div className="rounded border border-ink-border bg-surface p-2.5 text-xs">
-                    <div className="font-semibold text-ink">
+                    <div className="flex items-center gap-1 font-semibold text-ink">
                       <ShieldCheck
-                        className="mr-1 inline h-3.5 w-3.5 text-success-600"
+                        className="h-3.5 w-3.5 shrink-0 text-success-600"
                         aria-hidden="true"
                       />
-                      Beleg im System:
+                      <span>{t('hilfe.legalCompass.systemEvidence')}</span>
                     </div>
                     <p className="mt-0.5 text-ink-muted">{entry.systemBeleg}</p>
                   </div>
                   <div className="rounded border border-ink-border bg-surface p-2.5 text-xs">
-                    <div className="font-semibold text-ink">
-                      <Info className="mr-1 inline h-3.5 w-3.5 text-warning-600" aria-hidden="true" />
-                      Offene Grenze / Betriebliche Pflicht:
+                    <div className="flex items-center gap-1 font-semibold text-ink">
+                      <Info className="h-3.5 w-3.5 shrink-0 text-warning-600" aria-hidden="true" />
+                      <span>{t('hilfe.legalCompass.openBoundary')}</span>
                     </div>
                     <p className="mt-0.5 text-ink-muted">{entry.offeneGrenze}</p>
                   </div>

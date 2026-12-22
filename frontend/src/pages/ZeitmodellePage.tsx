@@ -170,7 +170,7 @@ export const ZeitmodellePage: React.FC = () => {
                   <p className="font-medium text-ink">
                     {m.name}
                     {!m.is_active && (
-                      <span className="ml-2 rounded-full bg-surface-sunken px-2 py-0.5 text-xs text-ink-muted">inaktiv</span>
+                      <span className="ms-2 rounded-full bg-surface-sunken px-2 py-0.5 text-xs text-ink-muted">inaktiv</span>
                     )}
                   </p>
                   <p className="text-xs text-ink-muted">Typ: {m.typ}</p>

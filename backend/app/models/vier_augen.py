@@ -13,7 +13,7 @@ freigegeben_von NOT NULL voraus). Eine Freigabe wird vom Dienst als
 nur-freigegeben behandelt - ausgefuehrt wird die Aktion im
 vier_augen_service, der an bestehende Services delegiert.
 """
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, Optional
 from uuid import UUID, uuid4
 
@@ -99,7 +99,7 @@ class VierAugenFreigabe(Base):
     angefordert_am: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()")
     )
     entschieden_am: Mapped[Optional[datetime]] = mapped_column(

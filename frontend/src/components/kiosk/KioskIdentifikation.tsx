@@ -142,7 +142,7 @@ export const KioskIdentifikation: React.FC<Props> = ({ busy, fehler, onPin, onBa
           </form>
         ) : (
           <Button variant="secondary" fullWidth onClick={() => setBadgeOffen(true)} disabled={busy}>
-            <QrCode className="mr-2 h-5 w-5" />
+            <QrCode className="me-2 h-5 w-5" />
             Mit Badge anmelden
           </Button>
         )}

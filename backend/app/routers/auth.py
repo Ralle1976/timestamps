@@ -59,12 +59,11 @@ from app.services.demo_sandbox_service import (
     DEMO_TEMPLATE_SLUG,
     SANDBOX_COOKIE_NAME,
     SANDBOX_PRIVACY_NOTICE,
-    DemoSandboxCapacityError,
-    DemoTemplateMissingError,
     attach_sandbox_cookie,
     clear_sandbox_cookie,
     clone_sandbox_from_template,
     delete_sandbox_tenant,
+    ensure_sandbox_not_expired,
     resolve_active_sandbox,
     verify_sandbox_cookie,
 )
@@ -117,6 +116,7 @@ async def start_demo_sandbox(
                 tenant_id=existing.id,
                 rolle_key=data.rolle,
                 find_demo_fn=_find_demo_mitarbeiter,
+                max_expires_at=exp,
             )
             if (data and data.rolle)
             else None
@@ -219,7 +219,12 @@ async def demo_login(
             await db.commit()
             exp = normalize_utc(sandbox.sandbox_expires_at)
             attach_sandbox_cookie(response, request, sandbox.id, exp)
-        except (DemoSandboxCapacityError, DemoTemplateMissingError, Exception):
+        except Exception as exc:
+            # shared demo instead of the sandbox: say why, or it stays invisible
+            ursache = getattr(exc, "orig", exc)
+            logger.warning(
+                "demo_sandbox_not_created", error=f"{type(ursache).__name__}: {ursache}"[:300]
+            )
             try:
                 await db.rollback()
             except Exception:
@@ -227,8 +232,13 @@ async def demo_login(
             sandbox = None
 
     if sandbox is not None:
+        exp = normalize_utc(sandbox.sandbox_expires_at)
         tokens = await issue_demo_tokens(
-            db, tenant_id=sandbox.id, rolle_key=data.rolle, find_demo_fn=_find_demo_mitarbeiter
+            db,
+            tenant_id=sandbox.id,
+            rolle_key=data.rolle,
+            find_demo_fn=_find_demo_mitarbeiter,
+            max_expires_at=exp,
         )
         if tokens is None:
             raise HTTPException(
@@ -339,9 +349,16 @@ async def refresh_tokens(
             status.HTTP_401_UNAUTHORIZED, detail="Refresh token was revoked"
         )
 
+    max_expires_at = (
+        await ensure_sandbox_not_expired(db, mitarbeiter.tenant_id)
+        if settings.DEMO_MODE
+        else None
+    )
+
     # Rotation: fresh pair with the current version (no bump — a bump
-    # only happens on logout/password change/reset).
-    tokens = auth_service.build_token_pair(mitarbeiter)
+    # only happens on logout/password change/reset). Demo sandbox tokens
+    # remain capped at sandbox_expires_at.
+    tokens = auth_service.build_token_pair(mitarbeiter, max_expires_at=max_expires_at)
     return TokenPairResponse(**tokens, user=user_response(mitarbeiter))
 
 

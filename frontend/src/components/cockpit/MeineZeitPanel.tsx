@@ -119,7 +119,7 @@ export const MeineZeitPanel: React.FC = () => {
               isLoading={aktiviertLaedt}
               onClick={() => void handleAktivieren()}
             >
-              <LogIn className="mr-2 h-4 w-4" aria-hidden="true" />
+              <LogIn className="me-2 h-4 w-4" aria-hidden="true" />
               Eigene Zeiterfassung aktivieren
             </Button>
           </div>
@@ -232,7 +232,7 @@ export const MeineZeitPanel: React.FC = () => {
           data-testid="cockpit-stamp-primary"
           onClick={() => void handleStamp(statusConfig.primaryTyp)}
         >
-          <PrimaryIcon className="mr-2 h-5 w-5" aria-hidden="true" />
+          <PrimaryIcon className="me-2 h-5 w-5" aria-hidden="true" />
           {statusConfig.primaryLabel}
         </Button>
 
@@ -246,7 +246,7 @@ export const MeineZeitPanel: React.FC = () => {
             data-testid="cockpit-stamp-pause"
             onClick={() => void handleStamp('pause_start')}
           >
-            <Coffee className="mr-2 h-4 w-4 text-warning-600" aria-hidden="true" />
+            <Coffee className="me-2 h-4 w-4 text-warning-600" aria-hidden="true" />
             Pause starten
           </Button>
         )}

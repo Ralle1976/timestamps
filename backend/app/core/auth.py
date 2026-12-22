@@ -347,6 +347,7 @@ async def get_current_user(
         from app.services.demo_sandbox_service import (
             SANDBOX_COOKIE_NAME,
             apply_demo_tenant_rls,
+            ensure_sandbox_not_expired,
             verify_sandbox_cookie,
         )
 
@@ -362,6 +363,7 @@ async def get_current_user(
                 status.HTTP_401_UNAUTHORIZED,
                 detail="Token passt nicht zur aktiven Demo-Sandbox.",
             )
+        await ensure_sandbox_not_expired(db, payload.tenant_id)
         await apply_demo_tenant_rls(db, payload.tenant_id)
 
     # Keep request.state consistent with the resolved identity

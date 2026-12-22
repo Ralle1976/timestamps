@@ -1,0 +1,67 @@
+{
+  "admin": {
+    "live": true,
+    "schreibzugriffe": [
+      {
+        "methode": "PATCH",
+        "pfad": "/urlaubskonten/560ce11b-994b-418c-92da-e7c3b5dbb990",
+        "body": {
+          "jahresanspruch_tage": 20,
+          "uebertrag_tage": 5,
+          "vertreter_id": null,
+          "eintrittsdatum": null,
+          "austrittsdatum": null,
+          "notiz": null
+        },
+        "jahr": null
+      }
+    ],
+    "jahre": [
+      2026,
+      2026,
+      2025,
+      2025,
+      2026
+    ]
+  },
+  "mitarbeiter": {
+    "live": true,
+    "masse": {
+      "412px ueberschrift": {
+        "zeilen": 1,
+        "kontrast": 16.836100322120284,
+        "verdeckt": null
+      },
+      "412px uebertrag": {
+        "zeilen": 5,
+        "kontrast": 15.321847704357939,
+        "verdeckt": null
+      },
+      "412px verbleibend": {
+        "zeilen": 5,
+        "kontrast": 15.321847704357939,
+        "verdeckt": null
+      },
+      "390px ueberschrift": {
+        "zeilen": 1,
+        "kontrast": 16.836100322120284,
+        "verdeckt": null
+      },
+      "390px uebertrag": {
+        "zeilen": 5,
+        "kontrast": 15.321847704357939,
+        "verdeckt": null
+      },
+      "390px verbleibend": {
+        "zeilen": 5,
+        "kontrast": 15.321847704357939,
+        "verdeckt": null
+      }
+    },
+    "jahre": [
+      2026,
+      2026,
+      2025
+    ]
+  }
+}

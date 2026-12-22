@@ -108,7 +108,7 @@ export const ArbeitsunfaellePage: React.FC = () => {
             <BereichsHistorieButton bereich="arbeitsunfaelle" label="Änderungshistorie Unfälle" />
             {canWrite && (
               <Button size="sm" onClick={() => setNeu(true)}>
-                <Plus className="mr-1 h-4 w-4" />
+                <Plus className="me-1 h-4 w-4" />
                 Neu
               </Button>
             )}

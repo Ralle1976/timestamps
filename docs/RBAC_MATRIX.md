@@ -368,7 +368,7 @@ ist gesperrt.
 
 | Schicht | Was sie prüft | Versagen |
 |---|---|---|
-| **Datenbank** | Rollenwerte (CHECK), Stempel-Trennung (CHECK), Mandant (RLS), Unveränderlichkeit (Trigger), Festschreibung (Constraint) | `23514` / `42501` — nicht umgehbar |
+| **Datenbank** | Rollenwerte (CHECK), Stempel-Trennung (CHECK), Mandant (RLS — heute wirkungslos: die Anwendungsrolle hat `BYPASSRLS`, #282), Unveränderlichkeit (Trigger), Festschreibung (Constraint) | `23514` / `42501` — nicht umgehbar |
 | **API** | Rolle, Lizenz, Scope, Mandant, Festschreibung, Modul-Aktivierung | `403` / `404` mit maschinenlesbarem Grund |
 | **Service** | Geschäftsregeln, Scope-Berechnung, Kettenregeln | `PermissionError` → `403` |
 | **UI** | Navigation, Routen, Aktionen, Felder | Ausblenden — **nur Kosmetik** |
@@ -405,10 +405,14 @@ Rechtequelle ab wie die API. Nicht aus einer zweiten, gepflegten Liste.
 | Lizenz | Test: ohne Lizenz → `403` beim Anlegen und beim Stempeln |
 | Modul-Aktivierung | Test: deaktiviertes Modul → `403`, nicht nur ausgeblendet |
 
-**Heute fehlt:** `tests/security/test_rls_isolation.py:27` ist komplett
-geskippt, `tests/unit/test_analytics_rbac.py:285-304` prüft nur „401 ohne
+**Heute fehlt:** `tests/unit/test_analytics_rbac.py:285-304` prüft nur „401 ohne
 Token" statt der Rolle, und die CI-Security-Suite läuft mit
-`continue-on-error` (`docs/GAP_AUDIT.md` P0-5, P2-3).
+`continue-on-error` (`docs/GAP_AUDIT.md` P2-3). Der RLS-Test der Zeile
+„Mandantentrennung" existiert seit dem 2026-12-21 (#282) und läuft:
+`backend/tests/integration/test_rls_isolation.py` unter einer Rolle
+ohne `BYPASSRLS` gegen echte Policies — die geskippte
+`tests/security/test_rls_isolation.py` ist entfernt. Er läuft lokal gegen die
+Testdatenbank, nicht in CI (`docs/GAP_AUDIT.md` P0-5).
 
 ---
 

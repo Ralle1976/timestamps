@@ -180,7 +180,7 @@ export default function WochenKlonenDialog({ von, onKopiert, onClose }: Props) {
                 onClick={() => void setzen(true)}
                 data-testid="planer-woche-kopieren-vorschau"
               >
-                <Copy className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                <Copy className="me-1.5 h-4 w-4" aria-hidden="true" />
                 Vorschau
               </Button>
               <Button

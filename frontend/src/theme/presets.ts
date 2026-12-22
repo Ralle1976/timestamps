@@ -129,7 +129,7 @@ export function isValidHex(input: string | null | undefined): boolean {
 }
 
 export function hexToRgbTuple(hex: string): [number, number, number] {
-  const normalized = normalizeHex(hex) ?? '#C2410C';
+  const normalized = normalizeHex(hex) ?? THEME_PRESETS[DEFAULT_THEME_PRESET].light.accent;
   const raw = normalized.slice(1);
   return [
     parseInt(raw.slice(0, 2), 16),
@@ -198,9 +198,9 @@ export interface AccentScale {
   accentText: string;
 }
 
-const DARK_SURFACE_REF = '#1B1E23';
-const DARK_CANVAS_REF = '#14161A';
-export const DARK_INK_REF = '#111215';
+const DARK_SURFACE_REF = THEME_PRESETS[DEFAULT_THEME_PRESET].dark.surface;
+const DARK_CANVAS_REF = THEME_PRESETS[DEFAULT_THEME_PRESET].dark.canvas;
+export const DARK_INK_REF = THEME_PRESETS[DEFAULT_THEME_PRESET].dark.canvas;
 
 /**
  * Computes an accessible 50..900 accent scale from a base hex color.
@@ -208,7 +208,8 @@ export const DARK_INK_REF = '#111215';
  * against dark surfaces stays >= 5.2:1 (well above WCAG AA 4.5:1).
  */
 export function deriveAccentScale(hex: string, isDark: boolean): AccentScale {
-  const fallback = isDark ? THEME_PRESETS.bau_orange.dark.accent : THEME_PRESETS.bau_orange.light.accent;
+  const defaultPreset = THEME_PRESETS[DEFAULT_THEME_PRESET];
+  const fallback = isDark ? defaultPreset.dark.accent : defaultPreset.light.accent;
   const safeBase = normalizeHex(hex) ?? fallback;
 
   if (!isDark) {

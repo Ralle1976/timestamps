@@ -20,6 +20,7 @@ from app.repositories.antrag_repo import AntragRepo
 from app.repositories.arbeitszeitkalender_repo import ArbeitszeitkalenderRepo
 from app.repositories.audit_repo import AuditRepo
 from app.services import urlaubskonto_service
+from app.services.antrag_beschaeftigungsfenster import assert_antrag_im_beschaeftigungsfenster
 from app.services.antrag_service import (
     AntragGegenvorschlagAblehnenRequest,
     AntragGegenvorschlagAnnehmenRequest,
@@ -29,6 +30,7 @@ from app.services.antrag_service import (
     berechne_abwesenheit,
     pruefe_urlaubskontingent,
 )
+from app.services.antrag_ueberlappung import assert_genehmigung_ohne_doppelung
 from app.services.audit_history_helper import actor_role_for, record_change_history
 
 router = APIRouter(prefix="/antraege", tags=["Anträge"])
@@ -63,6 +65,20 @@ async def antrag_gegenvorschlag(
     jetzt = datetime.now(timezone.utc)
     ziel_typ = data.typ.value if data.typ is not None else antrag.typ
 
+    await assert_antrag_im_beschaeftigungsfenster(
+        db, tenant_id, antrag.user_id, ziel_typ, data.von_datum, data.bis_datum
+    )
+    await assert_genehmigung_ohne_doppelung(
+        db,
+        tenant_id,
+        antrag,
+        von_datum=data.von_datum,
+        bis_datum=data.bis_datum,
+        typ=ziel_typ,
+        subjekt="Gegenvorschlag",
+        hinweis="Anderen Zeitraum wählen.",
+    )
+
     try:
         antrag.status = AntragStatus.GEGENVORSCHLAG.value
         antrag.gegenvorschlag_von_datum = data.von_datum
@@ -71,7 +87,7 @@ async def antrag_gegenvorschlag(
         antrag.gegenvorschlag_grund = data.grund
         antrag.gegenvorschlag_von = current_user.user_id
         antrag.gegenvorschlag_am = jetzt
-        antrag.updated_at = datetime.utcnow()
+        antrag.updated_at = datetime.now(timezone.utc)
         await db.flush()
 
         await AuditRepo(db).log(
@@ -140,6 +156,11 @@ async def antrag_gegenvorschlag_annehmen(
     ziel_bis = antrag.gegenvorschlag_bis_datum
     ziel_typ = antrag.gegenvorschlag_typ or antrag.typ
 
+    await assert_antrag_im_beschaeftigungsfenster(db, tenant_id, antrag.user_id, ziel_typ, ziel_von, ziel_bis)
+    await assert_genehmigung_ohne_doppelung(
+        db, tenant_id, antrag, von_datum=ziel_von, bis_datum=ziel_bis, typ=ziel_typ
+    )
+
     berechnung = await berechne_abwesenheit(
         db,
         tenant_id,
@@ -170,7 +191,7 @@ async def antrag_gegenvorschlag_annehmen(
         antrag.status = AntragStatus.GENEHMIGT.value
         antrag.genehmigt_von = antrag.gegenvorschlag_von or current_user.user_id
         antrag.genehmigt_am = jetzt
-        antrag.updated_at = datetime.utcnow()
+        antrag.updated_at = datetime.now(timezone.utc)
         await db.flush()
 
         await AuditRepo(db).log(
@@ -244,7 +265,7 @@ async def antrag_gegenvorschlag_ablehnen(
             antrag.ablehnungsgrund = grund
         antrag.genehmigt_von = current_user.user_id
         antrag.genehmigt_am = jetzt
-        antrag.updated_at = datetime.utcnow()
+        antrag.updated_at = datetime.now(timezone.utc)
         await db.flush()
 
         await AuditRepo(db).log(

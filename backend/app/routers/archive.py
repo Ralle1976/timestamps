@@ -11,7 +11,7 @@ WICHTIG:
 from fastapi import APIRouter, Depends, HTTPException, status, Request, Query, Response, Path
 from app.core.limiter import limiter
 from typing import List, Optional
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 import uuid
 import csv
 import io
@@ -161,7 +161,8 @@ async def get_archived_zeiterfassung(
     Security:
     - Nur Admins haben Zugriff
     - Read-Only (keine Modifikation möglich)
-    - Tenant-Isolation via RLS
+    - Tenant-Isolation über den tenant_id-Filter aus dem JWT; die
+      Datenbank-Policy (RLS) greift erst für eine Rolle ohne BYPASSRLS (#282)
     - Rate Limiting
 
     Verwendung:
@@ -595,7 +596,7 @@ async def trigger_manual_archiving(
         # Default: 1 Jahr
         if not cutoff_date:
             from datetime import timedelta
-            cutoff_date = (datetime.now() - timedelta(days=365)).date()
+            cutoff_date = (datetime.now(timezone.utc) - timedelta(days=365)).date()
 
         # Rufe Archivierungs-Funktion auf
         result = await db.execute(
@@ -616,7 +617,7 @@ async def trigger_manual_archiving(
         return TriggerArchivingResponse(
             status='completed',
             tables=tables,
-            timestamp=datetime.now()
+            timestamp=datetime.now(timezone.utc)
         )
 
     except Exception as e:

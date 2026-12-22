@@ -5,6 +5,7 @@
 
 export * from './database';
 export * from './api';
+export * from './antrag';
 export * from './analytics';
 export * from './cockpit';
 export * from './ms3';

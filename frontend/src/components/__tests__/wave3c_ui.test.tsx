@@ -64,6 +64,7 @@ const { mockUseAntragState } = vi.hoisted(() => ({
     error: null,
     filterByStatus: vi.fn(),
     withdraw: vi.fn(),
+    stornieren: vi.fn(),
     approve: vi.fn(),
     reject: vi.fn(),
     proposeCounter: vi.fn(),

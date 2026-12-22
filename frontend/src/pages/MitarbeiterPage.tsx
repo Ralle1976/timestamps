@@ -6,7 +6,7 @@
  *   1) Mitarbeiter-Rolle (z. B. Kolonnenfuehrer vs. Mitarbeiter)
  *   2) Zuordnung als Fuehrer oder Mitglied in der jeweiligen Kolonne
  */
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertCircle,
@@ -169,7 +169,10 @@ export const MitarbeiterPage: React.FC = () => {
     };
   }, [pendingFotoFile]);
 
+  const ladeFolge = useRef(0);
+
   const loadData = useCallback(async () => {
+    const folge = ++ladeFolge.current;
     setLoading(true);
     try {
       const [staff, teams, quals, zms, vor, defs, werte] = await Promise.all([
@@ -181,6 +184,8 @@ export const MitarbeiterPage: React.FC = () => {
         listMerkmalDefinitionen({ ziel_typ: 'mitarbeiter' }).catch(() => [] as MerkmalDefinition[]),
         listMerkmalWerte('mitarbeiter').catch(() => []),
       ]);
+      // A newer load started meanwhile: only its answers count.
+      if (folge !== ladeFolge.current) return;
       setRows(staff);
       setKolonnen(teams);
       setQualifikationen(quals.filter((q) => q.is_active !== false));
@@ -200,9 +205,9 @@ export const MitarbeiterPage: React.FC = () => {
         return Array.from(merged);
       });
     } catch (err) {
-      toast.error(getErrorMessage(err));
+      if (folge === ladeFolge.current) toast.error(getErrorMessage(err));
     } finally {
-      setLoading(false);
+      if (folge === ladeFolge.current) setLoading(false);
     }
   }, [includeInactive]);
 
@@ -405,7 +410,7 @@ export const MitarbeiterPage: React.FC = () => {
                 data-testid="new-mitarbeiter-btn"
                 onClick={() => setShowCreate((v) => !v)}
               >
-                <Plus className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                <Plus className="me-1.5 h-4 w-4" aria-hidden="true" />
                 Neuer Mitarbeiter
               </Button>
             )}
@@ -437,13 +442,13 @@ export const MitarbeiterPage: React.FC = () => {
               </span>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <Link to="/zeitmodelle" className="font-semibold underline">
+              <Link to="/zeitmodelle" className="inline-flex min-h-[24px] items-center font-semibold underline">
                 Zeitmodelle prüfen
               </Link>
-              <Link to="/saetze" className="font-semibold underline">
+              <Link to="/saetze" className="inline-flex min-h-[24px] items-center font-semibold underline">
                 Qualifikationen
               </Link>
-              <Link to="/merkmale" className="font-semibold underline">
+              <Link to="/merkmale" className="inline-flex min-h-[24px] items-center font-semibold underline">
                 Merkmale verwalten
               </Link>
             </div>
@@ -554,7 +559,7 @@ export const MitarbeiterPage: React.FC = () => {
                 </div>
                 <div>
                   <label htmlFor="ma-pw" className="mb-1 block text-xs font-medium text-ink">
-                    Startpasswort (min. 8 Zeichen) *
+                    Startpasswort (mind. 8 Zeichen, Buchstaben + Zahlen) *
                   </label>
                   <input
                     id="ma-pw"
@@ -897,7 +902,7 @@ export const MitarbeiterPage: React.FC = () => {
                   size="sm"
                   onClick={() => setShowSpaltenMenu((v) => !v)}
                 >
-                  <SlidersHorizontal className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+                  <SlidersHorizontal className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
                   Spalten ({extraSpalten.length})
                 </Button>
                 {showSpaltenMenu && (

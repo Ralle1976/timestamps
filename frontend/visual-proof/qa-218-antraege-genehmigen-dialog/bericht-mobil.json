@@ -1,0 +1,214 @@
+{
+  "1-offen-mit-warnhinweisen": {
+    "fenster": {
+      "breite": 412,
+      "hoehe": 839,
+      "scrollY": 2115,
+      "maxScroll": 2115
+    },
+    "uiVariant": "saas_modern",
+    "karteBackdropFilter": "blur(16px) saturate(1.55)",
+    "kette": [
+      "div",
+      "body",
+      "html"
+    ],
+    "overlay": {
+      "x": 0,
+      "y": 0,
+      "breite": 412,
+      "hoehe": 839,
+      "rechts": 412,
+      "unten": 839
+    },
+    "flaeche": {
+      "x": 16,
+      "y": 131,
+      "breite": 380,
+      "hoehe": 578,
+      "rechts": 396,
+      "unten": 709
+    },
+    "titel": {
+      "x": 41,
+      "y": 156,
+      "breite": 330,
+      "hoehe": 28,
+      "rechts": 371,
+      "unten": 184
+    },
+    "flaecheStil": {
+      "hintergrund": "rgba(255, 255, 255, 0.8)",
+      "backdropFilter": "blur(16px) saturate(1.55)"
+    },
+    "eckenGetroffen": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "titelGetroffen": true,
+    "fokusInDialog": true,
+    "fokus": "div: „Antrag trotz Warnhinweis genehmigen?Max “",
+    "bodyOverflow": "hidden",
+    "knoepfe": [
+      {
+        "text": "Abbrechen",
+        "hoehe": 44,
+        "breite": 101,
+        "lahm": false
+      },
+      {
+        "text": "Trotzdem genehmigen",
+        "hoehe": 44,
+        "breite": 175,
+        "lahm": false
+      }
+    ],
+    "befunde": []
+  },
+  "2-tab-folge": [
+    "button: „Abbrechen“",
+    "button: „Trotzdem genehmigen“",
+    "button: „Abbrechen“",
+    "button: „Trotzdem genehmigen“",
+    "button: „Abbrechen“",
+    "button: „Trotzdem genehmigen“"
+  ],
+  "3-ladezustand": {
+    "fenster": {
+      "breite": 412,
+      "hoehe": 839,
+      "scrollY": 2089,
+      "maxScroll": 2115
+    },
+    "uiVariant": "saas_modern",
+    "karteBackdropFilter": "blur(16px) saturate(1.55)",
+    "kette": [
+      "div",
+      "body",
+      "html"
+    ],
+    "overlay": {
+      "x": 0,
+      "y": 0,
+      "breite": 412,
+      "hoehe": 839,
+      "rechts": 412,
+      "unten": 839
+    },
+    "flaeche": {
+      "x": 16,
+      "y": 131,
+      "breite": 380,
+      "hoehe": 578,
+      "rechts": 396,
+      "unten": 709
+    },
+    "titel": {
+      "x": 41,
+      "y": 156,
+      "breite": 330,
+      "hoehe": 28,
+      "rechts": 371,
+      "unten": 184
+    },
+    "flaecheStil": {
+      "hintergrund": "rgba(255, 255, 255, 0.8)",
+      "backdropFilter": "blur(16px) saturate(1.55)"
+    },
+    "eckenGetroffen": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "titelGetroffen": true,
+    "fokusInDialog": true,
+    "fokus": "div: „Antrag trotz Warnhinweis genehmigen?Max “",
+    "bodyOverflow": "hidden",
+    "knoepfe": [
+      {
+        "text": "Abbrechen",
+        "hoehe": 44,
+        "breite": 101,
+        "lahm": true
+      },
+      {
+        "text": "Trotzdem genehmigen",
+        "hoehe": 44,
+        "breite": 195,
+        "lahm": true
+      }
+    ],
+    "befunde": []
+  },
+  "4-ohne-warnhinweise": {
+    "fenster": {
+      "breite": 412,
+      "hoehe": 839,
+      "scrollY": 1705,
+      "maxScroll": 1778
+    },
+    "uiVariant": "saas_modern",
+    "karteBackdropFilter": "blur(16px) saturate(1.55)",
+    "kette": [
+      "div",
+      "body",
+      "html"
+    ],
+    "overlay": {
+      "x": 0,
+      "y": 0,
+      "breite": 412,
+      "hoehe": 839,
+      "rechts": 412,
+      "unten": 839
+    },
+    "flaeche": {
+      "x": 16,
+      "y": 272,
+      "breite": 380,
+      "hoehe": 296,
+      "rechts": 396,
+      "unten": 568
+    },
+    "titel": {
+      "x": 41,
+      "y": 297,
+      "breite": 330,
+      "hoehe": 28,
+      "rechts": 371,
+      "unten": 325
+    },
+    "flaecheStil": {
+      "hintergrund": "rgba(255, 255, 255, 0.8)",
+      "backdropFilter": "blur(16px) saturate(1.55)"
+    },
+    "eckenGetroffen": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "titelGetroffen": true,
+    "fokusInDialog": true,
+    "fokus": "div: „Antrag endgültig genehmigen?Lukas Aktiv “",
+    "bodyOverflow": "hidden",
+    "knoepfe": [
+      {
+        "text": "Abbrechen",
+        "hoehe": 44,
+        "breite": 101,
+        "lahm": false
+      },
+      {
+        "text": "Ja, genehmigen",
+        "hoehe": 44,
+        "breite": 132,
+        "lahm": false
+      }
+    ],
+    "befunde": []
+  }
+}

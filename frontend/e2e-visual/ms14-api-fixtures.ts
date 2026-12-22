@@ -50,6 +50,10 @@ export interface MockAntworten {
   monitorBoard?: unknown;
   /** Zeilen, die nur diese Spec im Board braucht — z. B. Mitarbeiter ohne jeden Einsatz. */
   zusatzZeilen?: MockZeile[];
+  /** KPI der Schaltzentrale (/cockpit/kpi) — ohne Angabe antwortet der Mock mit einem leeren Objekt. */
+  kpi?: unknown;
+  /** API-Schlüssel-Übersicht (/integrations/api-keys): nur Präfix und Metadaten. */
+  apiKeys?: unknown[];
 }
 
 interface MockZeile {
@@ -310,6 +314,8 @@ export async function mockApi(page: Page, antworten: MockAntworten = {}): Promis
     }
 
     if (pfad === '/auth/me') return route.fulfill(json(ADMIN_USER, cors));
+    if (pfad === '/cockpit/kpi') return route.fulfill(json(antworten.kpi ?? {}, cors));
+    if (pfad === '/integrations/api-keys') return route.fulfill(json(antworten.apiKeys ?? [], cors));
     if (pfad === '/planungstafel/board') {
       // Der angefragte Zeitraum gilt — die Einsätze der Fixture-Woche bleiben, wo sie sind.
       const sichtbar = zeilen.filter((z) => passt(z, url.searchParams));

@@ -11,3 +11,6 @@
 # finds them in the module namespace; the fixture parameters of the tests
 # then shadow those imports, which is an F811 false positive.
 "tests/integration/test_gdpr_*.py" = ["F811"]
+# DataBreach tests import their shared fixtures from data_breach_support
+# for the same reason; the parameters shadow those imports intentionally.
+"tests/integration/test_data_breach*.py" = ["F811"]

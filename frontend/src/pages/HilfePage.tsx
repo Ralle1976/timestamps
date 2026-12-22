@@ -206,7 +206,7 @@ export const HilfePage: React.FC = () => {
           ) : (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {filteredModules.map((mod) => (
-                <Card key={mod.route} className="border border-ink-border bg-surface">
+                <Card key={`${mod.route}::${mod.title}`} className="border border-ink-border bg-surface">
                   <CardHeader className="pb-2">
                     <div className="flex items-center justify-between gap-2">
                       <CardTitle className="text-base">{mod.title}</CardTitle>

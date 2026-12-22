@@ -79,17 +79,19 @@ export const MfaPolicyCard: React.FC = () => {
           zur Authenticator-App können Mitarbeiter auf ihrem Smartphone Gesichtserkennung /
           Fingerabdruck (Passkey) hinterlegen.
         </div>
-        <label className="flex items-center gap-2 text-sm text-ink">
+        <label className="flex min-h-[44px] sm:min-h-[32px] cursor-pointer items-center gap-2 text-sm text-ink">
           <input
             type="checkbox"
+            className="h-6 w-6 shrink-0 rounded border-ink-strong accent-primary-600"
             checked={policy.mfa_pflicht_aktiv}
             onChange={(e) => setPolicy({ ...policy, mfa_pflicht_aktiv: e.target.checked })}
           />
           2FA-Pflicht aktiv
         </label>
-        <label className="flex items-center gap-2 text-sm text-ink">
+        <label className="flex min-h-[44px] sm:min-h-[32px] cursor-pointer items-center gap-2 text-sm text-ink">
           <input
             type="checkbox"
+            className="h-6 w-6 shrink-0 rounded border-ink-strong accent-primary-600"
             checked={policy.mfa_pflicht_alle_rollen}
             onChange={(e) => setPolicy({ ...policy, mfa_pflicht_alle_rollen: e.target.checked })}
           />
@@ -98,9 +100,10 @@ export const MfaPolicyCard: React.FC = () => {
         {!policy.mfa_pflicht_alle_rollen && (
           <div className="space-y-1">
             {ROLLEN.map((r) => (
-              <label key={r.wert} className="flex items-center gap-2 text-sm text-ink">
+              <label key={r.wert} className="flex min-h-[44px] sm:min-h-[32px] cursor-pointer items-center gap-2 text-sm text-ink">
                 <input
                   type="checkbox"
+                  className="h-6 w-6 shrink-0 rounded border-ink-strong accent-primary-600"
                   checked={policy.mfa_pflicht_rollen.includes(r.wert)}
                   onChange={(e) =>
                     setPolicy({

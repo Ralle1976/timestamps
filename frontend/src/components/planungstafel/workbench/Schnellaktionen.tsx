@@ -58,15 +58,15 @@ export default function Schnellaktionen({
       >
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="primary" onClick={onSerie} data-testid="planer-serie-oeffnen">
-            <CalendarPlus className="mr-1.5 h-4 w-4" aria-hidden="true" />
+            <CalendarPlus className="me-1.5 h-4 w-4" aria-hidden="true" />
             + Einsatz / Serientermin
           </Button>
           <Button variant="secondary" onClick={onPhase} data-testid="planer-phase-oeffnen">
-            <Milestone className="mr-1.5 h-4 w-4" aria-hidden="true" />
+            <Milestone className="me-1.5 h-4 w-4" aria-hidden="true" />
             + Projektphase planen
           </Button>
           <Button variant="secondary" onClick={onWocheKopieren} data-testid="planer-woche-kopieren-oeffnen">
-            <Copy className="mr-1.5 h-4 w-4" aria-hidden="true" />
+            <Copy className="me-1.5 h-4 w-4" aria-hidden="true" />
             Woche kopieren
           </Button>
           <InfoTooltip text={KOPIER_HINT} />
@@ -77,7 +77,7 @@ export default function Schnellaktionen({
             onClick={() => void bestaetigen()}
             data-testid="planer-entwuerfe-bestaetigen"
           >
-            <CheckCircle2 className="mr-1.5 h-4 w-4" aria-hidden="true" />
+            <CheckCircle2 className="me-1.5 h-4 w-4" aria-hidden="true" />
             {`Entwürfe bestätigen (${entwuerfe})`}
           </Button>
           <InfoTooltip text={ENTWURF_HINT} />
@@ -105,16 +105,18 @@ function FunktionsListe({ onSprung }: { onSprung(sprung: Sprung): void }) {
         return (
           <div key={name} className="flex flex-col gap-0.5">
             <dt className="text-xs font-semibold text-ink">{name}</dt>
-            <dd className="text-xs leading-5 text-ink-muted">{text}</dd>
-            {sprung && (
-              <button
-                type="button"
-                onClick={() => onSprung(sprung)}
-                className="self-start text-xs font-semibold text-primary-ink underline hover:no-underline"
-              >
-                {sprung.label}
-              </button>
-            )}
+            <dd className="flex flex-col gap-0.5 text-xs leading-5 text-ink-muted">
+              <span>{text}</span>
+              {sprung && (
+                <button
+                  type="button"
+                  onClick={() => onSprung(sprung)}
+                  className="inline-flex min-h-[24px] self-start items-center text-xs font-semibold text-primary-ink underline hover:no-underline"
+                >
+                  {sprung.label}
+                </button>
+              )}
+            </dd>
           </div>
         );
       })}

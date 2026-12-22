@@ -12,6 +12,9 @@ test.describe('Einstellungen (Zugriff)', () => {
 
     await page.goto('/einstellungen');
     await expect(page.getByRole('heading', { name: 'Zugriff verweigert' })).toBeVisible();
+    await expect(page.locator('header')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Abmelden' })).toBeVisible();
+    await expect(page.locator('#hauptinhalt')).not.toContainText('(/cockpit)');
     await expect(page.getByLabel('Server', { exact: true })).toHaveCount(0);
   });
 });

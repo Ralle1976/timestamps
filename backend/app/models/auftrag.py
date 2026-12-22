@@ -2,7 +2,7 @@
 TimeStamps Backend - Auftrag (Project/Job) Model
 Project and job site management
 """
-from datetime import datetime, date
+from datetime import datetime, date, timezone
 from typing import Optional, List
 from decimal import Decimal
 from uuid import UUID, uuid4
@@ -125,15 +125,15 @@ class Auftrag(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()")
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()"),
-        onupdate=datetime.utcnow
+        onupdate=lambda: datetime.now(timezone.utc)
     )
 
     # Relationships

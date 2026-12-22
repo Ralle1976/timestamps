@@ -5,26 +5,30 @@
  * - Admin: Konten aller Mitarbeiter mit Klarnamen + Personalnummer (kein UUID-Kürzel)
  */
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarDays, Plus, Search, Wallet } from 'lucide-react';
+import { CalendarDays, Search, Wallet } from 'lucide-react';
 import { MainLayout } from '../layouts';
 import { Button, ErrorBanner } from '../components/common';
 import { ScenarioPickerLauncher } from '../components/hilfe';
 import { AbwesenheitsMatrix } from '../components/urlaub/AbwesenheitsMatrix';
 import { UrlaubBewegungenSection } from '../components/urlaub/UrlaubBewegungenSection';
-import { useAuth } from '../hooks';
+import { UrlaubskontenAdminSection } from '../components/urlaub/UrlaubskontenAdminSection';
+import { useAuth, useJahrFeld } from '../hooks';
 import { getErrorMessage, getErrorStatus } from '../services';
-import { fetchMeinKontoOrError } from './urlaubskontoUtils';
+import { formatDate } from '../utils';
+import { fehlzeitStyleFuer } from '../utils/fehlzeiten';
+import { formatNumberDe } from '../utils/numberFormat';
+import { fetchMeinKontoOrError, parseSafeNum, verbleibendTon } from './urlaubskontoUtils';
 import { getMitarbeiterOptionen } from '../services/kalenderService';
 import {
   getMeinKonto,
   getKollisionen,
-  getKonten,
-  createKonto,
+  getKontenSeite,
   type KontoMitStand,
   type Kollision,
 } from '../services/urlaubskontoService';
+import { pruefeZeitraum } from '../utils/zeitraum';
 
 const STAND_KARTEN: { key: keyof KontoMitStand['stand']; label: string; einheit: string; accent?: boolean }[] = [
   { key: 'jahresanspruch_tage', label: 'Jahresanspruch', einheit: 'Tage' },
@@ -35,50 +39,53 @@ const STAND_KARTEN: { key: keyof KontoMitStand['stand']; label: string; einheit:
   { key: 'verbleibend_tage', label: 'Verbleibend', einheit: 'Tage', accent: true },
 ];
 
-function parseSafeNum(val: unknown): number {
-  if (val === null || val === undefined || val === '' || typeof val === 'boolean') return 0;
-  const num = Number(val);
-  return Number.isFinite(num) ? num : 0;
-}
-
-function fmtDeTage(val: unknown, signed = false): string {
-  const num = parseSafeNum(val);
-  const abs = Math.abs(num).toFixed(1).replace('.', ',');
-  if (signed) return `${num >= 0 ? '+' : '-'}${abs} Tage`;
-  return `${num < 0 ? '-' : ''}${abs} Tage`;
-}
-
-function fmtDateDE(iso?: string | null): string {
-  if (!iso) return '—';
-  const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})/);
-  return m ? `${m[3]}.${m[2]}.${m[1]}` : iso;
-}
-
 export const UrlaubskontoPage: React.FC = () => {
   const { user, isAdmin } = useAuth();
-  const canManageKonten = isAdmin || user?.rolle === 'sachbearbeiter_lohn';
-  const [jahr, setJahr] = useState(() => new Date().getFullYear());
+  const canManageKonten = isAdmin;
+  const canViewBewegungen =
+    isAdmin || user?.rolle === 'sachbearbeiter_lohn' || user?.rolle === 'pruefer_readonly';
+  const canBookBewegungen = isAdmin || user?.rolle === 'sachbearbeiter_lohn';
+  const { jahr, jahrText, onJahrChange, onJahrBlur } = useJahrFeld();
   const [mein, setMein] = useState<KontoMitStand | null>(null);
   const [meinLoading, setMeinLoading] = useState(true);
   const [meinFehler, setMeinFehler] = useState('');
   const [konten, setKonten] = useState<KontoMitStand[]>([]);
   const [kontenFehler, setKontenFehler] = useState('');
   const [mitarbeiter, setMitarbeiter] = useState<{ id: string; name: string }[]>([]);
-  const [kollisionen, setKollisionen] = useState<Kollision[] | null>(null);
+  const [pruefung, setPruefung] = useState<{
+    von: string;
+    bis: string;
+    kollisionen: Kollision[];
+    fehler: string;
+  } | null>(null);
+  const [versucht, setVersucht] = useState(false);
   const [kVon, setKVon] = useState('');
   const [kBis, setKBis] = useState('');
-  const [error, setError] = useState('');
+  // Nur die zuletzt gestartete Prüfung darf setzen (#120).
+  const pruefFolge = useRef(0);
 
-  // Admin-Anlage-Form
-  const [nUser, setNUser] = useState('');
-  const [nAnspruch, setNAnspruch] = useState('30');
-  const [nUebertrag, setNUebertrag] = useState('0');
-  const [nFehler, setNFehler] = useState('');
+  // Die Admin-Liste blättert beim Server (#124): Suche, Seite und Seitengröße gehören zur Anfrage.
+  const [kontenTotal, setKontenTotal] = useState(0);
+  const [kontenGeladenJahr, setKontenGeladenJahr] = useState<number | null>(null);
+  const [kontenSuche, setKontenSuche] = useState('');
+  const [kontenSucheAktiv, setKontenSucheAktiv] = useState('');
+  const [kontenPage, setKontenPage] = useState(0);
+  const [kontenPageSize, setKontenPageSize] = useState(20);
+  const [kontenSeitenJahr, setKontenSeitenJahr] = useState(jahr);
+  // Ein anderes Jahr beginnt auf der ersten Seite. Der Wechsel geschieht noch im Render,
+  // damit kein Request mit der Seite des alten Jahres losläuft.
+  if (kontenSeitenJahr !== jahr) {
+    setKontenSeitenJahr(jahr);
+    setKontenPage(0);
+  }
+  // Suche und Blättern feuern schnell nacheinander: nur die letzte Anfrage darf setzen.
+  const kontenFolge = useRef(0);
 
   const laden = useCallback(async () => {
-    setError('');
+    if (!Number.isInteger(jahr) || jahr < 2000 || jahr > 2100) {
+      return;
+    }
     setMeinFehler('');
-    setKontenFehler('');
     setMeinLoading(true);
     const jobs: Promise<void>[] = [
       fetchMeinKontoOrError(jahr, getMeinKonto)
@@ -90,15 +97,7 @@ export const UrlaubskontoPage: React.FC = () => {
           setMeinLoading(false);
         }),
     ];
-    if (canManageKonten) {
-      jobs.push(
-        getKonten(jahr)
-          .then(setKonten)
-          .catch((err) => {
-            setKonten([]);
-            setKontenFehler(getErrorMessage(err));
-          }),
-      );
+    if (canManageKonten || canViewBewegungen) {
       jobs.push(
         getMitarbeiterOptionen()
           .then(setMitarbeiter)
@@ -111,55 +110,111 @@ export const UrlaubskontoPage: React.FC = () => {
       );
     }
     await Promise.all(jobs);
-  }, [jahr, canManageKonten]);
+  }, [jahr, canManageKonten, canViewBewegungen]);
 
   useEffect(() => {
     void laden();
   }, [laden]);
 
-  const kollisionenPruefen = useCallback(async () => {
-    setError('');
-    if (!kVon || !kBis) {
-      setError('Bitte Zeitraum für die individuelle Kollisionsprüfung angeben.');
-      return;
-    }
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      const next = kontenSuche.trim();
+      setKontenSucheAktiv((prev) => {
+        if (prev !== next) setKontenPage(0);
+        return next;
+      });
+    }, 250);
+    return () => window.clearTimeout(t);
+  }, [kontenSuche]);
+
+  const kontenLaden = useCallback(async () => {
+    if (!canManageKonten) return;
+    const folge = ++kontenFolge.current;
+    setKontenFehler('');
+    setKontenGeladenJahr(null);
     try {
-      setKollisionen(await getKollisionen(kVon, kBis));
+      const res = await getKontenSeite({
+        jahr,
+        q: kontenSucheAktiv || undefined,
+        limit: kontenPageSize,
+        offset: kontenPage * kontenPageSize,
+      });
+      if (folge !== kontenFolge.current) return;
+      setKonten(res.items);
+      setKontenTotal(res.total);
+      setKontenGeladenJahr(jahr);
+    } catch (err) {
+      if (folge !== kontenFolge.current) return;
+      setKonten([]);
+      setKontenTotal(0);
+      setKontenGeladenJahr(null);
+      setKontenFehler(getErrorMessage(err));
+    }
+  }, [canManageKonten, jahr, kontenSucheAktiv, kontenPageSize, kontenPage]);
+
+  useEffect(() => {
+    void kontenLaden();
+  }, [kontenLaden]);
+
+  const kollisionenPruefen = useCallback(async () => {
+    setVersucht(true);
+    if (pruefeZeitraum(kVon, kBis)) return; // der Hinweis steht im Kasten
+    const folge = ++pruefFolge.current;
+    try {
+      const kollisionen = await getKollisionen(kVon, kBis);
+      if (folge === pruefFolge.current) {
+        setPruefung({ von: kVon, bis: kBis, kollisionen, fehler: '' });
+      }
     } catch (e) {
-      setError(getErrorMessage(e));
+      if (folge === pruefFolge.current) {
+        setPruefung({ von: kVon, bis: kBis, kollisionen: [], fehler: getErrorMessage(e) });
+      }
     }
   }, [kVon, kBis]);
 
-  const kontoAnlegen = useCallback(
-    async (ev: React.FormEvent) => {
-      ev.preventDefault();
-      setNFehler('');
-      if (!nUser) {
-        setNFehler('Bitte Mitarbeiter wählen.');
-        return;
-      }
-      try {
-        const neu = await createKonto({
-          user_id: nUser,
-          jahr,
-          jahresanspruch_tage: Number(nAnspruch),
-          uebertrag_tage: Number(nUebertrag || '0'),
-        });
-        setKonten((prev) => [...prev, neu]);
-        setNUser('');
-        setNFehler('');
-      } catch (e) {
-        setNFehler(getErrorMessage(e));
+  // Ein umgekehrter Zeitraum steht schon vor dem Prüfen als Hinweis im Kasten; Ergebnis
+  // und Fehler gelten nur für den Zeitraum, für den sie geholt wurden (#120).
+  const zeitraumFehler = pruefeZeitraum(kVon, kBis);
+  const hinweis =
+    zeitraumFehler && (versucht || (kVon !== '' && kBis !== '')) ? zeitraumFehler : '';
+  const geprueft =
+    pruefung && pruefung.von === kVon && pruefung.bis === kBis ? pruefung : null;
+  const meldung = hinweis || geprueft?.fehler || '';
+  const kollisionen = geprueft && !geprueft.fehler ? geprueft.kollisionen : null;
+
+  // Anlage und Bearbeitung ändern auch Sortierung, Filter und Seitenzahl: Die Liste kommt
+  // darum vom Server neu (#124); übernommen wird nur das gespeicherte Konto für den eigenen Stand.
+  // Die Antwort kommt auch an, wenn inzwischen Jahr, Suche oder Seite gewechselt wurden: Sie gilt
+  // nur für das Jahr, das noch gewählt ist (#223), und nachgeladen wird mit den aktuellen Werten.
+  const aktuell = useRef({ jahr, laden, kontenLaden });
+  aktuell.current = { jahr, laden, kontenLaden };
+
+  // Die Matrix liest ihre Resturlaubstage selbst: Jeder Schreibvorgang muss sie zum Neulesen bringen (#221).
+  const [kontenVersion, setKontenVersion] = useState(0);
+
+  const handleKontenChanged = useCallback(
+    (geaendert: KontoMitStand) => {
+      // Die Matrix liest nach jedem Speichern neu, auch nach dem eines anderen Jahres (#221); Liste und
+      // eigener Stand gelten nur für das Jahr, das noch gewählt ist (#223).
+      setKontenVersion((v) => v + 1);
+      if (aktuell.current.jahr !== geaendert.konto.jahr) return;
+      void aktuell.current.kontenLaden();
+      if (user?.id && geaendert.konto.user_id === user.id) {
+        setMein(geaendert);
+        setMeinFehler('');
       }
     },
-    [nUser, jahr, nAnspruch, nUebertrag]
+    [user?.id],
   );
 
-  const nameLookup = React.useMemo(() => {
-    const map = new Map<string, string>();
-    for (const m of mitarbeiter) map.set(m.id, m.name);
-    return map;
-  }, [mitarbeiter]);
+  const ledgerKontoUserIds =
+    canManageKonten &&
+    kontenGeladenJahr === jahr &&
+    !kontenFehler &&
+    !kontenSucheAktiv &&
+    kontenTotal <= konten.length
+      ? new Set(konten.map((k) => k.konto.user_id))
+      : undefined;
 
   return (
     <MainLayout>
@@ -191,8 +246,9 @@ export const UrlaubskontoPage: React.FC = () => {
                 type="number"
                 min={2000}
                 max={2100}
-                value={jahr}
-                onChange={(e) => setJahr(Number(e.target.value))}
+                value={jahrText}
+                onChange={onJahrChange}
+                onBlur={onJahrBlur}
                 className="w-20 rounded border border-ink-border bg-surface px-2 py-0.5 text-sm font-semibold tabular-nums text-ink"
                 aria-label="Jahr"
               />
@@ -200,8 +256,6 @@ export const UrlaubskontoPage: React.FC = () => {
             <ScenarioPickerLauncher variant="compact" initialCategory="zeiterfassung" buttonLabel="Assistent" />
           </div>
         </div>
-
-        {error && <ErrorBanner message={error} />}
 
         {/* Eigener Urlaubsstand */}
         {mein ? (
@@ -215,12 +269,12 @@ export const UrlaubskontoPage: React.FC = () => {
                   ? 'Übertrag Vorjahr verfallen am '
                   : 'Übertrag Vorjahr gültig bis '}
                 <strong className="font-semibold text-ink tabular-nums">
-                  {mein.stand.verfallen_am}
+                  {formatDate(mein.stand.verfallen_am)}
                 </strong>{' '}
                 (§7 BUrlG)
               </p>
             </div>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
               {STAND_KARTEN.map(({ key, label, einheit, accent }) => (
                 <div
                   key={key}
@@ -233,7 +287,9 @@ export const UrlaubskontoPage: React.FC = () => {
                 >
                   <p className="text-xs font-medium text-ink-muted">{label}</p>
                   <p className="mt-1 flex items-baseline gap-1.5 text-2xl font-semibold tabular-nums text-ink">
-                    <span>{parseSafeNum(mein.stand[key]).toFixed(1)}</span>
+                    <span className={accent ? verbleibendTon(mein.stand[key]) : undefined}>
+                      {formatNumberDe(parseSafeNum(mein.stand[key]))}
+                    </span>
                     <span className="text-xs font-normal text-ink-muted">{einheit}</span>
                   </p>
                 </div>
@@ -249,7 +305,7 @@ export const UrlaubskontoPage: React.FC = () => {
         ) : null}
 
         {/* Zentrale horizontale Mitarbeiter-Zeitachsen-Matrix */}
-        <AbwesenheitsMatrix initialSpanne="2w" />
+        <AbwesenheitsMatrix initialSpanne="2w" reloadKey={kontenVersion} />
 
         {/* Individuelle Zeitraum-Kollisionsprüfung (Zusatz-Schnellcheck für eigenen Antrag) */}
         <section
@@ -269,6 +325,7 @@ export const UrlaubskontoPage: React.FC = () => {
                 type="date"
                 value={kVon}
                 onChange={(e) => setKVon(e.target.value)}
+                aria-invalid={hinweis !== ''}
                 className="mt-1 block min-h-[40px] rounded border border-ink-strong/60 bg-surface px-2.5 py-1.5 text-sm text-ink"
               />
             </label>
@@ -278,13 +335,15 @@ export const UrlaubskontoPage: React.FC = () => {
                 type="date"
                 value={kBis}
                 onChange={(e) => setKBis(e.target.value)}
+                aria-invalid={hinweis !== ''}
                 className="mt-1 block min-h-[40px] rounded border border-ink-strong/60 bg-surface px-2.5 py-1.5 text-sm text-ink"
               />
             </label>
             <Button onClick={kollisionenPruefen}>
-              <Search className="h-4 w-4" aria-hidden="true" /> Zeitraum prüfen
+              <Search className="me-1.5 h-4 w-4" aria-hidden="true" /> Zeitraum prüfen
             </Button>
           </div>
+          {meldung && <ErrorBanner message={meldung} className="mt-3" />}
           {kollisionen !== null &&
             (kollisionen.length === 0 ? (
               <p className="mt-3 text-sm font-medium text-success-600">
@@ -296,7 +355,8 @@ export const UrlaubskontoPage: React.FC = () => {
                   <li key={`${k.user_id}-${k.von_datum}`} className="flex flex-wrap items-center gap-2 px-3.5 py-2 text-sm">
                     <span className="font-semibold text-ink">{k.name}</span>
                     <span className="text-ink-muted tabular-nums">
-                      {k.typ}: {k.von_datum} – {k.bis_datum}
+                      {fehlzeitStyleFuer(k.typ).label}: {formatDate(k.von_datum)} –{' '}
+                      {formatDate(k.bis_datum)}
                     </span>
                     {k.ist_vertreter && (
                       <span className="rounded border border-danger-600/40 bg-danger-50 px-2 py-0.5 text-xs font-semibold text-danger-600">
@@ -309,144 +369,47 @@ export const UrlaubskontoPage: React.FC = () => {
             ))}
         </section>
 
-        {/* Admin / Sachbearbeitung Lohn: Konten aller Mitarbeiter */}
+        {/* Admin: Konten aller Mitarbeiter (Anlage & Bearbeitung) */}
         {canManageKonten && (
-          <section
-            aria-labelledby="konten-heading"
-            className="space-y-3 rounded-lg border border-ink-border bg-surface p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-5"
-          >
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 id="konten-heading" className="text-lg font-semibold text-ink">
-                Urlaubskonten aller Mitarbeiter ({jahr})
-              </h2>
-              <span className="text-xs text-ink-muted tabular-nums">{konten.length} Konten</span>
-            </div>
+          <UrlaubskontenAdminSection
+            jahr={jahr}
+            konten={konten}
+            kontenFehler={kontenFehler}
+            mitarbeiter={mitarbeiter}
+            onKontenChanged={handleKontenChanged}
+            liste={{
+              total: kontenTotal,
+              page: kontenPage,
+              pageSize: kontenPageSize,
+              suche: kontenSuche,
+              sucheAktiv: kontenSucheAktiv,
+              onSucheChange: setKontenSuche,
+              onPageChange: setKontenPage,
+              onPageSizeChange: (groesse) => {
+                setKontenPageSize(groesse);
+                setKontenPage(0);
+              },
+            }}
+          />
+        )}
 
-            {kontenFehler && (
-              <ErrorBanner message={`Urlaubskonten konnten nicht geladen werden: ${kontenFehler}`} />
-            )}
-
-            <div className="overflow-x-auto rounded-md border border-ink-border">
-              <table className="min-w-full border-collapse text-sm">
-                <thead>
-                  <tr className="border-b border-ink-border bg-surface-sunken text-left text-xs font-semibold text-ink">
-                    <th className="px-3.5 py-2.5">Mitarbeiter</th>
-                    <th className="px-3 py-2.5 text-right">Anspruch</th>
-                    <th className="px-3 py-2.5 text-right">Anteilig</th>
-                    <th className="px-3 py-2.5 text-right">Übertrag</th>
-                    <th className="px-3 py-2.5 text-right">Korrekturen</th>
-                    <th className="px-3 py-2.5 text-right">Verbraucht</th>
-                    <th className="px-3 py-2.5 text-right">Verbleibend</th>
-                    <th className="px-3.5 py-2.5 text-right">Verfall</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-ink-border">
-                  {konten.map((zeile) => {
-                    const displayName =
-                      zeile.konto.mitarbeiter_name ||
-                      nameLookup.get(zeile.konto.user_id) ||
-                      zeile.konto.user_id.slice(0, 8);
-                    const bewTage = parseSafeNum(zeile.stand.bewegungen_tage);
-                    return (
-                      <tr key={zeile.konto.id} className="hover:bg-surface-canvas">
-                        <td className="px-3.5 py-2.5">
-                          <span className="font-medium text-ink">{displayName}</span>
-                          {zeile.konto.personalnummer && (
-                            <span className="ml-2 text-xs text-ink-muted tabular-nums">
-                              #{zeile.konto.personalnummer}
-                            </span>
-                          )}
-                        </td>
-                        <td className="px-3 py-2.5 text-right tabular-nums">
-                          {fmtDeTage(zeile.stand.jahresanspruch_tage)}
-                        </td>
-                        <td className="px-3 py-2.5 text-right tabular-nums">
-                          {fmtDeTage(zeile.stand.anspruch_anteilig_tage)}
-                        </td>
-                        <td className="px-3 py-2.5 text-right tabular-nums">
-                          {fmtDeTage(zeile.stand.uebertrag_tage)}
-                        </td>
-                        <td className="px-3 py-2.5 text-right tabular-nums">
-                          {bewTage === 0 ? '0,0 Tage' : fmtDeTage(bewTage, true)}
-                        </td>
-                        <td className="px-3 py-2.5 text-right tabular-nums">
-                          {fmtDeTage(zeile.stand.verbraucht_tage)}
-                        </td>
-                        <td className="px-3 py-2.5 text-right font-semibold tabular-nums text-success-600">
-                          {fmtDeTage(zeile.stand.verbleibend_tage)}
-                        </td>
-                        <td className="px-3.5 py-2.5 text-right text-xs text-ink-muted tabular-nums">
-                          {fmtDateDE(zeile.stand.verfallen_am)}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                  {konten.length === 0 && !kontenFehler && (
-                    <tr>
-                      <td colSpan={8} className="px-4 py-4 text-center text-ink-muted">
-                        Noch keine Urlaubskonten für {jahr} angelegt.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-
-            <form
-              onSubmit={kontoAnlegen}
-              className="flex flex-wrap items-end gap-3 rounded-md border border-ink-border bg-surface-canvas p-3.5"
-            >
-              <label className="text-xs font-medium text-ink">
-                Mitarbeiter
-                <select
-                  value={nUser}
-                  onChange={(e) => setNUser(e.target.value)}
-                  className="mt-1 block min-h-[40px] rounded border border-ink-strong/60 bg-surface px-2.5 py-1.5 text-sm text-ink"
-                >
-                  <option value="">— wählen —</option>
-                  {mitarbeiter.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="text-xs font-medium text-ink">
-                Jahresanspruch (Tage)
-                <input
-                  type="number"
-                  min={0}
-                  max={365}
-                  step={0.5}
-                  value={nAnspruch}
-                  onChange={(e) => setNAnspruch(e.target.value)}
-                  className="mt-1 block min-h-[40px] w-28 rounded border border-ink-strong/60 bg-surface px-2.5 py-1.5 text-sm tabular-nums text-ink"
-                />
-              </label>
-              <label className="text-xs font-medium text-ink">
-                Übertrag (Tage)
-                <input
-                  type="number"
-                  min={0}
-                  max={365}
-                  step={0.5}
-                  value={nUebertrag}
-                  onChange={(e) => setNUebertrag(e.target.value)}
-                  className="mt-1 block min-h-[40px] w-28 rounded border border-ink-strong/60 bg-surface px-2.5 py-1.5 text-sm tabular-nums text-ink"
-                />
-              </label>
-              <Button type="submit">
-                <Plus className="h-4 w-4" aria-hidden="true" /> Konto anlegen
-              </Button>
-              {nFehler && <p className="w-full text-sm text-danger-600">{nFehler}</p>}
-            </form>
-
-            <UrlaubBewegungenSection
-              jahr={jahr}
-              mitarbeiter={mitarbeiter}
-              canBook={isAdmin || user?.rolle === 'sachbearbeiter_lohn'}
-            />
-          </section>
+        {/* Admin / Sachbearbeitung Lohn / Prüfer: GoBD-Bewegungsledger */}
+        {canViewBewegungen && (
+          <UrlaubBewegungenSection
+            jahr={jahr}
+            mitarbeiter={mitarbeiter}
+            canBook={canBookBewegungen}
+            kontoUserIds={ledgerKontoUserIds}
+            onChanged={(jahrDerBuchung) => {
+              // Gebucht ist gebucht, egal wer im Ledger inzwischen gewählt ist: Die Matrix zeigt alle
+              // Mitarbeiter und liest neu (#221).
+              setKontenVersion((v) => v + 1);
+              // Liste und eigener Stand betreffen nur das Jahr, das noch gewählt ist (#223).
+              if (aktuell.current.jahr !== jahrDerBuchung) return;
+              void aktuell.current.laden();
+              void aktuell.current.kontenLaden();
+            }}
+          />
         )}
       </div>
     </MainLayout>

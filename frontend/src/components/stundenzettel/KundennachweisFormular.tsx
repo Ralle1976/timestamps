@@ -92,7 +92,7 @@ export const KundennachweisFormular: React.FC<{ auftraege: Auftrag[] }> = ({ auf
         </p>
       )}
       <Button size="sm" onClick={() => void laden()} isLoading={laedt}>
-        <Download className="mr-2 h-4 w-4" />
+        <Download className="me-2 h-4 w-4" />
         PDF herunterladen
       </Button>
     </div>

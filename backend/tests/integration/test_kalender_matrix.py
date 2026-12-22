@@ -10,6 +10,7 @@ pytestmark = pytest.mark.integration
 
 MONTAG = date(2026, 1, 5)
 SONNTAG = date(2026, 1, 11)
+JAHR = 2026
 
 
 def _matrix(client, headers, von=MONTAG, bis=SONNTAG):
@@ -18,6 +19,16 @@ def _matrix(client, headers, von=MONTAG, bis=SONNTAG):
         headers=headers,
         params={"von_datum": von.isoformat(), "bis_datum": bis.isoformat()},
     )
+
+
+def _konto_eroeffnen(client, admin_headers, jahr: int = JAHR) -> None:
+    """Erstellt ein Urlaubskonto für den Test-User."""
+    anlage = client.post(
+        "/api/v1/urlaubskonten",
+        headers=admin_headers,
+        json={"user_id": str(USER_ID), "jahr": jahr, "jahresanspruch_tage": 30},
+    )
+    assert anlage.status_code == 201, anlage.text
 
 
 class TestZugriff:
@@ -62,6 +73,7 @@ class TestStatus:
         assert zeile["tage"][SONNTAG.isoformat()]["status"] == "frei"
 
     def test_genehmigter_urlaub_ist_abwesend(self, client, auth_headers, auth_headers_admin):
+        _konto_eroeffnen(client, auth_headers_admin)
         antrag = client.post(
             "/api/v1/antraege",
             headers=auth_headers,

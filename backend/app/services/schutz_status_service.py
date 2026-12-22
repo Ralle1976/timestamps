@@ -13,8 +13,9 @@ relevant ist:
   Mandanten-Admin (`mit_muschg`).
 
 Die MuSchG-Tabellen sind in den Migrationen noch nicht angelegt (nur die
-Modelle existieren). Ohne Existenzpruefung wuerde die Auswertung dort mit
-UndefinedTable scheitern; `to_regclass` macht den Block optional.
+Modelle existieren, auf `UnmigratedBase` ausserhalb von `Base.metadata`).
+Ohne Existenzpruefung wuerde die Auswertung dort mit UndefinedTable
+scheitern; `to_regclass` macht den Block optional.
 """
 from datetime import date
 from typing import Dict, Sequence

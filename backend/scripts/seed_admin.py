@@ -33,11 +33,13 @@ if __package__ in (None, ""):
 
 from dotenv import load_dotenv  # noqa: E402 — must run before app.core.config
 
+# loads no app config: the refusal below comes before any app import
+from app.core.passwort_regel import MIN_PASSWORD_LENGTH, passwort_regel  # noqa: E402
+
 DEMO_SLUG = "demo"
 DEMO_TENANT_NAME = "Demo-Betrieb"
 ADMIN_EMAIL = "admin@demo.local"
 DEFAULT_ADMIN_NAME = "Demo Admin"
-MIN_PASSWORD_LENGTH = 8
 
 
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -188,6 +190,10 @@ def main(argv: list[str] | None = None) -> None:
         )
     if len(password) < MIN_PASSWORD_LENGTH:
         sys.exit(f"Password must be at least {MIN_PASSWORD_LENGTH} characters")
+    try:
+        passwort_regel(password)
+    except ValueError as fehler:
+        sys.exit(str(fehler))
 
     asyncio.run(
         seed(

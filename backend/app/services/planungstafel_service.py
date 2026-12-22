@@ -14,7 +14,7 @@ Sick-Guard: Ein Einsatz auf einen Tag mit genehmigter oder angezeigter
 Abwesenheit (Krankmeldung, § 5 EFZG) wird beim Anlegen, Verschieben und
 Umplanen abgelehnt - ausser er ist oder wird abgesagt.
 """
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from typing import Dict, List, Optional
 from uuid import UUID, uuid4
 
@@ -198,7 +198,7 @@ class PlanungstafelService:
                 auftrag_name=auftrag_name,
                 maschine_name=maschine_name,
             ))
-        return MonitorBoardResponse(von=von, bis=bis, generiert_am=datetime.utcnow(), zeilen=zeilen)
+        return MonitorBoardResponse(von=von, bis=bis, generiert_am=datetime.now(timezone.utc), zeilen=zeilen)
 
     # --- Einsatz-CRUD -------------------------------------------------------
 
@@ -435,7 +435,7 @@ class PlanungstafelService:
             name=name,
             token_hash=token_hash,
             token_pruefpraefix=token[:8],
-            expires_at=datetime.utcnow() + timedelta(days=gueltig_tage),
+            expires_at=datetime.now(timezone.utc) + timedelta(days=gueltig_tage),
         )
         geraet = await self.repo.create_monitor_geraet(geraet)
         return token, geraet
@@ -447,7 +447,7 @@ class PlanungstafelService:
         geraet = await self.repo.get_monitor_geraet_by_token(token_hash=_hash_token(token))
         if geraet is None or not geraet.is_active:
             raise PlanungstafelFehler("Monitor-Token ungueltig", 401)
-        if geraet.expires_at and geraet.expires_at < datetime.utcnow():
+        if geraet.expires_at and geraet.expires_at < datetime.now(timezone.utc):
             raise PlanungstafelFehler("Monitor-Token abgelaufen", 401)
         return geraet.tenant_id, geraet
 

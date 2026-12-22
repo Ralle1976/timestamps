@@ -15,7 +15,9 @@
     "workspaces": "Workspaces",
     "backofficeMobileBanner": "Full management on tablet/desktop — Quick access: Approval Inbox & Live Status",
     "adminNoStampHint": "Administrator account: time clocking requires a separate employee account.",
-    "readonlyNotice": "Auditor mode (read-only)"
+    "readonlyNotice": "Auditor mode (read-only)",
+    "shiftBack30": "30 days back",
+    "shiftForward30": "30 days forward"
   },
   "roles": {
     "admin": "Administrator",
@@ -178,7 +180,11 @@
     "historical": "Historical",
     "oldVal": "Old",
     "newVal": "New",
-    "scheduleRate": "Schedule future rate"
+    "scheduleRate": "Schedule future rate",
+    "forensicTimeline": {
+      "title": "Forensic Timeline",
+      "subtitle": "What was changed when on times, stamps, and master data — and when was it recorded? Anomalies carry shape, color, and text."
+    }
   },
   "antraege": {
     "preview": {
@@ -584,7 +590,7 @@
     "cardSubtitle": "Choose a preset palette, custom accent color, and optional header brand name — instant live preview and tenant-wide persistence.",
     "presetLabel": "Color Palette Preset",
     "customAccentLabel": "Custom Accent Color",
-    "customAccentHint": "Hex color code (e.g. #EA580C) — overrides the primary accent color of the selected preset.",
+    "customAccentHint": "Hex color code (e.g. {{example}}) — overrides the primary accent color of the selected preset.",
     "brandNameLabel": "Header Brand Name (optional)",
     "brandNamePlaceholder": "e.g. Acme Construction Ltd. (blank = TimeStamps)",
     "colorModeLabel": "Color Mode",
@@ -647,5 +653,17 @@
     "appAdminBody": "Review approvals, corrections, payroll exports, industry presets, and tenant modules.",
     "appWikiTitle": "Handbook & Wiki always available",
     "appWikiBody": "Use the top demo banner anytime to open the Wiki or replay this spotlight tour."
+  },
+  "analytics": {
+    "customReport": {
+      "title": "Custom Report",
+      "subtitle": "Build your own evaluation: data source, columns, filters, and grouping over a time range. Export results as CSV, Excel, or PDF with a GoBD notice header."
+    }
+  },
+  "hilfe": {
+    "legalCompass": {
+      "systemEvidence": "System evidence:",
+      "openBoundary": "Open boundary / operational duty:"
+    }
   }
 }

@@ -17,7 +17,9 @@ from app.schemas.settings import BrandingSettingsPutRequest, ThemePreset, UiVari
 from app.services import branding_service
 from app.services.auth_service import build_token_pair
 from app.services.branding_service import (
+    DEFAULT_ACCENT_LIGHT,
     DEFAULT_BRAND_NAME,
+    DEFAULT_THEME_PRESET,
     MIN_CONTRAST_AA,
     THEME_PRESETS,
     BrandingSettingsInvalid,
@@ -204,8 +206,25 @@ def test_invalid_hex_rejected_with_422_over_http(branding_harness):
         },
     )
     assert resp.status_code == 422
+    msg = resp.json()["detail"]["message"]
+    assert DEFAULT_ACCENT_LIGHT in msg
+    assert "#C2410C" not in msg.upper()
+    assert "#EA580C" not in msg.upper()
     branding_harness.session.rollback.assert_awaited_once()
     branding_harness.session.commit.assert_not_awaited()
+
+
+def test_no_stale_bau_orange_hex_outside_preset_definition():
+    from pathlib import Path
+
+    assert DEFAULT_ACCENT_LIGHT == THEME_PRESETS[DEFAULT_THEME_PRESET.value].accent_light
+    source = Path(branding_service.__file__).read_text(encoding="utf-8")
+    # Strip the single explicit ThemePreset.BAU_ORANGE preset definition block before scanning.
+    start = source.index("ThemePreset.BAU_ORANGE.value: _preset_info(")
+    end = source.index("),", start) + 2
+    outside = source[:start] + source[end:]
+    assert "#C2410C" not in outside.upper()
+    assert "#EA580C" not in outside.upper()
 
 
 def test_brand_name_override_trimming_and_validation(branding_harness):

@@ -15,8 +15,9 @@
 5. [Aufträge Endpoints](#aufträge-endpoints)
 6. [Auftrags-Leistungen Endpoints](#auftrags-leistungen-endpoints)
 7. [DATEV Endpoints](#datev-endpoints)
-8. [Rate Limits](#rate-limits)
-9. [Error Responses](#error-responses)
+8. [Data Breach Endpoints](#data-breach-endpoints)
+9. [Rate Limits](#rate-limits)
+10. [Error Responses](#error-responses)
 
 ---
 
@@ -725,6 +726,51 @@ Upload a payroll data package to DATEV.
 
 ---
 
+## Data Breach Endpoints
+
+Register of personal data breaches (Art. 33/34 GDPR). Every route works only on
+breaches of the caller's tenant; a breach of another tenant answers `404`.
+
+| Method | Path | Role | Success | What it guarantees |
+|---|---|---|---|---|
+| `POST` | `/data-breach/report` | Admin | `201` `DataBreachResponse` | stored with status `DETECTED`; `deadline_72h` = report time + 72 h; `estimated_affected_users` is stored as the number of affected people |
+| `GET` | `/data-breach/list` | Admin, auditor | `200` `BreachListResponse` | `total`, `open_breaches`, `overdue_breaches` count **all** rows of the tenant, not the page; query `page`, `page_size`, optional `status`; the answer carries `page` and `page_size` |
+| `GET` | `/data-breach/{id}` | Admin, auditor | `200` `DataBreachResponse` | unknown or foreign tenant → `404` |
+| `POST` | `/data-breach/{id}/classify` | Admin | `200` `RiskClassificationResponse` | heuristic below; an optional body with `justification` is stored as the reason |
+| `POST` | `/data-breach/{id}/notify-authority` | Admin | `200` `NotificationRecordResponse` | documentation step: sets `authority_notified_at`, status `NOTIFICATION_DONE`, timeline event `AUTHORITY_NOTIFIED` |
+| `POST` | `/data-breach/{id}/notify-users` | Admin | `200` `List[NotificationRecordResponse]` | one real delivery attempt per person, an honest status per entry |
+| `POST` | `/data-breach/{id}/remediation` | Admin | `200` `RemediationLogResponse` | honours `closes_breach` (same closing as `/close`) |
+| `POST` | `/data-breach/{id}/close` | Admin | `200` `DataBreachResponse` | body `ClosureRequest` (`closure_reason` 3–1000 characters, `lessons_learned` ≤ 4000, optional); status `CLOSED`; reason and lessons are in the timeline event `BREACH_CLOSED` and in the audit log |
+| `GET` | `/data-breach/{id}/timeline` | Admin, auditor | `200` `BreachTimelineResponse` | readable from the report on, chronological |
+
+**Classification:** a category that names sensitive data (`financial`, `health`)
+→ `CRITICAL`; otherwise by the number of affected people
+(`approximate_data_subjects_count`): > 1000 `HIGH`, > 100 `MEDIUM`, else `LOW`.
+
+**Errors (all routes):**
+
+| Situation | Answer |
+|---|---|
+| unknown or foreign breach | `404` `Datenpanne nicht gefunden` |
+| not allowed in this state | `409`, message with the code in brackets: `(AUTHORITY_NOTIFICATION_MISSING)`, `(RISK_NOT_CLASSIFIED)`, `(RISK_TOO_LOW)`, `(ALREADY_CLOSED)` |
+| no delivery route configured | `409` `(DELIVERY_NOT_CONFIGURED)` — no entry with `SUCCESS` is created |
+| invalid model input | `422`; the existing `400` for empty `user_ids` remains |
+| unexpected error | `400` without details — never `500` with an inside view |
+
+**Notifying affected people (Art. 34):** delivery is e-mail through the
+existing e-mail service. Demo mode delivers nothing and records `SIMULATED`
+(no `409`). Exactly one notification per person (`user_ids` are deduplicated),
+each with its own id in the answer **and** in the register. Status per entry:
+`SUCCESS` delivered, `FAILED` with `error` not delivered. Audit and timeline
+record how many were delivered and how many failed.
+
+**Overdue:** `is_overdue` is true when the 72-hour deadline has passed **and**
+neither the authority was notified nor the breach closed **and** it is not known
+that no notification is needed (`LOW`). `notification_required` is `None` before
+the classification.
+
+---
+
 ## Rate Limits
 
 | Endpoint Type        | Rate Limit                  |
@@ -817,14 +863,35 @@ Response Code: `429 Too Many Requests`
 All endpoints implement the following security features:
 
 ✅ **JWT Authentication** - Required for all endpoints
-✅ **Tenant Isolation** - Multi-tenant RLS (Row Level Security)
-✅ **Rate Limiting** - Per-IP and per-endpoint limits
+✅ **Tenant Isolation** - every query is filtered by the tenant of the resolved identity (application layer); see "Tenant isolation" below
+✅ **Rate Limits** - Per-IP and per-endpoint limits
 ✅ **Pydantic Input Validation** - Type checking and validation
 ✅ **XSS Protection** - Automatic sanitization of user inputs
 ✅ **Server-Controlled Timestamps** - Client cannot manipulate time
 ✅ **GDPR Compliance** - GPS consent validation
 ✅ **Audit Logging** - All state-changing operations logged
 ✅ **RBAC** - Role-based access control (Admin, Kolonnenführer, Mitarbeiter)
+
+### Tenant isolation — what enforces it today (measured 2026-12-21, #282)
+
+- **Application layer:** every repository query filters by the `tenant_id` of
+  the resolved identity — the `mitarbeiter` row decides, a wrong tenant claim in
+  the JWT does not (`app/core/identity.py`). With the current application role
+  this is the only isolation in effect.
+- **Database (Row Level Security):** 17 of 94 tenant tables carry a policy
+  (40, all permissive; none restrictive, no table has `FORCE ROW LEVEL
+  SECURITY`). They isolate a role without `BYPASSRLS` only when the transaction
+  sets `request.jwt.claims`, `app.current_tenant_id` and `app.current_user_id`
+  together. `app.current_tenant_id` alone has no effect.
+- **Prepared, not switched:** `get_db` binds all three per transaction behind
+  `DB_RLS_TENANT_BINDING` (default off). The path is covered by integration
+  tests under the role `timestamps_test_rls`
+  (`tests/integration/test_rls_isolation.py`, `tests/integration/test_tenant_binding.py`).
+- **Open before a switch-over:** login and API-key resolution before the token,
+  health checks and background jobs (no tenant), 77 tables without RLS,
+  youth-protection policies bound to the role `authenticated`, archive policies
+  that need the optional column `mitarbeiter.auth_user_id`. The decisions are
+  listed in `docs/adr/ADR-001-isolation-architecture.md`.
 
 ---
 
@@ -836,5 +903,5 @@ All endpoints implement the following security features:
 
 ---
 
-**Last Updated:** 2025-01-15
+**Last Updated:** 2026-12-21
 **API Version:** 1.0

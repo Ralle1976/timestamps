@@ -121,6 +121,8 @@ class SchichtZuordnungResponse(BaseModel):
     tausch_partner: Optional[UUID]
     is_storniert: bool
     guards: List[GuardErgebnisResponse] = []
+    # stornierte Vorgaengerin, wenn eine identische Zuordnung ersetzt wurde
+    ersetzt_zuordnung_id: Optional[UUID] = None
 
 
 class PlanZelle(BaseModel):

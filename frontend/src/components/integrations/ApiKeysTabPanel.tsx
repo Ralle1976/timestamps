@@ -129,7 +129,7 @@ export const ApiKeysTabPanel: React.FC = () => {
                 size="sm"
                 onClick={() => void copyText(revealedKey, 'API-Schlüssel in Zwischenablage kopiert')}
               >
-                <Copy className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+                <Copy className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
                 Kopieren
               </Button>
               <Button size="sm" variant="secondary" onClick={() => setRevealedKey(null)}>
@@ -185,7 +185,7 @@ export const ApiKeysTabPanel: React.FC = () => {
             <div className="md:col-span-4 flex flex-wrap items-center justify-between gap-2 pt-1">
               <span className="text-xs text-ink-muted">{SCOPE_LABELS[scope]}</span>
               <Button type="submit" isLoading={creating}>
-                <Plus className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                <Plus className="me-1.5 h-4 w-4" aria-hidden="true" />
                 API-Schlüssel generieren
               </Button>
             </div>
@@ -254,7 +254,7 @@ export const ApiKeysTabPanel: React.FC = () => {
                             disabled={busyId === k.id}
                             onClick={() => void handleRevoke(k)}
                           >
-                            <Trash2 className="mr-1 h-3.5 w-3.5" aria-hidden="true" />
+                            <Trash2 className="me-1 h-3.5 w-3.5" aria-hidden="true" />
                             Widerrufen
                           </Button>
                         ) : (

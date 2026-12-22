@@ -24,6 +24,7 @@ from app.core.auth import (
     TokenPayload,
 )
 from app.core.berechtigungen import resolve_berechtigungen
+from app.core.identity import assert_mitarbeiter_im_mandanten
 from app.db.database import get_db
 from app.models.zeitmodell import Zeitmodell, MitarbeiterZeitmodell
 from app.schemas.zeitmodell import (
@@ -251,8 +252,10 @@ async def zuweisung_anlegen(
     tenant: TokenPayload = Depends(_require_zeitmodelle_bearbeiter),
 ):
     """Mitarbeiter einem Zeitmodell zeitlich zuweisen. gueltig_bis NULL =
-    offen; Ueberschneidungen blockiert der DB-Trigger (23P01 -> 400)."""
+    offen; Ueberschneidungen blockiert der DB-Trigger (23P01 -> 400);
+    Mitarbeiter außerhalb des Mandanten -> 404."""
     await _modell_scoped(db, tenant.tenant_id, modell_id)
+    await assert_mitarbeiter_im_mandanten(db, tenant.tenant_id, {"Mitarbeiter": data.mitarbeiter_id})
     if data.gueltig_bis is not None and data.gueltig_bis < data.gueltig_von:
         raise HTTPException(
             status.HTTP_400_BAD_REQUEST, "gueltig_bis liegt vor gueltig_von"

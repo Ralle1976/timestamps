@@ -5,6 +5,7 @@ import { Button, Card, CardContent, CardHeader, CardTitle, ErrorBanner, Spinner 
 import { downloadGobdZ1Z2Z3Zip } from '../../services/monatsabschlussService';
 import { getErrorMessage, sucheAuditEintraege, type AuditSucheEintrag } from '../../services';
 import { formatDateTime } from '../../utils';
+import { heuteString, verschiebeTag } from '../../utils/planung';
 
 const PRESETS = [
   { label: 'Alle Änderungen', entitaet_typ: '', q: '' },
@@ -15,12 +16,8 @@ const PRESETS = [
 ];
 
 export const AuditSuchePanel: React.FC = () => {
-  const [von, setVon] = useState(() => {
-    const d = new Date();
-    d.setDate(d.getDate() - 30);
-    return d.toISOString().slice(0, 10);
-  });
-  const [bis, setBis] = useState(() => new Date().toISOString().slice(0, 10));
+  const [von, setVon] = useState(() => verschiebeTag(heuteString(), -30));
+  const [bis, setBis] = useState(() => heuteString());
   const [entitaetTyp, setEntitaetTyp] = useState('');
   const [q, setQ] = useState('');
   const [items, setItems] = useState<AuditSucheEintrag[]>([]);
@@ -81,7 +78,7 @@ export const AuditSuchePanel: React.FC = () => {
             onClick={() => void downloadGobd()}
             data-testid="audit-gobd-zip-btn"
           >
-            <Archive className="mr-1.5 h-4 w-4 text-primary-ink" aria-hidden="true" />
+            <Archive className="me-1.5 h-4 w-4 text-primary-ink" aria-hidden="true" />
             GoBD Z1/Z2/Z3 Auszug (.zip)
           </Button>
         </div>
@@ -115,8 +112,9 @@ export const AuditSuchePanel: React.FC = () => {
           }}
         >
           <div>
-            <label htmlFor="audit-suche-von" className="mb-1 block text-xs font-medium text-ink-muted">
-              <Calendar className="mr-1 inline h-3 w-3" /> Von Datum
+            <label htmlFor="audit-suche-von" className="mb-1 inline-flex items-center text-xs font-medium text-ink-muted">
+              <Calendar className="me-1 h-3 w-3 shrink-0" />
+              <bdi dir="auto">Von Datum</bdi>
             </label>
             <input
               id="audit-suche-von"
@@ -127,8 +125,9 @@ export const AuditSuchePanel: React.FC = () => {
             />
           </div>
           <div>
-            <label htmlFor="audit-suche-bis" className="mb-1 block text-xs font-medium text-ink-muted">
-              <Calendar className="mr-1 inline h-3 w-3" /> Bis Datum
+            <label htmlFor="audit-suche-bis" className="mb-1 inline-flex items-center text-xs font-medium text-ink-muted">
+              <Calendar className="me-1 h-3 w-3 shrink-0" />
+              <bdi dir="auto">Bis Datum</bdi>
             </label>
             <input
               id="audit-suche-bis"
@@ -164,7 +163,7 @@ export const AuditSuchePanel: React.FC = () => {
           </div>
           <div className="flex items-end">
             <Button type="submit" size="sm" isLoading={loading} className="min-h-[42px] w-full">
-              <Search className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+              <Search className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
               Zeitraum durchsuchen
             </Button>
           </div>
@@ -194,8 +193,10 @@ export const AuditSuchePanel: React.FC = () => {
                 {items.map((it) => (
                   <tr key={`${it.quelle}-${it.id}`} className="border-t border-ink-border/60">
                     <td className="whitespace-nowrap px-2 py-1.5 text-ink">
-                      <Clock className="mr-1 inline h-3 w-3 text-ink-muted" />
-                      {formatDateTime(it.zeitpunkt)}
+                      <span className="inline-flex items-center">
+                        <Clock className="me-1 h-3 w-3 shrink-0 text-ink-muted" />
+                        <bdi dir="auto">{formatDateTime(it.zeitpunkt)}</bdi>
+                      </span>
                     </td>
                     <td className="px-2 py-1.5 font-mono text-[11px] text-ink">{it.entitaet_typ}</td>
                     <td className="px-2 py-1.5">

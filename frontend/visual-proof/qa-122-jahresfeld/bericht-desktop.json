@@ -1,0 +1,120 @@
+{
+  "urlaubskonto-feld-leer": {
+    "jahrAnfragen": [],
+    "banner": [],
+    "feld": ""
+  },
+  "urlaubskonto-jahr-getippt": {
+    "jahrAnfragen": [
+      {
+        "method": "GET",
+        "pfad": "/urlaubskonten/bewegungen",
+        "status": 200,
+        "jahr": "2025"
+      },
+      {
+        "method": "GET",
+        "pfad": "/urlaubskonten/me",
+        "status": 200,
+        "jahr": "2025"
+      },
+      {
+        "method": "GET",
+        "pfad": "/urlaubskonten",
+        "status": 200,
+        "jahr": "2025"
+      }
+    ],
+    "banner": [],
+    "feld": "2025"
+  },
+  "abwesenheiten-feld-leer": {
+    "jahrAnfragen": [],
+    "banner": [],
+    "feld": ""
+  },
+  "abwesenheiten-serverfehler": {
+    "jahrAnfragen": [
+      {
+        "method": "GET",
+        "pfad": "/abwesenheiten",
+        "status": 500,
+        "jahr": "2026"
+      }
+    ],
+    "banner": [
+      "Der Server hat einen internen Fehler (HTTP 500). Bitte später erneut versuchen."
+    ],
+    "feld": "2026"
+  },
+  "monatsabschluss-feld-leer": {
+    "jahrAnfragen": [],
+    "banner": [],
+    "feld": ""
+  },
+  "monatsabschluss-jahr-getippt": {
+    "jahrAnfragen": [
+      {
+        "method": "GET",
+        "pfad": "/monatsabschluesse/status",
+        "status": 200,
+        "jahr": "2025"
+      },
+      {
+        "method": "GET",
+        "pfad": "/monatsabschluesse/periode-cockpit",
+        "status": 200,
+        "jahr": "2025"
+      }
+    ],
+    "banner": [],
+    "feld": "2025"
+  },
+  "monatsabschluss-serverfehler": {
+    "jahrAnfragen": [
+      {
+        "method": "GET",
+        "pfad": "/monatsabschluesse/status",
+        "status": 500,
+        "jahr": "2026"
+      }
+    ],
+    "banner": [
+      "Der Server hat einen internen Fehler (HTTP 500). Bitte später erneut versuchen."
+    ],
+    "feld": "2026"
+  },
+  "urlaubskonto-ledger-422": {
+    "banner": [
+      "Fehler„grund“ darf höchstens 500 Zeichen lang sein"
+    ]
+  },
+  "urlaubskonto-serverfehler": {
+    "jahrAnfragen": [
+      {
+        "method": "GET",
+        "pfad": "/urlaubskonten/bewegungen",
+        "status": 500,
+        "jahr": "2025"
+      },
+      {
+        "method": "GET",
+        "pfad": "/urlaubskonten/me",
+        "status": 500,
+        "jahr": "2025"
+      },
+      {
+        "method": "GET",
+        "pfad": "/urlaubskonten",
+        "status": 500,
+        "jahr": "2025"
+      }
+    ],
+    "banner": [
+      "Urlaubskonto konnte nicht geladen werden: Der Server hat einen internen Fehler (HTTP 500). Bitte später erneut versuchen.",
+      "Urlaubskonten konnten nicht geladen werden: Der Server hat einen internen Fehler (HTTP 500). Bitte später erneut versuchen.",
+      "FehlerDer Server hat einen internen Fehler (HTTP 500). Bitte später erneut versuchen."
+    ],
+    "feld": "2025"
+  }
+}

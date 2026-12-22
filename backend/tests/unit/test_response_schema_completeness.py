@@ -19,19 +19,15 @@ from pydantic import BaseModel
 
 from app.api.v1.api import api_router
 from app.routers.monatsabschluesse import _abschluss_response
-from app.routers.urlaubskonten import _konto_response
+from app.routers.urlaubskonten_common import _konto_response
+from scripts.mounted_modules import mounted_modules
+from tests.route_contexts import operations
 
 
 def _mounted_router_modules() -> list[str]:
-    mods: set[str] = set()
-    for route in api_router.routes:
-        endpoint = getattr(route, "endpoint", None)
-        if endpoint is None:
-            continue
-        fn = inspect.unwrap(endpoint)
-        if fn.__module__.startswith("app.routers."):
-            mods.add(fn.__module__)
-    return sorted(mods)
+    """Every module below app.routers that the mounted API loads: the handlers
+    and the helpers that build their responses."""
+    return sorted(m for m in mounted_modules() if m.startswith("app.routers."))
 
 
 def test_all_mounted_routers_pass_required_pydantic_fields():
@@ -66,15 +62,15 @@ def test_all_mounted_routers_pass_required_pydantic_fields():
 def test_all_mounted_dict_returns_match_response_model():
     """Routes returning plain dicts must include every required response_model field."""
     violations = []
-    for route in api_router.routes:
-        rm = getattr(route, "response_model", None)
+    for op in operations(api_router):
+        rm = op.response_model
         if rm is None:
             continue
         origin = typing.get_origin(rm)
         target = typing.get_args(rm)[0] if origin in (list, typing.List) else rm
         if not (inspect.isclass(target) and issubclass(target, BaseModel)):
             continue
-        fn = inspect.unwrap(route.endpoint)
+        fn = inspect.unwrap(op.endpoint)
         try:
             tree = ast.parse(inspect.getsource(fn))
         except Exception:
@@ -95,7 +91,7 @@ def test_all_mounted_dict_returns_match_response_model():
                 and not (fi.alias and fi.alias in keys)
             ]
             if missing:
-                violations.append(f"{route.path} ({fn.__name__}) -> {target.__name__} missing {missing}")
+                violations.append(f"{op.path} ({fn.__name__}) -> {target.__name__} missing {missing}")
     assert not violations, "Dict returns missing required response_model fields:\n" + "\n".join(violations)
 
 

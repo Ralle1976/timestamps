@@ -4,6 +4,7 @@
  * oder den Stempel jederzeit ohne GPS fortsetzen (sofern Mandanten-Policy es zulaesst).
  */
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { HelpCircle, MapPin, ShieldCheck, Smartphone, X } from 'lucide-react';
 import { Button } from '../common';
 import { useI18n } from '../../i18n';
@@ -31,7 +32,7 @@ export const GpsConsentModal: React.FC<GpsConsentModalProps> = ({
 
   const isHardMandatory = modus === 'immer_pflicht_mit_consent' || modus === 'aussendienst_pflicht';
 
-  return (
+  const dialog = (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
       role="dialog"
@@ -105,4 +106,9 @@ export const GpsConsentModal: React.FC<GpsConsentModalProps> = ({
       </div>
     </div>
   );
+
+  // Mounted in a header or a card the prompt hung on that surface (glass rule of the default
+  // design, #152) and disappeared under a confirm dialog that waits below <body> for this
+  // answer ("Buchung wechseln"). There is no document on the server; there it renders in place.
+  return typeof document !== 'undefined' ? createPortal(dialog, document.body) : dialog;
 };

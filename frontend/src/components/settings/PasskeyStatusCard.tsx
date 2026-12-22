@@ -130,6 +130,7 @@ export const PasskeyStatusCard: React.FC = () => {
           <form onSubmit={registrieren} className="flex flex-col gap-2 sm:flex-row">
             <input
               type="text"
+              aria-label={placeholderLabel}
               value={geraeteName}
               onChange={(e) => setGeraeteName(e.target.value)}
               placeholder={placeholderLabel}
@@ -138,7 +139,7 @@ export const PasskeyStatusCard: React.FC = () => {
               className="flex-1 rounded-lg border border-ink-strong bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-muted focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-200"
             />
             <Button type="submit" variant="primary" isLoading={busy} className="shrink-0">
-              <Plus className="mr-1.5 h-4 w-4" aria-hidden="true" />
+              <Plus className="me-1.5 h-4 w-4" aria-hidden="true" />
               {items.length > 0 ? registerAnotherLabel : 'Gerät registrieren'}
             </Button>
           </form>

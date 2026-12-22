@@ -80,7 +80,7 @@ export const KioskTerminal: React.FC<Props> = ({
         </div>
       </div>
       <Button variant="ghost" size="sm" onClick={onAbmelden}>
-        <LogOut className="mr-2 h-4 w-4" />
+        <LogOut className="me-2 h-4 w-4" />
         Abmelden
       </Button>
     </div>

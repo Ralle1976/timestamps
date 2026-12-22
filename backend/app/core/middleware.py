@@ -12,6 +12,7 @@ import time
 import uuid
 
 from app.core.config import settings
+from app.core.cors import apply_cors_headers
 from app.core.public_paths import PUBLIC_PATHS
 from app.core.auth import AuthService, AuthError, TokenPayload
 
@@ -212,10 +213,13 @@ async def tenant_context_middleware(request: Request, call_next):
             path=request.url.path,
             client=request.client.host if request.client else None,
         )
-        return JSONResponse(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            content={"detail": "Missing Authorization header or X-API-Key"},
-            headers={"WWW-Authenticate": "Bearer"},
+        return apply_cors_headers(
+            request,
+            JSONResponse(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                content={"detail": "Missing Authorization header or X-API-Key"},
+                headers={"WWW-Authenticate": "Bearer"},
+            ),
         )
 
     # Extract token
@@ -253,10 +257,13 @@ async def tenant_context_middleware(request: Request, call_next):
             path=request.url.path,
             client=request.client.host if request.client else None,
         )
-        return JSONResponse(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            content={"detail": str(e)},
-            headers={"WWW-Authenticate": "Bearer"},
+        return apply_cors_headers(
+            request,
+            JSONResponse(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                content={"detail": str(e)},
+                headers={"WWW-Authenticate": "Bearer"},
+            ),
         )
 
     except Exception as e:
@@ -265,9 +272,12 @@ async def tenant_context_middleware(request: Request, call_next):
             error=str(e),
             path=request.url.path,
         )
-        return JSONResponse(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            content={"detail": "Authentication failed"},
+        return apply_cors_headers(
+            request,
+            JSONResponse(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                content={"detail": "Authentication failed"},
+            ),
         )
 
     # Process request

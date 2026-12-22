@@ -14,7 +14,7 @@ gelten als beim Empfaenger angekommen. Ein Dry-Run schreibt keine Zeilen.
 `lohnart_mappings` ist die mandantenfaehige Zuordnung interne Lohnart ->
 Ziel-Lohnart (DATEV/LODAS-Nummer) inkl. Kostenstelle.
 """
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from decimal import Decimal
 from typing import Optional
 from uuid import UUID, uuid4
@@ -90,7 +90,7 @@ class ExportBatch(Base):
         nullable=True,
     )
     erstellt_am: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, default=datetime.utcnow,
+        DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()"),
     )
     notiz: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
@@ -176,7 +176,7 @@ class ExportBatchItem(Base):
         comment="Festschreibung: gesetzt = beim Empfaenger angekommen",
     )
     erstellt_am: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, default=datetime.utcnow,
+        DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()"),
     )
 
@@ -236,7 +236,7 @@ class LohnartMapping(Base):
         Boolean, nullable=False, default=True, server_default="true"
     )
     erstellt_am: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, default=datetime.utcnow,
+        DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()"),
     )
 

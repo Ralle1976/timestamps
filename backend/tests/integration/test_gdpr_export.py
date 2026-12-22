@@ -375,6 +375,8 @@ def test_gdpr_export_contains_all_personal_data(client, auth_headers):
     assert "zeiterfassung" in data
     assert "antraege" in data
     assert "arbeitszeitkonto" in data
+    assert "urlaubskonto" in data
+    assert "konto_bewegungen" in data
     assert "audit_log" in data
     assert "gps_consents" in data
 
@@ -386,6 +388,69 @@ def test_gdpr_export_contains_all_personal_data(client, auth_headers):
     # Check GDPR information
     assert "data_retention_info" in data
     assert "legal_basis" in data
+
+
+def test_gdpr_export_custom_urlaubskonto_includes_konto_and_bewegungen(
+    client, auth_headers, test_user_id, other_user_id, test_tenant_id
+):
+    """Regression #101: categories=urlaubskonto liefert nur eigene Urlaubskonten & Bewegungen."""
+    import uuid
+    from tests.integration.db_support import connect
+
+    conn = connect()
+    try:
+        conn.autocommit = True
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                INSERT INTO urlaubskonten
+                    (id, tenant_id, user_id, jahr, jahresanspruch_tage, uebertrag_tage, verfallen_am, notiz)
+                VALUES
+                    (%s, %s, %s, 2026, 30.0, 2.0, '2027-03-31', 'Eigenes Konto'),
+                    (%s, %s, %s, 2026, 25.0, 0.0, '2027-03-31', 'Fremdes Konto')
+                """,
+                (
+                    str(uuid.uuid4()), str(test_tenant_id), str(test_user_id),
+                    str(uuid.uuid4()), str(test_tenant_id), str(other_user_id),
+                ),
+            )
+            cur.execute(
+                """
+                INSERT INTO konto_bewegungen
+                    (id, tenant_id, user_id, konto_typ, vorgangsart, betrag,
+                     periode_jahr, periode_monat, gueltig_am, grund)
+                VALUES
+                    (%s, %s, %s, 'urlaub', 'uebertrag', 2.00, 2026, 1, '2026-01-01', 'Resturlaub 2025'),
+                    (%s, %s, %s, 'ueberstunden', 'korrektur', 5.00, 2026, 1, '2026-01-02', 'Ueberstunden-Korrektur'),
+                    (%s, %s, %s, 'urlaub', 'uebertrag', 3.00, 2026, 1, '2026-01-03', 'Fremde Bewegung')
+                """,
+                (
+                    str(uuid.uuid4()), str(test_tenant_id), str(test_user_id),
+                    str(uuid.uuid4()), str(test_tenant_id), str(test_user_id),
+                    str(uuid.uuid4()), str(test_tenant_id), str(other_user_id),
+                ),
+            )
+    finally:
+        conn.close()
+
+    resp = client.get(
+        CUSTOM_EXPORT_ENDPOINT,
+        params={"format": "json", "categories": "urlaubskonto"},
+        headers=auth_headers,
+    )
+    assert resp.status_code == 200, resp.text
+    payload = json.loads(resp.content)
+    assert len(payload["urlaubskonto"]) == 1
+    assert payload["urlaubskonto"][0]["notiz"] == "Eigenes Konto"
+    assert len(payload["konto_bewegungen"]) == 1
+    assert payload["konto_bewegungen"][0]["konto_typ"] == "urlaub"
+    assert payload["konto_bewegungen"][0]["grund"] == "Resturlaub 2025"
+
+    full = client.get(EXPORT_ENDPOINT, params={"format": "json"}, headers=auth_headers)
+    assert full.status_code == 200, full.text
+    full_payload = json.loads(full.content)
+    assert len(full_payload["urlaubskonto"]) == 1
+    assert {b["konto_typ"] for b in full_payload["konto_bewegungen"]} == {"urlaub", "ueberstunden"}
 
 
 def test_gdpr_export_only_own_data(client, auth_headers, other_auth_headers):

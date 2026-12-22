@@ -242,8 +242,8 @@ archiv_data = ArchivierterExportCreate(
     export_job_id=job.id,
     archiv_pfad="/archive/export_2024_01.signiert.csv",
     signatur="digitale_signatur",
-    signiert_am=datetime.utcnow(),
-    aufbewahrungsfrist_bis=datetime(2034, 1, 31)
+    signiert_am=datetime.now(timezone.utc),
+    aufbewahrungsfrist_bis=datetime(2034, 1, 31, tzinfo=timezone.utc)
 )
 
 archiv = export_service.archive_export(archiv_data)

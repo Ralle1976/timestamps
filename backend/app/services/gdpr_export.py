@@ -21,6 +21,8 @@ from app.models.gdpr_schemas import (
     GDPRZeiteintrag,
     GDPRAntrag,
     GDPRArbeitszeitkonto,
+    GDPRUrlaubskonto,
+    GDPRKontoBewegung,
     GDPRAuditLog,
     GDPRGPSConsent,
     GDPRDataCategory,
@@ -31,6 +33,8 @@ from app.models.arbeitszeitkonto import Arbeitszeitkonto
 from app.models.audit_log import AuditLog
 from app.models.gps_consent import GPSConsent
 from app.models.mitarbeiter import Mitarbeiter
+from app.models.urlaubskonto import Urlaubskonto
+from app.models.wave5 import KontoBewegung
 from app.models.zeiteintrag import Zeiteintrag
 
 logger = structlog.get_logger()
@@ -122,6 +126,7 @@ class GDPRExportService:
                 GDPRDataCategory.ZEITERFASSUNG,
                 GDPRDataCategory.ANTRAEGE,
                 GDPRDataCategory.ARBEITSZEITKONTO,
+                GDPRDataCategory.URLAUBSKONTO,
                 GDPRDataCategory.AUDIT_LOG,
                 GDPRDataCategory.GPS_CONSENT,
             ]
@@ -130,6 +135,8 @@ class GDPRExportService:
         zeiterfassung = []
         antraege = []
         arbeitszeitkonto = []
+        urlaubskonto: List[GDPRUrlaubskonto] = []
+        konto_bewegungen: List[GDPRKontoBewegung] = []
         audit_log = []
         gps_consents: List[GDPRGPSConsent] = []
 
@@ -144,9 +151,28 @@ class GDPRExportService:
         if GDPRDataCategory.ANTRAEGE in categories:
             antraege = await self._get_antraege(user_id, tenant_id)
 
-        if GDPRDataCategory.ARBEITSZEITKONTO in categories:
+        include_azk = GDPRDataCategory.ARBEITSZEITKONTO in categories
+        include_urlaub = GDPRDataCategory.URLAUBSKONTO in categories
+
+        if include_azk:
             arbeitszeitkonto = await self._get_arbeitszeitkonto(
                 user_id, tenant_id
+            )
+
+        if include_urlaub:
+            urlaubskonto = await self._get_urlaubskonten(user_id, tenant_id)
+
+        if include_azk and include_urlaub:
+            konto_bewegungen = await self._get_konto_bewegungen(
+                user_id, tenant_id, konto_typ=None
+            )
+        elif include_azk:
+            konto_bewegungen = await self._get_konto_bewegungen(
+                user_id, tenant_id, konto_typ="ueberstunden"
+            )
+        elif include_urlaub:
+            konto_bewegungen = await self._get_konto_bewegungen(
+                user_id, tenant_id, konto_typ="urlaub"
             )
 
         if GDPRDataCategory.AUDIT_LOG in categories:
@@ -164,6 +190,8 @@ class GDPRExportService:
             zeiterfassung=zeiterfassung,
             antraege=antraege,
             arbeitszeitkonto=arbeitszeitkonto,
+            urlaubskonto=urlaubskonto,
+            konto_bewegungen=konto_bewegungen,
             audit_log=audit_log,
             gps_consents=gps_consents,
             total_time_entries=len(zeiterfassung),
@@ -297,6 +325,55 @@ class GDPRExportService:
                 created_at=k.created_at,
             )
             for k in rows
+        ]
+
+    async def _get_urlaubskonten(
+        self, user_id: UUID, tenant_id: UUID
+    ) -> List[GDPRUrlaubskonto]:
+        rows: List[Urlaubskonto] = await self.repo.list_urlaubskonten(
+            user_id, tenant_id
+        )
+        return [
+            GDPRUrlaubskonto(
+                id=k.id,
+                jahr=k.jahr,
+                jahresanspruch_tage=_als_float(k.jahresanspruch_tage) or 0.0,
+                uebertrag_tage=_als_float(k.uebertrag_tage) or 0.0,
+                eintrittsdatum=_als_datetime(k.eintrittsdatum) if k.eintrittsdatum else None,
+                austrittsdatum=_als_datetime(k.austrittsdatum) if k.austrittsdatum else None,
+                verfallen_am=_als_datetime(k.verfallen_am),
+                verreichte_tage_snapshot=_als_float(k.verreichte_tage_snapshot),
+                vertreter_id=k.vertreter_id,
+                notiz=k.notiz,
+                created_at=k.created_at,
+                updated_at=k.updated_at,
+            )
+            for k in rows
+        ]
+
+    async def _get_konto_bewegungen(
+        self,
+        user_id: UUID,
+        tenant_id: UUID,
+        konto_typ: Optional[str] = None,
+    ) -> List[GDPRKontoBewegung]:
+        rows: List[KontoBewegung] = await self.repo.list_konto_bewegungen(
+            user_id, tenant_id, konto_typ=konto_typ
+        )
+        return [
+            GDPRKontoBewegung(
+                id=b.id,
+                konto_typ=b.konto_typ,
+                vorgangsart=b.vorgangsart,
+                betrag=_als_float(b.betrag) or 0.0,
+                periode_jahr=b.periode_jahr,
+                periode_monat=b.periode_monat,
+                gueltig_am=_als_datetime(b.gueltig_am),
+                grund=b.grund,
+                storniert_bewegung_id=b.storniert_bewegung_id,
+                created_at=b.created_at,
+            )
+            for b in rows
         ]
 
     async def _get_audit_log(

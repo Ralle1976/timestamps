@@ -4,12 +4,14 @@
  * Die Teile A/B/C von MS 13 liegen in helpContentMs13*.ts und werden hier eingebunden.
  */
 
+import { MODULE_GUIDES_MS12 } from './helpContentMs12';
 import { FAQ_ITEMS_MS13_A, MODULE_GUIDES_MS13_A, TOOLTIPS_MS13_A } from './helpContentMs13A';
 import { FAQ_ITEMS_MS13_B, MODULE_GUIDES_MS13_B, TOOLTIPS_MS13_B } from './helpContentMs13B';
 import { FAQ_ITEMS_MS13_C, MODULE_GUIDES_MS13_C, TOOLTIPS_MS13_C } from './helpContentMs13C';
 import { FAQ_ITEMS_WAVE10B, MODULE_GUIDES_WAVE10B, TOOLTIPS_WAVE10B } from './helpContentWave10b';
 import { FAQ_ITEMS_WAVE11, MODULE_GUIDES_WAVE11, TOOLTIPS_WAVE11 } from './helpContentWave11';
 import { MODULE_GUIDES_PLANER2 } from './helpContentPlaner2';
+import { MODULE_GUIDES_VR_PLANER } from './helpContentVrPlaner';
 import { ModuleFlag } from '../types';
 
 export const DOMAIN_TOOLTIPS = {
@@ -136,6 +138,7 @@ export const MODULE_GUIDES: ModuleGuide[] = [
       'Verwaltungskonten haben keinen Stempel-Zugang: „Meine Zeit“ gehört zu Mitarbeiterkonten.',
     ],
   },
+  ...MODULE_GUIDES_VR_PLANER,
   {
     title: 'Dashboard & Schnellstart',
     route: '/dashboard',
@@ -177,6 +180,13 @@ export const MODULE_GUIDES: ModuleGuide[] = [
     steps: [
       'Wählen Sie Antragsart (Urlaub oder Krankmeldung) und Zeitraum.',
       'Urlaubsanträge werden vom Admin/Kolonnenführer geprüft; Krankmeldungen gelten sofort als angezeigt.',
+      'Ein Tag kann nur einmal abwesend sein: Liegt auf den gewählten Tagen schon eine eigene Abwesenheit (genehmigt, offen oder im Gegenvorschlag), wird die Anlage mit Nennung der Überschneidung abgelehnt.',
+      'Anträge brauchen eine Beschäftigung: ohne Beschäftigung (inaktiv oder ausgeschieden) und für Tage vor dem Eintritt oder nach dem Austritt werden Anlage, Genehmigung und Gegenvorschlag mit Nennung des Grundes abgelehnt. Krankmeldungen bleiben davon ausgenommen.',
+      'Der Prüf-Kontext zeigt Resturlaub, Beschäftigungsstatus (ausgeschieden), Team-Kollisionen und eigene Überschneidungen an.',
+      'Sind die Tage bereits gebucht oder fehlt die Beschäftigung („Genehmigung nicht möglich“), bleibt nur Ablehnen oder ein Gegenvorschlag auf Tage innerhalb der Beschäftigung.',
+      'Bei Warnhinweisen kann der Genehmiger eine Rückfrage an den Antragsteller stellen.',
+      'Genehmigen öffnet erst eine Rückfrage als eigenes Fenster über der Seite: Der Titel bleibt auch auf dem Handy im Bild, die Seite dahinter lässt sich nicht bedienen. „Trotzdem genehmigen“ bzw. „Ja, genehmigen“ schickt den Antrag; „Abbrechen“ oder Escape schließt die Rückfrage, ohne etwas zu senden.',
+      'Genehmigung aufheben (Stornieren): Bereits genehmigte Anträge lassen sich nicht einfach über „Zurückziehen“ (nur für offene Anträge) entfernen, sondern werden über „Stornieren“ (unter „Meine Anträge“) bzw. durch Admins im Bereich „Antrag prüfen“ → „Genehmigte Anträge (Storno)“ mit Pflichtbegründung (mind. 5 Zeichen, GoBD-Historie) storniert. Die Urlaubstage stehen danach wieder zur Verfügung und die Abwesenheit entfällt in Matrix, Kalender und Kollisionsprüfung.',
     ],
   },
   {
@@ -184,7 +194,7 @@ export const MODULE_GUIDES: ModuleGuide[] = [
     route: '/mitarbeiter',
     description: 'Mitarbeiter anlegen, Rollen (Mitarbeiter, Kolonnenführer, Admin, Disponent) vergeben und Kolonnen direkt zuordnen.',
     steps: [
-      'Neue Mitarbeiter mit Vor-/Nachname, E-Mail, Rolle und Start-Kolonne anlegen.',
+      'Neue Mitarbeiter mit Vor-/Nachname, E-Mail, Rolle und Start-Kolonne anlegen; das Startpasswort braucht Buchstaben und Zahlen.',
       'Bestehende Mitarbeiter per Klick zum Kolonnenführer befördern oder zwischen Kolonnen verschieben.',
       'Reine Bürokonten können über „Stempelt eigene Zeit“ vom mobilen Stempeln getrennt werden.',
     ],
@@ -263,7 +273,7 @@ export const MODULE_GUIDES: ModuleGuide[] = [
     description: 'Turnuspläne aus Schichtzyklen (z. B. 2F-2S-2N-4FREI), manuelle Zuordnungen/Tausche mit gesetzlichen Prüfungen (ArbZG §5/§6, TzBfG §12) und §3b-Zuschlägen.',
     steps: [
       'Der 14-Tage-Plan zeigt je Kolonne/Gruppe den Zyklus-Code: F (Früh), S (Spät), N (Nacht), WE (Wochenende), FREI.',
-      'Admins/Kolonnenführer tragen über „Zuordnen“ manuelle Schichten oder Ausnahmen ein; Abweichungen vom Zyklus erscheinen in der Override-Spalte.',
+      'Admins/Kolonnenführer tragen über „Zuordnen“ manuelle Schichten oder Ausnahmen ein; Abweichungen vom Zyklus erscheinen in der Override-Spalte. Dieselbe Schicht für denselben Mitarbeiter und Tag erneut zuzuordnen ersetzt die bisherige Zuordnung: Sie wird storniert und bleibt im Audit-Log nachvollziehbar.',
       'Bei Tausch oder kurzfristiger Planung prüft das System Ruhezeit (ArbZG §5), Nachtarbeit (§6) und 4-Tage-Frist (TzBfG §12); harte Verstöße blockieren, Warnungen werden auditiert.',
       'Admins sehen unter „§3b-Zuschläge“ die minutengenaue Nacht-/Feiertagssplitzung (Silvester bis Mitternacht, DATEV-Lohnarten 1040–1070).',
       'Admins pflegen im unteren Bereich Schichtdefinitionen (Zeiten, Pausen, Mindestbesetzung), Zyklen und Gruppen.',
@@ -295,7 +305,7 @@ export const MODULE_GUIDES: ModuleGuide[] = [
     route: '/einstellungen',
     description: 'Passwortwechsel für alle Nutzer; SMTP-Mailversand und Mindestlohn-Schwelle für Admins.',
     steps: [
-      'Ändern Sie unter „Passwort“ regelmäßig Ihr persönliches Kennwort.',
+      'Ändern Sie unter „Passwort“ regelmäßig Ihr persönliches Kennwort (mind. 8 Zeichen, mit Buchstaben und Zahlen).',
       'Admins pflegen unter „Einstellungen“ den Mailserver für Passwort-Resets und den MiLoG-Satz.',
     ],
   },
@@ -356,27 +366,7 @@ export const MODULE_GUIDES: ModuleGuide[] = [
   ...MODULE_GUIDES_MS13_A,
   ...MODULE_GUIDES_MS13_B,
   ...MODULE_GUIDES_MS13_C,
-  {
-    title: 'Abwesenheiten & Betriebsferien',
-    route: '/abwesenheiten',
-    description: 'DACH-Abwesenheitskatalog (Urlaub, Krank, Sonderurlaub u. v. m.) und konfigurierbare Betriebsferien; Feiertage aus 16 Bundesländern plus Österreich/Schweiz im Arbeitszeitkalender importieren.',
-    steps: [
-      'Der Katalog zeigt alle Abwesenheitsarten des Jahres mit Kategorie, Genehmigungspflicht, Bezahlt-Status und Tageslimit.',
-      'Admins schalten Arten über den Schalter aktiv/inaktiv oder passen Felder an; neue Arten legen Sie per Formular an.',
-      'Betriebsferien: Zeitraum und Bezeichnung eintragen – die Tage zählen dann nicht als Arbeitstage (u. a. für die Urlaubstage-Berechnung).',
-      'Feiertage: im Arbeitszeitkalender die Region (z. B. Bayern, AT, CH) für ein Jahr vorab ansehen und per Klick importieren; 24.12./31.12. werden als halbe Feiertage geführt.',
-    ],
-  },
-  {
-    title: 'Urlaubskonto',
-    route: '/urlaubskonto',
-    description: 'Jahres-Urlaubskonten mit anteiligem Anspruch bei Ein-/Austritt (§3 BUrlG), Übertrag und Verfall zum 31.03. (§7 BUrlG) sowie Team-Kollisionsprüfung vor dem Urlaub.',
-    steps: [
-      '„Mein Konto“ zeigt Anspruch (anteilig berechnet), Übertrag, Verbrauch und verbleibende Tage; der Verfall-Hinweis nennt das Stichdatum.',
-      'Vor dem Beantragen: Zeitraum in die Kollisionsprüfung eingeben – das System listet genehmigte Abwesenheiten von Kollegen und meldet, wenn Sie als Vertreter eingetragen sind.',
-      'Admins legen je Mitarbeiter und Jahr ein Konto an (Anspruch, Übertrag, Ein-/Austritt, Vertreter) und sehen alle Konten mit Live-Stand in der Tabelle.',
-    ],
-  },
+  ...MODULE_GUIDES_MS12,
   {
     title: 'Monatsabschluss (Admin)',
     route: '/monatsabschluss',
@@ -435,6 +425,11 @@ export const FAQ_ITEMS: FaqItem[] = [
     question: 'Warum sehe ich den Menüpunkt „Kolonnen“ oder „Einstellungen“ nicht?',
     answer:
       'Die Navigation passt sich Ihrer Rolle an: „Kolonnen“ ist ab Kolonnenführer sichtbar, „Einstellungen“ ausschließlich für Mandanten-Admins.',
+  },
+  {
+    question: 'Warum erscheint „Anmeldung konnte nicht geprüft werden“ statt der Seite?',
+    answer:
+      'Die App konnte beim Öffnen nicht prüfen, ob Ihre Anmeldung noch gilt: Der Server ist nicht erreichbar oder antwortet mit einem Fehler. Ihre Anmeldung bleibt erhalten, ein neuer Login ist nicht nötig. Sobald die Verbindung wieder steht, tippen Sie auf „Erneut versuchen“ oder laden die Seite neu.',
   },
   {
     question: 'Warum sehe ich als Verwaltung keine „Meine Zeit“?',

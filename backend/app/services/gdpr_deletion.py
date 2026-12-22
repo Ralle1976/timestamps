@@ -6,7 +6,7 @@ WICHTIG: Wegen HGB §257 (10-Jahres-Aufbewahrungspflicht) erfolgt
 Pseudonymisierung statt vollständiger Löschung!
 """
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional, List, Dict, Any
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import text
@@ -113,7 +113,7 @@ class GDPRDeletionService:
                 "id": str(request_id),
                 "tenant_id": str(tenant_id),
                 "user_id": str(user_id),
-                "requested_at": datetime.utcnow(),
+                "requested_at": datetime.now(timezone.utc),
                 "requested_reason": reason
             }
         )
@@ -209,7 +209,7 @@ class GDPRDeletionService:
             {
                 "request_id": str(request_id),
                 "admin_id": str(admin_id),
-                "decision_at": datetime.utcnow(),
+                "decision_at": datetime.now(timezone.utc),
                 "decision_reason": reason
             }
         )
@@ -229,7 +229,7 @@ class GDPRDeletionService:
             """),
             {
                 "request_id": str(request_id),
-                "executed_at": datetime.utcnow()
+                "executed_at": datetime.now(timezone.utc)
             }
         )
 
@@ -315,7 +315,7 @@ class GDPRDeletionService:
             {
                 "request_id": str(request_id),
                 "admin_id": str(admin_id),
-                "decision_at": datetime.utcnow(),
+                "decision_at": datetime.now(timezone.utc),
                 "decision_reason": reason
             }
         )
@@ -397,7 +397,7 @@ class GDPRDeletionService:
             {
                 "user_id": str(user_id),
                 "tenant_id": str(tenant_id),
-                "updated_at": datetime.utcnow()
+                "updated_at": datetime.now(timezone.utc)
             }
         )
         records_modified["mitarbeiter"] = result.rowcount
@@ -428,6 +428,7 @@ class GDPRDeletionService:
         zeiteintrag_query = """
             UPDATE zeiteintrag
             SET notiz = NULL,
+                intern_notiz = NULL,
                 gps_lat = NULL,
                 gps_lng = NULL,
                 gps_accuracy_m = NULL,
@@ -447,7 +448,7 @@ class GDPRDeletionService:
             {
                 "user_id": str(user_id),
                 "tenant_id": str(tenant_id),
-                "updated_at": datetime.utcnow()
+                "updated_at": datetime.now(timezone.utc)
             }
         )
         records_modified["zeiteintrag"] = result.rowcount
@@ -480,7 +481,7 @@ class GDPRDeletionService:
             {
                 "user_id": str(user_id),
                 "tenant_id": str(tenant_id),
-                "updated_at": datetime.utcnow()
+                "updated_at": datetime.now(timezone.utc)
             }
         )
         records_modified["zeiteintrag_leistungen"] = zb_res.rowcount
@@ -498,10 +499,60 @@ class GDPRDeletionService:
             {
                 "user_id": str(user_id),
                 "tenant_id": str(tenant_id),
-                "updated_at": datetime.utcnow()
+                "updated_at": datetime.now(timezone.utc)
             }
         )
         records_modified["antrag"] = result.rowcount
+
+        # 3b. Pseudonymisiere urlaubskonten Freitext-Notizen
+        # (Anspruch/Uebertrag/Verfallsdatum bleiben fuer HGB §257 / BUrlG erhalten)
+        urlaubskonto_query = """
+            UPDATE urlaubskonten
+            SET notiz = NULL,
+                updated_at = :updated_at
+            WHERE user_id = :user_id AND tenant_id = :tenant_id
+        """
+        uk_res = await self.db.execute(
+            text(urlaubskonto_query),
+            {
+                "user_id": str(user_id),
+                "tenant_id": str(tenant_id),
+                "updated_at": datetime.now(timezone.utc),
+            },
+        )
+        records_modified["urlaubskonten"] = uk_res.rowcount
+
+        # 3c. Pseudonymisiere konto_bewegungen Freitext-Begruendungen
+        # (Betraege, Vorgangsart und Perioden bleiben fuer GoBD/HGB §257 erhalten)
+        konto_bewegung_query = """
+            UPDATE konto_bewegungen
+            SET grund = 'Gelöscht nach DSGVO Art. 17'
+            WHERE user_id = :user_id AND tenant_id = :tenant_id
+        """
+        kb_res = await self.db.execute(
+            text(konto_bewegung_query),
+            {
+                "user_id": str(user_id),
+                "tenant_id": str(tenant_id),
+            },
+        )
+        records_modified["konto_bewegungen"] = kb_res.rowcount
+
+        # 3d. Pseudonymisiere mitarbeiter_historie Freitext-Begruendungen
+        # (Kategorie/Aktion/Gueltigkeitsdaten bleiben erhalten)
+        historie_query = """
+            UPDATE mitarbeiter_historie
+            SET grund = NULL
+            WHERE mitarbeiter_id = :user_id AND tenant_id = :tenant_id
+        """
+        mh_res = await self.db.execute(
+            text(historie_query),
+            {
+                "user_id": str(user_id),
+                "tenant_id": str(tenant_id),
+            },
+        )
+        records_modified["mitarbeiter_historie"] = mh_res.rowcount
 
         # 4. Audit-Log NICHT löschen (forensische Beweise!)
         # Aber: Protokolliere Pseudonymisierung
@@ -527,7 +578,7 @@ class GDPRDeletionService:
 
         return {
             "user_id": str(user_id),
-            "pseudonymized_at": datetime.utcnow().isoformat(),
+            "pseudonymized_at": datetime.now(timezone.utc).isoformat(),
             "tables_affected": list(records_modified.keys()),
             "records_modified": records_modified
         }
@@ -710,6 +761,6 @@ class GDPRDeletionService:
                 "neuer_wert": json.dumps(neuer_wert) if neuer_wert else None,
                 "ip_adresse": ip_adresse,
                 "user_agent": user_agent,
-                "timestamp": datetime.utcnow()
+                "timestamp": datetime.now(timezone.utc)
             }
         )

@@ -6,7 +6,7 @@ Branding und die Wave-6-Compliance-Regeln (ArbZG-Zeitzone, Clock-Drift).
 Vom Tenant-Modell getrennt (Single Responsibility); weiterhin via
 `from app.models.tenant import TenantSettings` importierbar (Re-Export).
 """
-from datetime import datetime, time, timedelta
+from datetime import datetime, time, timedelta, timezone
 from decimal import Decimal
 from typing import Any, Dict, Optional, List
 from uuid import UUID, uuid4
@@ -330,15 +330,15 @@ class TenantSettings(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()")
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()"),
-        onupdate=datetime.utcnow
+        onupdate=lambda: datetime.now(timezone.utc)
     )
 
     # Relationships

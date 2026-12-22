@@ -22,9 +22,9 @@ from app.core.auth import (
 from app.core.limiter import limiter
 from app.core.rate_limits import RATE_LIMITS
 from app.db.database import get_db
-from app.repositories.auftrag_repo import AuftragRepo
 from app.repositories.audit_repo import AuditRepo
 from app.repositories.leistung_repo import LeistungRepo
+from app.routers.auftraege_helfer import pruefe_auftrag_sichtbar
 from app.schemas.leistung import AuftragLeistungResponse, GaebImportErgebnis
 from app.services.gaeb_import import GaebFormatFehler, GaebPosition, parse_gaeb
 
@@ -34,11 +34,15 @@ router = APIRouter(prefix="/auftraege/{auftrag_id}/lv", tags=["Auftrags-LV (GAEB
 
 
 async def _prüfe_auftrag(
-    db: AsyncSession, *, tenant_id: uuid.UUID, auftrag_id: uuid.UUID
+    db: AsyncSession,
+    *,
+    tenant_id: uuid.UUID,
+    auftrag_id: uuid.UUID,
+    current_user: TokenPayload,
 ) -> None:
-    auftrag = await AuftragRepo(db).get(tenant_id=tenant_id, auftrag_id=auftrag_id)
-    if auftrag is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Auftrag not found")
+    await pruefe_auftrag_sichtbar(
+        db, current_user=current_user, tenant_id=tenant_id, auftrag_id=auftrag_id
+    )
 
 
 # =============================================================================
@@ -56,7 +60,9 @@ async def list_leistungen(
     db: AsyncSession = Depends(get_db),
 ):
     """Leistungsverzeichnis-Zeilen des Auftrags (nach Pos-Nr sortiert)."""
-    await _prüfe_auftrag(db, tenant_id=tenant_id, auftrag_id=auftrag_id)
+    await _prüfe_auftrag(
+        db, tenant_id=tenant_id, auftrag_id=auftrag_id, current_user=current_user
+    )
     zeilen = await LeistungRepo(db).list(tenant_id=tenant_id, auftrag_id=auftrag_id)
     return [AuftragLeistungResponse.model_validate(z) for z in zeilen]
 
@@ -82,7 +88,9 @@ async def import_gaeb(
     inkl. Audit-Eintrag) ersetzt. Doppelte Positionsnummern innerhalb
     der Datei fallen auf die erste Zeile zusammen (Warning).
     """
-    await _prüfe_auftrag(db, tenant_id=tenant_id, auftrag_id=auftrag_id)
+    await _prüfe_auftrag(
+        db, tenant_id=tenant_id, auftrag_id=auftrag_id, current_user=current_user
+    )
 
     inhalt = await datei.read()
     try:
@@ -193,7 +201,9 @@ async def leeren_leistungen(
     db: AsyncSession = Depends(get_db),
 ):
     """Alle Leistungs-Zeilen des Auftrags loeschen (z. B. vor Neu-Import)."""
-    await _prüfe_auftrag(db, tenant_id=tenant_id, auftrag_id=auftrag_id)
+    await _prüfe_auftrag(
+        db, tenant_id=tenant_id, auftrag_id=auftrag_id, current_user=current_user
+    )
     repo = LeistungRepo(db)
 
     try:

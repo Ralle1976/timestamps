@@ -6,43 +6,22 @@
  */
 
 import React, { useState } from 'react';
-import { CalendarRange, Check, FileText, MessageSquare, X } from 'lucide-react';
-import { Card, CardHeader, CardTitle, CardContent, EmptyState, InlineAlert, Spinner, Button } from '../common';
+import { Ban, CalendarRange, FileText, MessageSquare, X } from 'lucide-react';
+import { Card, CardHeader, CardTitle, CardContent, ConfirmDialog, EmptyState, InlineAlert, Spinner, Button } from '../common';
 import { AntragStatusBadge } from './AntragStatusBadge';
 import { AntragCounterProposalBox } from './AntragCounterProposalBox';
+import { AntragCounterProposalView } from './AntragCounterProposalView';
+import { AntragStornoBox } from './AntragStornoBox';
+import { ANTRAG_TYP_LABELS, STATUS_OPTIONS } from './antragLabels';
 import { useAntrag, useAuth } from '../../hooks';
 import { useI18n } from '../../i18n';
+import { getErrorMessage } from '../../services';
 import { formatDate } from '../../utils';
 import { differenceInCalendarDays, parseISO } from 'date-fns';
 import toast from 'react-hot-toast';
 import type { AntragResponse, ApplicationStatus, ApplicationType } from '../../types';
 
-const TYP_LABELS: Record<string, string> = {
-  urlaub: 'Urlaub (U)',
-  krank: 'Krank mit LFZ ≤ 6 W. (K)',
-  krank_ohne_lfz: 'Krank ohne LFZ > 6 W. (K0)',
-  fza: 'Überstundenabbau (ÜA)',
-  gleitzeit: 'Überstundenabbau / Gleitzeit (ÜA)',
-  sonderurlaub: 'Sonderurlaub (SF)',
-  unbezahlt: 'Unbezahlte Freistellung (SF)',
-  kind_krank: 'Kind-Krank (SF)',
-  berufsschule: 'Berufsschule (SF)',
-  fortbildung: 'Fortbildung (SF)',
-  mutterschutz: 'Mutterschutz (SF)',
-  elternzeit: 'Elternzeit (SF)',
-  kurzarbeit: 'Kurzarbeit (SF)',
-  saison_kug: 'Saison-KUG (SF)',
-};
-
-const STATUS_OPTIONS: Array<{ value: '' | ApplicationStatus; label: string }> = [
-  { value: '', label: 'Alle Status' },
-  { value: 'offen', label: 'Offen' },
-  { value: 'gegenvorschlag', label: 'Gegenvorschlag' },
-  { value: 'genehmigt', label: 'Genehmigt' },
-  { value: 'abgelehnt', label: 'Abgelehnt' },
-  { value: 'zurückgezogen', label: 'Zurückgezogen' },
-  { value: 'angezeigt', label: 'Angezeigt (Krankmeldung)' },
-];
+const TYP_LABELS = ANTRAG_TYP_LABELS;
 
 function tage(von: string, bis: string): number {
   return differenceInCalendarDays(parseISO(bis), parseISO(von)) + 1;
@@ -57,6 +36,7 @@ export const AntragList: React.FC = () => {
     error,
     filterByStatus,
     withdraw,
+    stornieren,
     approve,
     reject,
     proposeCounter,
@@ -68,6 +48,9 @@ export const AntragList: React.FC = () => {
   const canApprove = isAdmin || isKolonnenführer;
 
   const [confirmWithdrawId, setConfirmWithdrawId] = useState<string | null>(null);
+  const [stornoId, setStornoId] = useState<string | null>(null);
+  const [stornoGrund, setStornoGrund] = useState('');
+  const [confirmApproveAntrag, setConfirmApproveAntrag] = useState<AntragResponse | null>(null);
   const [rejectId, setRejectId] = useState<string | null>(null);
   const [ablehnungsgrund, setAblehnungsgrund] = useState('');
 
@@ -90,11 +73,28 @@ export const AntragList: React.FC = () => {
     }
   };
 
+  const handleStorno = async (id: string) => {
+    if (stornoGrund.trim().length < 5) {
+      toast.error('Bitte Stornierungsbegründung mit mindestens 5 Zeichen eingeben');
+      return;
+    }
+    try {
+      await stornieren(id, stornoGrund.trim());
+      toast.success('Genehmigung aufgehoben (Antrag storniert)');
+      setStornoId(null);
+      setStornoGrund('');
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+    }
+  };
+
   const handleApprove = async (antrag: AntragResponse) => {
     try {
       await approve(antrag.id);
+      setConfirmApproveAntrag(null);
       toast.success(`Antrag vom ${formatDate(antrag.von_datum)} genehmigt`);
     } catch {
+      setConfirmApproveAntrag(null);
       toast.error('Genehmigen fehlgeschlagen');
     }
   };
@@ -212,11 +212,11 @@ export const AntragList: React.FC = () => {
             {antraege.map((antrag) => {
               const isKrankmeldung = antrag.typ === 'krank' || antrag.typ === 'krank_ohne_lfz';
               const isOpen = antrag.status === 'offen';
+              const isApproved = antrag.status === 'genehmigt';
               const isCounter = antrag.status === 'gegenvorschlag';
               const canWithdraw = isOpen && !isKrankmeldung;
+              const canStorno = isApproved && !isKrankmeldung;
               const canProcess = canApprove && isOpen && !isKrankmeldung;
-              const hasCounterDetails =
-                isCounter && antrag.gegenvorschlag_von_datum && antrag.gegenvorschlag_bis_datum;
 
               return (
                 <div
@@ -257,6 +257,9 @@ export const AntragList: React.FC = () => {
                     {antrag.genehmigt_am && (
                       <> · Bearbeitet am {formatDate(antrag.genehmigt_am, 'dd.MM.yyyy HH:mm')}</>
                     )}
+                    {antrag.storniert_am && (
+                      <> · Storniert am {formatDate(antrag.storniert_am, 'dd.MM.yyyy HH:mm')}</>
+                    )}
                   </div>
 
                   {antrag.ablehnungsgrund && (
@@ -265,118 +268,32 @@ export const AntragList: React.FC = () => {
                     </InlineAlert>
                   )}
 
-                  {/* Arbeitgeber-Gegenvorschlag: Gegenüberstellung + Mitarbeiter-Aktionen */}
-                  {isCounter && (
-                    <div
-                      data-testid={`antrag-counter-box-${antrag.id}`}
-                      className="mt-3 space-y-3 rounded-lg border border-primary-600/30 bg-primary-50/60 p-3 text-sm"
-                    >
-                      <p className="flex items-center gap-1.5 font-semibold text-primary-ink">
-                        <MessageSquare className="h-4 w-4 shrink-0" aria-hidden="true" />
-                        <span>{t('antraege.counter.employerProposalTitle')}</span>
-                      </p>
-
-                      <div className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
-                        <div className="rounded border border-ink-border bg-surface p-2.5">
-                          <p className="font-semibold text-ink-muted">
-                            {t('antraege.counter.originalRequest')}
-                          </p>
-                          <p className="mt-1 font-medium text-ink">
-                            {TYP_LABELS[antrag.typ] ?? antrag.typ}
-                          </p>
-                          <p className="tabular-nums text-ink-muted">
-                            {formatDate(antrag.von_datum)} – {formatDate(antrag.bis_datum)}
-                          </p>
-                        </div>
-
-                        <div className="rounded border border-primary-600/40 bg-surface p-2.5">
-                          <p className="font-semibold text-primary-ink">
-                            {t('antraege.counter.proposedRequest')}
-                          </p>
-                          <p className="mt-1 font-semibold text-ink">
-                            {TYP_LABELS[antrag.gegenvorschlag_typ ?? antrag.typ] ??
-                              antrag.gegenvorschlag_typ ??
-                              antrag.typ}
-                          </p>
-                          <p className="tabular-nums text-ink">
-                            {hasCounterDetails
-                              ? `${formatDate(antrag.gegenvorschlag_von_datum!)} – ${formatDate(antrag.gegenvorschlag_bis_datum!)}`
-                              : '—'}
-                          </p>
-                        </div>
-                      </div>
-
-                      {antrag.gegenvorschlag_grund && (
-                        <p className="text-xs text-ink">
-                          <strong>{t('common.reason')}:</strong> {antrag.gegenvorschlag_grund}
-                        </p>
-                      )}
-
-                      {rejectCounterId === antrag.id ? (
-                        <div className="space-y-2 rounded border border-ink-border bg-surface p-2.5">
-                          <label
-                            htmlFor={`reject-counter-${antrag.id}`}
-                            className="block text-xs font-medium text-ink"
-                          >
-                            {t('antraege.counter.rejectReasonLabel')}
-                          </label>
-                          <textarea
-                            id={`reject-counter-${antrag.id}`}
-                            value={rejectCounterGrund}
-                            onChange={(e) => setRejectCounterGrund(e.target.value)}
-                            rows={2}
-                            minLength={5}
-                            className="w-full rounded-md border border-ink-strong bg-surface px-3 py-2 text-sm text-ink"
-                          />
-                          <div className="flex flex-wrap gap-2">
-                            <Button
-                              variant="danger"
-                              size="sm"
-                              isLoading={isProcessing}
-                              disabled={rejectCounterGrund.trim().length < 5}
-                              onClick={() => void handleRejectCounter(antrag.id)}
-                            >
-                              {t('antraege.counter.confirmReject')}
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => setRejectCounterId(null)}
-                            >
-                              {t('common.cancel')}
-                            </Button>
-                          </div>
-                        </div>
-                      ) : (
-                        <div className="flex flex-wrap gap-2">
-                          <Button
-                            variant="success"
-                            size="sm"
-                            data-testid={`antrag-accept-counter-${antrag.id}`}
-                            isLoading={isProcessing}
-                            onClick={() => void handleAcceptCounter(antrag.id)}
-                          >
-                            <Check className="me-1 h-4 w-4" aria-hidden="true" />
-                            {t('antraege.counter.acceptBtn')}
-                          </Button>
-                          <Button
-                            variant="danger"
-                            size="sm"
-                            data-testid={`antrag-reject-counter-${antrag.id}`}
-                            onClick={() => {
-                              setRejectCounterId(antrag.id);
-                              setRejectCounterGrund('');
-                            }}
-                          >
-                            <X className="me-1 h-4 w-4" aria-hidden="true" />
-                            {t('antraege.counter.rejectBtn')}
-                          </Button>
-                        </div>
-                      )}
-                    </div>
+                  {antrag.storno_grund && (
+                    <InlineAlert variant="warning" className="mt-2">
+                      Stornierungsbegründung: {antrag.storno_grund}
+                    </InlineAlert>
                   )}
 
-                  {(canWithdraw || canProcess) && (
+                  {/* Arbeitgeber-Gegenvorschlag: Gegenüberstellung + Mitarbeiter-Aktionen */}
+                  {isCounter && (
+                    <AntragCounterProposalView
+                      antrag={antrag}
+                      typLabels={TYP_LABELS}
+                      isProcessing={isProcessing}
+                      isRejectOpen={rejectCounterId === antrag.id}
+                      rejectGrund={rejectCounterGrund}
+                      onChangeRejectGrund={setRejectCounterGrund}
+                      onOpenReject={() => {
+                        setRejectCounterId(antrag.id);
+                        setRejectCounterGrund('');
+                      }}
+                      onCancelReject={() => setRejectCounterId(null)}
+                      onAccept={() => void handleAcceptCounter(antrag.id)}
+                      onConfirmReject={() => void handleRejectCounter(antrag.id)}
+                    />
+                  )}
+
+                  {(canWithdraw || canStorno || canProcess) && (
                     <div className="mt-3 flex flex-wrap gap-2">
                       {canWithdraw && (
                         confirmWithdrawId === antrag.id ? (
@@ -406,13 +323,29 @@ export const AntragList: React.FC = () => {
                         )
                       )}
 
+                      {canStorno && stornoId !== antrag.id && (
+                        <Button
+                          variant="danger"
+                          size="sm"
+                          data-testid={`antrag-storno-btn-${antrag.id}`}
+                          onClick={() => {
+                            setConfirmWithdrawId(null);
+                            setStornoId(antrag.id);
+                            setStornoGrund('');
+                          }}
+                        >
+                          <Ban className="me-1.5 h-4 w-4" aria-hidden="true" />
+                          Stornieren
+                        </Button>
+                      )}
+
                       {canProcess && rejectId !== antrag.id && counterId !== antrag.id && (
                         <>
                           <Button
                             variant="success"
                             size="sm"
                             isLoading={isProcessing}
-                            onClick={() => handleApprove(antrag)}
+                            onClick={() => setConfirmApproveAntrag(antrag)}
                           >
                             Genehmigen
                           </Button>
@@ -438,6 +371,17 @@ export const AntragList: React.FC = () => {
                         </>
                       )}
                     </div>
+                  )}
+
+                  {canStorno && stornoId === antrag.id && (
+                    <AntragStornoBox
+                      antragId={antrag.id}
+                      grund={stornoGrund}
+                      isProcessing={isProcessing}
+                      onChangeGrund={setStornoGrund}
+                      onConfirm={() => void handleStorno(antrag.id)}
+                      onCancel={() => setStornoId(null)}
+                    />
                   )}
 
                   {canProcess && counterId === antrag.id && (
@@ -494,6 +438,24 @@ export const AntragList: React.FC = () => {
           </div>
         )}
       </CardContent>
+
+      <ConfirmDialog
+        isOpen={confirmApproveAntrag !== null}
+        title="Antrag endgültig genehmigen?"
+        message={
+          confirmApproveAntrag
+            ? `${TYP_LABELS[confirmApproveAntrag.typ] ?? confirmApproveAntrag.typ} vom ${formatDate(confirmApproveAntrag.von_datum)} bis ${formatDate(confirmApproveAntrag.bis_datum)} (${tage(confirmApproveAntrag.von_datum, confirmApproveAntrag.bis_datum)} ${tage(confirmApproveAntrag.von_datum, confirmApproveAntrag.bis_datum) === 1 ? 'Tag' : 'Tage'}) wirklich genehmigen?`
+            : ''
+        }
+        confirmLabel="Ja, genehmigen"
+        cancelLabel="Abbrechen"
+        confirmVariant="success"
+        isLoading={isProcessing}
+        onConfirm={() => {
+          if (confirmApproveAntrag) void handleApprove(confirmApproveAntrag);
+        }}
+        onCancel={() => setConfirmApproveAntrag(null)}
+      />
     </Card>
   );
 };

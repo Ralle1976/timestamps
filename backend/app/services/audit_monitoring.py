@@ -5,7 +5,7 @@ TimeStamps - Audit Log Integrity Monitoring Service
 import uuid
 import json
 from contextlib import asynccontextmanager
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Dict, Optional, Any
 from pathlib import Path
 
@@ -56,7 +56,7 @@ class AuditIntegrityMonitor:
         self.logger.info("Starting daily audit log integrity check...")
 
         results = {
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "tenants_checked": 0,
             "tenants_ok": 0,
             "tenants_with_issues": 0,
@@ -198,7 +198,7 @@ class AuditIntegrityMonitor:
         # Verhindere Spam (max 1 Alert pro Tenant pro Tag)
         if tenant_id in self.alerts_sent:
             last_alert = self.alerts_sent[tenant_id]
-            if datetime.utcnow() - last_alert < timedelta(hours=24):
+            if datetime.now(timezone.utc) - last_alert < timedelta(hours=24):
                 self.logger.info(f"Alert suppressed for tenant {tenant_id} (already sent today)")
                 return
 
@@ -223,7 +223,7 @@ class AuditIntegrityMonitor:
         # await self._send_slack_alert(tenant_id, tenant_name, invalid_entries)
 
         # Merke Alert-Zeitpunkt
-        self.alerts_sent[tenant_id] = datetime.utcnow()
+        self.alerts_sent[tenant_id] = datetime.now(timezone.utc)
 
         # Speichere Alert in separatem Security-Log
         await self._log_security_incident(
@@ -234,7 +234,7 @@ class AuditIntegrityMonitor:
                 "tenant_name": tenant_name,
                 "invalid_entries": invalid_entries,
                 "first_tampered_entry": str(first_tampered_entry) if first_tampered_entry else None,
-                "detected_at": datetime.utcnow().isoformat()
+                "detected_at": datetime.now(timezone.utc).isoformat()
             }
         )
 
@@ -321,7 +321,7 @@ class AuditIntegrityMonitor:
                 # Erstelle Export-Daten
                 export_data = {
                     "export_metadata": {
-                        "export_timestamp": datetime.utcnow().isoformat(),
+                        "export_timestamp": datetime.now(timezone.utc).isoformat(),
                         "tenant_id": str(tenant_id),
                         "tenant_name": tenant['name'],
                         "tenant_slug": tenant['slug'],
@@ -366,7 +366,7 @@ class AuditIntegrityMonitor:
 
                 # Schreibe in Datei
                 output_dir.mkdir(parents=True, exist_ok=True)
-                filename = f"audit_log_forensic_{tenant['slug']}_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+                filename = f"audit_log_forensic_{tenant['slug']}_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
                 output_path = output_dir / filename
 
                 with open(output_path, 'w', encoding='utf-8') as f:

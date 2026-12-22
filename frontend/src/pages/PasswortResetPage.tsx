@@ -11,8 +11,7 @@ import toast from 'react-hot-toast';
 import { Button, Card, CardHeader, CardTitle, CardContent } from '../components/common';
 import { confirmPasswordReset } from '../services/authService';
 import { getErrorMessage, getErrorStatus } from '../services';
-
-const MIN_PASSWORD_LENGTH = 8;
+import { PASSWORT_REGEL_HINWEIS, passwortFehler } from '../utils/passwortRegel';
 
 export const PasswortResetPage: React.FC = () => {
   const navigate = useNavigate();
@@ -33,8 +32,9 @@ export const PasswortResetPage: React.FC = () => {
       setError('Bitte alle Felder ausfüllen');
       return;
     }
-    if (newPassword.length < MIN_PASSWORD_LENGTH) {
-      setError(`Das neue Passwort muss mindestens ${MIN_PASSWORD_LENGTH} Zeichen lang sein`);
+    const regelFehler = passwortFehler(newPassword);
+    if (regelFehler) {
+      setError(regelFehler);
       return;
     }
     if (newPassword !== confirmPassword) {
@@ -116,9 +116,7 @@ export const PasswortResetPage: React.FC = () => {
                   autoComplete="new-password"
                   autoFocus
                 />
-                <p className="mt-1 text-xs text-ink-muted">
-                  Mindestens {MIN_PASSWORD_LENGTH} Zeichen.
-                </p>
+                <p className="mt-1 text-xs text-ink-muted">{PASSWORT_REGEL_HINWEIS}</p>
               </div>
 
               <div>

@@ -1,0 +1,156 @@
+{
+ "workflow": {
+  "vorher": {
+   "scrollLeft": 0,
+   "scrollTop": 0,
+   "scrollWidth": 892,
+   "clientWidth": 344,
+   "nameBreite": 144.2,
+   "wertBreite": 81.1,
+   "freieBreite": 199.8,
+   "klebt": true,
+   "nameSichtbar": true,
+   "zeilenImBild": 6,
+   "namenFrei": 6,
+   "kopfFrei": true,
+   "nameHintergrund": {
+    "farbe": "rgba(0, 0, 0, 0)",
+    "bild": "none"
+   },
+   "button": {
+    "left": 793.6,
+    "right": 912
+   },
+   "treffbar": false
+  },
+  "nachRechts": {
+   "scrollLeft": 548,
+   "scrollTop": 0,
+   "scrollWidth": 892,
+   "clientWidth": 344,
+   "nameBreite": 144.2,
+   "wertBreite": 81.1,
+   "freieBreite": 199.8,
+   "klebt": false,
+   "nameSichtbar": false,
+   "zeilenImBild": 6,
+   "namenFrei": 0,
+   "kopfFrei": false,
+   "nameHintergrund": {
+    "farbe": "rgba(0, 0, 0, 0)",
+    "bild": "none"
+   },
+   "button": {
+    "left": 245.6,
+    "right": 364
+   },
+   "treffbar": true
+  },
+  "bearbeiten": {
+   "scrollLeft": 548,
+   "scrollTop": 0,
+   "scrollWidth": 892,
+   "clientWidth": 344,
+   "nameBreite": 144.2,
+   "wertBreite": 81.1,
+   "freieBreite": 199.8,
+   "klebt": false,
+   "nameSichtbar": false,
+   "zeilenImBild": 6,
+   "namenFrei": 0,
+   "kopfFrei": false,
+   "nameHintergrund": {
+    "farbe": "rgba(0, 0, 0, 0)",
+    "bild": "none"
+   },
+   "button": {
+    "left": 245.6,
+    "right": 364
+   },
+   "treffbar": true
+  },
+  "gespeichert": {
+   "scrollLeft": 548,
+   "scrollTop": 0,
+   "scrollWidth": 892,
+   "clientWidth": 344,
+   "nameBreite": 144.2,
+   "wertBreite": 81.1,
+   "freieBreite": 199.8,
+   "klebt": false,
+   "nameSichtbar": false,
+   "zeilenImBild": 6,
+   "namenFrei": 0,
+   "kopfFrei": false,
+   "nameHintergrund": {
+    "farbe": "rgba(0, 0, 0, 0)",
+    "bild": "none"
+   },
+   "button": {
+    "left": 245.6,
+    "right": 364
+   },
+   "treffbar": true
+  },
+  "patch": {
+   "methode": "PATCH",
+   "pfad": "/urlaubskonten/k-003",
+   "body": {
+    "jahresanspruch_tage": 24,
+    "uebertrag_tage": 0,
+    "vertreter_id": null,
+    "eintrittsdatum": null,
+    "austrittsdatum": "2026-09-30",
+    "notiz": null
+   }
+  }
+ },
+ "senkrecht": {
+  "unten": {
+   "scrollLeft": 548,
+   "scrollTop": 483,
+   "scrollWidth": 892,
+   "clientWidth": 344,
+   "nameBreite": 144.2,
+   "wertBreite": 81.1,
+   "freieBreite": 199.8,
+   "klebt": false,
+   "nameSichtbar": false,
+   "zeilenImBild": 7,
+   "namenFrei": 0,
+   "kopfFrei": false,
+   "nameHintergrund": {
+    "farbe": "rgba(0, 0, 0, 0)",
+    "bild": "none"
+   },
+   "button": {
+    "left": 245.6,
+    "right": 364
+   },
+   "treffbar": false
+  },
+  "zurueck": {
+   "scrollLeft": 0,
+   "scrollTop": 0,
+   "scrollWidth": 892,
+   "clientWidth": 344,
+   "nameBreite": 144.2,
+   "wertBreite": 81.1,
+   "freieBreite": 199.8,
+   "klebt": true,
+   "nameSichtbar": true,
+   "zeilenImBild": 6,
+   "namenFrei": 6,
+   "kopfFrei": true,
+   "nameHintergrund": {
+    "farbe": "rgba(0, 0, 0, 0)",
+    "bild": "none"
+   },
+   "button": {
+    "left": 793.6,
+    "right": 912
+   },
+   "treffbar": false
+  }
+ }
+}

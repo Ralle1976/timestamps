@@ -218,10 +218,14 @@ async def beispiel_nutzung(db: AsyncSession):
 
 if __name__ == "__main__":
     import asyncio
+    from starlette.requests import Request
+
     from app.db.database import get_db
-    
+
     async def main():
-        async for db in get_db():
+        # get_db binds the tenant of request.state to every transaction (#282); this example has none
+        request = Request({"type": "http", "state": {"tenant_id": None, "user_id": None, "role": None}})
+        async for db in get_db(request):
             try:
                 await beispiel_nutzung(db)
             except Exception as e:

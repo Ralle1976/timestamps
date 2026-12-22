@@ -88,7 +88,7 @@ export const RessourceAnlegenForm: React.FC<Props> = ({
             legt die Synchronisation eine an. Eine manuelle Neuanlage ist nicht nötig.
           </p>
           <Button size="sm" variant="secondary" onClick={onMitarbeiterSync} isLoading={arbeitet}>
-            <Users className="mr-1 h-4 w-4" aria-hidden="true" /> Mitarbeiter übernehmen
+            <Users className="me-1 h-4 w-4" aria-hidden="true" /> Mitarbeiter übernehmen
           </Button>
         </div>
       ) : (

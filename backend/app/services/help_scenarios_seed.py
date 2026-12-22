@@ -8,7 +8,7 @@ jeder Text jederzeit ueber seine DB-ID gepflegt und abgerufen werden kann.
 from __future__ import annotations
 
 import json
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 from uuid import NAMESPACE_URL, UUID, uuid5
 
 from sqlalchemy import select

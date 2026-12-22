@@ -33,7 +33,7 @@ import e2e_settings
 BASE = os.environ.get("E2E_BASE", "http://localhost:8000")
 API = BASE + "/api/v1"
 CREDS_FILE = os.environ.get("E2E_CREDS", "/app/data/initial-admin.txt")
-ALEMBIC_HEAD = "e2f3a4b5c6d7"
+ALEMBIC_HEAD = "f3a4b5c6d7e8"
 # response bodies end up in check details - a token never does
 TOKEN = re.compile(r"((?:access|refresh)_token': )[^,}]+")
 
@@ -296,11 +296,16 @@ def main():
     check("password-reset-request -> 202 for unknown AND known address", status_a == 202 and status_b == 202, f"unknown={status_a} known={status_b}")
     check("password-reset-request answer is identical (no enumeration)", body_a == body_b, str(body_a)[:120])
 
+    # Demo mode refuses the confirm route before it looks at the token (403).
+    status, body, _ = call("GET", "/auth/demo-status")
+    demo = status == 200 and isinstance(body, dict) and body.get("demo_mode") is True
+    refused = 403 if demo else 400
+
     status, body, _ = call("POST", "/auth/password-reset-confirm", {"token": "garbage", "new_password": "NeuesPasswort123"})
-    check("password-reset-confirm with garbage token -> 400", status == 400, f"status={status}")
+    check(f"password-reset-confirm with garbage token -> {refused}", status == refused, f"status={status}")
 
     status, body, _ = call("POST", "/auth/password-reset-confirm", {"token": token, "new_password": "NeuesPasswort123"})
-    check("access token rejected as reset token (S7) -> 400", status == 400, f"status={status}")
+    check(f"access token rejected as reset token (S7) -> {refused}", status == refused, f"status={status}")
 
     # --- rate limiting (Redis backed) ---------------------------------------
     # the forged-header probe needs the nginx in front: only it appends the

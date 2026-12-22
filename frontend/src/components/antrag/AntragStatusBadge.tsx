@@ -5,7 +5,7 @@
  */
 
 import React from 'react';
-import { CheckCircle2, Clock, FileCheck2, MessageSquare, Undo2, XCircle } from 'lucide-react';
+import { Ban, CheckCircle2, Clock, FileCheck2, MessageSquare, Undo2, XCircle } from 'lucide-react';
 import { cn } from '../../utils';
 import { useI18n } from '../../i18n';
 import type { ApplicationStatus } from '../../types';
@@ -44,6 +44,11 @@ const STATUS_CONFIG: Record<
     label: 'Zurückgezogen',
     className: 'border-ink-border bg-surface-sunken text-ink-muted',
     icon: Undo2,
+  },
+  storniert: {
+    label: 'Storniert',
+    className: 'border-danger-600/30 bg-surface-sunken text-ink-muted',
+    icon: Ban,
   },
   angezeigt: {
     label: 'Angezeigt',

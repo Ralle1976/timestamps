@@ -15,7 +15,9 @@ import type {
   RessourceTyp,
   SperrzeitTyp,
 } from '../types/planung';
-import { formatDate } from './dateFormat';
+import { addDays, format } from 'date-fns';
+import { de } from 'date-fns/locale';
+import { formatDate, parseValidDate } from './dateFormat';
 
 export const PLAN_STATUS_LABEL: Record<PlanStatus, string> = {
   entwurf: 'Entwurf',
@@ -56,6 +58,13 @@ export const ARBEITSTAG_LABEL: Record<Arbeitstag, string> = {
 /** Heutiger Kalendertag der Ortszeit (yyyy-MM-dd). */
 export function heuteString(now: Date = new Date()): string {
   return formatDate(now, 'yyyy-MM-dd');
+}
+
+/** Kalendertag verschieben (ISO yyyy-MM-dd um n Tage). Nutzt lokale Tage, nicht UTC. */
+export function verschiebeTag(iso: string, tage: number): string {
+  const d = parseValidDate(iso);
+  if (!d) return iso;
+  return format(addDays(d, tage), 'yyyy-MM-dd', { locale: de });
 }
 
 /** "12.50" → "12,50"; fehlende Werte zeigen den Platzhalter. */

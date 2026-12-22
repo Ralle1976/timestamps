@@ -76,7 +76,7 @@ export const KioskBadgeDialog: React.FC<Props> = ({ mitarbeiterName, badge, onCl
 
         <div className="mt-5 flex justify-end gap-2">
           <Button variant="secondary" size="sm" onClick={() => window.print()}>
-            <Printer className="mr-2 h-4 w-4" />
+            <Printer className="me-2 h-4 w-4" />
             Drucken
           </Button>
           <Button size="sm" onClick={onClose}>

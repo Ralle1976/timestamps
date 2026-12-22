@@ -1,0 +1,41 @@
+{
+  "antrag_id": "dddddddd-0000-4000-8000-000000000006",
+  "mitarbeiter_id": "12345678-1234-1234-1234-123456789012",
+  "mitarbeiter_name": "Nina Neu",
+  "mitarbeiter_aktiv": true,
+  "eintrittsdatum": null,
+  "austrittsdatum": null,
+  "ausgeschieden": false,
+  "beschaeftigungsstatus": "aktiv",
+  "antrag_nach_austritt": false,
+  "urlaubskonto_vorhanden": true,
+  "jahr": 2026,
+  "jahresanspruch_tage": 30,
+  "verbraucht_tage": 0,
+  "resturlaub_tage": 30,
+  "beantragte_arbeitstage": 5,
+  "geschaetzte_stunden": 40,
+  "resturlaub_nach_genehmigung": 25,
+  "resturlaub_ueberschritten": false,
+  "kollisionen": [
+    {
+      "user_id": "dddddddd-0000-4000-8000-000000000002",
+      "name": "Kim Kollegin",
+      "typ": "urlaub",
+      "von_datum": "2026-07-08",
+      "bis_datum": "2026-07-09",
+      "ist_vertreter": false
+    },
+    {
+      "user_id": "dddddddd-0000-4000-8000-000000000003",
+      "name": "Person nicht im Mandant",
+      "typ": "urlaub",
+      "von_datum": "2026-07-08",
+      "bis_datum": "2026-07-10",
+      "ist_vertreter": false
+    }
+  ],
+  "warnungen": [
+    "2 Team-Kollision(en) in der Kolonne im beantragten Zeitraum."
+  ]
+}

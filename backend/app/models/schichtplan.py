@@ -18,7 +18,7 @@ Vier Tabellen imselben Data-Layer wie der Rest des Stacks:
 Alle Enum-Spalten sind Text + CheckConstraint (Konvention des Projekts,
 z. B. arbeitstag.saldierung_typ).
 """
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timezone
 from uuid import UUID, uuid4
 
 from sqlalchemy import (
@@ -98,12 +98,12 @@ class SchichtDefinition(Base):
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False,
-        default=datetime.utcnow, server_default=text("NOW()"),
+        default=lambda: datetime.now(timezone.utc), server_default=text("NOW()"),
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False,
-        default=datetime.utcnow, server_default=text("NOW()"),
-        onupdate=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc), server_default=text("NOW()"),
+        onupdate=lambda: datetime.now(timezone.utc),
     )
 
     __table_args__ = (
@@ -164,12 +164,12 @@ class SchichtZyklus(Base):
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False,
-        default=datetime.utcnow, server_default=text("NOW()"),
+        default=lambda: datetime.now(timezone.utc), server_default=text("NOW()"),
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False,
-        default=datetime.utcnow, server_default=text("NOW()"),
-        onupdate=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc), server_default=text("NOW()"),
+        onupdate=lambda: datetime.now(timezone.utc),
     )
 
     __table_args__ = (
@@ -230,12 +230,12 @@ class SchichtGruppe(Base):
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False,
-        default=datetime.utcnow, server_default=text("NOW()"),
+        default=lambda: datetime.now(timezone.utc), server_default=text("NOW()"),
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False,
-        default=datetime.utcnow, server_default=text("NOW()"),
-        onupdate=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc), server_default=text("NOW()"),
+        onupdate=lambda: datetime.now(timezone.utc),
     )
 
     __table_args__ = (
@@ -317,12 +317,12 @@ class SchichtZuordnung(Base):
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False,
-        default=datetime.utcnow, server_default=text("NOW()"),
+        default=lambda: datetime.now(timezone.utc), server_default=text("NOW()"),
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False,
-        default=datetime.utcnow, server_default=text("NOW()"),
-        onupdate=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc), server_default=text("NOW()"),
+        onupdate=lambda: datetime.now(timezone.utc),
     )
 
     __table_args__ = (
@@ -331,11 +331,15 @@ class SchichtZuordnung(Base):
             name="check_schicht_zuordnung_typ",
         ),
         # Ein Mitarbeiter kann denselben Tag zweimal zugeordnet bekommen
-        # (Frueh + kurz Spaet); Doppelung derselben Definition ist aber
-        # unzulaessig. Der Tausch-Race wird dadurch der Rang abgewinnen.
-        UniqueConstraint(
+        # (Frueh + kurz Spaet); dieselbe Definition ist nur einmal AKTIV
+        # zulaessig. Stornierte Zeilen zaehlen nicht, damit die erneute
+        # Zuordnung die alte per Storno ersetzen kann (#232). Den Tausch-Race
+        # (zwei Anforderungen derselben Schicht) faengt der Index ab.
+        Index(
+            "unique_schicht_zuordnung_aktiv_tenant_user_tag_def",
             "tenant_id", "user_id", "datum", "schicht_definition_id",
-            name="unique_schicht_zuordnung_tenant_user_tag_def",
+            unique=True,
+            postgresql_where=text("is_storniert = false"),
         ),
         Index(
             "ix_schicht_zuordnung_tenant_datum",

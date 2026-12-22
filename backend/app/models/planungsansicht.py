@@ -5,7 +5,7 @@ Gespeicherte Ansichten der Planungstafel: Filter, Farbmodus, Thema,
 Zoom und Zeilenhoehe als JSON-Blob, je Nutzer. Bewusst einfach —
 die Ansicht ist ein per-User Preset, kein geteiltes Objekt.
 """
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional, Dict
 from uuid import UUID, uuid4
 
@@ -52,15 +52,15 @@ class PlanungsAnsicht(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()")
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()"),
-        onupdate=datetime.utcnow
+        onupdate=lambda: datetime.now(timezone.utc)
     )
 
     # Rueckseite von Mitarbeiter.planungs_ansichten (back_populates)

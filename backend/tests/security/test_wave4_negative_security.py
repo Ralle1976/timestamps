@@ -90,6 +90,12 @@ def _patch_write_repos(monkeypatch, now: datetime) -> UUID:
     )
     monkeypatch.setattr(AuditRepo, "log", lambda self, **kw: _async_val(SimpleNamespace(id=uuid4())))
     monkeypatch.setattr(ZeiteintragRepo, "get", lambda self, **kw: _async_val(own_entry))
+    # The employment guard (#116) reads the employee row; without Postgres there is none
+    monkeypatch.setattr("app.routers.antraege.assert_antrag_im_beschaeftigungsfenster", lambda db, *args: _async_val(None))
+    # The vacation-account guard (#114) rejects a request without an account for the year;
+    # the payload assertions need the create path, so the account is stubbed.
+    monkeypatch.setattr("app.services.urlaubskonto_service.konto_holen", lambda db, *args, **kw: _async_val(SimpleNamespace(jahr=date.today().year)))
+    monkeypatch.setattr("app.services.urlaubskonto_service.konto_stand", lambda db, *args, **kw: _async_val({"verbleibend_tage": 30.0}))
     monkeypatch.setattr(AntragRepo, "create", lambda self, **kw: _async_val(SimpleNamespace(
         id=uuid4(), typ=kw["typ"], von_datum=kw["von_datum"], bis_datum=kw["bis_datum"],
         dauer_stunden=None, grund=kw["grund"], status=kw["status"], genehmigt_von=None,

@@ -40,7 +40,7 @@ export function WunschberichtAuswahl({ spec, angebot, onSpec }: WunschberichtAus
               aria-label={spalte.label}
               onClick={() => onSpec({ ...spec, spalten: toggle(spec.spalten, spalte.key) })}
             >
-              {spalte.aggregate && <span aria-hidden="true">Σ </span>}
+              {spalte.aggregate && <span aria-hidden="true" className="me-1">Σ</span>}
               {spalte.label}
             </Chip>
           ))}

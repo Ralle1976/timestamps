@@ -9,7 +9,7 @@ The customer evidence of an order is a PDF from approved rows only.
 Route order matters: /inbox and /kundennachweis are declared before /{id}.
 """
 import uuid
-from datetime import date
+from datetime import date, timezone
 from typing import Optional
 
 import structlog
@@ -34,7 +34,7 @@ from app.services.stundenzettel_regeln import StundenzettelFehler
 from app.services.stundenzettel_service import StundenzettelService
 from app.services.stundenzettel_workflow import StundenzettelWorkflow
 from app.utils.download_headers import content_disposition
-from app.utils.schichtpaarung import LOKALE_ZEITZONE, aware
+from app.utils.schichtpaarung import LOKALE_ZEITZONE
 from datetime import datetime
 
 logger = structlog.get_logger()
@@ -145,7 +145,7 @@ async def anlegen(
             tenant_id=tenant_id,
             user_id=current_user.user_id,
             kw_start=data.kw_start,
-            heute=aware(datetime.utcnow()).astimezone(LOKALE_ZEITZONE).date(),
+            heute=datetime.now(timezone.utc).astimezone(LOKALE_ZEITZONE).date(),
             **_audit_kontext(request),
         )
         await db.commit()

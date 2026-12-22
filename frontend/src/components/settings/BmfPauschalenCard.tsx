@@ -229,7 +229,7 @@ export const BmfPauschalenCard: React.FC = () => {
                   disabled={busy !== null}
                   onClick={() => dateiEingabe.current?.click()}
                 >
-                  <FileJson className="mr-2 h-4 w-4" aria-hidden="true" />
+                  <FileJson className="me-2 h-4 w-4" aria-hidden="true" />
                   JSON-Dokument importieren
                 </Button>
                 <Button
@@ -248,7 +248,7 @@ export const BmfPauschalenCard: React.FC = () => {
                     })
                   }
                 >
-                  <RefreshCw className="mr-2 h-4 w-4" aria-hidden="true" />
+                  <RefreshCw className="me-2 h-4 w-4" aria-hidden="true" />
                   Aus Quelle laden
                 </Button>
               </div>

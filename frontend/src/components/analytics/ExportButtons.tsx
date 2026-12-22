@@ -59,7 +59,7 @@ export const ExportButtons: React.FC<ExportButtonsProps> = ({
         aria-label={`${title} herunterladen`}
         className="min-h-[44px] flex-1 sm:flex-none"
       >
-        {aktiv !== art && <Icon className="mr-1.5 h-4 w-4" />}
+        <Icon className="me-1.5 h-4 w-4" aria-hidden="true" />
         {label}
       </Button>
     ))}

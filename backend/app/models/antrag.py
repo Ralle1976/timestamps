@@ -2,7 +2,7 @@
 TimeStamps Backend - Antrag (Request) Model
 Leave requests (vacation, sick leave, etc.)
 """
-from datetime import datetime, date
+from datetime import datetime, date, timezone
 from typing import Optional
 from decimal import Decimal
 from uuid import UUID, uuid4
@@ -90,6 +90,18 @@ class Antrag(Base):
     )
     ablehnungsgrund: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
 
+    # Storno (Aufhebung einer bereits erteilten Genehmigung, GoBD)
+    storniert_von: Mapped[Optional[UUID]] = mapped_column(
+        PostgreSQL_UUID(as_uuid=True),
+        ForeignKey("mitarbeiter.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    storniert_am: Mapped[Optional[datetime]] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+    storno_grund: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+
     # Gegenvorschlag (§12.4)
     gegenvorschlag_von_datum: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
     gegenvorschlag_bis_datum: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
@@ -109,15 +121,15 @@ class Antrag(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()")
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()"),
-        onupdate=datetime.utcnow
+        onupdate=lambda: datetime.now(timezone.utc)
     )
 
     # Relationships
@@ -145,7 +157,7 @@ class Antrag(Base):
             name="check_typ_values"
         ),
         CheckConstraint(
-            "status IN ('offen', 'gegenvorschlag', 'genehmigt', 'abgelehnt', 'zurückgezogen', 'angezeigt')",
+            "status IN ('offen', 'gegenvorschlag', 'genehmigt', 'abgelehnt', 'zurückgezogen', 'storniert', 'angezeigt')",
             name="check_status_values"
         ),
         Index('idx_antrag_user_status', 'user_id', 'status'),

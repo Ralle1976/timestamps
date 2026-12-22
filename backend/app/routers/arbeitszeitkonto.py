@@ -49,6 +49,7 @@ from app.schemas.arbeitszeitkonto import (
     RecalcRequest,
     RecalcResponse,
 )
+from app.services.arbeitszeitkonto_service import engster_jahresende, ueberstunden_salden_je_jahresende
 from app.services.arbzg_erweitert import ArbZGErweitertService
 from app.services.audit_history_helper import actor_role_for, record_change_history
 from app.services.ist_abgleich_service import IstAbgleichService
@@ -452,15 +453,14 @@ async def create_arbeitszeitkonto_bewegung(
     tenant_id: uuid.UUID = Depends(get_current_tenant_id),
     db: AsyncSession = Depends(get_db),
 ):
-    """Bucht eine Auszahlung oder Korrektur (+/- Stunden != 0) aufs Ueberstundenkonto."""
-    emp = (
-        await db.execute(
-            select(Mitarbeiter).where(
-                Mitarbeiter.tenant_id == tenant_id,
-                Mitarbeiter.id == data.user_id,
-            )
-        )
-    ).scalar_one_or_none()
+    """Bucht eine Auszahlung (-) oder Korrektur (+/- Stunden != 0) aufs Ueberstundenkonto."""
+    emp_stmt = select(Mitarbeiter).where(
+        Mitarbeiter.tenant_id == tenant_id,
+        Mitarbeiter.id == data.user_id,
+    )
+    if data.vorgangsart == "auszahlung":
+        emp_stmt = emp_stmt.with_for_update()
+    emp = (await db.execute(emp_stmt)).scalar_one_or_none()
     if emp is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Mitarbeiter nicht gefunden")
 
@@ -472,12 +472,27 @@ async def create_arbeitszeitkonto_bewegung(
     eff_monat = data.periode_monat or data.gueltig_am.month
     await _assert_monat_nicht_festgeschrieben(db, tenant_id, data.user_id, eff_jahr, eff_monat)
 
+    betrag_q = data.betrag.quantize(Decimal("0.01"))
+    if data.vorgangsart == "auszahlung":
+        salden = await ueberstunden_salden_je_jahresende(db, tenant_id, data.user_id)
+        grenz_jahr, grenz_saldo = engster_jahresende(salden, eff_jahr)
+        if grenz_saldo <= Decimal("0.00") or grenz_saldo + betrag_q < Decimal("0.00"):
+            verfuegbar = max(grenz_saldo, Decimal("0.00")).quantize(Decimal("0.01"))
+            raise HTTPException(
+                status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=(
+                    f"Auszahlung von {str(abs(betrag_q)).replace('.', ',')} Std "
+                    f"überschreitet den verfügbaren Überstunden-Saldo "
+                    f"({str(verfuegbar).replace('.', ',')} Std, Stand Ende {grenz_jahr})"
+                ),
+            )
+
     bewegung = KontoBewegung(
         tenant_id=tenant_id,
         user_id=data.user_id,
         konto_typ="ueberstunden",
         vorgangsart=data.vorgangsart,
-        betrag=data.betrag.quantize(Decimal("0.01")),
+        betrag=betrag_q,
         periode_jahr=eff_jahr,
         periode_monat=eff_monat,
         gueltig_am=data.gueltig_am,

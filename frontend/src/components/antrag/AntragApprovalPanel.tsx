@@ -1,16 +1,35 @@
 /**
  * AntragApprovalPanel Component
- * Genehmigen / Ablehnen / Gegenvorschlag für Admins und Kolonnenführer per Antrags-ID.
+ * Genehmigen / Ablehnen / Gegenvorschlag für Admins und Kolonnenführer
+ * mit Prüf-Kontext (Resturlaub, Beschäftigungsstatus/Austritt, Team-Kollisionen),
+ * DE-Datumsformat und verbindlichem Bestätigungsdialog vor Genehmigung.
  */
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { MessageSquare, RefreshCw, ShieldCheck } from 'lucide-react';
-import { Card, CardHeader, CardTitle, CardContent, Button, InlineAlert, Spinner } from '../common';
+import {
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  ConfirmDialog,
+  InlineAlert,
+  Spinner,
+} from '../common';
 import { useAntrag } from '../../hooks';
 import { useI18n } from '../../i18n';
-import { getAntraege, getErrorMessage } from '../../services';
+import { getAntraege, getAntragKontext, getErrorMessage } from '../../services';
+import { formatDate } from '../../utils';
 import toast from 'react-hot-toast';
-import type { AntragResponse, ApplicationType } from '../../types';
+import type { AntragPruefKontext, AntragResponse, ApplicationType } from '../../types';
+import { ANTRAG_TYP_LABELS } from './antragLabels';
+import { AntragAuswahl } from './AntragAuswahl';
+import { AntragGenehmigungsSperre } from './AntragGenehmigungsSperre';
+import { AntragGenehmigtStornoSection } from './AntragGenehmigtStornoSection';
+import { AntragKontextZusammenfassung } from './AntragKontextZusammenfassung';
+import { AntragPruefKontextCard, AntragWarnhinweise } from './AntragPruefKontextCard';
+import { gegenvorschlagMoeglich, hatKritischeWarnung, pruefKontextFuerAntrag, statusAnzeige } from './antragPruefKontext';
 
 const COUNTER_TYPES: Array<{ value: ApplicationType; label: string }> = [
   { value: 'urlaub', label: 'Urlaub (U)' },
@@ -23,8 +42,16 @@ export const AntragApprovalPanel: React.FC = () => {
   const { approve, reject, proposeCounter, isProcessing } = useAntrag();
   const { t } = useI18n();
   const [antragId, setAntragId] = useState('');
+  const [ansicht, setAnsicht] = useState<'offen' | 'genehmigt'>('offen');
   const [openRequests, setOpenRequests] = useState<AntragResponse[]>([]);
   const [loadingOpen, setLoadingOpen] = useState(true);
+  const [kontext, setKontext] = useState<AntragPruefKontext | null>(null);
+  const [loadingKontext, setLoadingKontext] = useState(false);
+  const [kontextErrorState, setKontextErrorState] = useState<{
+    antragId: string;
+    message: string;
+  } | null>(null);
+  const [confirmApproveOpen, setConfirmApproveOpen] = useState(false);
   const [ablehnungsgrund, setAblehnungsgrund] = useState('');
   const [showCounter, setShowCounter] = useState(false);
   const [counterTyp, setCounterTyp] = useState<ApplicationType>('urlaub');
@@ -32,21 +59,27 @@ export const AntragApprovalPanel: React.FC = () => {
   const [counterBis, setCounterBis] = useState('');
   const [counterGrund, setCounterGrund] = useState('');
   const [panelError, setPanelError] = useState<string | null>(null);
+  const genehmigenRef = useRef<HTMLButtonElement>(null);
+  const genehmigtRef = useRef<string | null>(null);
+  const kontextSeqRef = useRef(0);
+  const [fokusNachGenehmigung, setFokusNachGenehmigung] = useState(false);
 
   const loadOpen = useCallback(async () => {
     setLoadingOpen(true);
     try {
       const list = await getAntraege({ alle: true, statusFilter: 'offen' });
       setOpenRequests(list);
-      if (list.length > 0 && !antragId) {
-        setAntragId(list[0].id);
-      }
+      setAntragId((prev) => {
+        if (prev && list.some((r) => r.id === prev)) return prev;
+        return list.length > 0 ? list[0].id : '';
+      });
     } catch {
       setOpenRequests([]);
+      setAntragId('');
     } finally {
       setLoadingOpen(false);
     }
-  }, [antragId]);
+  }, []);
 
   useEffect(() => {
     void loadOpen();
@@ -54,14 +87,96 @@ export const AntragApprovalPanel: React.FC = () => {
 
   const trimmedId = antragId.trim();
   const idLooksValid = trimmedId.length >= 32;
+  const selectedRequest = openRequests.find((r) => r.id === trimmedId) ?? null;
+  const aktiverKontext = pruefKontextFuerAntrag(kontext, trimmedId);
+  const aktiverKontextError =
+    kontextErrorState && kontextErrorState.antragId === trimmedId
+      ? kontextErrorState.message
+      : null;
+  const kontextLaedt =
+    loadingKontext || (idLooksValid && aktiverKontext === null && aktiverKontextError === null);
 
-  const handleApprove = async () => {
+  // Ein "Trotzdem" gibt es hier nicht: das Backend verweigert die Genehmigung (409), wegen
+  // gebuchter Tage (#217) oder der Beschäftigung (#116). Ob, sagt erst der Kontext – solange er
+  // lädt, bleibt der Knopf lahm. Scheitert das Laden, geht der Knopf wieder: der Server lehnt
+  // dann mit dem Grund ab, und der steht in der Meldung.
+  const beschaeftigungsSperre = kontext?.beschaeftigungs_sperre_grund ?? null;
+  const genehmigungGesperrt = beschaeftigungsSperre !== null || kontext?.genehmigung_geblockt === true;
+  const genehmigenLahm = !idLooksValid || isProcessing || genehmigungGesperrt || loadingKontext;
+  // Wem die Beschäftigung fehlt, dem ist auch mit einem Gegenvorschlag nicht geholfen.
+  const gegenvorschlagLahm = !idLooksValid || isProcessing || !gegenvorschlagMoeglich(kontext);
+
+  // Nach einer Genehmigung springt die Auswahl auf den nächsten Antrag und hält Genehmigen lahm,
+  // bis dessen Kontext da ist. Ein lahm gelegter Knopf mit Fokus gibt den Fokus an die Seite her:
+  // der Fokus aus dem Dialog kommt zurück, sobald der Knopf wieder geht.
+  useEffect(() => {
+    if (!fokusNachGenehmigung || genehmigenLahm) return;
+    setFokusNachGenehmigung(false);
+    genehmigenRef.current?.focus({ preventScroll: true });
+  }, [fokusNachGenehmigung, genehmigenLahm]);
+
+  // Bleibt die Auswahl nach dem Nachladen auf demselben Antrag, gibt es keinen nächsten: nichts zurückzuholen.
+  useEffect(() => {
+    if (genehmigtRef.current === trimmedId) genehmigtRef.current = null;
+  }, [openRequests, trimmedId]);
+
+  useEffect(() => {
+    setConfirmApproveOpen(false);
+    const seq = ++kontextSeqRef.current;
+    if (!idLooksValid) {
+      genehmigtRef.current = null;
+      setKontext(null);
+      setKontextErrorState(null);
+      setLoadingKontext(false);
+      return;
+    }
+    const controller = new AbortController();
+    setKontext(null);
+    setLoadingKontext(true);
+    if (genehmigtRef.current !== null) {
+      genehmigtRef.current = null;
+      setFokusNachGenehmigung(true);
+    }
+    setKontextErrorState(null);
+    getAntragKontext(trimmedId, controller.signal)
+      .then((res) => {
+        if (!controller.signal.aborted && seq === kontextSeqRef.current) {
+          setKontext(res);
+        }
+      })
+      .catch((err) => {
+        if (controller.signal.aborted || seq !== kontextSeqRef.current) return;
+        const aborted =
+          typeof err === 'object' &&
+          err !== null &&
+          ((err as { name?: string }).name === 'CanceledError' ||
+            (err as { code?: string }).code === 'ERR_CANCELED' ||
+            (err as { name?: string }).name === 'AbortError');
+        if (!aborted) {
+          setKontext(null);
+          setKontextErrorState({ antragId: trimmedId, message: getErrorMessage(err) });
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted && seq === kontextSeqRef.current) {
+          setLoadingKontext(false);
+        }
+      });
+    return () => controller.abort();
+  }, [idLooksValid, trimmedId]);
+
+  const handleConfirmApprove = async () => {
     setPanelError(null);
     try {
       const updated = await approve(trimmedId);
-      toast.success(`Antrag (${updated.typ}) genehmigt`);
-      setAntragId('');
+      setConfirmApproveOpen(false);
+      genehmigtRef.current = trimmedId;
+      toast.success(
+        `Antrag (${ANTRAG_TYP_LABELS[updated.typ] ?? updated.typ}) vom ${formatDate(updated.von_datum)} genehmigt`
+      );
+      await loadOpen();
     } catch (error) {
+      setConfirmApproveOpen(false);
       setPanelError(getErrorMessage(error));
     }
   };
@@ -74,9 +189,9 @@ export const AntragApprovalPanel: React.FC = () => {
     }
     try {
       const updated = await reject(trimmedId, ablehnungsgrund.trim());
-      toast.success(`Antrag (${updated.typ}) abgelehnt`);
-      setAntragId('');
+      toast.success(`Antrag (${ANTRAG_TYP_LABELS[updated.typ] ?? updated.typ}) abgelehnt`);
       setAblehnungsgrund('');
+      await loadOpen();
     } catch (error) {
       setPanelError(getErrorMessage(error));
     }
@@ -100,15 +215,18 @@ export const AntragApprovalPanel: React.FC = () => {
         grund: counterGrund.trim(),
       });
       toast.success(t('antraege.counter.submitProposal'));
-      setAntragId('');
       setCounterVon('');
       setCounterBis('');
       setCounterGrund('');
       setShowCounter(false);
+      await loadOpen();
     } catch (error) {
       setPanelError(getErrorMessage(error));
     }
   };
+
+  const statusInfo = statusAnzeige(aktiverKontext, selectedRequest);
+  const hasCriticalWarning = hatKritischeWarnung(aktiverKontext);
 
   return (
     <Card variant="elevated">
@@ -120,10 +238,46 @@ export const AntragApprovalPanel: React.FC = () => {
       </CardHeader>
       <CardContent>
         <InlineAlert variant="info" className="mb-4">
-          Offenen Mitarbeiter-Antrag unten direkt anklicken und genehmigen, ablehnen oder einen
-          Gegenvorschlag senden. Krankmeldungen sind Anzeigen (§5 EFZG).
+          Offenen Mitarbeiter-Antrag auswählen und Kontextdaten (Resturlaub, Beschäftigungsstatus,
+          Team-Kollisionen, eigene Überschneidungen) vor der Bestätigung prüfen. Bereits genehmigte
+          Anträge lassen sich im Reiter „Genehmigte Anträge“ mit Begründung stornieren (GoBD).
+          Krankmeldungen sind Anzeigen (§5 EFZG).
         </InlineAlert>
 
+        <div className="mb-4 flex flex-wrap gap-2 border-b border-ink-border pb-2" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={ansicht === 'offen'}
+            data-testid="approval-tab-offen"
+            onClick={() => setAnsicht('offen')}
+            className={`min-h-[44px] rounded-md px-3.5 py-2 text-sm font-medium transition-colors ${
+              ansicht === 'offen'
+                ? 'bg-primary-600 text-primary-contrast'
+                : 'bg-surface text-ink hover:bg-surface-sunken'
+            }`}
+          >
+            Offene Anträge ({openRequests.length})
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={ansicht === 'genehmigt'}
+            data-testid="approval-tab-genehmigt"
+            onClick={() => setAnsicht('genehmigt')}
+            className={`min-h-[44px] rounded-md px-3.5 py-2 text-sm font-medium transition-colors ${
+              ansicht === 'genehmigt'
+                ? 'bg-primary-600 text-primary-contrast'
+                : 'bg-surface text-ink hover:bg-surface-sunken'
+            }`}
+          >
+            Genehmigte Anträge (Storno)
+          </button>
+        </div>
+
+        {ansicht === 'genehmigt' ? (
+          <AntragGenehmigtStornoSection />
+        ) : (
         <div className="space-y-4">
           <div>
             <div className="mb-1.5 flex items-center justify-between">
@@ -142,25 +296,27 @@ export const AntragApprovalPanel: React.FC = () => {
             {loadingOpen ? (
               <Spinner size="sm" />
             ) : openRequests.length > 0 ? (
-              <select
-                id="approval-select"
+              <AntragAuswahl
+                openRequests={openRequests}
                 value={antragId}
-                onChange={(e) => setAntragId(e.target.value)}
-                className="min-h-[44px] w-full rounded-md border border-ink-strong bg-surface px-3 py-2 text-sm text-ink"
-              >
-                {openRequests.map((req) => (
-                  <option key={req.id} value={req.id}>
-                    {req.mitarbeiter_name ?? 'Mitarbeiter'} · {req.typ.toUpperCase()} ({req.von_datum} – {req.bis_datum})
-                    {req.grund ? ` — ${req.grund}` : ''}
-                  </option>
-                ))}
-              </select>
+                onChange={setAntragId}
+              />
             ) : (
               <p className="rounded-md border border-ink-border bg-surface-canvas px-3 py-2 text-xs text-ink-muted">
                 Aktuell liegen keine offenen Anträge zur Entscheidung vor.
               </p>
             )}
           </div>
+
+          {selectedRequest && (
+            <AntragPruefKontextCard
+              kontext={aktiverKontext}
+              selectedRequest={selectedRequest}
+              statusInfo={statusInfo}
+              loadingKontext={kontextLaedt}
+              kontextError={aktiverKontextError}
+            />
+          )}
 
           <div>
             <label htmlFor="approval-grund" className="mb-1 block text-sm font-medium text-ink">
@@ -244,11 +400,21 @@ export const AntragApprovalPanel: React.FC = () => {
 
           {panelError && <InlineAlert variant="danger">{panelError}</InlineAlert>}
 
+          {genehmigungGesperrt && kontext && (
+            <AntragGenehmigungsSperre kontext={kontext} antrag={selectedRequest} />
+          )}
+
           <div className="flex flex-wrap gap-2">
             <Button
+              ref={genehmigenRef}
               variant="success"
-              onClick={handleApprove}
-              disabled={!idLooksValid || isProcessing}
+              data-testid="approval-open-confirm-btn"
+              aria-describedby={genehmigungGesperrt ? 'approval-gesperrt-hinweis' : undefined}
+              onClick={() => {
+                setPanelError(null);
+                setConfirmApproveOpen(true);
+              }}
+              disabled={genehmigenLahm}
               isLoading={isProcessing}
             >
               Genehmigen
@@ -256,7 +422,7 @@ export const AntragApprovalPanel: React.FC = () => {
             <Button
               variant="secondary"
               onClick={() => setShowCounter((v) => !v)}
-              disabled={!idLooksValid || isProcessing}
+              disabled={gegenvorschlagLahm}
             >
               <MessageSquare className="me-1.5 h-4 w-4" aria-hidden="true" />
               {t('antraege.counter.proposeBtn')}
@@ -270,7 +436,55 @@ export const AntragApprovalPanel: React.FC = () => {
             </Button>
           </div>
         </div>
+        )}
       </CardContent>
+
+      <ConfirmDialog
+        isOpen={confirmApproveOpen && selectedRequest !== null}
+        title={
+          hasCriticalWarning
+            ? 'Antrag trotz Warnhinweis genehmigen?'
+            : 'Antrag endgültig genehmigen?'
+        }
+        message={
+          selectedRequest ? (
+            <>
+              {aktiverKontext?.mitarbeiter_name ?? selectedRequest.mitarbeiter_name ?? 'Mitarbeiter'} ·{' '}
+              {ANTRAG_TYP_LABELS[selectedRequest.typ] ?? selectedRequest.typ} (
+              <span className="whitespace-nowrap">
+                {formatDate(selectedRequest.von_datum)} – {formatDate(selectedRequest.bis_datum)}
+              </span>
+              )
+            </>
+          ) : (
+            ''
+          )
+        }
+        confirmLabel={hasCriticalWarning ? 'Trotzdem genehmigen' : 'Ja, genehmigen'}
+        cancelLabel="Abbrechen"
+        confirmVariant="success"
+        isLoading={isProcessing}
+        onConfirm={() => void handleConfirmApprove()}
+        onCancel={() => setConfirmApproveOpen(false)}
+      >
+        {selectedRequest && (
+          <div className="space-y-2.5 text-xs" data-testid="approval-confirm-summary">
+            <AntragKontextZusammenfassung
+              kontext={aktiverKontext}
+              antrag={selectedRequest}
+              statusLabel={statusInfo.label}
+            />
+            {aktiverKontext && aktiverKontext.warnungen.length > 0 && (
+              <InlineAlert
+                variant={hasCriticalWarning ? 'danger' : 'warning'}
+                title={`Warnhinweise (${aktiverKontext.warnungen.length})`}
+              >
+                <AntragWarnhinweise warnungen={aktiverKontext.warnungen} />
+              </InlineAlert>
+            )}
+          </div>
+        )}
+      </ConfirmDialog>
     </Card>
   );
 };

@@ -156,7 +156,7 @@ export function WunschberichtFilterZeile({
         onClick={onEntfernen}
         className="text-danger-600 hover:bg-danger-50"
       >
-        <Trash2 className="h-4 w-4" aria-hidden="true" />
+        <Trash2 className="me-1.5 h-4 w-4" aria-hidden="true" />
         Entfernen
       </Button>
     </div>

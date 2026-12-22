@@ -3,7 +3,7 @@
 
 Loggt sich als Admin (via /auth/admin/login), Kolonnenfuehrer und Mitarbeiter
 ein, sammelt echte IDs aus der geseedeten DB und ruft JEDEN gemounteten
-GET-Endpunkt aus /openapi.json mit gueltigen Parametern auf (jahr=aktuelles Jahr,
+GET-Endpunkt aus /api/v1/openapi.json (oder SWEEP_OPENAPI_PATH) mit gueltigen Parametern auf (jahr=aktuelles Jahr,
 von/bis=laufender Monat/Woche, echte user_id/kolonne_id/auftrag_id/etc.).
 
 Exit-Code != 0 sobald auch nur ein einziger Endpunkt HTTP >= 500 liefert.
@@ -19,6 +19,7 @@ from datetime import date, timedelta
 from urllib.parse import urlencode
 
 BASE = os.environ.get("SWEEP_BASE_URL", "http://127.0.0.1:8000").rstrip("/")
+OPENAPI_PATH = "/" + os.environ.get("SWEEP_OPENAPI_PATH", "/api/v1/openapi.json").lstrip("/")
 DEMO_PW = os.environ.get("DEMO_SEED_PASSWORD", "")
 ADMIN_EMAIL = os.environ.get("SWEEP_ADMIN_EMAIL", "admin@demo.timestamps.local")
 FUEHRER_EMAIL = os.environ.get("SWEEP_FUEHRER_EMAIL", "kolonnenfuehrer@demo.timestamps.local")
@@ -144,9 +145,9 @@ def main() -> int:
         print("FEHLER: DEMO_SEED_PASSWORD nicht gesetzt.", file=sys.stderr)
         return 2
     today = date.today()
-    st, spec = http_call("GET", "/openapi.json")
+    st, spec = http_call("GET", OPENAPI_PATH)
     if st != 200 or "paths" not in spec:
-        print(f"FEHLER: /openapi.json nicht erreichbar ({st})", file=sys.stderr)
+        print(f"FEHLER: {OPENAPI_PATH} nicht erreichbar ({st})", file=sys.stderr)
         return 2
 
     admin_tok = login(ADMIN_EMAIL, DEMO_PW, admin=True)

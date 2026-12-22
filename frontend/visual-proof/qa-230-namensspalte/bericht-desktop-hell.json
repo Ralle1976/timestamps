@@ -1,0 +1,156 @@
+{
+ "workflow": {
+  "vorher": {
+   "scrollLeft": 0,
+   "scrollTop": 0,
+   "scrollWidth": 1076,
+   "clientWidth": 1076,
+   "nameBreite": 296.6,
+   "wertBreite": 88.1,
+   "freieBreite": 779.4,
+   "klebt": true,
+   "nameSichtbar": true,
+   "zeilenImBild": 7,
+   "namenFrei": 7,
+   "kopfFrei": true,
+   "nameHintergrund": {
+    "farbe": "rgb(255, 255, 255)",
+    "bild": "none"
+   },
+   "button": {
+    "left": 1253.6,
+    "right": 1372
+   },
+   "treffbar": true
+  },
+  "nachRechts": {
+   "scrollLeft": 0,
+   "scrollTop": 0,
+   "scrollWidth": 1076,
+   "clientWidth": 1076,
+   "nameBreite": 296.6,
+   "wertBreite": 88.1,
+   "freieBreite": 779.4,
+   "klebt": true,
+   "nameSichtbar": true,
+   "zeilenImBild": 7,
+   "namenFrei": 7,
+   "kopfFrei": true,
+   "nameHintergrund": {
+    "farbe": "rgb(255, 255, 255)",
+    "bild": "none"
+   },
+   "button": {
+    "left": 1253.6,
+    "right": 1372
+   },
+   "treffbar": true
+  },
+  "bearbeiten": {
+   "scrollLeft": 0,
+   "scrollTop": 0,
+   "scrollWidth": 1076,
+   "clientWidth": 1076,
+   "nameBreite": 296.6,
+   "wertBreite": 88.1,
+   "freieBreite": 779.4,
+   "klebt": true,
+   "nameSichtbar": true,
+   "zeilenImBild": 7,
+   "namenFrei": 7,
+   "kopfFrei": true,
+   "nameHintergrund": {
+    "farbe": "rgb(255, 255, 255)",
+    "bild": "linear-gradient(to right, rgba(253, 240, 231, 0.4), rgba(253, 240, 231, 0.4))"
+   },
+   "button": {
+    "left": 1253.6,
+    "right": 1372
+   },
+   "treffbar": true
+  },
+  "gespeichert": {
+   "scrollLeft": 0,
+   "scrollTop": 0,
+   "scrollWidth": 1076,
+   "clientWidth": 1076,
+   "nameBreite": 296.6,
+   "wertBreite": 88.1,
+   "freieBreite": 779.4,
+   "klebt": true,
+   "nameSichtbar": true,
+   "zeilenImBild": 7,
+   "namenFrei": 7,
+   "kopfFrei": true,
+   "nameHintergrund": {
+    "farbe": "rgb(255, 255, 255)",
+    "bild": "none"
+   },
+   "button": {
+    "left": 1253.6,
+    "right": 1372
+   },
+   "treffbar": true
+  },
+  "patch": {
+   "methode": "PATCH",
+   "pfad": "/urlaubskonten/k-003",
+   "body": {
+    "jahresanspruch_tage": 24,
+    "uebertrag_tage": 0,
+    "vertreter_id": null,
+    "eintrittsdatum": null,
+    "austrittsdatum": "2026-09-30",
+    "notiz": null
+   }
+  }
+ },
+ "senkrecht": {
+  "unten": {
+   "scrollLeft": 0,
+   "scrollTop": 421,
+   "scrollWidth": 1076,
+   "clientWidth": 1076,
+   "nameBreite": 296.6,
+   "wertBreite": 88.1,
+   "freieBreite": 779.4,
+   "klebt": true,
+   "nameSichtbar": false,
+   "zeilenImBild": 7,
+   "namenFrei": 7,
+   "kopfFrei": true,
+   "nameHintergrund": {
+    "farbe": "rgb(255, 255, 255)",
+    "bild": "none"
+   },
+   "button": {
+    "left": 1253.6,
+    "right": 1372
+   },
+   "treffbar": false
+  },
+  "zurueck": {
+   "scrollLeft": 0,
+   "scrollTop": 0,
+   "scrollWidth": 1076,
+   "clientWidth": 1076,
+   "nameBreite": 296.6,
+   "wertBreite": 88.1,
+   "freieBreite": 779.4,
+   "klebt": true,
+   "nameSichtbar": true,
+   "zeilenImBild": 7,
+   "namenFrei": 7,
+   "kopfFrei": true,
+   "nameHintergrund": {
+    "farbe": "rgb(255, 255, 255)",
+    "bild": "none"
+   },
+   "button": {
+    "left": 1253.6,
+    "right": 1372
+   },
+   "treffbar": true
+  }
+ }
+}

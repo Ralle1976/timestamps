@@ -20,6 +20,8 @@ def get_retention_info() -> Dict[str, str]:
         "zeiterfassung": "10 Jahre (HGB §257 - Buchhaltungsrelevant)",
         "antraege": "10 Jahre (HGB §257 - Buchhaltungsrelevant)",
         "arbeitszeitkonto": "10 Jahre (HGB §257 - Buchhaltungsrelevant)",
+        "urlaubskonto": "10 Jahre (HGB §257 - Buchhaltungsrelevant)",
+        "konto_bewegungen": "10 Jahre (HGB §257 / GoBD)",
         "stammdaten": "Bis Beendigung des Arbeitsverhältnisses + 10 Jahre",
         "audit_log": "3 Jahre (DSGVO Rechenschaftspflicht)",
         "gps_daten": "10 Jahre (Auto-Delete nach Ablauf)",
@@ -32,6 +34,8 @@ def get_legal_basis() -> Dict[str, str]:
         "antraege": "Art. 6 Abs. 1 lit. b DSGVO (Vertragserfüllung)",
         "stammdaten": "Art. 6 Abs. 1 lit. b DSGVO (Vertragserfüllung)",
         "arbeitszeitkonto": "Art. 6 Abs. 1 lit. b DSGVO (Vertragserfüllung) + Art. 6 Abs. 1 lit. c DSGVO (Rechtliche Verpflichtung - ArbZG)",
+        "urlaubskonto": "Art. 6 Abs. 1 lit. b DSGVO (Vertragserfüllung) + Art. 6 Abs. 1 lit. c DSGVO (Rechtliche Verpflichtung - BUrlG)",
+        "konto_bewegungen": "Art. 6 Abs. 1 lit. b DSGVO (Vertragserfüllung) + Art. 6 Abs. 1 lit. c DSGVO (Rechtliche Verpflichtung - HGB §257/GoBD)",
         "gps_daten": "Art. 6 Abs. 1 lit. a DSGVO (Einwilligung)",
         "audit_log": "Art. 6 Abs. 1 lit. f DSGVO (Berechtigtes Interesse - Sicherheit)",
     }
@@ -69,6 +73,12 @@ def get_data_usage_info() -> GDPRDataUsageInfo:
                 "data": "Urlaubs- und Krankheitsanträge",
                 "purpose": "Urlaubsverwaltung und Lohnabrechnung",
                 "legal_basis": "Art. 6 Abs. 1 lit. b DSGVO (Vertragserfüllung)",
+            },
+            {
+                "name": "Urlaubskonto & Kontobewegungen",
+                "data": "Jahresansprüche, Resturlaubsüberträge, Verfallsdaten sowie Überstunden- und Urlaubskonto-Buchungen",
+                "purpose": "Urlaubs- und Arbeitszeitkontenführung gemäß BUrlG und HGB §257",
+                "legal_basis": "Art. 6 Abs. 1 lit. b und lit. c DSGVO",
             },
             {
                 "name": "Audit-Log",

@@ -11,7 +11,7 @@ from datetime import date, datetime, timedelta, timezone
 import jwt
 
 from app.core.config import settings
-from app.main import app
+from tests.integration.db_support import USER_ID
 
 
 def _make_token(user_id, tenant_id) -> str:
@@ -43,12 +43,25 @@ def _antrag_payload(typ: str = "urlaub") -> dict:
     }
 
 
+def _konto_eroeffnen(client, admin_headers, jahr: int | None = None) -> None:
+    """Erstellt ein Urlaubskonto für den Test-User."""
+    if jahr is None:
+        jahr = date.today().year
+    anlage = client.post(
+        "/api/v1/urlaubskonten",
+        headers=admin_headers,
+        json={"user_id": str(USER_ID), "jahr": jahr, "jahresanspruch_tage": 30},
+    )
+    assert anlage.status_code == 201, anlage.text
+
+
 @pytest.mark.integration
 class TestCreateAntrag:
     """Test Suite für Antrag-Erstellung"""
 
-    def test_create_urlaub_status_offen(self, client, auth_headers):
+    def test_create_urlaub_status_offen(self, client, auth_headers, auth_headers_admin):
         """Test: Urlaubsantrag wird mit Status 'offen' angelegt"""
+        _konto_eroeffnen(client, auth_headers_admin)
         response = client.post(
             "/api/v1/antraege", headers=auth_headers, json=_antrag_payload("urlaub")
         )
@@ -79,6 +92,15 @@ class TestCreateAntrag:
         response = client.post("/api/v1/antraege", json=_antrag_payload())
         assert response.status_code in (401, 403)
 
+    def test_create_urlaub_ohne_konto_400(self, client, auth_headers):
+        """Test: Urlaubsantrag ohne Konto -> 400 (GitHub #114)"""
+        # No Urlaubskonto created - should fail with 400
+        response = client.post(
+            "/api/v1/antraege", headers=auth_headers, json=_antrag_payload("urlaub")
+        )
+        assert response.status_code == 400
+        assert "Kein Urlaubskonto" in response.json()["detail"]
+
 
 @pytest.mark.integration
 class TestApproveAntrag:
@@ -102,6 +124,7 @@ class TestApproveAntrag:
 
     def test_approve_urlaub_genehmigt(self, client, auth_headers, auth_headers_admin):
         """Test: Urlaubsantrag wird vom Admin genehmigt"""
+        _konto_eroeffnen(client, auth_headers_admin)
         create_response = client.post(
             "/api/v1/antraege", headers=auth_headers, json=_antrag_payload("urlaub")
         )
@@ -119,8 +142,9 @@ class TestApproveAntrag:
         assert data["genehmigt_am"] is not None
         assert data["genehmigt_von"] is not None
 
-    def test_approve_requires_admin(self, client, auth_headers):
+    def test_approve_requires_admin(self, client, auth_headers, auth_headers_admin):
         """Test: Nicht-Admin kann nicht genehmigen"""
+        _konto_eroeffnen(client, auth_headers_admin)
         create_response = client.post(
             "/api/v1/antraege", headers=auth_headers, json=_antrag_payload("urlaub")
         )
@@ -139,8 +163,9 @@ class TestApproveAntrag:
 class TestWithdrawAntrag:
     """Test Suite für Rückzug (Owner only)"""
 
-    def test_withdraw_urlaub_offen(self, client, auth_headers):
+    def test_withdraw_urlaub_offen(self, client, auth_headers, auth_headers_admin):
         """Test: Offener Urlaubsantrag wird zurückgezogen"""
+        _konto_eroeffnen(client, auth_headers_admin)
         create_response = client.post(
             "/api/v1/antraege", headers=auth_headers, json=_antrag_payload("urlaub")
         )
@@ -172,9 +197,10 @@ class TestListAntraege:
     """Test Suite für Listen und Tenant/User-Isolation"""
 
     def test_list_shows_only_own_antraege(
-        self, client, auth_headers, other_user_id, test_tenant_id
+        self, client, auth_headers, auth_headers_admin, other_user_id, test_tenant_id
     ):
         """Test: User sieht nur eigene Anträge"""
+        _konto_eroeffnen(client, auth_headers_admin)
         create_response = client.post(
             "/api/v1/antraege", headers=auth_headers, json=_antrag_payload("urlaub")
         )
@@ -200,9 +226,10 @@ class TestListAntraege:
         assert response.status_code == 422
 
     def test_get_foreign_antrag_404(
-        self, client, auth_headers, other_user_id, test_tenant_id
+        self, client, auth_headers, auth_headers_admin, other_user_id, test_tenant_id
     ):
         """Test: Fremder Antrag liefert 404 (kein Informations-Leak)"""
+        _konto_eroeffnen(client, auth_headers_admin)
         create_response = client.post(
             "/api/v1/antraege", headers=auth_headers, json=_antrag_payload("urlaub")
         )
@@ -216,3 +243,71 @@ class TestListAntraege:
         )
 
         assert response.status_code == 404
+
+
+@pytest.mark.integration
+class TestParalleleGenehmigung307:
+    """Echter PostgreSQL-Race-Test fuer gleichzeitige Antragsgenehmigung (#307)."""
+
+    def test_gleichzeitige_genehmigung_liefert_einmal_200_einmal_409_und_einen_audit_eintrag(
+        self, client, auth_headers, auth_headers_admin
+    ):
+        from concurrent.futures import ThreadPoolExecutor
+        import threading
+        from tests.integration.db_support import connect
+
+        _konto_eroeffnen(client, auth_headers_admin)
+        create_response = client.post(
+            "/api/v1/antraege", headers=auth_headers, json=_antrag_payload("urlaub")
+        )
+        assert create_response.status_code == 201, create_response.text
+        antrag_id = create_response.json()["id"]
+
+        barrier = threading.Barrier(2)
+
+        def _approve():
+            barrier.wait(timeout=10)
+            return client.patch(
+                f"/api/v1/antraege/{antrag_id}/approve",
+                headers=auth_headers_admin,
+                json={"status": "genehmigt"},
+            )
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            f1 = pool.submit(_approve)
+            f2 = pool.submit(_approve)
+            responses = [f1.result(timeout=20), f2.result(timeout=20)]
+
+        statuses = sorted(r.status_code for r in responses)
+        assert statuses == [200, 409], [(r.status_code, r.text) for r in responses]
+        conflict_resp = next(r for r in responses if r.status_code == 409)
+        assert "bereits bearbeitet" in conflict_resp.json()["detail"].lower()
+
+        # Sequenzieller Nachzügler muss ebenfalls 409 liefern
+        seq_resp = client.patch(
+            f"/api/v1/antraege/{antrag_id}/approve",
+            headers=auth_headers_admin,
+            json={"status": "genehmigt"},
+        )
+        assert seq_resp.status_code == 409
+
+        conn = connect()
+        try:
+            with conn.cursor() as cur:
+                cur.execute(
+                    "SELECT COUNT(*) FROM audit_log WHERE entitaet_id = %s AND aktion = 'approve_antrag'",
+                    (antrag_id,),
+                )
+                assert cur.fetchone()[0] == 1
+                cur.execute(
+                    "SELECT COUNT(*) FROM audit_log WHERE entitaet_id = %s",
+                    (antrag_id,),
+                )
+                assert cur.fetchone()[0] == 2
+                cur.execute(
+                    "SELECT COUNT(*) FROM audit_change_history WHERE entity_id = %s AND action = 'APPROVE'",
+                    (antrag_id,),
+                )
+                assert cur.fetchone()[0] == 1
+        finally:
+            conn.close()

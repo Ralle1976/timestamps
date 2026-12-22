@@ -2,7 +2,7 @@
 TimeStamps Backend - Mutterschutz (Maternity Protection) Models
 MuSchG (Mutterschutzgesetz) compliance models for maternity protection
 """
-from datetime import datetime, date
+from datetime import datetime, date, timezone
 from typing import Optional, List, Dict, Any
 from enum import Enum as PyEnum
 from uuid import UUID, uuid4
@@ -15,7 +15,11 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.dialects.postgresql import UUID as PostgreSQL_UUID
 
-from app.db.database import Base
+from app.db.unmigrated import UnmigratedBase
+from app.models.mitarbeiter import Mitarbeiter
+from app.models.tenant import Tenant
+
+# No migration creates these tables, so they stay out of Base.metadata (see app/db/unmigrated.py).
 
 
 class MutterschutzStatus(PyEnum):
@@ -31,7 +35,7 @@ class BeschaeftigungsverbotTyp(PyEnum):
     BETRIEBLICH = "BETRIEBLICH"  # Operational employment ban
 
 
-class MutterschutzProfil(Base):
+class MutterschutzProfil(UnmigratedBase):
     """
     MutterschutzProfil Model - Maternity protection profile for employees.
     
@@ -51,13 +55,13 @@ class MutterschutzProfil(Base):
     # Foreign Keys
     tenant_id: Mapped[UUID] = mapped_column(
         PostgreSQL_UUID(as_uuid=True),
-        ForeignKey("tenants.id", ondelete="CASCADE"),
+        ForeignKey(Tenant.__table__.c.id, ondelete="CASCADE"),
         nullable=False,
         index=True
     )
     employee_id: Mapped[UUID] = mapped_column(
         PostgreSQL_UUID(as_uuid=True),
-        ForeignKey("mitarbeiter.id", ondelete="CASCADE"),
+        ForeignKey(Mitarbeiter.__table__.c.id, ondelete="CASCADE"),
         nullable=False,
         unique=True,
         index=True
@@ -112,27 +116,18 @@ class MutterschutzProfil(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()")
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()"),
-        onupdate=datetime.utcnow
+        onupdate=lambda: datetime.now(timezone.utc)
     )
 
     # Relationships
-    tenant: Mapped["Tenant"] = relationship(
-        "Tenant",
-        back_populates="mutterschutz_profile"
-    )
-    mitarbeiter: Mapped["Mitarbeiter"] = relationship(
-        "Mitarbeiter",
-        back_populates="mutterschutz_profil",
-        single_parent=True
-    )
     beschaeftigungsverbote: Mapped[List["Beschaeftigungsverbot"]] = relationship(
         "Beschaeftigungsverbot",
         back_populates="mutterschutz_profil",
@@ -180,7 +175,7 @@ class MutterschutzProfil(Base):
         return (self.schutzfrist_ende - self.schutzfrist_beginn).days
 
 
-class Beschaeftigungsverbot(Base):
+class Beschaeftigungsverbot(UnmigratedBase):
     """
     Beschaeftigungsverbot Model - Employment ban during maternity protection.
     
@@ -200,13 +195,13 @@ class Beschaeftigungsverbot(Base):
     # Foreign Keys
     tenant_id: Mapped[UUID] = mapped_column(
         PostgreSQL_UUID(as_uuid=True),
-        ForeignKey("tenants.id", ondelete="CASCADE"),
+        ForeignKey(Tenant.__table__.c.id, ondelete="CASCADE"),
         nullable=False,
         index=True
     )
     employee_id: Mapped[UUID] = mapped_column(
         PostgreSQL_UUID(as_uuid=True),
-        ForeignKey("mitarbeiter.id", ondelete="CASCADE"),
+        ForeignKey(Mitarbeiter.__table__.c.id, ondelete="CASCADE"),
         nullable=False,
         index=True
     )
@@ -248,7 +243,7 @@ class Beschaeftigungsverbot(Base):
     # Additional Information
     genehmigt_von: Mapped[Optional[UUID]] = mapped_column(
         PostgreSQL_UUID(as_uuid=True),
-        ForeignKey("mitarbeiter.id", ondelete="SET NULL"),
+        ForeignKey(Mitarbeiter.__table__.c.id, ondelete="SET NULL"),
         nullable=True,
         index=True,
         comment="Approved by (supervisor/admin)"
@@ -263,32 +258,18 @@ class Beschaeftigungsverbot(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()")
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()"),
-        onupdate=datetime.utcnow
+        onupdate=lambda: datetime.now(timezone.utc)
     )
 
     # Relationships
-    tenant: Mapped["Tenant"] = relationship(
-        "Tenant",
-        back_populates="beschaeftigungsverbote"
-    )
-    mitarbeiter: Mapped["Mitarbeiter"] = relationship(
-        "Mitarbeiter",
-        foreign_keys=[employee_id],
-        back_populates="beschaeftigungsverbote_employee"
-    )
-    genehmiger: Mapped[Optional["Mitarbeiter"]] = relationship(
-        "Mitarbeiter",
-        foreign_keys=[genehmigt_von],
-        back_populates="genehmigte_beschaeftigungsverbote"
-    )
     mutterschutz_profil: Mapped["MutterschutzProfil"] = relationship(
         "MutterschutzProfil",
         back_populates="beschaeftigungsverbote"
@@ -327,7 +308,7 @@ class Beschaeftigungsverbot(Base):
         return (self.bis_datum - self.von_datum).days
 
 
-class Stillzeit(Base):
+class Stillzeit(UnmigratedBase):
     """
     Stillzeit Model - Breastfeeding period tracking.
     
@@ -347,13 +328,13 @@ class Stillzeit(Base):
     # Foreign Keys
     tenant_id: Mapped[UUID] = mapped_column(
         PostgreSQL_UUID(as_uuid=True),
-        ForeignKey("tenants.id", ondelete="CASCADE"),
+        ForeignKey(Tenant.__table__.c.id, ondelete="CASCADE"),
         nullable=False,
         index=True
     )
     employee_id: Mapped[UUID] = mapped_column(
         PostgreSQL_UUID(as_uuid=True),
-        ForeignKey("mitarbeiter.id", ondelete="CASCADE"),
+        ForeignKey(Mitarbeiter.__table__.c.id, ondelete="CASCADE"),
         nullable=False,
         index=True
     )
@@ -379,7 +360,7 @@ class Stillzeit(Base):
     erfasst_um: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()"),
         comment="Timestamp when breastfeeding was recorded"
     )
@@ -395,26 +376,18 @@ class Stillzeit(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()")
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()"),
-        onupdate=datetime.utcnow
+        onupdate=lambda: datetime.now(timezone.utc)
     )
 
     # Relationships
-    tenant: Mapped["Tenant"] = relationship(
-        "Tenant",
-        back_populates="stillzeiten"
-    )
-    mitarbeiter: Mapped["Mitarbeiter"] = relationship(
-        "Mitarbeiter",
-        back_populates="stillzeiten"
-    )
     mutterschutz_profil: Mapped["MutterschutzProfil"] = relationship(
         "MutterschutzProfil",
         back_populates="stillzeiten"
@@ -434,7 +407,7 @@ class Stillzeit(Base):
         return f"<Stillzeit(id={self.id}, employee_id={self.employee_id}, datum={self.datum}, dauer_minuten={self.dauer_minuten})>"
 
 
-class Gefaehrdungsbeurteilung(Base):
+class Gefaehrdungsbeurteilung(UnmigratedBase):
     """
     Gefaehrdungsbeurteilung Model - Risk assessment for pregnant employees.
     
@@ -454,13 +427,13 @@ class Gefaehrdungsbeurteilung(Base):
     # Foreign Keys
     tenant_id: Mapped[UUID] = mapped_column(
         PostgreSQL_UUID(as_uuid=True),
-        ForeignKey("tenants.id", ondelete="CASCADE"),
+        ForeignKey(Tenant.__table__.c.id, ondelete="CASCADE"),
         nullable=False,
         index=True
     )
     employee_id: Mapped[UUID] = mapped_column(
         PostgreSQL_UUID(as_uuid=True),
-        ForeignKey("mitarbeiter.id", ondelete="CASCADE"),
+        ForeignKey(Mitarbeiter.__table__.c.id, ondelete="CASCADE"),
         nullable=False,
         index=True
     )
@@ -490,7 +463,7 @@ class Gefaehrdungsbeurteilung(Base):
     )
     genehmigt_von: Mapped[Optional[UUID]] = mapped_column(
         PostgreSQL_UUID(as_uuid=True),
-        ForeignKey("mitarbeiter.id", ondelete="SET NULL"),
+        ForeignKey(Mitarbeiter.__table__.c.id, ondelete="SET NULL"),
         nullable=True,
         index=True,
         comment="Approved by (supervisor/safety officer)"
@@ -524,32 +497,18 @@ class Gefaehrdungsbeurteilung(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()")
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()"),
-        onupdate=datetime.utcnow
+        onupdate=lambda: datetime.now(timezone.utc)
     )
 
     # Relationships
-    tenant: Mapped["Tenant"] = relationship(
-        "Tenant",
-        back_populates="gefaehrdungsbeurteilungen"
-    )
-    mitarbeiter: Mapped["Mitarbeiter"] = relationship(
-        "Mitarbeiter",
-        foreign_keys=[employee_id],
-        back_populates="gefaehrdungsbeurteilungen_employee"
-    )
-    beurteiler: Mapped[Optional["Mitarbeiter"]] = relationship(
-        "Mitarbeiter",
-        foreign_keys=[genehmigt_von],
-        back_populates="genehmigte_gefaehrdungsbeurteilungen"
-    )
     mutterschutz_profil: Mapped["MutterschutzProfil"] = relationship(
         "MutterschutzProfil",
         back_populates="gefaehrdungsbeurteilungen"

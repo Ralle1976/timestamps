@@ -6,7 +6,7 @@ Mandantenspezifische Custom-Attribute fuer Mitarbeiter & Auftraege
 """
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timezone
 import re
 from typing import Any, Dict, List, Literal, Optional
 import uuid
@@ -691,7 +691,7 @@ async def upsert_werte(
         else:
             row.wert_text = w_text
             row.wert_bool = w_bool
-            row.updated_at = datetime.utcnow()
+            row.updated_at = datetime.now(timezone.utc)
         await db.flush()
         out.append(_wert_response(row, defn))
 

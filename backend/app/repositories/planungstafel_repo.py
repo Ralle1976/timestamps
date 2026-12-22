@@ -5,7 +5,7 @@ Kapselt DB-Zugriffe fuer die Planungstafel. Multi-Tenancy: jede Query
 erzwingt den tenant_id-Filter. Schreib-Operationen flushen nur —
 Commit + AuditLog macht der Router atomar (Muster kolonne_repo).
 """
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Dict, List, Optional, Sequence
 from uuid import UUID
@@ -324,7 +324,7 @@ class PlanungstafelRepo(AuftragsDockQueries):
         await self.session.flush()
 
     async def touch_monitor_geraet(self, geraet: MonitorGeraet) -> None:
-        geraet.letzter_zugriff = datetime.utcnow()
+        geraet.letzter_zugriff = datetime.now(timezone.utc)
         await self.session.flush()
 
     async def get_tenant_settings(self, *, tenant_id: UUID):

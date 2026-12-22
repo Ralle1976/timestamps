@@ -24,13 +24,7 @@ import time
 from typing import Dict, List, Optional, Tuple
 from zoneinfo import ZoneInfo
 
-from app.core.ssrf import (
-    BLOCKED_HOST_SUFFIXES as _BLOCKED_SUFFIXES,
-    HOSTNAME_RE as _HOSTNAME_RE,
-    is_public_ip as _is_public_ip,
-    resolve_public_targets,
-    validate_public_hostname,
-)
+from app.core.ssrf import resolve_public_targets, validate_public_hostname
 from app.utils.schichtpaarung import resolve_zeitzone
 
 NTP_EPOCH_DELTA = 2208988800  # Sekunden zwischen 1900-01-01 und 1970-01-01

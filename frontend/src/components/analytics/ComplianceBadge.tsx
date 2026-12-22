@@ -45,11 +45,17 @@ export const ComplianceBadge: React.FC<ComplianceBadgeProps> = ({
         STYLES[status],
         className
       )}
-      aria-label={`Compliance: ${label}`}
+      role={compact ? 'img' : undefined}
+      aria-label={compact ? `Compliance: ${label}` : undefined}
       title={title}
     >
-      <Icon className="h-3.5 w-3.5 shrink-0" />
-      {!compact && label}
+      <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+      {!compact && (
+        <>
+          <span className="sr-only">Compliance: </span>
+          {label}
+        </>
+      )}
     </span>
   );
 };

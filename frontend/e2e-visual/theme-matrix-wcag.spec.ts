@@ -5,6 +5,7 @@
  * Unter saas_modern zusätzlich der Rahmen-Guard (#99): deklarierte Rahmenfarben bleiben.
  */
 import { test, expect } from '@playwright/test';
+import { a11yRuleVerstoesse } from './a11y-rules-guard';
 import { kontrastVerstoesse } from './kontrast-audit';
 import { rahmenUeberschrieben } from './rahmenfarben-guard';
 import { ADMIN_USER, MA_USER, TENANT, installThemeMatrixMock } from './theme-matrix-mock';
@@ -60,6 +61,7 @@ test.describe('Theme Matrix WCAG Regression Gate (Wave 5D)', () => {
         expect(await kontrastVerstoesse(adminPage, 'header'), 'header').toEqual([]);
         expect(await kontrastVerstoesse(adminPage, '[data-testid="design-branding-card"]'), 'design card').toEqual([]);
         expect(await rahmenUeberschrieben(adminPage), '/einstellungen').toEqual([]);
+        expect(await a11yRuleVerstoesse(adminPage, 'main'), '/einstellungen a11y').toEqual([]);
 
         await adminPage.goto('/kalender?ansicht=matrix', { waitUntil: 'domcontentloaded' });
         await adminPage.locator('table').getByText('Max Mustermann').first().waitFor({ state: 'visible' });
@@ -72,6 +74,7 @@ test.describe('Theme Matrix WCAG Regression Gate (Wave 5D)', () => {
         await adminPage.locator('table').getByText('Erika Beispiel').first().waitFor({ state: 'visible' });
         expect(await kontrastVerstoesse(adminPage, 'main'), '/auswertung').toEqual([]);
         expect(await rahmenUeberschrieben(adminPage), '/auswertung').toEqual([]);
+        expect(await a11yRuleVerstoesse(adminPage, 'main'), '/auswertung a11y').toEqual([]);
 
         await maPage.goto('/dashboard', { waitUntil: 'domcontentloaded' });
         await maPage.getByTestId('assigned-erfassungsmodus-banner').waitFor({ state: 'visible' });

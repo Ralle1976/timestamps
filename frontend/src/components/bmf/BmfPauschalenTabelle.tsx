@@ -111,7 +111,12 @@ export const BmfPauschalenTabelle: React.FC<Props> = ({ pauschalen, stand = null
         </div>
       )}
 
-      <div className="mt-2 max-h-[22rem] overflow-auto rounded-md border border-ink-border">
+      <div
+        tabIndex={0}
+        role="region"
+        aria-label="Ländersätze der BMF-Pauschalen"
+        className="mt-2 max-h-[22rem] overflow-auto rounded-md border border-ink-border"
+      >
         <table
           className="w-full min-w-[30rem] text-sm"
           aria-label="Ländersätze der BMF-Pauschalen"

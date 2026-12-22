@@ -6,6 +6,7 @@ hashes stored on mitarbeiter and issues self-hosted JWTs (sub=mitarbeiter.id,
 compatible with core/identity.py). HTTP status mapping lives in the
 router, this module stays transport-agnostic.
 """
+from datetime import datetime, timedelta, timezone
 from typing import List, Optional
 from uuid import UUID
 
@@ -13,6 +14,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from app.core.config import settings
 from app.core.identity import resolve_mitarbeiter
 from app.core.security import create_tokens_for_user, hash_password
 from app.models.mitarbeiter import Mitarbeiter
@@ -60,16 +62,39 @@ async def load_by_sub(db: AsyncSession, sub: UUID) -> Optional[Mitarbeiter]:
     return await resolve_mitarbeiter(db, sub, claim_tenant_id=None)
 
 
-def build_token_pair(mitarbeiter: Mitarbeiter) -> dict:
+def build_token_pair(
+    mitarbeiter: Mitarbeiter,
+    *,
+    max_expires_at: Optional[datetime] = None,
+) -> dict:
     """Access+refresh pair for a mitarbeiter. sub=mitarbeiter.id keeps
     the tokens compatible with resolve_mitarbeiter (id fallback); the
-    refresh token embeds the current token_version for revocation."""
+    refresh token embeds the current token_version for revocation.
+
+    When ``max_expires_at`` is provided (e.g. demo sandboxes), both access
+    and refresh token lifetimes are capped to that deadline.
+    """
+    access_delta: Optional[timedelta] = None
+    refresh_delta: Optional[timedelta] = None
+    if max_expires_at is not None:
+        deadline = (
+            max_expires_at.replace(tzinfo=timezone.utc)
+            if max_expires_at.tzinfo is None
+            else max_expires_at
+        )
+        remaining = deadline - datetime.now(timezone.utc)
+        if remaining.total_seconds() <= 0:
+            raise ValueError("Token lifetime deadline has already passed")
+        access_delta = min(timedelta(minutes=settings.JWT_ACCESS_TOKEN_EXPIRE_MINUTES), remaining)
+        refresh_delta = min(timedelta(days=settings.JWT_REFRESH_TOKEN_EXPIRE_DAYS), remaining)
     return create_tokens_for_user(
         user_id=str(mitarbeiter.id),
         tenant_id=str(mitarbeiter.tenant_id),
         email=mitarbeiter.email,
         role=mitarbeiter.rolle or "mitarbeiter",
         token_version=mitarbeiter.token_version or 0,
+        access_expires_delta=access_delta,
+        refresh_expires_delta=refresh_delta,
     )
 
 

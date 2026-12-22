@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { translateKey } from '../core';
 
 const LOCALES = ['de', 'en', 'pl', 'tr', 'el', 'ar'] as const;
 const LOCALES_DIR = path.resolve(import.meta.dirname, '../../locales');
@@ -141,6 +142,14 @@ describe('i18n locale parity & TimeStamps branding', () => {
       'theme.presets.obsidian_gold.desc',
       'theme.presets.alpin_graphit.name',
       'theme.presets.alpin_graphit.desc',
+      'common.shiftBack30',
+      'common.shiftForward30',
+      'analytics.customReport.title',
+      'analytics.customReport.subtitle',
+      'audit.forensicTimeline.title',
+      'audit.forensicTimeline.subtitle',
+      'hilfe.legalCompass.systemEvidence',
+      'hilfe.legalCompass.openBoundary',
     ];
 
     for (const locale of LOCALES) {
@@ -150,5 +159,12 @@ describe('i18n locale parity & TimeStamps branding', () => {
       }
       expect(map.get('brand.appName')).toBe('TimeStamps');
     }
+  });
+
+  it('keeps Latin-led Arabic strings RTL-anchored while leaving pure ASCII brands LTR (#276)', () => {
+    expect(translateKey('ar', 'nav.items.integrationen').startsWith('\u200F')).toBe(true);
+    expect(translateKey('ar', 'gps.analytics.tabLabel').startsWith('\u200F')).toBe(true);
+    expect(translateKey('ar', 'common.shiftBack30').startsWith('\u200F')).toBe(false);
+    expect(translateKey('ar', 'brand.appName')).toBe('TimeStamps');
   });
 });

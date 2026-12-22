@@ -1,0 +1,279 @@
+{
+  "mein-stand": {
+    "werte": [
+      "30,0",
+      "30,0",
+      "0,0",
+      "0,0",
+      "30,5",
+      "-0,5"
+    ],
+    "karten": [
+      {
+        "key": "Jahresanspruch",
+        "x": 288,
+        "y": 273,
+        "breite": 177,
+        "zahl": "30,0",
+        "ueberstand": -67,
+        "gleicheZeile": true,
+        "labelZeilen": 1
+      },
+      {
+        "key": "Anspruch anteilig",
+        "x": 477,
+        "y": 273,
+        "breite": 177,
+        "zahl": "30,0",
+        "ueberstand": -68,
+        "gleicheZeile": true,
+        "labelZeilen": 1
+      },
+      {
+        "key": "Übertrag Vorjahr",
+        "x": 665,
+        "y": 273,
+        "breite": 177,
+        "zahl": "0,0",
+        "ueberstand": -81,
+        "gleicheZeile": true,
+        "labelZeilen": 1
+      },
+      {
+        "key": "Korrekturen (+/-)",
+        "x": 854,
+        "y": 273,
+        "breite": 177,
+        "zahl": "0,0",
+        "ueberstand": -81,
+        "gleicheZeile": true,
+        "labelZeilen": 1
+      },
+      {
+        "key": "Verbraucht",
+        "x": 1043,
+        "y": 273,
+        "breite": 177,
+        "zahl": "30,5",
+        "ueberstand": -68,
+        "gleicheZeile": true,
+        "labelZeilen": 1
+      },
+      {
+        "key": "Verbleibend",
+        "x": 1231,
+        "y": 273,
+        "breite": 177,
+        "zahl": "-0,5",
+        "ueberstand": -69,
+        "gleicheZeile": true,
+        "labelZeilen": 1
+      }
+    ],
+    "zeilen": 1,
+    "seitenUeberlauf": 0,
+    "deckt": null
+  },
+  "kontenliste": {
+    "badge": "Ausgeschieden",
+    "badgeFrei": true,
+    "seitenUeberlauf": 0
+  },
+  "kollisionen-und-matrix": {
+    "matrix": {
+      "von": "2026-12-14",
+      "bis": "2026-12-27"
+    },
+    "tooltip": "Anna Aktiv: Urlaub (U)\nLohn-Wertung: Bezahlt · mindert Urlaubskonto\nStatus: genehmigt\n14.12.2026 – 15.12.2026\nACHTUNG: Team-Kollision an diesem Tag!",
+    "kollision": "14.12.2026 Kolonne Nord: Anna Aktiv, Ben Bande",
+    "liste": "Anna Aktiv Urlaub: 04.01.2027 – 08.01.2027 Vera Vertreterin Überstundenabbau: 06.01.2027 – 06.01.2027 Ihr Vertreter"
+  },
+  "raster": {
+    "1024": [
+      {
+        "key": "Jahresanspruch",
+        "x": 104,
+        "y": 332,
+        "breite": 138,
+        "zahl": "30,0",
+        "ueberstand": -29,
+        "gleicheZeile": true,
+        "labelZeilen": 1
+      },
+      {
+        "key": "Anspruch anteilig",
+        "x": 254,
+        "y": 332,
+        "breite": 138,
+        "zahl": "30,0",
+        "ueberstand": -29,
+        "gleicheZeile": true,
+        "labelZeilen": 1
+      },
+      {
+        "key": "Übertrag Vorjahr",
+        "x": 404,
+        "y": 332,
+        "breite": 138,
+        "zahl": "0,0",
+        "ueberstand": -42,
+        "gleicheZeile": true,
+        "labelZeilen": 1
+      },
+      {
+        "key": "Korrekturen (+/-)",
+        "x": 554,
+        "y": 332,
+        "breite": 138,
+        "zahl": "0,0",
+        "ueberstand": -42,
+        "gleicheZeile": true,
+        "labelZeilen": 1
+      },
+      {
+        "key": "Verbraucht",
+        "x": 704,
+        "y": 332,
+        "breite": 138,
+        "zahl": "30,5",
+        "ueberstand": -29,
+        "gleicheZeile": true,
+        "labelZeilen": 1
+      },
+      {
+        "key": "Verbleibend",
+        "x": 854,
+        "y": 332,
+        "breite": 138,
+        "zahl": "-0,5",
+        "ueberstand": -31,
+        "gleicheZeile": true,
+        "labelZeilen": 1
+      }
+    ],
+    "1280": [
+      {
+        "key": "Jahresanspruch",
+        "x": 288,
+        "y": 273,
+        "breite": 150,
+        "zahl": "30,0",
+        "ueberstand": -41,
+        "gleicheZeile": true,
+        "labelZeilen": 1
+      },
+      {
+        "key": "Anspruch anteilig",
+        "x": 450,
+        "y": 273,
+        "breite": 150,
+        "zahl": "30,0",
+        "ueberstand": -41,
+        "gleicheZeile": true,
+        "labelZeilen": 1
+      },
+      {
+        "key": "Übertrag Vorjahr",
+        "x": 612,
+        "y": 273,
+        "breite": 150,
+        "zahl": "0,0",
+        "ueberstand": -54,
+        "gleicheZeile": true,
+        "labelZeilen": 1
+      },
+      {
+        "key": "Korrekturen (+/-)",
+        "x": 774,
+        "y": 273,
+        "breite": 150,
+        "zahl": "0,0",
+        "ueberstand": -54,
+        "gleicheZeile": true,
+        "labelZeilen": 1
+      },
+      {
+        "key": "Verbraucht",
+        "x": 936,
+        "y": 273,
+        "breite": 150,
+        "zahl": "30,5",
+        "ueberstand": -41,
+        "gleicheZeile": true,
+        "labelZeilen": 1
+      },
+      {
+        "key": "Verbleibend",
+        "x": 1098,
+        "y": 273,
+        "breite": 150,
+        "zahl": "-0,5",
+        "ueberstand": -43,
+        "gleicheZeile": true,
+        "labelZeilen": 1
+      }
+    ],
+    "1440": [
+      {
+        "key": "Jahresanspruch",
+        "x": 288,
+        "y": 273,
+        "breite": 177,
+        "zahl": "30,0",
+        "ueberstand": -67,
+        "gleicheZeile": true,
+        "labelZeilen": 1
+      },
+      {
+        "key": "Anspruch anteilig",
+        "x": 477,
+        "y": 273,
+        "breite": 177,
+        "zahl": "30,0",
+        "ueberstand": -68,
+        "gleicheZeile": true,
+        "labelZeilen": 1
+      },
+      {
+        "key": "Übertrag Vorjahr",
+        "x": 665,
+        "y": 273,
+        "breite": 177,
+        "zahl": "0,0",
+        "ueberstand": -81,
+        "gleicheZeile": true,
+        "labelZeilen": 1
+      },
+      {
+        "key": "Korrekturen (+/-)",
+        "x": 854,
+        "y": 273,
+        "breite": 177,
+        "zahl": "0,0",
+        "ueberstand": -81,
+        "gleicheZeile": true,
+        "labelZeilen": 1
+      },
+      {
+        "key": "Verbraucht",
+        "x": 1043,
+        "y": 273,
+        "breite": 177,
+        "zahl": "30,5",
+        "ueberstand": -68,
+        "gleicheZeile": true,
+        "labelZeilen": 1
+      },
+      {
+        "key": "Verbleibend",
+        "x": 1231,
+        "y": 273,
+        "breite": 177,
+        "zahl": "-0,5",
+        "ueberstand": -69,
+        "gleicheZeile": true,
+        "labelZeilen": 1
+      }
+    ]
+  }
+}

@@ -140,7 +140,7 @@ export const RessourcenTabelle: React.FC<RessourcenTabelleProps> = ({
           ))}
         </div>
         <Button size="sm" variant="secondary" data-testid="ressource-neu" onClick={() => void formOeffnen()}>
-          <Plus className="mr-1 h-4 w-4" aria-hidden="true" /> Ressource anlegen
+          <Plus className="me-1 h-4 w-4" aria-hidden="true" /> Ressource anlegen
         </Button>
       </div>
 
@@ -211,7 +211,7 @@ export const RessourcenTabelle: React.FC<RessourcenTabelleProps> = ({
                   <td className="py-2 pr-2 text-ink-muted tabular-nums">
                     {ressource.qualifikationen.length}
                     {abgelaufen > 0 && (
-                      <span className="ml-1 inline-flex items-center gap-0.5 text-[11px] text-red-700">
+                      <span className="ms-1 inline-flex items-center gap-0.5 text-[11px] text-red-700">
                         <AlertTriangle className="h-3 w-3" aria-hidden="true" /> {abgelaufen} abgelaufen
                       </span>
                     )}

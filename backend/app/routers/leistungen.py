@@ -27,6 +27,7 @@ from app.db.database import get_db
 from app.repositories.auftrag_repo import AuftragRepo
 from app.repositories.auftrag_leistung_repo import AuftragsLeistungRepo
 from app.repositories.audit_repo import AuditRepo
+from app.routers.auftraege_helfer import assert_auftrag_sichtbar
 from app.core.rate_limits import RATE_LIMITS
 import structlog
 
@@ -62,12 +63,17 @@ def _leistung_response(leistung: AuftragsLeistung) -> LeistungResponse:
 
 
 async def _get_tenant_auftrag(
-    db: AsyncSession, tenant_id: uuid.UUID, auftrag_id: uuid.UUID
+    db: AsyncSession,
+    tenant_id: uuid.UUID,
+    auftrag_id: uuid.UUID,
+    current_user: TokenPayload,
 ) -> Auftrag:
     auftrag = await AuftragRepo(db).get(tenant_id=tenant_id, auftrag_id=auftrag_id)
     if auftrag is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Auftrag not found")
-    return auftrag
+    return await assert_auftrag_sichtbar(
+        db, current_user=current_user, tenant_id=tenant_id, auftrag=auftrag
+    )
 
 
 # =============================================================================
@@ -89,7 +95,7 @@ async def list_leistungen(
     db: AsyncSession = Depends(get_db),
 ):
     """List Leistungen des Auftrags (Standard-Leistungen zuerst)."""
-    await _get_tenant_auftrag(db, tenant_id, auftrag_id)
+    await _get_tenant_auftrag(db, tenant_id, auftrag_id, current_user)
     leistungen = await AuftragsLeistungRepo(db).list(
         tenant_id=tenant_id, auftrag_id=auftrag_id, nur_aktive=nur_aktive
     )
@@ -116,7 +122,7 @@ async def create_leistung(
     db: AsyncSession = Depends(get_db),
 ):
     """Create a Leistung on an auftrag — admin only."""
-    await _get_tenant_auftrag(db, tenant_id, auftrag_id)
+    await _get_tenant_auftrag(db, tenant_id, auftrag_id, current_user)
 
     repo = AuftragsLeistungRepo(db)
     try:

@@ -7,6 +7,7 @@ import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { ErrorBoundary } from './components/common';
+import { SitzungNichtGeprueft } from './components/auth';
 import { HelpWizardOverlay } from './components/hilfe';
 import { LandingPage, NotFoundPage } from './pages';
 import { publicRoutes } from './routes/publicRoutes';
@@ -44,20 +45,31 @@ const I18nBridge: React.FC<{ children: React.ReactNode }> = ({ children }) => {
  * "/" rollenbasiert auflösen (v2 MS 1): Backoffice → /cockpit,
  * Stempel-Rollen → /dashboard ("Meine Zeit").
  */
+const Warten: React.FC = () => (
+  <div className="flex h-screen items-center justify-center">
+    <div className="h-12 w-12 animate-spin rounded-full border-4 border-primary-200 border-t-primary-600" />
+  </div>
+);
+
 const StartrouteRedirect: React.FC = () => {
-  const { isAuthenticated, isLoading, user, checkAuth } = useAuth();
+  const { isAuthenticated, isLoading, checkAuthPending, checkAuthError, user, checkAuth } = useAuth();
   const { demoMode, resolved: demoResolved } = useDemoModeState();
 
   React.useEffect(() => {
     checkAuth();
   }, [checkAuth]);
 
-  if (isLoading || (!isAuthenticated && !demoResolved)) {
-    return (
-      <div className="flex h-screen items-center justify-center">
-        <div className="h-12 w-12 animate-spin rounded-full border-4 border-primary-200 border-t-primary-600" />
-      </div>
-    );
+  if (isLoading || checkAuthPending) {
+    return <Warten />;
+  }
+
+  if (checkAuthError) {
+    return <SitzungNichtGeprueft meldung={checkAuthError} erneut={checkAuth} />;
+  }
+
+  // Ohne Anmeldung entscheidet der Demo-Status zwischen Landingpage und Login.
+  if (!isAuthenticated && !demoResolved) {
+    return <Warten />;
   }
 
   if (!isAuthenticated) {

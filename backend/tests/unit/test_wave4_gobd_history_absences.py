@@ -5,7 +5,7 @@ import json
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, patch
 from uuid import uuid4
 
 from fastapi import FastAPI
@@ -214,6 +214,7 @@ def test_zeitmodelle_mutations_record_audit_history():
             FakeScalarResult([existing_modell]),  # PUT _modell_scoped
             FakeScalarResult([existing_modell]),  # DELETE _modell_scoped
             FakeScalarResult([existing_modell]),  # POST zuweisung _modell_scoped
+            FakeScalarResult([ma_id]),  # POST zuweisung employee lookup (tenant check)
         ]
     )
 
@@ -546,7 +547,8 @@ def test_antraege_create_approve_withdraw_compute_hours_and_record_history():
     now = datetime.now(timezone.utc)
     antrag_id = uuid4()
     kalender_stub = SimpleNamespace(tages_soll=Decimal("7.50"))
-    db = RecordingAsyncDb(execute_results=[FakeScalarResult([kalender_stub])])
+    # Session reads answer "nothing found": the own-overlap lookups (#217) and the EFZG check.
+    db = RecordingAsyncDb()
 
     antrag_obj = Antrag(
         id=antrag_id,
@@ -596,15 +598,20 @@ def test_antraege_create_approve_withdraw_compute_hours_and_record_history():
         "feiertage": de_by,
         "betriebsferien": [],
     }
+    # Mock a vacation account with sufficient quota (10 days available)
+    mock_konto = SimpleNamespace(jahr=2026)
 
     with (
         patch("app.routers.antraege.urlaubskonto_service.konto_kontext", new=AsyncMock(return_value=kontext)),
-        patch("app.routers.antraege.urlaubskonto_service.konto_holen", new=AsyncMock(return_value=None)),
+        patch("app.routers.antraege.urlaubskonto_service.konto_holen", new=AsyncMock(return_value=mock_konto)),
+        patch("app.routers.antraege.urlaubskonto_service.konto_stand", new=AsyncMock(return_value={"verbleibend_tage": 10.0})),
         patch("app.routers.antraege.AntragRepo.create", new=AsyncMock(return_value=antrag_obj)),
         patch("app.routers.antraege.AntragRepo.get", side_effect=[antrag_obj, antrag_obj]),
         patch("app.routers.antraege.AntragRepo.set_status", new=AsyncMock(return_value=approved_obj)),
         patch("app.routers.antraege.AntragRepo.withdraw", new=AsyncMock(return_value=withdrawn_obj)),
         patch("app.routers.antraege.ArbeitszeitkalenderRepo.get_kalender", new=AsyncMock(return_value=kalender_stub)),
+        # Employed without limits (#116): the employment rule has its own tests
+        patch("app.routers.antraege.assert_antrag_im_beschaeftigungsfenster", new=AsyncMock(return_value=None)),
         _client(antraege_router.router, user, db) as client,
     ):
         r_create = client.post(
@@ -657,6 +664,8 @@ def test_create_antrag_rejects_when_urlaub_quota_exceeded():
         patch("app.routers.antraege.urlaubskonto_service.konto_holen", new=AsyncMock(return_value=konto_stub)),
         patch("app.routers.antraege.urlaubskonto_service.konto_stand", new=AsyncMock(return_value={"verbleibend_tage": 2.0})),
         patch("app.routers.antraege.ArbeitszeitkalenderRepo.get_kalender", new=AsyncMock(return_value=None)),
+        # Employed without limits (#116): the quota alone refuses this request.
+        patch("app.routers.antraege.assert_antrag_im_beschaeftigungsfenster", new=AsyncMock(return_value=None)),
         _client(antraege_router.router, user, db) as client,
     ):
         # Mon 2026-06-01 .. Fri 2026-06-05 = 5 working days > 2.0 remaining

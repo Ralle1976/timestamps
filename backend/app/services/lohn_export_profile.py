@@ -8,7 +8,7 @@ kaputte Datei an die Buchhaltung zu geben.
 """
 import hashlib
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from app.services import dach_csv
@@ -153,7 +153,7 @@ def erzeuge_datei(
     custom_profil: Optional[dach_csv.CsvProfil] = None,
 ) -> Tuple[str, bytes]:
     """Rendert die Datei und validiert sie lokal. Rueckgabe: (Name, Bytes)."""
-    datum = erstellt_am or datetime.utcnow().date()
+    datum = erstellt_am or datetime.now(timezone.utc).date()
     basis = f"TimeStamps_{profil.code}_{bericht.von.isoformat()}_{bericht.bis.isoformat()}"
 
     if profil.code == "DATEV_LODAS":
@@ -202,7 +202,7 @@ def zusatzdatei(
     """Neben-Datei des Formats: bei LuG die Standard.ini."""
     if profil.code != "DATEV_LUG":
         return None
-    datum = erstellt_am or datetime.utcnow().date()
+    datum = erstellt_am or datetime.now(timezone.utc).date()
     return "Standard.ini", standard_ini(_kopf_lug(kopf, bericht, datum))
 
 

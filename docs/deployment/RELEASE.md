@@ -80,10 +80,11 @@ ein eigenes Netz mit internem Relay gedacht.
 | `test_migration_chain` | Backend-Suite | zwei Alembic-Köpfe / fehlender Vorfahre |
 | `check_schema_drift.py` | Smoke (und Schritt 7) | Modellspalte fehlt in der DB |
 | `check_sql_objects.py` | Smoke (und Schritt 7) | Roh-SQL nennt Relation/Funktion, die nie angelegt wurde |
-| `check_lock.py` | CI („Backend Lock File Installable“) | Pin-Sync macht `requirements.lock` unaufösbar (`#98`) |
+| `check_lock.py` | CI („Backend Lock File Installable“); Offline-Kopie in der Backend-Suite (`test_lock_is_what_pip_resolved`) | `requirements.lock` ist nicht auflösbar (`#98`), sagt etwas anderes als `requirements.txt` (`#257`) oder wurde von Hand geändert |
+| Skip-Budget | Backend-Suite (`test_skip_budget`, liest `tests/integration` als Quelltext) | ein neuer Skip in `tests/integration` ohne Entscheidung, ein Skip ohne Begründung, ein nicht-striktes `xfail`, ein Skip am Modul, ein Skip in einer Form, der das Budget nicht folgen kann (in einer Variable, aus einem Helper, in einer Parameterliste, unter unittest), ein umbenanntes `pytest`, ein laufender Test ohne Körper (`#257`) |
 | OpenAPI-Sweep | Smoke | 5xx auf einer der gemounteten Routen |
 | `scripts/check-css.mjs` | `npm run build` | Stylesheet ohne Tailwind-Utilities |
-| Design-Test | Playwright | ungestylte Auslieferung |
+| Design-Test | Playwright (`e2e/smoke.spec.ts`, Desktop + Pixel 7) | ungestylte Auslieferung; das Design einer UI-Variante fehlt im Stylesheet (Radius je Variante gegen eine Tabelle im Spec, `#258`) |
 
 ## nginx
 
@@ -91,11 +92,3 @@ Der Vhost `/etc/nginx/sites-available/zeiterfassung` entspricht der Vorlage
 `nginx/timestamps.example.conf` und überschreibt
 `X-Forwarded-For` für `/api/` (`$remote_addr`). Änderungen: Vorlage im Repo
 pflegen, auf dem Host mit Sicherungskopie + `nginx -t` + Reload übernehmen.
-
-## Öffentlicher GitHub-Release-Abgleich
-
-Bei einem Release-Sync bleiben Code-Stand, Manifeste, Git-Tag und GitHub-Release gekoppelt:
-
-1. Version in `CHANGELOG.md` (`## [X.Y.Z]`), `frontend/package.json` und `backend/app/core/config.py` (`VERSION`) synchron halten.
-2. Paritätsprüfung vor Tag/Release ausführen: `python scripts/sync_from_private.py --check-only --check-release` (strict mit `--strict-release`).
-3. Auf dem verifizierten Commit einen annotierten Tag `vX.Y.Z` anlegen (`git tag -a vX.Y.Z`) und das GitHub-Release veröffentlichen — der Workflow `.github/workflows/release-parity.yml` prüft beim Tag-Push automatisch alle Versionsquellen.

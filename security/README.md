@@ -90,7 +90,10 @@ security/
 
 ### F2: Tenant Isolation (RLS)
 
-**Pytest Tests:** `test_rls_isolation.py`
+**Pytest Tests:** `backend/tests/integration/test_rls_isolation.py`,
+`test_tenant_binding.py` — gegen die lokale Testdatenbank, unter einer Rolle
+ohne `BYPASSRLS`, mit `DB_RLS_TENANT_BINDING` an (#282). Die frühere, komplett
+geskippte `tests/security/test_rls_isolation.py` ist entfernt.
 
 - ✓ User A cannot see User B's data
 - ✓ Tenant A cannot see Tenant B's data

@@ -9,7 +9,7 @@ Jede Zeile ist der Protokoll-Satz EINER Einwilligung, ausgelöst durch einen
 konkreten Stempel (zeiteintrag_id). Widerruf setzt widerrufen_am statt die
 Zeile zu loeschen (Nachweisbarkeit bleibt erhalten).
 """
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional
 from uuid import UUID, uuid4
 
@@ -71,7 +71,7 @@ class GPSConsent(Base):
     gegeben_am: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()"),
         comment="Zeitpunkt der Einwilligung (serverseitig)"
     )

@@ -154,7 +154,7 @@ async def pruefe_zeitbuchung_zugriff(
     current_user: Any,
     *,
     for_write: bool = False,
-) -> None:
+) -> Zeitbuchung:
     """Prueft Owner-/Abteilungs-RBAC auf einer Zeitbuchung fuer Aussendienst-Endpoints."""
     buchung = (
         await db.execute(
@@ -174,6 +174,7 @@ async def pruefe_zeitbuchung_zugriff(
         target_kolonne_id=getattr(buchung, "kolonne_id", None),
         for_write=for_write,
     )
+    return buchung
 
 
 class AussendienstService:

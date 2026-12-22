@@ -51,6 +51,7 @@ from app.models.tenant import Tenant, TenantSettings  # noqa: E402
 from app.models.zeiteintrag import Zeiteintrag  # noqa: E402
 from app.services.branchen_presets import PRESET_IDS, wende_preset_an  # noqa: E402
 from demo_seed import seed_demo_fachdaten  # noqa: E402
+from demo_seed.reset import vorhandene_reset_tabellen  # noqa: E402
 from schichtplan_demo import seed_schichtplan_demo  # noqa: E402
 
 BERLIN_TZ = ZoneInfo("Europe/Berlin")
@@ -109,37 +110,66 @@ async def _seed_demo_session(
                 if branche is not None:
                     print("--branche wirkt nur beim Neuaufbau (mit --reset).")
                 return
-            # Der Reset laeuft stuendlich per Cron. Zwei Tabellen stoeren beim
+            # Der Reset laeuft stuendlich per Cron. Mehrere Tabellen stoeren beim
             # Mandanten-LOESCHEN:
-            #  - audit_log hat ON DELETE RESTRICT auf tenants.
-            #  - vier_augen_freigaben.freigegeben_von hat ON DELETE SET NULL auf
-            #    mitarbeiter; eine freigegebene Freigabe verliert damit ihren
-            #    Freigeber, und der CHECK check_vier_augen_status_freigabe
-            #    verlangt genau den -> der Loeschvorgang bricht ab.
-            # Deshalb beide vorher leeren.
-            await db.execute(
-                text("DELETE FROM audit_log WHERE tenant_id = :tenant_id"),
-                {"tenant_id": existing.id},
-            )
+            #  - zeiteintrag hat den AFTER-DELETE-Trigger audit_zeiteintrag_changes,
+            #    der beim Kaskadieren nach mitarbeiter-Loeschung audit_log_user_id_fkey
+            #    verletzt (und neue Zeilen gegen audit_log.tenant_id RESTRICT schreibt).
+            #  - audit_log, policy_risk_acknowledgements und audit_change_history haben
+            #    ON DELETE RESTRICT auf tenants (audit_change_history zusaetzlich einen
+            #    Append-Only-Trigger).
+            #  - maschinen_zeiteintraege, stundenzettel_pos, schicht_zuordnungen und
+            #    schicht_gruppen haben ON DELETE RESTRICT auf Kindtabellen.
+            #  - vier_augen_freigaben, beschaeftigungsverbot und gefaehrdungsbeurteilung
+            #    haben ON DELETE SET NULL auf mitarbeiter kombiniert mit CHECK-Constraints.
+            #  - einsaetze und ressourcen haben CHECK-Constraints auf mitarbeiter_id.
+            # Deshalb alle Abhaengigkeiten (insbesondere zeiteintrag VOR audit_log)
+            # sauber vor der Mandanten-Loeschung leeren.
+            tenant_params = {"tenant_id": existing.id}
             await db.execute(
                 text("DELETE FROM vier_augen_freigaben WHERE tenant_id = :tenant_id"),
-                {"tenant_id": existing.id},
+                tenant_params,
+            )
+            for dep_table in await vorhandene_reset_tabellen(db):
+                await db.execute(
+                    text(f"DELETE FROM {dep_table} WHERE tenant_id = :tenant_id"),
+                    tenant_params,
+                )
+            if settings.DEMO_MODE and settings.ENVIRONMENT != "production":
+                await db.execute(text("ALTER TABLE zeiteintrag DISABLE TRIGGER USER"))
+                try:
+                    await db.execute(
+                        text("DELETE FROM zeiteintrag WHERE tenant_id = :tenant_id"),
+                        tenant_params,
+                    )
+                finally:
+                    await db.execute(text("ALTER TABLE zeiteintrag ENABLE TRIGGER USER"))
+            else:
+                await db.execute(
+                    text("DELETE FROM zeiteintrag WHERE tenant_id = :tenant_id"),
+                    tenant_params,
+                )
+            await db.execute(
+                text("DELETE FROM audit_log WHERE tenant_id = :tenant_id"),
+                tenant_params,
             )
             await db.execute(
                 text("DELETE FROM policy_risk_acknowledgements WHERE tenant_id = :tenant_id"),
-                {"tenant_id": existing.id},
+                tenant_params,
             )
             if settings.DEMO_MODE and settings.ENVIRONMENT != "production":
                 await db.execute(
                     text("ALTER TABLE audit_change_history DISABLE TRIGGER audit_change_history_append_only_trg")
                 )
-                await db.execute(
-                    text("DELETE FROM audit_change_history WHERE tenant_id = :tenant_id"),
-                    {"tenant_id": existing.id},
-                )
-                await db.execute(
-                    text("ALTER TABLE audit_change_history ENABLE TRIGGER audit_change_history_append_only_trg")
-                )
+                try:
+                    await db.execute(
+                        text("DELETE FROM audit_change_history WHERE tenant_id = :tenant_id"),
+                        tenant_params,
+                    )
+                finally:
+                    await db.execute(
+                        text("ALTER TABLE audit_change_history ENABLE TRIGGER audit_change_history_append_only_trg")
+                    )
             await db.execute(delete(Tenant).where(Tenant.id == existing.id))
             await db.flush()
             bauakte_tenant_dir = Path(settings.EXPORT_DIR).resolve().parent / "bauakte" / str(existing.id)

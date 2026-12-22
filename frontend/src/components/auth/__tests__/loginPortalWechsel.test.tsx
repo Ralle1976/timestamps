@@ -2,7 +2,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { LoginForm } from '../LoginForm';
+import axios from 'axios';
 import { LoginFehler } from '../LoginFehler';
+import { formatLoginError, INVALID_CREDENTIALS_DE } from '../loginErrorUtils';
 import { DemoQuickstartPanel } from '../DemoQuickstartPanel';
 import { I18nProvider } from '../../../i18n';
 import { setCachedDemoMode } from '../../layout/demoUtils';
@@ -60,6 +62,20 @@ describe('Weg zwischen Mitarbeiter- und Admin-Portal (#28)', () => {
     const html = render(<LoginFehler meldung="Ungültige Anmeldedaten" wechsel={null} state={null} />);
     expect(html).toContain('Ungültige Anmeldedaten');
     expect(html).not.toContain('<a');
+  });
+
+  it('lokalisiert englische 401-Anmeldefehler einheitlich auf Deutsch (#136)', () => {
+    const err401 = new axios.AxiosError('Request failed', 'ERR_BAD_REQUEST', undefined, undefined, {
+      status: 401,
+      data: { detail: 'Invalid email or password' },
+    } as never);
+    const err401De = new axios.AxiosError('Request failed', 'ERR_BAD_REQUEST', undefined, undefined, {
+      status: 401,
+      data: { detail: INVALID_CREDENTIALS_DE },
+    } as never);
+    expect(formatLoginError(err401)).toBe(INVALID_CREDENTIALS_DE);
+    expect(formatLoginError(err401De)).toBe(INVALID_CREDENTIALS_DE);
+    expect(formatLoginError(err401)).not.toMatch(/Invalid email/i);
   });
 
   it('schickt Abgemeldete je Route in das Portal, das ihre Rollen anmelden darf', () => {

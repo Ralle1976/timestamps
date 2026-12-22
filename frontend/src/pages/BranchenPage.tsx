@@ -200,7 +200,7 @@ export const BranchenPage: React.FC = () => {
                     onClick={() => void rueckgaengig()}
                     disabled={speichert}
                   >
-                    <RotateCcw className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+                    <RotateCcw className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
                     Zurück zum vorherigen Stand
                   </Button>
                 )}
@@ -229,7 +229,7 @@ export const BranchenPage: React.FC = () => {
                       onClick={() => void rueckgaengig()}
                       disabled={speichert}
                     >
-                      <RotateCcw className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+                      <RotateCcw className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
                       Zurück zu „{letzterStand.presetName}“
                     </Button>
                   )}

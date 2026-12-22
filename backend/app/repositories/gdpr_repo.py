@@ -18,6 +18,8 @@ from app.models.arbeitszeitkonto import Arbeitszeitkonto
 from app.models.audit_log import AuditLog
 from app.models.gps_consent import GPSConsent
 from app.models.mitarbeiter import Mitarbeiter
+from app.models.urlaubskonto import Urlaubskonto
+from app.models.wave5 import KontoBewegung
 from app.models.zeiteintrag import Zeiteintrag
 from app.utils.zeitfenster import kalendertag_filter
 
@@ -123,6 +125,38 @@ class GDPRRepo:
             .where(Arbeitszeitkonto.user_id == user_id)
             .where(Arbeitszeitkonto.tenant_id == tenant_id)
             .order_by(Arbeitszeitkonto.monat.desc())
+        )
+        result = await self.session.execute(stmt)
+        return list(result.scalars().all())
+
+    async def list_urlaubskonten(
+        self, user_id: UUID, tenant_id: UUID
+    ) -> List[Urlaubskonto]:
+        stmt = (
+            select(Urlaubskonto)
+            .where(Urlaubskonto.user_id == user_id)
+            .where(Urlaubskonto.tenant_id == tenant_id)
+            .order_by(Urlaubskonto.jahr.desc())
+        )
+        result = await self.session.execute(stmt)
+        return list(result.scalars().all())
+
+    async def list_konto_bewegungen(
+        self,
+        user_id: UUID,
+        tenant_id: UUID,
+        konto_typ: Optional[str] = None,
+    ) -> List[KontoBewegung]:
+        stmt = (
+            select(KontoBewegung)
+            .where(KontoBewegung.user_id == user_id)
+            .where(KontoBewegung.tenant_id == tenant_id)
+        )
+        if konto_typ is not None:
+            stmt = stmt.where(KontoBewegung.konto_typ == konto_typ)
+        stmt = stmt.order_by(
+            KontoBewegung.gueltig_am.desc(),
+            KontoBewegung.created_at.desc(),
         )
         result = await self.session.execute(stmt)
         return list(result.scalars().all())

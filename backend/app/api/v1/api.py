@@ -10,6 +10,7 @@ from app.routers import (
     mitarbeiter,
     antraege,
     antraege_gegenvorschlag,
+    antraege_storno,
     kolonnen,
     auftraege,
     auftrag_leistungen,
@@ -22,9 +23,12 @@ from app.routers import (
     audit_objekt,
     export,
     data_breach,
+    data_breach_abfragen,
     jarbschg,
     abwesenheiten,
     urlaubskonten,
+    urlaubskonten_abfragen,
+    urlaubskonten_bewegungen,
     monatsabschluesse,
     arbeitszeitkalender,
     arbeitszeitkonto,
@@ -182,6 +186,11 @@ api_router.include_router(
 )
 
 api_router.include_router(
+    antraege_storno.router,
+    tags=["Anträge"]
+)
+
+api_router.include_router(
     kolonnen.router,
     tags=["Kolonnen"]
 )
@@ -268,6 +277,11 @@ api_router.include_router(
 )
 
 api_router.include_router(
+    data_breach_abfragen.router,
+    tags=["Data Breach"]
+)
+
+api_router.include_router(
     jarbschg.router,
     tags=["JArbSchG"]
 )
@@ -288,9 +302,18 @@ api_router.include_router(
     tags=["Abwesenheiten (MS 12)"]
 )
 
+# MS 12: Jahres-Urlaubskonten - eigener Stand, Team-Kollisionen, Abwesenheitsmatrix
+api_router.include_router(urlaubskonten_abfragen.router, tags=["Urlaubskonten (MS 12)"])
+
 # MS 12: Jahres-Urlaubskonten (Anspruch, Übertrag, Verfall, Team-Kollisionen)
 api_router.include_router(
     urlaubskonten.router,
+    tags=["Urlaubskonten (MS 12)"]
+)
+
+# MS 12 / Wave 5: Urlaubskonto-Ledger (+/- Tage, Storno), eigener Router auf demselben Prefix
+api_router.include_router(
+    urlaubskonten_bewegungen.router,
     tags=["Urlaubskonten (MS 12)"]
 )
 

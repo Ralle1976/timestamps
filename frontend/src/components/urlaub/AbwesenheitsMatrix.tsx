@@ -7,7 +7,7 @@
  * - Direkte Kollisions-Markierung im Spaltenkopf & an betroffenen Zellen
  * - Barrierefreie Legende fuer alle 5 Fehlzeit-Typen inkl. Lohn-Wertung (U, K, K0, ÜA, SF)
  */
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Calendar,
@@ -18,18 +18,20 @@ import {
   Users,
 } from 'lucide-react';
 import { ErrorBanner, ResizableMaximizeCanvas, Spinner } from '../common';
-import { getErrorMessage } from '../../services';
+import { getErrorMessage, getErrorStatus } from '../../services';
 import {
   getAbwesenheitsMatrix,
   type AbwesenheitsMatrixDaten,
   type MatrixEintrag,
   type MatrixKollision,
 } from '../../services/urlaubskontoService';
+import { formatDate } from '../../utils';
 import { FEHLZEIT_LEGENDE, fehlzeitStyleFuer } from '../../utils/fehlzeiten';
-
+import { ListenPagingLeiste, ListenSuche } from './ListenPagingLeiste';
+import { MatrixTagesKopf } from './MatrixTagesKopf';
+import { MatrixZeilenKopf } from './MatrixZeilenKopf';
 import {
   SPANNEN,
-  WOCHENTAGE,
   computeRange,
   parseIso,
   stepAnchor,
@@ -42,24 +44,47 @@ interface Props {
   /** ISO-Datum, in dessen Woche/Monat die Matrix startet (Default: heute). */
   initialAnchor?: string;
   compactTitle?: boolean;
+  /** Von der Seite hochgezählt, nachdem ein Schreibvorgang den Resturlaub oder die Betriebsferien geändert hat. */
+  reloadKey?: number;
 }
 
 export const AbwesenheitsMatrix: React.FC<Props> = ({
   initialSpanne = '2w',
   initialAnchor,
   compactTitle = false,
+  reloadKey = 0,
 }) => {
   const [spanne, setSpanne] = useState<MatrixSpanne>(initialSpanne);
   const [anchor, setAnchor] = useState<Date>(() => (initialAnchor ? parseIso(initialAnchor) : new Date()));
   const [kolonneId, setKolonneId] = useState<string>('');
+  const [suche, setSuche] = useState<string>('');
+  const [sucheAktiv, setSucheAktiv] = useState<string>('');
+  const [page, setPage] = useState<number>(0);
+  const [pageSize, setPageSize] = useState<number>(20);
   const [daten, setDaten] = useState<AbwesenheitsMatrixDaten | null>(null);
   const [laden, setLaden] = useState(true);
   const [fehler, setFehler] = useState('');
+  // Nummer der laufenden Anfrage: eine verspätete Antwort (auch ihre 403) gehört
+  // zu einem nicht mehr angezeigten Zeitraum oder Filter und wird verworfen
+  const folge = useRef(0);
+
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      const next = suche.trim();
+      setSucheAktiv((prev) => {
+        if (prev !== next) setPage(0);
+        return next;
+      });
+    }, 250);
+    return () => window.clearTimeout(t);
+  }, [suche]);
 
   const range = useMemo(() => computeRange(anchor, spanne), [anchor, spanne]);
   const heuteIso = useMemo(() => toIso(new Date()), []);
 
   const fetchMatrix = useCallback(async () => {
+    const nr = ++folge.current;
+    const istAktuell = () => nr === folge.current;
     setLaden(true);
     setFehler('');
     try {
@@ -67,18 +92,30 @@ export const AbwesenheitsMatrix: React.FC<Props> = ({
         von: range.von,
         bis: range.bis,
         kolonne_id: kolonneId || undefined,
+        q: sucheAktiv || undefined,
+        limit: pageSize,
+        offset: page * pageSize,
       });
-      setDaten(res);
+      if (istAktuell()) setDaten(res);
     } catch (e) {
+      if (!istAktuell()) return;
+      if (kolonneId && getErrorStatus(e) === 403) {
+        // Die eigene Kolonne gehoert nur im Zeitraum ihrer Mitgliedschaft zu einem.
+        // Wo sie wegfaellt, ist der Filter nicht mehr waehlbar: zurueck auf alle.
+        setKolonneId('');
+        setPage(0);
+        return;
+      }
       setFehler(getErrorMessage(e));
     } finally {
-      setLaden(false);
+      // eine ueberholte Anfrage darf das Laden der juengsten nicht beenden
+      if (istAktuell()) setLaden(false);
     }
-  }, [range.von, range.bis, kolonneId]);
+  }, [range.von, range.bis, kolonneId, sucheAktiv, pageSize, page]);
 
   useEffect(() => {
     void fetchMatrix();
-  }, [fetchMatrix]);
+  }, [fetchMatrix, reloadKey]);
 
   const kollisionByTag = useMemo(() => {
     const map = new Map<string, MatrixKollision[]>();
@@ -108,14 +145,19 @@ export const AbwesenheitsMatrix: React.FC<Props> = ({
     eintraege.find((e) => e.von_datum <= tag && tag <= e.bis_datum) ?? null;
 
   const kollisionenGesamt = daten?.kollisionen.length ?? 0;
+  const totalZeilen = daten?.total_zeilen ?? daten?.zeilen.length ?? 0;
 
   const matrixInhalt = (
     <section
       aria-labelledby="abwesenheits-matrix-heading"
-      className="min-w-0 max-w-full overflow-hidden rounded-lg border border-ink-border bg-surface shadow-[0_1px_2px_rgba(0,0,0,0.05)]"
+      className={
+        compactTitle
+          ? 'min-w-0 max-w-full overflow-hidden rounded-lg border border-ink-border bg-surface shadow-[0_1px_2px_rgba(0,0,0,0.05)]'
+          : 'flex min-h-0 min-w-0 max-w-full flex-col overflow-hidden rounded-lg border border-ink-border bg-surface shadow-[0_1px_2px_rgba(0,0,0,0.05)] lg:h-full'
+      }
     >
       {/* Kopfleiste */}
-      <div className="border-b border-ink-border bg-surface-sunken/60 px-4 py-3.5 sm:px-5">
+      <div className="shrink-0 border-b border-ink-border bg-surface-sunken/60 px-4 py-3.5 sm:px-5">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
@@ -190,35 +232,47 @@ export const AbwesenheitsMatrix: React.FC<Props> = ({
           </div>
         </div>
 
-        {/* Zweite Zeile: Zeitraum-Label + Kolonnenfilter */}
+        {/* Zweite Zeile: Zeitraum-Label + Suche + Kolonnenfilter */}
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
           <span className="font-semibold text-ink tabular-nums">
             Zeitraum: {range.label}
           </span>
-          {(daten?.kolonnen.length ?? 0) > 0 && (
-            <label className="inline-flex items-center gap-1.5 text-ink-muted">
-              <Filter className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Kolonne:</span>
-              <select
-                aria-label="Kolonne filtern"
-                value={kolonneId}
-                onChange={(e) => setKolonneId(e.target.value)}
-                className="min-h-[34px] rounded border border-ink-strong/60 bg-surface px-2 py-1 text-xs font-medium text-ink"
-              >
-                <option value="">Alle Kolonnen</option>
-                {(daten?.kolonnen ?? []).map((k) => (
-                  <option key={k.id} value={k.id}>
-                    {k.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            <ListenSuche
+              value={suche}
+              onChange={setSuche}
+              placeholder="Mitarbeiter / PNr. filtern…"
+              ariaLabel="Matrix nach Mitarbeiter oder Personalnummer filtern"
+              testId="matrix-suche"
+            />
+            {(daten?.kolonnen.length ?? 0) > 0 && (
+              <label className="inline-flex items-center gap-1.5 text-ink-muted">
+                <Filter className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Kolonne:</span>
+                <select
+                  aria-label="Kolonne filtern"
+                  value={kolonneId}
+                  onChange={(e) => {
+                    setKolonneId(e.target.value);
+                    setPage(0);
+                  }}
+                  className="min-h-[38px] rounded border border-ink-strong/60 bg-surface px-2 py-1 text-xs font-medium text-ink"
+                >
+                  <option value="">Alle Kolonnen</option>
+                  {(daten?.kolonnen ?? []).map((k) => (
+                    <option key={k.id} value={k.id}>
+                      {k.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+          </div>
         </div>
       </div>
 
       {/* Barrierefreie Legende aller 5 Fehlzeit-Typen + Lohn-Wertung */}
-      <div className="border-b border-ink-border bg-surface-canvas/70 px-4 py-2.5 sm:px-5">
+      <div className="shrink-0 border-b border-ink-border bg-surface-canvas/70 px-4 py-2.5 sm:px-5">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs">
           {FEHLZEIT_LEGENDE.map((item) => (
             <div key={item.gruppe} className="inline-flex items-center gap-1.5">
@@ -241,7 +295,7 @@ export const AbwesenheitsMatrix: React.FC<Props> = ({
       </div>
 
       {/* Inhalt */}
-      <div className="p-0">
+      <div className="flex min-h-0 flex-1 flex-col p-0">
         {fehler && (
           <div className="p-4">
             <ErrorBanner message={fehler} />
@@ -258,103 +312,43 @@ export const AbwesenheitsMatrix: React.FC<Props> = ({
             <p>Keine Mitarbeiter in diesem Filterbereich.</p>
           </div>
         ) : daten ? (
-          <div className="relative overflow-x-auto" data-testid="abwesenheits-matrix-scroll">
+          <>
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label="Abwesenheitsmatrix"
+            className="relative min-h-[200px] max-h-[55vh] flex-1 overflow-auto lg:max-h-none"
+            data-testid="abwesenheits-matrix-scroll"
+          >
             <table className="w-full border-collapse text-left text-xs">
               <thead>
                 <tr className="bg-surface-sunken text-ink">
                   <th
                     scope="col"
-                    className="sticky left-0 z-20 min-w-[164px] max-w-[210px] border-b border-r border-ink-border bg-surface-sunken px-3 py-2.5 text-xs font-semibold sm:min-w-[200px]"
+                    className="sticky left-0 top-0 z-30 min-w-[164px] max-w-[210px] border-b border-r border-ink-border bg-surface-sunken px-3 py-2.5 text-xs font-semibold sm:min-w-[200px]"
                   >
                     Mitarbeiter / Kolonne
                   </th>
-                  {daten.tage.map((tag) => {
-                    const d = parseIso(tag);
-                    const dow = d.getDay();
-                    const isWeekend = dow === 0 || dow === 6;
-                    const isHeute = tag === heuteIso;
-                    const feiertag = feiertagByTag.get(tag);
-                    const ferien = istBetriebsferien(tag);
-                    const kols = kollisionByTag.get(tag) ?? [];
-                    const hasKollision = kols.length > 0;
-                    const tooltipParts = [
-                      `${WOCHENTAGE[dow]}, ${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`,
-                    ];
-                    if (feiertag) tooltipParts.push(`Feiertag: ${feiertag}`);
-                    if (ferien) tooltipParts.push(`Betriebsferien: ${ferien.bezeichnung}`);
-                    if (hasKollision) {
-                      tooltipParts.push(
-                        ...kols.map(
-                          (k) => `Kollision ${k.kolonne_name}: ${k.mitarbeiter_namen.join(', ')}`
-                        )
-                      );
-                    }
-                    return (
-                      <th
-                        key={tag}
-                        scope="col"
-                        title={tooltipParts.join(' · ')}
-                        className={[
-                          'min-w-[44px] border-b border-r border-ink-border/80 px-1 py-2 text-center font-medium tabular-nums',
-                          isHeute ? 'bg-primary-50 text-primary-ink ring-1 ring-inset ring-primary-600/40' : '',
-                          !isHeute && isWeekend ? 'bg-surface-sunken/70 text-ink-muted' : '',
-                          hasKollision ? 'bg-danger-50 text-danger-600' : '',
-                        ].join(' ')}
-                      >
-                        <div className="text-[10px] font-medium leading-tight">
-                          {WOCHENTAGE[dow]}
-                        </div>
-                        <div className="text-xs font-semibold leading-tight">
-                          {String(d.getDate()).padStart(2, '0')}.{String(d.getMonth() + 1).padStart(2, '0')}
-                        </div>
-                        {hasKollision && (
-                          <div
-                            className="mt-0.5 inline-flex items-center justify-center gap-0.5 rounded bg-danger-600 px-1 py-0.5 text-[9px] font-bold leading-none text-[var(--zr-danger-contrast)]"
-                            aria-label={`Kollision am ${tag}`}
-                          >
-                            <AlertTriangle className="h-2.5 w-2.5" aria-hidden="true" />
-                            {kols.reduce((acc, k) => acc + k.anzahl, 0)}
-                          </div>
-                        )}
-                        {!hasKollision && feiertag && (
-                          <div className="mt-0.5 truncate text-[9px] font-semibold text-warning-600">
-                            FT
-                          </div>
-                        )}
-                        {!hasKollision && !feiertag && ferien && (
-                          <div className="mt-0.5 truncate text-[9px] font-semibold text-ink-muted">
-                            BF
-                          </div>
-                        )}
-                      </th>
-                    );
-                  })}
+                  {daten.tage.map((tag) => (
+                    <MatrixTagesKopf
+                      key={tag}
+                      tag={tag}
+                      heuteIso={heuteIso}
+                      feiertag={feiertagByTag.get(tag)}
+                      ferien={istBetriebsferien(tag)}
+                      kollisionen={kollisionByTag.get(tag) ?? []}
+                    />
+                  ))}
                 </tr>
               </thead>
               <tbody className="divide-y divide-ink-border">
                 {daten.zeilen.map((zeile) => (
                   <tr key={zeile.user_id} className="bg-surface hover:bg-surface-canvas/70">
-                    <th
-                      scope="row"
-                      className="sticky left-0 z-10 border-r border-ink-border bg-surface px-3 py-2 align-middle font-normal"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="min-w-0">
-                          <div className="truncate font-semibold text-ink">{zeile.name}</div>
-                          <div className="truncate text-[11px] text-ink-muted">
-                            {zeile.kolonne_name ?? 'Verwaltung / ohne Kolonne'}
-                          </div>
-                        </div>
-                        {zeile.urlaub_rest_tage !== null && (
-                          <span
-                            title="Verbleibende Urlaubstage im Jahr"
-                            className="shrink-0 rounded border border-ink-border bg-surface-canvas px-1.5 py-0.5 text-[10px] font-semibold text-ink tabular-nums"
-                          >
-                            {zeile.urlaub_rest_tage.toFixed(1)} T
-                          </span>
-                        )}
-                      </div>
-                    </th>
+                    <MatrixZeilenKopf
+                      name={zeile.name}
+                      kolonneName={zeile.kolonne_name}
+                      urlaubRestTage={zeile.urlaub_rest_tage}
+                    />
                     {daten.tage.map((tag) => {
                       const d = parseIso(tag);
                       const isWeekend = d.getDay() === 0 || d.getDay() === 6;
@@ -391,7 +385,7 @@ export const AbwesenheitsMatrix: React.FC<Props> = ({
                         `${zeile.name}: ${eintrag.label} (${eintrag.kuerzel})`,
                         `Lohn-Wertung: ${eintrag.lohn_wertung}`,
                         `Status: ${eintrag.status}`,
-                        `${eintrag.von_datum} – ${eintrag.bis_datum}`,
+                        `${formatDate(eintrag.von_datum)} – ${formatDate(eintrag.bis_datum)}`,
                         eintrag.grund ? `Hinweis: ${eintrag.grund}` : null,
                         zelleKollidiert ? 'ACHTUNG: Team-Kollision an diesem Tag!' : null,
                       ]
@@ -426,6 +420,21 @@ export const AbwesenheitsMatrix: React.FC<Props> = ({
               </tbody>
             </table>
           </div>
+          {totalZeilen > 0 && (
+            <ListenPagingLeiste
+              total={totalZeilen}
+              page={page}
+              pageSize={pageSize}
+              onPageChange={setPage}
+              onPageSizeChange={(sz) => {
+                setPageSize(sz);
+                setPage(0);
+              }}
+              unitLabel="Mitarbeiter"
+              testIdPrefix="matrix-paging"
+            />
+          )}
+          </>
         ) : null}
 
         {/* Direkte Kollisions-Zusammenfassung */}
@@ -441,7 +450,7 @@ export const AbwesenheitsMatrix: React.FC<Props> = ({
                   key={`${k.datum}-${k.kolonne_name}-${idx}`}
                   className="flex items-center justify-between gap-2 rounded border border-danger-600/20 bg-surface px-2.5 py-1.5 text-xs"
                 >
-                  <span className="font-semibold text-ink tabular-nums">{k.datum}</span>
+                  <span className="font-semibold text-ink tabular-nums">{formatDate(k.datum)}</span>
                   <span className="truncate text-ink-muted">
                     <strong className="text-ink">{k.kolonne_name}:</strong>{' '}
                     {k.mitarbeiter_namen.join(', ')}
@@ -473,8 +482,9 @@ export const AbwesenheitsMatrix: React.FC<Props> = ({
     <ResizableMaximizeCanvas
       storageKey="abwesenheits-matrix"
       title="Mitarbeiter-Zeitachsen-Matrix"
-      subtitle={daten ? `${daten.zeilen.length} Mitarbeiter` : undefined}
-      bodyClassName="p-0 sm:p-0"
+      subtitle={daten ? `${totalZeilen} Mitarbeiter` : undefined}
+      defaultHeight={560}
+      bodyClassName="p-0 sm:p-0 lg:flex lg:flex-col"
     >
       {matrixInhalt}
     </ResizableMaximizeCanvas>

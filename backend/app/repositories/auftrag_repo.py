@@ -8,7 +8,7 @@ Multi-Tenancy: Jede Query erzwingt `tenant_id`-Filterung aus dem JWT.
 Schreib-Operationen flushen nur — Commit/Audit übernimmt der Router in
 derselben Transaktion (Muster antrag_repo).
 """
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from decimal import Decimal
 from typing import List, Optional
 from uuid import UUID
@@ -180,7 +180,7 @@ class AuftragRepo:
             entry.kolonne_id = kolonne_id
         if arbzg_zeitzone_setzen:
             entry.arbzg_zeitzone = arbzg_zeitzone
-        entry.updated_at = datetime.utcnow()
+        entry.updated_at = datetime.now(timezone.utc)
         await self.session.flush()
         return entry
 
@@ -191,7 +191,7 @@ class AuftragRepo:
         if entry is None:
             return None
         entry.status = status
-        entry.updated_at = datetime.utcnow()
+        entry.updated_at = datetime.now(timezone.utc)
         await self.session.flush()
         return entry
 
@@ -202,7 +202,7 @@ class AuftragRepo:
         if entry is None:
             return None
         entry.is_active = False
-        entry.updated_at = datetime.utcnow()
+        entry.updated_at = datetime.now(timezone.utc)
         await self.session.flush()
         return entry
 

@@ -19,10 +19,10 @@ import {
   type MitarbeiterOption,
 } from '../../services';
 import type { MitarbeiterStundensatzResponse } from '../../types';
-import { heuteIso, inputCls, labelCls, satzBasisRequest, toApiDecimal, eu } from './saetzeShared';
+import { heuteString, inputCls, labelCls, satzBasisRequest, toApiDecimal, eu } from './saetzeShared';
 
 function sliceStatus(von: string, bis: string | null): 'active' | 'scheduled' | 'historical' {
-  const today = heuteIso();
+  const today = heuteString();
   if (von > today) return 'scheduled';
   if (bis && bis < today) return 'historical';
   return 'active';
@@ -33,7 +33,7 @@ export const StundensaetzeSection: React.FC = () => {
   const [mitarbeiterId, setMitarbeiterId] = useState('');
   const [lohnsatz, setLohnsatz] = useState('');
   const [kostensatz, setKostensatz] = useState('');
-  const [gueltigVon, setGueltigVon] = useState(heuteIso());
+  const [gueltigVon, setGueltigVon] = useState(heuteString());
   const [gueltigBis, setGueltigBis] = useState('');
   const [grund, setGrund] = useState('');
   const [fehler, setFehler] = useState<string | null>(null);

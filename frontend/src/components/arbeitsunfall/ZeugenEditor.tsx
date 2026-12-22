@@ -59,7 +59,7 @@ export const ZeugenEditor: React.FC<Props> = ({ zeugen, onChange }) => {
           className="max-w-xs flex-1 rounded-md border border-ink-border px-3 py-2 text-sm focus:border-primary-600 focus:outline-none focus:ring-1 focus:ring-primary-500"
         />
         <Button type="button" variant="secondary" size="sm" onClick={hinzufuegen}>
-          <Plus className="mr-1 h-4 w-4" />
+          <Plus className="me-1 h-4 w-4" />
           Zeuge
         </Button>
       </div>

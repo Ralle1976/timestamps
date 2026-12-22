@@ -270,11 +270,13 @@ def arbeitstage_fuer_zeitraum(
     ab (voll = Tag gestrichen, halb = 0.5 Rest) und Betriebsferien-Tage
     (Tag gestrichen, nur wenn der Tag sonst zählen würde).
     """
+    if von > bis:
+        return Decimal("0")
     feiertage_map = {f.datum: f for f in (feiertage or [])}
     ferien = list(betriebsferien or [])
     gesamt = Decimal("0")
-    tag = von
-    while tag <= bis:
+    for offset in range((bis - von).days + 1):
+        tag = von + timedelta(days=offset)
         wochen_tag_ok = arbeitstage_woche is None or tag.weekday() in arbeitstage_woche
         if wochen_tag_ok:
             f = feiertage_map.get(tag)
@@ -290,7 +292,6 @@ def arbeitstage_fuer_zeitraum(
                         wert = Decimal("0")
                         break
             gesamt += wert
-        tag += timedelta(days=1)
     return gesamt
 
 

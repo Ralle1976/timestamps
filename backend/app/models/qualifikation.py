@@ -6,7 +6,7 @@ Saetzen (gueltig_von/gueltig_bis). Der Mitarbeiter haengt per
 mitarbeiter.qualifikation_id an genau einer Qualifikation; die Preise
 stehen in den versionierten Saetzen, nicht am Katalogeintrag.
 """
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from decimal import Decimal
 from typing import Optional, List
 from uuid import UUID, uuid4
@@ -49,15 +49,15 @@ class Qualifikation(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()")
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()"),
-        onupdate=datetime.utcnow
+        onupdate=lambda: datetime.now(timezone.utc)
     )
 
     saetze: Mapped[List["QualifikationSatz"]] = relationship(
@@ -130,7 +130,7 @@ class QualifikationSatz(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()")
     )
 

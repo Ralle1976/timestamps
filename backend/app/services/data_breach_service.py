@@ -1,458 +1,291 @@
 """
 TimeStamps Backend - DataBreach Service (DSGVO Art. 33/34)
 
-Business-Logik fuer Datenpannen-Management. Persistiert jetzt in der
-Datenbank ueber DataBreachRepo (vorher in-memory — bei jedem Restart weg,
-DSGVO-Nachweis nicht erbringbar).
-
-Pydantic-Models (RiskLevel, BreachStatus, NotificationRecord, etc.)
-bleiben als API-Schema erhalten. Das SQLAlchemy-Model liegt in
-app/models/data_breach.py (Namenskonflikt aufgeloest via ORM-Alias).
+Fuehrt das Datenpannen-Register: jeder Schritt liest die Panne, prueft ihn
+gegen die Regeln (data_breach_regeln) und traegt Zeitachse und Audit in
+derselben Transaktion ein. Der Router committet, wenn der Schritt ohne
+Fehler lief.
 """
 from __future__ import annotations
 
-from datetime import datetime
-from enum import Enum
-from typing import List, Optional, Dict, Any
-from pydantic import BaseModel, Field
-import uuid
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional, TypedDict
+from uuid import UUID, uuid4
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.data_breach import DataBreach as DataBreachORM
-from app.repositories.data_breach_repo import DataBreachRepo
 from app.repositories.audit_repo import AuditRepo
+from app.repositories.data_breach_repo import DataBreachRepo
+from app.schemas.data_breach import (
+    ABGESCHLOSSEN,
+    BreachStatus,
+    RiskLevel,
+    ist_ueberfaellig,
+    status_lesen,
+)
+from app.services import data_breach_delivery as zustellung
+from app.services.data_breach_regeln import (
+    VOR_MELDUNG,
+    BreachNotFound,
+    BreachStateError,
+    abschluss_pruefen,
+    betroffenen_info_pruefen,
+    offen_pruefen,
+    risiko_einstufen,
+)
+
+ZUGESTELLT = ("SUCCESS", "SIMULATED")
 
 
-# --- Enums and DTOs (bleiben als API-Schema) ---
+class Herkunft(TypedDict, total=False):
+    """Woher der Aufruf kam; landet im Audit-Eintrag."""
 
-class RiskLevel(str, Enum):
-    """Risk classification per GDPR impact assessment."""
-    LOW = "LOW"
-    MEDIUM = "MEDIUM"
-    HIGH = "HIGH"
-    CRITICAL = "CRITICAL"
+    ip_adresse: Optional[str]
+    user_agent: Optional[str]
 
-
-class BreachStatus(str, Enum):
-    """Status of data breach investigation and remediation."""
-    DETECTED = "DETECTED"
-    RISK_ASSESSMENT = "RISK_ASSESSMENT"
-    NOTIFICATION_PENDING = "NOTIFICATION_PENDING"
-    NOTIFICATION_DONE = "NOTIFICATION_DONE"
-    REMEDIATION_IN_PROGRESS = "REMEDIATION_IN_PROGRESS"
-    CLOSED = "CLOSED"
-    DOCUMENTED = "DOCUMENTED"
-
-
-class NotificationRecord(BaseModel):
-    """Notification sent to authority or data subject (Art. 33/34)."""
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    breach_id: str
-    notified_at: datetime = Field(default_factory=datetime.utcnow)
-    notified_entity: str  # 'authority' or 'user'
-    recipient_id: Optional[str] = None
-    content: str
-    status: str = "SUCCESS"
-
-
-class RemediationLog(BaseModel):
-    """Remediation action logged during breach response (Art. 33(3)(d))."""
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    breach_id: str
-    timestamp: datetime = Field(default_factory=datetime.utcnow)
-    action: str
-    details: str
-    actor: str = "System"
-
-
-class TimelineEvent(BaseModel):
-    """Single event in the data breach lifecycle for auditability."""
-    timestamp: datetime = Field(default_factory=datetime.utcnow)
-    event_type: str  # 'BREACH_DETECTED', 'RISK_CLASSIFIED', ...
-    details: Dict[str, Any]
-
-
-class DataBreach(BaseModel):
-    """
-    API-Schema einer Datenpanne. Das persistente Pendant liegt in
-    app/models/data_breach.py (SQLAlchemy, als DataBreachORM referenziert).
-    """
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    description: str
-    affected_data: List[str]
-    detected_by: str
-    detection_timestamp: datetime = Field(default_factory=datetime.utcnow)
-    deadline_72h: Optional[datetime] = None
-    risk_level: Optional[RiskLevel] = None
-    notification_required: Optional[bool] = None
-    status: BreachStatus = Field(default=BreachStatus.DETECTED)
-    remediation_logs: List[RemediationLog] = []
-    notifications: List[NotificationRecord] = []
-    timeline: List[TimelineEvent] = []
-
-    class Config:
-        from_attributes = True
-
-
-# --- Service ---
 
 class DataBreachService:
-    """
-    Orchestriert DSGVO-Datenpannen-Workflow mit Audit-Trail. Persistiert
-    ueber DataBreachRepo + AuditRepo (atomare Transaktionen).
-    """
+    """Fuehrt das Register mit Audit-Trail ueber DataBreachRepo und AuditRepo."""
 
     def __init__(self, session: AsyncSession):
         self.session = session
         self.repo = DataBreachRepo(session)
         self.audit = AuditRepo(session)
 
-    async def report_breach(
+    async def get_breach(self, *, tenant_id: UUID, breach_id: UUID) -> DataBreachORM:
+        breach = await self.repo.get(tenant_id=tenant_id, breach_id=breach_id)
+        if breach is None:
+            raise BreachNotFound("Datenpanne nicht gefunden")
+        return breach
+
+    async def _ereignis(self, breach: DataBreachORM, event_type: str, details: Dict[str, Any]) -> None:
+        await self.repo.append_timeline(
+            tenant_id=breach.tenant_id, breach_id=breach.id, event_type=event_type, details=details
+        )
+
+    async def _protokollieren(
         self,
+        breach: DataBreachORM,
         *,
-        tenant_id: uuid.UUID,
-        description: str,
-        affected_data: List[str],
-        detected_by: uuid.UUID,
-        ip_adresse: Optional[str] = None,
-        user_agent: Optional[str] = None,
-    ) -> DataBreachORM:
-        """Erstellt einen Datenpannen-Eintrag + startet 72h-Countdown (Art. 33(1))."""
-        breach = await self.repo.create(
-            tenant_id=tenant_id,
-            reported_by=detected_by,
-            description=description,
-            affected_data_categories=affected_data,
-        )
-        await self.repo.append_timeline(
-            tenant_id=tenant_id,
-            breach_id=breach.id,
-            event_type="BREACH_DETECTED",
-            details={"description": description, "detected_by": str(detected_by)},
-        )
-        await self.repo.append_timeline(
-            tenant_id=tenant_id,
-            breach_id=breach.id,
-            event_type="COUNTDOWN_STARTED",
-            details={"deadline": breach.notification_deadline.isoformat()},
-        )
+        user_id: UUID,
+        aktion: str,
+        herkunft: Herkunft,
+        alt_wert: Optional[Dict[str, Any]] = None,
+        neuer_wert: Optional[Dict[str, Any]] = None,
+    ) -> None:
         await self.audit.log(
-            tenant_id=tenant_id,
-            user_id=detected_by,
-            aktion="data_breach_reported",
-            entitaet_typ="data_breach",
-            entitaet_id=breach.id,
+            tenant_id=breach.tenant_id, user_id=user_id, aktion=aktion, entitaet_typ="data_breach",
+            entitaet_id=breach.id, alt_wert=alt_wert, neuer_wert=neuer_wert, **herkunft,
+        )
+
+    async def _abschliessen(
+        self, breach: DataBreachORM, *, closure_reason: str, lessons_learned: Optional[str],
+        performed_by: UUID, herkunft: Herkunft,
+    ) -> None:
+        grund = {"closure_reason": closure_reason, "lessons_learned": lessons_learned}
+        await self.repo.update(
+            tenant_id=breach.tenant_id, breach_id=breach.id, updates={"status": BreachStatus.CLOSED.value}
+        )
+        await self._ereignis(breach, "BREACH_CLOSED", grund)
+        await self._protokollieren(
+            breach, user_id=performed_by, aktion="data_breach_closed", neuer_wert=grund, herkunft=herkunft
+        )
+
+    async def report_breach(
+        self, *, tenant_id: UUID, description: str, affected_data: List[str], gemeldet_von: UUID,
+        estimated_affected_users: Optional[int] = None, entdeckt_durch: Optional[str] = None,
+        herkunft: Optional[Herkunft] = None,
+    ) -> DataBreachORM:
+        """Erstellt den Register-Eintrag und startet die 72h-Frist (Art. 33 Abs. 1)."""
+        breach = await self.repo.create(
+            tenant_id=tenant_id, reported_by=gemeldet_von, description=description,
+            affected_data_categories=affected_data, approximate_data_subjects_count=estimated_affected_users,
+            status=BreachStatus.DETECTED.value, detected_by=entdeckt_durch,
+        )
+        await self._ereignis(breach, "COUNTDOWN_STARTED", {"deadline": breach.notification_deadline.isoformat()})
+        await self._protokollieren(
+            breach, user_id=gemeldet_von, aktion="data_breach_reported",
             neuer_wert={
                 "description": description,
                 "affected_data_categories": affected_data,
+                "approximate_data_subjects_count": estimated_affected_users,
             },
-            ip_adresse=ip_adresse,
-            user_agent=user_agent,
+            herkunft=herkunft or {},
         )
         return breach
 
     async def classify_risk(
-        self,
-        *,
-        tenant_id: uuid.UUID,
-        breach_id: uuid.UUID,
-        classified_by: uuid.UUID,
-        ip_adresse: Optional[str] = None,
-        user_agent: Optional[str] = None,
-    ) -> RiskLevel:
-        """
-        Risikoklassifizierung per Heuristik. In Produktion sollte dies
-        ein dedizierter Risk-Assessment-Workflow sein.
-        """
-        breach = await self.repo.get(tenant_id=tenant_id, breach_id=breach_id)
-        if breach is None:
-            raise ValueError("Breach not found")
+        self, *, tenant_id: UUID, breach_id: UUID, classified_by: UUID,
+        risk_factors: Optional[Dict[str, Any]] = None, justification: Optional[str] = None,
+        herkunft: Optional[Herkunft] = None,
+    ) -> DataBreachORM:
+        """Stuft das Risiko per Heuristik ein und prueft die Meldepflicht (Art. 33 Abs. 3)."""
+        breach = await self.get_breach(tenant_id=tenant_id, breach_id=breach_id)
+        offen_pruefen(breach)
 
-        affected = breach.affected_data_categories or []
-        if any("financial" in d.lower() or "health" in d.lower() for d in affected):
-            risk = RiskLevel.CRITICAL
-        elif len(affected) > 1000:
-            risk = RiskLevel.HIGH
-        elif len(affected) > 100:
-            risk = RiskLevel.MEDIUM
-        else:
-            risk = RiskLevel.LOW
-
-        old_risk = breach.risk_level
-        await self.repo.update(
-            tenant_id=tenant_id,
-            breach_id=breach_id,
-            updates={
-                "risk_level": risk.value,
-                "status": BreachStatus.RISK_ASSESSMENT.value,
-            },
+        alt_risiko = breach.risk_level
+        risiko = risiko_einstufen(breach)
+        pflichtig = risiko != RiskLevel.LOW
+        updates: Dict[str, Any] = {"risk_level": risiko.value, "risk_classification_rationale": justification}
+        if status_lesen(breach.status) in VOR_MELDUNG:
+            updates["status"] = (
+                BreachStatus.NOTIFICATION_PENDING if pflichtig else BreachStatus.RISK_ASSESSMENT
+            ).value
+        await self.repo.update(tenant_id=tenant_id, breach_id=breach_id, updates=updates)
+        await self._ereignis(
+            breach, "RISK_CLASSIFIED",
+            {"risk_level": risiko.value, "justification": justification, "risk_factors": risk_factors or {}},
         )
-        await self.repo.append_timeline(
-            tenant_id=tenant_id,
-            breach_id=breach_id,
-            event_type="RISK_CLASSIFIED",
-            details={"risk_level": risk.value},
+        await self._ereignis(breach, "NOTIFICATION_CHECK", {"required": pflichtig})
+        await self._protokollieren(
+            breach, user_id=classified_by, aktion="data_breach_classified", alt_wert={"risk_level": alt_risiko},
+            neuer_wert={"risk_level": risiko.value, "notification_required": pflichtig}, herkunft=herkunft or {},
         )
-        await self.audit.log(
-            tenant_id=tenant_id,
-            user_id=classified_by,
-            aktion="data_breach_classified",
-            entitaet_typ="data_breach",
-            entitaet_id=breach_id,
-            alt_wert={"risk_level": old_risk},
-            neuer_wert={"risk_level": risk.value},
-            ip_adresse=ip_adresse,
-            user_agent=user_agent,
-        )
-
-        await self.check_notification_required(
-            tenant_id=tenant_id, breach_id=breach_id
-        )
-        return risk
-
-    async def check_notification_required(
-        self, *, tenant_id: uuid.UUID, breach_id: uuid.UUID
-    ) -> bool:
-        """
-        Prueft Meldepflicht gegenueber Aufsichtsbehoerde (Art. 33).
-        Regel: Meldepflicht ausser bei unwahrscheinlichem Risiko fuer
-        Rechte und Freiheiten natuerlicher Personen.
-        """
-        breach = await self.repo.get(tenant_id=tenant_id, breach_id=breach_id)
-        if breach is None:
-            raise ValueError("Breach not found")
-
-        if not breach.risk_level:
-            raise ValueError("Risk must be classified first")
-
-        risk_value = breach.risk_level
-        if risk_value in (RiskLevel.HIGH.value, RiskLevel.CRITICAL.value):
-            required = True
-        elif risk_value == RiskLevel.MEDIUM.value:
-            required = True  # Im Zweifel melden (Safe-Harbor)
-        else:
-            required = False
-
-        updates = {}
-        if required:
-            updates["status"] = BreachStatus.NOTIFICATION_PENDING.value
-        if updates:
-            await self.repo.update(
-                tenant_id=tenant_id, breach_id=breach_id, updates=updates
-            )
-        await self.repo.append_timeline(
-            tenant_id=tenant_id,
-            breach_id=breach_id,
-            event_type="NOTIFICATION_CHECK",
-            details={"required": required},
-        )
-        return required
+        return breach
 
     async def notify_authority(
-        self,
-        *,
-        tenant_id: uuid.UUID,
-        breach_id: uuid.UUID,
-        recipient_id: Optional[str],
-        notified_by: uuid.UUID,
-        ip_adresse: Optional[str] = None,
-        user_agent: Optional[str] = None,
-    ) -> NotificationRecord:
-        """
-        Benachrichtigt Aufsichtsbehoerde (Art. 33). Muss binnen 72h
-        nach Kenntnis erfolgen.
-        """
-        breach = await self.repo.get(tenant_id=tenant_id, breach_id=breach_id)
-        if breach is None:
-            raise ValueError("Breach not found")
+        self, *, tenant_id: UUID, breach_id: UUID, notified_by: UUID, recipient_id: Optional[str] = None,
+        herkunft: Optional[Herkunft] = None,
+    ) -> Dict[str, Any]:
+        """Traegt die Meldung an die Aufsichtsbehoerde ein (Art. 33 Abs. 1).
 
-        content = (
-            f"Notification for data breach {breach.id}: "
-            f"Description - {breach.description}, Risk - {breach.risk_level}"
-        )
+        Rechtlich zaehlt die erste Meldung: eine Ergaenzung laesst
+        authority_notified_at stehen.
+        """
+        breach = await self.get_breach(tenant_id=tenant_id, breach_id=breach_id)
+        offen_pruefen(breach)
 
-        notification = NotificationRecord(
-            breach_id=str(breach.id),
-            notified_entity="authority",
-            recipient_id=recipient_id,
-            content=content,
-            status="SUCCESS",
+        jetzt = datetime.now(timezone.utc)
+        frist = breach.notification_deadline
+        eintrag: Dict[str, Any] = {
+            "id": str(uuid4()),
+            "breach_id": str(breach.id),
+            "notified_at": jetzt.isoformat(),
+            "notified_entity": "authority",
+            "recipient_id": recipient_id,
+            "content": f"Datenpanne an die Aufsichtsbehörde gemeldet: {breach.description}",
+            "status": "SUCCESS",
+            "error": None,
+        }
+        updates: Dict[str, Any] = {}
+        if breach.authority_notified_at is None:
+            updates["authority_notified_at"] = jetzt
+        if status_lesen(breach.status) in VOR_MELDUNG:
+            updates["status"] = BreachStatus.NOTIFICATION_DONE.value
+        if updates:
+            await self.repo.update(tenant_id=tenant_id, breach_id=breach_id, updates=updates)
+        await self.repo.append_notification(tenant_id=tenant_id, breach_id=breach_id, eintrag=eintrag)
+        vermerk = {"recipient": recipient_id, "on_time": frist is None or jetzt <= frist}
+        await self._ereignis(breach, "AUTHORITY_NOTIFIED", vermerk)
+        await self._protokollieren(
+            breach, user_id=notified_by, aktion="data_breach_authority_notified", neuer_wert=vermerk,
+            herkunft=herkunft or {},
         )
-        await self.repo.append_notification(
-            tenant_id=tenant_id,
-            breach_id=breach_id,
-            notified_entity="authority",
-            recipient_id=recipient_id,
-            content=content,
-            status="SUCCESS",
-        )
-        await self.repo.update(
-            tenant_id=tenant_id,
-            breach_id=breach_id,
-            updates={
-                "authority_notified_at": datetime.utcnow(),
-                "status": BreachStatus.NOTIFICATION_DONE.value,
-            },
-        )
-        await self.repo.append_timeline(
-            tenant_id=tenant_id,
-            breach_id=breach_id,
-            event_type="AUTHORITY_NOTIFIED",
-            details={"recipient": recipient_id},
-        )
-        await self.audit.log(
-            tenant_id=tenant_id,
-            user_id=notified_by,
-            aktion="data_breach_authority_notified",
-            entitaet_typ="data_breach",
-            entitaet_id=breach_id,
-            neuer_wert={"recipient": recipient_id},
-            ip_adresse=ip_adresse,
-            user_agent=user_agent,
-        )
-        return notification
+        return eintrag
 
     async def notify_affected_users(
-        self,
-        *,
-        tenant_id: uuid.UUID,
-        breach_id: uuid.UUID,
-        user_ids: List[str],
-        notified_by: uuid.UUID,
-        ip_adresse: Optional[str] = None,
-        user_agent: Optional[str] = None,
-    ) -> List[NotificationRecord]:
+        self, *, tenant_id: UUID, breach_id: UUID, user_ids: List[UUID], notified_by: UUID,
+        message_template: Optional[str] = None, include_remediation_steps: bool = True,
+        herkunft: Optional[Herkunft] = None,
+    ) -> List[Dict[str, Any]]:
+        """Benachrichtigt betroffene Personen (Art. 34), ab hohem Risiko vorgeschrieben.
+
+        Die E-Mails gehen vor dem Eintrag raus: Steht eine Mitteilung im
+        Register, wurde sie auch zugestellt. Schlaegt der Commit fehl, wird
+        hoechstens doppelt zugestellt - nie als zugestellt gefuehrt, was nicht ging.
         """
-        Benachrichtigt betroffene Personen (Art. 34) — nur bei HIGH/CRITICAL
-        Risiko erforderlich, dann aber unverzueglich.
-        """
-        breach = await self.repo.get(tenant_id=tenant_id, breach_id=breach_id)
-        if breach is None:
-            raise ValueError("Breach not found")
-
-        if breach.risk_level not in (RiskLevel.HIGH.value, RiskLevel.CRITICAL.value):
-            raise ValueError(
-                "Notification to users is only required for HIGH or CRITICAL risk"
+        breach = await self.get_breach(tenant_id=tenant_id, breach_id=breach_id)
+        betroffenen_info_pruefen(breach)
+        try:
+            eintraege = await zustellung.betroffene_benachrichtigen(
+                self.session, tenant_id=tenant_id, breach=breach, user_ids=user_ids,
+                message_template=message_template, include_remediation_steps=include_remediation_steps,
             )
+        except zustellung.ZustellungNichtKonfiguriert as exc:
+            raise BreachStateError("DELIVERY_NOT_CONFIGURED", str(exc)) from exc
 
-        notifications_sent = []
-        for user_id in user_ids:
-            content = f"Dear user {user_id}, we are writing to inform you about a data breach..."
-            notification = NotificationRecord(
-                breach_id=str(breach.id),
-                notified_entity="user",
-                recipient_id=user_id,
-                content=content,
-                status="SUCCESS",
+        for eintrag in eintraege:
+            await self.repo.append_notification(tenant_id=tenant_id, breach_id=breach_id, eintrag=eintrag)
+        zugestellt = sum(eintrag["status"] in ZUGESTELLT for eintrag in eintraege)
+        stand = {"count": len(eintraege), "success": zugestellt, "failed": len(eintraege) - zugestellt}
+        await self._ereignis(breach, "USERS_NOTIFIED" if zugestellt else "USERS_NOTIFICATION_FAILED", stand)
+        if zugestellt and breach.authority_notified_at is not None:
+            await self.repo.update(
+                tenant_id=tenant_id, breach_id=breach_id, updates={"status": BreachStatus.NOTIFICATION_DONE.value}
             )
-            notifications_sent.append(notification)
-            await self.repo.append_notification(
-                tenant_id=tenant_id,
-                breach_id=breach_id,
-                notified_entity="user",
-                recipient_id=user_id,
-                content=content,
-                status="SUCCESS",
-            )
-
-        await self.repo.update(
-            tenant_id=tenant_id,
-            breach_id=breach_id,
-            updates={"status": BreachStatus.NOTIFICATION_DONE.value},
+        await self._protokollieren(
+            breach, user_id=notified_by, aktion="data_breach_subjects_notified", neuer_wert=stand,
+            herkunft=herkunft or {},
         )
-        await self.repo.append_timeline(
-            tenant_id=tenant_id,
-            breach_id=breach_id,
-            event_type="USERS_NOTIFIED",
-            details={"count": len(user_ids)},
-        )
-        await self.audit.log(
-            tenant_id=tenant_id,
-            user_id=notified_by,
-            aktion="data_breach_subjects_notified",
-            entitaet_typ="data_breach",
-            entitaet_id=breach_id,
-            neuer_wert={"count": len(user_ids)},
-            ip_adresse=ip_adresse,
-            user_agent=user_agent,
-        )
-        return notifications_sent
+        return eintraege
 
     async def document_remediation(
-        self,
-        *,
-        tenant_id: uuid.UUID,
-        breach_id: uuid.UUID,
-        action: str,
-        details: str,
-        actor: str,
-        performed_by: uuid.UUID,
-        ip_adresse: Optional[str] = None,
-        user_agent: Optional[str] = None,
-    ) -> RemediationLog:
-        """Dokumentiert Remediations-Massnahme (Art. 33(3)(d))."""
-        breach = await self.repo.get(tenant_id=tenant_id, breach_id=breach_id)
-        if breach is None:
-            raise ValueError("Breach not found")
+        self, *, tenant_id: UUID, breach_id: UUID, action: str, details: str, actor: str = "System",
+        closes_breach: bool = False, performed_by: UUID, herkunft: Optional[Herkunft] = None,
+    ) -> Dict[str, Any]:
+        """Dokumentiert eine Massnahme (Art. 33 Abs. 3 d) und schliesst die Panne, wenn verlangt.
 
-        remediation_log = RemediationLog(
-            breach_id=str(breach.id),
-            action=action,
-            details=details,
-            actor=actor,
-        )
-        await self.repo.append_remediation(
-            tenant_id=tenant_id,
-            breach_id=breach_id,
-            action=action,
-            details=details,
-            actor=actor,
-        )
-        await self.repo.append_timeline(
-            tenant_id=tenant_id,
-            breach_id=breach_id,
-            event_type="REMEDIATION_LOGGED",
-            details={"action": action, "actor": actor},
-        )
-        if breach.status != BreachStatus.CLOSED.value:
-            await self.repo.update(
-                tenant_id=tenant_id,
-                breach_id=breach_id,
-                updates={"status": BreachStatus.REMEDIATION_IN_PROGRESS.value},
+        Nach dem Abschluss darf weiter dokumentiert werden; der Status bleibt dann.
+        """
+        breach = await self.get_breach(tenant_id=tenant_id, breach_id=breach_id)
+        if closes_breach:
+            abschluss_pruefen(breach)
+        herkunft = herkunft or {}
+
+        eintrag: Dict[str, Any] = {
+            "id": str(uuid4()),
+            "breach_id": str(breach.id),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "action": action,
+            "details": details,
+            "actor": actor,
+        }
+        await self.repo.append_remediation(tenant_id=tenant_id, breach_id=breach_id, eintrag=eintrag)
+        await self._ereignis(breach, "REMEDIATION_LOGGED", {"action": action, "actor": actor})
+        if closes_breach:
+            await self._abschliessen(
+                breach, closure_reason=f"{action}: {details}", lessons_learned=None,
+                performed_by=performed_by, herkunft=herkunft,
             )
-        await self.audit.log(
-            tenant_id=tenant_id,
-            user_id=performed_by,
-            aktion="data_breach_remediation",
-            entitaet_typ="data_breach",
-            entitaet_id=breach_id,
-            neuer_wert={"action": action, "details": details},
-            ip_adresse=ip_adresse,
-            user_agent=user_agent,
+        elif status_lesen(breach.status) not in ABGESCHLOSSEN:
+            await self.repo.update(
+                tenant_id=tenant_id, breach_id=breach_id, updates={"status": BreachStatus.REMEDIATION_IN_PROGRESS.value}
+            )
+        await self._protokollieren(
+            breach, user_id=performed_by, aktion="data_breach_remediation",
+            neuer_wert={"action": action, "details": details, "closes_breach": closes_breach}, herkunft=herkunft,
         )
-        return remediation_log
+        return eintrag
+
+    async def close_breach(
+        self, *, tenant_id: UUID, breach_id: UUID, closure_reason: str, performed_by: UUID,
+        lessons_learned: Optional[str] = None, herkunft: Optional[Herkunft] = None,
+    ) -> DataBreachORM:
+        """Schliesst die Panne mit Grund und Erkenntnissen; danach nimmt das Register keinen Schritt mehr an."""
+        breach = await self.get_breach(tenant_id=tenant_id, breach_id=breach_id)
+        abschluss_pruefen(breach)
+        await self._abschliessen(
+            breach, closure_reason=closure_reason, lessons_learned=lessons_learned,
+            performed_by=performed_by, herkunft=herkunft or {},
+        )
+        return breach
 
     async def list_breaches(
-        self, *, tenant_id: uuid.UUID, limit: int = 50, offset: int = 0
+        self, *, tenant_id: UUID, status: Optional[str] = None, limit: int = 50, offset: int = 0
     ) -> List[DataBreachORM]:
         """Alle Datenpannen des Mandanten, neueste zuerst (GET /data-breach/list)."""
-        return await self.repo.list_for_tenant(
-            tenant_id=tenant_id, limit=limit, offset=offset
-        )
+        if status is not None:
+            return await self.repo.list_for_tenant(tenant_id=tenant_id, status=status, limit=limit, offset=offset)
+        return await self.repo.list_for_tenant(tenant_id=tenant_id, limit=limit, offset=offset)
 
-    async def get_breach_status(
-        self, *, tenant_id: uuid.UUID, breach_id: uuid.UUID
-    ) -> BreachStatus:
-        breach = await self.repo.get(tenant_id=tenant_id, breach_id=breach_id)
-        if breach is None:
-            raise ValueError("Breach not found")
-        return BreachStatus(breach.status)
-
-    async def get_breach_timeline(
-        self, *, tenant_id: uuid.UUID, breach_id: uuid.UUID
-    ) -> List[TimelineEvent]:
-        breach = await self.repo.get(tenant_id=tenant_id, breach_id=breach_id)
-        if breach is None:
-            raise ValueError("Breach not found")
-        return [TimelineEvent(**e) for e in (breach.timeline or [])]
+    async def zaehlen(
+        self, *, tenant_id: UUID, status: Optional[str] = None, jetzt: Optional[datetime] = None
+    ) -> Dict[str, int]:
+        """total gilt fuer den Listenfilter; offene und ueberfaellige zaehlen das ganze Register."""
+        zustaende = await self.repo.list_zustaende(tenant_id=tenant_id)
+        return {
+            "total": await self.repo.count_for_tenant(tenant_id=tenant_id, status=status),
+            "open_breaches": sum(status_lesen(zeile.status) not in ABGESCHLOSSEN for zeile in zustaende),
+            "overdue_breaches": sum(ist_ueberfaellig(zeile, jetzt) for zeile in zustaende),
+        }

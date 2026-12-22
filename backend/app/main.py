@@ -8,11 +8,19 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 from slowapi.errors import RateLimitExceeded
 import structlog
+import asyncio
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 
 from app.core.client_ip import ForwardedClientIpMiddleware
 from app.core.config import settings
+from app.core.cors import (
+    CORS_ALLOW_CREDENTIALS,
+    CORS_ALLOW_HEADERS,
+    CORS_ALLOW_METHODS,
+    CORS_EXPOSE_HEADERS,
+    apply_cors_headers,
+)
 from app.core.logging import configure_logging
 from app.core.limiter import limiter, rate_limit_exceeded_handler
 from app.core.middleware import (
@@ -72,10 +80,10 @@ app.add_exception_handler(RateLimitExceeded, rate_limit_exceeded_handler)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.BACKEND_CORS_ORIGINS,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-    expose_headers=["X-Total-Count", "X-Tenant-ID", "X-Request-ID"],
+    allow_credentials=CORS_ALLOW_CREDENTIALS,
+    allow_methods=CORS_ALLOW_METHODS,
+    allow_headers=CORS_ALLOW_HEADERS,
+    expose_headers=CORS_EXPOSE_HEADERS,
 )
 
 # GZip Compression
@@ -84,6 +92,8 @@ app.add_middleware(GZipMiddleware, minimum_size=1000)
 # Custom Middleware (LIFO: last registered runs outermost!)
 # Execution order on incoming request:
 # ForwardedClientIpMiddleware -> log_requests_middleware -> tenant_context_middleware -> add_security_headers -> GZip -> CORS
+# Early JSONResponse returns from tenant_context_middleware and global_exception_handler
+# call app.core.cors.apply_cors_headers() so allowlisted origins always see the real status.
 app.middleware("http")(add_security_headers)
 app.middleware("http")(tenant_context_middleware)
 app.middleware("http")(log_requests_middleware)
@@ -147,7 +157,7 @@ async def api_health():
     return {
         "status": "ok",
         "version": settings.VERSION,
-        "timestamp": datetime.now().isoformat()
+        "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
     }
 
 # =============================================================================
@@ -172,7 +182,7 @@ async def global_exception_handler(request: Request, exc: Exception):
         **request_context_extras(request),
     )
     headers = {"X-Request-ID": str(request_id)} if request_id else None
-    return JSONResponse(
+    response = JSONResponse(
         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
         content={
             "detail": "Internal Server Error",
@@ -181,6 +191,8 @@ async def global_exception_handler(request: Request, exc: Exception):
         },
         headers=headers,
     )
+    # global_exception_handler runs in Starlette's ServerErrorMiddleware, outside CORSMiddleware.
+    return apply_cors_headers(request, response)
 
 # =============================================================================
 # STARTUP & SHUTDOWN EVENTS
@@ -216,6 +228,23 @@ async def startup_event():
         logger.error("database_initialization_failed", error=str(e))
         raise
 
+    if settings.DEMO_MODE and settings.ENVIRONMENT != "production":
+        from app.db.database import get_session_factory
+        from app.services.demo_sandbox_service import run_expired_sandbox_cleanup_once
+
+        async def _demo_sandbox_cleanup_loop() -> None:
+            while True:
+                try:
+                    await run_expired_sandbox_cleanup_once(get_session_factory(), limit=25)
+                except asyncio.CancelledError:
+                    raise
+                except Exception as exc:
+                    logger.warning("demo_sandbox_cleanup_loop_error", error=str(exc))
+                await asyncio.sleep(300)
+
+        app.state.demo_sandbox_cleanup_task = asyncio.create_task(_demo_sandbox_cleanup_loop())
+        logger.info("demo_sandbox_cleanup_scheduler_started", interval_seconds=300)
+
     # TODO: Initialisiere Redis Connection
     # TODO: Warmup Caches
 
@@ -223,6 +252,15 @@ async def startup_event():
 async def shutdown_event():
     """Cleanup beim Shutdown"""
     logger.info("timestamps_shutting_down")
+
+    cleanup_task = getattr(app.state, "demo_sandbox_cleanup_task", None)
+    if cleanup_task is not None:
+        cleanup_task.cancel()
+        try:
+            await cleanup_task
+        except asyncio.CancelledError:
+            pass
+        app.state.demo_sandbox_cleanup_task = None
 
     # Close Database Connections
     try:

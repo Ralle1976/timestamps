@@ -810,12 +810,22 @@ async def test_gdpr_pseudonymization_clears_wave5_fields_and_dsgvo_merkmale():
         SimpleNamespace(rowcount=0),  # zeiteintrag
         SimpleNamespace(rowcount=0),  # zeiteintrag_leistungen
         SimpleNamespace(rowcount=0),  # antrag
+        SimpleNamespace(rowcount=1),  # urlaubskonten
+        SimpleNamespace(rowcount=3),  # konto_bewegungen
+        SimpleNamespace(rowcount=1),  # mitarbeiter_historie
     ])
     svc = GDPRDeletionService(db)
     res = await svc.execute_pseudonymization(user_id=uuid4(), tenant_id=TENANT)
     assert res["records_modified"]["merkmal_werte"] == 2
+    assert res["records_modified"]["urlaubskonten"] == 1
+    assert res["records_modified"]["konto_bewegungen"] == 3
+    assert res["records_modified"]["mitarbeiter_historie"] == 1
     mit_sql = db.executed_sql[0][0]
     for col in ("namenskuerzel", "stammabteilung", "email_privat", "telefon_privat", "berechtigungen_json"):
         assert col in mit_sql
     mw_sql = db.executed_sql[1][0]
     assert "merkmal_werte" in mw_sql and "dsgvo_relevant = true" in mw_sql
+    assert "intern_notiz = NULL" in db.executed_sql[2][0]
+    assert "urlaubskonten" in db.executed_sql[5][0]
+    assert "konto_bewegungen" in db.executed_sql[6][0]
+    assert "mitarbeiter_historie" in db.executed_sql[7][0]

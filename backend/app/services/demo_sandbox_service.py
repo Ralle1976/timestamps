@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 from uuid import UUID, uuid4
 
-from fastapi import Request, Response
+from fastapi import HTTPException, Request, Response, status
 from sqlalchemy import delete, func, inspect as sa_inspect, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 import structlog
@@ -87,15 +87,21 @@ def verify_sandbox_cookie(raw_cookie: Optional[str]) -> Optional[Tuple[UUID, dat
     return tid, exp_dt
 
 
+def _normalize_utc(dt: datetime) -> datetime:
+    return dt.replace(tzinfo=timezone.utc) if dt.tzinfo is None else dt
+
+
 def attach_sandbox_cookie(
     response: Response, request: Request, tenant_id: UUID, expires_at: datetime
 ) -> None:
     forwarded_proto = (request.headers.get("x-forwarded-proto") or "").lower()
     is_https = request.url.scheme == "https" or forwarded_proto == "https"
+    exp_utc = _normalize_utc(expires_at)
+    remaining = max(0, int((exp_utc - datetime.now(timezone.utc)).total_seconds()))
     response.set_cookie(
         key=SANDBOX_COOKIE_NAME,
-        value=sign_sandbox_cookie(tenant_id, expires_at),
-        max_age=SANDBOX_TTL_SECONDS,
+        value=sign_sandbox_cookie(tenant_id, exp_utc),
+        max_age=min(SANDBOX_TTL_SECONDS, remaining),
         httponly=True,
         samesite="lax",
         secure=is_https,
@@ -165,6 +171,39 @@ async def delete_sandbox_tenant(db: AsyncSession, tenant_id: UUID) -> None:
         shutil.rmtree(base_dir, ignore_errors=True)
 
 
+async def ensure_sandbox_not_expired(
+    db: AsyncSession, tenant_id: UUID
+) -> Optional[datetime]:
+    """Enforce server-side expiry for demo sandbox tenants regardless of cookie state.
+
+    Returns the UTC ``sandbox_expires_at`` deadline for an active sandbox,
+    ``None`` for non-sandbox tenants, and raises HTTP 401 when a sandbox
+    tenant is deactivated or expired.
+    """
+    result = await db.execute(
+        select(Tenant.is_demo_sandbox, Tenant.is_active, Tenant.sandbox_expires_at).where(
+            Tenant.id == tenant_id
+        )
+    )
+    first_fn = getattr(result, "first", None)
+    row = first_fn() if callable(first_fn) else None
+    if row is None or row[0] is not True:
+        return None
+    is_active, expires_at = row[1], row[2]
+    if not is_active or expires_at is None:
+        raise HTTPException(
+            status.HTTP_401_UNAUTHORIZED,
+            detail="Demo-Sandbox abgelaufen — bitte Demo neu starten.",
+        )
+    exp_utc = _normalize_utc(expires_at)
+    if exp_utc <= datetime.now(timezone.utc):
+        raise HTTPException(
+            status.HTTP_401_UNAUTHORIZED,
+            detail="Demo-Sandbox abgelaufen — bitte Demo neu starten.",
+        )
+    return exp_utc
+
+
 async def cleanup_expired_sandboxes(db: AsyncSession, *, limit: int = 10) -> int:
     """Bereinigt abgelaufene Demo-Sandboxes sperrfrei (Advisory-Lock + SKIP LOCKED)."""
     if not settings.DEMO_MODE or settings.ENVIRONMENT == "production":
@@ -182,7 +221,7 @@ async def cleanup_expired_sandboxes(db: AsyncSession, *, limit: int = 10) -> int
         .where(
             Tenant.is_demo_sandbox.is_(True),
             Tenant.sandbox_expires_at.isnot(None),
-            Tenant.sandbox_expires_at < now,
+            Tenant.sandbox_expires_at <= now,
         )
         .order_by(Tenant.sandbox_expires_at.asc())
         .limit(limit)
@@ -193,6 +232,23 @@ async def cleanup_expired_sandboxes(db: AsyncSession, *, limit: int = 10) -> int
     for tid in expired_ids:
         await delete_sandbox_tenant(db, tid)
     return len(expired_ids)
+
+
+async def run_expired_sandbox_cleanup_once(session_factory, *, limit: int = 25) -> int:
+    """Run one standalone cleanup pass in its own transaction (background scheduler)."""
+    if not settings.DEMO_MODE or settings.ENVIRONMENT == "production":
+        return 0
+    async with session_factory() as db:
+        try:
+            removed = await cleanup_expired_sandboxes(db, limit=limit)
+            await db.commit()
+            if removed:
+                logger.info("demo_sandboxes_cleaned_up", count=removed)
+            return removed
+        except Exception as exc:
+            await db.rollback()
+            logger.warning("demo_sandbox_cleanup_failed", error=str(exc))
+            return 0
 
 
 async def resolve_active_sandbox(
@@ -248,7 +304,14 @@ async def clone_sandbox_from_template(
     if not settings.DEMO_MODE or settings.ENVIRONMENT == "production":
         raise RuntimeError("clone_sandbox_from_template ist nur im DEMO_MODE erlaubt")
 
-    await cleanup_expired_sandboxes(db, limit=1)
+    try:
+        await cleanup_expired_sandboxes(db, limit=5)
+    except Exception as exc:
+        # An expired sandbox this role may not remove (hardened role: no DELETE
+        # on audit_log) must not cost the next caller its own sandbox. The
+        # scheduler keeps trying and logs the same event.
+        await db.rollback()
+        logger.warning("demo_sandbox_cleanup_failed", error=str(exc))
 
     now = datetime.now(timezone.utc)
     active_count = int(

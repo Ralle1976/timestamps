@@ -6,8 +6,8 @@ WICHTIG: Diese Endpoints ermöglichen Usern den Export ihrer Personendaten
 """
 from fastapi import APIRouter, Depends, HTTPException, status, Request, Query, Response
 from app.core.limiter import limiter
-from typing import Optional
-from datetime import datetime
+from typing import Any, Optional
+from datetime import datetime, timezone
 from sqlalchemy.ext.asyncio import AsyncSession
 import uuid
 import structlog
@@ -20,12 +20,36 @@ from app.models.gdpr_schemas import (
 from app.core.auth import get_current_user, get_current_tenant_id, TokenPayload
 from app.core.rate_limits import RATE_LIMITS
 from app.db.database import get_db, check_db_connection
+from app.repositories.audit_repo import AuditRepo
 from app.services.gdpr_export import GDPRExportService, GDPRExportFacade
 from app.utils.download_headers import content_disposition
 
 logger = structlog.get_logger()
 
 router = APIRouter(prefix="/gdpr", tags=["GDPR/DSGVO"])
+
+
+async def _protokolliere_export(
+    db: AsyncSession,
+    request: Request,
+    current_user: TokenPayload,
+    tenant_id: uuid.UUID,
+    aktion: str,
+    **was: Any,
+) -> None:
+    """The export reads everything about a person: that belongs in the audit
+    trail, where the data protection officer looks - not only in the log."""
+    await AuditRepo(db).log(
+        tenant_id=tenant_id,
+        user_id=current_user.user_id,
+        aktion=aktion,
+        entitaet_typ="gdpr_export",
+        entitaet_id=current_user.user_id,
+        neuer_wert=was,
+        ip_adresse=request.client.host if request.client else None,
+        user_agent=request.headers.get("User-Agent"),
+    )
+    await db.commit()
 
 
 # =============================================================================
@@ -63,6 +87,7 @@ async def export_my_data(
     - Zeiterfassungseinträge (Kommen/Gehen/Pausen)
     - Anträge (Urlaub, Krankheit, etc.)
     - Arbeitszeitkonto (Monatsbilanz, Überstunden)
+    - Urlaubskonto & Kontobewegungen (Jahresanspruch, Übertrag, Ledger-Buchungen)
     - Audit-Log (User-Aktionen)
     - GPS-Consent Historie
 
@@ -75,7 +100,8 @@ async def export_my_data(
 
     **Security**:
     - JWT Authentication erforderlich
-    - User kann NUR eigene Daten exportieren (RLS Policy)
+    - User kann NUR eigene Daten exportieren (Filter auf user_id und tenant_id
+      aus dem JWT in der Anwendung, nicht durch eine Datenbank-Policy)
     - Audit-Log Eintrag wird erstellt
 
     **Returns**:
@@ -100,14 +126,8 @@ async def export_my_data(
             db=db,
         )
 
-        # Audit-Log: GDPR Export wurde angefordert
-        logger.info(
-            "audit_gdpr_export",
-            tenant_id=str(tenant_id),
-            user_id=str(current_user.user_id),
-            action="gdpr_export_requested",
-            format=format,
-            file_size=len(content),
+        await _protokolliere_export(
+            db, request, current_user, tenant_id, "gdpr_export_requested", format=format.value
         )
 
         # Return als Download
@@ -117,7 +137,7 @@ async def export_my_data(
             headers={
                 "Content-Disposition": content_disposition(filename),
                 "X-Export-Format": format.value,
-                "X-Export-Date": datetime.now().isoformat(),
+                "X-Export-Date": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
             },
         )
 
@@ -144,7 +164,7 @@ async def export_my_data_custom(
     ),
     categories: Optional[str] = Query(
         default=None,
-        description="Comma-separated list of categories: stammdaten,zeiterfassung,antraege,arbeitszeitkonto,audit_log,gps_consent"
+        description="Comma-separated list of categories: stammdaten,zeiterfassung,antraege,arbeitszeitkonto,urlaubskonto,audit_log,gps_consent"
     ),
     date_from: Optional[datetime] = Query(
         default=None,
@@ -165,7 +185,8 @@ async def export_my_data_custom(
     - `stammdaten`: Persönliche Stammdaten
     - `zeiterfassung`: Zeiterfassungseinträge
     - `antraege`: Urlaubs-/Krankheitsanträge
-    - `arbeitszeitkonto`: Arbeitszeitkonten
+    - `arbeitszeitkonto`: Arbeitszeitkonten (inkl. Überstunden-Kontobewegungen)
+    - `urlaubskonto`: Urlaubskonten (inkl. Urlaubs-Kontobewegungen)
     - `audit_log`: Audit-Log (User-Aktionen)
     - `gps_consent`: GPS-Consent Historie
 
@@ -191,9 +212,10 @@ async def export_my_data_custom(
                 GDPRDataCategory(cat.strip()) for cat in category_list
             ]
         except ValueError as e:
+            allowed = ", ".join(c.value for c in GDPRDataCategory)
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"Ungültige Kategorie: {str(e)}. Erlaubt: stammdaten, zeiterfassung, antraege, arbeitszeitkonto, audit_log, gps_consent",
+                detail=f"Ungültige Kategorie: {str(e)}. Erlaubt: {allowed}",
             )
 
     try:
@@ -208,15 +230,16 @@ async def export_my_data_custom(
             db=db,
         )
 
-        # Audit-Log
-        logger.info(
-            "audit_gdpr_export_custom",
-            tenant_id=str(tenant_id),
-            user_id=str(current_user.user_id),
-            action="gdpr_export_custom",
-            format=format,
-            categories=categories,
-            file_size=len(content),
+        await _protokolliere_export(
+            db,
+            request,
+            current_user,
+            tenant_id,
+            "gdpr_export_custom",
+            format=format.value,
+            categories=categories or "all",
+            date_from=date_from.date().isoformat() if date_from else None,
+            date_to=date_to.date().isoformat() if date_to else None,
         )
 
         # Return als Download
@@ -398,7 +421,7 @@ async def gdpr_health_check():
         return {
             "status": "healthy",
             "service": "GDPR Export Service",
-            "timestamp": datetime.now().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
         }
 
     except Exception as e:

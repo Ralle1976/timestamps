@@ -28,7 +28,7 @@ export const JugendschutzWarning: React.FC<JugendschutzWarningProps> = ({
     <div className={"rounded-lg p-4 mb-4 border " + bgColor}>
       <div className="flex items-start justify-between">
         <div className="flex items-center">
-          <span className="text-2xl mr-3">{altersgruppe === "KIND" ? "👶" : "🧒"}</span>
+          <span className="text-2xl me-3">{altersgruppe === "KIND" ? "👶" : "🧒"}</span>
           <div>
             <h3 className="font-semibold text-ink">JArbSchG-Schutz aktiv</h3>
             <p className="text-sm text-ink-muted">

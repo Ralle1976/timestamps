@@ -5,7 +5,7 @@ Maschinen als planbare Ressourcen der Planungstafel: die Maschinen-
 Belegung (Print-Dokument + Maschinen-Filter) liest Einsaetze gegen
 diese Tabelle.
 """
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional, List
 from uuid import UUID, uuid4
 
@@ -43,15 +43,15 @@ class Maschine(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()")
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()"),
-        onupdate=datetime.utcnow
+        onupdate=lambda: datetime.now(timezone.utc)
     )
 
     einsaetze: Mapped[List["Einsatz"]] = relationship(

@@ -134,7 +134,7 @@ export const GpsSettingsCard: React.FC = () => {
               data-testid="gps-addon-toggle"
               checked={form.gps_addon_aktiv}
               onChange={(e) => setForm((p) => ({ ...p, gps_addon_aktiv: e.target.checked }))}
-              className="h-5 w-5 rounded border-ink-strong text-primary-600 focus:ring-primary-600"
+              className="h-6 w-6 shrink-0 rounded border-ink-strong text-primary-600 focus:ring-primary-600"
             />
             <div>
               <div className="text-sm font-semibold text-ink">{t('gps.settings.addonSwitch')}</div>
@@ -174,7 +174,7 @@ export const GpsSettingsCard: React.FC = () => {
             <div className="space-y-3 md:col-span-8">
               <div>
                 <div className="flex items-center justify-between text-xs font-medium text-ink">
-                  <label htmlFor="gps-green-m">{t('gps.settings.greenRadius')}</label>
+                  <label id="gps-green-m-label" htmlFor="gps-green-m">{t('gps.settings.greenRadius')}</label>
                   <span className="font-semibold tabular-nums text-success-600">
                     {form.gps_default_radius_green_m} m
                   </span>
@@ -187,6 +187,8 @@ export const GpsSettingsCard: React.FC = () => {
                     max={500}
                     step={10}
                     value={Math.min(500, form.gps_default_radius_green_m)}
+                    aria-labelledby="gps-green-m-label"
+                    aria-valuetext={`${form.gps_default_radius_green_m} m`}
                     onChange={(e) =>
                       setForm((p) => {
                         const green = Number(e.target.value);
@@ -197,7 +199,7 @@ export const GpsSettingsCard: React.FC = () => {
                         };
                       })
                     }
-                    className="flex-1 accent-success-600"
+                    className="min-h-[44px] sm:min-h-[28px] flex-1 cursor-pointer accent-success-600"
                   />
                   <input
                     id="gps-green-m"
@@ -219,7 +221,7 @@ export const GpsSettingsCard: React.FC = () => {
 
               <div>
                 <div className="flex items-center justify-between text-xs font-medium text-ink">
-                  <label htmlFor="gps-yellow-m">{t('gps.settings.yellowRadius')}</label>
+                  <label id="gps-yellow-m-label" htmlFor="gps-yellow-m">{t('gps.settings.yellowRadius')}</label>
                   <span className="font-semibold tabular-nums text-warning-600">
                     {form.gps_default_radius_yellow_m} m
                   </span>
@@ -232,10 +234,12 @@ export const GpsSettingsCard: React.FC = () => {
                     max={1500}
                     step={25}
                     value={Math.min(1500, form.gps_default_radius_yellow_m)}
+                    aria-labelledby="gps-yellow-m-label"
+                    aria-valuetext={`${form.gps_default_radius_yellow_m} m`}
                     onChange={(e) =>
                       setForm((p) => ({ ...p, gps_default_radius_yellow_m: Number(e.target.value) }))
                     }
-                    className="flex-1 accent-warning-600"
+                    className="min-h-[44px] sm:min-h-[28px] flex-1 cursor-pointer accent-warning-600"
                   />
                   <input
                     id="gps-yellow-m"
@@ -367,7 +371,7 @@ export const GpsSettingsCard: React.FC = () => {
                   data-testid={`gps-vis-${field}`}
                   checked={Boolean(form[field])}
                   onChange={(e) => setForm((p) => ({ ...p, [field]: e.target.checked }))}
-                  className="h-4 w-4 rounded border-ink-strong text-primary-600 focus:ring-primary-600"
+                  className="h-6 w-6 shrink-0 rounded border-ink-strong text-primary-600 focus:ring-primary-600"
                 />
                 <span>{label}</span>
               </label>

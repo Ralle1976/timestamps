@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import ast
 import sys
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 from types import SimpleNamespace
@@ -58,13 +58,13 @@ from app.services.feiertagskalender import (  # noqa: E402
 )
 from app.services.ist_abgleich_bridge import berechne_tag_10_stufen  # noqa: E402
 from app.services.ist_abgleich_tag import berechne_tages_anteile_nach_tz  # noqa: E402
-from app.services.urlaubskonto_service import (  # noqa: E402
+from app.services.urlaubskonto_engine import (  # noqa: E402
     anteiliger_anspruch,
     anteiliger_anspruch_wochenmodell,
     arbeitstage_aus_zeitmodell,
     arbeitstage_im_zeitraum,
-    konto_stand,
 )
+from app.services.urlaubskonto_service import konto_stand  # noqa: E402
 from app.utils.schichtpaarung import (  # noqa: E402
     lokales_datum_in_tz,
     resolve_zeitzone,

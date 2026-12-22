@@ -43,7 +43,7 @@ export const ComplianceStatusBadge: React.FC<ComplianceStatusBadgeProps> = ({
     <span
       className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium border ${config.bg} ${config.text} ${config.border}`}
     >
-      {showIcon && <span className="mr-1.5">{config.icon}</span>}
+      {showIcon && <span className="me-1.5">{config.icon}</span>}
       {label || config.label}
     </span>
   );

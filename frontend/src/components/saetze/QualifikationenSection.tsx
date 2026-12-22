@@ -19,7 +19,7 @@ import {
   requestVierAugen,
 } from '../../services';
 import type { Qualifikation, QualifikationSatzResponse } from '../../types';
-import { heuteIso, inputCls, labelCls, satzBasisRequest, toApiDecimal, eu } from './saetzeShared';
+import { heuteString, inputCls, labelCls, satzBasisRequest, toApiDecimal, eu } from './saetzeShared';
 
 interface Props {
   qualifikationen: Qualifikation[];
@@ -35,7 +35,7 @@ export const QualifikationenSection: React.FC<Props> = ({ qualifikationen, onRel
   const [satzQualId, setSatzQualId] = useState('');
   const [lohnsatz, setLohnsatz] = useState('');
   const [kostensatz, setKostensatz] = useState('');
-  const [gueltigVon, setGueltigVon] = useState(heuteIso());
+  const [gueltigVon, setGueltigVon] = useState(heuteString());
   const [gueltigBis, setGueltigBis] = useState('');
   const [grund, setGrund] = useState('');
   const [satzFehler, setSatzFehler] = useState<string | null>(null);
@@ -240,7 +240,7 @@ export const QualifikationenSection: React.FC<Props> = ({ qualifikationen, onRel
                   {!q.is_active && <span className="text-xs text-ink-muted">(inaktiv)</span>}
                 </button>
                 {aufgeklappt === q.id && (
-                  <div className="mt-2 ml-6">
+                  <div className="mt-2 ms-6">
                     {laedtVersionen && <p className="text-xs text-ink-muted">Lade Versionen…</p>}
                     <table className="w-full text-xs">
                       <thead>

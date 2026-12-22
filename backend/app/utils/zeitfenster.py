@@ -5,8 +5,9 @@ Ein Datum, das direkt gegen eine Timestamp-Spalte gefiltert wird, bedeutet
 00:00 dieses Tages - damit fiel der ganze letzte Tag aus dem Zeitraum.
 Diese Helfer uebersetzen Kalendertage in ein inklusives UTC-Fenster.
 """
+import re
 from datetime import date, datetime, timedelta, timezone
-from typing import Optional, Tuple
+from typing import Any, Optional, Tuple
 
 from sqlalchemy import Date, ColumnElement, func
 
@@ -88,3 +89,42 @@ def kalendertag_filter(
     else:
         ende = bis
     return start, ende
+
+
+_ISO_TZ_RE = re.compile(
+    r"^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}(?::?\d{2})?)$"
+)
+
+
+def _normalize_ts_string_utc(raw: str) -> str:
+    """Convert an ISO-8601 timestamp string carrying an explicit zone offset to UTC 'Z'."""
+    if not _ISO_TZ_RE.match(raw):
+        return raw
+    candidate = raw
+    if (len(candidate) >= 3 and candidate[-3] in "+-" and candidate[-2:].isdigit()):
+        candidate = f"{candidate}:00"
+    try:
+        parsed = datetime.fromisoformat(candidate)
+    except ValueError:
+        return raw
+    if parsed.tzinfo is None:
+        return raw
+    return parsed.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+
+
+def normalize_audit_json_utc(value: Any) -> Any:
+    """Recursively normalize zone-aware ISO timestamps inside JSON dicts/lists to UTC 'Z'.
+
+    PostgreSQL formats ``timestamptz`` inside ``to_jsonb(NEW)`` using the DB session's
+    TimeZone. Normalizing on read keeps historical and live audit payloads uniform in UTC
+    without mutating append-only hash-chained ``audit_log`` rows (#296).
+    """
+    if isinstance(value, str):
+        return _normalize_ts_string_utc(value)
+    if isinstance(value, datetime) and value.tzinfo is not None:
+        return value.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+    if isinstance(value, dict):
+        return {k: normalize_audit_json_utc(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [normalize_audit_json_utc(v) for v in value]
+    return value

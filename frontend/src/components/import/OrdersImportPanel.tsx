@@ -95,12 +95,12 @@ export const OrdersImportPanel: React.FC = () => {
                 type="file"
                 accept=".csv,.xlsx,.xlsm,text/csv"
                 onChange={handleDatei}
-                className="block w-full cursor-pointer rounded-md border border-ink-border p-2 text-sm file:mr-3 file:min-h-[36px] file:rounded file:border-0 file:bg-primary-50 file:px-3 file:text-primary-ink"
+                className="block w-full cursor-pointer rounded-md border border-ink-border p-2 text-sm file:me-3 file:min-h-[36px] file:rounded file:border-0 file:bg-primary-50 file:px-3 file:text-primary-ink"
               />
             </label>
             <div className="flex items-end">
               <Button variant="ghost" onClick={() => void handleVorlage()}>
-                <Download className="mr-1.5 h-4 w-4" />
+                <Download className="me-1.5 h-4 w-4" />
                 Vorlage
               </Button>
             </div>
@@ -113,7 +113,7 @@ export const OrdersImportPanel: React.FC = () => {
               isLoading={arbeitet === 'vorschau'}
               disabled={!datei || arbeitet !== null}
             >
-              <FileSpreadsheet className="mr-1.5 h-4 w-4" />
+              <FileSpreadsheet className="me-1.5 h-4 w-4" />
               Vorschau (Dry-Run)
             </Button>
             <Button
@@ -122,7 +122,7 @@ export const OrdersImportPanel: React.FC = () => {
               isLoading={arbeitet === 'import'}
               disabled={!vorschau || arbeitet !== null || vorschau.anzahl.anlegen + vorschau.anzahl.aktualisieren === 0}
             >
-              <Upload className="mr-1.5 h-4 w-4" />
+              <Upload className="me-1.5 h-4 w-4" />
               Importieren
             </Button>
           </div>

@@ -340,7 +340,7 @@ export const StundenzettelMatrix: React.FC<Props> = ({
             ))}
           </select>
           <Button variant="secondary" size="sm" onClick={zeileHinzufuegen} disabled={!neu}>
-            <Plus className="mr-2 h-4 w-4" />
+            <Plus className="me-2 h-4 w-4" />
             Zeile
           </Button>
           <div className="flex-1" />

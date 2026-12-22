@@ -2,7 +2,7 @@
 TimeStamps Backend - Export Models
 GoBD-konforme Betriebsprüfungs-Exports mit Unveränderbarkeit
 """
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional, Dict, Any
 from uuid import UUID, uuid4
 
@@ -92,7 +92,7 @@ class ExportJob(Base):
     erstellt_am: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()"),
         comment="Zeitpunkt der Erstellung"
     )
@@ -276,7 +276,7 @@ class ExportProtokoll(Base):
     zeitstempel: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         server_default=text("NOW()"),
         comment="Zeitpunkt der Aktion"
     )

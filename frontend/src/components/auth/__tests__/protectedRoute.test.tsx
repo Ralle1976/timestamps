@@ -11,6 +11,8 @@ interface Hooks {
   authHook: {
     isAuthenticated: boolean;
     isLoading: boolean;
+    checkAuthPending: boolean;
+    checkAuthError: string | null;
     user: { rolle: string } | null;
     checkAuth: () => void;
     canStampTime: boolean;
@@ -22,6 +24,8 @@ const { authHook, flagsHook } = vi.hoisted<Hooks>(() => ({
   authHook: {
     isAuthenticated: true,
     isLoading: false,
+    checkAuthPending: false,
+    checkAuthError: null,
     user: { rolle: 'admin' },
     checkAuth: () => undefined,
     canStampTime: false,
@@ -32,6 +36,12 @@ const { authHook, flagsHook } = vi.hoisted<Hooks>(() => ({
 vi.mock('../../../hooks', () => ({
   useAuth: () => authHook,
   useModuleFlags: () => flagsHook,
+}));
+
+vi.mock('../../../layouts/MainLayout', () => ({
+  MainLayout: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="main-layout-shell">{children}</div>
+  ),
 }));
 
 import { ProtectedRoute } from '../ProtectedRoute';
@@ -50,10 +60,52 @@ describe('ProtectedRoute', () => {
     Object.assign(authHook, {
       isAuthenticated: true,
       isLoading: false,
+      checkAuthPending: false,
+      checkAuthError: null,
       user: { rolle: 'admin' },
       canStampTime: false,
     });
     Object.assign(flagsHook, { geladen: true, istAktiv: () => true });
+  });
+
+  it('zeigt den Hinweis der Sitzungsprüfung statt ins Login zu schicken (#237)', () => {
+    const meldung = 'Der Server ist nicht erreichbar. Bitte Verbindung prüfen und erneut versuchen.';
+    Object.assign(authHook, { isAuthenticated: false, checkAuthError: meldung });
+
+    // Navigate rendert nichts; hier darf weder Navigate noch der Seiteninhalt stehen.
+    const markup = html({});
+    expect(markup).toContain('Anmeldung konnte nicht geprüft werden');
+    expect(markup).toContain(meldung);
+    expect(markup).toContain('Erneut versuchen');
+    expect(markup).not.toContain('Seiteninhalt');
+  });
+
+  it('zeigt den Hinweis auch über einer gespeicherten Anmeldung (#237)', () => {
+    Object.assign(authHook, {
+      isAuthenticated: true,
+      checkAuthError: 'Der Server hat einen internen Fehler (HTTP 500). Bitte später erneut versuchen.',
+    });
+
+    const markup = html({});
+    expect(markup).toContain('Anmeldung konnte nicht geprüft werden');
+    expect(markup).not.toContain('Seiteninhalt');
+  });
+
+  it.each([
+    ['ohne gespeicherte Anmeldung', false],
+    ['mit gespeicherter Anmeldung', true],
+  ])('lässt das erste Rendern %s warten, solange die Sitzungsprüfung kein Ergebnis hat (#237)', (_, isAuthenticated) => {
+    Object.assign(authHook, { isAuthenticated, isLoading: false, checkAuthPending: true });
+
+    // Navigate rendert nichts — hier muss der Ladezustand stehen, nicht die Seite.
+    expect(html({})).not.toBe('');
+    expect(html({})).not.toContain('Seiteninhalt');
+  });
+
+  it('leitet ohne Token, ohne Hinweis und ohne laufende Prüfung weiter ins Login', () => {
+    Object.assign(authHook, { isAuthenticated: false, isLoading: false, checkAuthPending: false });
+
+    expect(html({})).toBe('');
   });
 
   it('zeigt die Seite, wenn das Modul aktiv ist oder kein Flag gesetzt wurde', () => {
@@ -113,9 +165,21 @@ describe('ProtectedRoute', () => {
     authHook.user = { rolle: 'admin' };
     authHook.canStampTime = false;
     const markup = html({ requiresStamp: true });
+    expect(markup).toContain('data-testid="main-layout-shell"');
     expect(markup).toContain('Zugriff verweigert');
+    expect(markup).toContain('Zur Leitstelle');
+    expect(markup).not.toContain('(/cockpit)');
     expect(markup).toContain('href="/cockpit"');
     expect(markup).toContain('href="/planer"');
+  });
+
+  it('rendert Zugriff verweigert für Rollen ohne Berechtigung innerhalb von MainLayout (#293)', () => {
+    authHook.user = { rolle: 'mitarbeiter' };
+    const markup = html({ requiredRole: 'admin' });
+    expect(markup).toContain('data-testid="main-layout-shell"');
+    expect(markup).toContain('Zugriff verweigert');
+    expect(markup).toContain('Zurück zu meinem Bereich');
+    expect(markup).not.toContain('(/cockpit)');
   });
 
   it('führt Feldrollen ohne Stempel-Zugang aus dem gesperrten Stempelbereich zur eigenen Zeitkarte', () => {

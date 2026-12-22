@@ -50,8 +50,9 @@ Unter `/merkmale` legen Mandanten eigene Erweiterungsfelder an:
 - **Steuerung:** `ist_filterrelevant` (erscheint als Filter und optionale Spalte in Tabellen), `vorne_anzeigen`, `sichtbarkeit` (`team | backoffice | admin_lohn`), `dsgvo_relevant` (wird bei DSGVO-Pseudonymisierung aktiv bereinigt).
 
 ### 2.4 Überstunden- & Urlaubskonto (`+/-` Ledger & GoBD-Storno)
-- Sowohl Überstundenkonto (`GET /api/v1/arbeitszeitkonto/uebersicht`, `/bewegungen`) als auch Urlaubskonto (`GET /api/v1/urlaubskonten/bewegungen`) führen ein unveränderliches Bewegungs-Ledger (`KontoBewegung`).
-- Berechtigte Rollen (`admin`, `sachbearbeiter_lohn` oder Override `lohn_auszahlung_buchen`) buchen signierte Werte `betrag != 0` (`-` für Auszahlung/Verfall, `+` für Gutschrift/Korrektur/Übertrag) mit Pflichtbegründung (`>= 3` Zeichen).
+- Sowohl Überstundenkonto (`GET /api/v1/arbeitszeitkonto/uebersicht`, `/bewegungen`) als auch Urlaubskonto (`GET /api/v1/urlaubskonten/bewegungen`; der Stand des Kontos steht über `GET /api/v1/urlaubskonten/stand` bereit) führen ein unveränderliches Bewegungs-Ledger (`KontoBewegung`).
+- Berechtigte Rollen (`admin`, `sachbearbeiter_lohn` oder Override `lohn_auszahlung_buchen`) buchen signierte Werte (`-` für Auszahlung/Verfall, `+` für Übertrag, Korrektur in beide Richtungen) mit Pflichtbegründung (`>= 3` Zeichen). Was auf `0,00` rundet (z. B. `0,004`), lehnt die API mit `422` ab.
+- Auszahlung und Verfall dürfen höchstens den verfügbaren Rest betragen (`422` sonst, die Meldung nennt den verfügbaren Betrag). Beim Urlaubskonto zählt ein Übertrag nur, wenn er am Gültigkeitsdatum und heute noch nicht verfallen ist (für ein abgeschlossenes Jahr gilt der 31. Dezember als Stichtag). Beim Überstundenkonto muss eine Auszahlung in den Saldo jedes Jahres ab dem Buchungsjahr passen: Eine rückdatierte Auszahlung wird auch abgelehnt, wenn ein späteres Jahresende unter null rutschen würde; die Meldung nennt das begrenzende Jahresende.
 - Festgeschriebene Lohnmonate (`CLOSED_GOBD`) blockieren nachträgliche Buchungen mit HTTP `409 Conflict`.
 - Korrekturen erfolgen ausschließlich über GoBD-Gegenbuchung (`POST .../bewegungen/{id}/storno`).
 

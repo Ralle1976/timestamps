@@ -80,7 +80,7 @@ export const HistoryEntryList: React.FC = () => {
               />
             </div>
             <Button size="sm" onClick={applyFilter} disabled={isLoadingHistory || bis < von}>
-              <Calendar className="mr-1 h-4 w-4" />
+              <Calendar className="me-1 h-4 w-4" />
               Anwenden
             </Button>
           </div>
@@ -110,7 +110,7 @@ export const HistoryEntryList: React.FC = () => {
                   onClick={loadMoreHistory}
                   isLoading={isLoadingHistory}
                 >
-                  <ChevronDown className="mr-1 h-4 w-4" />
+                  <ChevronDown className="me-1 h-4 w-4" />
                   Weitere Einträge laden
                 </Button>
               </div>

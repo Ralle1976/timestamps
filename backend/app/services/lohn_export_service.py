@@ -12,7 +12,7 @@ lohn_export_profile.py.
 """
 import calendar
 import logging
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from decimal import Decimal
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -274,7 +274,7 @@ class LohnExportService:
                 ],
             }
 
-        datum = datetime.utcnow().date()
+        datum = datetime.now(timezone.utc).date()
         datei_name, inhalt = erzeuge_datei(
             profil, plan.positionen, bericht=bericht, kopf=kopf or Kopfdaten(),
             erstellt_am=datum, custom_profil=custom_profil,
